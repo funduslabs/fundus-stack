@@ -1,0 +1,50 @@
+import { createId } from "./id.ts";
+
+/** Who caused something to happen. */
+export interface Actor {
+  type: "user" | "service" | "system";
+  id: string;
+  displayName?: string;
+}
+
+/**
+ * The envelope every Fundus product uses to emit domain events. A shared
+ * envelope is what lets products integrate deeply: e.g. the audit trail can
+ * record events from any other product without knowing it in advance.
+ *
+ * Loosely follows CloudEvents (id, source, type, time).
+ */
+export interface FundusEvent<TType extends string = string, TData = unknown> {
+  id: string;
+  /** Dotted, past-tense name, e.g. `access_review.completed`. */
+  type: TType;
+  /** Product that emitted the event, e.g. `fundus-audit`. */
+  source: string;
+  tenantId: string;
+  actor: Actor;
+  occurredAt: string;
+  data: TData;
+}
+
+export interface CreateEventInput<TType extends string, TData> {
+  type: TType;
+  source: string;
+  tenantId: string;
+  actor: Actor;
+  data: TData;
+  occurredAt?: Date;
+}
+
+export function createEvent<TType extends string, TData>(
+  input: CreateEventInput<TType, TData>,
+): FundusEvent<TType, TData> {
+  return {
+    id: createId("evt"),
+    type: input.type,
+    source: input.source,
+    tenantId: input.tenantId,
+    actor: input.actor,
+    occurredAt: (input.occurredAt ?? new Date()).toISOString(),
+    data: input.data,
+  };
+}

@@ -1,0 +1,123 @@
+# AGENTS.md
+
+Guidance for anyone (human or coding agent) working in this repository.
+Tool-agnostic on purpose: no instructions here depend on a specific assistant.
+
+## What this is
+
+Fundus makes AI usable in **large organisations** (AI products, agents, vibe
+coding) in a way their architects, security and compliance can approve. Each
+product is an open-source project in its own repository (`fundus-<slug>`),
+self-hosted and standalone. Fundus Cloud adds audit, compliance, additional
+login methods, cross-project integration and SLAs.
+
+**This repository, `fundusstack`, holds the shared building blocks** every
+product uses: errors, config, logging, IDs, the event envelope, identity and
+roles, the login screen, and the conventions and contracts that make the
+products fit together.
+
+Read first: `docs/architecture.md`, then `docs/conventions.md`.
+
+## Repositories
+
+| Repository      | Contents                                                     |
+| --------------- | ------------------------------------------------------------ |
+| `fundusstack`   | Shared packages `@fundus/*`, stack-wide conventions and ADRs |
+| `fundus-<slug>` | One product: apps, product SDKs, public product docs, ADRs   |
+
+Products depend on published `@fundus/*` versions (ADR 0005). Product
+planning and everything confidential happens outside the public repositories.
+
+## Layout
+
+| Path              | Contents                                                   |
+| ----------------- | ---------------------------------------------------------- |
+| `packages/`       | Shared building blocks: `tsconfig`, `core` → `auth` → `ui` |
+| `docs/`           | Architecture, conventions, ADRs (`docs/decisions/`)        |
+| `.agents/skills/` | Step-by-step workflows (see below)                         |
+
+## Reusable code becomes a module
+
+**Before building anything, ask: could another Fundus project use this?** If
+yes, it is a module, not product code. This applies even if only one product
+needs it today.
+
+Always modules: login, SSO and sessions, users and tenants, roles and
+permissions, approvals, policies, secrets and credentials, connectors (IdP,
+IGA, ITSM, SIEM, messaging), HTTP server setup, database access, event
+publishing, audit hooks, and UI building blocks (login screen, layout,
+navigation, tables, forms).
+
+1. **Look for an existing module first:** the building-blocks table in
+   `fundusstack/docs/architecture.md` (and, for Fundus team members, the
+   private modules of the organisation). Extend
+   it instead of writing a second one.
+2. **Otherwise create a new module** where it belongs:
+
+   | The module is                              | Where                                                                     |
+   | ------------------------------------------ | ------------------------------------------------------------------------- |
+   | Reusable and open source (the default)     | `fundusstack/packages/<name>` → `@fundus/<name>` (skill `shared-package`) |
+   | Reusable but confidential or Cloud-only    | a private module of the organisation, never a public repository           |
+   | Specific to one product (its domain logic) | that product's repository                                                 |
+
+3. **Products use modules only through their public API** (`src/index.ts`).
+   Never copy code between products, never import another product's app.
+4. **Keep product logic out of the module.** The product passes in
+   configuration, callbacks or adapters.
+5. **When unsure, make it a module** and tell the person you are working with
+   that you created one. Moving code back into a product is easy; extracting
+   it later is not.
+
+## Working model
+
+1. **Reuse before build.** Anything reusable is a module (see above). This
+   repository is where reusable open-source modules live, so most new modules
+   start here.
+2. **Integrate through contracts, not imports.** Products talk via
+   `FundusEvent`s and published SDKs, never by importing another product's app.
+3. **Decisions that span packages or products get an ADR** in `docs/decisions/`.
+4. **Only open-source building blocks live here** (ADR 0004). Cloud-only
+   features are not built in public repositories; open-source code provides
+   extension points (`AuthProvider`, `FundusEvent`) for them instead.
+5. **Small, stable, product-agnostic.** No product-specific logic in shared packages.
+
+## Skills
+
+Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
+
+| Skill                   | Use when                                                            |
+| ----------------------- | ------------------------------------------------------------------- |
+| `shared-package`        | Creating or extending a shared building block in `packages/`        |
+| `architecture-decision` | Changing an integration contract or making a cross-cutting decision |
+
+## Rules
+
+- Dependencies point down: product apps → product packages → `ui` → `auth` → `core`.
+- Integration contracts (`FundusEvent`, `Principal`/`Session`, `AuthMethod`,
+  `FundusError`) are breaking changes for every product: ADR required.
+- Every record and event carries a `tenantId`; every state change emits a `FundusEvent`.
+- UI is deliberately minimal for now. No design system work unless asked.
+- Naming, permissions, events and package rules: `docs/conventions.md`.
+- Code, comments, docs and commit messages in English.
+- **This repository will be public.** No customer names, interview notes,
+  pricing, Cloud plans or other confidential information.
+
+## Commands
+
+```bash
+pnpm install
+pnpm check                         # format check, lint, typecheck, test, build
+pnpm format                        # oxfmt
+pnpm lint                          # oxlint
+pnpm changeset                     # record a change to a published package
+```
+
+Dependency versions live in the `catalog:` of `pnpm-workspace.yaml`.
+Packages export `src/` directly, so no build is needed for dev or tests.
+
+## Definition of done
+
+- `pnpm check` passes.
+- Changeset added for every changed published package.
+- ADR written if a contract or cross-cutting decision changed.
+- `docs/architecture.md` and the package README reflect the change.

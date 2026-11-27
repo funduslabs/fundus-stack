@@ -1,1 +1,50 @@
-# fundusstack
+# Fundus Stack
+
+Making AI usable in **large organisations**: AI products, agents and vibe
+coding, in a way enterprise architects, security and compliance can approve.
+
+Fundus publishes one open-source project per problem, each in its own
+repository, self-hosted and standalone under Apache-2.0. **This repository
+holds the shared building blocks** they all use, so every product has the same
+login, roles, errors, logging and event format.
+
+## Products
+
+| Product            | Repository                                                             | Status         |
+| ------------------ | ---------------------------------------------------------------------- | -------------- |
+| Fundus MCP Gateway | [fundus-mcp-gateway](https://github.com/funduslabs/fundus-mcp-gateway) | in development |
+
+**Fundus Cloud** runs the same projects integrated with each other, and adds
+a central audit trail, compliance features, additional login methods and SLAs.
+
+## Packages
+
+| Package                                   | What it gives every product                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| [`@fundus/core`](./packages/core)         | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
+| [`@fundus/auth`](./packages/auth)         | `Principal`, `Session`, `AuthMethod`, RBAC (`definePolicy`), `AuthProvider`      |
+| [`@fundus/ui`](./packages/ui)             | Shared `LoginScreen`                                                             |
+| [`@fundus/tsconfig`](./packages/tsconfig) | Strict TypeScript configs                                                        |
+
+More are planned, see [docs/architecture.md](./docs/architecture.md).
+
+## Development
+
+Requires Node.js 22.18+ (see `.nvmrc`) and pnpm 10.
+
+```bash
+pnpm install
+pnpm check        # format check, lint, typecheck, test, build
+```
+
+| Command                             | What it does                               |
+| ----------------------------------- | ------------------------------------------ |
+| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo) |
+| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                             |
+| `pnpm changeset`                    | Records a change for the next release      |
+
+Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md).
+
+## License
+
+[Apache-2.0](./LICENSE)
