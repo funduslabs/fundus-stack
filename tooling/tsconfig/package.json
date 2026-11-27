@@ -1,5 +1,5 @@
 {
-  "name": "@fundus/tsconfig",
+  "name": "@fundusstack/tsconfig",
   "version": "0.0.0",
   "description": "Shared TypeScript configurations for the Fundus Stack.",
   "license": "Apache-2.0",

@@ -150,7 +150,7 @@ export interface ConsoleProps {
   initialPage?: ConsolePage;
 }
 
-/** A small, navigable admin console built only from @fundus/ui. */
+/** A small, navigable admin console built only from @fundusstack/ui. */
 export function Console({ initialPage = "overview" }: ConsoleProps) {
   const [page, setPage] = useState<ConsolePage>(initialPage);
   const [serverId, setServerId] = useState(servers[0]?.id ?? "");

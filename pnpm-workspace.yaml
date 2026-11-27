@@ -1,5 +1,6 @@
 packages:
   - packages/*
+  - tooling/*
 
 # One version per dependency across the whole stack.
 # Packages reference these with "catalog:".

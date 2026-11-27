@@ -1,5 +1,5 @@
 {
-  "name": "@fundus/core",
+  "name": "@fundusstack/core",
   "version": "0.0.0",
   "description": "Foundation of the Fundus Stack: errors, results, IDs, config, logging and the shared event envelope.",
   "license": "Apache-2.0",
@@ -35,7 +35,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundus/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
-    "storybook": "pnpm --filter @fundus/ui storybook",
+    "storybook": "pnpm --filter @fundusstack/ui storybook",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

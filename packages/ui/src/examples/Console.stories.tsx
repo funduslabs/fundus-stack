@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Console } from "./console/Console.tsx";
 
 /**
- * A small admin console built only from `@fundus/ui`. Navigate with the
+ * A small admin console built only from `@fundusstack/ui`. Navigate with the
  * sidebar or ⌘K; each story opens a different page. Use it to judge
  * typefaces, themes and density on realistic content.
  */

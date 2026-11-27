@@ -1,4 +1,4 @@
-import { FundusError } from "@fundus/core";
+import { FundusError } from "@fundusstack/core";
 import type { Session } from "./types.ts";
 
 /**

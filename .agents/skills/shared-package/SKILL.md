@@ -1,6 +1,6 @@
 ---
 name: shared-package
-description: Create or extend a shared building block in packages/ (core, auth, ui or a new @fundus/* package). Use whenever you are about to build something another Fundus project could reuse (login, SSO, roles, approvals, policies, secrets, connectors, server or database setup, UI building blocks), even if only one product needs it today, or when changing a shared package.
+description: Create or extend a shared building block in packages/ (core, auth, ui or a new @fundusstack/* package). Use whenever you are about to build something another Fundus project could reuse (login, SSO, roles, approvals, policies, secrets, connectors, server or database setup, UI building blocks), even if only one product needs it today, or when changing a shared package.
 ---
 
 # Shared package
@@ -12,9 +12,9 @@ and free of product-specific logic.
 
 | It is about                                           | Package                                                          |
 | ----------------------------------------------------- | ---------------------------------------------------------------- |
-| Errors, results, IDs, config, logging, event envelope | `@fundus/core`                                                   |
-| Identity, sessions, login methods, permissions        | `@fundus/auth`                                                   |
-| React components shared by product UIs                | `@fundus/ui`                                                     |
+| Errors, results, IDs, config, logging, event envelope | `@fundusstack/core`                                              |
+| Identity, sessions, login methods, permissions        | `@fundusstack/auth`                                              |
+| React components shared by product UIs                | `@fundusstack/ui`                                                |
 | A new concern (HTTP server, DB, events transport...)  | new package; check the "planned" table in `docs/architecture.md` |
 
 **Classify the edition first** (ADR G-0004): only open-source building blocks
@@ -28,7 +28,7 @@ internal dependencies. A shared package never depends on a product.
 
 ## New package
 
-1. Copy `packages/auth` as a starting point; rename to `@fundus/<name>`.
+1. Copy `packages/auth` as a starting point; rename to `@fundusstack/<name>`.
 2. Keep: `"type": "module"`, `exports` → `./src/index.ts`, `publishConfig.exports`
    → `./dist/index.{js,d.ts}`, `files: ["dist"]`, `license: Apache-2.0`,
    `repository.directory`, scripts `build`/`typecheck`/`test`.

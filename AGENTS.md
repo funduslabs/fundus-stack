@@ -23,11 +23,11 @@ Read first: `docs/architecture.md`, then `docs/conventions.md`.
 | Repository       | Contents                                                        |
 | ---------------- | --------------------------------------------------------------- |
 | `workspace`      | Development root: `repos.json`, global ADRs `G-NNNN`, org rules |
-| `fundusstack`    | Shared packages `@fundus/*`, stack conventions, local ADRs      |
+| `fundusstack`    | Shared packages `@fundusstack/*`, stack conventions, local ADRs |
 | `fundus-<slug>`  | One product: apps, product SDKs, public product docs, ADRs      |
 | `fundusplatform` | Private: Fundus Cloud services, extensions, cloud deployment    |
 
-Products depend on published `@fundus/*` versions (ADR G-0005). Product
+Products depend on published `@fundusstack/*` versions (ADR G-0005). Product
 planning and everything confidential happens outside the public repositories.
 
 Work from the `workspace` checkout (ADR G-0009): it clones every repository
@@ -39,7 +39,7 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 | ----------------- | ------------------------------------------------------------------------- |
 | `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008) |
 | `packages/`       | Production building blocks: `core` → `auth` → `ui`                        |
-| `tooling/`        | Development packages: `tsconfig`, build presets (planned)                 |
+| `tooling/`        | Development packages: `tsconfig`; build presets and testing planned       |
 | `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                 |
 | `.agents/skills/` | Step-by-step workflows (see below)                                        |
 
@@ -61,11 +61,11 @@ navigation, tables, forms).
    it instead of writing a second one.
 2. **Otherwise create a new module** where it belongs:
 
-   | The module is                              | Where                                                                     |
-   | ------------------------------------------ | ------------------------------------------------------------------------- |
-   | Reusable and open source (the default)     | `fundusstack/packages/<name>` → `@fundus/<name>` (skill `shared-package`) |
-   | Reusable but confidential or Cloud-only    | a private module of the organisation, never a public repository           |
-   | Specific to one product (its domain logic) | that product's repository                                                 |
+   | The module is                              | Where                                                                          |
+   | ------------------------------------------ | ------------------------------------------------------------------------------ |
+   | Reusable and open source (the default)     | `fundusstack/packages/<name>` → `@fundusstack/<name>` (skill `shared-package`) |
+   | Reusable but confidential or Cloud-only    | a private module of the organisation, never a public repository                |
+   | Specific to one product (its domain logic) | that product's repository                                                      |
 
 3. **Products use modules only through their public API** (`src/index.ts`).
    Never copy code between products, never import another product's app.
@@ -105,7 +105,7 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - Integration contracts (`FundusEvent`, `Principal`/`Session`, `AuthMethod`,
   `FundusError`) are breaking changes for every product: ADR required.
 - Every record and event carries a `tenantId`; every state change emits a `FundusEvent`.
-- Build product UIs from `@fundus/ui` (ADR 0007). Missing a component? Add it there
+- Build product UIs from `@fundusstack/ui` (ADR 0007). Missing a component? Add it there
   (presentational only, with a story), do not style one-offs in a product.
 - Naming, permissions, events and package rules: `docs/conventions.md`.
 - Code, comments, docs and commit messages in English.
@@ -122,7 +122,7 @@ pnpm check                         # format, lint, sherif, knip, typecheck, test
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
 pnpm knip                          # unused files, exports, dependencies
-pnpm storybook                     # @fundus/ui component docs on :6006
+pnpm storybook                     # @fundusstack/ui component docs on :6006
 pnpm changeset                     # record a change to a published package
 ```
 

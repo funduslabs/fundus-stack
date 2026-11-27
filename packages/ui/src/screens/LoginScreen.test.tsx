@@ -1,4 +1,4 @@
-import type { SsoMethod } from "@fundus/auth";
+import type { SsoMethod } from "@fundusstack/auth";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LoginScreen } from "./LoginScreen.tsx";
