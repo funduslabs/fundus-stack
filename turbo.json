@@ -15,6 +15,10 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "publint": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

@@ -99,6 +99,8 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - UI is deliberately minimal for now. No design system work unless asked.
 - Naming, permissions, events and package rules: `docs/conventions.md`.
 - Code, comments, docs and commit messages in English.
+- Commit messages and PR titles follow Conventional Commits
+  (`feat(auth): …`, `fix(core): …`); hooks and CI check them.
 - **This repository will be public.** No customer names, interview notes,
   pricing, Cloud plans or other confidential information.
 
@@ -106,9 +108,10 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 
 ```bash
 pnpm install
-pnpm check                         # format check, lint, typecheck, test, build
+pnpm check                         # format, lint, sherif, knip, typecheck, test, build, publint
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
+pnpm knip                          # unused files, exports, dependencies
 pnpm changeset                     # record a change to a published package
 ```
 

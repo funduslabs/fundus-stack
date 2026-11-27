@@ -34,13 +34,16 @@ Requires Node.js 22.18+ (see `.nvmrc`) and pnpm 10.
 
 ```bash
 pnpm install
-pnpm check        # format check, lint, typecheck, test, build
+pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint
 ```
 
 | Command                             | What it does                               |
 | ----------------------------------- | ------------------------------------------ |
 | `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo) |
 | `pnpm lint` / `pnpm format`         | oxlint / oxfmt                             |
+| `pnpm knip`                         | Unused files, exports and dependencies     |
+| `pnpm sherif`                       | Monorepo `package.json` consistency        |
+| `pnpm publint`                      | Builds, then checks the packed packages    |
 | `pnpm changeset`                    | Records a change for the next release      |
 
 Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md).

@@ -28,7 +28,8 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
     "@fundus/core": "workspace:^"
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@fundus/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "publint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -11,18 +11,41 @@
     "test": "turbo run test",
     "lint": "oxlint --no-error-on-unmatched-pattern",
     "format": "oxfmt",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm format:check && pnpm lint && pnpm sherif && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm publint",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "knip": "knip",
+    "sherif": "sherif",
+    "publint": "turbo run publint",
+    "prepare": "husky",
+    "commitlint": "commitlint"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
     "@types/node": "catalog:",
+    "husky": "catalog:",
+    "knip": "catalog:",
+    "lint-staged": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "sherif": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,jsonc,md,yml,yaml,css,html}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
   },
   "engines": {
     "node": ">=22.18.0"

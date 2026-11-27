@@ -5,6 +5,11 @@
    product needs.
 2. **New shared building block?** Follow `.agents/skills/shared-package/SKILL.md`.
 3. Follow [docs/conventions.md](./docs/conventions.md) for naming, events and permissions.
-4. Run `pnpm check` before opening a pull request.
-5. Add a changeset (`pnpm changeset`) for every change to a published package.
-6. Changes to integration contracts or cross-cutting decisions get an ADR in `docs/decisions/`.
+4. Write commit messages and the pull request title as
+   [Conventional Commits](https://www.conventionalcommits.org/)
+   (`feat(ui): …`). Git hooks lint staged files on commit, check the message,
+   and run `pnpm check` on push.
+5. Run `pnpm check` before opening a pull request. Dependency updates come from
+   Renovate and merge automatically when CI is green.
+6. Add a changeset (`pnpm changeset`) for every change to a published package.
+7. Changes to integration contracts or cross-cutting decisions get an ADR in `docs/decisions/`.

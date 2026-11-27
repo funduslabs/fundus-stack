@@ -29,7 +29,8 @@ fundus-<slug>/          one repository per product, e.g. fundus-mcp-gateway
 
 Products depend on **published** `@fundus/*` versions. During local
 development, link a sibling checkout (`pnpm link ../fundusstack/packages/<name>`).
-All repositories share the same tooling and `pnpm check`.
+All repositories share the same tooling, `pnpm check`, Snyk and Renovate
+(ADR 0001, ADR 0006).
 
 ## First product
 

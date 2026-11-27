@@ -27,15 +27,28 @@
   `"workspace:^"`, shared packages from another repository by their published
   npm version (ADR 0005).
 - Every repository uses the same tooling (pnpm, Turborepo, TypeScript, oxlint,
-  oxfmt, Vitest, Changesets) and the same `pnpm check`.
+  oxfmt, Vitest, Changesets, knip, sherif, publint, commitlint, husky, Snyk,
+  Renovate) and the
+  same `pnpm check` (ADR 0001, ADR 0006).
+- Renovate merges dependency updates automatically when CI is green. Keep CI
+  meaningful; never skip checks to get a PR merged.
 
 ## Code
 
 - Linting with oxlint (`pnpm lint`), formatting with oxfmt (`pnpm format`).
+- No unused files, exports or dependencies (`pnpm knip`), consistent
+  `package.json` files (`pnpm sherif`), valid published packages (`pnpm publint`).
 - Throw `FundusError` with a code for errors that cross a boundary; return
   `Result` for expected failures.
 - Every state change emits a `FundusEvent`.
 - Code, comments, docs and commit messages in English (international open source).
+- Commit messages and pull request titles follow
+  [Conventional Commits](https://www.conventionalcommits.org/), e.g.
+  `feat(auth): add SAML login method`. commitlint checks them in the
+  `commit-msg` hook and in CI. The scope is the package name without
+  `@fundus/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
+- Git hooks (husky): `pre-commit` formats and lints staged files,
+  `pre-push` runs `pnpm check`. Do not bypass them with `--no-verify`.
 
 ## Releases
 
