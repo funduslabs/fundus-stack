@@ -18,15 +18,15 @@ Extends the tooling of ADR 0001. Every Fundus repository uses:
 - **sherif** (`pnpm sherif`): monorepo consistency of `package.json` files.
 - **publint** (`pnpm publint`): checks each published package as it would be
   packed (`pnpm pack`, so `publishConfig` applies), after the build.
-- **Snyk** (`.github/workflows/snyk.yml`): dependency vulnerabilities on every
-  pull request, on `main` and weekly; fails on high or critical findings.
-  Needs the `SNYK_TOKEN` repository secret.
+- **Snyk**, through its GitHub integration (no workflow, no token in the
+  repository): scans dependencies daily and adds a Snyk check to every pull
+  request. Snyk's own fix and upgrade pull requests are turned off, because
+  Renovate owns dependency updates.
 - **Renovate** (`renovate.json`): dependency updates, including the pnpm
   `catalog:` and GitHub Actions (pinned to digests). Updates wait three days
   after release, then **merge automatically once all checks are green**.
   Renovate verifies the checks itself (`platformAutomerge: false`), so a
   missing branch protection rule cannot merge a red PR.
-
 - **Conventional Commits**, checked by **commitlint**
   (`@commitlint/config-conventional`): every commit message and every pull
   request title (the squash commit) follows `type(scope): summary`.
@@ -42,6 +42,6 @@ can be skipped with `--no-verify`. Renovate writes Conventional Commits too.
 ## Consequences
 
 Dependency updates need no manual work while CI is green; CI is the gate, so
-it must stay meaningful. Red Renovate PRs stay open for a person to fix.
-Pull requests from forks have no `SNYK_TOKEN`, so the Snyk check fails there
-and maintainers rely on the run on `main`.
+it must stay meaningful. "All checks" includes the Snyk check, so an update
+that adds a known vulnerability is not merged. Red Renovate PRs stay open for
+a person to fix.
