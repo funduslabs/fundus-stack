@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 const sidebar = (
   <Sidebar>
     <SidebarHeader>
-      <span className="px-2 text-md font-semibold tracking-tight">Acme Corp</span>
+      <span className="px-2 text-md font-display font-medium tracking-display">Acme Corp</span>
     </SidebarHeader>
     <SidebarContent>
       <SidebarGroup>

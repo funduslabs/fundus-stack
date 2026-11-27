@@ -43,7 +43,7 @@ function CallsChart() {
   return (
     <div>
       <div className="mb-4 flex items-baseline gap-3">
-        <span className="text-3xl font-semibold tracking-tight tabular-nums">
+        <span className="text-3xl font-display font-medium tracking-display tabular-nums">
           {total.toLocaleString("en")}
         </span>
         <span className="text-sm text-fg-muted">calls in the last 24 hours</span>
@@ -62,7 +62,7 @@ function CallsChart() {
             <div
               // oxlint-disable-next-line react/no-array-index-key -- one bar per hour
               key={hour}
-              className="flex-1 rounded-t-sm bg-accent/80 bg-linear-to-t from-transparent to-white/15 hover:bg-accent"
+              className="flex-1 bg-data/85 hover:bg-data"
               style={{ height: `${(value / max) * 100}%` }}
             />
           ))}
@@ -133,7 +133,9 @@ export function OverviewPage({ navigate }: { navigate: Navigate }) {
           <Card key={stat.label} className="gap-1 p-5">
             <p className="text-sm text-fg-muted">{stat.label}</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-semibold tracking-tight tabular-nums">{stat.value}</span>
+              <span className="text-2xl font-display font-medium tracking-display tabular-nums">
+                {stat.value}
+              </span>
               <Badge tone={stat.tone}>{stat.change}</Badge>
             </div>
             <p className="text-sm text-fg-muted">{stat.hint}</p>
@@ -154,7 +156,7 @@ export function OverviewPage({ navigate }: { navigate: Navigate }) {
             title="Pending approvals"
             description="Requests waiting for you"
             titleAs="h2"
-            actions={<Badge tone="accent">{approvals.length}</Badge>}
+            actions={<Badge tone="data">{approvals.length}</Badge>}
           />
           <CardContent className="flex flex-col divide-y divide-border-subtle">
             {approvals.map((approval) => (
@@ -221,7 +223,7 @@ export function OverviewPage({ navigate }: { navigate: Navigate }) {
                 title: "Ada Lovelace invited 3 members",
                 time: "Mon",
                 icon: <UserPlus />,
-                tone: "accent",
+                tone: "data",
               },
             ]}
           />

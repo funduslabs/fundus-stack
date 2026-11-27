@@ -41,7 +41,7 @@ const meta = {
         title: "Ada Lovelace invited 3 members",
         time: "Mon",
         icon: <UserPlus />,
-        tone: "accent",
+        tone: "data",
       },
     ],
   },

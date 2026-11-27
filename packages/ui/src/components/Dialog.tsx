@@ -44,7 +44,7 @@ export function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col",
-          "panel-sheen rounded-xl border border-border bg-surface text-fg shadow-dialog outline-none",
+          "rounded-xl border border-border bg-surface text-fg shadow-dialog outline-none",
           "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
           dialogSizes[size],
           className,
@@ -76,7 +76,7 @@ export function DialogTitle({ className, ...props }: ComponentProps<typeof Dialo
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg font-semibold tracking-tight text-fg", className)}
+      className={cn("text-lg font-display font-medium tracking-display text-fg", className)}
       {...props}
     />
   );
@@ -111,7 +111,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "mt-4 flex flex-col-reverse gap-2 engraved-t rounded-b-xl bg-surface-sunken/60 px-6 py-4 sm:flex-row sm:justify-end",
+        "mt-4 flex flex-col-reverse gap-2 rule-t rounded-b-xl bg-surface-sunken/60 px-6 py-4 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

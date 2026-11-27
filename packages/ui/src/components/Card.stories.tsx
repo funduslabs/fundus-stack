@@ -73,7 +73,9 @@ export const Stats: Story = {
         <Card key={stat.label} className="p-5">
           <p className="text-sm text-fg-muted">{stat.label}</p>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold tracking-tight tabular-nums">{stat.value}</span>
+            <span className="text-2xl font-display font-medium tracking-display tabular-nums">
+              {stat.value}
+            </span>
             <Badge tone={stat.tone}>{stat.change}</Badge>
           </div>
         </Card>

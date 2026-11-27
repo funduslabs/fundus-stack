@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
 const tones = {
+  data: "bg-data",
   accent: "bg-accent",
   success: "bg-success",
   warning: "bg-warning",
@@ -18,7 +19,7 @@ export interface ProgressProps extends ComponentProps<typeof ProgressPrimitive.R
 export function Progress({
   value,
   max = 100,
-  tone = "accent",
+  tone = "data",
   size = "md",
   className,
   ...props
@@ -38,7 +39,7 @@ export function Progress({
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          "h-full rounded-full bg-linear-to-b from-white/20 to-white/0 transition-[width] duration-300 ease-snappy",
+          "h-full rounded-full transition-[width] duration-300 ease-snappy",
           tones[tone],
           percent === null && "w-1/3 animate-shimmer",
         )}

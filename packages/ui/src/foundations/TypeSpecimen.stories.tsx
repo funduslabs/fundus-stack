@@ -8,7 +8,7 @@ import { Code } from "../components/Typography.tsx";
 
 /**
  * Everything a typeface has to handle in a product UI, on one page. Switch
- * fonts with the "Font" toolbar button and themes with the theme button.
+ * the display face with the "Display" toolbar button and themes with the theme button.
  */
 const meta = {
   title: "Foundations/Type specimen",
@@ -30,8 +30,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-10">
-      <h2 className="mb-2 text-sm font-semibold tracking-wide text-fg-muted uppercase">{title}</h2>
-      <div className="rounded-xl border border-border bg-surface px-6 shadow-card">{children}</div>
+      <h2 className="label-caps mb-2">{title}</h2>
+      <div className="rounded-xl border border-border bg-surface px-6">{children}</div>
     </section>
   );
 }
@@ -44,23 +44,23 @@ export const Specimen: Story = {
   render: () => (
     <div className="mx-auto max-w-5xl py-4">
       <Section title="Headings">
-        <Row label="text-4xl · 600">
-          <p className="text-4xl font-semibold tracking-tight">{sample}</p>
+        <Row label="text-4xl · 500">
+          <p className="text-4xl font-display font-medium tracking-display">{sample}</p>
         </Row>
-        <Row label="text-3xl · 600">
-          <p className="text-3xl font-semibold tracking-tight">{sample}</p>
+        <Row label="text-3xl · 500">
+          <p className="text-3xl font-display font-medium tracking-display">{sample}</p>
         </Row>
-        <Row label="text-2xl · 600">
-          <p className="text-2xl font-semibold tracking-tight">{sample}</p>
+        <Row label="text-2xl · 500">
+          <p className="text-2xl font-display font-medium tracking-display">{sample}</p>
         </Row>
-        <Row label="text-xl · 600">
-          <p className="text-xl font-semibold tracking-tight">{sample}</p>
+        <Row label="text-xl · 500">
+          <p className="text-xl font-display font-medium tracking-display">{sample}</p>
         </Row>
-        <Row label="text-lg · 600">
-          <p className="text-lg font-semibold">{sample}</p>
+        <Row label="text-lg · 500">
+          <p className="font-display text-lg font-medium">{sample}</p>
         </Row>
-        <Row label="text-md · 600">
-          <p className="text-md font-semibold">{sample}</p>
+        <Row label="text-md · 500">
+          <p className="font-display text-md font-medium">{sample}</p>
         </Row>
       </Section>
 
@@ -114,9 +114,9 @@ export const Specimen: Story = {
         </Row>
         <Row label="Stats">
           <div className="flex flex-wrap items-baseline gap-8">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums">21,920</span>
-            <span className="text-2xl font-semibold tracking-tight tabular-nums">184 ms</span>
-            <span className="text-xl font-semibold tabular-nums">99.98%</span>
+            <span className="text-3xl font-display font-medium tracking-display tabular-nums">21,920</span>
+            <span className="text-2xl font-display font-medium tracking-display tabular-nums">184 ms</span>
+            <span className="font-display text-xl font-medium tabular-nums">99.98%</span>
             <Badge tone="success">+12.4%</Badge>
             <Badge tone="danger">−3.1%</Badge>
           </div>
@@ -129,6 +129,11 @@ export const Specimen: Story = {
       </Section>
 
       <Section title="Characters that get confused">
+        <Row label="Display">
+          <p className="font-display text-lg">
+            Il1| O0o rn m cl d 5S 2Z 8B — “quotes” ‘single’ (brackets) [square] {"{curly}"}
+          </p>
+        </Row>
         <Row label="Sans">
           <p className="text-lg">
             Il1| O0o rn m cl d 5S 2Z 8B — “quotes” ‘single’ (brackets) [square] {"{curly}"}
@@ -178,9 +183,7 @@ unless { context.approval.status == "approved" };`}
           </div>
         </Row>
         <Row label="Uppercase label">
-          <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
-            Gateway · Access · Settings
-          </p>
+          <p className="label-caps">Gateway · Access · Settings</p>
         </Row>
         <Row label="German">
           <p className="max-w-[65ch] text-base">

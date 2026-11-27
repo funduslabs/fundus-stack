@@ -31,8 +31,8 @@ export interface AppShellProps extends ComponentProps<"div"> {
 }
 
 /**
- * The frame of a product: navigation on the canvas, content on an inset
- * panel. Compose the content with `AppShellHeader` and `AppShellBody`.
+ * The frame of a product: navigation on the canvas, content on a panel
+ * that fills the rest of the window, edge to edge. Compose the content with `AppShellHeader` and `AppShellBody`.
  */
 export function AppShell({
   sidebar,
@@ -81,8 +81,8 @@ export function AppShell({
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
 
-        <main className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
-          <div className="panel-sheen flex min-h-0 flex-1 flex-col overflow-hidden bg-surface shadow-card md:rounded-xl md:border md:border-border">
+        <main className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:border-l md:border-border">
             {children}
           </div>
         </main>
@@ -97,7 +97,7 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
   return (
     <header
       data-slot="app-shell-header"
-      className={cn("engraved-b flex h-13 shrink-0 items-center gap-2 px-4 md:px-5", className)}
+      className={cn("rule-b flex h-13 shrink-0 items-center gap-2 px-4 md:px-5", className)}
       {...props}
     >
       {shell && (

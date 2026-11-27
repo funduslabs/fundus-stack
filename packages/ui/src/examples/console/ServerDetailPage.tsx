@@ -115,7 +115,7 @@ export function ServerDetailPage({ server }: { server: McpServer }) {
                     <Progress
                       value={meter.value}
                       max={meter.max}
-                      tone={meter.value / meter.max > 0.8 ? "warning" : "accent"}
+                      tone={meter.value / meter.max > 0.8 ? "warning" : "data"}
                       aria-label={meter.label}
                     />
                   </div>

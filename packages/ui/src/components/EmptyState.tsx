@@ -20,7 +20,7 @@ export function EmptyState({ icon, title, description, actions, className, ...pr
       {icon && (
         <div
           aria-hidden="true"
-          className="mb-1 grid size-11 place-items-center rounded-xl border border-border bg-control key-sheen text-fg-muted shadow-raised [&_svg]:size-5"
+          className="mb-1 grid size-11 place-items-center rounded-xl border border-border bg-control text-fg-muted shadow-raised [&_svg]:size-5"
         >
           {icon}
         </div>

@@ -5,8 +5,8 @@ import { LoginScreen } from "./LoginScreen.tsx";
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-fg">
-      <span className="grid size-8 place-items-center rounded-lg bg-accent bg-linear-to-b from-white/20 to-white/0 text-on-accent shadow-accent">
+    <div className="flex items-center gap-2 font-display text-lg font-medium tracking-display text-fg">
+      <span className="grid size-8 place-items-center rounded-md bg-primary font-display text-on-primary">
         F
       </span>
       Fundus

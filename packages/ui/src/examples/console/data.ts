@@ -302,7 +302,7 @@ export const auditEvents: AuditEvent[] = [
 export const decisionTone = {
   allowed: "success",
   blocked: "danger",
-  approved: "accent",
+  approved: "data",
   info: "neutral",
 } as const;
 

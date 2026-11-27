@@ -26,7 +26,7 @@ export const Sizes: Story = {
 
 export const LivePanel: Story = {
   render: () => (
-    <div className="panel-sheen grid w-[34rem] grid-cols-3 gap-4 rounded-xl border border-border bg-surface p-5 shadow-card">
+    <div className="grid w-[34rem] grid-cols-3 gap-4 rounded-xl border border-border bg-surface p-5 shadow-card">
       <Readout
         label="Requests / s"
         value="312"

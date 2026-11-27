@@ -3,6 +3,7 @@ import { cn } from "../lib/cn.ts";
 
 const leds = {
   neutral: "[--led:var(--fui-fg-subtle)] [--led-glow:transparent]",
+  data: "[--led:var(--fui-data)]",
   accent: "[--led:var(--fui-accent)]",
   success: "[--led:var(--fui-success)]",
   warning: "[--led:var(--fui-warning)]",

@@ -6,12 +6,15 @@ import { cn } from "../lib/cn.ts";
 /** Items inside a `SidebarGroup` render as list items; elsewhere (e.g. the footer) they do not. */
 const InListContext = createContext(false);
 
-/** Navigation column of an `AppShell`: header, scrolling content, footer. */
+/** Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face. */
 export function Sidebar({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sidebar"
-      className={cn("flex h-full w-full min-w-0 flex-col gap-3 py-3 text-base text-fg", className)}
+      className={cn(
+        "flex h-full w-full min-w-0 flex-col gap-3 py-3 font-display text-base text-fg",
+        className,
+      )}
       {...props}
     />
   );

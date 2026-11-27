@@ -4,7 +4,7 @@ import { Children, type ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
 const avatarVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white bg-linear-to-b from-white/20 to-white/0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.3),inset_0_0_0_1px_rgb(0_0_0/0.12)]",
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white",
   {
     variants: {
       size: {
@@ -24,16 +24,16 @@ const avatarVariants = cva(
 );
 
 const palette = [
-  "bg-indigo-600",
-  "bg-sky-700",
-  "bg-teal-700",
-  "bg-emerald-700",
-  "bg-amber-700",
-  "bg-orange-700",
-  "bg-rose-600",
-  "bg-fuchsia-700",
-  "bg-violet-600",
-  "bg-slate-600",
+  "bg-[#c23700]",
+  "bg-[#0262bf]",
+  "bg-[#1b7250]",
+  "bg-[#b75002]",
+  "bg-[#9734b5]",
+  "bg-[#c4001d]",
+  "bg-[#56566c]",
+  "bg-[#a80e78]",
+  "bg-[#7b5401]",
+  "bg-[#3d3d43]",
 ] as const;
 
 function initials(name: string): string {

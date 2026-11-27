@@ -18,7 +18,7 @@ export function AccordionItem({ className, ...props }: ComponentProps<typeof Acc
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("engraved-b last:border-b-0 last:shadow-none", className)}
+      className={cn("rule-b last:border-b-0 last:shadow-none", className)}
       {...props}
     />
   );

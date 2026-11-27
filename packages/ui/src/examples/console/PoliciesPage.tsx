@@ -50,7 +50,7 @@ export function PoliciesPage() {
                 className="flex w-full flex-col gap-2 rounded-xl border border-border bg-surface p-4 text-start shadow-card transition-[border-color,box-shadow] hover:border-border-strong focus-ring aria-[current=true]:border-accent aria-[current=true]:inset-ring-1 aria-[current=true]:inset-ring-accent"
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className="text-md font-semibold tracking-tight">{policy.name}</span>
+                  <span className="text-md font-display font-medium tracking-display">{policy.name}</span>
                   <Badge tone={policyModeTone[policy.mode]} className="shrink-0">
                     {policyModeLabel[policy.mode]}
                   </Badge>

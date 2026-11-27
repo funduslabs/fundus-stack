@@ -47,8 +47,16 @@ The base styles also give every enabled interactive element (buttons, links,
 menu items, tabs, checkboxes, …) a pointer cursor, including your own buttons;
 a `cursor-*` class overrides it.
 
-Components are set in Inter: add `@fontsource-variable/inter` or serve Inter
-yourself.
+Fonts (all open source, served by the product):
+
+| Role      | Face       | Package                      | Token            |
+| --------- | ---------- | ---------------------------- | ---------------- |
+| Body      | Inter      | `@fontsource-variable/inter` | `--font-sans`    |
+| Headings  | Geist      | `@fontsource-variable/geist` | `--font-display` |
+| Labels    | Space Mono | `@fontsource/space-mono`     | `--font-label`   |
+| Code, IDs | DM Mono    | `@fontsource/dm-mono`        | `--font-mono`    |
+
+Missing faces fall back to Inter and then the system font.
 
 ## Components
 
@@ -76,22 +84,34 @@ import { LoginScreen } from "@fundus/ui";
 
 ## Materials
 
-Every surface is one of four materials, lit from above, so tactile controls
-never sit on flat paper. Use the same utilities when building product UI:
+The look is flat and warm: paper-like cream neutrals in light mode, cool
+near-black in dark mode, hairlines instead of shadows, near-square corners,
+ink-black primary actions, orange for what you act on and chalkboard green for
+what you read ([ADR 0009](../../docs/decisions/0009-flat-warm-visual-language.md)).
+Every surface is one of four flat materials. Use the same utilities when
+building product UI:
 
-| Material | Utilities                                                                     | Used by                             |
-| -------- | ----------------------------------------------------------------------------- | ----------------------------------- |
-| Chassis  | `surface-chassis` (gradient and grain; `--fui-texture: none` turns grain off) | Canvas, sidebar                     |
-| Panel    | `panel-sheen` + `shadow-card` / `shadow-popover` / `shadow-dialog`            | Cards, dialogs, menus               |
-| Well     | `shadow-sunken`                                                               | Inputs, tracks, code, table headers |
-| Key      | `key-sheen` + `shadow-raised`                                                 | Buttons, toggles, active items      |
+| Material | Utilities                                                   | Used by                             |
+| -------- | ----------------------------------------------------------- | ----------------------------------- |
+| Chassis  | `surface-chassis`                                           | Canvas, sidebar                     |
+| Panel    | `bg-surface` + `border`; `shadow-popover` / `shadow-dialog` | Cards, dialogs, menus               |
+| Well     | `bg-field` / `bg-surface-sunken` + `border`                 | Inputs, tracks, code, table headers |
+| Key      | `bg-control` + `border`; `bg-primary` for the main action   | Buttons, toggles, active items      |
 
-Details: `engraved-t` / `engraved-b` (engraved dividers), `label-caps` (printed
-labels), `led` with `--led` (status lights).
+Only floating panels (menus, popovers, dialogs) cast a shadow. Details:
+`rule-t` / `rule-b` (hairline dividers), `label-caps` (monospaced uppercase
+labels), `led` with `--led` (square status pixels) and `spectrum` (mint to
+chalkboard with one orange step, as hard-edged bands; tokens `--fui-spectrum-1…5`).
+An optional grain for the canvas: `--fui-texture: var(--fui-grain)`.
 
 ## Branding
 
-Override the accent (or any `--fui-*` token) after the stylesheet:
+Override the brand colours (or any `--fui-*` token) after the stylesheet. The
+accent (`--fui-accent*`, orange) marks what you act on: focus, checked
+controls, the active tab, links, selection. The data colour (`--fui-data*`,
+chalkboard green) marks what you read: charts, progress, status and
+informational badges (`tone="data"`). Primary buttons use the ink
+`--fui-primary*` tokens.
 
 ```css
 :root {
@@ -103,19 +123,17 @@ Override the accent (or any `--fui-*` token) after the stylesheet:
 }
 ```
 
-The typeface is a token too. For example, to use Hubot Sans
-(`@fontsource-variable/hubot-sans`), reset Inter's OpenType features as well:
+Typefaces are tokens too. For example, to set headings in Hanken Grotesk
+(`@fontsource-variable/hanken-grotesk`):
 
 ```css
 :root {
-  --font-sans: "Hubot Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --fui-font-features: normal;
+  --font-display: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Monospace text (IDs, code, `font-mono`) defaults to weight 500, because mono
-faces are drawn thinner than their sans counterparts. Tune it with
-`--fui-mono-weight`.
+When replacing `--font-sans`, also set `--fui-font-features: normal` to drop
+Inter's OpenType features. Monospace weight is tunable with `--fui-mono-weight`.
 
 ## Development
 
@@ -124,8 +142,8 @@ pnpm storybook        # http://localhost:6006
 pnpm --filter @fundus/ui test
 ```
 
-The Storybook toolbar switches theme and typeface (candidates: IBM Plex Sans +
-IBM Plex Mono, Hubot Sans, Inter). "Examples / Gateway console" is a small
+The Storybook toolbar switches theme and the heading face (candidates: Geist,
+Hanken Grotesk, Schibsted Grotesk, Inter). "Examples / Gateway console" is a small
 navigable app and "Foundations / Type specimen" shows every text style, for
 judging both on realistic content.
 

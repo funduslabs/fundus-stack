@@ -15,8 +15,9 @@ presentational React components, layouts and the shared login screen.
 - **Accessible by default.** Behaviour comes from [Radix](https://www.radix-ui.com)
   primitives and [cmdk](https://cmdk.paco.me). Every story is tested with axe in CI,
   and the a11y panel checks colour contrast in the browser.
-- **Dense and tactile.** Close to the calm density of modern product tools, with
-  depth instead of heavy borders: raised keys, recessed fields, pressed states.
+- **Dense, flat and warm.** The calm density of modern product tools on warm
+  paper: hairlines instead of shadows, near-square corners, ink-black primary
+  actions, orange for what you act on and chalkboard green for what you read.
 - **Themeable.** Light, dark and system themes, and a brand accent, all from CSS
   variables.
 - **Translatable.** Every built-in string (close buttons, pagination, table
@@ -52,8 +53,11 @@ utilities like `bg-surface` or `text-fg-muted` available to product code:
 @import "@fundus/ui/theme.css";
 ```
 
-The components use Inter. Add `@fontsource-variable/inter` (or serve Inter
-yourself) to get it; otherwise the system font is used.
+The components use Inter for body text, Geist for headings, Space Mono for
+labels and DM Mono for code. Add `@fontsource-variable/inter`,
+`@fontsource-variable/geist`, `@fontsource/space-mono` and `@fontsource/dm-mono`
+(or serve the fonts yourself); missing faces fall back to Inter and then the
+system font.
 
 ## Themes
 
@@ -67,7 +71,10 @@ Set `data-theme` on `<html>` (or any element, themes nest):
 
 ## Branding
 
-Override the accent variables, unlayered, after the stylesheet:
+Override the brand colours, unlayered, after the stylesheet. The accent
+(`--fui-accent*`, orange) marks what you act on; the data colour
+(`--fui-data*`, chalkboard green) marks what you read. Primary buttons use the
+ink `--fui-primary*` tokens.
 
 ```css
 :root {

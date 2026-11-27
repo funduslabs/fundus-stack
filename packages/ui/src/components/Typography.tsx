@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
-const headingVariants = cva("font-semibold tracking-tight text-fg text-balance", {
+const headingVariants = cva("font-display font-medium tracking-display text-fg text-balance", {
   variants: {
     size: {
       sm: "text-md",
@@ -45,6 +45,7 @@ const textVariants = cva("", {
     tone: {
       default: "text-fg",
       muted: "text-fg-muted",
+      data: "text-data-fg",
       accent: "text-accent-fg",
       success: "text-success-fg",
       warning: "text-warning-fg",

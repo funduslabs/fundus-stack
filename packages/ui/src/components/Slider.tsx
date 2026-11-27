@@ -38,7 +38,7 @@ export function Slider({ thumbLabels, className, value, defaultValue, disabled, 
           aria-label={thumbLabels?.[index]}
           aria-labelledby={thumbLabels?.[index] ? undefined : labelId}
           className={cn(
-            "block size-[1.125rem] rounded-full border border-border-strong bg-white bg-linear-to-b from-white to-[#f1f1f4] shadow-raised",
+            "block size-[1.125rem] rounded-full border border-border-strong bg-white shadow-raised",
             "cursor-grab transition-[scale,box-shadow] duration-100 hover:scale-110 active:scale-95 active:cursor-grabbing focus-ring",
             "data-disabled:cursor-default data-disabled:hover:scale-100",
           )}

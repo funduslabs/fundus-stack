@@ -47,7 +47,7 @@ export function PageHeader({
       {breadcrumb}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance text-fg">{title}</h1>
+          <h1 className="text-2xl font-display font-medium tracking-display text-balance text-fg">{title}</h1>
           {description && <p className="max-w-2xl text-md text-fg-muted">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -79,7 +79,7 @@ export function PageSection({
     <section
       data-slot="page-section"
       className={cn(
-        "engraved-t py-8 first:border-t-0 first:pt-0 first:shadow-none",
+        "rule-t py-8 first:border-t-0 first:pt-0 first:shadow-none",
         layout === "split" && "grid gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-10",
         className,
       )}
@@ -87,7 +87,7 @@ export function PageSection({
     >
       <div className={cn("flex items-start justify-between gap-4", layout === "stacked" && "mb-5")}>
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-md font-semibold tracking-tight text-fg">{title}</h2>
+          <h2 className="text-md font-display font-medium tracking-display text-fg">{title}</h2>
           {description && <p className="text-base text-fg-muted">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

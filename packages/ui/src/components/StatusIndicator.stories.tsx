@@ -6,7 +6,10 @@ const meta = {
   component: StatusIndicator,
   args: { tone: "success", live: true, children: "Connected" },
   argTypes: {
-    tone: { control: "select", options: ["neutral", "accent", "success", "warning", "danger", "info"] },
+    tone: {
+      control: "select",
+      options: ["neutral", "data", "accent", "success", "warning", "danger", "info"],
+    },
   },
 } satisfies Meta<typeof StatusIndicator>;
 
@@ -21,7 +24,7 @@ export const Tones: Story = {
       <StatusIndicator tone="success" live>
         Gateway online
       </StatusIndicator>
-      <StatusIndicator tone="accent" live>
+      <StatusIndicator tone="data" live>
         Syncing members
       </StatusIndicator>
       <StatusIndicator tone="warning">Degraded latency</StatusIndicator>

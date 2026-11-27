@@ -50,10 +50,12 @@
     "tailwind-merge": "catalog:"
   },
   "devDependencies": {
-    "@fontsource-variable/hubot-sans": "catalog:",
-    "@fontsource-variable/ibm-plex-sans": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/hanken-grotesk": "catalog:",
     "@fontsource-variable/inter": "catalog:",
-    "@fontsource/ibm-plex-mono": "catalog:",
+    "@fontsource-variable/schibsted-grotesk": "catalog:",
+    "@fontsource/dm-mono": "catalog:",
+    "@fontsource/space-mono": "catalog:",
     "@fundus/tsconfig": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",

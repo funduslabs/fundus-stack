@@ -20,7 +20,7 @@ function Section({
 }) {
   return (
     <section className="mb-10">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-lg font-display font-medium tracking-display">{title}</h2>
       <p className="mb-4 text-base text-fg-muted">{description}</p>
       {children}
     </section>
@@ -64,13 +64,44 @@ const groups: { title: string; description: string; swatches: [string, string][]
     ],
   },
   {
+    title: "Primary",
+    description: "Ink for the main action of a view: ink on paper, paper on ink in dark mode.",
+    swatches: [
+      ["primary", "bg-primary"],
+      ["primary-hover", "bg-primary-hover"],
+      ["on-primary", "bg-on-primary"],
+    ],
+  },
+  {
     title: "Accent",
-    description: "The brand colour. Override --fui-accent* to rebrand a product.",
+    description:
+      "Orange, for what you act on: focus, checked controls, the active tab, links, selection. Not a fill behind text. Override --fui-accent* to rebrand a product.",
     swatches: [
       ["accent", "bg-accent"],
       ["accent-hover", "bg-accent-hover"],
       ["accent-subtle", "bg-accent-subtle"],
       ["accent-fg", "bg-accent-fg"],
+    ],
+  },
+  {
+    title: "Data",
+    description: "Chalkboard green, for what you read: charts, progress, status, informational badges.",
+    swatches: [
+      ["data", "bg-data"],
+      ["data-muted", "bg-data-muted"],
+      ["data-subtle", "bg-data-subtle"],
+      ["data-fg", "bg-data-fg"],
+    ],
+  },
+  {
+    title: "Spectrum",
+    description: "Mint to chalkboard with one orange step, used in hard-edged bands (the spectrum utility).",
+    swatches: [
+      ["spectrum-1", "bg-spectrum-1"],
+      ["spectrum-2", "bg-spectrum-2"],
+      ["spectrum-3", "bg-spectrum-3"],
+      ["spectrum-4", "bg-spectrum-4"],
+      ["spectrum-5", "bg-spectrum-5"],
     ],
   },
   {
@@ -119,13 +150,18 @@ const sizes = [
 
 export const Typography: Story = {
   render: () => (
-    <Section title="Type scale" description="Product-UI scale with a 14px body, set in Inter.">
+    <Section
+      title="Type scale"
+      description="Product-UI scale with a 14px body. Headings in Geist, body in Inter."
+    >
       <div className="flex flex-col gap-3">
         {sizes.map(([className, size]) => (
           <div key={className} className="flex items-baseline gap-6">
             <code className="w-28 shrink-0 font-mono text-sm text-fg-muted">{className}</code>
             <span className="w-24 shrink-0 text-sm text-fg-muted">{size}</span>
-            <span className={`${className} font-medium tracking-tight`}>Governed AI for every team</span>
+            <span className={`${className} font-display font-medium tracking-display`}>
+              Governed AI for every team
+            </span>
           </div>
         ))}
       </div>

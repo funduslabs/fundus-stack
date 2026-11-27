@@ -8,11 +8,12 @@ Decisions that apply to more than one repository are global ADRs (`G-NNNN`) in
 the [workspace repository](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md)
 (ADR G-0009).
 
-| #    | Decision                                               | Status                 |
-| ---- | ------------------------------------------------------ | ---------------------- |
-| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)     | accepted, backend open |
-| 0007 | [Design system in @fundus/ui](./0007-design-system.md) | proposed               |
+| #    | Decision                                                          | Status                 |
+| ---- | ----------------------------------------------------------------- | ---------------------- |
+| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)                | accepted, backend open |
+| 0007 | [Design system in @fundus/ui](./0007-design-system.md)            | proposed               |
+| 0009 | [Flat, warm visual language](./0009-flat-warm-visual-language.md) | proposed               |
 
 Moved to the workspace (stubs keep the old links working): 0001 → G-0001,
 0002 → G-0002, 0004 → G-0004, 0005 → G-0005, 0006 → G-0006, 0008 → G-0008.
-The next local number is 0009.
+The next local number is 0010.

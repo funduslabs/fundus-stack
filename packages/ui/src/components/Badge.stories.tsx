@@ -7,7 +7,10 @@ const meta = {
   component: Badge,
   args: { children: "Active", tone: "success", dot: true },
   argTypes: {
-    tone: { control: "select", options: ["neutral", "accent", "success", "warning", "danger", "info"] },
+    tone: {
+      control: "select",
+      options: ["neutral", "data", "accent", "success", "warning", "danger", "info"],
+    },
   },
 } satisfies Meta<typeof Badge>;
 
@@ -20,6 +23,7 @@ export const Tones: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="neutral">Draft</Badge>
+      <Badge tone="data">12 servers</Badge>
       <Badge tone="accent">New</Badge>
       <Badge tone="success">Approved</Badge>
       <Badge tone="warning">Pending review</Badge>

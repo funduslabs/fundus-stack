@@ -23,7 +23,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          "panel-sheen z-50 w-80 rounded-lg border border-border bg-surface-raised p-4 text-fg shadow-popover outline-none",
+          "z-50 w-80 rounded-lg border border-border bg-surface-raised p-4 text-fg shadow-popover outline-none",
           "origin-(--radix-popover-content-transform-origin) data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
           className,
         )}

@@ -7,21 +7,19 @@ import { Spinner } from "./Spinner.tsx";
 export const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap border font-medium",
-    "transition-[background-color,border-color,box-shadow,color,translate] duration-100 ease-out",
-    "focus-ring active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    "transition-[background-color,border-color,color] duration-100 ease-out",
+    "focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
-        primary:
-          "border-transparent bg-accent bg-linear-to-b from-white/12 to-white/0 text-on-accent shadow-accent hover:bg-accent-hover active:shadow-accent-pressed",
+        primary: "border-transparent bg-primary text-on-primary hover:bg-primary-hover",
         secondary:
-          "border-border bg-control key-sheen text-fg shadow-raised hover:border-border-strong hover:bg-control-hover active:shadow-pressed",
+          "border-border bg-control text-fg hover:border-border-strong hover:bg-control-hover active:bg-active",
         ghost:
           "border-transparent bg-transparent text-fg-muted hover:bg-hover hover:text-fg active:bg-active",
-        danger:
-          "border-transparent bg-danger bg-linear-to-b from-white/12 to-white/0 text-white shadow-accent hover:bg-danger-hover active:shadow-accent-pressed",
+        danger: "border-transparent bg-danger text-white hover:bg-danger-hover",
       },
       /*
        * The bottom padding is an optical correction: mixed-case labels on a
