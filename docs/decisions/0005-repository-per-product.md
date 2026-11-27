@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-11-27
 - Amends: [0001](./0001-repository-tooling.md) (one monorepo for everything)
+- Amended by: [0008](./0008-platform-and-module-federation.md) (fundusstack ships the platform apps;
+  private products and Fundus Cloud get their own repositories)
 
 ## Context
 

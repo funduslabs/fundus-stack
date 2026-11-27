@@ -20,21 +20,24 @@ Read first: `docs/architecture.md`, then `docs/conventions.md`.
 
 ## Repositories
 
-| Repository      | Contents                                                     |
-| --------------- | ------------------------------------------------------------ |
-| `fundusstack`   | Shared packages `@fundus/*`, stack-wide conventions and ADRs |
-| `fundus-<slug>` | One product: apps, product SDKs, public product docs, ADRs   |
+| Repository       | Contents                                                     |
+| ---------------- | ------------------------------------------------------------ |
+| `fundusstack`    | Shared packages `@fundus/*`, stack-wide conventions and ADRs |
+| `fundus-<slug>`  | One product: apps, product SDKs, public product docs, ADRs   |
+| `fundusplatform` | Private: Fundus Cloud services, extensions, cloud deployment |
 
 Products depend on published `@fundus/*` versions (ADR 0005). Product
 planning and everything confidential happens outside the public repositories.
 
 ## Layout
 
-| Path              | Contents                                                   |
-| ----------------- | ---------------------------------------------------------- |
-| `packages/`       | Shared building blocks: `tsconfig`, `core` → `auth` → `ui` |
-| `docs/`           | Architecture, conventions, ADRs (`docs/decisions/`)        |
-| `.agents/skills/` | Step-by-step workflows (see below)                         |
+| Path              | Contents                                                                |
+| ----------------- | ----------------------------------------------------------------------- |
+| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR 0008) |
+| `packages/`       | Production building blocks: `core` → `auth` → `ui`                      |
+| `tooling/`        | Development packages: `tsconfig`, build presets (planned)               |
+| `docs/`           | Architecture, conventions, ADRs (`docs/decisions/`)                     |
+| `.agents/skills/` | Step-by-step workflows (see below)                                      |
 
 ## Reusable code becomes a module
 

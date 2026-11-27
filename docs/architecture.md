@@ -14,23 +14,29 @@ organisations**. Architecturally, three rules shape everything:
 
 ## Repositories
 
-([ADR 0005](./decisions/0005-repository-per-product.md))
+([ADR 0005](./decisions/0005-repository-per-product.md), amended by
+[ADR 0008](./decisions/0008-platform-and-module-federation.md))
 
 ```
-fundusstack/            this repository: shared building blocks, conventions, ADRs
-  packages/             @fundus/tsconfig, core, auth, ui, ... (published to npm)
-  docs/
+fundusstack/            this repository (public): the platform and the building blocks
+  apps/                 module-platform, service-platform
+  packages/             production packages @fundus/core, auth, ui, ... (published to npm)
+  tooling/              development packages @fundus/tsconfig, build, testing, ...
+  deploy/               fundus-platform chart, local compose setup
 
-fundus-<slug>/          one repository per product, e.g. fundus-mcp-gateway
-  apps/                 deployables: API, web UI, workers
-  packages/             product SDKs, e.g. @fundus/mcp-gateway-sdk (published)
-  docs/decisions/       product ADRs
+fundus-<slug>/          one repository per product, public or private, e.g. fundus-mcp-gateway
+  apps/                 module-<slug> (frontend), service-<slug> (backend)
+  packages/             <slug>-contracts, <slug>-sdk (published)
+  deploy/               open-source bundle
+
+fundusplatform/         private: Fundus Cloud services, extensions, cloud deployment
 ```
 
+Dependencies point one way: `fundusplatform` → `fundus-<slug>` → `fundusstack`.
 Products depend on **published** `@fundus/*` versions. During local
 development, link a sibling checkout (`pnpm link ../fundusstack/packages/<name>`).
 All repositories share the same tooling, `pnpm check`, Snyk and Renovate
-(ADR 0001, ADR 0006).
+(ADR 0001, ADR 0006). Folder layouts and names: [conventions](./conventions.md).
 
 ## First product
 
@@ -39,10 +45,25 @@ every shared building block, so the planned packages below are extracted from
 its requirements: anything useful beyond MCP becomes a shared package here
 that the gateway consumes.
 
+## Runtime structure
+
+([ADR 0008](./decisions/0008-platform-and-module-federation.md), proposed;
+[diagram](./decisions/assets/0008-platform-architecture.html))
+
+- The **platform** is the core: `module-platform` is the frontend host (app
+  shell), `service-platform` its backend for login, SSO, users, tenants, roles
+  and logging.
+- Every **product** is a `module-<slug>` (a Module Federation remote loaded by
+  the platform) plus a `service-<slug>` with its own database.
+- The open-source edition composes the platform and one product into one
+  bundle. Fundus Cloud runs the same images together and adds Cloud services
+  and plugins through extension points (slots, hooks, `AuthProvider`,
+  `FundusEvent`).
+
 ## Layers and dependency rules
 
 ```
- fundus-<slug>/apps/*      deployables of a product: API, web UI, workers
+ fundus-<slug>/apps/*      deployables of a product: module-<slug>, service-<slug>
       │
  fundus-<slug>/packages/*  product libraries and SDKs (e.g. @fundus/mcp-gateway-sdk)
       │
@@ -60,21 +81,31 @@ that the gateway consumes.
 
 ## Shared building blocks
 
-| Package                | Status    | What it gives every product                                                      |
-| ---------------------- | --------- | -------------------------------------------------------------------------------- |
-| `@fundus/tsconfig`     | available | Strict TypeScript configs                                                        |
-| `@fundus/core`         | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
-| `@fundus/auth`         | available | `Principal`, `Session`, `AuthMethod`, `definePolicy` (RBAC), `AuthProvider`      |
-| `@fundus/ui`           | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)          |
-| `@fundus/server`       | planned   | HTTP server kit: auth middleware, error mapping, health checks, OpenAPI          |
-| `@fundus/db`           | planned   | PostgreSQL access, migrations, tenant scoping                                    |
-| `@fundus/events`       | planned   | Publishing/consuming `FundusEvent`s (outbox, webhooks, queue adapters)           |
-| `@fundus/auth-server`  | planned   | Concrete `AuthProvider`: sessions, OIDC, SAML, SCIM, JML, JIT (see ADR 0003)     |
-| `@fundus/policy`       | planned   | Attribute-based decisions (Cedar), simulation, observe mode                      |
-| `@fundus/approvals`    | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                |
-| `@fundus/secrets`      | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                      |
-| `@fundus/connectors-*` | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products              |
-| `@fundus/app-shell`    | planned   | `AppShell` from `ui` wired to auth: tenant switcher, user menu, product switcher |
+| Package                 | Status    | What it gives every product                                                                  |
+| ----------------------- | --------- | -------------------------------------------------------------------------------------------- |
+| `@fundus/tsconfig`      | available | Strict TypeScript configs (development package, moves to `tooling/`)                         |
+| `@fundus/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`             |
+| `@fundus/auth`          | available | `Principal`, `Session`, `AuthMethod`, `definePolicy` (RBAC), `AuthProvider`                  |
+| `@fundus/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                      |
+| `@fundus/server`        | planned   | HTTP server kit: auth middleware, error mapping, health checks, OpenAPI                      |
+| `@fundus/db`            | planned   | PostgreSQL access, migrations, tenant scoping                                                |
+| `@fundus/events`        | planned   | Publishing/consuming `FundusEvent`s: ports and helpers                                       |
+| `@fundus/events-server` | planned   | Outbox, webhooks, queue adapters for `FundusEvent`s                                          |
+| `@fundus/auth-server`   | planned   | Concrete `AuthProvider`: sessions, OIDC, SAML, SCIM, JML, JIT (see ADR 0003)                 |
+| `@fundus/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                  |
+| `@fundus/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                            |
+| `@fundus/secrets`       | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                                  |
+| `@fundus/connectors-*`  | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                          |
+| `@fundus/manifest`      | planned   | Product manifest schema and validation (ADR 0008)                                            |
+| `@fundus/module-sdk`    | planned   | What a product module uses inside the platform: `defineModule()`, `usePlatform()` (ADR 0008) |
+| `@fundus/plugin-sdk`    | planned   | Writing plugins: `defineUiPlugin()`, `defineHook()` (ADR 0008)                               |
+| `@fundus/build`         | planned   | Development: Vite and Module Federation presets for the platform and product modules         |
+| `@fundus/testing`       | planned   | Development: fake platform, test principal, test tenant                                      |
+| `create-fundus`         | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                              |
+
+The platform itself is not a package: `apps/module-platform` and
+`apps/service-platform` in this repository, published as container images and
+the `fundus-platform` Helm chart (ADR 0008).
 
 ## Integration contracts
 
