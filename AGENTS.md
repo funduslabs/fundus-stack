@@ -89,6 +89,7 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 | ----------------------- | ------------------------------------------------------------------- |
 | `shared-package`        | Creating or extending a shared building block in `packages/`        |
 | `architecture-decision` | Changing an integration contract or making a cross-cutting decision |
+| `feature-idea`          | Sharpening a new feature idea and filing it in a Linear project     |
 
 ## Rules
 
