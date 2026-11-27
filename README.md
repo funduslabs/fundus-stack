@@ -23,7 +23,7 @@ a central audit trail, compliance features, additional login methods and SLAs.
 | ----------------------------------------- | -------------------------------------------------------------------------------- |
 | [`@fundus/core`](./packages/core)         | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
 | [`@fundus/auth`](./packages/auth)         | `Principal`, `Session`, `AuthMethod`, RBAC (`definePolicy`), `AuthProvider`      |
-| [`@fundus/ui`](./packages/ui)             | Shared `LoginScreen`                                                             |
+| [`@fundus/ui`](./packages/ui)             | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)  |
 | [`@fundus/tsconfig`](./packages/tsconfig) | Strict TypeScript configs                                                        |
 
 More are planned, see [docs/architecture.md](./docs/architecture.md).
@@ -44,6 +44,7 @@ pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint
 | `pnpm knip`                         | Unused files, exports and dependencies     |
 | `pnpm sherif`                       | Monorepo `package.json` consistency        |
 | `pnpm publint`                      | Builds, then checks the packed packages    |
+| `pnpm storybook`                    | Storybook of `@fundus/ui` on port 6006     |
 | `pnpm changeset`                    | Records a change for the next release      |
 
 Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md).

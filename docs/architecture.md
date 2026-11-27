@@ -46,7 +46,7 @@ that the gateway consumes.
       │
  fundus-<slug>/packages/*  product libraries and SDKs (e.g. @fundus/mcp-gateway-sdk)
       │
- packages/ui               shared React components, LoginScreen
+ packages/ui               design system: components, layouts, LoginScreen
       │
  packages/auth             principals, sessions, login methods, RBAC
       │
@@ -65,7 +65,7 @@ that the gateway consumes.
 | `@fundus/tsconfig`     | available | Strict TypeScript configs                                                        |
 | `@fundus/core`         | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
 | `@fundus/auth`         | available | `Principal`, `Session`, `AuthMethod`, `definePolicy` (RBAC), `AuthProvider`      |
-| `@fundus/ui`           | available | `LoginScreen` (shared, still unstyled); design system comes later                |
+| `@fundus/ui`           | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)          |
 | `@fundus/server`       | planned   | HTTP server kit: auth middleware, error mapping, health checks, OpenAPI          |
 | `@fundus/db`           | planned   | PostgreSQL access, migrations, tenant scoping                                    |
 | `@fundus/events`       | planned   | Publishing/consuming `FundusEvent`s (outbox, webhooks, queue adapters)           |
@@ -74,7 +74,7 @@ that the gateway consumes.
 | `@fundus/approvals`    | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                |
 | `@fundus/secrets`      | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                      |
 | `@fundus/connectors-*` | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products              |
-| `@fundus/app-shell`    | planned   | Common layout: navigation, tenant switcher, user menu, product switcher          |
+| `@fundus/app-shell`    | planned   | `AppShell` from `ui` wired to auth: tenant switcher, user menu, product switcher |
 
 ## Integration contracts
 

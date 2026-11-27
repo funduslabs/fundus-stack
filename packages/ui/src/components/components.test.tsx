@@ -1,0 +1,177 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Button } from "./Button.tsx";
+import { CopyButton } from "./CopyButton.tsx";
+import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { Field } from "./Field.tsx";
+import { Input } from "./Input.tsx";
+import { Pagination } from "./Pagination.tsx";
+import { Switch } from "./Switch.tsx";
+import { cn } from "../lib/cn.ts";
+
+afterEach(cleanup);
+
+describe("cn", () => {
+  it("lets later classes win, including custom tokens", () => {
+    expect(cn("px-2 text-fg", "px-4 text-fg-muted")).toBe("px-4 text-fg-muted");
+    expect(cn("shadow-raised", "shadow-pressed")).toBe("shadow-pressed");
+    expect(cn("text-base text-fg", "text-sm")).toBe("text-fg text-sm");
+  });
+});
+
+describe("Button", () => {
+  it("is disabled and busy while loading", () => {
+    render(<Button loading>Save</Button>);
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("defaults to type=button so it never submits forms by accident", () => {
+    render(<Button>Save</Button>);
+    expect(screen.getByRole("button").getAttribute("type")).toBe("button");
+  });
+});
+
+describe("Field", () => {
+  it("labels the control and wires description and error", () => {
+    render(
+      <Field label="Endpoint" description="HTTPS only" error="Invalid URL" required>
+        <Input />
+      </Field>,
+    );
+    const input = screen.getByLabelText(/Endpoint/);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.hasAttribute("required")).toBe(true);
+    const describedBy = (input.getAttribute("aria-describedby") ?? "").split(" ");
+    const texts = describedBy.map((id) => document.getElementById(id)?.textContent);
+    expect(texts).toEqual(["HTTPS only", "Invalid URL"]);
+  });
+
+  it("works for button-based controls such as Switch", () => {
+    render(
+      <Field label="Observe mode" orientation="horizontal">
+        <Switch />
+      </Field>,
+    );
+    const control = screen.getByRole("switch", { name: "Observe mode" });
+    fireEvent.click(screen.getByText("Observe mode"));
+    expect(control.getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+// Page buttons and ellipses (role queries skip the aria-hidden ellipses).
+const pages = () => [...document.querySelectorAll("li")].map((item) => item.textContent).slice(1, -1);
+
+describe("Pagination", () => {
+  it("shows all pages when there are few", () => {
+    render(<Pagination page={2} pageCount={5} onPageChange={() => {}} />);
+    expect(pages()).toEqual(["1", "2", "3", "4", "5"]);
+  });
+
+  it("collapses distant pages into ellipses", () => {
+    render(<Pagination page={10} pageCount={20} onPageChange={() => {}} />);
+    expect(pages()).toEqual(["1", "…", "9", "10", "11", "…", "20"]);
+  });
+
+  it("marks the current page and moves to neighbours", () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    render(<Pagination page={1} pageCount={3} onPageChange={onPageChange} />);
+    expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(onPageChange).toHaveBeenCalledWith(2);
+  });
+});
+
+describe("DataTable", () => {
+  interface Row {
+    id: string;
+    name: string;
+  }
+  const rows: Row[] = [
+    { id: "a", name: "alpha" },
+    { id: "b", name: "beta" },
+  ];
+  const columns: DataTableColumn<Row>[] = [
+    { id: "name", header: "Name", sortable: true, cell: (row) => row.name },
+  ];
+
+  it("cycles sorting asc → desc → none", () => {
+    const onSortChange = vi.fn<(sort: DataTableSort | null) => void>();
+    const { rerender } = render(
+      <DataTable
+        caption="Rows"
+        columns={columns}
+        rows={rows}
+        getRowId={(row) => row.id}
+        onSortChange={onSortChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
+    expect(onSortChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "asc" });
+
+    rerender(
+      <DataTable
+        caption="Rows"
+        columns={columns}
+        rows={rows}
+        getRowId={(row) => row.id}
+        sort={{ columnId: "name", direction: "asc" }}
+        onSortChange={onSortChange}
+      />,
+    );
+    expect(screen.getByRole("columnheader").getAttribute("aria-sort")).toBe("ascending");
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
+    expect(onSortChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "desc" });
+  });
+
+  it("selects all rows and names row checkboxes after the row", () => {
+    const onSelectedRowIdsChange = vi.fn<(ids: Set<string>) => void>();
+    render(
+      <DataTable
+        caption="Rows"
+        columns={columns}
+        rows={rows}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+        selectedRowIds={new Set(["a"])}
+        onSelectedRowIdsChange={onSelectedRowIdsChange}
+      />,
+    );
+    expect(screen.getByRole("checkbox", { name: "Select all rows" }).getAttribute("aria-checked")).toBe(
+      "mixed",
+    );
+    expect(screen.getByRole("checkbox", { name: "Select alpha" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all rows" }));
+    expect(onSelectedRowIdsChange).toHaveBeenCalledWith(new Set(["a", "b"]));
+  });
+
+  it("shows the empty state", () => {
+    render(
+      <DataTable
+        caption="Rows"
+        columns={columns}
+        rows={[]}
+        getRowId={(row) => row.id}
+        emptyState="Nothing here"
+      />,
+    );
+    expect(screen.getByText("Nothing here")).toBeTruthy();
+  });
+});
+
+describe("CopyButton", () => {
+  it("writes the value to the clipboard and confirms", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const onCopied = vi.fn<(value: string) => void>();
+    render(<CopyButton value="srv_123" onCopied={onCopied} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    });
+    expect(writeText).toHaveBeenCalledWith("srv_123");
+    expect(onCopied).toHaveBeenCalledWith("srv_123");
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+});

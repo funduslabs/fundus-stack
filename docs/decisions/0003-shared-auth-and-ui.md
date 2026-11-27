@@ -16,6 +16,7 @@ login experience. Building this per product would be slow and inconsistent.
 - `@fundus/ui` ships the single `LoginScreen`, configured by product name,
   logo, labels and the same `AuthMethod` list the backend uses.
 - Visual design and branding (customer corporate design) come later; the component is intentionally unstyled until then.
+  Superseded for the UI part by [ADR 0007](./0007-design-system.md): `@fundus/ui` is now the design system.
 
 ## Open
 

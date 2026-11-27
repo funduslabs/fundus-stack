@@ -10,5 +10,5 @@
     "import/no-cycle": "error",
     "react/react-in-jsx-scope": "off"
   },
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**"]
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]
 }

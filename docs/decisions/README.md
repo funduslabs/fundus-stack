@@ -12,3 +12,4 @@ the docs it affects.
 | 0004 | [Open source and Fundus Cloud](./0004-open-source-and-cloud.md)                                  | accepted               |
 | 0005 | [One repository per product](./0005-repository-per-product.md)                                   | accepted               |
 | 0006 | [Repository hygiene and dependency updates](./0006-repository-hygiene-and-dependency-updates.md) | accepted               |
+| 0007 | [Design system in @fundus/ui](./0007-design-system.md)                                           | proposed               |

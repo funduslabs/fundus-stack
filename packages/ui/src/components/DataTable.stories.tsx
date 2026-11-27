@@ -1,0 +1,158 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Server } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Avatar } from "./Avatar.tsx";
+import { Badge } from "./Badge.tsx";
+import { Button } from "./Button.tsx";
+import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { EmptyState } from "./EmptyState.tsx";
+
+interface McpServer {
+  id: string;
+  name: string;
+  status: "healthy" | "degraded" | "offline";
+  tools: number;
+  owner: string;
+  lastSeenMinutes: number;
+}
+
+const servers: McpServer[] = [
+  {
+    id: "srv_1",
+    name: "github-production",
+    status: "healthy",
+    tools: 24,
+    owner: "Ada Lovelace",
+    lastSeenMinutes: 1,
+  },
+  { id: "srv_2", name: "warehouse", status: "degraded", tools: 6, owner: "Alan Turing", lastSeenMinutes: 4 },
+  { id: "srv_3", name: "teams", status: "healthy", tools: 11, owner: "Grace Hopper", lastSeenMinutes: 2 },
+  { id: "srv_4", name: "jira", status: "offline", tools: 18, owner: "Ken Thompson", lastSeenMinutes: 312 },
+  {
+    id: "srv_5",
+    name: "confluence",
+    status: "healthy",
+    tools: 9,
+    owner: "Barbara Liskov",
+    lastSeenMinutes: 1,
+  },
+];
+
+const statusTone = { healthy: "success", degraded: "warning", offline: "danger" } as const;
+
+const columns: DataTableColumn<McpServer>[] = [
+  {
+    id: "name",
+    header: "Name",
+    sortable: true,
+    cell: (server) => <span className="font-medium">{server.name}</span>,
+  },
+  {
+    id: "status",
+    header: "Status",
+    sortable: true,
+    cell: (server) => (
+      <Badge tone={statusTone[server.status]} dot>
+        {server.status[0]?.toUpperCase() + server.status.slice(1)}
+      </Badge>
+    ),
+  },
+  { id: "tools", header: "Tools", sortable: true, align: "end", cell: (server) => server.tools },
+  {
+    id: "owner",
+    header: "Owner",
+    cell: (server) => (
+      <span className="flex items-center gap-2 text-fg-muted">
+        <Avatar name={server.owner} size="sm" /> {server.owner}
+      </span>
+    ),
+  },
+  {
+    id: "lastSeen",
+    header: "Last seen",
+    sortable: true,
+    align: "end",
+    cell: (server) => (
+      <span className="text-fg-muted tabular-nums">
+        {server.lastSeenMinutes < 60
+          ? `${server.lastSeenMinutes} min ago`
+          : `${Math.round(server.lastSeenMinutes / 60)} h ago`}
+      </span>
+    ),
+  },
+];
+
+const sortValue: Record<string, (server: McpServer) => string | number> = {
+  name: (server) => server.name,
+  status: (server) => server.status,
+  tools: (server) => server.tools,
+  lastSeen: (server) => server.lastSeenMinutes,
+};
+
+const meta = {
+  title: "Data display/DataTable",
+  component: DataTable,
+  decorators: [
+    (Story) => (
+      <div className="w-[48rem] rounded-xl border border-border bg-surface shadow-card">{Story()}</div>
+    ),
+  ],
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj;
+
+export const Default: Story = {
+  render: function DefaultStory() {
+    const [sort, setSort] = useState<DataTableSort | null>({ columnId: "name", direction: "asc" });
+    const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["srv_2"]));
+    // In a product, sorting usually happens on the server.
+    const rows = useMemo(() => {
+      if (!sort) return servers;
+      const value = sortValue[sort.columnId] ?? (() => 0);
+      return servers.toSorted((a, b) => {
+        const order = value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0;
+        return sort.direction === "asc" ? order : -order;
+      });
+    }, [sort]);
+    return (
+      <DataTable
+        caption="MCP servers"
+        columns={columns}
+        rows={rows}
+        getRowId={(server) => server.id}
+        getRowLabel={(server) => server.name}
+        sort={sort}
+        onSortChange={setSort}
+        selectedRowIds={selected}
+        onSelectedRowIdsChange={setSelected}
+      />
+    );
+  },
+};
+
+export const Loading: Story = {
+  render: () => (
+    <DataTable caption="MCP servers" columns={columns} rows={[]} getRowId={(server) => server.id} loading />
+  ),
+};
+
+export const Empty: Story = {
+  render: () => (
+    <DataTable
+      caption="MCP servers"
+      columns={columns}
+      rows={[]}
+      getRowId={(server) => server.id}
+      emptyState={
+        <EmptyState
+          icon={<Server />}
+          title="No servers yet"
+          description="Connect an MCP server to make its tools available to agents."
+          actions={<Button variant="primary">Connect server</Button>}
+          className="py-6"
+        />
+      }
+    />
+  ),
+};
