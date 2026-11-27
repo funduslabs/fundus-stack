@@ -4,7 +4,17 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      shadow: ["raised", "pressed", "sunken", "accent", "accent-pressed", "card", "popover", "dialog"],
+      shadow: [
+        "raised",
+        "pressed",
+        "sunken",
+        "accent",
+        "accent-pressed",
+        "card",
+        "popover",
+        "dialog",
+        "selected",
+      ],
     },
   },
 });

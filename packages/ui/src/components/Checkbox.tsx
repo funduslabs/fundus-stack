@@ -6,7 +6,7 @@ import { useFieldControl } from "./Field.tsx";
 
 /** Shared look of checked, tactile "keys" (checkbox, radio). */
 export const toggleKeyClasses = [
-  "border border-border-strong bg-control shadow-raised transition-[background-color,border-color,box-shadow,scale] duration-100",
+  "border border-border-strong bg-control key-sheen shadow-raised transition-[background-color,border-color,box-shadow,scale] duration-100",
   "hover:border-fg-subtle active:scale-95 focus-ring disabled:pointer-events-none disabled:opacity-50",
   "data-[state=checked]:border-transparent data-[state=checked]:bg-accent data-[state=checked]:bg-linear-to-b data-[state=checked]:from-white/15 data-[state=checked]:to-white/0 data-[state=checked]:text-on-accent data-[state=checked]:shadow-accent",
   "aria-invalid:border-danger",

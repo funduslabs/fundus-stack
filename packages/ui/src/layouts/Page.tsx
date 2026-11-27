@@ -79,7 +79,7 @@ export function PageSection({
     <section
       data-slot="page-section"
       className={cn(
-        "border-t border-border-subtle py-8 first:border-t-0 first:pt-0",
+        "engraved-t py-8 first:border-t-0 first:pt-0 first:shadow-none",
         layout === "split" && "grid gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-10",
         className,
       )}

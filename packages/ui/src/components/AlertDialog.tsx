@@ -22,7 +22,7 @@ export function AlertDialogContent({
         data-slot="alert-dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col",
-          "rounded-xl border border-border bg-surface text-fg shadow-dialog outline-none",
+          "panel-sheen rounded-xl border border-border bg-surface text-fg shadow-dialog outline-none",
           "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
           className,
         )}

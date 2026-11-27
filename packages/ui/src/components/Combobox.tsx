@@ -65,8 +65,9 @@ export function Combobox({
         data-slot="combobox-trigger"
         className={cn(
           fieldBoxVariants({ size }),
-          "justify-between bg-control text-start shadow-raised focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
-          "aria-invalid:border-danger disabled:pointer-events-none disabled:opacity-50",
+          "justify-between bg-control key-sheen text-start shadow-raised focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
+          "aria-invalid:border-danger",
+          "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:bg-none disabled:text-fg-muted disabled:shadow-[0_1px_0_0_var(--fui-lip)] disabled:hover:border-border",
           className,
         )}
         {...control}

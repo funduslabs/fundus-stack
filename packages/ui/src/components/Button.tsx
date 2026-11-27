@@ -17,19 +17,24 @@ export const buttonVariants = cva(
         primary:
           "border-transparent bg-accent bg-linear-to-b from-white/12 to-white/0 text-on-accent shadow-accent hover:bg-accent-hover active:shadow-accent-pressed",
         secondary:
-          "border-border bg-control text-fg shadow-raised hover:border-border-strong hover:bg-control-hover active:shadow-pressed",
+          "border-border bg-control key-sheen text-fg shadow-raised hover:border-border-strong hover:bg-control-hover active:shadow-pressed",
         ghost:
           "border-transparent bg-transparent text-fg-muted hover:bg-hover hover:text-fg active:bg-active",
         danger:
           "border-transparent bg-danger bg-linear-to-b from-white/12 to-white/0 text-white shadow-accent hover:bg-danger-hover active:shadow-accent-pressed",
       },
+      /*
+       * The bottom padding is an optical correction: mixed-case labels on a
+       * bevelled face read low when centred exactly, so the label sits 0.5 to
+       * 1px higher. Icon-only buttons stay geometrically centred.
+       */
       size: {
-        sm: "h-8 gap-1.5 rounded-md px-3 text-sm [&_svg]:size-4",
-        md: "h-9 gap-2 rounded-md px-3.5 text-base [&_svg]:size-4",
-        lg: "h-11 gap-2 rounded-lg px-5 text-md [&_svg]:size-[1.125rem]",
+        sm: "h-8 gap-1.5 rounded-md px-3 pb-px text-sm [&_svg]:size-4",
+        md: "h-9 gap-2 rounded-md px-3.5 pb-0.5 text-base [&_svg]:size-4",
+        lg: "h-11 gap-2 rounded-lg px-5 pb-0.5 text-md [&_svg]:size-[1.125rem]",
       },
       iconOnly: {
-        true: "px-0",
+        true: "p-0",
         false: "",
       },
     },

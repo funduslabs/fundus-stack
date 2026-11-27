@@ -58,7 +58,7 @@ yourself.
 | Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                              |
 | Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `Toaster`, `toast`                                                                     |
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                           |
-| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`                                                                                              |
+| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                |
 | Layouts      | `AppShell`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`          |
 | Screens      | `LoginScreen`                                                                                                                                                                                             |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                   |
@@ -73,6 +73,21 @@ import { LoginScreen } from "@fundus/ui";
   onPasswordSignIn={({ email, password }) => signIn(email, password)}
 />;
 ```
+
+## Materials
+
+Every surface is one of four materials, lit from above, so tactile controls
+never sit on flat paper. Use the same utilities when building product UI:
+
+| Material | Utilities                                                                     | Used by                             |
+| -------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| Chassis  | `surface-chassis` (gradient and grain; `--fui-texture: none` turns grain off) | Canvas, sidebar                     |
+| Panel    | `panel-sheen` + `shadow-card` / `shadow-popover` / `shadow-dialog`            | Cards, dialogs, menus               |
+| Well     | `shadow-sunken`                                                               | Inputs, tracks, code, table headers |
+| Key      | `key-sheen` + `shadow-raised`                                                 | Buttons, toggles, active items      |
+
+Details: `engraved-t` / `engraved-b` (engraved dividers), `label-caps` (printed
+labels), `led` with `--led` (status lights).
 
 ## Branding
 
@@ -97,6 +112,10 @@ The typeface is a token too. For example, to use Hubot Sans
   --fui-font-features: normal;
 }
 ```
+
+Monospace text (IDs, code, `font-mono`) defaults to weight 500, because mono
+faces are drawn thinner than their sans counterparts. Tune it with
+`--fui-mono-weight`.
 
 ## Development
 

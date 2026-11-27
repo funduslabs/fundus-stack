@@ -1,7 +1,7 @@
 /** Styles shared by every floating list: menus, selects, comboboxes, command palette. */
 
 export const menuContentClasses = [
-  "z-50 min-w-52 overflow-hidden rounded-lg border border-border bg-surface-raised p-1.5 text-fg shadow-popover",
+  "panel-sheen z-50 min-w-52 overflow-hidden rounded-lg border border-border bg-surface-raised p-1.5 text-fg shadow-popover",
   "origin-(--radix-popper-transform-origin) data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
 ].join(" ");
 
@@ -17,8 +17,9 @@ export const menuItemClasses = `${menuItemBaseClasses} data-highlighted:bg-hover
 export const menuDangerItemClasses =
   "text-danger-fg data-highlighted:bg-danger-subtle [&_svg]:text-danger-fg";
 
-export const menuLabelClasses = "px-2.5 pt-2 pb-1 text-sm font-medium text-fg-muted";
+export const menuLabelClasses = "label-caps px-2.5 pt-2.5 pb-1";
 
-export const menuSeparatorClasses = "-mx-1.5 my-1.5 h-px bg-border";
+export const menuSeparatorClasses =
+  "-mx-1.5 my-1.5 h-px bg-(--fui-engrave) shadow-[0_1px_0_0_var(--fui-lip)]";
 
 export const menuShortcutClasses = "ml-auto pl-4 text-sm tracking-wide text-fg-muted";

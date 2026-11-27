@@ -20,7 +20,7 @@ export function Label({ required = false, className, children, ...props }: Label
       data-slot="label"
       className={cn(
         "inline-flex items-center gap-1 text-base font-medium text-fg select-none",
-        "peer-disabled:opacity-50 group-data-[disabled=true]/field:opacity-50",
+        "peer-disabled:text-fg-muted group-data-[disabled=true]/field:text-fg-muted",
         className,
       )}
       {...props}

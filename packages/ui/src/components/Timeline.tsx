@@ -37,7 +37,7 @@ export function Timeline({ items, className, ...props }: TimelineProps) {
           <div
             aria-hidden="true"
             className={cn(
-              "relative grid size-7 shrink-0 place-items-center rounded-full border border-border bg-control shadow-raised [&_svg]:size-4",
+              "relative grid size-7 shrink-0 place-items-center rounded-full border border-border bg-control key-sheen shadow-raised [&_svg]:size-4",
               tones[item.tone ?? "neutral"],
             )}
           >

@@ -88,7 +88,7 @@ function ConsoleSidebar({ page, navigate }: { page: ConsolePage; navigate: Navig
     <Sidebar>
       <SidebarHeader>
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-start hover:bg-hover focus-ring">
+          <DropdownMenuTrigger className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-start hover:bg-hover focus-ring">
             <Avatar name="Acme Corp" shape="square" size="md" />
             <span className="flex-1 truncate font-semibold">Acme Corp</span>
             <ChevronsUpDown className="size-3.5 text-fg-subtle" aria-hidden="true" />

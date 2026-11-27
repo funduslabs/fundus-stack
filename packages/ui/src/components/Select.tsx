@@ -40,8 +40,9 @@ export function SelectTrigger({
       className={cn(
         fieldBoxVariants({ size }),
         "justify-between text-start focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
-        "aria-invalid:border-danger disabled:pointer-events-none disabled:opacity-50 data-placeholder:text-fg-muted",
-        "bg-control shadow-raised [&>span]:truncate",
+        "aria-invalid:border-danger data-placeholder:text-fg-muted",
+        "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:bg-none disabled:text-fg-muted disabled:shadow-[0_1px_0_0_var(--fui-lip)] disabled:hover:border-border",
+        "bg-control key-sheen shadow-raised [&>span]:truncate",
         className,
       )}
       {...control}

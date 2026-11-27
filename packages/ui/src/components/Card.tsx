@@ -13,7 +13,7 @@ export function Card({ variant = "raised", className, ...props }: CardProps) {
       data-slot="card"
       className={cn(
         "flex flex-col rounded-xl border text-fg",
-        variant === "raised" && "border-border bg-surface shadow-card",
+        variant === "raised" && "panel-sheen border-border bg-surface shadow-card",
         variant === "outline" && "border-border bg-surface",
         variant === "sunken" && "border-border-subtle bg-surface-sunken shadow-sunken",
         className,
@@ -66,7 +66,7 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "mt-2 flex items-center gap-2 rounded-b-xl border-t border-border-subtle bg-surface-sunken/60 px-5 py-3.5",
+        "engraved-t mt-2 flex items-center gap-2 rounded-b-xl bg-surface-sunken/60 px-5 py-3.5",
         className,
       )}
       {...props}

@@ -79,8 +79,7 @@ export function SidebarGroup({
       </ul>
     </InListContext.Provider>
   );
-  const labelClasses =
-    "flex h-7 min-w-0 flex-1 items-center gap-1.5 px-2.5 text-sm font-medium text-fg-muted";
+  const labelClasses = "label-caps flex h-8 min-w-0 flex-1 items-center gap-1.5 px-3";
 
   if (collapsible && label) {
     return (
@@ -146,10 +145,10 @@ export function SidebarItem({
   const inList = useContext(InListContext);
   const Wrapper = inList ? "li" : "div";
   const classes = cn(
-    "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-md border border-transparent px-2.5 text-start text-base font-medium text-fg-muted",
+    "flex h-9 w-full min-w-0 items-center gap-3 rounded-lg border border-transparent px-3 text-start text-base font-medium text-fg-muted",
     "transition-[background-color,color,box-shadow] duration-100 hover:bg-hover hover:text-fg focus-ring-inset",
-    "aria-[current=page]:border-border aria-[current=page]:bg-control aria-[current=page]:text-fg aria-[current=page]:shadow-raised",
-    "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted aria-[current=page]:[&_svg]:text-fg",
+    "aria-[current=page]:border-border aria-[current=page]:bg-selected aria-[current=page]:text-fg aria-[current=page]:shadow-selected",
+    "[&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:text-fg-muted aria-[current=page]:[&_svg]:text-fg",
     className,
   );
   const shared = { "data-slot": "sidebar-item", "aria-current": active ? ("page" as const) : undefined };

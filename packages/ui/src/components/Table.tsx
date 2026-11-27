@@ -18,7 +18,7 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
+      className={cn("[&_tr]:border-b [&_tr]:border-(--fui-engrave)", className)}
       {...props}
     />
   );
@@ -56,7 +56,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-start align-middle text-sm font-medium whitespace-nowrap text-fg-muted first:pl-5 last:pr-5",
+        "label-caps h-10 bg-surface-sunken/70 px-3 text-start align-middle whitespace-nowrap shadow-[inset_0_1px_2px_0_var(--fui-well-shadow)] first:pl-5 last:pr-5",
         className,
       )}
       {...props}

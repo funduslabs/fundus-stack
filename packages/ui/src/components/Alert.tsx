@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
-const alertVariants = cva("flex items-start gap-3 rounded-lg border p-4 text-base", {
+const alertVariants = cva("flex items-start gap-3 rounded-lg border p-4 text-base shadow-sunken", {
   variants: {
     tone: {
       neutral: "border-border bg-surface-sunken text-fg [&>svg]:text-fg-muted",

@@ -18,9 +18,15 @@ export function Separator({
   if (label && orientation === "horizontal") {
     return (
       <div data-slot="separator" className={cn("flex items-center gap-3", className)}>
-        <SeparatorPrimitive.Root decorative className="h-px flex-1 bg-border" />
+        <SeparatorPrimitive.Root
+          decorative
+          className="h-px flex-1 bg-(--fui-engrave) shadow-[0_1px_0_0_var(--fui-lip)]"
+        />
         <span className="text-sm text-fg-muted">{label}</span>
-        <SeparatorPrimitive.Root decorative className="h-px flex-1 bg-border" />
+        <SeparatorPrimitive.Root
+          decorative
+          className="h-px flex-1 bg-(--fui-engrave) shadow-[0_1px_0_0_var(--fui-lip)]"
+        />
       </div>
     );
   }
@@ -30,8 +36,10 @@ export function Separator({
       orientation={orientation}
       decorative={decorative}
       className={cn(
-        "shrink-0 bg-border",
-        orientation === "horizontal" ? "h-px w-full" : "h-full w-px self-stretch",
+        "shrink-0 bg-(--fui-engrave)",
+        orientation === "horizontal"
+          ? "h-px w-full shadow-[0_1px_0_0_var(--fui-lip)]"
+          : "h-full w-px self-stretch shadow-[1px_0_0_0_var(--fui-lip)]",
         className,
       )}
       {...props}

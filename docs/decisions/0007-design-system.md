@@ -35,8 +35,10 @@ components, layouts and screens.
     use Tailwind, which also gives product code the same utilities.
 - **Branding through variables.** Products and customers override `--fui-accent*`
   (and any other token) without forking components.
-- **Look:** dense, calm product UI with a tactile touch: raised controls, recessed
-  fields, visible pressed states. 14px body text, 36px default controls, Inter.
+- **Look:** dense, calm product UI with a tactile touch. Every surface is one
+  of four materials lit from above (chassis, panel, well, key), with engraved
+  dividers, printed small-caps labels, status LEDs and a subtle grain that
+  products can turn off. 14px body text, 36px default controls, Inter.
 - **Translatable.** Every built-in string can be replaced through `labels`
   props; English is the default.
 - **Storybook** in `packages/ui` documents every component. Every story is also

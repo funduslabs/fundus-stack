@@ -37,9 +37,9 @@ export function SegmentedControlItem({
     <RadioGroupPrimitive.Item
       data-slot="segmented-control-item"
       className={cn(
-        "inline-flex h-full flex-1 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-3 font-medium text-fg-muted",
+        "inline-flex h-full flex-1 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-3 pb-px font-medium text-fg-muted",
         "transition-[background-color,color,box-shadow] duration-100 hover:text-fg focus-ring disabled:pointer-events-none disabled:opacity-50",
-        "data-[state=checked]:border-border data-[state=checked]:bg-control data-[state=checked]:text-fg data-[state=checked]:shadow-raised",
+        "data-[state=checked]:border-border data-[state=checked]:bg-control data-[state=checked]:key-sheen data-[state=checked]:text-fg data-[state=checked]:shadow-raised",
         "text-base group-data-[size=sm]/segmented:px-2.5 group-data-[size=sm]/segmented:text-sm [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}

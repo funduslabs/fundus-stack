@@ -55,7 +55,7 @@ export function AppShell({
     <AppShellContext.Provider value={{ setMobileNavOpen: setOpen, labels }}>
       <div
         data-slot="app-shell"
-        className={cn("flex h-dvh w-full overflow-hidden bg-canvas text-fg", className)}
+        className={cn("surface-chassis flex h-dvh w-full overflow-hidden text-fg", className)}
         {...props}
       >
         <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>
@@ -69,7 +69,7 @@ export function AppShell({
                 if ((event.target as HTMLElement).closest("a[href]")) setOpen(false);
               }}
               className={cn(
-                "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] border-r border-border bg-canvas shadow-dialog outline-none md:hidden",
+                "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] surface-chassis border-r border-border shadow-dialog outline-none md:hidden",
                 "data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left",
               )}
             >
@@ -82,7 +82,7 @@ export function AppShell({
         </DialogPrimitive.Root>
 
         <main className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface shadow-card md:rounded-xl md:border md:border-border">
+          <div className="panel-sheen flex min-h-0 flex-1 flex-col overflow-hidden bg-surface shadow-card md:rounded-xl md:border md:border-border">
             {children}
           </div>
         </main>
@@ -97,10 +97,7 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
   return (
     <header
       data-slot="app-shell-header"
-      className={cn(
-        "flex h-13 shrink-0 items-center gap-2 border-b border-border-subtle px-4 md:px-5",
-        className,
-      )}
+      className={cn("engraved-b flex h-13 shrink-0 items-center gap-2 px-4 md:px-5", className)}
       {...props}
     >
       {shell && (

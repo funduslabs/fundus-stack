@@ -4,7 +4,7 @@ import { Children, type ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
 const avatarVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white bg-linear-to-b from-white/20 to-white/0 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.3),inset_0_0_0_1px_rgb(0_0_0/0.12)]",
   {
     variants: {
       size: {

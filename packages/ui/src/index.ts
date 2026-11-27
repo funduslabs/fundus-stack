@@ -135,6 +135,7 @@ export {
   PopoverTrigger,
 } from "./components/Popover.tsx";
 export { Progress, type ProgressProps } from "./components/Progress.tsx";
+export { Readout, type ReadoutProps } from "./components/Readout.tsx";
 export {
   RadioGroup,
   RadioGroupItem,
@@ -174,6 +175,7 @@ export {
 export { Skeleton } from "./components/Skeleton.tsx";
 export { Slider, type SliderProps } from "./components/Slider.tsx";
 export { Spinner, type SpinnerProps } from "./components/Spinner.tsx";
+export { StatusIndicator, type StatusIndicatorProps } from "./components/StatusIndicator.tsx";
 export { Switch, type SwitchProps } from "./components/Switch.tsx";
 export {
   Table,

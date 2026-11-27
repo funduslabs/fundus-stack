@@ -19,7 +19,7 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
 
 export function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div className="flex items-center gap-2.5 border-b border-border px-4" data-slot="command-input">
+    <div className="engraved-b flex items-center gap-2.5 px-4" data-slot="command-input">
       <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
       <CommandPrimitive.Input
         className={cn(
@@ -55,7 +55,7 @@ export function CommandGroup({ className, ...props }: ComponentProps<typeof Comm
     <CommandPrimitive.Group
       className={cn(
         "overflow-hidden [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1",
-        "[&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-muted",
+        "[&_[cmdk-group-heading]]:label-caps",
         className,
       )}
       {...props}
@@ -121,7 +121,7 @@ export function CommandDialog({ title, footer, commandProps, children, ...props 
           aria-describedby={undefined}
           className={cn(
             "fixed top-[14vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-[40rem] -translate-x-1/2 overflow-hidden",
-            "rounded-xl border border-border bg-surface-raised shadow-dialog outline-none",
+            "panel-sheen rounded-xl border border-border bg-surface-raised shadow-dialog outline-none",
             "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
           )}
         >
@@ -132,7 +132,7 @@ export function CommandDialog({ title, footer, commandProps, children, ...props 
             {children}
           </Command>
           {footer && (
-            <div className="flex items-center gap-3 border-t border-border bg-surface-sunken/60 px-4 py-2.5 text-sm text-fg-muted">
+            <div className="engraved-t flex items-center gap-3 bg-surface-sunken/60 px-4 py-2.5 text-sm text-fg-muted">
               {footer}
             </div>
           )}

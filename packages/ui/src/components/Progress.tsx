@@ -30,7 +30,7 @@ export function Progress({
       value={value}
       max={max}
       className={cn(
-        "relative w-full overflow-hidden rounded-full bg-surface-sunken shadow-pressed",
+        "relative w-full overflow-hidden rounded-full bg-surface-sunken shadow-sunken",
         size === "md" ? "h-2" : "h-1",
         className,
       )}

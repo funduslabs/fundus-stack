@@ -10,7 +10,7 @@ export const fieldBoxVariants = cva(
     "transition-[border-color,box-shadow] duration-100 hover:border-border-strong",
     "focus-within:border-accent focus-within:inset-ring-1 focus-within:inset-ring-accent focus-within:outline-hidden",
     "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:focus-within:inset-ring-danger",
-    "has-disabled:pointer-events-none has-disabled:opacity-50",
+    "has-disabled:cursor-not-allowed has-disabled:border-border has-disabled:bg-surface-sunken has-disabled:bg-none has-disabled:text-fg-muted has-disabled:shadow-[0_1px_0_0_var(--fui-lip)] has-disabled:hover:border-border",
   ],
   {
     variants: {
@@ -60,7 +60,7 @@ export function Input({
       {leading && <span className="flex shrink-0 items-center text-fg-subtle">{leading}</span>}
       <input
         className={cn(
-          "h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle",
+          "h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle disabled:cursor-not-allowed",
           "file:mr-2 file:cursor-pointer file:border-0 file:bg-transparent file:font-medium file:text-fg",
           inputClassName,
         )}
@@ -102,7 +102,8 @@ export function Textarea({
         "min-h-24 w-full min-w-0 resize-y rounded-md border border-border bg-field px-3 py-2 text-base text-fg shadow-sunken",
         "transition-[border-color,box-shadow] duration-100 placeholder:text-fg-subtle hover:border-border-strong",
         "focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
-        "aria-invalid:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:inset-ring-danger disabled:pointer-events-none disabled:opacity-50",
+        "aria-invalid:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:inset-ring-danger",
+        "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:bg-none disabled:text-fg-muted disabled:shadow-[0_1px_0_0_var(--fui-lip)] disabled:hover:border-border",
         autoResize && "field-sizing-content resize-none",
         className,
       )}

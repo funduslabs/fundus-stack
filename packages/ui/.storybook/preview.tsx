@@ -42,6 +42,18 @@ const fonts = {
 
 const preview: Preview = {
   globalTypes: {
+    texture: {
+      description: "Chassis grain",
+      toolbar: {
+        title: "Texture",
+        icon: "grid",
+        dynamicTitle: true,
+        items: [
+          { value: "on", title: "Texture on" },
+          { value: "off", title: "Texture off" },
+        ],
+      },
+    },
     font: {
       description: "Typeface",
       toolbar: {
@@ -56,7 +68,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { font: "plex" },
+  initialGlobals: { font: "plex", texture: "on" },
   // One Toaster for the whole preview, like at the root of an app. Mounting it
   // per story would give docs pages one toaster (and one copy of each toast)
   // per story.
@@ -101,6 +113,8 @@ const preview: Preview = {
       root.setProperty("--fui-font-features", font.features);
       if (font.mono) root.setProperty("--font-mono", font.mono);
       else root.removeProperty("--font-mono");
+      if (context.globals["texture"] === "off") root.setProperty("--fui-texture", "none");
+      else root.removeProperty("--fui-texture");
       return <Story />;
     },
     (Story) => (

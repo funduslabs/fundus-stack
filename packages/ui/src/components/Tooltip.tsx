@@ -64,7 +64,7 @@ export function Tooltip({
           sideOffset={6}
           collisionPadding={8}
           className={cn(
-            "z-50 flex max-w-xs items-center gap-2 rounded-md border border-border bg-surface-raised px-2.5 py-1.5 text-sm text-fg shadow-popover",
+            "z-50 flex max-w-xs items-center gap-2 panel-sheen rounded-md border border-border bg-surface-raised px-2.5 py-1.5 text-sm text-fg shadow-popover",
             "origin-(--radix-tooltip-content-transform-origin) data-[state=closed]:animate-pop-out data-[state=delayed-open]:animate-pop-in data-[state=instant-open]:animate-fade-in",
             className,
           )}

@@ -41,7 +41,7 @@ export function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col border-border bg-surface text-fg shadow-dialog outline-none",
+          "panel-sheen fixed z-50 flex flex-col border-border bg-surface text-fg shadow-dialog outline-none",
           sides[side],
           className,
         )}
@@ -59,12 +59,7 @@ export function SheetContent({
 }
 
 export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("flex flex-col gap-1 border-b border-border-subtle px-6 py-5 pr-14", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("engraved-b flex flex-col gap-1 px-6 py-5 pr-14", className)} {...props} />;
 }
 
 export function SheetBody({ className, ...props }: ComponentProps<"div">) {
@@ -74,10 +69,7 @@ export function SheetBody({ className, ...props }: ComponentProps<"div">) {
 export function SheetFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "flex justify-end gap-2 border-t border-border-subtle bg-surface-sunken/60 px-6 py-4",
-        className,
-      )}
+      className={cn("engraved-t flex justify-end gap-2 bg-surface-sunken/60 px-6 py-4", className)}
       {...props}
     />
   );

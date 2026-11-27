@@ -24,7 +24,7 @@ export function AuthLayout({
     <main
       data-slot="auth-layout"
       className={cn(
-        "relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-canvas px-4 py-12 text-fg",
+        "relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden surface-chassis px-4 py-12 text-fg",
         className,
       )}
       {...props}
@@ -35,7 +35,7 @@ export function AuthLayout({
       />
       <div className="w-full max-w-[26rem]">
         {logo && <div className="mb-6 flex justify-center">{logo}</div>}
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-dialog sm:p-8">
+        <div className="panel-sheen rounded-2xl border border-border bg-surface p-6 shadow-dialog sm:p-8">
           <div className="mb-6 flex flex-col gap-1 text-center">
             <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
             {description && <p className="text-base text-fg-muted">{description}</p>}

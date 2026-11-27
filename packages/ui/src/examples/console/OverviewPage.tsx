@@ -4,6 +4,8 @@ import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Card, CardContent, CardHeader } from "../../components/Card.tsx";
+import { Readout } from "../../components/Readout.tsx";
+import { StatusIndicator } from "../../components/StatusIndicator.tsx";
 import { Timeline } from "../../components/Timeline.tsx";
 import { toast } from "../../components/Toast.tsx";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
@@ -106,6 +108,25 @@ export function OverviewPage({ navigate }: { navigate: Navigate }) {
         “Agents may only post to their own channels” logs decisions but does not block requests yet. 15
         requests would have been blocked in the last 24 hours.
       </Alert>
+
+      <Card className="mb-6">
+        <CardHeader
+          title="Gateway"
+          description="eu-central-1 · 3 nodes · v2026.11.3"
+          titleAs="h2"
+          actions={
+            <StatusIndicator tone="success" live>
+              Online
+            </StatusIndicator>
+          }
+        />
+        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Readout label="Requests / s" value="312" />
+          <Readout label="Open sessions" value="1,204" />
+          <Readout label="Gateway overhead" value="9" unit="ms" />
+          <Readout label="Uptime" value="41d 07:12" />
+        </CardContent>
+      </Card>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
