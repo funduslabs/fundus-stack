@@ -97,7 +97,8 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - Integration contracts (`FundusEvent`, `Principal`/`Session`, `AuthMethod`,
   `FundusError`) are breaking changes for every product: ADR required.
 - Every record and event carries a `tenantId`; every state change emits a `FundusEvent`.
-- UI is deliberately minimal for now. No design system work unless asked.
+- Build product UIs from `@fundus/ui` (ADR 0007). Missing a component? Add it there
+  (presentational only, with a story), do not style one-offs in a product.
 - Naming, permissions, events and package rules: `docs/conventions.md`.
 - Code, comments, docs and commit messages in English.
 - Commit messages and PR titles follow Conventional Commits
@@ -113,6 +114,7 @@ pnpm check                         # format, lint, sherif, knip, typecheck, test
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
 pnpm knip                          # unused files, exports, dependencies
+pnpm storybook                     # @fundus/ui component docs on :6006
 pnpm changeset                     # record a change to a published package
 ```
 

@@ -1,0 +1,89 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Fundus UI
+
+`@fundus/ui` is the design system every Fundus product is built with: accessible,
+presentational React components, layouts and the shared login screen.
+
+## Principles
+
+- **Presentational only.** Components render what they are given and report what
+  the user did. No data fetching, no business rules, no product logic. A
+  `DataTable` shows rows and asks to be sorted; the product sorts.
+- **Accessible by default.** Behaviour comes from [Radix](https://www.radix-ui.com)
+  primitives and [cmdk](https://cmdk.paco.me). Every story is tested with axe in CI,
+  and the a11y panel checks colour contrast in the browser.
+- **Dense and tactile.** Close to the calm density of modern product tools, with
+  depth instead of heavy borders: raised keys, recessed fields, pressed states.
+- **Themeable.** Light, dark and system themes, and a brand accent, all from CSS
+  variables.
+- **Translatable.** Every built-in string (close buttons, pagination, table
+  labels, the login screen) can be replaced through `labels` props.
+
+## Usage
+
+```bash
+pnpm add @fundus/ui
+```
+
+```tsx
+// Products without Tailwind
+import "@fundus/ui/styles.css";
+
+import { Button, Toaster, TooltipProvider } from "@fundus/ui";
+
+export function App() {
+  return (
+    <TooltipProvider>
+      <Button variant="primary">Connect server</Button>
+      <Toaster />
+    </TooltipProvider>
+  );
+}
+```
+
+Products that use Tailwind CSS v4 import the tokens instead, which also makes
+utilities like `bg-surface` or `text-fg-muted` available to product code:
+
+```css
+@import "tailwindcss";
+@import "@fundus/ui/theme.css";
+```
+
+The components use Inter. Add `@fontsource-variable/inter` (or serve Inter
+yourself) to get it; otherwise the system font is used.
+
+## Themes
+
+Set `data-theme` on `<html>` (or any element, themes nest):
+
+```html
+<html data-theme="system">
+  <!-- light, dark or system -->
+</html>
+```
+
+## Branding
+
+Override the accent variables, unlayered, after the stylesheet:
+
+```css
+:root {
+  --fui-accent: #0a7c66;
+  --fui-accent-hover: #086a57;
+  --fui-accent-subtle: light-dark(#e6f4f1, rgb(10 124 102 / 0.18));
+  --fui-accent-fg: light-dark(#086a57, #6fd6bf);
+  --fui-ring: rgb(10 124 102 / 0.7);
+}
+```
+
+## Composition
+
+- Pass `className` to adjust any component; conflicting Tailwind classes are
+  resolved in your favour (`cn` is exported for your own components).
+- Use `asChild` on `Button`, `Link`, `SidebarItem` and `BreadcrumbLink` to render
+  your router's link component.
+- Wrap controls in `Field` to get label, description and error wired up for
+  screen readers.

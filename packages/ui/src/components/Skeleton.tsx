@@ -1,0 +1,14 @@
+import type { ComponentProps } from "react";
+import { cn } from "../lib/cn.ts";
+
+/** Placeholder shape shown while content loads. Size it with `className`. */
+export function Skeleton({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="skeleton"
+      aria-hidden="true"
+      className={cn("animate-shimmer rounded-md bg-active", className)}
+      {...props}
+    />
+  );
+}

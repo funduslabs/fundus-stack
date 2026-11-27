@@ -1,0 +1,171 @@
+// Column `cell` functions are render callbacks, not components.
+/* oxlint-disable react/no-unstable-nested-components */
+import { Ellipsis, ListFilter, Plus, Search } from "lucide-react";
+import { useState } from "react";
+import { Avatar } from "../../components/Avatar.tsx";
+import { Badge } from "../../components/Badge.tsx";
+import { Button } from "../../components/Button.tsx";
+import { Card } from "../../components/Card.tsx";
+import { DataTable, type DataTableColumn, type DataTableSort } from "../../components/DataTable.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../components/DropdownMenu.tsx";
+import { IconButton } from "../../components/IconButton.tsx";
+import { Input } from "../../components/Input.tsx";
+import { SegmentedControl, SegmentedControlItem } from "../../components/SegmentedControl.tsx";
+import { toast } from "../../components/Toast.tsx";
+import { Page, PageHeader } from "../../layouts/Page.tsx";
+import type { Navigate } from "./Console.tsx";
+import { type McpServer, servers, statusLabel, statusTone } from "./data.ts";
+
+export function ServersPage({ navigate }: { navigate: Navigate }) {
+  const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
+  const [sort, setSort] = useState<DataTableSort | null>(null);
+  const [view, setView] = useState("all");
+  const [query, setQuery] = useState("");
+
+  const rows = servers
+    .filter((server) => view === "all" || server.status !== "healthy")
+    .filter((server) => server.name.includes(query.toLowerCase()))
+    .toSorted((a, b) => {
+      if (!sort) return 0;
+      const key = sort.columnId as keyof McpServer;
+      const order = a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0;
+      return sort.direction === "asc" ? order : -order;
+    });
+
+  const columns: DataTableColumn<McpServer>[] = [
+    {
+      id: "name",
+      header: "Name",
+      sortable: true,
+      cell: (server) => (
+        <div className="flex flex-col">
+          <button
+            type="button"
+            className="self-start rounded-xs font-medium hover:underline focus-ring"
+            onClick={() => navigate("server", server.id)}
+          >
+            {server.name}
+          </button>
+          <span className="font-mono text-xs text-fg-muted">{server.id}</span>
+        </div>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      sortable: true,
+      cell: (server) => (
+        <Badge tone={statusTone[server.status]} dot>
+          {statusLabel[server.status]}
+        </Badge>
+      ),
+    },
+    { id: "tools", header: "Tools", sortable: true, align: "end", cell: (server) => server.tools },
+    {
+      id: "calls",
+      header: "Calls today",
+      sortable: true,
+      align: "end",
+      cell: (server) => <span className="tabular-nums">{server.calls.toLocaleString("en")}</span>,
+    },
+    {
+      id: "owner",
+      header: "Owner",
+      cell: (server) => (
+        <span className="flex items-center gap-2 text-fg-muted">
+          <Avatar name={server.owner} size="sm" />
+          {server.owner}
+        </span>
+      ),
+    },
+    {
+      id: "lastSeen",
+      header: "Last seen",
+      align: "end",
+      cell: (server) => <span className="text-fg-muted">{server.lastSeen}</span>,
+    },
+    {
+      id: "actions",
+      header: <span className="sr-only">Actions</span>,
+      align: "end",
+      width: "3rem",
+      cell: (server) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton label={`Actions for ${server.name}`} icon={<Ellipsis />} size="sm" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => navigate("server", server.id)}>Open</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => toast(`${server.name} disabled`)}>Disable</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="danger" onSelect={() => toast.error(`${server.name} removed`)}>
+              Remove
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ];
+
+  return (
+    <Page width="wide">
+      <PageHeader
+        title="Servers"
+        description="MCP servers whose tools agents can use, and how they are doing."
+        actions={
+          <Button variant="primary">
+            <Plus /> Connect server
+          </Button>
+        }
+      />
+      <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-3">
+          <SegmentedControl aria-label="Filter servers" size="sm" value={view} onValueChange={setView}>
+            <SegmentedControlItem value="all">All</SegmentedControlItem>
+            <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
+          </SegmentedControl>
+          <Input
+            size="sm"
+            leading={<Search />}
+            placeholder="Filter by name"
+            aria-label="Filter by name"
+            className="w-56"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <Button size="sm" variant="ghost" className="ml-auto">
+            <ListFilter /> Display
+          </Button>
+        </div>
+        {selection.size > 0 && (
+          <div className="flex items-center gap-2 border-b border-border-subtle bg-accent-subtle px-5 py-2 text-sm">
+            <span className="font-medium text-accent-fg">{selection.size} selected</span>
+            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelection(new Set())}>
+              Clear
+            </Button>
+            <Button size="sm" variant="danger">
+              Disable
+            </Button>
+          </div>
+        )}
+        <DataTable
+          caption="MCP servers"
+          columns={columns}
+          rows={rows}
+          getRowId={(server) => server.id}
+          getRowLabel={(server) => server.name}
+          sort={sort}
+          onSortChange={setSort}
+          selectedRowIds={selection}
+          onSelectedRowIdsChange={setSelection}
+        />
+      </Card>
+    </Page>
+  );
+}

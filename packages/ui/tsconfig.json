@@ -1,4 +1,4 @@
 {
   "extends": "@fundus/tsconfig/react-library.json",
-  "include": ["src", "*.config.ts"]
+  "include": ["src", ".storybook", "*.config.ts", "*.setup.ts"]
 }

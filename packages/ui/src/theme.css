@@ -1,0 +1,503 @@
+/*
+ * Fundus design tokens for Tailwind CSS v4.
+ *
+ * Products that use Tailwind import this after Tailwind:
+ *   @import "tailwindcss";
+ *   @import "@fundus/ui/theme.css";
+ * Products without Tailwind import the precompiled "@fundus/ui/styles.css" instead.
+ *
+ * Every colour is a `light-dark()` pair, so a theme is just a `color-scheme`:
+ * set `data-theme="light" | "dark" | "system"` on any element (usually <html>).
+ * Themes nest: a `data-theme="dark"` panel inside a light page works.
+ *
+ * Branding: override the `--fui-*` variables (unlayered CSS wins over these).
+ */
+
+/* Scan the components so their classes are generated. */
+@source "./";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+  [data-theme="system"] {
+    color-scheme: light dark;
+  }
+
+  :root {
+    /* Surfaces, from back to front */
+    --fui-canvas: light-dark(#f4f4f6, #0a0a0c);
+    --fui-surface: light-dark(#ffffff, #111215);
+    --fui-surface-raised: light-dark(#ffffff, #1a1b1f);
+    --fui-surface-sunken: light-dark(#f1f1f4, #0c0d0f);
+    --fui-field: light-dark(#ffffff, #0d0e11);
+    --fui-control: light-dark(#ffffff, #1e1f24);
+    --fui-control-hover: light-dark(#f8f8fa, #25262c);
+    /* A selected item in a list or navigation: lighter than a key. */
+    --fui-selected: light-dark(#ffffff, rgb(255 255 255 / 0.07));
+    --fui-hover: light-dark(rgb(16 17 22 / 0.045), rgb(255 255 255 / 0.05));
+    --fui-active: light-dark(rgb(16 17 22 / 0.075), rgb(255 255 255 / 0.085));
+    --fui-overlay: light-dark(rgb(16 17 22 / 0.32), rgb(0 0 0 / 0.6));
+
+    /* Lines */
+    --fui-border: light-dark(#e2e3e8, #24252b);
+    --fui-border-strong: light-dark(#cdd0d7, #33353c);
+    --fui-border-subtle: light-dark(#ececf0, #1b1c20);
+
+    /* Text */
+    --fui-fg: light-dark(#16171b, #ececef);
+    --fui-fg-muted: light-dark(#5c606b, #9a9ca6);
+    --fui-fg-subtle: light-dark(#878b96, #6a6d77);
+    --fui-on-accent: #ffffff;
+
+    /* Brand accent: override these three to rebrand a product */
+    --fui-accent: light-dark(#5e6ad2, #5e6ad2);
+    --fui-accent-hover: light-dark(#5360c8, #6a75dc);
+    --fui-accent-subtle: light-dark(#eef0fc, rgb(94 106 210 / 0.16));
+    --fui-accent-fg: light-dark(#4450b8, #a6adf6);
+    --fui-ring: light-dark(rgb(94 106 210 / 0.75), rgb(130 140 235 / 0.8));
+
+    /* Status */
+    --fui-danger: light-dark(#d1343f, #d93a45);
+    --fui-danger-hover: light-dark(#bd2c37, #e24a54);
+    --fui-danger-subtle: light-dark(#fdeced, rgb(229 72 77 / 0.15));
+    --fui-danger-fg: light-dark(#b42630, #ff9497);
+    --fui-success: light-dark(#2f9e62, #3dbb78);
+    --fui-success-subtle: light-dark(#e8f6ee, rgb(61 187 120 / 0.14));
+    --fui-success-fg: light-dark(#1d7445, #74dca3);
+    --fui-warning: light-dark(#d9822b, #f0a03c);
+    --fui-warning-subtle: light-dark(#fdf2e4, rgb(240 160 60 / 0.14));
+    --fui-warning-fg: light-dark(#8f520d, #f5c26f);
+    --fui-info: light-dark(#2f7fe0, #4a95f0);
+    --fui-info-subtle: light-dark(#e9f1fd, rgb(74 149 240 / 0.15));
+    --fui-info-fg: light-dark(#1c5eb4, #8fc2ff);
+
+    /*
+     * Materials. Every surface is one of four materials, lit from above:
+     *   chassis (canvas): faint vertical gradient and grain
+     *   panel (cards, dialogs, menus): sheen, light top edge, soft drop shadow
+     *   well (inputs, tracks, code): inner shadow and a light lip below
+     *   key (buttons, toggles): sheen, light top edge, contact shadow, presses in
+     */
+    --fui-chassis-top: light-dark(#f3f3f6, #0d0d10);
+    --fui-chassis-bottom: light-dark(#e8e8ec, #070709);
+    --fui-panel-sheen: light-dark(rgb(255 255 255 / 0), rgb(255 255 255 / 0.022));
+    --fui-panel-shade: light-dark(rgb(16 17 22 / 0.025), rgb(0 0 0 / 0.09));
+    /* Top edge of panels; quieter than on keys, especially in dark mode. */
+    --fui-panel-highlight: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.045));
+    --fui-key-sheen: light-dark(rgb(255 255 255 / 0), rgb(255 255 255 / 0.06));
+    --fui-key-shade: light-dark(rgb(16 17 22 / 0.05), rgb(0 0 0 / 0.22));
+    --fui-well-shadow: light-dark(rgb(16 17 22 / 0.07), rgb(0 0 0 / 0.45));
+    /* Engraved lines: a dark groove with a lit lip below it. */
+    --fui-engrave: light-dark(rgb(16 17 22 / 0.1), rgb(0 0 0 / 0.65));
+    --fui-lip: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+    /* Monospace is drawn thinner than the sans; a step heavier keeps IDs and code legible. */
+    --fui-mono-weight: 500;
+    /* Fine grain for the chassis; set --fui-texture: none to turn it off. */
+    --fui-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --fui-texture: var(--fui-grain);
+
+    --fui-highlight: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.06));
+    --fui-shadow-raised:
+      inset 0 1px 0 0 var(--fui-highlight), 0 1px 2px 0 light-dark(rgb(16 17 22 / 0.07), rgb(0 0 0 / 0.45)),
+      0 0 0 0.5px light-dark(rgb(16 17 22 / 0.03), rgb(0 0 0 / 0.4));
+    --fui-shadow-pressed:
+      inset 0 1px 2px 0 light-dark(rgb(16 17 22 / 0.1), rgb(0 0 0 / 0.5)), 0 1px 0 0 var(--fui-lip);
+    --fui-shadow-sunken: inset 0 1px 2px 0 var(--fui-well-shadow), 0 1px 0 0 var(--fui-lip);
+    --fui-shadow-accent:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 0 rgb(0 0 0 / 0.12),
+      0 1px 2px 0 light-dark(rgb(40 46 120 / 0.3), rgb(0 0 0 / 0.5)), 0 0 0 0.5px rgb(30 34 90 / 0.4);
+    --fui-shadow-selected:
+      inset 0 1px 0 0 var(--fui-highlight),
+      0 1px 1.5px 0 light-dark(rgb(16 17 22 / 0.055), rgb(0 0 0 / 0.32)),
+      0 0 0 0.5px light-dark(rgb(16 17 22 / 0.02), rgb(0 0 0 / 0.25));
+    --fui-shadow-accent-pressed: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
+    --fui-shadow-card:
+      inset 0 1px 0 0 var(--fui-panel-highlight),
+      0 0 0 0.5px light-dark(rgb(16 17 22 / 0.02), rgb(0 0 0 / 0.35)),
+      0 1px 1px 0 light-dark(rgb(16 17 22 / 0.05), rgb(0 0 0 / 0.28)),
+      0 3px 8px -2px light-dark(rgb(16 17 22 / 0.07), rgb(0 0 0 / 0.32));
+    --fui-shadow-popover:
+      inset 0 1px 0 0 var(--fui-panel-highlight),
+      0 0 0 0.5px light-dark(rgb(16 17 22 / 0.05), rgb(0 0 0 / 0.5)),
+      0 4px 8px -2px light-dark(rgb(16 17 22 / 0.08), rgb(0 0 0 / 0.35)),
+      0 16px 32px -8px light-dark(rgb(16 17 22 / 0.14), rgb(0 0 0 / 0.55));
+    --fui-shadow-dialog:
+      inset 0 1px 0 0 var(--fui-panel-highlight),
+      0 0 0 0.5px light-dark(rgb(16 17 22 / 0.06), rgb(0 0 0 / 0.6)),
+      0 8px 16px -4px light-dark(rgb(16 17 22 / 0.1), rgb(0 0 0 / 0.4)),
+      0 32px 64px -12px light-dark(rgb(16 17 22 / 0.22), rgb(0 0 0 / 0.7));
+  }
+
+  html {
+    font-family: var(--font-sans);
+    /* OpenType features of the brand font; reset to normal when changing --font-sans. */
+    font-feature-settings: var(--fui-font-features, "cv11", "ss01");
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    /* The chassis material; see the surface-chassis utility. */
+    background-color: var(--color-canvas);
+    background-image:
+      var(--fui-texture), linear-gradient(to bottom, var(--fui-chassis-top), var(--fui-chassis-bottom));
+    background-blend-mode: overlay, normal;
+    background-attachment: fixed;
+    color: var(--color-fg);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  /* Zero specificity, so font-normal / font-semibold on an element still win. */
+  :where(code, kbd, samp, pre, .font-mono) {
+    font-weight: var(--fui-mono-weight);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--fui-accent) 28%, transparent);
+  }
+
+  /*
+   * Everything clickable shows a pointer: native controls and anything with an
+   * interactive ARIA role (Radix and cmdk parts). Tailwind's reset leaves
+   * buttons on the default cursor. Disabled controls keep the default cursor.
+   * Zero specificity (:where), so any `cursor-*` utility still wins.
+   */
+  :where(
+    button,
+    summary,
+    select,
+    input:is(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="file"],
+      [type="color"]
+    ),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    [role="slider"],
+    [role="combobox"]:not(input)
+  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    cursor: pointer;
+  }
+
+  :where(input[type="file"]:not(:disabled))::file-selector-button {
+    cursor: pointer;
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --fui-texture: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--fui-canvas);
+  --color-surface: var(--fui-surface);
+  --color-surface-raised: var(--fui-surface-raised);
+  --color-surface-sunken: var(--fui-surface-sunken);
+  --color-field: var(--fui-field);
+  --color-control: var(--fui-control);
+  --color-control-hover: var(--fui-control-hover);
+  --color-selected: var(--fui-selected);
+  --color-hover: var(--fui-hover);
+  --color-active: var(--fui-active);
+  --color-overlay: var(--fui-overlay);
+
+  --color-border: var(--fui-border);
+  --color-border-strong: var(--fui-border-strong);
+  --color-border-subtle: var(--fui-border-subtle);
+
+  --color-fg: var(--fui-fg);
+  --color-fg-muted: var(--fui-fg-muted);
+  --color-fg-subtle: var(--fui-fg-subtle);
+  --color-on-accent: var(--fui-on-accent);
+
+  --color-accent: var(--fui-accent);
+  --color-accent-hover: var(--fui-accent-hover);
+  --color-accent-subtle: var(--fui-accent-subtle);
+  --color-accent-fg: var(--fui-accent-fg);
+  --color-ring: var(--fui-ring);
+
+  --color-danger: var(--fui-danger);
+  --color-danger-hover: var(--fui-danger-hover);
+  --color-danger-subtle: var(--fui-danger-subtle);
+  --color-danger-fg: var(--fui-danger-fg);
+  --color-success: var(--fui-success);
+  --color-success-subtle: var(--fui-success-subtle);
+  --color-success-fg: var(--fui-success-fg);
+  --color-warning: var(--fui-warning);
+  --color-warning-subtle: var(--fui-warning-subtle);
+  --color-warning-fg: var(--fui-warning-fg);
+  --color-info: var(--fui-info);
+  --color-info-subtle: var(--fui-info-subtle);
+  --color-info-fg: var(--fui-info-fg);
+
+  --shadow-raised: var(--fui-shadow-raised);
+  --shadow-pressed: var(--fui-shadow-pressed);
+  --shadow-sunken: var(--fui-shadow-sunken);
+  --shadow-accent: var(--fui-shadow-accent);
+  --shadow-accent-pressed: var(--fui-shadow-accent-pressed);
+  --shadow-selected: var(--fui-shadow-selected);
+  --shadow-card: var(--fui-shadow-card);
+  --shadow-popover: var(--fui-shadow-popover);
+  --shadow-dialog: var(--fui-shadow-dialog);
+}
+
+@theme {
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Product-UI type scale (14px body) */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.375rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --animate-fade-in: fui-fade-in 150ms var(--ease-snappy);
+  --animate-fade-out: fui-fade-out 100ms ease-in;
+  --animate-pop-in: fui-pop-in 160ms var(--ease-snappy);
+  --animate-pop-out: fui-pop-out 100ms ease-in;
+  --animate-dialog-in: fui-dialog-in 200ms var(--ease-snappy);
+  --animate-dialog-out: fui-dialog-out 120ms ease-in;
+  --animate-sheet-in-left: fui-sheet-in-left 240ms var(--ease-snappy);
+  --animate-sheet-out-left: fui-sheet-out-left 160ms ease-in;
+  --animate-sheet-in-right: fui-sheet-in-right 240ms var(--ease-snappy);
+  --animate-sheet-out-right: fui-sheet-out-right 160ms ease-in;
+  --animate-sheet-in-top: fui-sheet-in-top 240ms var(--ease-snappy);
+  --animate-sheet-out-top: fui-sheet-out-top 160ms ease-in;
+  --animate-sheet-in-bottom: fui-sheet-in-bottom 240ms var(--ease-snappy);
+  --animate-sheet-out-bottom: fui-sheet-out-bottom 160ms ease-in;
+  --animate-collapse-down: fui-collapse-down 180ms var(--ease-snappy);
+  --animate-collapse-up: fui-collapse-up 150ms var(--ease-snappy);
+  --animate-shimmer: fui-shimmer 1.6s ease-in-out infinite;
+  --animate-led-pulse: fui-led-pulse 1.8s ease-in-out infinite;
+
+  @keyframes fui-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fui-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes fui-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes fui-pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes fui-dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(4px);
+    }
+  }
+  @keyframes fui-dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes fui-sheet-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes fui-sheet-out-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes fui-sheet-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fui-sheet-out-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fui-sheet-in-top {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes fui-sheet-out-top {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes fui-sheet-in-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fui-sheet-out-bottom {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fui-collapse-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height));
+    }
+  }
+  @keyframes fui-collapse-up {
+    from {
+      height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height));
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes fui-led-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes fui-shimmer {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* Keyboard focus ring shared by every interactive component. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--fui-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--fui-ring);
+    outline-offset: -2px;
+  }
+}
+
+/* Materials (see the token comment above). */
+
+@utility surface-chassis {
+  background-color: var(--fui-canvas);
+  background-image:
+    var(--fui-texture), linear-gradient(to bottom, var(--fui-chassis-top), var(--fui-chassis-bottom));
+  background-blend-mode: overlay, normal;
+}
+
+/* Sheen of a panel; pair with a background colour and shadow-card / -popover / -dialog. */
+@utility panel-sheen {
+  background-image: linear-gradient(to bottom, var(--fui-panel-sheen), var(--fui-panel-shade));
+}
+
+/* Sheen of a key; pair with bg-control and shadow-raised. */
+@utility key-sheen {
+  background-image: linear-gradient(to bottom, var(--fui-key-sheen), transparent 55%, var(--fui-key-shade));
+}
+
+/* Engraved divider above / below an element. */
+@utility engraved-t {
+  border-top: 1px solid var(--fui-engrave);
+  box-shadow: inset 0 1px 0 0 var(--fui-lip);
+}
+
+@utility engraved-b {
+  border-bottom: 1px solid var(--fui-engrave);
+  box-shadow: 0 1px 0 0 var(--fui-lip);
+}
+
+/* Printed label: small caps, letter-spaced. */
+@utility label-caps {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--fui-fg-muted);
+}
+
+/* A status LED. Set its colour with --led, e.g. [--led:var(--fui-success)]. */
+@utility led {
+  border-radius: 9999px;
+  background-color: var(--led, var(--fui-fg-subtle));
+  background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 60%);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.25),
+    0 0 6px 0 var(--led-glow, color-mix(in oklab, var(--led, transparent) 65%, transparent));
+}
