@@ -1,16 +1,18 @@
 # Architecture decisions
 
-Short records of decisions that affect more than one package or product.
-Copy the format of an existing ADR, number it sequentially, and link it from
-the docs it affects.
+Short records of decisions that affect more than one package in this
+repository. Copy the format of an existing ADR, take the next free number, and
+link it from the docs it affects.
 
-| #    | Decision                                                                                             | Status                 |
-| ---- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
-| 0001 | [Repository tooling](./0001-repository-tooling.md)                                                   | accepted               |
-| 0002 | [License: Apache-2.0](./0002-license.md)                                                             | accepted               |
-| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)                                                   | accepted, backend open |
-| 0004 | [Open source and Fundus Cloud](./0004-open-source-and-cloud.md)                                      | accepted               |
-| 0005 | [One repository per product](./0005-repository-per-product.md)                                       | accepted               |
-| 0006 | [Repository hygiene and dependency updates](./0006-repository-hygiene-and-dependency-updates.md)     | accepted               |
-| 0007 | [Design system in @fundus/ui](./0007-design-system.md)                                               | proposed               |
-| 0008 | [Platform, module-federated products and repository roles](./0008-platform-and-module-federation.md) | proposed               |
+Decisions that apply to more than one repository are global ADRs (`G-NNNN`) in
+the [workspace repository](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md)
+(ADR G-0009).
+
+| #    | Decision                                               | Status                 |
+| ---- | ------------------------------------------------------ | ---------------------- |
+| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)     | accepted, backend open |
+| 0007 | [Design system in @fundus/ui](./0007-design-system.md) | proposed               |
+
+Moved to the workspace (stubs keep the old links working): 0001 → G-0001,
+0002 → G-0002, 0004 → G-0004, 0005 → G-0005, 0006 → G-0006, 0008 → G-0008.
+The next local number is 0009.

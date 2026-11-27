@@ -12,4 +12,5 @@
 5. Run `pnpm check` before opening a pull request. Dependency updates come from
    Renovate and merge automatically when CI is green.
 6. Add a changeset (`pnpm changeset`) for every change to a published package.
-7. Changes to integration contracts or cross-cutting decisions get an ADR in `docs/decisions/`.
+7. Changes to integration contracts get an ADR in `docs/decisions/`; decisions that span repositories get a
+   global ADR in the `workspace` repository.

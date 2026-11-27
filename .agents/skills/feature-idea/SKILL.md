@@ -59,7 +59,7 @@ The branches every idea visits:
 - **Placement**: could another Fundus product use it? Then it is a shared
   module and belongs in a `Stack: …` project, even if the user started in a
   product project. Cloud-only? Then it belongs in a `fundusplatform` project
-  (ADR 0004). Move the issue to the right project when the answer changes it.
+  (ADR G-0004). Move the issue to the right project when the answer changes it.
 - **Contracts**: does it change `FundusEvent`, `Principal`/`Session`,
   `AuthMethod` or `FundusError`? Then it carries the `contract` label and
   needs an ADR.

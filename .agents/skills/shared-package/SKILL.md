@@ -17,7 +17,7 @@ and free of product-specific logic.
 | React components shared by product UIs                | `@fundus/ui`                                                     |
 | A new concern (HTTP server, DB, events transport...)  | new package; check the "planned" table in `docs/architecture.md` |
 
-**Classify the edition first** (ADR 0004): only open-source building blocks
+**Classify the edition first** (ADR G-0004): only open-source building blocks
 live in this repository. **Is it reusable?** A generic capability (see "Reusable code becomes a
 module" in `AGENTS.md`) is a module even with a single user today. Only a
 product's own domain logic stays in that product's repository. Reusable but
@@ -48,4 +48,4 @@ internal dependencies. A shared package never depends on a product.
 
 - `pnpm check` passes.
 - README of the package lists the new exports.
-- Changeset added. Products only see the change after it is released (ADR 0005).
+- Changeset added. Products only see the change after it is released (ADR G-0005).

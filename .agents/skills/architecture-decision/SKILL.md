@@ -1,6 +1,6 @@
 ---
 name: architecture-decision
-description: Record an architecture decision (ADR) in docs/decisions/. Use before changing an integration contract, choosing a technology for the whole stack, or any decision that affects more than one package or product. Product-only decisions go into the product repository's docs/decisions/.
+description: Record a local architecture decision (ADR) in fundusstack's docs/decisions/. Use before changing an integration contract or any decision that affects more than one package here. Decisions that apply to more than one repository (licensing, repository model, tooling, release process) are global ADRs in the workspace repository; product-only decisions go into the product repository.
 ---
 
 # Architecture decision
@@ -8,15 +8,20 @@ description: Record an architecture decision (ADR) in docs/decisions/. Use befor
 ## When an ADR is required
 
 - Changing `FundusEvent`, `Principal`, `Session`, `AuthMethod` or `FundusError`.
-- Choosing a technology used across products (database, auth backend, web framework, queue).
-- Changing repository tooling, licensing, the repository model or release process.
+- Choosing a technology for the shared packages or platform apps (auth backend, web framework).
+
+Not here: repository tooling, licensing, the repository model, the release
+process or a technology every product must use. Those are global ADRs
+(`G-NNNN`) in the `workspace` repository; follow its `architecture-decision`
+skill.
 
 ADRs here are public: describe decisions technically, without customer,
 commercial or Cloud-internal details.
 
 ## Steps
 
-1. Take the next number from `docs/decisions/README.md`.
+1. Take the next free number from `docs/decisions/README.md` (numbers of
+   ADRs moved to the workspace stay taken).
 2. Create `docs/decisions/NNNN-<kebab-title>.md` with:
    - Title `# NNNN: <Title>`, then `Status` (`proposed` / `accepted` /
      `superseded by NNNN`) and `Date`.

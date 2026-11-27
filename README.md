@@ -47,7 +47,8 @@ pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint
 | `pnpm storybook`                    | Storybook of `@fundus/ui` on port 6006     |
 | `pnpm changeset`                    | Records a change for the next release      |
 
-Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md).
+Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md) (this repository) and the
+[global ADRs](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md).
 
 ## License
 

@@ -2,8 +2,8 @@
 
 ## Repositories and layout
 
-([ADR 0008](./decisions/0008-platform-and-module-federation.md), proposed; the
-[diagram](./decisions/assets/0008-platform-architecture.html) shows how the pieces fit at runtime.)
+([ADR G-0008](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0008-platform-and-module-federation.md), proposed; the
+[diagram](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0008-platform-architecture.html) shows how the pieces fit at runtime.)
 
 Every repository uses the same top-level folders: `apps/` for deployables,
 `packages/` for production packages (they end up in `dependencies`),
@@ -110,11 +110,11 @@ product's `<slug>-contracts`, never on its apps.
 - Shared dependency versions live in the `catalog:` of `pnpm-workspace.yaml`.
   Reference them as `"react": "catalog:"`, packages of the same repository as
   `"workspace:^"`, shared packages from another repository by their published
-  npm version (ADR 0005).
+  npm version (ADR G-0005).
 - Every repository uses the same tooling (pnpm, Turborepo, TypeScript, oxlint,
   oxfmt, Vitest, Changesets, knip, sherif, publint, commitlint, husky, Snyk,
   Renovate) and the
-  same `pnpm check` (ADR 0001, ADR 0006).
+  same `pnpm check` (ADR G-0001, ADR G-0006).
 - Renovate merges dependency updates automatically when CI is green. Keep CI
   meaningful; never skip checks to get a PR merged.
 

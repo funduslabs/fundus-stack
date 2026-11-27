@@ -20,24 +20,28 @@ Read first: `docs/architecture.md`, then `docs/conventions.md`.
 
 ## Repositories
 
-| Repository       | Contents                                                     |
-| ---------------- | ------------------------------------------------------------ |
-| `fundusstack`    | Shared packages `@fundus/*`, stack-wide conventions and ADRs |
-| `fundus-<slug>`  | One product: apps, product SDKs, public product docs, ADRs   |
-| `fundusplatform` | Private: Fundus Cloud services, extensions, cloud deployment |
+| Repository       | Contents                                                        |
+| ---------------- | --------------------------------------------------------------- |
+| `workspace`      | Development root: `repos.json`, global ADRs `G-NNNN`, org rules |
+| `fundusstack`    | Shared packages `@fundus/*`, stack conventions, local ADRs      |
+| `fundus-<slug>`  | One product: apps, product SDKs, public product docs, ADRs      |
+| `fundusplatform` | Private: Fundus Cloud services, extensions, cloud deployment    |
 
-Products depend on published `@fundus/*` versions (ADR 0005). Product
+Products depend on published `@fundus/*` versions (ADR G-0005). Product
 planning and everything confidential happens outside the public repositories.
+
+Work from the `workspace` checkout (ADR G-0009): it clones every repository
+next to this one, and its `AGENTS.md` holds the rules for all repositories.
 
 ## Layout
 
-| Path              | Contents                                                                |
-| ----------------- | ----------------------------------------------------------------------- |
-| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR 0008) |
-| `packages/`       | Production building blocks: `core` → `auth` → `ui`                      |
-| `tooling/`        | Development packages: `tsconfig`, build presets (planned)               |
-| `docs/`           | Architecture, conventions, ADRs (`docs/decisions/`)                     |
-| `.agents/skills/` | Step-by-step workflows (see below)                                      |
+| Path              | Contents                                                                  |
+| ----------------- | ------------------------------------------------------------------------- |
+| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008) |
+| `packages/`       | Production building blocks: `core` → `auth` → `ui`                        |
+| `tooling/`        | Development packages: `tsconfig`, build presets (planned)                 |
+| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                 |
+| `.agents/skills/` | Step-by-step workflows (see below)                                        |
 
 ## Reusable code becomes a module
 
@@ -78,8 +82,9 @@ navigation, tables, forms).
    start here.
 2. **Integrate through contracts, not imports.** Products talk via
    `FundusEvent`s and published SDKs, never by importing another product's app.
-3. **Decisions that span packages or products get an ADR** in `docs/decisions/`.
-4. **Only open-source building blocks live here** (ADR 0004). Cloud-only
+3. **Decisions that span packages get a local ADR** in `docs/decisions/`;
+   decisions that span repositories get a global ADR in `workspace`.
+4. **Only open-source building blocks live here** (ADR G-0004). Cloud-only
    features are not built in public repositories; open-source code provides
    extension points (`AuthProvider`, `FundusEvent`) for them instead.
 5. **Small, stable, product-agnostic.** No product-specific logic in shared packages.
@@ -128,5 +133,6 @@ Packages export `src/` directly, so no build is needed for dev or tests.
 
 - `pnpm check` passes.
 - Changeset added for every changed published package.
-- ADR written if a contract or cross-cutting decision changed.
+- ADR written if a contract or cross-cutting decision changed (local here,
+  global in `workspace`).
 - `docs/architecture.md` and the package README reflect the change.
