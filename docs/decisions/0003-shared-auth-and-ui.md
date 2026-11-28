@@ -1,6 +1,6 @@
 # 0003: Shared auth and UI
 
-- Status: accepted (identity backend still open)
+- Status: accepted, amended by [ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
 - Date: 2026-11-27
 
 ## Context
@@ -18,7 +18,20 @@ login experience. Building this per product would be slow and inconsistent.
 - Visual design and branding (customer corporate design) come later; the component is intentionally unstyled until then.
   Superseded for the UI part by [ADR 0007](./0007-design-system.md): `@fundusstack/ui` is now the design system.
 
-## Open
+## Amended by ADR G-0011
+
+- Login lives in `service-platform` only. It is an OIDC provider of its own
+  (email and password, tenant-owned users) and signs users in through OIDC.
+  Products never sign users in; they accept only the short-lived JWT the
+  platform attaches when it proxies a request.
+- `AuthProvider` is the platform's extension point for further login
+  methods (connectors registered as OIDC issuers). Products do not implement it.
+- `definePolicy` (RBAC) is replaced by SpiceDB behind the platform's
+  authorisation API (`@fundusstack/authz`).
+- The identity engine (Better Auth or panva `node-oidc-provider`) is chosen by
+  a spike and recorded in its own ADR. The options below are superseded.
+
+## Open (superseded)
 
 The concrete `AuthProvider` implementation (`@fundusstack/auth-server`) is not
 chosen yet. Options: build on an existing TypeScript auth library (e.g.

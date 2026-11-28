@@ -1,5 +1,11 @@
 # Architecture
 
+This document describes how the platform and every Fundus product are built.
+It is normative: MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. The
+decisions behind it are
+[ADR G-0008](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0008-platform-and-module-federation.md) and
+[ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md).
+
 ## The idea
 
 Fundus is a family of products that make AI usable in **large
@@ -7,8 +13,8 @@ organisations**. Architecturally, three rules shape everything:
 
 1. **Every product works on its own.** The open-source edition is self-hosted
    and standalone, in its own repository.
-2. **Together they work better.** Products share login, roles, UI and an
-   event format from this repository.
+2. **Together they work better.** Products share login, tenants, permissions,
+   UI and an event format from this repository.
 3. **Open source provides extension points, Fundus Cloud plugs in.** Cloud-only
    features are not built in public repositories ([ADR G-0004](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0004-open-source-and-cloud.md)).
 
@@ -25,11 +31,11 @@ fundusstack/            this repository (public): the platform and the building 
   deploy/               fundus-platform chart, local compose setup
 
 fundus-<slug>/          one repository per product, public or private, e.g. fundus-mcp-gateway
-  apps/                 module-<slug> (frontend), service-<slug> (backend)
+  apps/                 module-<slug> (frontend), service-<slug> (backend), shipped as one image
   packages/             <slug>-contracts, <slug>-sdk (published)
   deploy/               open-source bundle
 
-fundusplatform/         private: Fundus Cloud services, extensions, cloud deployment, internal docs
+fundusplatform/         private: Fundus Cloud products, extensions, cloud deployment, internal docs
 ```
 
 Dependencies point one way: `fundusplatform` → `fundus-<slug>` → `fundusstack`.
@@ -38,27 +44,164 @@ development, link a sibling checkout (`pnpm link ../fundusstack/packages/<name>`
 All repositories share the same tooling, `pnpm check`, Snyk and Renovate
 (ADR G-0001, ADR G-0006). Folder layouts and names: [conventions](./conventions.md).
 
-## First product
+## Technology
 
-The Fundus MCP Gateway (`fundus-mcp-gateway`) is built first. It needs almost
-every shared building block, so the planned packages below are extracted from
-its requirements: anything useful beyond MCP becomes a shared package here
-that the gateway consumes.
+| Area          | Choice                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| Language      | TypeScript (strict), Node.js LTS                                                               |
+| Backend       | [Nitro](https://nitro.build), zod at every boundary                                            |
+| Database      | PostgreSQL, Drizzle ORM and migrations                                                         |
+| API           | REST under `/api/<slug>/v1/…`, OpenAPI generated from zod, `<slug>-sdk` generated from OpenAPI |
+| Frontend      | React 19, `@fundusstack/ui`, TanStack Router, TanStack Query                                   |
+| Federation    | Module Federation 2.0 on Rsbuild (`@fundusstack/build` presets)                                |
+| Authorisation | SpiceDB                                                                                        |
+| Realtime      | Server-sent events, fanned out with Valkey pub/sub                                             |
+| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies               |
+| Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                          |
+| i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                       |
+| Testing       | Vitest and the contract test suite of `@fundusstack/testing`                                   |
+
+A product part with hard performance needs (for example a gateway data plane)
+MAY use another language through a local ADR, and MUST still implement the
+contracts below.
 
 ## Runtime structure
 
-([ADR G-0008](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0008-platform-and-module-federation.md);
-[diagram](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0008-platform-architecture.html))
+```
+            browser / machine clients
+                       │  one origin per tenant
+                       ▼
+ ┌──────────────── fundus-platform ─────────────────┐
+ │ module-platform (MF host)                        │
+ │ identity · tenants · tokens · registry · proxy   │──── SpiceDB
+ │ authorisation API · settings · notifications     │──── PostgreSQL
+ │ webhook intake and forwarding · realtime (SSE)   │──── Valkey
+ └───────────┬──────────────────────────▲───────────┘
+   JWT, /api/<slug>/…                   │ FundusEvent webhooks
+             ▼                          │
+ ┌──────── fundus-<slug> ────────┐      │
+ │ MF remote + API (one image)   │──────┘
+ │ own database or schema        │──── PostgreSQL
+ └───────────────────────────────┘
+```
 
-- The **platform** is the core: `module-platform` is the frontend host (app
-  shell), `service-platform` its backend for login, SSO, users, tenants, roles
-  and logging.
-- Every **product** is a `module-<slug>` (a Module Federation remote loaded by
-  the platform) plus a `service-<slug>` with its own database.
-- The open-source edition composes the platform and one product into one
-  bundle. Fundus Cloud runs the same images together and adds Cloud services
-  and plugins through extension points (slots, hooks, `AuthProvider`,
-  `FundusEvent`).
+- **One monolith per product.** A product is one deployable that serves its
+  Module Federation remote and its API from the same Nitro server, shipped as
+  the image `fundus-<slug>`.
+- **The platform is one monolith** with everything the platform does. There is
+  no separate identity service, gateway, event hub or message broker.
+- **A bundle** is the platform, PostgreSQL, SpiceDB, Valkey and one image per
+  product. Every deployable MUST be stateless and run with several replicas.
+- **Modular monolith.** Inside a deployable, internal modules own their tables,
+  prefixed with the module name (`identity_user`), in one PostgreSQL schema,
+  and use each other only through exported TypeScript APIs. Code that a
+  second deployable needs becomes an `@fundusstack/*` package.
+- **Data per product.** Each product has its own database or at least its own
+  schema. No product reads another product's tables.
+
+## Configuration
+
+One file, `fundus.config.yaml`, configures the whole installation. It is
+mounted into every container; each deployable validates it with the schema
+from `@fundusstack/config` and reads only its own section.
+
+- Products are listed as `{ slug, origin }`. The platform derives routes,
+  proxy targets and its Content Security Policy from the list; nothing else
+  can be loaded.
+- Webhook subscribers are listed per deployable.
+- `tenancy.mode` is `single` or `multi`.
+- Secrets are never in the file, only referenced (`${env:NAME}` or a file path).
+
+## Module Federation
+
+- `module-platform` is the only host. It owns the router, layout, navigation,
+  login screens, administration and plugin slots.
+- `module-<slug>` is a remote named `fundus_<slug_snake>`. It exposes
+  `./routes`, which calls `defineRoutes(parentRoute)` from
+  `@fundusstack/module-sdk` and returns lazily loaded TanStack Router routes.
+- Each product serves `<origin>/fundus-manifest.json` (schema in
+  `@fundusstack/manifest`): id, version, routes, navigation, permissions,
+  SpiceDB schema fragment, slots, event types and `requiredPlatformVersion`.
+- After login the host loads only the products enabled for the tenant and
+  granted to the user, registers their remotes, loads their `./routes`, builds
+  the route tree and starts the router.
+- `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
+  `@fundusstack/ui` and `@fundusstack/module-sdk` are strict singletons. A
+  platform major version fixes their majors; a module with a mismatching
+  `requiredPlatformVersion` is shown as unavailable, not loaded.
+- Modules talk to the platform only through `usePlatform()` (principal, tenant,
+  permissions, `fetch`, `useEvents`, notifications, i18n). They never touch
+  cookies, tokens or browser storage.
+- UI plugins are remotes rendered into slots named `<slug>.<view>.<place>`.
+
+## Tenancy
+
+- Tenants are logical: shared tables with a `tenant_id` column.
+- `single` mode (open-source default) creates one tenant and its admin on
+  install. `multi` mode allows tenant sign-up. Both are the same code.
+- Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
+  the tenant from the `Host` header.
+- The operator enables products per tenant; tenant admins grant them to users
+  and teams.
+
+## Identity and requests
+
+- Login lives only in the platform: a minimal OIDC provider with email and
+  password, password reset, invitations and break-glass admins. Users belong to
+  a tenant; email addresses are unique per tenant. Further login methods are
+  connectors that register as OIDC issuers through `AuthProvider`.
+- Browsers hold only an httpOnly session cookie. Machines use personal access
+  tokens or service-account API tokens. Tokens MUST NOT be stored where scripts
+  can read them.
+- The platform is the single entry point. For `/api/<slug>/…` it resolves the
+  tenant, authenticates the caller, rejects products that are not enabled or
+  granted, mints a JWT (`aud` `<slug>`, `sub`, `tenantId`, principal type,
+  scopes, 60 seconds), propagates `traceparent`, applies rate limits, logs the
+  access and forwards the request.
+- Products accept only that JWT, verified against the platform's JWKS, and are
+  never reachable except through the platform.
+
+## Authorisation and tenant isolation
+
+SpiceDB decides who may do what; the data layer keeps tenants apart. Products
+reach SpiceDB only through the platform's authorisation API
+(`@fundusstack/authz`). The platform owns the base schema (`tenant`, `user`,
+`team`, `service_account`, `product`); each product ships a fragment
+namespaced `<slug>/…` in `<slug>-contracts`.
+
+Every product MUST:
+
+1. take `tenantId` only from the verified JWT;
+2. query only through `@fundusstack/db`, which always adds the `tenant_id` filter;
+3. enable row-level security with `FORCE` on every tenant table, with a
+   database role that owns no tables;
+4. use composite keys and foreign keys with `tenant_id`;
+5. use globally unique ids for objects in SpiceDB;
+6. give every SpiceDB definition `relation tenant: tenant` and end every
+   permission with `& tenant->member`;
+7. answer a missing or denied resource with 404;
+8. filter lists with `lookupResources` (few visible) or a tenant-filtered page
+   plus `checkBulk` (many visible);
+9. store ZedTokens from writes and use full consistency for membership changes;
+10. write relationships through the outbox together with the data change;
+11. pass the two-tenant contract test.
+
+## Events and webhooks
+
+- `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
+  `actor`, `occurredAt`, `data` and an optional `audience`.
+- Every state change writes an event to the product's outbox in the same
+  transaction. The dispatcher of `@fundusstack/events-server` delivers it as a
+  signed Standard Webhook to the subscribers in `fundus.config.yaml`, at least
+  once, with backoff and a dead-letter state. Receivers deduplicate by
+  `webhook-id`.
+- There is no message broker. Webhooks and published SDKs are the only
+  integration between deployables.
+- The platform subscribes to every product. It forwards a tenant's events to
+  the webhooks that tenant's admins registered; products never have tenant
+  subscribers.
+- Events with an `audience` reach matching browser sessions over SSE through
+  Valkey. This channel may lose events; the UI refetches through the API.
 
 ## Layers and dependency rules
 
@@ -67,68 +210,88 @@ that the gateway consumes.
       │
  fundus-<slug>/packages/*  product libraries and SDKs (e.g. @fundusstack/mcp-gateway-sdk)
       │
+ packages/server, db, authz, events-server, module-sdk   building blocks
+      │
  packages/ui               design system: components, layouts, LoginScreen
       │
- packages/auth             principals, sessions, login methods, RBAC
+ packages/auth             principals, sessions, login methods
       │
  packages/core             errors, Result, IDs, config, logging, event envelope
 ```
 
 - Dependencies only point **down**. `core` depends on nothing internal.
-- Products never import from another product's repository except its published SDK. They integrate through
-  **events** (`FundusEvent`) and **published SDKs**, so each stays standalone.
+- Products never import from another product's repository except its
+  published SDK or contracts. They integrate through webhooks and SDKs.
 - Anything a second product would need goes into a shared package, not into a product.
 
 ## Shared building blocks
 
-| Package                      | Status    | What it gives every product                                                                    |
-| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| `@fundusstack/tsconfig`      | available | Strict TypeScript configs (development package in `tooling/`)                                  |
-| `@fundusstack/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`               |
-| `@fundusstack/auth`          | available | `Principal`, `Session`, `AuthMethod`, `definePolicy` (RBAC), `AuthProvider`                    |
-| `@fundusstack/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                        |
-| `@fundusstack/server`        | planned   | HTTP server kit: auth middleware, error mapping, health checks, OpenAPI                        |
-| `@fundusstack/db`            | planned   | PostgreSQL access, migrations, tenant scoping                                                  |
-| `@fundusstack/events`        | planned   | Publishing/consuming `FundusEvent`s: ports and helpers                                         |
-| `@fundusstack/events-server` | planned   | Outbox, webhooks, queue adapters for `FundusEvent`s                                            |
-| `@fundusstack/auth-server`   | planned   | Concrete `AuthProvider`: sessions, OIDC, SAML, SCIM, JML, JIT (see ADR 0003)                   |
-| `@fundusstack/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                    |
-| `@fundusstack/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                              |
-| `@fundusstack/secrets`       | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                                    |
-| `@fundusstack/connectors-*`  | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                            |
-| `@fundusstack/manifest`      | planned   | Product manifest schema and validation (ADR G-0008)                                            |
-| `@fundusstack/module-sdk`    | planned   | What a product module uses inside the platform: `defineModule()`, `usePlatform()` (ADR G-0008) |
-| `@fundusstack/plugin-sdk`    | planned   | Writing plugins: `defineUiPlugin()`, `defineHook()` (ADR G-0008)                               |
-| `@fundusstack/build`         | planned   | Development: Vite and Module Federation presets for the platform and product modules           |
-| `@fundusstack/testing`       | planned   | Development: fake platform, test principal, test tenant                                        |
-| `create-fundus`              | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                |
+| Package                      | Status    | What it gives every product                                                       |
+| ---------------------------- | --------- | --------------------------------------------------------------------------------- |
+| `@fundusstack/tsconfig`      | available | Strict TypeScript configs (development package in `tooling/`)                     |
+| `@fundusstack/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`  |
+| `@fundusstack/auth`          | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced) |
+| `@fundusstack/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)           |
+| `@fundusstack/config`        | planned   | `fundus.config.yaml` schema and loading                                           |
+| `@fundusstack/server`        | planned   | Nitro kit: JWT verification, errors, OpenAPI, OpenTelemetry, health, metrics      |
+| `@fundusstack/db`            | planned   | Drizzle setup, tenant-scoped repositories, row-level security, migrations         |
+| `@fundusstack/authz`         | planned   | Client for the platform's authorisation API, schema fragment helpers              |
+| `@fundusstack/identity`      | planned   | Identity contract of the platform; engine chosen by a spike                       |
+| `@fundusstack/events-server` | planned   | Outbox and Standard Webhooks dispatcher and receiver                              |
+| `@fundusstack/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                       |
+| `@fundusstack/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                 |
+| `@fundusstack/secrets`       | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                       |
+| `@fundusstack/connectors-*`  | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products               |
+| `@fundusstack/manifest`      | planned   | Product manifest schema and validation                                            |
+| `@fundusstack/module-sdk`    | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                            |
+| `@fundusstack/plugin-sdk`    | planned   | `defineUiPlugin()` for slot plugins                                               |
+| `@fundusstack/build`         | planned   | Development: Rsbuild and Module Federation presets                                |
+| `@fundusstack/testing`       | planned   | Development: fake platform, test principals and tenants, contract test suite      |
+| `create-fundus`              | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                   |
 
 The platform itself is not a package: `apps/module-platform` and
-`apps/service-platform` in this repository, published as container images and
-the `fundus-platform` Helm chart (ADR G-0008).
+`apps/service-platform` in this repository, published as the image
+`fundus-platform` and the `fundus-platform` Helm chart.
 
 ## Integration contracts
 
-These are the contracts that make the stack more than a collection of tools.
-Changing them is a breaking change for every product and needs an ADR.
+Changing one is a breaking change for every product and needs an ADR. Each of
+the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@fundusstack/core`): `id`, `type`
-  (`<product>.<past_tense_verb>`), `source` (`fundus-<slug>`), `tenantId`, `actor`, `occurredAt`, `data`.
-- **Identity** (`Principal`, `Session` in `@fundusstack/auth`): one tenant per
-  principal, roles resolved to `resource:action` permissions.
-- **Login methods** (`AuthMethod`): one description drives backend and `LoginScreen`.
-- **Errors** (`FundusError`): stable codes, mapped to HTTP status.
+  (`<snake_resource>.<past_tense>`), `source` (`fundus-<slug>`), `tenantId`,
+  `actor`, `occurredAt`, `data`, `audience` (planned).
+- **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
+- **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
+  shared singletons and the version policy.
+- **Manifest** (planned): `fundus-manifest.json`.
+- **Configuration** (planned): `fundus.config.yaml`.
+- **Request JWT** (planned): claims, lifetime, key rotation.
+- **Authorisation schema** (planned): base schema and product fragments.
+- **Identity** (`Principal`, `Session` in `@fundusstack/auth`): one tenant per principal.
+- **Errors** (`FundusError`): stable codes, RFC 9457 responses.
+
+## Contract tests
+
+`@fundusstack/testing` ships a suite every product runs in CI. It checks the
+manifest, JWT-only access, `tenant_id` columns, composite keys and forced
+row-level security, the two-tenant test, SpiceDB definitions, an outbox event
+for every state change, webhook signatures and deduplication, OpenTelemetry,
+health and version endpoints, English and German strings, and that no
+internal module reads another module's tables.
 
 ## Requirements every open-source product meets
 
-- Self-hostable (container image, PostgreSQL), no mandatory SaaS dependency
-- Useful standalone, without Fundus Cloud or other Fundus projects
-- Login via the shared auth packages, no product-specific login
-- Multi-tenancy from day one (`tenantId` on every record and event)
-- A `FundusEvent` for every state change (the hook for Cloud audit and compliance)
-- i18n (at least English and German)
+- One image `fundus-<slug>`, PostgreSQL, no mandatory SaaS dependency
+- Useful standalone, without Fundus Cloud or other Fundus products
+- No login of its own; reachable only through the platform
+- Multi-tenancy from day one, following the isolation rules above
+- A `FundusEvent` for every state change, delivered through the outbox
+- Works in `single` and `multi` tenancy mode and with several replicas
+- i18n (at least English and German), WCAG 2.2 AA
+- Passes the contract test suite
 - Apache-2.0 license
 
-Fundus Cloud adds on top: central audit trail, compliance features,
-additional login methods, cross-project integration, SLAs. It is built on the
-published open-source packages and images, outside the public repositories (ADR G-0004).
+Fundus Cloud adds further login methods, audit and compliance features,
+cross-product integration and SLAs. It is built on the published open-source
+packages and images, outside the public repositories (ADR G-0004).

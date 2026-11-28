@@ -16,16 +16,16 @@ Every repository uses the same top-level folders: `apps/` for deployables,
 ```
 apps/
   module-platform/      platform frontend: Module Federation host, login, admin, plugin slots
-  service-platform/     platform backend: users, tenants, SSO, sessions, manifest registry
+  service-platform/     platform monolith: identity, tenants, proxy, authorisation API, registry, webhooks, realtime
 packages/               production → @fundusstack/<name>
   core/ auth/ events/ ui/                          foundation
-  server/ db/ auth-server/ events-server/          service building blocks
+  server/ db/ authz/ config/ identity/ events-server/   service building blocks
   manifest/             product manifest schema and validation
   module-sdk/           what a product module uses: defineModule(), usePlatform()
-  plugin-sdk/           what a plugin uses: defineUiPlugin(), defineHook()
+  plugin-sdk/           what a UI plugin uses: defineUiPlugin()
 tooling/                development → @fundusstack/<name>
   tsconfig/             strict TypeScript configs
-  build/                Vite and Module Federation presets
+  build/                Rsbuild and Module Federation presets
   testing/              fake platform, test principal, test tenant
   create-fundus/        `pnpm create fundus`, with templates/product and templates/plugin
 deploy/
@@ -39,10 +39,9 @@ docs/decisions/
 ```
 apps/
   module-<slug>/            product frontend: Module Federation remote fundus_<slug>
-  service-<slug>/           product backend
-  service-<slug>-worker/    optional, further backend parts as service-<slug>-<part>
+  service-<slug>/           product backend; its image also serves the module (one image per product)
 packages/
-  <slug>-contracts/         published: manifest, events, permissions, slots, hooks, API schema
+  <slug>-contracts/         published: manifest, events, SpiceDB schema fragment, slots, API schema
   <slug>-sdk/               published: API client
   <slug>-domain/            internal domain logic, not published
 tooling/                    optional, development helpers of this product
@@ -65,7 +64,7 @@ apps/
 extensions/
   <target>-<name>/          plugin for one product, e.g. mcp-gateway-audit-tab
     module/                 UI plugin (Module Federation remote)
-    service/                service plugin
+    service/                optional webhook consumer
 packages/                   private production libraries → @fundusstack/<name>
 tooling/                    private development helpers
 deploy/
@@ -80,29 +79,28 @@ product's `<slug>-contracts`, never on its apps.
 
 ## Naming
 
-| Thing                     | Pattern                                                                  | Example                                                       |
-| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Project slug              | kebab-case                                                               | `access-reviews`                                              |
-| Product name              | `Fundus <Name>`                                                          | Fundus Access Reviews                                         |
-| Product repository        | `fundus-<slug>`                                                          | `funduslabs/fundus-access-reviews`                            |
-| Product id / event source | `fundus-<slug>`                                                          | `fundus-access-reviews`                                       |
-| Frontend app              | `apps/module-<slug>`                                                     | `apps/module-platform`, `apps/module-mcp-gateway`             |
-| Backend app               | `apps/service-<slug>[-<part>]`                                           | `apps/service-mcp-gateway`, `apps/service-mcp-gateway-worker` |
-| App package name          | `@fundusstack/<app folder>`, `"private": true`                           | `@fundusstack/module-mcp-gateway`                             |
-| Container image           | `fundus-<app folder>`                                                    | `fundus-service-platform`                                     |
-| Shared package            | `packages/<name>` (fundusstack)                                          | `packages/auth` → `@fundusstack/auth`                         |
-| Development package       | `tooling/<name>`                                                         | `tooling/tsconfig` → `@fundusstack/tsconfig`                  |
-| Product package / SDK     | `packages/<slug>-<part>`                                                 | `packages/audit-sdk` → `@fundusstack/audit-sdk`               |
-| Private package           | same scope; `"private": true`, or restricted access for private products | `@fundusstack/audit-contracts`                                |
-| Extension                 | `extensions/<target>-<name>` → `@fundusstack/ext-<target>-<name>`        | `@fundusstack/ext-mcp-gateway-audit-tab`                      |
-| Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`           | `fundus_mcp_gateway`                                          |
-| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/…`                                | `/api/mcp-gateway/servers`                                    |
-| Plugin slot               | `<slug>.<view>.<place>`                                                  | `mcp-gateway.server_detail.tabs`                              |
-| Service hook              | `<snake_resource>.before_<verb>`                                         | `server.before_create`                                        |
-| Database                  | one per service, `fundus_<slug_snake>`                                   | `fundus_platform`                                             |
-| Event type                | `<snake_resource>.<past_tense>`                                          | `access_review.completed`                                     |
-| Permission                | `<snake_resource>:<action>`                                              | `audit_log:export`                                            |
-| ID prefix                 | short, lowercase                                                         | `evt_…`, `usr_…`, `rev_…`                                     |
+| Thing                     | Pattern                                                                  | Example                                           |
+| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| Project slug              | kebab-case                                                               | `access-reviews`                                  |
+| Product name              | `Fundus <Name>`                                                          | Fundus Access Reviews                             |
+| Product repository        | `fundus-<slug>`                                                          | `funduslabs/fundus-access-reviews`                |
+| Product id / event source | `fundus-<slug>`                                                          | `fundus-access-reviews`                           |
+| Frontend app              | `apps/module-<slug>`                                                     | `apps/module-platform`, `apps/module-mcp-gateway` |
+| Backend app               | `apps/service-<slug>`                                                    | `apps/service-mcp-gateway`                        |
+| App package name          | `@fundusstack/<app folder>`, `"private": true`                           | `@fundusstack/module-mcp-gateway`                 |
+| Container image           | `fundus-<slug>`, one per product                                         | `fundus-mcp-gateway`, `fundus-platform`           |
+| Shared package            | `packages/<name>` (fundusstack)                                          | `packages/auth` → `@fundusstack/auth`             |
+| Development package       | `tooling/<name>`                                                         | `tooling/tsconfig` → `@fundusstack/tsconfig`      |
+| Product package / SDK     | `packages/<slug>-<part>`                                                 | `packages/audit-sdk` → `@fundusstack/audit-sdk`   |
+| Private package           | same scope; `"private": true`, or restricted access for private products | `@fundusstack/audit-contracts`                    |
+| Extension                 | `extensions/<target>-<name>` → `@fundusstack/ext-<target>-<name>`        | `@fundusstack/ext-mcp-gateway-audit-tab`          |
+| Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`           | `fundus_mcp_gateway`                              |
+| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/…`                                | `/api/mcp-gateway/servers`                        |
+| Plugin slot               | `<slug>.<view>.<place>`                                                  | `mcp-gateway.server_detail.tabs`                  |
+| Database                  | one per product (or one schema), `fundus_<slug_snake>`                   | `fundus_platform`                                 |
+| Event type                | `<snake_resource>.<past_tense>`                                          | `access_review.completed`                         |
+| Permission                | SpiceDB, namespaced `<slug>/<definition>#<permission>`                   | `audit/audit_log#export`                          |
+| ID prefix                 | short, lowercase                                                         | `evt_…`, `usr_…`, `rev_…`                         |
 
 ## Packages
 
@@ -133,7 +131,7 @@ product's `<slug>-contracts`, never on its apps.
   `package.json` files (`pnpm sherif`), valid published packages (`pnpm publint`).
 - Throw `FundusError` with a code for errors that cross a boundary; return
   `Result` for expected failures.
-- Every state change emits a `FundusEvent`.
+- Every state change emits a `FundusEvent` through the outbox (ADR G-0011).
 - Code, comments, docs and commit messages in English (international open source).
 - Commit messages and pull request titles follow
   [Conventional Commits](https://www.conventionalcommits.org/), e.g.
