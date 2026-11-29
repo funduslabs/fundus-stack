@@ -96,6 +96,13 @@ export const platformConfigSchema = z
         .string()
         .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
     }),
+    /** Tenant webhooks (ADR G-0012 §9.4). */
+    webhooks: z.object({
+      /** Base64 of 32 random bytes; encrypts the signing secrets of subscriptions at rest. A reference such as `${env:NAME}`. */
+      encryptionKey: z
+        .string()
+        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+    }),
     /** Limits of passwordless sign-in. */
     signIn: z
       .object({
@@ -158,6 +165,8 @@ export const platformConfigSchema = z
         outboxLease: durationSchema.prefault("1m"),
         /** Delay before the first retry of a failed outbox message; doubles with every attempt. */
         outboxRetry: durationSchema.prefault("5s"),
+        /** How long a webhook endpoint may take to answer a delivery. */
+        webhookTimeout: durationSchema.prefault("10s"),
       })
       .prefault({}),
   })

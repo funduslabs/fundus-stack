@@ -16,4 +16,5 @@ export { verifySignInMfaHandler } from "./handlers/verifySignInMfaHandler.ts";
 export type { Principal } from "./interfaces/Principal.ts";
 export { sessionCookieNames } from "./mappers/sessionCookieNames.ts";
 export { authenticateSession } from "./services/authenticateSession.ts";
+export { revokeSessionsOfDeactivatedUser } from "./services/revokeSessionsOfDeactivatedUser.ts";
 export { servesOperators } from "./services/servesOperators.ts";

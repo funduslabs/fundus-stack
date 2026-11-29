@@ -36,8 +36,8 @@ The `platform` section of `fundus.config.yaml` is validated at start
 (`src/config/platformConfigSchema.ts`); an invalid file stops the process.
 `fundus.config.yaml` in this folder is for local runs; it reads
 `PLATFORM_DATABASE_URL`, `PLATFORM_DATABASE_OWNER_URL`,
-`SPICEDB_PRESHARED_KEY` and `PLATFORM_MFA_ENCRYPTION_KEY`
-(`openssl rand -base64 32`) from the environment and sends mail to an SMTP
+`SPICEDB_PRESHARED_KEY`, `PLATFORM_MFA_ENCRYPTION_KEY` and
+`PLATFORM_WEBHOOK_ENCRYPTION_KEY` (each `openssl rand -base64 32`) from the environment and sends mail to an SMTP
 server on `127.0.0.1:1025` (e.g. Mailpit). The service needs
 PostgreSQL and SpiceDB (HTTP API); it starts while they are unreachable and
 becomes ready once it has migrated the database and written the SpiceDB
@@ -63,6 +63,22 @@ ADR G-0011 §5, §7 and §8, built in `src/shared/` and used by every module.
 | Outbox            | Inside the same transaction: `emitEvent(transaction, { type, actor, data })`, `enqueueRelationshipWrite(transaction, { updates })`, `enqueueRelationshipDelete(transaction, { filter })` (`src/shared/outbox/`). The dispatcher of every replica claims due messages (`FOR UPDATE SKIP LOCKED`, lease `durations.outboxLease`), retries with backoff (`durations.outboxRetry`, doubled) and sets them `dead` after `outbox.maxAttempts`. |
 | SpiceDB           | `src/shared/clients/spicedb/`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The base schema (`baseSchema.ts`) is written at start.                                                                                                                                                                                                        |
 | Tenant resolution | `resolveTenantMiddleware`: `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                             |
+
+## Authorisation, events and webhooks
+
+ADR G-0011 §7 and §8, ADR G-0012 §6 and §9.4. `organization` and
+`organization/users` are the reference slice: later modules follow it.
+
+| Topic            | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permissions      | `src/shared/authorization/`: `assertTenantPermission(context, { permission })` for operations on the organization or a collection (`member`, `platform.manage_users`, … as `tenant#platform_manage_users`), `hasResourcePermission(context, { resource, permission })` for one resource, `lookupPermittedIds(context, { resourceType, permission })` for lists. Fully consistent until ZedTokens are stored. Operators hold nothing in a tenant.                     |
+| Denied           | A missing or denied resource, and a denied operation on the organization or a collection, is `404` `not_found` (`notFoundError`). A single resource is loaded with the tenant filter first, then checked.                                                                                                                                                                                                                                                            |
+| Lists            | `readListPage` (`src/http/jsonApi/`) parses `sort` and `page[…]` and pages with keyset cursors; the repository reads only the ids SpiceDB returned (`LookupResources`) plus the `filter[…]` conditions.                                                                                                                                                                                                                                                              |
+| ETag             | `createResourceResult` sets the `ETag` of the whole resource, also when `fields[…]` trims the document. An update locks the row, compares `If-Match` with `computeEtag` of the mapped resource (`412`) and checks `data.id` (`assertDocumentId`, `422`).                                                                                                                                                                                                             |
+| SpiceDB schema   | `baseSchema.ts`: the platform permissions on `tenant` (owners hold all, members `platform_view_directory`, until roles exist), `user#view` (self or `view_directory`) and `user#manage`. Accepting an invitation writes `user#tenant`, `user#self`, `tenant#member` (and `tenant#owner`); deactivation deletes `tenant#member`.                                                                                                                                      |
+| Relationships    | A service that queued relationship changes calls `applyQueuedRelationships(context, { tenantId })` after the commit, so the next request is authorised with them; what fails stays in the outbox.                                                                                                                                                                                                                                                                    |
+| Outbox consumers | `src/outboxConsumers.ts` gives the dispatcher the modules' event consumers (run for every event, idempotent) and tasks (`enqueueTask`, retried with the outbox backoff). `user.deactivated` revokes the user's sessions (`session.revoked`).                                                                                                                                                                                                                         |
+| Webhooks         | `src/modules/webhooks/`: `POST /webhook/subscriptions` stores the URL, event types (`user.deactivated`, `user.*`, `*`) and the signing secret (`whsec_…`, encrypted with `platform.webhooks.encryptionKey`, returned once). Every event schedules one `webhooks_delivery` per matching active subscription and a task that posts it with Standard Webhooks headers (`webhook-id` = event id), within `durations.webhookTimeout`, retried until `outbox.maxAttempts`. |
 
 ## Sign-in, sessions and operators
 
@@ -97,7 +113,7 @@ images, later runs start in a few seconds.
 | Path                            | Contents                                                                                     |
 | ------------------------------- | -------------------------------------------------------------------------------------------- |
 | `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                     |
-| `features/flows/`               | Behaviour across operations (routing, validation, content negotiation, sign-in flows)        |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)       |
 | `features/system/`              | Health and version, outside the API document                                                 |
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, containers, the service process, HTTP and Mailpit helpers |
 | `test/steps/{given,when,then}/` | Generic steps                                                                                |
@@ -145,15 +161,16 @@ Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one
 catch-all handler (`src/server.ts`) and one plugin (`src/plugin.ts`) that
 creates the application context. Everything else is the service's own code.
 
-| Path                        | Contents                                                                                                                                           |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                                                                    |
-| `src/http/middlewares/`     | Request id and trace context, access log, errors, tenant, authentication, rate limits, `Idempotency-Key`                                           |
-| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing                                                  |
-| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents                                                            |
-| `src/http/system/`          | Health and version                                                                                                                                 |
-| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)                                                            |
-| `src/config/`               | Schema and loading of the `platform` section                                                                                                       |
-| `src/modules/`              | Internal modules (`identity`, `directory`, `tenancy`): `handlers/`, `services/`, `repositories/`, `mappers/`, `tables/`, `interfaces/`, `index.ts` |
-| `src/shared/`               | Application and request context, stores, `database/`, `outbox/`, `clients/` (spicedb, mailer), `crypto/`, `rateLimits/`, `startup/`                |
-| `migrations/`               | Drizzle migrations                                                                                                                                 |
+| Path                        | Contents                                                                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                                                                                |
+| `src/http/middlewares/`     | Request id and trace context, access log, errors, tenant, authentication, rate limits, `Idempotency-Key`                                                       |
+| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing                                                              |
+| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents                                                                        |
+| `src/http/system/`          | Health and version                                                                                                                                             |
+| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)                                                                        |
+| `src/config/`               | Schema and loading of the `platform` section                                                                                                                   |
+| `src/modules/`              | Internal modules (`identity`, `directory`, `tenancy`, `webhooks`): `handlers/`, `services/`, `repositories/`, `mappers/`, `tables/`, `interfaces/`, `index.ts` |
+| `src/outboxConsumers.ts`    | What the modules do with outbox events and tasks (session revocation, webhook deliveries)                                                                      |
+| `src/shared/`               | Application and request context, stores, `authorization/`, `database/`, `outbox/`, `clients/` (spicedb, mailer), `crypto/`, `rateLimits/`, `startup/`          |
+| `migrations/`               | Drizzle migrations                                                                                                                                             |

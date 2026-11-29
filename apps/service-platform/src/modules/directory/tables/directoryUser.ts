@@ -28,6 +28,8 @@ export const directoryUser = platformSchema
       externalId: text("external_id"),
       /** Connector that maintains the user, or null. */
       managedBy: text("managed_by"),
+      /** Has at least one active authenticator app; kept by the identity module, which owns them. */
+      mfaEnabled: boolean("mfa_enabled").notNull().default(false),
       /** When the user last signed in. */
       lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
       /** When the user was created. */
@@ -38,6 +40,7 @@ export const directoryUser = platformSchema
     (table) => [
       primaryKey({ columns: [table.tenantId, table.id] }),
       uniqueIndex("directory_user_email").on(table.tenantId, table.email),
+      uniqueIndex("directory_user_external_id").on(table.tenantId, table.externalId),
       tenantIsolationPolicy(),
     ],
   )

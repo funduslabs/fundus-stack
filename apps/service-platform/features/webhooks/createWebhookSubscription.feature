@@ -1,0 +1,132 @@
+Feature: Subscribe an endpoint to events
+  Admins with `platform.manage_webhooks` (owners for now) subscribe an
+  endpoint to event types of their organization. The signing secret is
+  returned once; every matching event is posted to the endpoint, signed
+  with it (Standard Webhooks), and retried while the endpoint fails.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+
+  Scenario: An owner subscribes and receives the subscription's own event
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "description": "SIEM", "eventTypes": ["webhook_subscription.*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/type" is "webhook-subscriptions"
+    And the response value "/data/attributes/status" is "active"
+    And the response value "/data/attributes/eventTypes" is "[\"webhook_subscription.*\"]"
+    And the response has the value "/meta/secret"
+    And the response has no value "/data/attributes/secret"
+    And the response has the header "ETag"
+    And the response matches the documented schema
+    And I remember the response value "/data/id" as "subscription"
+    And I remember the response value "/meta/secret" as "secret"
+    And the webhook receiver receives a delivery of "webhook_subscription.created"
+    And the delivery value "/data/webhookSubscriptionId" is "{subscription}"
+    And the delivery value "/source" is "fundus-platform"
+    And the delivery is signed with the secret "{secret}"
+
+  Scenario: A failing endpoint gets the delivery again with the same webhook-id
+    Given the webhook receiver answers 500
+    And "alice" subscribed the webhook receiver of tenant "acme" to "*"
+    Then the webhook receiver receives a delivery of "webhook_subscription.created"
+    Given the webhook receiver answers 204
+    Then the webhook receiver receives 2 deliveries of "webhook_subscription.created" with the same webhook-id
+    And the delivery is signed with the secret "{webhookSecret}"
+
+  Scenario: A disabled subscription receives nothing
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"], "status": "disabled" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/status" is "disabled"
+    And the response value "/data/attributes/disabledReason" is "manual"
+    And the webhook receiver receives no delivery of "webhook_subscription.created"
+
+  Scenario: An endpoint that is no http URL is refused
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "ftp://example.com/hook", "eventTypes": ["*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/url"
+    And the response matches the documented schema
+
+  Scenario: An event type that is none is refused
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["user.*", "User Deactivated"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/attributes/eventTypes/1"
+
+  Scenario: A subscription without event types is rejected
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": [] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the error source pointer is "/data/attributes/eventTypes"
+    And the response matches the documented schema
+
+  Scenario: A member without the permission gets not found
+    Given the organization "acme" has the member "bob"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
+      """
+    When "bob" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: A retry while the first request still runs is a conflict
+    Given SpiceDB stops answering
+    And the request header "Idempotency-Key" is "running-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
+      """
+    When "alice" starts sending POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    And 300 milliseconds pass
+    Given the request header "Idempotency-Key" is "running-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "idempotency_key_in_use"
+    And the response matches the documented schema
+    When SpiceDB answers again
+    Then the request I started answers 201
+
+  Scenario: Without a session nobody subscribes
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
+      """
+    When I send POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the response matches the documented schema
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

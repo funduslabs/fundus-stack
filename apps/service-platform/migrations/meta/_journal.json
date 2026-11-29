@@ -15,6 +15,13 @@
       "when": 1795989794985,
       "tag": "0001_identity_and_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795992860595,
+      "tag": "0002_directory_and_webhooks",
+      "breakpoints": true
     }
   ]
 }

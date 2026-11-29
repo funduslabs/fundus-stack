@@ -16,4 +16,6 @@ export interface AcceptInvitationFlowInput {
   readonly email: string;
   /** Name the user chooses. */
   readonly displayName: string;
+  /** The token of the invitation, when it is known; otherwise read from the invitation mail. */
+  readonly token?: string;
 }

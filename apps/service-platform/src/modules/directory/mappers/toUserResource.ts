@@ -1,13 +1,11 @@
 import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import type { UserResourceInput } from "../interfaces/UserResourceInput.ts";
+import type { User } from "../interfaces/User.ts";
 
 /**
- * Turns a user into its `users` resource. `mfaEnabled` comes from the
- * identity module, which owns authenticator apps.
+ * Turns a user into its `users` resource.
  */
-export function toUserResource(_context: RequestContext, input: UserResourceInput): JsonApiResource {
-  const { user } = input;
+export function toUserResource(_context: RequestContext, user: User): JsonApiResource {
   return {
     type: "users",
     id: user.id,
@@ -19,7 +17,7 @@ export function toUserResource(_context: RequestContext, input: UserResourceInpu
       breakGlass: user.breakGlass,
       externalId: user.externalId,
       managedBy: user.managedBy,
-      mfaEnabled: input.mfaEnabled,
+      mfaEnabled: user.mfaEnabled,
       lastSignInAt: user.lastSignInAt?.toISOString() ?? null,
       createdAt: user.createdAt.toISOString(),
       updatedAt: user.updatedAt.toISOString(),

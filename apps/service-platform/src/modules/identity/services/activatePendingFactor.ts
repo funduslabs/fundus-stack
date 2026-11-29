@@ -7,6 +7,7 @@ import {
 } from "../../../shared/crypto/index.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { setUserMfaEnabled } from "../../directory/index.ts";
 import type { ActivateFactorInput } from "../interfaces/ActivateFactorInput.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
 import { insertRecoveryCodes } from "../repositories/insertRecoveryCodes.ts";
@@ -18,7 +19,7 @@ const RECOVERY_CODE_COUNT = 10;
 
 /**
  * Activates the authenticator app being enrolled in a sign-in when the
- * code is its own, generates its recovery codes and emits
+ * code is its own, marks a user `mfaEnabled`, generates its recovery codes and emits
  * `mfa_factor.activated` and `recovery_codes.generated`. Returns the
  * recovery codes (shown once), or `undefined` for a wrong code.
  */
@@ -39,6 +40,8 @@ export async function activatePendingFactor(
     factorId: factor.id,
     changes: { status: "active", lastUsedCounter: counter, activatedAt: new Date() },
   });
+  if (realm.kind === "user")
+    await setUserMfaEnabled(transaction, { userId: factor.subjectId, mfaEnabled: true });
   const recoveryCodes = Array.from({ length: RECOVERY_CODE_COUNT }, () => createRecoveryCode());
   await insertRecoveryCodes(transaction, {
     factorId: factor.id,

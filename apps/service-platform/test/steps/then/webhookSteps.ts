@@ -1,23 +1,66 @@
 /**
- * @file `Then` steps on the webhook receiver: deliveries by event type and
- * their Standard Webhooks signature.
+ * @file `Then` steps on the webhook receiver: deliveries of the scenario by
+ * event type, their body and their Standard Webhooks signature.
  */
-import { ok } from "node:assert/strict";
+import { ok, strictEqual } from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
 import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { readJsonPointer } from "../../support/readJsonPointer.ts";
 import { waitUntil } from "../../support/waitUntil.ts";
+import { scenarioDeliveriesOf } from "../../support/webhooks/scenarioDeliveriesOf.ts";
 import { verifyWebhookSignature } from "../../stubs/verifyWebhookSignature.ts";
+
+/** How long a delivery may take to arrive. */
+const DELIVERY_TIMEOUT_MS = 10_000;
+
+/** How long the receiver is watched for a delivery that must not come. */
+const ABSENCE_WAIT_MS = 1_500;
 
 Then(
   "the webhook receiver receives a delivery of {string}",
   async function (this: PlatformWorld, eventType: string) {
-    this.lastDelivery = await waitUntil(
-      () =>
-        this.environment.webhookReceiver
-          .deliveries()
-          .find((delivery) => (JSON.parse(delivery.body) as { readonly type?: unknown }).type === eventType),
-      { timeoutMs: 10_000, description: `a webhook delivery of ${eventType}` },
+    this.lastDelivery = await waitUntil(() => scenarioDeliveriesOf(this, eventType).at(-1), {
+      timeoutMs: DELIVERY_TIMEOUT_MS,
+      description: `a webhook delivery of ${eventType}`,
+    });
+  },
+);
+
+Then(
+  "the webhook receiver receives {int} deliveries of {string} with the same webhook-id",
+  async function (this: PlatformWorld, count: number, eventType: string) {
+    const deliveries = await waitUntil(
+      () => {
+        const received = scenarioDeliveriesOf(this, eventType);
+        return received.length >= count ? received : undefined;
+      },
+      { timeoutMs: DELIVERY_TIMEOUT_MS, description: `${count} webhook deliveries of ${eventType}` },
+    );
+    const ids = new Set(deliveries.map((delivery) => delivery.headers["webhook-id"]));
+    strictEqual(ids.size, 1, `The deliveries have different webhook-ids: ${[...ids].join(", ")}`);
+    const last = deliveries.at(-1);
+    if (last !== undefined) this.lastDelivery = last;
+  },
+);
+
+Then(
+  "the webhook receiver receives no delivery of {string}",
+  async function (this: PlatformWorld, eventType: string) {
+    await sleep(ABSENCE_WAIT_MS);
+    strictEqual(scenarioDeliveriesOf(this, eventType).length, 0, `A delivery of ${eventType} arrived.`);
+  },
+);
+
+Then(
+  "the delivery value {string} is {string}",
+  function (this: PlatformWorld, pointer: string, expected: string) {
+    ok(this.lastDelivery, "No webhook delivery was received yet.");
+    const value = readJsonPointer(JSON.parse(this.lastDelivery.body), pointer);
+    strictEqual(
+      typeof value === "string" ? value : JSON.stringify(value),
+      interpolate(expected, this.values),
     );
   },
 );

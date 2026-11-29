@@ -144,14 +144,19 @@ paths:
             "application/vnd.api+json":
               schema:
                 "$ref": "#/components/schemas/OrganizationsDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
         "422":
           "$ref": "#/components/responses/Unprocessable"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "Without `platform.manage_organization` the answer is 404, like a denied resource. `data.id` must be the organization's id (422 with `source.pointer` `/data/id`)."
       x-fundus-permission: platform.manage_organization
       x-fundus-events: [organization.updated]
   "/auth/sign-ins":
@@ -3870,6 +3875,8 @@ paths:
               "$ref": "#/components/headers/ETag"
         "400":
           "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
         "422":
@@ -3878,7 +3885,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: Deliveries follow Standard Webhooks, signed with the returned secret.
+      description: "Deliveries follow Standard Webhooks, signed with the returned secret. Without `platform.manage_webhooks` the answer is 404. `url` must be `http` or `https`, and each of `eventTypes` an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`)."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.created]
   "/webhook/subscriptions/{id}":

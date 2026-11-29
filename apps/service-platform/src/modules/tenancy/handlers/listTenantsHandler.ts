@@ -14,7 +14,7 @@ export const listTenantsHandler: OperationHandler<"listTenants"> = async (contex
   return {
     status: 200,
     document: createCollectionDocument({
-      resources: page.tenants.map((tenant) =>
+      resources: page.rows.map((tenant) =>
         applySparseFieldsets({ resource: toTenantResource(context, tenant), fieldsets }),
       ),
       url: context.url,

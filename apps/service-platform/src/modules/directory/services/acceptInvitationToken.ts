@@ -5,15 +5,16 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
 import type { Invitation } from "../interfaces/Invitation.ts";
 import type { User } from "../interfaces/User.ts";
+import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";
 import { markInvitationAccepted } from "../repositories/markInvitationAccepted.ts";
 
 /**
  * Accepts an invitation inside the caller's tenant transaction: creates the
- * user, marks the invitation accepted, makes the user a member of the
- * tenant (and an owner when the invitation says so) in SpiceDB through the
- * outbox, and emits `user.created`. Returns `undefined` when the token is
+ * user, marks the invitation accepted, writes the user's SpiceDB
+ * relationships (tenant, self, member, and owner when the invitation says
+ * so) through the outbox, and emits `user.created`. Returns `undefined` when the token is
  * unknown, used, expired or its address already has a user.
  */
 export async function acceptInvitationToken(
@@ -30,7 +31,7 @@ export async function acceptInvitationToken(
   });
   if (user === undefined) return undefined;
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
-  await enqueueRelationshipWrite(transaction, { updates: tenantRelationships(invitation, user) });
+  await enqueueRelationshipWrite(transaction, { updates: toNewUserRelationships(user, invitation.roles) });
   await emitEvent(transaction, {
     type: "user.created",
     actor: { type: "user", id: user.id },
@@ -43,17 +44,4 @@ export async function acceptInvitationToken(
 /** Whether an invitation can still be accepted. */
 function isAcceptable(invitation: Invitation): boolean {
   return invitation.status === "pending" && invitation.expiresAt.getTime() > Date.now();
-}
-
-/** The SpiceDB relationships of a new user of the tenant: member, and owner when invited as one. */
-function tenantRelationships(invitation: Invitation, user: User) {
-  const relations = ["member", ...(invitation.roles.includes("owner") ? ["owner"] : [])];
-  return relations.map((relation) => ({
-    operation: "touch" as const,
-    relationship: {
-      resource: { type: "tenant", id: user.tenantId },
-      relation,
-      subject: { type: "user", id: user.id },
-    },
-  }));
 }

@@ -1,6 +1,7 @@
 import { createId, FundusError } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
 import { acceptInvitationToken } from "../../directory/index.ts";
 import type { AcceptInvitationInput } from "../interfaces/AcceptInvitationInput.ts";
 import type { InvitedSignInInput } from "../interfaces/InvitedSignInInput.ts";
@@ -16,7 +17,9 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
  * Accepts an invitation on its tenant host and signs the new user in
  * without an email code, since the link proves the address: the sign-in
  * is `completed` with a session, or `mfa_enrollment_required` when the
- * tenant requires MFA. An unknown, used or expired token is `422`.
+ * tenant requires MFA. The new user's relationships are written to SpiceDB
+ * before the answer, so its next request is authorised. An unknown, used or
+ * expired token is `422`.
  */
 export async function acceptInvitation(
   context: RequestContext,
@@ -39,6 +42,7 @@ export async function acceptInvitation(
     },
   });
   if (outcome === undefined) throw invalidToken();
+  await applyQueuedRelationships(context, { tenantId: tenant.id });
   return { ...outcome, interactionSecret };
 }
 

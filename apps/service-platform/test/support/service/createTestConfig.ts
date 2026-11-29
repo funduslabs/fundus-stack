@@ -7,6 +7,9 @@ import { testBaseHost } from "../testBaseHost.ts";
 /** Key of the authenticator secrets in tests (base64 of 32 bytes); test data only. */
 const TEST_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
 
+/** Key of the webhook signing secrets in tests (base64 of 32 bytes); test data only. */
+const TEST_WEBHOOK_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
+
 /**
  * The test `fundus.config.yaml` of the service, as an object: `multi`
  * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
@@ -39,6 +42,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         },
       },
       mfa: { issuer: "Fundus Test", encryptionKey: TEST_MFA_ENCRYPTION_KEY },
+      webhooks: { encryptionKey: TEST_WEBHOOK_ENCRYPTION_KEY },
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       durations: {
         signInCode: "5s",
@@ -58,6 +62,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         outboxPoll: "100ms",
         outboxLease: "5s",
         outboxRetry: "200ms",
+        webhookTimeout: "2s",
       },
     },
   };

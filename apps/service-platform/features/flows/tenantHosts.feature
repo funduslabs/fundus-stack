@@ -7,7 +7,7 @@ Feature: Tenant hosts
   Scenario: A tenant host of an existing tenant reaches the operation
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 501
+    Then the response status is 200
 
   Scenario: A tenant host without a tenant is not found
     Given a tenant "acme"

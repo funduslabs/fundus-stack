@@ -4,6 +4,7 @@ import type { CompiledRoute } from "../../http/dispatcher/interfaces/CompiledRou
 import type { MailTransport } from "../clients/mailer/index.ts";
 import type { SpiceDbConnection } from "../clients/spicedb/interfaces/SpiceDbConnection.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
+import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
 import type { RateLimitStore } from "../rateLimits/index.ts";
 import type { StartState } from "../startup/interfaces/StartState.ts";
 import type { BuildInfo } from "./BuildInfo.ts";
@@ -37,4 +38,6 @@ export interface ApplicationContext {
   readonly rateLimitStore: RateLimitStore;
   /** Progress of the start steps readiness waits for. */
   readonly start: StartState;
+  /** What the modules do with events and tasks of the outbox. */
+  readonly outboxConsumers: OutboxConsumers;
 }

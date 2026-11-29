@@ -330,6 +330,8 @@ export const operations = {
   /**
    * Update your organization's name, locale or settings
    *
+   * Without `platform.manage_organization` the answer is 404, like a denied resource. `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).
+   *
    * `PATCH /organization`
    */
   updateOrganization: {
@@ -365,6 +367,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
@@ -376,6 +386,14 @@ export const operations = {
        * Validation failed; `source.pointer` names the field (`code`: `validation_failed`).
        */
       "422": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -6440,7 +6458,7 @@ export const operations = {
   /**
    * Subscribe an endpoint to events
    *
-   * Deliveries follow Standard Webhooks, signed with the returned secret.
+   * Deliveries follow Standard Webhooks, signed with the returned secret. Without `platform.manage_webhooks` the answer is 404. `url` must be `http` or `https`, and each of `eventTypes` an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`).
    *
    * `POST /webhook/subscriptions`
    */
@@ -6480,6 +6498,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],

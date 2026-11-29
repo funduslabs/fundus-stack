@@ -1,9 +1,17 @@
 /**
  * @file The outbox writer: what a service calls inside
- * `withTenantTransaction` to emit the event of a state change and to queue
- * its SpiceDB relationship changes (ADR G-0011 §7.4.10, §8.2).
+ * `withTenantTransaction` to emit the event of a state change, to queue its
+ * SpiceDB relationship changes (ADR G-0011 §7.4.10, §8.2) and tasks, and
+ * after the commit to apply the queued relationships at once. Also the
+ * types of the consumers modules give the dispatcher.
  */
+export { applyQueuedRelationships } from "./applyQueuedRelationships.ts";
 export { emitEvent } from "./emitEvent.ts";
 export { enqueueRelationshipDelete } from "./enqueueRelationshipDelete.ts";
 export { enqueueRelationshipWrite } from "./enqueueRelationshipWrite.ts";
+export { enqueueTask } from "./enqueueTask.ts";
 export type { EmitEventInput } from "./interfaces/EmitEventInput.ts";
+export type { EventConsumer } from "./interfaces/EventConsumer.ts";
+export type { OutboxConsumers } from "./interfaces/OutboxConsumers.ts";
+export type { OutboxTask } from "./interfaces/OutboxTask.ts";
+export type { TaskConsumer } from "./interfaces/TaskConsumer.ts";

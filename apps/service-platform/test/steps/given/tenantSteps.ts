@@ -2,12 +2,15 @@
  * @file `Given` steps for tenants (organizations). Tenants are created by
  * the harness operator through `POST /tenants`, with a unique slug per
  * scenario; an organization with an owner also has its owner invitation
- * accepted, so the owner is signed in.
+ * accepted, so the owner is signed in (`{<owner>.id}`, `{<owner>.email}`).
+ * More users join through invitations.
  */
 import { Given } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
+import { joinOrganization } from "../../support/directory/joinOrganization.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
 import { createTenantThroughApi } from "../../support/identity/createTenantThroughApi.ts";
+import { readUserIdThroughApi } from "../../support/identity/readUserIdThroughApi.ts";
 import type { OrganizationOwnerInput } from "../../support/interfaces/OrganizationOwnerInput.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { ScenarioTenantInput } from "../../support/interfaces/ScenarioTenantInput.ts";
@@ -55,6 +58,10 @@ async function createOrganizationWithOwner(
     ...(authenticator ? { authenticator } : {}),
   });
   world.values.set(`${input.owner}.email`, email);
+  world.values.set(
+    `${input.owner}.id`,
+    await readUserIdThroughApi({ environment: world.environment, client, tenant }),
+  );
 }
 
 Given("a tenant {string}", async function (this: PlatformWorld, alias: string) {
@@ -96,5 +103,19 @@ Given(
   "an organization {string} that requires MFA with the owner {string}",
   async function (this: PlatformWorld, alias: string, owner: string) {
     await createOrganizationWithOwner(this, { alias, owner, mfaRequired: true });
+  },
+);
+
+Given(
+  "the organization {string} has the member {string}",
+  async function (this: PlatformWorld, alias: string, user: string) {
+    await joinOrganization(this, { tenant: alias, user, roles: [] });
+  },
+);
+
+Given(
+  "the organization {string} has the owner {string}",
+  async function (this: PlatformWorld, alias: string, user: string) {
+    await joinOrganization(this, { tenant: alias, user, roles: ["owner"] });
   },
 );

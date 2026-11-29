@@ -114,3 +114,8 @@ Then("the response has the value {string}", function (this: PlatformWorld, point
   const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
   ok(value !== undefined && value !== null, `The response has no value at ${pointer}.`);
 });
+
+Then("the response has no value {string}", function (this: PlatformWorld, pointer: string) {
+  const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
+  strictEqual(value, undefined, `The response has a value at ${pointer}.`);
+});

@@ -1,0 +1,13 @@
+import type { TenantSettings } from "./TenantSettings.ts";
+
+/**
+ * Attributes of a tenant to change; absent members stay.
+ */
+export interface TenantChanges {
+  /** New display name. */
+  readonly name?: string;
+  /** New language for users who chose none. */
+  readonly defaultLocale?: "en" | "de";
+  /** New settings, complete. */
+  readonly settings?: TenantSettings;
+}

@@ -46,3 +46,10 @@ When("{int} second(s) pass(es)", { timeout: 60_000 }, async function (this: Plat
 When("{int} milliseconds pass", async function (this: PlatformWorld, milliseconds: number) {
   await sleep(milliseconds);
 });
+
+When(
+  "{string} starts sending {word} {string} to tenant {string}",
+  function (this: PlatformWorld, principal: string, method: string, path: string, tenant: string) {
+    this.backgroundRequests.push(sendScenarioRequest(this, { method, path, tenant, principal }));
+  },
+);

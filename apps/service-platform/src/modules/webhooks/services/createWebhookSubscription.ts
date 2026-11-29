@@ -1,0 +1,51 @@
+import { createId } from "@fundusstack/core";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { encryptSecret } from "../../../shared/crypto/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { CreatedWebhookSubscription } from "../interfaces/CreatedWebhookSubscription.ts";
+import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhookSubscriptionInput.ts";
+import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
+import { assertWebhookTarget } from "./assertWebhookTarget.ts";
+import { createWebhookSecret } from "./createWebhookSecret.ts";
+
+/**
+ * Subscribes an endpoint of the organization to event types with a new
+ * signing secret and emits `webhook_subscription.created`. Needs
+ * `platform.manage_webhooks` (else `404`); an unusable URL or event type is
+ * `422`.
+ */
+export async function createWebhookSubscription(
+  context: RequestContext,
+  input: CreateWebhookSubscriptionInput,
+): Promise<CreatedWebhookSubscription> {
+  const tenantId = requestTenantOf(context).id;
+  await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
+  assertWebhookTarget(input);
+  const secret = createWebhookSecret();
+  const status = input.status ?? "active";
+  const subscription = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction) => {
+      const created = await insertWebhookSubscription(transaction, {
+        id: createId("whs"),
+        url: input.url,
+        description: input.description ?? null,
+        eventTypes: input.eventTypes,
+        status,
+        disabledReason: status === "disabled" ? "manual" : null,
+        secret: encryptSecret({ key: context.config.webhooks.encryptionKey, value: secret }),
+      });
+      await emitEvent(transaction, {
+        type: "webhook_subscription.created",
+        actor: principalActorOf(context),
+        data: { webhookSubscriptionId: created.id },
+      });
+      return created;
+    },
+  });
+  return { subscription, secret };
+}

@@ -12,7 +12,15 @@ import {
   verifySignInEmailCodeHandler,
   verifySignInMfaHandler,
 } from "./modules/identity/index.ts";
-import { createTenantHandler, getTenantHandler, listTenantsHandler } from "./modules/tenancy/index.ts";
+import { getUserHandler, listUsersHandler, updateUserHandler } from "./modules/directory/index.ts";
+import {
+  createTenantHandler,
+  getOrganizationHandler,
+  getTenantHandler,
+  listTenantsHandler,
+  updateOrganizationHandler,
+} from "./modules/tenancy/index.ts";
+import { createWebhookSubscriptionHandler } from "./modules/webhooks/index.ts";
 import type { OperationHandlers } from "./http/dispatcher/interfaces/OperationHandlers.ts";
 
 /**
@@ -21,8 +29,8 @@ import type { OperationHandlers } from "./http/dispatcher/interfaces/OperationHa
  * `notImplemented` (`501`).
  */
 export const operationHandlers: OperationHandlers = {
-  getOrganization: notImplemented,
-  updateOrganization: notImplemented,
+  getOrganization: getOrganizationHandler,
+  updateOrganization: updateOrganizationHandler,
   createSignIn: createSignInHandler,
   getSignIn: getSignInHandler,
   resendSignInCode: resendSignInCodeHandler,
@@ -43,10 +51,10 @@ export const operationHandlers: OperationHandlers = {
   revokeToken: notImplemented,
   getJwks: notImplemented,
   getUserinfo: notImplemented,
-  listUsers: notImplemented,
+  listUsers: listUsersHandler,
   createUser: notImplemented,
-  getUser: notImplemented,
-  updateUser: notImplemented,
+  getUser: getUserHandler,
+  updateUser: updateUserHandler,
   deleteUser: notImplemented,
   listUserTokens: notImplemented,
   createUserToken: notImplemented,
@@ -122,7 +130,7 @@ export const operationHandlers: OperationHandlers = {
   getLicense: notImplemented,
   updateLicense: notImplemented,
   listWebhookSubscriptions: notImplemented,
-  createWebhookSubscription: notImplemented,
+  createWebhookSubscription: createWebhookSubscriptionHandler,
   getWebhookSubscription: notImplemented,
   updateWebhookSubscription: notImplemented,
   deleteWebhookSubscription: notImplemented,

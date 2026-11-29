@@ -13,6 +13,7 @@ export type { CheckPermissionInput } from "./interfaces/CheckPermissionInput.ts"
 export type { CheckPermissionResult } from "./interfaces/CheckPermissionResult.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
 export type { LookupResourcesInput } from "./interfaces/LookupResourcesInput.ts";
+export type { LookupSubjectsInput } from "./interfaces/LookupSubjectsInput.ts";
 export type { ObjectReference } from "./interfaces/ObjectReference.ts";
 export type { PermissionCheck } from "./interfaces/PermissionCheck.ts";
 export type { Relationship } from "./interfaces/Relationship.ts";
@@ -21,6 +22,7 @@ export type { RelationshipUpdate } from "./interfaces/RelationshipUpdate.ts";
 export type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
 export type { SubjectReference } from "./interfaces/SubjectReference.ts";
 export { lookupResources } from "./lookupResources.ts";
+export { lookupSubjects } from "./lookupSubjects.ts";
 export { readSchema } from "./readSchema.ts";
 export { writeRelationships } from "./writeRelationships.ts";
 export { writeSchema } from "./writeSchema.ts";
