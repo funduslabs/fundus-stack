@@ -141,6 +141,9 @@ catalogs:
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
+    yaml:
+      specifier: ^2.9.1
+      version: 2.9.1
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -185,6 +188,28 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+
+  apps/service-platform:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@fundusstack/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.80.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
 
   packages/auth:
     dependencies:

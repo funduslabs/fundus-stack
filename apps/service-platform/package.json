@@ -1,0 +1,23 @@
+{
+  "name": "@fundusstack/service-platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The platform monolith of the Fundus Stack: identity, tenants, authorisation API, registry, webhooks and realtime events.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generateContract.ts && oxfmt src/generated",
+    "generate:check": "pnpm generate && git diff --exit-code -- src/generated && test -z \"$(git ls-files --others --exclude-standard -- src/generated)\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@fundusstack/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "typescript": "catalog:",
+    "yaml": "catalog:"
+  }
+}
