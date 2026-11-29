@@ -2,7 +2,15 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     "apps/service-platform": {
-      "entry": ["src/server.ts", "src/plugin.ts", "src/generated/**/*.ts", "src/http/jsonApi/*.ts"]
+      "entry": [
+        "src/server.ts",
+        "src/plugin.ts",
+        "src/generated/**/*.ts",
+        "src/http/jsonApi/*.ts",
+        "test/steps/**/*.ts",
+        "test/coverage/checkApiCoverage.ts",
+        "test/coverage/resetCoverage.ts"
+      ]
     }
   }
 }

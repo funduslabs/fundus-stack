@@ -43,6 +43,52 @@ The `platform` section of `fundus.config.yaml` is validated at start
 | `GET /version`                         | name, version and API versions                           |
 | `/api/platform/v1/…`, `/.well-known/…` | the operations of `openapi/v1.yaml`                      |
 
+## Testing
+
+No unit tests (ADR G-0013 §3): Cucumber features drive the built service
+through its public API.
+
+```bash
+pnpm test              # turbo builds first; needs Docker (Testcontainers)
+```
+
+`pnpm test` resets `coverage/`, runs `cucumber-js`, prints the line coverage
+of the service process (`c8 report`, not a gate) and runs the API coverage
+gate. It is part of `pnpm check` and CI; the first run pulls the container
+images, later runs start in a few seconds.
+
+| Path                            | Contents                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                     |
+| `features/flows/`               | Behaviour across operations (routing, validation, content negotiation, sign-in flows)        |
+| `features/system/`              | Health and version, outside the API document                                                 |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, containers, the service process, HTTP and Mailpit helpers |
+| `test/steps/{given,when,then}/` | Generic steps                                                                                |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver                  |
+| `test/coverage/`                | Recording of every response and the API coverage gate                                        |
+
+Each Cucumber process starts PostgreSQL, SpiceDB (in-memory datastore),
+Valkey and Mailpit with `GenericContainer`, the two stubs on 127.0.0.1, and
+the service from `.output/` with a generated test `fundus.config.yaml`
+(short durations, response validation on;
+`test/support/service/createTestConfig.ts`). Requests reach tenant hosts
+(`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
+tenants and mail addresses; the stubs are cleared before each scenario. A
+failed scenario prints its last exchanges and the service log.
+
+**API coverage gate** (`test/coverage/checkApiCoverage.ts`): every response
+of a scenario is recorded as operation, path template and status, and
+compared with `src/generated/operations.ts`. Every documented status of
+every operation must be hit (`default` and ranges are not counted). While
+service-platform is being built, `pnpm test` passes `--allow-pending`: an
+operation counts as built once a scenario received one of its documented
+success statuses (2xx or 3xx), and from then on all its documented statuses
+must be hit or the run fails; operations without a success yet are listed
+as pending. The flag is removed once every operation is built, which makes
+the gate the 100 % gate of ADR G-0013. The report also lists statuses
+received that the document does not list. `coverage/api-coverage.json` has
+the details, `coverage/lines/` the line coverage report.
+
 ## Structure
 
 Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one

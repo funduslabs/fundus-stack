@@ -1,0 +1,18 @@
+import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
+import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
+import type { ServiceProcess } from "./ServiceProcess.ts";
+import type { StartedContainers } from "./StartedContainers.ts";
+
+/**
+ * Everything one test run starts: containers, stubs and the service. Shared
+ * by all scenarios of a run; scenarios stay independent through fresh
+ * tenants and unique addresses.
+ */
+export interface TestEnvironment extends StartedContainers {
+  /** The service under test. */
+  readonly service: ServiceProcess;
+  /** The stub product that records requests and verifies platform JWTs. */
+  readonly stubProduct: StubProduct;
+  /** The webhook receiver that records deliveries. */
+  readonly webhookReceiver: WebhookReceiver;
+}

@@ -1,0 +1,7 @@
+/**
+ * What `startStubProduct` needs.
+ */
+export interface StubProductInput {
+  /** Port of the service, where the JWT's issuer metadata and JWKS are fetched. */
+  readonly servicePort: number;
+}

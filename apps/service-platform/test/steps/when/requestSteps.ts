@@ -1,0 +1,34 @@
+/**
+ * @file `When` steps that send a request to the service: anonymously or as
+ * a principal, to the base host or a tenant host. Paths are full paths
+ * (`/api/platform/v1/...`, `/.well-known/...`); `{name}` is replaced by a
+ * remembered value.
+ */
+import { When } from "@cucumber/cucumber";
+import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
+import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+
+When("I send {word} {string}", async function (this: PlatformWorld, method: string, path: string) {
+  await sendScenarioRequest(this, { method, path });
+});
+
+When(
+  "I send {word} {string} to tenant {string}",
+  async function (this: PlatformWorld, method: string, path: string, tenant: string) {
+    await sendScenarioRequest(this, { method, path, tenant });
+  },
+);
+
+When(
+  "{string} sends {word} {string}",
+  async function (this: PlatformWorld, principal: string, method: string, path: string) {
+    await sendScenarioRequest(this, { method, path, principal });
+  },
+);
+
+When(
+  "{string} sends {word} {string} to tenant {string}",
+  async function (this: PlatformWorld, principal: string, method: string, path: string, tenant: string) {
+    await sendScenarioRequest(this, { method, path, tenant, principal });
+  },
+);

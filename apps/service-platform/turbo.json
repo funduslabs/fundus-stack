@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": ["build"],
+      "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*"],
+      "outputs": ["coverage/**"]
+    }
+  }
+}

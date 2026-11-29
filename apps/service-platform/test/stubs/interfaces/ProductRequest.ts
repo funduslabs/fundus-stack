@@ -1,0 +1,17 @@
+import type { TokenVerification } from "./TokenVerification.ts";
+
+/**
+ * A request the stub product received.
+ */
+export interface ProductRequest {
+  /** HTTP method. */
+  readonly method: string;
+  /** Path and query string. */
+  readonly path: string;
+  /** Request headers by lower-case name. */
+  readonly headers: Readonly<Record<string, string>>;
+  /** Raw body. */
+  readonly body: string;
+  /** The check of the bearer token; absent without `Authorization: Bearer`. */
+  readonly token?: TokenVerification;
+}
