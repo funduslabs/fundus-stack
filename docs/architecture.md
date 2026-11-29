@@ -234,7 +234,7 @@ Every product MUST:
 | `@fundusstack/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`  |
 | `@fundusstack/auth`          | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced) |
 | `@fundusstack/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)           |
-| `@fundusstack/config`        | planned   | `fundus.config.yaml` schema and loading                                           |
+| `@fundusstack/config`        | available | Loads one section of `fundus.config.yaml`: secret references, durations           |
 | `@fundusstack/server`        | planned   | Nitro kit: JWT verification, errors, OpenAPI, OpenTelemetry, health, metrics      |
 | `@fundusstack/db`            | planned   | Drizzle setup, tenant-scoped repositories, row-level security, migrations         |
 | `@fundusstack/authz`         | planned   | Client for the platform's authorisation API, schema fragment helpers              |

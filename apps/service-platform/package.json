@@ -6,11 +6,16 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "build": "nitro build",
+    "start": "node .output/server/index.mjs",
     "generate": "node scripts/generateContract.ts && oxfmt src/generated",
     "generate:check": "pnpm generate && git diff --exit-code -- src/generated && test -z \"$(git ls-files --others --exclude-standard -- src/generated)\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fundusstack/config": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "nitro": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

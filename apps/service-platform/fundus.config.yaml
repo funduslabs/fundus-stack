@@ -1,0 +1,6 @@
+# Configuration for running service-platform locally (`pnpm start`).
+# Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
+platform:
+  logLevel: debug
+  http:
+    validateResponses: true
