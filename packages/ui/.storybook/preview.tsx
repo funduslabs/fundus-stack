@@ -7,11 +7,15 @@ import "@fontsource-variable/inter";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource-variable/schibsted-grotesk";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
+import "@fontsource-variable/space-grotesk";
+// oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource/dm-mono/400.css";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource/dm-mono/500.css";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource/space-mono/400.css";
+// oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
+import "@fontsource/space-mono/700.css";
 // oxlint-disable-next-line import/no-unassigned-import -- component stylesheet
 import "../src/styles.css";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
@@ -20,28 +24,45 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "../src/components/Toast.tsx";
 import { TooltipProvider } from "../src/components/Tooltip.tsx";
 
+const dmMono = '"DM Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
+
 /**
- * Candidate display faces for headings, switchable from the toolbar. Body text
- * stays Inter, labels Space Mono and code DM Mono. Products set the same
- * `--font-display` variable.
+ * Candidate font pairings, switchable from the toolbar. Each sets a display
+ * face for headings and a mono face for code; body text stays Inter and labels
+ * Space Mono. Products set the same `--font-display` and `--font-mono`
+ * variables.
  */
 const fonts = {
-  geist: '"Geist Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
-  hanken: '"Hanken Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
-  schibsted: '"Schibsted Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
-  inter: '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  geist: {
+    display: '"Geist Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+    mono: dmMono,
+  },
+  space: {
+    display: '"Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+    mono: '"Space Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace',
+  },
+  hanken: {
+    display: '"Hanken Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+    mono: dmMono,
+  },
+  schibsted: {
+    display: '"Schibsted Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+    mono: dmMono,
+  },
+  inter: { display: '"Inter Variable", ui-sans-serif, system-ui, sans-serif', mono: dmMono },
 } as const;
 
 const preview: Preview = {
   globalTypes: {
     font: {
-      description: "Display face for headings",
+      description: "Display and code faces",
       toolbar: {
         title: "Display",
         icon: "paragraph",
         dynamicTitle: true,
         items: [
-          { value: "geist", title: "Geist" },
+          { value: "geist", title: "Geist + DM Mono" },
+          { value: "space", title: "Space Grotesk + Space Mono" },
           { value: "hanken", title: "Hanken Grotesk" },
           { value: "schibsted", title: "Schibsted Grotesk" },
           { value: "inter", title: "Inter (no display face)" },
@@ -89,7 +110,8 @@ const preview: Preview = {
   decorators: [
     (Story, context) => {
       const font = fonts[context.globals["font"] as keyof typeof fonts] ?? fonts.geist;
-      document.documentElement.style.setProperty("--font-display", font);
+      document.documentElement.style.setProperty("--font-display", font.display);
+      document.documentElement.style.setProperty("--font-mono", font.mono);
       return <Story />;
     },
     (Story) => (
