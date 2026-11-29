@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-29
+- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) (the committed OpenAPI documents stay the source; code is generated from them)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md)
 
 Contract: [`apps/service-platform/openapi/v1.yaml`](../../apps/service-platform/openapi/v1.yaml),

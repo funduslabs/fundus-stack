@@ -46,20 +46,20 @@ All repositories share the same tooling, `pnpm check`, Snyk and Renovate
 
 ## Technology
 
-| Area          | Choice                                                                                         |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| Language      | TypeScript (strict), Node.js LTS                                                               |
-| Backend       | [Nitro](https://nitro.build), zod at every boundary                                            |
-| Database      | PostgreSQL, Drizzle ORM and migrations                                                         |
-| API           | REST under `/api/<slug>/v1/…`, OpenAPI generated from zod, `<slug>-sdk` generated from OpenAPI |
-| Frontend      | React 19, `@fundusstack/ui`, TanStack Router, TanStack Query                                   |
-| Federation    | Module Federation 2.0 on Rsbuild (`@fundusstack/build` presets)                                |
-| Authorisation | SpiceDB                                                                                        |
-| Realtime      | Server-sent events, fanned out with Valkey pub/sub                                             |
-| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies               |
-| Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                          |
-| i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                       |
-| Testing       | Vitest and the contract test suite of `@fundusstack/testing`                                   |
+| Area          | Choice                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Language      | TypeScript (strict), Node.js LTS                                                           |
+| Backend       | [Nitro](https://nitro.build), zod at every boundary                                        |
+| Database      | PostgreSQL, Drizzle ORM and migrations                                                     |
+| API           | REST under `/api/<slug>/v1/…`, hand-written OpenAPI, zod generated from it (ADR G-0013)    |
+| Frontend      | React 19, `@fundusstack/ui`, TanStack Router, TanStack Query                               |
+| Federation    | Module Federation 2.0 on Rsbuild (`@fundusstack/build` presets)                            |
+| Authorisation | SpiceDB                                                                                    |
+| Realtime      | Server-sent events, fanned out with Valkey pub/sub                                         |
+| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies           |
+| Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                      |
+| i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                   |
+| Testing       | Services: Cucumber and Testcontainers (ADR G-0013); libraries: Vitest; contract test suite |
 
 A product part with hard performance needs (for example a gateway data plane)
 MAY use another language through a local ADR, and MUST still implement the

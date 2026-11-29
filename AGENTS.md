@@ -108,6 +108,9 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - Build product UIs from `@fundusstack/ui` (ADR 0007). Missing a component? Add it there
   (presentational only, with a story), do not style one-offs in a product.
 - Naming, permissions, events and package rules: `docs/conventions.md`.
+- Services are spec-first, tested only with Cucumber features through their
+  public API, and follow the code rules of
+  [ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) (summary in `docs/conventions.md`).
 - Code, comments, docs and commit messages in English.
 - Commit messages and PR titles follow Conventional Commits
   (`feat(auth): …`, `fix(core): …`); hooks and CI check them.
