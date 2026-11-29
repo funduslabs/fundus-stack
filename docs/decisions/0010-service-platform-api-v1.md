@@ -5,7 +5,8 @@
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md)
 
 Contract: [`apps/service-platform/openapi/v1.yaml`](../../apps/service-platform/openapi/v1.yaml),
-one document for tenant origins and the base host. Diagrams: [G-0012 board](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0012-platform-access-model.html).
+one document for tenant origins and the base host, the OAuth 2.1 and OIDC
+endpoints included. Diagrams: [G-0012 board](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0012-platform-access-model.html).
 
 ## Context
 
@@ -35,11 +36,14 @@ definition `tenant`).
 | `organization` (singleton: name, locale, settings)                           | `GET`, `PATCH` (incl. `settings.security.mfaRequired`)                                      | `member` / `manage_organization`                          | `organization.updated`                                                                           |
 | `auth/me`                                                                    | `GET` (`include=roles,permissions,effectivePermissions`)                                    | self                                                      | —                                                                                                |
 | `auth/sign-ins` ¹                                                            | `POST`, `verify-email-code`, `enroll-mfa`, `verify-mfa`                                     | public (bound to the browser)                             | `session.created`, `sign_in.failed`, `mfa_factor.activated`                                      |
+| `auth/sign-ins/{id}` ¹                                                       | `GET` (state), `resend-code`                                                                | public (bound to the browser)                             | —                                                                                                |
 | `auth/sessions/current` ¹                                                    | `GET`, `DELETE`                                                                             | self                                                      | `session.revoked`                                                                                |
+| `auth/sessions/current/reauthenticate`                                       | `POST` (authenticator or recovery code)                                                     | self (session only)                                       | `session.reauthenticated`, `session.reauthentication_failed`                                     |
 | `auth/invitations/accept`                                                    | `POST` (returns a sign-in)                                                                  | public (token in the body)                                | `user.created`, `session.created`                                                                |
 | `organization/users`                                                         | list, `POST`, `GET`, `PATCH` (incl. `status`), `DELETE`                                     | `view_directory` / `manage_users`                         | `user.created`, `user.updated`, `user.deactivated`, `user.reactivated`, `user.deleted`           |
 | `organization/users/{id}/tokens`                                             | list, `POST` (self only), `DELETE`                                                          | `user#view_credentials` / `user#manage_credentials` ³     | `token.created`, `token.revoked`                                                                 |
 | `organization/users/{id}/applications`                                       | list, `GET`, `DELETE`                                                                       | `user#view_credentials` / `user#manage_credentials` ³     | `authorized_application.revoked`                                                                 |
+| `organization/users/{id}/sessions`                                           | list, `DELETE` (all but the caller's), `DELETE {sessionId}`                                 | `user#view_credentials` / `user#manage_credentials` ³     | `session.revoked`                                                                                |
 | `organization/users/{id}/mfa`                                                | list, `POST`, `verify`, `DELETE`                                                            | self (session only); list also `manage_users`             | `mfa_factor.created`, `.activated`, `.deleted`                                                   |
 | `organization/users/{id}/mfa/{mfaId}/codes`                                  | `GET` (count), `POST` (regenerate)                                                          | self (session only)                                       | `recovery_codes.generated`                                                                       |
 | `organization/users/{id}/mfa/{mfaId}/reset`                                  | `POST`                                                                                      | `manage_users` ⁴                                          | `user.mfa_reset`                                                                                 |
@@ -114,7 +118,23 @@ Notes:
   (`settings.security.mfaRequired`), and users without a factor then enrol
   during sign-in. The last factor cannot be removed while MFA is required.
   Sign-in and MFA endpoints accept only a browser session, never a token.
-- `POST /organization/users` creates an active user and sends a welcome email;
+- **Step-up for MFA changes.** Adding an app while another is active,
+  removing an active app and regenerating recovery codes need a session whose
+  `authenticatedAt` is at most 10 minutes old (`403
+  reauthentication_required`): a sign-in with a factor, or
+  `POST /auth/sessions/current/reauthenticate`. A hijacked session cannot
+  remove the second factor or read out new recovery codes.
+- **Provisioning (SCIM).** Users and teams carry `externalId` (unique per
+  organization, `filter[externalId]`) and `managedBy` (`null` or the
+  connector id). Fields a connector maintains are locked
+  (`409 managed_externally`): users' `email`, `displayName`, `status`,
+  `externalId`, and their deletion; teams' `name`, `description`,
+  `externalId`, user members, and their deletion. Admins release an object
+  with `managedBy: null`.
+- `POST /organization/users` creates an active user and sends a welcome email
+  (`meta.sendWelcomeEmail: false` suppresses it); it and
+  `POST /organization/invitations` accept `relationships.roles` and
+  `relationships.teams`, checked like the separate assignments;
   `POST /organization/invitations` sends an invitation the user accepts. Accepting signs
   the user in without an email code, because the link proves the address.
   `DELETE /organization/users/{id}` pseudonymises the user (GDPR erasure).
@@ -173,7 +193,7 @@ Notes:
 - **Applications** are OAuth clients, named for what admins and users see
   (Claude, Cursor, an own agent). Both levels use the name:
   `organization/applications` (type `applications`) is the tenant-wide
-  registration, which applications create themselves at `/oauth/register`
+  registration, which applications create themselves at `/auth/oauth/register`
   and admins can block for everyone; `organization/users/{id}/applications`
   (type `authorized-applications`) is one user's authorisation of an
   application, with what it may access: the products it may act in as the
@@ -233,17 +253,37 @@ products itself, exactly as in `multi` mode.
 
 ### Outside `/api`
 
-| Path                                           | What                                                   |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| `/.well-known/openid-configuration`            | OIDC discovery of the tenant issuer                    |
-| `/.well-known/oauth-authorization-server`      | OAuth Authorization Server Metadata (RFC 8414)         |
-| `/.well-known/oauth-protected-resource/<path>` | Protected Resource Metadata (RFC 9728)                 |
-| `/oauth/authorize`, `/oauth/token`             | authorization code + PKCE, refresh, client credentials |
-| `/oauth/register`, `/oauth/revoke`             | Dynamic Client Registration, revocation                |
-| `/oauth/jwks`                                  | keys of the product JWT and ID tokens                  |
-| `/oidc/*`                                      | OIDC endpoints of the platform's own provider          |
-| `/consent`                                     | consent screen (part of `module-platform`)             |
-| `/health/live`, `/health/ready`, `/version`    | health and version                                     |
+| Path                                           | What                                           |
+| ---------------------------------------------- | ---------------------------------------------- |
+| `/.well-known/openid-configuration`            | OIDC discovery of the tenant issuer            |
+| `/.well-known/oauth-authorization-server`      | OAuth Authorization Server Metadata (RFC 8414) |
+| `/.well-known/oauth-protected-resource/<path>` | Protected Resource Metadata (RFC 9728)         |
+| `/oidc/*`                                      | OIDC endpoints of the platform's own provider  |
+| `/consent`                                     | consent screen (part of `module-platform`)     |
+| `/health/live`, `/health/ready`, `/version`    | health and version                             |
+
+**OAuth 2.1 and OIDC are part of the platform API** under
+`/api/platform/v1/auth/oauth/*` (tags `oauth`, `oidc`), next to the
+sign-in API they build on; they follow their RFCs instead of JSON:API.
+Only the discovery documents stay at the host root, where RFC 8414,
+RFC 9728 and OpenID Connect Discovery require them for the issuer
+`https://<tenant-host>/`:
+
+| Path                                       | What                                                    |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `auth/oauth/authorize`, `auth/oauth/token` | authorization code + PKCE, refresh, client credentials  |
+| `auth/oauth/register`, `auth/oauth/revoke` | Dynamic Client Registration, revocation                 |
+| `auth/oauth/jwks`                          | keys of the product JWT, product credentials, ID tokens |
+| `auth/oauth/userinfo`                      | OIDC UserInfo for sign-in with Fundus                   |
+
+They serve three uses of one authorization server: clients acting as a
+user in a product (`resource` = the product URL), **sign-in with Fundus**
+(`scope=openid` without `resource`: ID token and `userinfo`, independent of
+products, licenses and `<namespace>.use`, with a consent per user and
+application), and **product credentials** (`client_credentials`, the tenant
+named as `resource=urn:fundus:tenant:<tenantId>`, a five-minute JWT with
+`aud: platform`; `invalid_target` for a tenant without a license of the
+product).
 
 ### Later in v1.x
 
