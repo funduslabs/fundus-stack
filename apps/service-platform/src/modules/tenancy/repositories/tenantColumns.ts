@@ -1,0 +1,11 @@
+import { tenancyTenant } from "../tables/tenancyTenant.ts";
+
+/**
+ * The columns of `tenancy_tenant` that make a `Tenant`.
+ */
+export const tenantColumns = {
+  id: tenancyTenant.id,
+  slug: tenancyTenant.slug,
+  name: tenancyTenant.name,
+  status: tenancyTenant.status,
+};

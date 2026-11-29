@@ -2,10 +2,12 @@
  * @file Cucumber hooks: one environment per Cucumber process (containers,
  * stubs, service), a fresh world per scenario, and the last exchanges and
  * the service log of a failed scenario printed to stderr (the progress
- * formatter does not show attachments).
+ * formatter does not show attachments), and whatever a scenario changed in
+ * the shared environment undone after it.
  */
 import { readFileSync } from "node:fs";
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
+import { cleanUpScenario } from "./cleanUpScenario.ts";
 import { formatExchange } from "./formatExchange.ts";
 import { initializeWorld } from "./initializeWorld.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
@@ -49,6 +51,10 @@ After(function (this: PlatformWorld, { result }) {
   console.error(
     ["", "Last exchanges:", ...exchanges, "", `Service log (last ${LOG_LINES} lines):`, log].join("\n\n"),
   );
+});
+
+After({ timeout: 30_000 }, async function (this: PlatformWorld) {
+  await cleanUpScenario(this);
 });
 
 AfterAll({ timeout: 60_000 }, async () => {

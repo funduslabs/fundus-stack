@@ -1,9 +1,11 @@
 import type { IWorld } from "@cucumber/cucumber";
+import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
 import type { HttpExchange } from "./HttpExchange.ts";
 import type { MailMessage } from "./MailMessage.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
+import type { ServiceProcess } from "./ServiceProcess.ts";
 import type { Principal } from "./Principal.ts";
 import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
@@ -33,4 +35,10 @@ export interface PlatformWorld extends IWorld {
   lastProductRequest?: ProductRequest;
   /** The webhook delivery the last receiver step found. */
   lastDelivery?: WebhookDelivery;
+  /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
+  database?: string;
+  /** Extra service processes the scenario started, stopped after it. */
+  replicas: ServiceProcess[];
+  /** Containers the scenario paused, resumed after it. */
+  pausedContainers: StartedTestContainer[];
 }

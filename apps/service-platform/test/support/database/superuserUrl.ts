@@ -1,0 +1,16 @@
+import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
+import { postgresUrl } from "../postgresUrl.ts";
+
+/**
+ * Superuser connection URL, in the scenario's own database when it created
+ * one, else in the run's database. The superuser bypasses row-level
+ * security, so it sees every row.
+ */
+export function superuserUrl(world: PlatformWorld): string {
+  const { postgres } = world.environment;
+  return postgresUrl({
+    endpoint: postgres,
+    role: postgres.superuser,
+    ...(world.database === undefined ? {} : { database: world.database }),
+  });
+}

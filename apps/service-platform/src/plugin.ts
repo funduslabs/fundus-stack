@@ -1,19 +1,24 @@
 import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "./shared/createApplicationContext.ts";
+import { startApplication } from "./shared/startup/startApplication.ts";
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
 
 /**
  * The one Nitro plugin of the service: creates the application context at
- * start, attaches it to every request event and releases it on shutdown.
+ * start, starts migrations, the SpiceDB schema and the outbox dispatcher in
+ * the background, attaches the context to every request event and stops
+ * everything on shutdown.
  */
 export default definePlugin((nitroApp) => {
   const application = createApplicationContext();
+  const running = startApplication(application);
   application.logger.info("service started", { version: application.build.version });
   nitroApp.hooks.hook("request", (event) => {
     // The catch-all handler is an h3 handler, so its events are H3Events.
     (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;
   });
-  nitroApp.hooks.hook("close", () => {
+  nitroApp.hooks.hook("close", async () => {
     application.logger.info("service stopping");
+    await running.stop();
   });
 });

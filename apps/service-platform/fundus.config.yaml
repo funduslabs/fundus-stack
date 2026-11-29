@@ -1,6 +1,17 @@
 # Configuration for running service-platform locally (`pnpm start`).
 # Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
+# Secrets come from the environment: PLATFORM_DATABASE_URL (application
+# role), PLATFORM_DATABASE_OWNER_URL (owner role) and SPICEDB_PRESHARED_KEY.
 platform:
   logLevel: debug
+  tenancy:
+    mode: multi
+  baseDomain: platform.localhost
+  database:
+    url: ${env:PLATFORM_DATABASE_URL}
+    ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
+  spiceDb:
+    url: http://localhost:8443
+    presharedKey: ${env:SPICEDB_PRESHARED_KEY}
   http:
     validateResponses: true

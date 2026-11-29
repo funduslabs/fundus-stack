@@ -7,6 +7,9 @@
         "src/plugin.ts",
         "src/generated/**/*.ts",
         "src/http/jsonApi/*.ts",
+        "src/shared/clients/spicedb/index.ts",
+        "src/shared/database/index.ts",
+        "src/shared/outbox/index.ts",
         "test/steps/**/*.ts",
         "test/coverage/checkApiCoverage.ts",
         "test/coverage/resetCoverage.ts"

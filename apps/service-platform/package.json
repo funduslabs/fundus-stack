@@ -10,13 +10,16 @@
     "start": "node .output/server/index.mjs",
     "generate": "node scripts/generateContract.ts && oxfmt src/generated",
     "generate:check": "pnpm generate && git diff --exit-code -- src/generated && test -z \"$(git ls-files --others --exclude-standard -- src/generated)\"",
+    "db:generate": "drizzle-kit generate && oxfmt migrations",
     "typecheck": "tsc --noEmit",
     "test": "node test/coverage/resetCoverage.ts && cucumber-js && c8 report && node test/coverage/checkApiCoverage.ts --allow-pending"
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
     "@fundusstack/core": "workspace:^",
+    "drizzle-orm": "catalog:",
     "nitro": "catalog:",
+    "postgres": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -24,6 +27,7 @@
     "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "c8": "catalog:",
+    "drizzle-kit": "catalog:",
     "jose": "catalog:",
     "oxfmt": "catalog:",
     "testcontainers": "catalog:",

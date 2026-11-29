@@ -21,7 +21,7 @@ const START_TIMEOUT_MS = 30_000;
 export async function startService(input: ServiceProcessInput): Promise<ServiceProcess> {
   if (!existsSync(serviceEntry))
     throw new Error(`${serviceEntry} is missing; run pnpm build first (pnpm test does).`);
-  const logFile = join(input.runDirectory, "service.log");
+  const logFile = join(input.runDirectory, `${input.name ?? "service"}.log`);
   const log = openSync(logFile, "a");
   const child = spawn(process.execPath, [serviceEntry], {
     cwd: appDirectory,

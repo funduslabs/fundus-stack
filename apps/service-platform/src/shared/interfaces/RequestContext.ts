@@ -1,13 +1,14 @@
 import type { Logger } from "@fundusstack/core";
 import type { OperationDefinition } from "../../generated/interfaces/OperationDefinition.ts";
 import type { RouteMatch } from "../../http/dispatcher/interfaces/RouteMatch.ts";
+import type { Tenant } from "../../modules/tenancy/index.ts";
 import type { ApplicationContext } from "./ApplicationContext.ts";
 import type { TraceContext } from "./TraceContext.ts";
 
 /**
  * The context every handler, service, repository, client and mapper gets as
  * its first argument: the application context plus what is known about the
- * current request. Middlewares add to it (tenant and principal follow).
+ * current request. Middlewares add to it (the tenant; the principal follows).
  */
 export interface RequestContext extends ApplicationContext {
   /** The incoming request; its body is read by the dispatcher. */
@@ -26,4 +27,6 @@ export interface RequestContext extends ApplicationContext {
   readonly routeMatch: RouteMatch;
   /** The matched operation; absent for unknown routes and for health and version. */
   readonly operation?: OperationDefinition;
+  /** The tenant of a tenant host, set by `resolveTenantMiddleware`; absent on the base host. */
+  readonly tenant?: Tenant;
 }

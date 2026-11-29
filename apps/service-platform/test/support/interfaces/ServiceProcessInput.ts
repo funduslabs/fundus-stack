@@ -10,4 +10,6 @@ export interface ServiceProcessInput {
   readonly runDirectory: string;
   /** Folder where the process writes V8 coverage (`NODE_V8_COVERAGE`). */
   readonly v8CoverageDirectory: string;
+  /** Name of the process for its log file `<name>.log`; `service` when absent. */
+  readonly name?: string;
 }

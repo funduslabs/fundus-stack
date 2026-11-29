@@ -1,0 +1,20 @@
+import { useDatabase } from "./database/useDatabase.ts";
+import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
+import { setContainerPaused } from "./setContainerPaused.ts";
+
+/**
+ * Undoes what a scenario changed in the shared environment: resumes paused
+ * containers, stops extra service processes and drops the scenario's own
+ * database.
+ */
+export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
+  await Promise.all(world.pausedContainers.map((container) => setContainerPaused(container, "running")));
+  await Promise.all(world.replicas.map((replica) => replica.stop()));
+  const database = world.database;
+  if (database !== undefined) {
+    await useDatabase(
+      world.environment.postgres.url,
+      (sql) => sql`drop database ${sql(database)} with (force)`,
+    );
+  }
+}

@@ -15,4 +15,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly stubProduct: StubProduct;
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
+  /** Folder of the run's files: config files and service logs. */
+  readonly runDirectory: string;
+  /** Folder where service processes write V8 coverage. */
+  readonly v8CoverageDirectory: string;
 }

@@ -19,6 +19,8 @@ export async function startContainers(): Promise<StartedContainers> {
     spiceDb: spiceDb.endpoint,
     valkey: valkey.endpoint,
     mailpit: mailpit.endpoint,
+    postgresContainer: postgres.container,
+    spiceDbContainer: spiceDb.container,
     containers: [postgres.container, spiceDb.container, valkey.container, mailpit.container],
   };
 }

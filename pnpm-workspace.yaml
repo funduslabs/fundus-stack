@@ -32,6 +32,8 @@ catalog:
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   cmdk: ^1.1.1
+  drizzle-kit: ^0.31.11
+  drizzle-orm: ^0.45.4
   husky: ^9.1.7
   jose: ^6.2.18
   jsdom: ^31.0.1
@@ -41,6 +43,7 @@ catalog:
   nitro: 3.0.261103-rc
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
+  postgres: ^4.1.1
   publint: ^0.3.25
   radix-ui: ^1.8.1
   react: ^19.3.1

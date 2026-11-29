@@ -1,14 +1,16 @@
 import type { Logger } from "@fundusstack/core";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { CompiledRoute } from "../../http/dispatcher/interfaces/CompiledRoute.ts";
+import type { SpiceDbConnection } from "../clients/spicedb/interfaces/SpiceDbConnection.ts";
+import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
+import type { StartState } from "../startup/interfaces/StartState.ts";
 import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
 import type { ReadinessCheck } from "./ReadinessCheck.ts";
 
 /**
  * Everything the service creates once at start and shares between requests.
- * Created by the Nitro plugin; later sub-systems (database pool, clients) are
- * added here.
+ * Created by the Nitro plugin; later clients (Valkey, mail) are added here.
  */
 export interface ApplicationContext {
   /** The `platform` section of `fundus.config.yaml`. */
@@ -23,4 +25,10 @@ export interface ApplicationContext {
   readonly readinessChecks: readonly ReadinessCheck[];
   /** Stored responses of requests with an `Idempotency-Key`. */
   readonly idempotencyStore: IdempotencyStore;
+  /** The connection pool of the application role; used through `withTenantTransaction`. */
+  readonly database: PlatformDatabase;
+  /** Where SpiceDB is; used through `shared/clients/spicedb/`. */
+  readonly spiceDb: SpiceDbConnection;
+  /** Progress of the start steps readiness waits for. */
+  readonly start: StartState;
 }

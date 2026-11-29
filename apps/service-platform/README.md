@@ -34,7 +34,12 @@ pnpm start             # node .output/server/index.mjs; PORT (default 3000), FUN
 
 The `platform` section of `fundus.config.yaml` is validated at start
 (`src/config/platformConfigSchema.ts`); an invalid file stops the process.
-`fundus.config.yaml` in this folder is for local runs.
+`fundus.config.yaml` in this folder is for local runs; it reads
+`PLATFORM_DATABASE_URL`, `PLATFORM_DATABASE_OWNER_URL` and
+`SPICEDB_PRESHARED_KEY` from the environment. The service needs
+PostgreSQL and SpiceDB (HTTP API); it starts while they are unreachable and
+becomes ready once it has migrated the database and written the SpiceDB
+schema (retried every `durations.startRetry`).
 
 | Endpoint                               | Answer                                                   |
 | -------------------------------------- | -------------------------------------------------------- |
@@ -42,6 +47,20 @@ The `platform` section of `fundus.config.yaml` is validated at start
 | `GET /health/ready`                    | `200` when every readiness check passes, `503` otherwise |
 | `GET /version`                         | name, version and API versions                           |
 | `/api/platform/v1/…`, `/.well-known/…` | the operations of `openapi/v1.yaml`                      |
+
+## Data and isolation
+
+ADR G-0011 §5, §7 and §8, built in `src/shared/` and used by every module.
+
+| Topic             | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roles             | `database.ownerUrl`: the owner role, which may create schemas in the database; it creates `platform`, runs the migrations and grants the application role `select, insert, update, delete` on its tables (not on the migration records). `database.url`: the application role, a plain login role; the service refuses a superuser, `BYPASSRLS` or a role that owns tables (readiness fails with the reason).                            |
+| Migrations        | Drizzle, in `migrations/` (read from the working directory). Applied at start, forward only, under a PostgreSQL advisory lock, so replicas that start together apply each one once. `pnpm db:generate` writes the next one from `src/**/tables/`.                                                                                                                                                                                        |
+| Tables            | In `platformSchema` (`src/shared/database/tables/`), named `<module>_<entity>`, defined in the module's `tables/`. A tenant table has `tenant_id`, keys that start with it (`primaryKey({ columns: [t.tenantId, t.id] })`, foreign keys on `(tenant_id, parent_id)`), `tenantIsolationPolicy()` and `.enableRLS()`; add `ALTER TABLE … FORCE ROW LEVEL SECURITY` to its migration by hand (Drizzle Kit does not).                        |
+| Tenant work       | A service runs every state change in `withTenantTransaction(context, { tenantId, work })` (`src/shared/database/`), which sets `app.tenant_id` for the transaction. Repositories get the `TenantTransaction` and still filter by `tenantId`.                                                                                                                                                                                             |
+| Outbox            | Inside the same transaction: `emitEvent(transaction, { type, actor, data })`, `enqueueRelationshipWrite(transaction, { updates })`, `enqueueRelationshipDelete(transaction, { filter })` (`src/shared/outbox/`). The dispatcher of every replica claims due messages (`FOR UPDATE SKIP LOCKED`, lease `durations.outboxLease`), retries with backoff (`durations.outboxRetry`, doubled) and sets them `dead` after `outbox.maxAttempts`. |
+| SpiceDB           | `src/shared/clients/spicedb/`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The base schema (`baseSchema.ts`) is written at start.                                                                                                                                                                                                        |
+| Tenant resolution | `resolveTenantMiddleware`: `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                             |
 
 ## Testing
 
@@ -67,13 +86,19 @@ images, later runs start in a few seconds.
 | `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver                  |
 | `test/coverage/`                | Recording of every response and the API coverage gate                                        |
 
-Each Cucumber process starts PostgreSQL, SpiceDB (in-memory datastore),
+Each Cucumber process starts PostgreSQL (with an owner and an application
+role, like an operator creates them), SpiceDB (in-memory datastore),
 Valkey and Mailpit with `GenericContainer`, the two stubs on 127.0.0.1, and
 the service from `.output/` with a generated test `fundus.config.yaml`
 (short durations, response validation on;
 `test/support/service/createTestConfig.ts`). Requests reach tenant hosts
 (`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
-tenants and mail addresses; the stubs are cleared before each scenario. A
+tenants and mail addresses; the stubs are cleared before each scenario.
+Until the operator API exists, `Given a tenant` inserts the tenant row
+directly. Checks the API cannot show (row-level security, keys, roles,
+outbox rows, the SpiceDB schema) inspect PostgreSQL and SpiceDB from `Then`
+steps (ADR G-0013 §3.8); scenarios that pause a container or start extra
+replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
 **API coverage gate** (`test/coverage/checkApiCoverage.ts`): every response
@@ -95,13 +120,15 @@ Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one
 catch-all handler (`src/server.ts`) and one plugin (`src/plugin.ts`) that
 creates the application context. Everything else is the service's own code.
 
-| Path                        | Contents                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                   |
-| `src/http/middlewares/`     | Request id and trace context, access log, errors, `Idempotency-Key`                               |
-| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing |
-| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents           |
-| `src/http/system/`          | Health and version                                                                                |
-| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)           |
-| `src/config/`               | Schema and loading of the `platform` section                                                      |
-| `src/shared/`               | Application and request context, stores                                                           |
+| Path                        | Contents                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                      |
+| `src/http/middlewares/`     | Request id and trace context, access log, errors, `Idempotency-Key`                                  |
+| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing    |
+| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents              |
+| `src/http/system/`          | Health and version                                                                                   |
+| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)              |
+| `src/config/`               | Schema and loading of the `platform` section                                                         |
+| `src/modules/`              | Internal modules (`tenancy` so far), each with `tables/`, `repositories/`, `interfaces/`, `index.ts` |
+| `src/shared/`               | Application and request context, stores, `database/`, `outbox/`, `clients/spicedb/`, `startup/`      |
+| `migrations/`               | Drizzle migrations                                                                                   |

@@ -1,0 +1,38 @@
+import type { SpiceDbContext } from "./interfaces/SpiceDbContext.ts";
+import type { WriteRelationshipsInput } from "./interfaces/WriteRelationshipsInput.ts";
+import type { ZedTokenResponse } from "./interfaces/ZedTokenResponse.ts";
+import { postSpiceDb } from "./postSpiceDb.ts";
+import { toApiObject } from "./toApiObject.ts";
+import { toApiSubject } from "./toApiSubject.ts";
+
+/** SpiceDB's name of each update operation. */
+const OPERATIONS = {
+  touch: "OPERATION_TOUCH",
+  create: "OPERATION_CREATE",
+  delete: "OPERATION_DELETE",
+} as const;
+
+/**
+ * Applies relationship changes atomically and returns the ZedToken of the
+ * write. Services do not call it directly: they enqueue the write in the
+ * outbox (`enqueueRelationshipWrite`), whose dispatcher calls it.
+ */
+export async function writeRelationships(
+  context: SpiceDbContext,
+  input: WriteRelationshipsInput,
+): Promise<string> {
+  const response = await postSpiceDb<{ readonly writtenAt: ZedTokenResponse }>(context, {
+    path: "/v1/relationships/write",
+    body: {
+      updates: input.updates.map((update) => ({
+        operation: OPERATIONS[update.operation],
+        relationship: {
+          resource: toApiObject(update.relationship.resource),
+          relation: update.relationship.relation,
+          subject: toApiSubject(update.relationship.subject),
+        },
+      })),
+    },
+  });
+  return response.writtenAt.token;
+}
