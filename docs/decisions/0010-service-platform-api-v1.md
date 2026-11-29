@@ -20,50 +20,83 @@ One API, `/api/platform/v1`, for every principal (G-0012 §2). On a tenant
 origin the tenant comes from the host. On the base host there is no tenant:
 operators sign in and use the operator operations there.
 
+**Organization and tenant.** For operators an organization is a tenant;
+the customer only has an organization. Every path, resource type,
+description and event a tenant's users see says organization
+(`/organization`, type `organizations`, `organization.updated`). The
+operator operations, internal contracts and identifiers keep tenant
+(`/tenants`, type `tenants`, `tenantId` in tokens and events, the SpiceDB
+definition `tenant`).
+
 ### Tenant operations
 
-| Resource                                            | Operations                                                 | Permission                                            | Events                                                                                           |
-| --------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `tenant` (singleton: name, locale, settings)        | `GET`, `PATCH` (incl. `settings.security.mfaRequired`)     | `member` / `admin`                                    | `tenant.updated`                                                                                 |
-| `auth/me`                                           | `GET` (`include=teams,grantedProducts`)                    | self                                                  | —                                                                                                |
-| `auth/me/mfa` ¹                                     | list, `POST`, `verify`, `DELETE`                           | self (session only)                                   | `mfa_factor.created`, `.activated`, `.deleted`                                                   |
-| `auth/me/mfa/{id}/codes` ¹                          | `GET` (count), `POST` (regenerate)                         | self (session only)                                   | `recovery_codes.generated`                                                                       |
-| `auth/sign-ins` ¹                                   | `POST`, `verify-email-code`, `enroll-mfa`, `verify-mfa`    | public (bound to the browser)                         | `session.created`, `sign_in.failed`, `mfa_factor.activated`                                      |
-| `auth/sessions/current` ¹                           | `GET`, `DELETE`                                            | self                                                  | `session.revoked`                                                                                |
-| `auth/invitations/accept`                           | `POST` (returns a sign-in)                                 | public (token in the body)                            | `user.created`, `session.created`                                                                |
-| `organization/users`                                | list, `POST`, `GET`, `PATCH` (incl. `status`), `DELETE`    | `view_directory` / `manage_users`                     | `user.created`, `user.updated`, `user.deactivated`, `user.reactivated`, `user.deleted`           |
-| `organization/users/{id}/tokens`                    | list, `POST` (self only), `DELETE`                         | `user#view_credentials` / `user#manage_credentials` ³ | `token.created`, `token.revoked`                                                                 |
-| `organization/users/{id}/applications`              | list, `GET`, `DELETE`                                      | `user#view_credentials` / `user#manage_credentials` ³ | `oauth_consent.revoked`                                                                          |
-| `organization/users/{id}/mfa`                       | list (read-only)                                           | `manage_users`                                        | —                                                                                                |
-| `organization/users/{id}/mfa/{mfaId}/reset`         | `POST`                                                     | `manage_users` (owner: `manage_roles`)                | `user.mfa_reset`                                                                                 |
-| `organization/teams`                                | list, `POST`, `GET`, `PATCH`, `DELETE`                     | `view_directory` / `manage_teams`                     | `team.created`, `team.updated`, `team.deleted`                                                   |
-| `organization/teams/{id}/relationships/members`     | `GET`, `POST`, `DELETE` (users, service accounts)          | `manage_teams`                                        | `team.member_added`, `team.member_removed`                                                       |
-| `organization/invitations`                          | list, `POST`, `GET`, `PATCH` (`status: revoked`), `resend` | `manage_users`                                        | `user.invited`, `invitation.revoked`, `invitation.resent`                                        |
-| `organization/role-assignments` (`owner`, `admin`)  | list, `POST`, `DELETE`                                     | `view_access` / `manage_roles`                        | `role_assignment.created`, `role_assignment.deleted`                                             |
-| `organization/service-accounts`                     | list, `POST`, `GET`, `PATCH` (incl. `status`), `DELETE`    | `manage_service_accounts`                             | `service_account.created`, `.updated`, `.suspended`, `.deleted`                                  |
-| `organization/service-accounts/{id}/tokens`         | list, `POST`, `DELETE`                                     | `manage_service_accounts`                             | `token.created`, `token.revoked`                                                                 |
-| `products` (catalogue: plans, `license`)            | list (`filter[licensed]`, `filter[granted]`), `GET`        | `member`                                              | —                                                                                                |
-| `licenses`                                          | list, `POST` (acquire), `GET`, `PATCH` (`plan`, `status`)  | `member`, product ² / `manage_licenses`               | `license.trial_started`, `.activated`, `.plan_changed`, `.cancelled`, `.reactivated`, `.expired` |
-| `product-grants`                                    | list, `POST`, `DELETE`                                     | `manage_products`                                     | `product_grant.created`, `product_grant.deleted`                                                 |
-| `oauth-clients`                                     | list, `GET`, `PATCH` (`status: blocked`)                   | `manage_oauth_clients`                                | `oauth_client.registered`, `oauth_client.blocked`                                                |
-| `webhook/subscriptions`                             | list, `POST`, `GET`, `PATCH`, `DELETE`, `rotate-secret`    | `manage_webhooks`                                     | `webhook_subscription.created`, `.updated`, `.disabled`, `.deleted`                              |
-| `webhook/deliveries`                                | list, `GET`, `redeliver`                                   | `manage_webhooks`                                     | —                                                                                                |
-| `authz/check`, `check-bulk`, `lookup-resources`     | `POST`, plain JSON                                         | self, or `view_access`, product                       | —                                                                                                |
-| `authz/write-relationships`, `delete-relationships` | `POST`, plain JSON                                         | product principal only                                | —                                                                                                |
-| `events`                                            | `GET`, `text/event-stream`, `?types=`                      | audience match                                        | —                                                                                                |
-| `events` (intake)                                   | `POST` (one event, from the product's outbox)              | product principal, own event types                    | the event itself                                                                                 |
+| Resource                                                                     | Operations                                                 | Permission                                            | Events                                                                                           |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `organization` (singleton: name, locale, settings)                           | `GET`, `PATCH` (incl. `settings.security.mfaRequired`)     | `member` / `manage_organization`                      | `organization.updated`                                                                           |
+| `auth/me`                                                                    | `GET` (`include=roles,permissions,effectivePermissions`)   | self                                                  | —                                                                                                |
+| `auth/sign-ins` ¹                                                            | `POST`, `verify-email-code`, `enroll-mfa`, `verify-mfa`    | public (bound to the browser)                         | `session.created`, `sign_in.failed`, `mfa_factor.activated`                                      |
+| `auth/sessions/current` ¹                                                    | `GET`, `DELETE`                                            | self                                                  | `session.revoked`                                                                                |
+| `auth/invitations/accept`                                                    | `POST` (returns a sign-in)                                 | public (token in the body)                            | `user.created`, `session.created`                                                                |
+| `organization/users`                                                         | list, `POST`, `GET`, `PATCH` (incl. `status`), `DELETE`    | `view_directory` / `manage_users`                     | `user.created`, `user.updated`, `user.deactivated`, `user.reactivated`, `user.deleted`           |
+| `organization/users/{id}/tokens`                                             | list, `POST` (self only), `DELETE`                         | `user#view_credentials` / `user#manage_credentials` ³ | `token.created`, `token.revoked`                                                                 |
+| `organization/users/{id}/applications`                                       | list, `GET`, `DELETE`                                      | `user#view_credentials` / `user#manage_credentials` ³ | `authorized_application.revoked`                                                                 |
+| `organization/users/{id}/mfa`                                                | list, `POST`, `verify`, `DELETE`                           | self (session only); list also `manage_users`         | `mfa_factor.created`, `.activated`, `.deleted`                                                   |
+| `organization/users/{id}/mfa/{mfaId}/codes`                                  | `GET` (count), `POST` (regenerate)                         | self (session only)                                   | `recovery_codes.generated`                                                                       |
+| `organization/users/{id}/mfa/{mfaId}/reset`                                  | `POST`                                                     | `manage_users` ⁴                                      | `user.mfa_reset`                                                                                 |
+| `organization/teams` (with `parent`)                                         | list, `POST`, `GET`, `PATCH`, `DELETE`                     | `view_directory` / `manage_teams`                     | `team.created`, `team.updated`, `team.deleted`                                                   |
+| `organization/teams/{id}/relationships/members`                              | `GET`, `POST`, `DELETE` (users, service accounts)          | `manage_teams`                                        | `team.member_added`, `team.member_removed`                                                       |
+| `organization/invitations`                                                   | list, `POST`, `GET`, `PATCH` (`status: revoked`), `resend` | `manage_users`                                        | `user.invited`, `invitation.revoked`, `invitation.resent`                                        |
+| `organization/roles` (built-in `owner`, `admin`, `member`, and custom)       | list, `POST`, `GET`, `PATCH`, `DELETE`                     | `view_access` / `manage_access` ⁴                     | `role.created`, `role.updated`, `role.deleted`                                                   |
+| `organization/roles/{id}/relationships/assignees`                            | `GET` (linkage, read-only)                                 | `view_access`                                         | —                                                                                                |
+| `organization/permissions` (catalogue)                                       | list, `GET`, `relationships/assignees`                     | `member` / `view_access`                              | —                                                                                                |
+| `organization/{users,teams,service-accounts}/{id}/relationships/roles`       | `GET`, `POST`, `DELETE`                                    | `view_access` / `manage_access` ⁴                     | `role.assigned`, `role.unassigned`                                                               |
+| `organization/{users,teams,service-accounts}/{id}/relationships/permissions` | `GET`, `POST`, `DELETE`                                    | `view_access` / `manage_access` ⁴                     | `permission.assigned`, `permission.unassigned`                                                   |
+| `organization/service-accounts`                                              | list, `POST`, `GET`, `PATCH` (incl. `status`), `DELETE`    | `manage_service_accounts`                             | `service_account.created`, `.updated`, `.suspended`, `.deleted`                                  |
+| `organization/service-accounts/{id}/tokens`                                  | list, `POST`, `DELETE`                                     | `manage_service_accounts`                             | `token.created`, `token.revoked`                                                                 |
+| `organization/applications`                                                  | list, `GET`, `PATCH` (`status: blocked`, `active`)         | `manage_applications`                                 | `application.registered`, `.blocked`, `.unblocked`                                               |
+| `organization/products` (catalogue: plans, `license`)                        | list (`filter[licensed]`, `filter[usable]`), `GET`         | `member`                                              | —                                                                                                |
+| `organization/licenses`                                                      | list, `POST` (acquire), `GET`, `PATCH` (`plan`, `status`)  | `member`, product ² / `manage_licenses`               | `license.trial_started`, `.activated`, `.plan_changed`, `.cancelled`, `.reactivated`, `.expired` |
+| `webhook/subscriptions`                                                      | list, `POST`, `GET`, `PATCH`, `DELETE`, `rotate-secret`    | `manage_webhooks`                                     | `webhook_subscription.created`, `.updated`, `.disabled`, `.deleted`                              |
+| `webhook/deliveries`                                                         | list, `GET`, `redeliver`                                   | `manage_webhooks`                                     | —                                                                                                |
+| `authz/check`, `check-bulk`, `lookup-resources`                              | `POST`, plain JSON                                         | self, or `view_access`, product                       | —                                                                                                |
+| `authz/write-relationships`, `delete-relationships`                          | `POST`, plain JSON                                         | product principal only                                | —                                                                                                |
+| `events`                                                                     | `GET`, `text/event-stream`, `?types=`                      | audience match                                        | —                                                                                                |
+| `events` (intake)                                                            | `POST` (one event, from the product's outbox)              | product principal, own event types                    | the event itself                                                                                 |
 
 ¹ Also served on the base host for operators, without a tenant (see below).
 ² A product principal reads the license of its own product.
 ³ Permissions on the `user` resource. SpiceDB grants them to the user on
 themselves and to `manage_users` admins; `create_personal_access_token` is
-self only and also needs `tenant#create_personal_access_token`.
+self only and also needs `platform.create_personal_access_token`.
+⁴ The caller must also hold every permission the change confers or touches
+(`403 permission_not_held`); only owners assign `owner` or reset an owner's MFA.
 
 Notes:
 
-- Every user is a tenant `member` while active. `role-assignments` grant
-  `owner` or `admin` to users or teams; only owners assign `owner`.
-  `manage_roles` is derived from `owner`.
+- **Roles and permissions** (G-0012 §6.6). A permission is a boolean,
+  tenant-wide right with the id `<namespace>.<name>`: the platform's own
+  (`platform.manage_users`; the table names them without the prefix) and,
+  for every configured product, `<namespace>.use` plus the permissions its
+  manifest declares (`mcp_gateway.use`). `organization/permissions` is the
+  read-only catalogue. A role is a named set of permissions. Roles and
+  permissions are given to users, teams and service accounts through the
+  subject's `relationships/roles` and `relationships/permissions`;
+  everything is additive and there are no denials. On a team, the linkage
+  `meta.includeSubteams` decides whether the members of its subteams, at
+  any depth, gain it too. SpiceDB evaluates the result; `effectivePermissions`
+  on users and service accounts shows it.
+- Built-in roles: `owner` holds every permission and cannot be changed;
+  `admin` (every platform permission except `manage_licenses`) and `member`
+  (`view_directory`, `create_personal_access_token`) can change their
+  permissions but cannot be renamed or deleted. Every active user holds
+  `member`; service accounts hold only what they are given. Custom roles are
+  created freely. The last owner cannot be removed (`409 last_owner`).
+- No escalation: assigning a role or permission, or changing a role, needs
+  `manage_access` and every permission it confers (`403
+  permission_not_held`). So an admin cannot make anyone an owner, and only
+  someone who uses a product can let others use it.
+- Teams form a tree through `parent` (`409 team_cycle`); a team with
+  subteams cannot be deleted (`409 team_has_subteams`).
 - There are no passwords. `POST /auth/sign-ins` sends a one-time 6-digit
   code by email (10 minutes, limited attempts) and always answers
   `code_sent`, so addresses cannot be enumerated. `verify-email-code`
@@ -71,8 +104,9 @@ Notes:
   `mfa_enrollment_required`. `verify-mfa` takes an authenticator code or a
   single-use recovery code and sets the session cookie. A sign-in is bound
   to the browser that started it.
-- MFA is an authenticator app (TOTP). Users add one under `auth/me/mfa`.
-  Recovery codes belong to one app (`auth/me/mfa/{id}/codes`): verifying an
+- MFA is an authenticator app (TOTP). Users add one under
+  `organization/users/{id}/mfa` with their own id. Recovery codes belong to
+  one app (`organization/users/{id}/mfa/{mfaId}/codes`): verifying an
   app generates its codes, removing or resetting it deletes them, and at
   sign-in a recovery code of any of the user's apps is accepted.
   A tenant admin can require MFA for the tenant
@@ -97,8 +131,9 @@ Notes:
   trial days, limits; no prices) and what the host needs to load modules
   (manifest URL, version, status `available`, `incompatible` or
   `unreachable`). `filter[licensed]=true` limits it to products whose license
-  gives access, `filter[granted]=true` further to the caller's grants.
-- **Licenses are self-service** (G-0012 §12). `POST /licenses` with a
+  gives access, `filter[usable]=true` further to products whose `use` the
+  caller holds.
+- **Licenses are self-service** (G-0012 §12). `POST /organization/licenses` with a
   product and an optional plan acquires it at once: `trial` if the plan has
   trial days and the tenant never had a trial of it, else `active`. There is
   one license per tenant and product (`409 license_exists`); an expired one
@@ -108,29 +143,42 @@ Notes:
   is reserved for a later billing step and never produced in v1.
 - While a license is `trial`, `active` or `cancelled`, SpiceDB holds
   `tenant:<t>#licensed_product@product:<slug>`; using a product needs it and
-  a grant. When access ends, grants and product data are kept; the license
+  the permission `<namespace>.use`. When access ends, assignments and product
+  data are kept; the license
   gets `dataRetainedUntil` (`licensing.dataRetentionDays`), after which
   `license.data_purge_due` lets products delete the tenant's data.
 - `limits` (`seats` and product-specific keys) and `usage.seats` (distinct
-  users with an effective grant) are reported, never enforced. A grant needs
-  a license of the product in any status (`409 product_not_licensed`).
-- `manage_licenses` (acquire, change plan, cancel) is derived from `owner`
-  by default, since acquiring commits the tenant; grants stay
-  `manage_products`.
+  active users who hold `<namespace>.use`) are reported, never enforced.
+  Assigning a product's permissions needs a license of the product in any
+  status (`409 product_not_licensed`).
+- `manage_licenses` (acquire, change plan, cancel) is held by `owner` only
+  by default, since acquiring commits the tenant; who uses a product is the
+  product's `use` permission.
 - **`organization/*` holds the tenant's directory and access:** users,
-  teams, invitations, role assignments and service accounts with their
-  credentials. `auth/*` is sign-in and the caller itself.
+  teams, invitations, roles and permissions, service accounts with their
+  credentials, applications, and the products the organization is offered
+  and its licenses. `auth/*` is sign-in and the caller itself.
 - **Self-service goes through the user resource.** There is no `me/*` for
   credentials: users manage their own tokens and authorised applications
   under `organization/users/{id}` with their own id (`GET /auth/me` returns
   it), and SpiceDB grants a user these permissions on themselves. The same
   paths let admins review and revoke other users' credentials; no one can
-  create a token for someone else. Only MFA stays under `auth/me`, because
-  it is session-only and operators, who are not users, have it too.
-- An **authorised application** (`authorized-applications`) is one OAuth
-  client a user consented to, with what it may access: the products it may
-  act in as the user (`access`, since when, last use). Revoking it revokes
-  the user's consents for that client in every product, and its tokens.
+  create a token or add an authenticator app for someone else. MFA lives
+  there too (session only); `GET /auth/me` is the only `me` path, to resolve
+  the caller's id.
+- **Operators have no MFA self-service.** They enrol during sign-in
+  (`enroll-mfa`) and cannot remove their last factor; an operator who lost
+  device and recovery codes is reset on the installation (G-0012 §3.4).
+- **Applications** are OAuth clients, named for what admins and users see
+  (Claude, Cursor, an own agent). Both levels use the name:
+  `organization/applications` (type `applications`) is the tenant-wide
+  registration, which applications create themselves at `/oauth/register`
+  and admins can block for everyone; `organization/users/{id}/applications`
+  (type `authorized-applications`) is one user's authorisation of an
+  application, with what it may access: the products it may act in as the
+  user (`access`, since when, last use). Revoking it revokes the user's
+  consents for that application in every product, and its tokens. The
+  OAuth protocol endpoints keep the standard terms (`client_id`).
 - **Products deliver their events through the API**, not as a webhook:
   `POST /events` with the product credential of the event's tenant. The
   token gives the event its `tenantId` and `source`; the body carries
@@ -162,11 +210,14 @@ Notes:
 - `reset-owner-access` deletes the MFA factors and recovery codes of the
   named owner and revokes their sessions, or invites the address as a new
   owner if no user has it.
-- `tenants` is the same resource as the tenant's own `tenant`; operators
-  change only `name` and `status`, and tenant admins never change `status`.
+- `tenants/{id}` and the organization's own `organization` are the same
+  record with the same id, shown as two resource types: `tenants` with the
+  operator fields (`status` writable, `ownerEmail` on create), and
+  `organizations` without them. Operators change only `name` and
+  `status`; the organization's admins never change `status`.
 - A license is always bound to a tenant, so operators reach it under
   `tenants/{id}`; there is no cross-tenant license list. It is the same
-  `licenses` resource the tenant sees; only operators write `trialEndsAt`,
+  `licenses` resource the organization sees; only operators write `trialEndsAt`,
   `endsAt` and `limits`.
 - Operators give a tenant a license (`source: operator`, for example free of
   charge or for a fixed term with `endsAt`), change its plan, `limits`,
@@ -195,9 +246,9 @@ products itself, exactly as in `multi` mode.
 
 ### Later in v1.x
 
-Notifications (`auth/me/notifications`), cross-product settings beyond `tenant`,
-the plugin slot registry, tenant sign-up for `multi`, custom domains and
-custom platform roles.
+Notifications (`organization/users/{id}/notifications`), cross-product settings beyond `organization`,
+the plugin slot registry, tenant sign-up for `multi`, and custom
+domains.
 
 ## Consequences
 
@@ -225,6 +276,16 @@ custom platform roles.
 - **A separate catalogue resource next to `products`:** a cleaner split, but
   two lists of the same products; plans and the `license` relationship on
   `products` cover the catalogue.
+- **Assignment resources** (`role-assignments`, `product-grants`, the
+  earlier design): one place to list every assignment, but two concepts for
+  the same thing and fixed `owner`/`admin` roles; linkage on the subject
+  makes "using a product" an ordinary permission.
+- **Subteams always inheriting:** simpler, but an organisation chart is not
+  always an access chart; the per-assignment `includeSubteams` lets a parent
+  team's role stop at its own members.
+- **Denials (negative permissions):** finer control, but evaluation order
+  and surprises; additive booleans stay predictable and map directly to
+  SpiceDB unions.
 - **Sign-in as one `POST /auth/sessions` with all factors:** fewer calls, but
   the client cannot know which step comes next; a `sign-ins` resource makes
   each step and its state explicit.

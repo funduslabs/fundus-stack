@@ -4,14 +4,17 @@
 # service-platform generates its OpenAPI from zod, CI compares the generated
 # document with this file, and from then on this file is generated.
 #
-# Extensions: x-fundus-permission names the SpiceDB permission an operation
-# needs; x-fundus-events lists the FundusEvent types it emits.
+# Extensions: x-fundus-permission names what an operation needs: a permission
+# id from /organization/permissions (platform.manage_users), `member` (every
+# active user), an object permission (user#view_credentials) or a principal
+# rule (self, public, operator, product principal); SpiceDB evaluates it.
+# x-fundus-events lists the FundusEvent types it emits.
 
 openapi: "3.1.0"
 info:
   title: Fundus platform API
   version: "1.0.0"
-  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*` and the event stream `GET /events`. On a tenant origin the tenant is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session."
+  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*` and the event stream `GET /events`. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session."
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -25,28 +28,28 @@ security:
   - bearerToken: []
   - productJwt: []
 tags:
-  - name: tenant
-    description: The current tenant and its settings.
+  - name: organization
+    description: "Your organization and its settings, and below `/organization` its users, teams, invitations, roles and permissions, service accounts, applications, products and licenses. Operators call an organization a tenant (`/tenants`)."
   - name: auth
-    description: "Passwordless sign-in behind the platform's login screens, the calling user (`/auth/me`) and its authenticator apps, for users and operators."
+    description: "Passwordless sign-in behind the platform's login screens, and the calling user (`/auth/me`), whose id is the `{id}` of its own resources."
   - name: mfa
-    description: "The caller's authenticator apps (`/auth/me/mfa`) and the recovery codes of each, for users and operators. Session only."
+    description: "A user's authenticator apps (`/organization/users/{id}/mfa`) and the recovery codes of each. Users manage their own with their own id and a browser session; admins list and reset others'. Operators enrol only during sign-in."
   - name: users
     description: "Users of the organization (`/organization/users`), their lifecycle, personal access tokens, authorised applications and MFA reset. Users reach their own with their own id; SpiceDB grants a user these permissions on themselves."
   - name: invitations
-    description: Invitations to join the tenant.
-  - name: roles
-    description: Tenant roles owner and admin for users and teams.
+    description: Invitations to join the organization.
+  - name: access
+    description: "Roles and permissions. A permission is a boolean, tenant-wide right (`platform.manage_users`, `mcp_gateway.use`); a role is a named set of them. Both are given to users, teams and service accounts under `relationships/roles` and `relationships/permissions` of the subject; everything is additive and SpiceDB evaluates it. Using a product is the permission `<namespace>.use`."
   - name: teams
-    description: Teams and their members.
+    description: Teams, their subteams and members.
   - name: service-accounts
     description: Service accounts and their API tokens.
   - name: products
-    description: Products offered to the tenant, the tenant's licenses and grants to use them.
-  - name: oauth
-    description: OAuth clients registered in the tenant.
+    description: "Products offered to the organization and its licenses. Who may use a product is the permission `<namespace>.use` (tag `access`)."
+  - name: applications
+    description: "Applications (OAuth clients) registered in the organization. Each user's own authorisations are `/organization/users/{id}/applications`."
   - name: webhooks
-    description: Tenant webhook subscriptions and deliveries.
+    description: The organization's webhook subscriptions and deliveries.
   - name: authz
     description: "Authorisation API, plain JSON (exception to JSON:API)."
   - name: events
@@ -54,13 +57,13 @@ tags:
   - name: operator
     description: "Operators on the base host: tenants, their licenses and the break-glass reset."
 paths:
-  "/tenant":
+  "/organization":
     get:
-      tags: [tenant]
-      operationId: getCurrentTenant
-      summary: Get the current tenant
+      tags: [organization]
+      operationId: getOrganization
+      summary: Get your organization
       parameters:
-        - name: "fields[tenants]"
+        - name: "fields[organizations]"
           in: query
           schema:
             type: string
@@ -70,7 +73,7 @@ paths:
           content:
             "application/vnd.api+json":
               schema:
-                "$ref": "#/components/schemas/TenantsDocument"
+                "$ref": "#/components/schemas/OrganizationsDocument"
           headers:
             ETag:
               "$ref": "#/components/headers/ETag"
@@ -80,12 +83,11 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#member
+      x-fundus-permission: member
     patch:
-      tags: [tenant]
-      operationId: updateCurrentTenant
-      summary: Update the tenant's name, locale or settings
-      description: "`status` is changed by operators only (403)."
+      tags: [organization]
+      operationId: updateOrganization
+      summary: Update your organization's name, locale or settings
       parameters:
         - "$ref": "#/components/parameters/IfMatch"
       requestBody:
@@ -93,7 +95,7 @@ paths:
         content:
           "application/vnd.api+json":
             schema:
-              "$ref": "#/components/schemas/TenantsUpdateDocument"
+              "$ref": "#/components/schemas/OrganizationsUpdateDocument"
       responses:
         "200":
           description: OK
@@ -103,7 +105,7 @@ paths:
           content:
             "application/vnd.api+json":
               schema:
-                "$ref": "#/components/schemas/TenantsDocument"
+                "$ref": "#/components/schemas/OrganizationsDocument"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
         "422":
@@ -112,8 +114,8 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#admin
-      x-fundus-events: [tenant.updated]
+      x-fundus-permission: platform.manage_organization
+      x-fundus-events: [organization.updated]
   "/auth/sign-ins":
     post:
       tags: [auth]
@@ -466,7 +468,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `teams`, `grantedProducts`."
+          description: "Relationships: `teams`, `roles`, `permissions`, `effectivePermissions`."
         - name: "fields[users]"
           in: query
           schema:
@@ -487,267 +489,8 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "The user behind the credential. Its id is the `{id}` for your own tokens and applications under `/organization/users/{id}`."
+      description: "The user behind the credential. Its id is the `{id}` for your own tokens, applications and authenticator apps under `/organization/users/{id}`."
       x-fundus-permission: self
-  "/auth/me/mfa":
-    get:
-      tags: [mfa]
-      operationId: listMyMfaFactors
-      summary: List my authenticator apps
-      parameters:
-        - "$ref": "#/components/parameters/PageSize"
-        - "$ref": "#/components/parameters/PageAfter"
-        - "$ref": "#/components/parameters/PageBefore"
-        - name: "fields[mfa-factors]"
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/MfaFactorsListDocument"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: self
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    post:
-      tags: [mfa]
-      operationId: createMyMfaFactor
-      summary: Add an authenticator app
-      parameters:
-        - "$ref": "#/components/parameters/IdempotencyKey"
-      requestBody:
-        required: true
-        content:
-          "application/vnd.api+json":
-            schema:
-              "$ref": "#/components/schemas/MfaFactorsCreateDocument"
-      responses:
-        "201":
-          description: Created
-          content:
-            "application/vnd.api+json":
-              schema:
-                allOf:
-                  - "$ref": "#/components/schemas/MfaFactorsDocument"
-                  - type: object
-                    required: [meta]
-                    properties:
-                      meta:
-                        "$ref": "#/components/schemas/SecretMeta"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-        "422":
-          "$ref": "#/components/responses/Unprocessable"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      description: "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified."
-      x-fundus-permission: self
-      x-fundus-events: [mfa_factor.created]
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    servers:
-      - url: "https://{tenantHost}/api/platform/v1"
-        variables:
-          tenantHost:
-            default: acme.example.com
-      - url: "https://{baseHost}/api/platform/v1"
-        description: "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host."
-        variables:
-          baseHost:
-            default: example.com
-  "/auth/me/mfa/{id}":
-    delete:
-      tags: [mfa]
-      operationId: deleteMyMfaFactor
-      summary: Remove an authenticator app
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-      responses:
-        "204":
-          "$ref": "#/components/responses/NoContent"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-      description: "Also deletes the recovery codes of this app. Refused (409) for the last active factor while MFA is required: always for operators and break-glass accounts, and for users when the tenant requires MFA."
-      x-fundus-permission: self
-      x-fundus-events: [mfa_factor.deleted]
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    servers:
-      - url: "https://{tenantHost}/api/platform/v1"
-        variables:
-          tenantHost:
-            default: acme.example.com
-      - url: "https://{baseHost}/api/platform/v1"
-        description: "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host."
-        variables:
-          baseHost:
-            default: example.com
-  "/auth/me/mfa/{id}/verify":
-    post:
-      tags: [mfa]
-      operationId: verifyMyMfaFactor
-      summary: Activate an authenticator app with its first code
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-        - "$ref": "#/components/parameters/IdempotencyKey"
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                allOf:
-                  - "$ref": "#/components/schemas/MfaFactorsDocument"
-                  - type: object
-                    required: [meta]
-                    properties:
-                      meta:
-                        "$ref": "#/components/schemas/RecoveryCodesMeta"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      requestBody:
-        required: true
-        content:
-          "application/vnd.api+json":
-            schema:
-              type: object
-              required: [data]
-              properties:
-                data:
-                  type: object
-                  required: [type, attributes]
-                  properties:
-                    type:
-                      const: mfa-codes
-                    attributes:
-                      type: object
-                      properties:
-                        code:
-                          type: string
-                          pattern: "^[0-9]{6}$"
-                      required: [code]
-      description: Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`.
-      x-fundus-permission: self
-      x-fundus-events: [mfa_factor.activated, recovery_codes.generated]
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    servers:
-      - url: "https://{tenantHost}/api/platform/v1"
-        variables:
-          tenantHost:
-            default: acme.example.com
-      - url: "https://{baseHost}/api/platform/v1"
-        description: "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host."
-        variables:
-          baseHost:
-            default: example.com
-  "/auth/me/mfa/{id}/codes":
-    get:
-      tags: [mfa]
-      operationId: getMyMfaRecoveryCodes
-      summary: Count the unused recovery codes of an authenticator app
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-        - name: "fields[recovery-code-sets]"
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: self
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    post:
-      tags: [mfa]
-      operationId: regenerateMyMfaRecoveryCodes
-      summary: Generate new recovery codes for an authenticator app
-      description: Invalidates the old codes of this app. Needs an active app (409 otherwise).
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-      responses:
-        "201":
-          description: Created
-          content:
-            "application/vnd.api+json":
-              schema:
-                allOf:
-                  - "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
-                  - type: object
-                    required: [meta]
-                    properties:
-                      meta:
-                        "$ref": "#/components/schemas/RecoveryCodesMeta"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: self
-      x-fundus-events: [recovery_codes.generated]
-      security:
-        - sessionCookie: []
-        - operatorSession: []
-    servers:
-      - url: "https://{tenantHost}/api/platform/v1"
-        variables:
-          tenantHost:
-            default: acme.example.com
-      - url: "https://{baseHost}/api/platform/v1"
-        description: "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host."
-        variables:
-          baseHost:
-            default: example.com
   "/organization/users":
     get:
       tags: [users]
@@ -782,11 +525,16 @@ paths:
           schema:
             type: string
           description: "Comma-separated, `-` for descending. Fields: `displayName`, `email`, `createdAt`, `lastSignInAt`."
+        - name: "filter[role]"
+          in: query
+          schema:
+            type: string
+          description: "Users a role is assigned to directly (comma-separated role ids)."
         - name: include
           in: query
           schema:
             type: string
-          description: "Relationships: `teams`."
+          description: "Relationships: `teams`, `roles`, `permissions`."
         - name: "fields[users]"
           in: query
           schema:
@@ -804,7 +552,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     post:
       tags: [users]
       operationId: createUser
@@ -838,7 +586,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: "Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves."
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [user.created]
   "/organization/users/{id}":
     get:
@@ -851,7 +599,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `teams`, `grantedProducts`."
+          description: "Relationships: `teams`, `roles`, `permissions`, `effectivePermissions`."
         - name: "fields[users]"
           in: query
           schema:
@@ -873,7 +621,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: "To get yourself, use `GET /auth/me`, or this operation with your own id."
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     patch:
       tags: [users]
       operationId: updateUser
@@ -912,7 +660,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`."
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [user.updated, user.deactivated, user.reactivated]
     delete:
       tags: [users]
@@ -933,7 +681,7 @@ paths:
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
       description: Pseudonymises the user. Products must handle `user.deleted`.
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [user.deleted]
   "/organization/users/{id}/tokens":
     get:
@@ -1045,7 +793,7 @@ paths:
         - "$ref": "#/components/parameters/PageSize"
         - "$ref": "#/components/parameters/PageAfter"
         - "$ref": "#/components/parameters/PageBefore"
-        - name: "filter[client]"
+        - name: "filter[application]"
           in: query
           schema:
             type: string
@@ -1064,7 +812,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `client`, `products`."
+          description: "Relationships: `application`, `products`."
         - name: "fields[authorized-applications]"
           in: query
           schema:
@@ -1082,7 +830,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "One entry per OAuth client the user has consented to, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id."
+      description: "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id."
       x-fundus-permission: user#view_credentials
   "/organization/users/{id}/applications/{applicationId}":
     get:
@@ -1100,7 +848,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `client`, `products`."
+          description: "Relationships: `application`, `products`."
         - name: "fields[authorized-applications]"
           in: query
           schema:
@@ -1139,12 +887,12 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Revokes the user's consents for this client in every product, and its access and refresh tokens, at once. The client must ask for consent again. Blocking a client for the whole tenant is `PATCH /oauth-clients/{id}`."
+      description: "Revokes the user's consents for this application in every product, and its access and refresh tokens, at once. The application must ask for consent again. Blocking an application for the whole organization is `PATCH /organization/applications/{id}`."
       x-fundus-permission: user#manage_credentials
-      x-fundus-events: [oauth_consent.revoked]
+      x-fundus-events: [authorized_application.revoked]
   "/organization/users/{id}/mfa":
     get:
-      tags: [users]
+      tags: [mfa]
       operationId: listUserMfaFactors
       summary: List a user's authenticator apps
       parameters:
@@ -1169,8 +917,213 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Read-only, so an admin can find the factor to reset. Users manage their own factors under `/auth/me/mfa`, with their session."
-      x-fundus-permission: tenant#manage_users
+      description: "Your own authenticator apps, or another user's so an admin can find the factor to reset. Pass your own id (`GET /auth/me`) for yours."
+      x-fundus-permission: "self, or platform.manage_users"
+    post:
+      tags: [mfa]
+      operationId: createUserMfaFactor
+      summary: Add an authenticator app for yourself
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/MfaFactorsCreateDocument"
+      responses:
+        "201":
+          description: Created
+          content:
+            "application/vnd.api+json":
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/MfaFactorsDocument"
+                  - type: object
+                    required: [meta]
+                    properties:
+                      meta:
+                        "$ref": "#/components/schemas/SecretMeta"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified."
+      x-fundus-permission: self (session only)
+      x-fundus-events: [mfa_factor.created]
+      security:
+        - sessionCookie: []
+  "/organization/users/{id}/mfa/{mfaId}":
+    delete:
+      tags: [mfa]
+      operationId: deleteUserMfaFactor
+      summary: Remove an authenticator app
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - name: mfaId
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Id"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+      description: "Also deletes the recovery codes of this app. Refused (409) for the last active factor while MFA is required: always for break-glass accounts, and when the organization requires MFA. To remove another user's factor, an admin uses `reset`."
+      x-fundus-permission: self (session only)
+      x-fundus-events: [mfa_factor.deleted]
+      security:
+        - sessionCookie: []
+  "/organization/users/{id}/mfa/{mfaId}/verify":
+    post:
+      tags: [mfa]
+      operationId: verifyUserMfaFactor
+      summary: Activate an authenticator app with its first code
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - name: mfaId
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Id"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/MfaFactorsDocument"
+                  - type: object
+                    required: [meta]
+                    properties:
+                      meta:
+                        "$ref": "#/components/schemas/RecoveryCodesMeta"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [type, attributes]
+                  properties:
+                    type:
+                      const: mfa-codes
+                    attributes:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          pattern: "^[0-9]{6}$"
+                      required: [code]
+      description: Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`.
+      x-fundus-permission: self (session only)
+      x-fundus-events: [mfa_factor.activated, recovery_codes.generated]
+      security:
+        - sessionCookie: []
+  "/organization/users/{id}/mfa/{mfaId}/codes":
+    get:
+      tags: [mfa]
+      operationId: getUserMfaRecoveryCodes
+      summary: Count the unused recovery codes of an authenticator app
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - name: mfaId
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Id"
+        - name: "fields[recovery-code-sets]"
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: self (session only)
+      security:
+        - sessionCookie: []
+    post:
+      tags: [mfa]
+      operationId: regenerateUserMfaRecoveryCodes
+      summary: Generate new recovery codes for an authenticator app
+      description: Invalidates the old codes of this app. Needs an active app (409 otherwise).
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - name: mfaId
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Id"
+      responses:
+        "201":
+          description: Created
+          content:
+            "application/vnd.api+json":
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
+                  - type: object
+                    required: [meta]
+                    properties:
+                      meta:
+                        "$ref": "#/components/schemas/RecoveryCodesMeta"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: self (session only)
+      x-fundus-events: [recovery_codes.generated]
+      security:
+        - sessionCookie: []
   "/organization/users/{id}/mfa/{mfaId}/reset":
     post:
       tags: [users]
@@ -1196,15 +1149,177 @@ paths:
               "$ref": "#/components/headers/ETag"
         "404":
           "$ref": "#/components/responses/NotFound"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
         "409":
           "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting an owner needs `tenant#manage_roles`.
-      x-fundus-permission: tenant#manage_users
+      description: Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting a user who holds a permission the caller does not hold is refused (403 `permission_not_held`), so only owners reset owners.
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [user.mfa_reset]
+  "/organization/users/{id}/relationships/roles":
+    get:
+      tags: [users]
+      operationId: listUserRoles
+      summary: List the roles of a user (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RoleLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the user."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [users]
+      operationId: addUserRoles
+      summary: Give roles to a user
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.assigned]
+    delete:
+      tags: [users]
+      operationId: removeUserRoles
+      summary: Take roles from a user
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.unassigned]
+  "/organization/users/{id}/relationships/permissions":
+    get:
+      tags: [users]
+      operationId: listUserPermissions
+      summary: List the permissions given directly to a user (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/PermissionLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the user."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [users]
+      operationId: addUserPermissions
+      summary: Give permissions to a user
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.assigned]
+    delete:
+      tags: [users]
+      operationId: removeUserPermissions
+      summary: Take permissions from a user
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the permissions; permissions the subject holds another way stay."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.unassigned]
   "/organization/teams":
     get:
       tags: [teams]
@@ -1229,11 +1344,16 @@ paths:
           schema:
             type: string
           description: "Comma-separated, `-` for descending. Fields: `name`, `createdAt`."
+        - name: "filter[parent]"
+          in: query
+          schema:
+            type: string
+          description: "Subteams of these teams (comma-separated ids); `null` for top-level teams."
         - name: include
           in: query
           schema:
             type: string
-          description: "Relationships: `members`."
+          description: "Relationships: `members`, `parent`, `subteams`, `roles`, `permissions`."
         - name: "fields[teams]"
           in: query
           schema:
@@ -1251,7 +1371,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     post:
       tags: [teams]
       operationId: createTeam
@@ -1284,7 +1404,8 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_teams
+      description: "`relationships.parent` makes it a subteam. Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`."
+      x-fundus-permission: platform.manage_teams
       x-fundus-events: [team.created]
   "/organization/teams/{id}":
     get:
@@ -1297,7 +1418,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `members`."
+          description: "Relationships: `members`, `parent`, `subteams`, `roles`, `permissions`."
         - name: "fields[teams]"
           in: query
           schema:
@@ -1318,7 +1439,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     patch:
       tags: [teams]
       operationId: updateTeam
@@ -1356,7 +1477,8 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_teams
+      description: "Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`."
+      x-fundus-permission: platform.manage_teams
       x-fundus-events: [team.updated]
     delete:
       tags: [teams]
@@ -1370,13 +1492,16 @@ paths:
           "$ref": "#/components/responses/NoContent"
         "404":
           "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
-      x-fundus-permission: tenant#manage_teams
+      description: "A team with subteams cannot be deleted (409 `team_has_subteams`). Deleting removes its roles and permissions from its members."
+      x-fundus-permission: platform.manage_teams
       x-fundus-events: [team.deleted]
   "/organization/teams/{id}/relationships/members":
     get:
@@ -1400,7 +1525,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     post:
       tags: [teams]
       operationId: addTeamMembers
@@ -1424,7 +1549,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_teams
+      x-fundus-permission: platform.manage_teams
       x-fundus-events: [team.member_added]
     delete:
       tags: [teams]
@@ -1447,8 +1572,168 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_teams
+      x-fundus-permission: platform.manage_teams
       x-fundus-events: [team.member_removed]
+  "/organization/teams/{id}/relationships/roles":
+    get:
+      tags: [teams]
+      operationId: listTeamRoles
+      summary: List the roles of a team (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RoleLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments of the team, each with `meta.includeSubteams`."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [teams]
+      operationId: addTeamRoles
+      summary: Give roles to a team
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.assigned]
+    delete:
+      tags: [teams]
+      operationId: removeTeamRoles
+      summary: Take roles from a team
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.unassigned]
+  "/organization/teams/{id}/relationships/permissions":
+    get:
+      tags: [teams]
+      operationId: listTeamPermissions
+      summary: List the permissions given directly to a team (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/PermissionLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments of the team, each with `meta.includeSubteams`."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [teams]
+      operationId: addTeamPermissions
+      summary: Give permissions to a team
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.assigned]
+    delete:
+      tags: [teams]
+      operationId: removeTeamPermissions
+      summary: Take permissions from a team
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the permissions; permissions the subject holds another way stay."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.unassigned]
   "/organization/invitations":
     get:
       tags: [invitations]
@@ -1495,7 +1780,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
     post:
       tags: [invitations]
       operationId: createInvitation
@@ -1528,7 +1813,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [user.invited]
   "/organization/invitations/{id}":
     get:
@@ -1562,7 +1847,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
     patch:
       tags: [invitations]
       operationId: updateInvitation
@@ -1601,7 +1886,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: "Only `status: revoked` is accepted."
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [invitation.revoked]
   "/organization/invitations/{id}/resend":
     post:
@@ -1629,28 +1914,43 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_users
+      x-fundus-permission: platform.manage_users
       x-fundus-events: [invitation.resent]
-  "/organization/role-assignments":
+  "/organization/roles":
     get:
-      tags: [roles]
-      operationId: listRoleAssignments
-      summary: List role assignments
+      tags: [access]
+      operationId: listRoles
+      summary: List roles
       parameters:
         - "$ref": "#/components/parameters/PageSize"
         - "$ref": "#/components/parameters/PageAfter"
         - "$ref": "#/components/parameters/PageBefore"
-        - name: "filter[role]"
+        - name: "filter[builtIn]"
           in: query
           schema:
             type: string
-          description: Comma-separated values match any.
-        - name: include
+          description: "Comma-separated values match any: `owner`, `admin`, `member`, `none`."
+        - name: "filter[permission]"
           in: query
           schema:
             type: string
-          description: "Relationships: `subject`."
-        - name: "fields[role-assignments]"
+          description: "Roles that contain any of these permission ids (comma-separated)."
+        - name: "filter[search]"
+          in: query
+          schema:
+            type: string
+            minLength: 2
+        - name: "sort"
+          in: query
+          schema:
+            type: string
+          description: "Comma-separated, `-` for descending. Fields: `name`, `createdAt`."
+        - name: "include"
+          in: query
+          schema:
+            type: string
+          description: "Relationships: `permissions`."
+        - name: "fields[roles]"
           in: query
           schema:
             type: string
@@ -1660,18 +1960,18 @@ paths:
           content:
             "application/vnd.api+json":
               schema:
-                "$ref": "#/components/schemas/RoleAssignmentsListDocument"
+                "$ref": "#/components/schemas/RolesListDocument"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_access
+      x-fundus-permission: platform.view_access
     post:
-      tags: [roles]
-      operationId: createRoleAssignment
-      summary: Assign owner or admin to a user or team
+      tags: [access]
+      operationId: createRole
+      summary: Create a role
       parameters:
         - "$ref": "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -1679,19 +1979,21 @@ paths:
         content:
           "application/vnd.api+json":
             schema:
-              "$ref": "#/components/schemas/RoleAssignmentsCreateDocument"
+              "$ref": "#/components/schemas/RolesCreateDocument"
       responses:
         "201":
           description: Created
           content:
             "application/vnd.api+json":
               schema:
-                "$ref": "#/components/schemas/RoleAssignmentsDocument"
+                "$ref": "#/components/schemas/RolesDocument"
           headers:
             ETag:
               "$ref": "#/components/headers/ETag"
         "400":
           "$ref": "#/components/responses/BadRequest"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
         "409":
           "$ref": "#/components/responses/Conflict"
         "422":
@@ -1700,27 +2002,238 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Every active user is a member. Only owners assign `owner`; the last owner cannot be removed."
-      x-fundus-permission: tenant#manage_roles
-      x-fundus-events: [role_assignment.created]
-  "/organization/role-assignments/{id}":
-    delete:
-      tags: [roles]
-      operationId: deleteRoleAssignment
-      summary: Remove a role assignment
+      description: "A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.created]
+  "/organization/roles/{id}":
+    get:
+      tags: [access]
+      operationId: getRole
+      summary: Get a role
       parameters:
         - "$ref": "#/components/parameters/Id"
+        - name: "include"
+          in: query
+          schema:
+            type: string
+          description: "Relationships: `permissions`."
+        - name: "fields[roles]"
+          in: query
+          schema:
+            type: string
       responses:
-        "204":
-          "$ref": "#/components/responses/NoContent"
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RolesDocument"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
         "404":
           "$ref": "#/components/responses/NotFound"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_roles
-      x-fundus-events: [role_assignment.deleted]
+      x-fundus-permission: platform.view_access
+    patch:
+      tags: [access]
+      operationId: updateRole
+      summary: Update a role
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - "$ref": "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RolesUpdateDocument"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RolesDocument"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "412":
+          "$ref": "#/components/responses/PreconditionFailed"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "`relationships.permissions` replaces the role's whole set, and the change applies to every assignee at once. The caller must hold every permission it adds or removes (403 `permission_not_held`). `owner` cannot be changed; `admin` and `member` keep their name (409 `built_in_role`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.updated]
+    delete:
+      tags: [access]
+      operationId: deleteRole
+      summary: Delete a role
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - "$ref": "#/components/parameters/IfMatch"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "412":
+          "$ref": "#/components/responses/PreconditionFailed"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the role and all its assignments (`role.unassigned` for each). Built-in roles cannot be deleted (409 `built_in_role`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.deleted]
+  "/organization/roles/{id}/relationships/assignees":
+    get:
+      tags: [access]
+      operationId: listRoleAssignees
+      summary: List who holds a role directly (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - "$ref": "#/components/parameters/PageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/AssigneeLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Users, teams (with `meta.includeSubteams`) and service accounts the role is assigned to. Assign through the subject (`/organization/users/{id}/relationships/roles`). The built-in `member` role lists no assignees: every active user holds it."
+      x-fundus-permission: platform.view_access
+  "/organization/permissions":
+    get:
+      tags: [access]
+      operationId: listPermissions
+      summary: List the permissions that can be given
+      parameters:
+        - "$ref": "#/components/parameters/PageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+        - "$ref": "#/components/parameters/PageBefore"
+        - name: "filter[namespace]"
+          in: query
+          schema:
+            type: string
+          description: "Comma-separated values match any: `platform` or a product namespace (`mcp_gateway`)."
+        - name: "filter[product]"
+          in: query
+          schema:
+            type: string
+          description: "Comma-separated product slugs."
+        - name: "include"
+          in: query
+          schema:
+            type: string
+          description: "Relationships: `product`."
+        - name: "fields[permissions]"
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/PermissionsListDocument"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<namespace>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials."
+      x-fundus-permission: member
+  "/organization/permissions/{id}":
+    get:
+      tags: [access]
+      operationId: getPermission
+      summary: Get a permission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/PermissionId"
+        - name: "include"
+          in: query
+          schema:
+            type: string
+          description: "Relationships: `product`."
+        - name: "fields[permissions]"
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/PermissionsDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: member
+  "/organization/permissions/{id}/relationships/assignees":
+    get:
+      tags: [access]
+      operationId: listPermissionAssignees
+      summary: List who holds a permission directly (linkage)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/PermissionId"
+        - "$ref": "#/components/parameters/PageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/AssigneeLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments only, not through roles. Whether a principal holds the permission at all is `POST /authz/check` with `resource: tenant:<tenantId>` and the permission id."
+      x-fundus-permission: platform.view_access
   "/organization/service-accounts":
     get:
       tags: [service-accounts]
@@ -1772,7 +2285,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     post:
       tags: [service-accounts]
       operationId: createServiceAccount
@@ -1805,7 +2318,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [service_account.created]
   "/organization/service-accounts/{id}":
     get:
@@ -1818,7 +2331,7 @@ paths:
           in: query
           schema:
             type: string
-          description: "Relationships: `owner`, `teams`."
+          description: "Relationships: `owner`, `teams`, `roles`, `permissions`, `effectivePermissions`."
         - name: "fields[service-accounts]"
           in: query
           schema:
@@ -1839,7 +2352,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_directory
+      x-fundus-permission: platform.view_directory
     patch:
       tags: [service-accounts]
       operationId: updateServiceAccount
@@ -1877,7 +2390,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [service_account.updated, service_account.suspended]
     delete:
       tags: [service-accounts]
@@ -1897,8 +2410,168 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [service_account.deleted]
+  "/organization/service-accounts/{id}/relationships/roles":
+    get:
+      tags: [service-accounts]
+      operationId: listServiceAccountRoles
+      summary: List the roles of a service account (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/RoleLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the service account."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [service-accounts]
+      operationId: addServiceAccountRoles
+      summary: Give roles to a service account
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.assigned]
+    delete:
+      tags: [service-accounts]
+      operationId: removeServiceAccountRoles
+      summary: Take roles from a service account
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/RoleLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [role.unassigned]
+  "/organization/service-accounts/{id}/relationships/permissions":
+    get:
+      tags: [service-accounts]
+      operationId: listServiceAccountPermissions
+      summary: List the permissions given directly to a service account (linkage)
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/PermissionLinkageDocument"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the service account."
+      x-fundus-permission: platform.view_access
+    post:
+      tags: [service-accounts]
+      operationId: addServiceAccountPermissions
+      summary: Give permissions to a service account
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`)."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.assigned]
+    delete:
+      tags: [service-accounts]
+      operationId: removeServiceAccountPermissions
+      summary: Take permissions from a service account
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/PermissionLinkageDocument"
+      responses:
+        "204":
+          "$ref": "#/components/responses/NoContent"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Removes the permissions; permissions the subject holds another way stay."
+      x-fundus-permission: platform.manage_access
+      x-fundus-events: [permission.unassigned]
   "/organization/service-accounts/{id}/tokens":
     get:
       tags: [service-accounts]
@@ -1931,7 +2604,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
     post:
       tags: [service-accounts]
       operationId: createServiceAccountToken
@@ -1971,7 +2644,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [token.created]
   "/organization/service-accounts/{id}/tokens/{tokenId}":
     delete:
@@ -1994,13 +2667,123 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_service_accounts
+      x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [token.revoked]
-  "/products":
+  "/organization/applications":
+    get:
+      tags: [applications]
+      operationId: listApplications
+      summary: List the applications registered in the organization
+      parameters:
+        - "$ref": "#/components/parameters/PageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+        - "$ref": "#/components/parameters/PageBefore"
+        - name: "filter[status]"
+          in: query
+          schema:
+            type: string
+          description: Comma-separated values match any.
+        - name: "filter[search]"
+          in: query
+          schema:
+            type: string
+            minLength: 2
+        - name: sort
+          in: query
+          schema:
+            type: string
+          description: "Comma-separated, `-` for descending. Fields: `clientName`, `registeredAt`, `lastUsedAt`."
+        - name: "fields[applications]"
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/ApplicationsListDocument"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: platform.manage_applications
+  "/organization/applications/{id}":
+    get:
+      tags: [applications]
+      operationId: getApplication
+      summary: Get an application
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - name: "fields[applications]"
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/ApplicationsDocument"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: platform.manage_applications
+    patch:
+      tags: [applications]
+      operationId: updateApplication
+      summary: Block or unblock an application
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+        - "$ref": "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          "application/vnd.api+json":
+            schema:
+              "$ref": "#/components/schemas/ApplicationsUpdateDocument"
+      responses:
+        "200":
+          description: OK
+          content:
+            "application/vnd.api+json":
+              schema:
+                "$ref": "#/components/schemas/ApplicationsDocument"
+          headers:
+            ETag:
+              "$ref": "#/components/headers/ETag"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "412":
+          "$ref": "#/components/responses/PreconditionFailed"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      description: "Applications register themselves at `/oauth/register` (RFC 7591) without approval (`application.registered`). Blocking revokes every user's authorisation of the application and its tokens, and refuses new ones; unblocking allows new authorisations but restores nothing."
+      x-fundus-permission: platform.manage_applications
+      x-fundus-events: [application.blocked, application.unblocked]
+  "/organization/products":
     get:
       tags: [products]
       operationId: listProducts
-      summary: List the products offered to the tenant
+      summary: List the products offered to the organization
       parameters:
         - "$ref": "#/components/parameters/PageSize"
         - "$ref": "#/components/parameters/PageAfter"
@@ -2010,11 +2793,11 @@ paths:
           schema:
             type: boolean
             description: Only products whose license gives access (`trial`, `active`, `cancelled`).
-        - name: "filter[granted]"
+        - name: "filter[usable]"
           in: query
           schema:
             type: boolean
-            description: "Only licensed products granted to the caller; what the host loads."
+            description: "Only licensed products whose `<namespace>.use` the caller holds; what the host loads."
         - name: sort
           in: query
           schema:
@@ -2042,9 +2825,9 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#member
-      description: "Every product configured in fundus.config.yaml is offered to every tenant; tenants acquire one with `POST /licenses`."
-  "/products/{id}":
+      x-fundus-permission: member
+      description: "Every product configured in fundus.config.yaml is offered to every organization; organizations acquire one with `POST /organization/licenses`."
+  "/organization/products/{id}":
     get:
       tags: [products]
       operationId: getProduct
@@ -2081,12 +2864,12 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#member
-  "/licenses":
+      x-fundus-permission: member
+  "/organization/licenses":
     get:
       tags: [products]
       operationId: listLicenses
-      summary: List the tenant's product licenses
+      summary: List the organization's product licenses
       parameters:
         - "$ref": "#/components/parameters/PageSize"
         - "$ref": "#/components/parameters/PageAfter"
@@ -2128,7 +2911,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#member, or a product principal for its own product
+      x-fundus-permission: member, or a product principal for its own product
       description: "Products read their plan, limits and usage here with their credential (`filter[product]=<slug>`); the JWT carries no entitlements."
     post:
       tags: [products]
@@ -2162,10 +2945,10 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the tenant never had a trial of the product, else `active`. One license per tenant and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`."
-      x-fundus-permission: tenant#manage_licenses
+      description: "Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`."
+      x-fundus-permission: platform.manage_licenses
       x-fundus-events: [license.trial_started, license.activated]
-  "/licenses/{id}":
+  "/organization/licenses/{id}":
     get:
       tags: [products]
       operationId: getLicense
@@ -2197,7 +2980,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#member, or a product principal for its own product
+      x-fundus-permission: member, or a product principal for its own product
     patch:
       tags: [products]
       operationId: updateLicense
@@ -2235,219 +3018,14 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "`plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only (403). A `suspended` license cannot be changed by the tenant (409 `license_suspended`). Grants and product data are kept when access ends."
-      x-fundus-permission: tenant#manage_licenses
+      description: "`plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`). Grants and product data are kept when access ends."
+      x-fundus-permission: platform.manage_licenses
       x-fundus-events:
         - license.plan_changed
         - license.activated
         - license.cancelled
         - license.reactivated
         - license.expired
-  "/product-grants":
-    get:
-      tags: [products]
-      operationId: listProductGrants
-      summary: List product grants
-      parameters:
-        - "$ref": "#/components/parameters/PageSize"
-        - "$ref": "#/components/parameters/PageAfter"
-        - "$ref": "#/components/parameters/PageBefore"
-        - name: "filter[product]"
-          in: query
-          schema:
-            type: string
-          description: Comma-separated values match any.
-        - name: "filter[subject]"
-          in: query
-          schema:
-            type: string
-          description: Comma-separated values match any.
-        - name: include
-          in: query
-          schema:
-            type: string
-          description: "Relationships: `product`, `subject`."
-        - name: "fields[product-grants]"
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/ProductGrantsListDocument"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#view_access
-    post:
-      tags: [products]
-      operationId: createProductGrant
-      summary: Grant a product to a user, team or service account
-      parameters:
-        - "$ref": "#/components/parameters/IdempotencyKey"
-      requestBody:
-        required: true
-        content:
-          "application/vnd.api+json":
-            schema:
-              "$ref": "#/components/schemas/ProductGrantsCreateDocument"
-      responses:
-        "201":
-          description: Created
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/ProductGrantsDocument"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-        "422":
-          "$ref": "#/components/responses/Unprocessable"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      description: Needs a license of the product in any status (409 `product_not_licensed` otherwise). A grant takes effect only while the license gives access. Seats are reported in the license's `usage`, never enforced.
-      x-fundus-permission: tenant#manage_products
-      x-fundus-events: [product_grant.created]
-  "/product-grants/{id}":
-    delete:
-      tags: [products]
-      operationId: deleteProductGrant
-      summary: Remove a product grant
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-      responses:
-        "204":
-          "$ref": "#/components/responses/NoContent"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_products
-      x-fundus-events: [product_grant.deleted]
-  "/oauth-clients":
-    get:
-      tags: [oauth]
-      operationId: listOAuthClients
-      summary: List OAuth clients
-      parameters:
-        - "$ref": "#/components/parameters/PageSize"
-        - "$ref": "#/components/parameters/PageAfter"
-        - "$ref": "#/components/parameters/PageBefore"
-        - name: "filter[status]"
-          in: query
-          schema:
-            type: string
-          description: Comma-separated values match any.
-        - name: "filter[search]"
-          in: query
-          schema:
-            type: string
-            minLength: 2
-        - name: sort
-          in: query
-          schema:
-            type: string
-          description: "Comma-separated, `-` for descending. Fields: `clientName`, `registeredAt`, `lastUsedAt`."
-        - name: "fields[oauth-clients]"
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/OauthClientsListDocument"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_oauth_clients
-  "/oauth-clients/{id}":
-    get:
-      tags: [oauth]
-      operationId: getOAuthClient
-      summary: Get an OAuth client
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-        - name: "fields[oauth-clients]"
-          in: query
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/OauthClientsDocument"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_oauth_clients
-    patch:
-      tags: [oauth]
-      operationId: updateOAuthClient
-      summary: Block or unblock an OAuth client
-      parameters:
-        - "$ref": "#/components/parameters/Id"
-        - "$ref": "#/components/parameters/IfMatch"
-      requestBody:
-        required: true
-        content:
-          "application/vnd.api+json":
-            schema:
-              "$ref": "#/components/schemas/OauthClientsUpdateDocument"
-      responses:
-        "200":
-          description: OK
-          content:
-            "application/vnd.api+json":
-              schema:
-                "$ref": "#/components/schemas/OauthClientsDocument"
-          headers:
-            ETag:
-              "$ref": "#/components/headers/ETag"
-        "404":
-          "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
-        "412":
-          "$ref": "#/components/responses/PreconditionFailed"
-        "422":
-          "$ref": "#/components/responses/Unprocessable"
-        "428":
-          "$ref": "#/components/responses/PreconditionRequired"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      description: Clients register themselves at /oauth/register without approval. Blocking revokes all of the client's consents and tokens.
-      x-fundus-permission: tenant#manage_oauth_clients
-      x-fundus-events: [oauth_client.blocked, oauth_client.unblocked]
   "/webhook/subscriptions":
     get:
       tags: [webhooks]
@@ -2484,7 +3062,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
     post:
       tags: [webhooks]
       operationId: createWebhookSubscription
@@ -2524,7 +3102,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: Deliveries follow Standard Webhooks, signed with the returned secret.
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.created]
   "/webhook/subscriptions/{id}":
     get:
@@ -2553,7 +3131,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
     patch:
       tags: [webhooks]
       operationId: updateWebhookSubscription
@@ -2591,7 +3169,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.updated, webhook_subscription.disabled]
     delete:
       tags: [webhooks]
@@ -2611,7 +3189,7 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.deleted]
   "/webhook/subscriptions/{id}/rotate-secret":
     post:
@@ -2646,7 +3224,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: The old secret keeps signing alongside the new one for 24 hours (multiple signatures, Standard Webhooks).
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.secret_rotated]
   "/webhook/deliveries":
     get:
@@ -2699,7 +3277,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
   "/webhook/deliveries/{id}":
     get:
       tags: [webhooks]
@@ -2732,7 +3310,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
   "/webhook/deliveries/{id}/redeliver":
     post:
       tags: [webhooks]
@@ -2760,7 +3338,7 @@ paths:
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: Creates a new delivery with `redeliveryOf` pointing at this one.
-      x-fundus-permission: tenant#manage_webhooks
+      x-fundus-permission: platform.manage_webhooks
   "/authz/check":
     post:
       tags: [authz]
@@ -2796,7 +3374,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: "self; another subject needs tenant#view_access or a product principal"
+      x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
   "/authz/check-bulk":
     post:
       tags: [authz]
@@ -2832,7 +3410,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: "self; another subject needs tenant#view_access or a product principal"
+      x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
   "/authz/lookup-resources":
     post:
       tags: [authz]
@@ -2868,7 +3446,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: "self; another subject needs tenant#view_access or a product principal"
+      x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
   "/authz/write-relationships":
     post:
       tags: [authz]
@@ -3566,7 +4144,120 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/Error"
+    OrganizationsAttributes:
+      type: object
+      description: "The customer's view of its tenant: same id, without the operator fields."
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          type: string
+          description: Subdomain label of the organization's host.
+          readOnly: true
+        host:
+          type: string
+          readOnly: true
+        status:
+          type: string
+          enum: [active, suspended]
+          description: Changed by operators only.
+          readOnly: true
+        defaultLocale:
+          type: string
+          enum: [en, de]
+        settings:
+          type: object
+          properties:
+            serviceAccounts:
+              type: object
+              properties:
+                onOwnerDeactivated:
+                  type: string
+                  enum: [suspend, keep]
+                  default: suspend
+            security:
+              type: object
+              properties:
+                mfaRequired:
+                  type: boolean
+                  default: false
+                  description: "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+        createdAt:
+          "$ref": "#/components/schemas/Timestamp"
+          readOnly: true
+        updatedAt:
+          "$ref": "#/components/schemas/Timestamp"
+          readOnly: true
+    Organizations:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type:
+          const: organizations
+        id:
+          "$ref": "#/components/schemas/Id"
+          description: The tenant id (`tenantId` in tokens and events).
+        attributes:
+          "$ref": "#/components/schemas/OrganizationsAttributes"
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+    OrganizationsDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          "$ref": "#/components/schemas/Organizations"
+        included:
+          type: array
+          items:
+            type: object
+    OrganizationsUpdateDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type:
+              const: organizations
+            id:
+              "$ref": "#/components/schemas/Id"
+            attributes:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                defaultLocale:
+                  type: string
+                  enum: [en, de]
+                settings:
+                  type: object
+                  properties:
+                    serviceAccounts:
+                      type: object
+                      properties:
+                        onOwnerDeactivated:
+                          type: string
+                          enum: [suspend, keep]
+                          default: suspend
+                    security:
+                      type: object
+                      properties:
+                        mfaRequired:
+                          type: boolean
+                          default: false
+                          description: "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
     TenantsAttributes:
+      description: "The operator's view of an organization, as a tenant."
       type: object
       properties:
         name:
@@ -3806,9 +4497,16 @@ components:
             teams:
               "$ref": "#/components/schemas/ToMany"
               description: Links to `teams`.
-            grantedProducts:
+            roles:
               "$ref": "#/components/schemas/ToMany"
-              description: Links to `products`.
+              description: "Links to `roles` assigned directly; manage with `relationships/roles`."
+            permissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `permissions` given directly; manage with `relationships/permissions`."
+            effectivePermissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access."
+              readOnly: true
     UsersDocument:
       type: object
       required: [data]
@@ -3998,7 +4696,7 @@ components:
       properties:
         name:
           type: string
-          description: "`clientName` of the OAuth client, as shown on the consent screen."
+          description: "`clientName` of the application, as shown on the consent screen."
           readOnly: true
         clientUri:
           type: [string, "null"]
@@ -4008,10 +4706,10 @@ components:
           type: [string, "null"]
           format: uri
           readOnly: true
-        clientStatus:
+        applicationStatus:
           type: string
           enum: [active, blocked]
-          description: "`blocked` when a tenant admin blocked the client; its access is revoked then."
+          description: "`blocked` when an admin blocked the application for the organization; its access is revoked then."
           readOnly: true
         access:
           type: array
@@ -4049,9 +4747,9 @@ components:
             user:
               "$ref": "#/components/schemas/ToOne"
               description: Links to `users`.
-            client:
+            application:
               "$ref": "#/components/schemas/ToOne"
-              description: Links to `oauth-clients`.
+              description: Links to `applications`.
             products:
               "$ref": "#/components/schemas/ToMany"
               description: Links to `products`.
@@ -4517,25 +5215,109 @@ components:
                 status:
                   type: string
                   enum: [pending, accepted, expired, revoked]
-    RoleAssignmentsAttributes:
+    PermissionId:
+      type: string
+      pattern: "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+      description: "`<namespace>.<name>`: `platform` or a product namespace (the slug in snake case)."
+      examples: [platform.manage_users, mcp_gateway.use]
+    AssignmentMeta:
       type: object
       properties:
-        role:
+        includeSubteams:
+          type: boolean
+          default: false
+          description: "Teams only (422 elsewhere): the assignment also applies to the members of every subteam, at any depth."
+        assignedAt:
+          "$ref": "#/components/schemas/Timestamp"
+          readOnly: true
+    RoleIdentifier:
+      type: object
+      required: [type, id]
+      properties:
+        type:
+          const: roles
+        id:
+          "$ref": "#/components/schemas/Id"
+        meta:
+          "$ref": "#/components/schemas/AssignmentMeta"
+    PermissionIdentifier:
+      type: object
+      required: [type, id]
+      properties:
+        type:
+          const: permissions
+        id:
+          "$ref": "#/components/schemas/PermissionId"
+        meta:
+          "$ref": "#/components/schemas/AssignmentMeta"
+    AssigneeIdentifier:
+      type: object
+      required: [type, id]
+      properties:
+        type:
           type: string
-          enum: [owner, admin]
+          enum: [users, teams, service-accounts]
+        id:
+          "$ref": "#/components/schemas/Id"
+        meta:
+          "$ref": "#/components/schemas/AssignmentMeta"
+    RoleLinkageDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/RoleIdentifier"
+    PermissionLinkageDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PermissionIdentifier"
+    AssigneeLinkageDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AssigneeIdentifier"
+        links:
+          "$ref": "#/components/schemas/ListLinks"
+    RolesAttributes:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 500
+        builtIn:
+          type: [string, "null"]
+          enum: [owner, admin, member, null]
+          description: "`owner` holds every permission and cannot be changed. `admin` and `member` can change their permissions but not their name. `member` is held by every active user. Null: a custom role."
+          readOnly: true
         createdAt:
           "$ref": "#/components/schemas/Timestamp"
           readOnly: true
-    RoleAssignments:
+        updatedAt:
+          "$ref": "#/components/schemas/Timestamp"
+          readOnly: true
+    Roles:
       type: object
       required: [type, id, attributes]
       properties:
         type:
-          const: role-assignments
+          const: roles
         id:
           "$ref": "#/components/schemas/Id"
         attributes:
-          "$ref": "#/components/schemas/RoleAssignmentsAttributes"
+          "$ref": "#/components/schemas/RolesAttributes"
         links:
           type: object
           properties:
@@ -4544,27 +5326,31 @@ components:
         relationships:
           type: object
           properties:
-            subject:
-              "$ref": "#/components/schemas/ToOne"
-              description: Links to `users`, `teams`.
-    RoleAssignmentsDocument:
+            permissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: Links to `permissions`.
+            assignees:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `users`, `teams`, `service-accounts`; read-only, only `links.related`."
+              readOnly: true
+    RolesDocument:
       type: object
       required: [data]
       properties:
         data:
-          "$ref": "#/components/schemas/RoleAssignments"
+          "$ref": "#/components/schemas/Roles"
         included:
           type: array
           items:
             type: object
-    RoleAssignmentsListDocument:
+    RolesListDocument:
       type: object
       required: [data]
       properties:
         data:
           type: array
           items:
-            "$ref": "#/components/schemas/RoleAssignments"
+            "$ref": "#/components/schemas/Roles"
         included:
           type: array
           items:
@@ -4573,47 +5359,126 @@ components:
           "$ref": "#/components/schemas/ListLinks"
         meta:
           "$ref": "#/components/schemas/ListMeta"
-    RoleAssignmentsCreateDocument:
+    RolesCreateDocument:
       type: object
       required: [data]
       properties:
         data:
           type: object
-          required: [type, attributes, relationships]
+          required: [type, attributes]
           properties:
             type:
-              const: role-assignments
+              const: roles
             attributes:
               type: object
               properties:
-                role:
+                name:
                   type: string
-                  enum: [owner, admin]
-              required: [role]
+                  minLength: 1
+                  maxLength: 120
+                description:
+                  type: string
+                  maxLength: 500
+              required: [name]
             relationships:
               type: object
-              required: [subject]
               properties:
-                subject:
-                  "$ref": "#/components/schemas/ToOne"
-    RoleAssignmentsUpdateDocument:
+                permissions:
+                  "$ref": "#/components/schemas/PermissionLinkageDocument"
+    RolesUpdateDocument:
       type: object
       required: [data]
       properties:
         data:
           type: object
-          required: [type, id, attributes]
+          required: [type, id]
           properties:
             type:
-              const: role-assignments
+              const: roles
             id:
               "$ref": "#/components/schemas/Id"
             attributes:
               type: object
               properties:
-                role:
+                name:
                   type: string
-                  enum: [owner, admin]
+                  minLength: 1
+                  maxLength: 120
+                description:
+                  type: string
+                  maxLength: 500
+            relationships:
+              type: object
+              properties:
+                permissions:
+                  "$ref": "#/components/schemas/PermissionLinkageDocument"
+                  description: Replaces the role's whole set of permissions.
+    PermissionsAttributes:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Label in the caller's locale.
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        namespace:
+          type: string
+          description: "`platform` or the product's namespace."
+          examples: [platform, mcp_gateway]
+          readOnly: true
+    Permissions:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type:
+          const: permissions
+        id:
+          "$ref": "#/components/schemas/PermissionId"
+        attributes:
+          "$ref": "#/components/schemas/PermissionsAttributes"
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+        relationships:
+          type: object
+          properties:
+            product:
+              "$ref": "#/components/schemas/ToOne"
+              description: "Links to `products`; null for platform permissions."
+            assignees:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `users`, `teams`, `service-accounts` holding it directly; read-only, only `links.related`."
+              readOnly: true
+    PermissionsDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          "$ref": "#/components/schemas/Permissions"
+        included:
+          type: array
+          items:
+            type: object
+    PermissionsListDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Permissions"
+        included:
+          type: array
+          items:
+            type: object
+        links:
+          "$ref": "#/components/schemas/ListLinks"
+        meta:
+          "$ref": "#/components/schemas/ListMeta"
     TeamsAttributes:
       type: object
       properties:
@@ -4651,6 +5516,19 @@ components:
             members:
               "$ref": "#/components/schemas/ToMany"
               description: Links to `users`, `service-accounts`.
+            parent:
+              "$ref": "#/components/schemas/ToOne"
+              description: "Links to `teams`; null for a top-level team."
+            subteams:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `teams`; read-only, set `parent` on the subteam."
+              readOnly: true
+            roles:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `roles` assigned directly; manage with `relationships/roles`."
+            permissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `permissions` given directly; manage with `relationships/permissions`."
     TeamsDocument:
       type: object
       required: [data]
@@ -4698,6 +5576,11 @@ components:
                   type: string
                   maxLength: 500
               required: [name]
+            relationships:
+              type: object
+              properties:
+                parent:
+                  "$ref": "#/components/schemas/ToOne"
     TeamsUpdateDocument:
       type: object
       required: [data]
@@ -4720,6 +5603,11 @@ components:
                 description:
                   type: string
                   maxLength: 500
+            relationships:
+              type: object
+              properties:
+                parent:
+                  "$ref": "#/components/schemas/ToOne"
     ServiceAccountsAttributes:
       type: object
       properties:
@@ -4768,6 +5656,16 @@ components:
             teams:
               "$ref": "#/components/schemas/ToMany"
               description: Links to `teams`.
+            roles:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `roles` assigned directly; manage with `relationships/roles`."
+            permissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `permissions` given directly; manage with `relationships/permissions`."
+            effectivePermissions:
+              "$ref": "#/components/schemas/ToMany"
+              description: "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access."
+              readOnly: true
     ServiceAccountsDocument:
       type: object
       required: [data]
@@ -5046,7 +5944,7 @@ components:
           description: "Days of the first trial; null: no trial."
         limits:
           type: object
-          description: "Plan limits, reported and not enforced by the platform. `seats` counts distinct users with an effective grant; other keys are product-specific."
+          description: "Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific."
           properties:
             seats:
               type: [integer, "null"]
@@ -5093,11 +5991,11 @@ components:
           oneOf:
             - "$ref": "#/components/schemas/Timestamp"
             - type: "null"
-          description: Set on expiry (`licensing.dataRetentionDays`). Afterwards `license.data_purge_due` is emitted and products may delete the tenant's data.
+          description: Set on expiry (`licensing.dataRetentionDays`). Afterwards `license.data_purge_due` is emitted and products may delete the organization's data.
           readOnly: true
         limits:
           type: object
-          description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users with an effective grant; other keys are product-specific."
+          description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific."
           properties:
             seats:
               type: [integer, "null"]
@@ -5111,7 +6009,7 @@ components:
             seats:
               type: integer
               minimum: 0
-              description: Distinct users with an effective grant of the product.
+              description: "Distinct active users who hold the product's `<namespace>.use`, directly, through a role or through a team."
           readOnly: true
         createdAt:
           "$ref": "#/components/schemas/Timestamp"
@@ -5137,9 +6035,9 @@ components:
         relationships:
           type: object
           properties:
-            tenant:
+            organization:
               "$ref": "#/components/schemas/ToOne"
-              description: Links to `tenants`.
+              description: "Links to `organizations` (operators: `tenants`, same id)."
             product:
               "$ref": "#/components/schemas/ToOne"
               description: Links to `products`.
@@ -5200,7 +6098,7 @@ components:
                   description: "When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only."
                 limits:
                   type: object
-                  description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users with an effective grant; other keys are product-specific."
+                  description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific."
                   properties:
                     seats:
                       type: [integer, "null"]
@@ -5248,7 +6146,7 @@ components:
                   description: "When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only."
                 limits:
                   type: object
-                  description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users with an effective grant; other keys are product-specific."
+                  description: "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific."
                   properties:
                     seats:
                       type: [integer, "null"]
@@ -5256,81 +6154,7 @@ components:
                       description: "Null: no seat limit."
                   additionalProperties:
                     type: [integer, string, boolean, "null"]
-    ProductGrantsAttributes:
-      type: object
-      properties:
-        createdAt:
-          "$ref": "#/components/schemas/Timestamp"
-          readOnly: true
-    ProductGrants:
-      type: object
-      required: [type, id, attributes]
-      properties:
-        type:
-          const: product-grants
-        id:
-          "$ref": "#/components/schemas/Id"
-        attributes:
-          "$ref": "#/components/schemas/ProductGrantsAttributes"
-        links:
-          type: object
-          properties:
-            self:
-              type: string
-        relationships:
-          type: object
-          properties:
-            product:
-              "$ref": "#/components/schemas/ToOne"
-              description: Links to `products`.
-            subject:
-              "$ref": "#/components/schemas/ToOne"
-              description: Links to `users`, `teams`, `service-accounts`.
-    ProductGrantsDocument:
-      type: object
-      required: [data]
-      properties:
-        data:
-          "$ref": "#/components/schemas/ProductGrants"
-        included:
-          type: array
-          items:
-            type: object
-    ProductGrantsListDocument:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: array
-          items:
-            "$ref": "#/components/schemas/ProductGrants"
-        included:
-          type: array
-          items:
-            type: object
-        links:
-          "$ref": "#/components/schemas/ListLinks"
-        meta:
-          "$ref": "#/components/schemas/ListMeta"
-    ProductGrantsCreateDocument:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: object
-          required: [type, relationships]
-          properties:
-            type:
-              const: product-grants
-            relationships:
-              type: object
-              required: [product, subject]
-              properties:
-                product:
-                  "$ref": "#/components/schemas/ToOne"
-                subject:
-                  "$ref": "#/components/schemas/ToOne"
-    OauthClientsAttributes:
+    ApplicationsAttributes:
       type: object
       properties:
         clientName:
@@ -5364,39 +6188,39 @@ components:
             - "$ref": "#/components/schemas/Timestamp"
             - type: "null"
           readOnly: true
-    OauthClients:
+    Applications:
       type: object
       required: [type, id, attributes]
       properties:
         type:
-          const: oauth-clients
+          const: applications
         id:
           "$ref": "#/components/schemas/Id"
         attributes:
-          "$ref": "#/components/schemas/OauthClientsAttributes"
+          "$ref": "#/components/schemas/ApplicationsAttributes"
         links:
           type: object
           properties:
             self:
               type: string
-    OauthClientsDocument:
+    ApplicationsDocument:
       type: object
       required: [data]
       properties:
         data:
-          "$ref": "#/components/schemas/OauthClients"
+          "$ref": "#/components/schemas/Applications"
         included:
           type: array
           items:
             type: object
-    OauthClientsListDocument:
+    ApplicationsListDocument:
       type: object
       required: [data]
       properties:
         data:
           type: array
           items:
-            "$ref": "#/components/schemas/OauthClients"
+            "$ref": "#/components/schemas/Applications"
         included:
           type: array
           items:
@@ -5405,23 +6229,7 @@ components:
           "$ref": "#/components/schemas/ListLinks"
         meta:
           "$ref": "#/components/schemas/ListMeta"
-    OauthClientsCreateDocument:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: object
-          required: [type]
-          properties:
-            type:
-              const: oauth-clients
-            attributes:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum: [active, blocked]
-    OauthClientsUpdateDocument:
+    ApplicationsUpdateDocument:
       type: object
       required: [data]
       properties:
@@ -5430,7 +6238,7 @@ components:
           required: [type, id, attributes]
           properties:
             type:
-              const: oauth-clients
+              const: applications
             id:
               "$ref": "#/components/schemas/Id"
             attributes:
@@ -5940,6 +6748,12 @@ components:
             "$ref": "#/components/schemas/ErrorDocument"
     NotFound:
       description: "Missing or not permitted; both are 404 (`code`: `not_found`)."
+      content:
+        "application/vnd.api+json":
+          schema:
+            "$ref": "#/components/schemas/ErrorDocument"
+    Forbidden:
+      description: "Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write."
       content:
         "application/vnd.api+json":
           schema:
