@@ -51,7 +51,7 @@ tags:
   - name: webhooks
     description: The organization's webhook subscriptions and deliveries.
   - name: authz
-    description: "Authorisation API, plain JSON (exception to JSON:API)."
+    description: "Authorisation API: resources (`/authz/relationships`, `/authz/resources`, `/authz/evaluations`) with `filter[…]` and `page[…]` like the rest, but plain JSON bodies (exception to JSON:API), because relationships have no ids and change in atomic batches. ZedTokens travel in the headers `Fundus-ZedToken` and `Fundus-Consistency`."
   - name: events
     description: "Realtime events over server-sent events, and the intake of products' events (`POST /events`)."
   - name: operator
@@ -2232,7 +2232,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Direct assignments only, not through roles. Whether a principal holds the permission at all is `POST /authz/check` with `resource: tenant:<tenantId>` and the permission id."
+      description: "Direct assignments only, not through roles. Whether a principal holds the permission at all is `POST /authz/evaluations` with `resource: tenant:<tenantId>` and the permission id."
       x-fundus-permission: platform.view_access
   "/organization/service-accounts":
     get:
@@ -3339,181 +3339,154 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
       description: Creates a new delivery with `redeliveryOf` pointing at this one.
       x-fundus-permission: platform.manage_webhooks
-  "/authz/check":
+  "/authz/evaluations":
     post:
       tags: [authz]
-      operationId: check
-      summary: Check one permission
-      description: "Plain JSON. Every resource type carries the tenant relation; the tenant is the caller's."
+      operationId: evaluate
+      summary: Evaluate permissions
+      description: "Plain JSON. Evaluates 1 to 500 checks and returns one result per item, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with an item per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden."
+      parameters:
+        - "$ref": "#/components/parameters/Consistency"
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/CheckRequest"
+              "$ref": "#/components/schemas/EvaluationRequest"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/CheckResult"
+                "$ref": "#/components/schemas/EvaluationResult"
         "400":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzBadRequest"
         "403":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzForbidden"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
-  "/authz/check-bulk":
-    post:
+  "/authz/resources":
+    get:
       tags: [authz]
-      operationId: checkBulk
-      summary: Check many permissions
-      description: Plain JSON. Use with a tenant-filtered SQL page when many resources are visible.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/CheckBulkRequest"
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/CheckBulkResult"
-        "400":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
-        "403":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
-        "429":
-          "$ref": "#/components/responses/TooManyRequests"
-      x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
-  "/authz/lookup-resources":
-    post:
-      tags: [authz]
-      operationId: lookupResources
+      operationId: listAuthorizedResources
       summary: List resource ids a subject has a permission on
-      description: Plain JSON. Use when few resources are visible.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/LookupResourcesRequest"
+      description: "Plain JSON. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`)."
+      parameters:
+        - name: "filter[type]"
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z0-9_/]+$"
+            examples: [mcp_gateway/server]
+        - name: "filter[permission]"
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z0-9_]+$"
+        - name: "filter[subject]"
+          in: query
+          schema:
+            "$ref": "#/components/schemas/SubjectRef"
+          description: Defaults to the caller.
+        - "$ref": "#/components/parameters/AuthzPageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+        - "$ref": "#/components/parameters/Consistency"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/LookupResourcesResult"
+                "$ref": "#/components/schemas/AuthorizedResourcesList"
         "400":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzBadRequest"
         "403":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzForbidden"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       x-fundus-permission: "self; another subject needs platform.view_access or a product principal"
-  "/authz/write-relationships":
-    post:
+  "/authz/relationships":
+    get:
       tags: [authz]
-      operationId: writeRelationships
-      summary: Write relationships in the product's namespace
-      description: Plain JSON. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/WriteRelationshipsRequest"
+      operationId: listRelationships
+      summary: List relationships
+      description: "Plain JSON. For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema."
+      parameters:
+        - "$ref": "#/components/parameters/RelationshipResourceType"
+        - "$ref": "#/components/parameters/RelationshipResourceId"
+        - "$ref": "#/components/parameters/RelationshipRelation"
+        - "$ref": "#/components/parameters/RelationshipSubject"
+        - "$ref": "#/components/parameters/AuthzPageSize"
+        - "$ref": "#/components/parameters/PageAfter"
+        - "$ref": "#/components/parameters/Consistency"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ZedTokenResult"
+                "$ref": "#/components/schemas/RelationshipsList"
         "400":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzBadRequest"
         "403":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzForbidden"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/TooManyRequests"
+      x-fundus-permission: "product principal, own namespace; or platform.view_access"
+    patch:
+      tags: [authz]
+      operationId: updateRelationships
+      summary: Change relationships in the product's namespace
+      description: "Plain JSON. Applies 1 to 1000 updates atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource."
+      parameters:
+        - "$ref": "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RelationshipsPatch"
+      responses:
+        "204":
+          "$ref": "#/components/responses/RelationshipsWritten"
+        "400":
+          "$ref": "#/components/responses/AuthzBadRequest"
+        "403":
+          "$ref": "#/components/responses/AuthzForbidden"
+        "409":
+          "$ref": "#/components/responses/AuthzConflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       x-fundus-permission: "product principal; own namespace and tenant only"
-  "/authz/delete-relationships":
-    post:
+    delete:
       tags: [authz]
       operationId: deleteRelationships
-      summary: Delete relationships in the product's namespace
-      description: Plain JSON.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/DeleteRelationshipsRequest"
+      summary: Delete the relationships matching a filter
+      description: "Plain JSON errors. Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident."
+      parameters:
+        - "$ref": "#/components/parameters/RelationshipResourceTypeRequired"
+        - "$ref": "#/components/parameters/RelationshipResourceId"
+        - "$ref": "#/components/parameters/RelationshipRelation"
+        - "$ref": "#/components/parameters/RelationshipSubject"
       responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ZedTokenResult"
+        "204":
+          "$ref": "#/components/responses/RelationshipsWritten"
         "400":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzBadRequest"
         "403":
-          description: Error.
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ErrorDocument"
+          "$ref": "#/components/responses/AuthzForbidden"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
@@ -6465,18 +6438,10 @@ components:
       examples: ["mcp_gateway/server:srv_1"]
     SubjectRef:
       type: string
-      description: "`<type>:<id>` or `<type>:<id>#<relation>`; defaults to the caller."
+      pattern: "^[a-z0-9_/]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$"
+      description: "`<type>:<id>` or `<type>:<id>#<relation>`."
       examples: ["user:usr_1", "team:tea_1#member"]
-    Consistency:
-      type: object
-      description: "Default: minimize latency. Pass the ZedToken stored with a resource, or `full`."
-      properties:
-        atLeastAsFresh:
-          type: string
-          description: ZedToken.
-        full:
-          type: boolean
-    CheckRequest:
+    EvaluationItem:
       type: object
       required: [resource, permission]
       properties:
@@ -6484,82 +6449,77 @@ components:
           "$ref": "#/components/schemas/ObjectRef"
         permission:
           type: string
+          pattern: "^[a-z0-9_]+$"
         subject:
           "$ref": "#/components/schemas/SubjectRef"
-        consistency:
-          "$ref": "#/components/schemas/Consistency"
-    CheckResult:
-      type: object
-      required: [allowed]
-      properties:
-        allowed:
-          type: boolean
-    CheckBulkRequest:
+          description: Defaults to the caller.
+    EvaluationRequest:
       type: object
       required: [items]
       properties:
         items:
           type: array
+          minItems: 1
           maxItems: 500
           items:
-            "$ref": "#/components/schemas/CheckRequest"
-        consistency:
-          "$ref": "#/components/schemas/Consistency"
-    CheckBulkResult:
+            "$ref": "#/components/schemas/EvaluationItem"
+    EvaluationResult:
       type: object
       required: [results]
       properties:
         results:
           type: array
+          description: One per item, in the order of `items`.
           items:
-            "$ref": "#/components/schemas/CheckResult"
-    LookupResourcesRequest:
+            type: object
+            required: [allowed]
+            properties:
+              allowed:
+                type: boolean
+    AuthorizedResourcesList:
       type: object
-      required: [resourceType, permission]
-      properties:
-        resourceType:
-          type: string
-          examples: [mcp_gateway/server]
-        permission:
-          type: string
-        subject:
-          "$ref": "#/components/schemas/SubjectRef"
-        consistency:
-          "$ref": "#/components/schemas/Consistency"
-        limit:
-          type: integer
-          minimum: 1
-          maximum: 1000
-          default: 100
-        cursor:
-          type: string
-    LookupResourcesResult:
-      type: object
-      required: [resourceIds]
+      required: [resourceIds, links]
       properties:
         resourceIds:
           type: array
           items:
             type: string
-        nextCursor:
-          type: [string, "null"]
-    RelationshipUpdate:
+        links:
+          "$ref": "#/components/schemas/ListLinks"
+    Relationship:
       type: object
-      required: [operation, resource, relation, subject]
+      required: [resource, relation, subject]
       properties:
-        operation:
-          type: string
-          enum: [touch, create, delete]
         resource:
           "$ref": "#/components/schemas/ObjectRef"
         relation:
           type: string
+          pattern: "^[a-z0-9_]+$"
         subject:
           "$ref": "#/components/schemas/SubjectRef"
         expiresAt:
           "$ref": "#/components/schemas/Timestamp"
           description: Optional expiring relationship.
-    WriteRelationshipsRequest:
+    RelationshipsList:
+      type: object
+      required: [relationships, links]
+      properties:
+        relationships:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Relationship"
+        links:
+          "$ref": "#/components/schemas/ListLinks"
+    RelationshipUpdate:
+      type: object
+      required: [operation, relationship]
+      properties:
+        operation:
+          type: string
+          enum: [touch, create, delete]
+        relationship:
+          "$ref": "#/components/schemas/Relationship"
+    RelationshipsPatch:
       type: object
       required: [updates]
       properties:
@@ -6569,29 +6529,6 @@ components:
           maxItems: 1000
           items:
             "$ref": "#/components/schemas/RelationshipUpdate"
-    DeleteRelationshipsRequest:
-      type: object
-      required: [filter]
-      properties:
-        filter:
-          type: object
-          required: [resourceType]
-          properties:
-            resourceType:
-              type: string
-            resourceId:
-              type: string
-            relation:
-              type: string
-            subject:
-              "$ref": "#/components/schemas/SubjectRef"
-    ZedTokenResult:
-      type: object
-      required: [zedToken]
-      properties:
-        zedToken:
-          type: string
-          description: Store with the resource and pass on later checks.
     Audience:
       oneOf:
         - type: object
@@ -6800,6 +6737,29 @@ components:
             "$ref": "#/components/schemas/ErrorDocument"
     NoContent:
       description: Done.
+    AuthzBadRequest:
+      description: "Invalid query parameters or body (`code`: `invalid_request`)."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorDocument"
+    AuthzForbidden:
+      description: "Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`)."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorDocument"
+    AuthzConflict:
+      description: "A `create` update names a relationship that exists; nothing was written (`code`: `conflict`)."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorDocument"
+    RelationshipsWritten:
+      description: Written.
+      headers:
+        Fundus-ZedToken:
+          "$ref": "#/components/headers/FundusZedToken"
   parameters:
     PageSize:
       name: "page[size]"
@@ -6821,6 +6781,49 @@ components:
       schema:
         type: string
       description: Cursor from `links.prev`.
+    AuthzPageSize:
+      name: "page[size]"
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1000
+        default: 100
+    Consistency:
+      name: Fundus-Consistency
+      in: header
+      schema:
+        type: string
+        pattern: "^(full|at-least-as-fresh=.+)$"
+      description: "Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`."
+    RelationshipResourceType:
+      name: "filter[resourceType]"
+      in: query
+      schema:
+        type: string
+        pattern: "^[a-z0-9_/]+$"
+    RelationshipResourceTypeRequired:
+      name: "filter[resourceType]"
+      in: query
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9_/]+$"
+    RelationshipResourceId:
+      name: "filter[resourceId]"
+      in: query
+      schema:
+        type: string
+    RelationshipRelation:
+      name: "filter[relation]"
+      in: query
+      schema:
+        type: string
+    RelationshipSubject:
+      name: "filter[subject]"
+      in: query
+      schema:
+        "$ref": "#/components/schemas/SubjectRef"
     IfMatch:
       name: If-Match
       in: header
@@ -6845,3 +6848,7 @@ components:
       schema:
         type: string
       description: Strong entity tag of the resource.
+    FundusZedToken:
+      schema:
+        type: string
+      description: "ZedToken of the write. Store it with the resource and send it as `Fundus-Consistency: at-least-as-fresh=<ZedToken>` on later checks."

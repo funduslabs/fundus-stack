@@ -181,9 +181,10 @@ Every product MUST:
 6. give every SpiceDB definition `relation tenant: tenant` and end every
    permission with `& tenant->member`;
 7. answer a missing or denied resource with 404;
-8. filter lists with `lookupResources` (few visible) or a tenant-filtered page
-   plus `checkBulk` (many visible);
-9. store ZedTokens from writes and use full consistency for membership changes;
+8. filter lists with `GET /authz/resources` (few visible) or a tenant-filtered
+   page plus one `POST /authz/evaluations` (many visible);
+9. store the `Fundus-ZedToken` of writes, send it as `Fundus-Consistency`, and
+   use full consistency for membership changes;
 10. write relationships through the outbox together with the data change;
 11. pass the two-tenant contract test.
 
