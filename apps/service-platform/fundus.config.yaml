@@ -1,7 +1,8 @@
 # Configuration for running service-platform locally (`pnpm start`).
 # Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
 # Secrets come from the environment: PLATFORM_DATABASE_URL (application
-# role), PLATFORM_DATABASE_OWNER_URL (owner role) and SPICEDB_PRESHARED_KEY.
+# role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
+# PLATFORM_MFA_ENCRYPTION_KEY (`openssl rand -base64 32`).
 platform:
   logLevel: debug
   tenancy:
@@ -15,3 +16,11 @@ platform:
     presharedKey: ${env:SPICEDB_PRESHARED_KEY}
   http:
     validateResponses: true
+  operators:
+    - operator@platform.localhost
+  mail:
+    smtp:
+      host: 127.0.0.1
+      port: 1025
+  mfa:
+    encryptionKey: ${env:PLATFORM_MFA_ENCRYPTION_KEY}

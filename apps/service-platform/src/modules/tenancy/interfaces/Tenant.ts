@@ -1,3 +1,5 @@
+import type { TenantSettings } from "./TenantSettings.ts";
+
 /**
  * A tenant as the rest of the service sees it, e.g. in the request context.
  */
@@ -10,4 +12,12 @@ export interface Tenant {
   readonly name: string;
   /** `active` or `suspended`. */
   readonly status: "active" | "suspended";
+  /** Language for users who chose none. */
+  readonly defaultLocale: "en" | "de";
+  /** Settings, defaults applied. */
+  readonly settings: TenantSettings;
+  /** When the tenant was created. */
+  readonly createdAt: Date;
+  /** When the tenant last changed. */
+  readonly updatedAt: Date;
 }

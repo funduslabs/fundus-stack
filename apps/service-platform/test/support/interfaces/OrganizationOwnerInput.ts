@@ -1,0 +1,11 @@
+/**
+ * An organization with a signed-in owner that a `Given` step creates.
+ */
+export interface OrganizationOwnerInput {
+  /** The alias of the organization in the feature. */
+  readonly alias: string;
+  /** The alias of its owner. */
+  readonly owner: string;
+  /** Whether the organization requires MFA. */
+  readonly mfaRequired: boolean;
+}

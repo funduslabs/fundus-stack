@@ -6,9 +6,10 @@
  * modules that own them.
  */
 export const baseSchema = `
-/** A tenant; its members are every active user and service account. */
+/** A tenant; its members are every active user and service account, its owners hold every permission. */
 definition tenant {
   relation member: user | service_account
+  relation owner: user
 }
 
 /** A user of one tenant. */

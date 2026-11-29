@@ -5,6 +5,7 @@ import { startStubProduct } from "../stubs/startStubProduct.ts";
 import { startWebhookReceiver } from "../stubs/startWebhookReceiver.ts";
 import { startContainers } from "./containers/startContainers.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
+import { createTestClient } from "./createTestClient.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { findFreePort } from "./service/findFreePort.ts";
 import { startService } from "./service/startService.ts";
@@ -31,5 +32,17 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const configFile = writeTestConfig({ ...containers, directory: runDirectory });
   const service = await startService({ port: servicePort, configFile, runDirectory, v8CoverageDirectory });
   await waitForReadiness(service.port);
-  return { ...containers, service, stubProduct, webhookReceiver, runDirectory, v8CoverageDirectory };
+  const identity = {
+    harnessOperator: { client: createTestClient(), sessionExpiresAt: 0 },
+    claimedOperators: 0,
+  };
+  return {
+    ...containers,
+    service,
+    stubProduct,
+    webhookReceiver,
+    runDirectory,
+    v8CoverageDirectory,
+    identity,
+  };
 }

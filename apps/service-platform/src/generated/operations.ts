@@ -430,14 +430,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * No valid credential (`code`: `unauthenticated`).
-       */
-      "401": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
@@ -594,14 +586,6 @@ export const operations = {
         headers: ["ETag"],
       },
       /**
-       * No valid credential (`code`: `unauthenticated`).
-       */
-      "401": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
@@ -668,14 +652,6 @@ export const operations = {
         headers: ["ETag"],
       },
       /**
-       * No valid credential (`code`: `unauthenticated`).
-       */
-      "401": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
@@ -740,14 +716,6 @@ export const operations = {
         contentType: "application/vnd.api+json",
         schema: verifySignInMfaResponse200Schema,
         headers: ["ETag"],
-      },
-      /**
-       * No valid credential (`code`: `unauthenticated`).
-       */
-      "401": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
       },
       /**
        * Missing or not permitted; both are 404 (`code`: `not_found`).

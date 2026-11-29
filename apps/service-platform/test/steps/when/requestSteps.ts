@@ -2,8 +2,10 @@
  * @file `When` steps that send a request to the service: anonymously or as
  * a principal, to the base host or a tenant host. Paths are full paths
  * (`/api/platform/v1/...`, `/.well-known/...`); `{name}` is replaced by a
- * remembered value.
+ * remembered value. Also: requests started without waiting for the answer,
+ * and waiting for time-based behaviour (durations are short in tests).
  */
+import { setTimeout as sleep } from "node:timers/promises";
 import { When } from "@cucumber/cucumber";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -32,3 +34,15 @@ When(
     await sendScenarioRequest(this, { method, path, tenant, principal });
   },
 );
+
+When("I start sending {word} {string}", function (this: PlatformWorld, method: string, path: string) {
+  this.backgroundRequests.push(sendScenarioRequest(this, { method, path }));
+});
+
+When("{int} second(s) pass(es)", { timeout: 60_000 }, async function (this: PlatformWorld, seconds: number) {
+  await sleep(seconds * 1000);
+});
+
+When("{int} milliseconds pass", async function (this: PlatformWorld, milliseconds: number) {
+  await sleep(milliseconds);
+});

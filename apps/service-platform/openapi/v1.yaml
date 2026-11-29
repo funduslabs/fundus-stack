@@ -19,7 +19,7 @@ openapi: "3.1.0"
 info:
   title: Fundus platform API
   version: "1.0.0"
-  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session."
+  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `404` on a host that does not serve the operation (its `servers`), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -183,8 +183,6 @@ paths:
           "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
       description: "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types."
@@ -297,8 +295,6 @@ paths:
           "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
         "422":
@@ -366,8 +362,6 @@ paths:
           "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
         "422":
@@ -435,8 +429,6 @@ paths:
           "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
-        "401":
-          "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
         "422":

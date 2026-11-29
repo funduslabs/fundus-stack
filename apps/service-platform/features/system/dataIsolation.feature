@@ -14,10 +14,11 @@ Feature: Data isolation in PostgreSQL
     And every primary and unique key of a table with a tenant_id column starts with tenant_id
 
   Scenario: A transaction sees and writes only the rows of its tenant
+    # Creating a tenant writes its tenant.created event; the step adds a relationship.
     Given a tenant "acme"
     And a tenant "globex"
     And the outbox of tenant "acme" holds the relationship "team:tem_{scenario}#member@user:usr_{scenario}"
-    Then a transaction of tenant "acme" sees 1 outbox message of tenant "acme"
+    Then a transaction of tenant "acme" sees 2 outbox messages of tenant "acme"
     And a transaction of tenant "globex" sees 0 outbox messages of tenant "acme"
     And the application role sees no outbox message outside a tenant transaction
     And a transaction of tenant "globex" cannot write an outbox message of tenant "acme"

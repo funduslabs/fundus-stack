@@ -1,0 +1,48 @@
+Feature: Read a sign-in
+  `GET /auth/sign-ins/{id}` lets the login screen resume after a reload.
+  Only the browser that started the sign-in reads it; any other client
+  gets `404`.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And I started a sign-in of "alice" to tenant "acme"
+
+  Scenario: The browser that started the sign-in reads its state
+    When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
+    Then the response status is 200
+    And the response matches the documented schema
+    And the response value "/data/attributes/status" is "code_sent"
+    And the response value "/data/attributes/attemptsRemaining" is "5"
+    And the response has the header "ETag"
+
+  Scenario: Sparse fieldsets keep only the requested attributes
+    When I send GET "/api/platform/v1/auth/sign-ins/{signIn}?fields[sign-ins]=status" to tenant "acme"
+    Then the response status is 200
+    And the response body contains:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "status": "code_sent" } } }
+      """
+    And the response matches the documented schema
+
+  Scenario: A sign-in past its code's lifetime is expired
+    When 6 seconds pass
+    And I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/status" is "expired"
+
+  Scenario: Another browser does not find the sign-in
+    When "alice" sends GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: An unknown sign-in is not found
+    When I send GET "/api/platform/v1/auth/sign-ins/sgn_unknown" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Requests per client are limited
+    Given I have used up my rate limit
+    When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

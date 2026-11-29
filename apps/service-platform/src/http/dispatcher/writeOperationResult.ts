@@ -13,6 +13,7 @@ export function writeOperationResult(context: RequestContext, result: OperationR
   if (context.config.http.validateResponses) validateResponse(context, result);
   const definition = context.operation?.responses[String(result.status)];
   const headers = new Headers(result.headers);
+  for (const cookie of result.cookies ?? []) headers.append("set-cookie", cookie);
   if (result.document === undefined) return new Response(null, { status: result.status, headers });
   headers.set("content-type", definition?.contentType ?? jsonApiMediaType);
   if (definition?.headers.includes("ETag") && !headers.has("etag")) {

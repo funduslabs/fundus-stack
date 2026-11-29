@@ -35,8 +35,10 @@ pnpm start             # node .output/server/index.mjs; PORT (default 3000), FUN
 The `platform` section of `fundus.config.yaml` is validated at start
 (`src/config/platformConfigSchema.ts`); an invalid file stops the process.
 `fundus.config.yaml` in this folder is for local runs; it reads
-`PLATFORM_DATABASE_URL`, `PLATFORM_DATABASE_OWNER_URL` and
-`SPICEDB_PRESHARED_KEY` from the environment. The service needs
+`PLATFORM_DATABASE_URL`, `PLATFORM_DATABASE_OWNER_URL`,
+`SPICEDB_PRESHARED_KEY` and `PLATFORM_MFA_ENCRYPTION_KEY`
+(`openssl rand -base64 32`) from the environment and sends mail to an SMTP
+server on `127.0.0.1:1025` (e.g. Mailpit). The service needs
 PostgreSQL and SpiceDB (HTTP API); it starts while they are unreachable and
 becomes ready once it has migrated the database and written the SpiceDB
 schema (retried every `durations.startRetry`).
@@ -61,6 +63,22 @@ ADR G-0011 §5, §7 and §8, built in `src/shared/` and used by every module.
 | Outbox            | Inside the same transaction: `emitEvent(transaction, { type, actor, data })`, `enqueueRelationshipWrite(transaction, { updates })`, `enqueueRelationshipDelete(transaction, { filter })` (`src/shared/outbox/`). The dispatcher of every replica claims due messages (`FOR UPDATE SKIP LOCKED`, lease `durations.outboxLease`), retries with backoff (`durations.outboxRetry`, doubled) and sets them `dead` after `outbox.maxAttempts`. |
 | SpiceDB           | `src/shared/clients/spicedb/`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The base schema (`baseSchema.ts`) is written at start.                                                                                                                                                                                                        |
 | Tenant resolution | `resolveTenantMiddleware`: `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                             |
+
+## Sign-in, sessions and operators
+
+ADR G-0012 §1 and §3, built in `src/modules/identity/` (sign-ins, sessions,
+authenticator apps), `src/modules/directory/` (users, invitations) and
+`src/modules/tenancy/` (tenants).
+
+| Topic          | Rule                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operators      | The addresses in `platform.operators`. They sign in on the base host (`principalType: operator`), always with an authenticator app (enrolled at the first sign-in), and get `fundus_operator_session` (`SameSite=Strict`). Their sign-ins, sessions and apps are stored in the partition `tenant_id = 'operators'`, which row-level security keeps apart from every tenant; their events have the `operator_` prefix. |
+| Tenants        | `POST /tenants` (operators) creates a tenant and an owner invitation, mailed with a link `https://<tenant-host>/invitations/accept#token=…`. Accepting it (`POST /auth/invitations/accept`) creates the user, writes `tenant#member` and `tenant#owner` to SpiceDB through the outbox, and signs the user in without an email code.                                                                                   |
+| Sign-in        | Passwordless: a 6-digit code by mail (`scrypt`-hashed), valid `durations.signInCode`, `signIn.maxAttempts` wrong codes, `signIn.maxResends` resends every `durations.signInCodeResend`, `rateLimits.signInsPerAddress` per `durations.signInAddressWindow`. A sign-in is bound to its browser by `fundus_sign_in`; another client gets `404`. An address that cannot sign in gets the same answers.                   |
+| MFA            | TOTP (RFC 6238, 30 s, one step of drift, no step twice) on `node:crypto`; secrets encrypted with `platform.mfa.encryptionKey` (AES-256-GCM); 10 recovery codes per app, SHA-256-hashed. Required for operators, break-glass users and tenants with `settings.security.mfaRequired`.                                                                                                                                   |
+| Sessions       | Opaque token in `fundus_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only), SHA-256-hashed in `identity_session`, valid `durations.session`. A session is looked up in the tenant of the host, so a cookie of another tenant is `401`. `reauthenticate` revokes the session after `sessions.maxReauthenticationFailures` wrong codes.                                                                         |
+| Authentication | `authenticationMiddleware` reads the `security` of the operation: public operations run without a principal; otherwise the user session (tenant host) or operator session (base host) sets `context.principal`, else `401`. Bearer tokens follow.                                                                                                                                                                     |
+| Rate limits    | `rateLimitMiddleware`: `rateLimits.requestsPerClient` per client address and `durations.rateLimitWindow` (`429` with `Retry-After`, `RateLimit`, `RateLimit-Policy`). The client address is the socket, or `X-Forwarded-For` behind `http.trustedProxies`. Counted in memory per replica.                                                                                                                             |
 
 ## Testing
 
@@ -94,8 +112,15 @@ the service from `.output/` with a generated test `fundus.config.yaml`
 `test/support/service/createTestConfig.ts`). Requests reach tenant hosts
 (`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
 tenants and mail addresses; the stubs are cleared before each scenario.
-Until the operator API exists, `Given a tenant` inserts the tenant row
-directly. Checks the API cannot show (row-level security, keys, roles,
+Tenants are created through `POST /tenants` by a harness operator that signs
+in through the API once per run (and again when its session ends);
+`Given an organization "acme" with the owner "alice"` also accepts the owner
+invitation, so `"alice" sends …` carries her session cookie. Operators of a
+scenario (`Given "olga" is signed in as an operator`) come from a pool of
+addresses in the test configuration, so each signs in for the first time.
+Every client of a scenario (the scenario's own "I", each principal) has its
+own cookies and client address (`X-Forwarded-For`, trusted from 127.0.0.1),
+so the small test rate limits apply per client. Checks the API cannot show (row-level security, keys, roles,
 outbox rows, the SpiceDB schema) inspect PostgreSQL and SpiceDB from `Then`
 steps (ADR G-0013 §3.8); scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
@@ -120,15 +145,15 @@ Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one
 catch-all handler (`src/server.ts`) and one plugin (`src/plugin.ts`) that
 creates the application context. Everything else is the service's own code.
 
-| Path                        | Contents                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                      |
-| `src/http/middlewares/`     | Request id and trace context, access log, errors, `Idempotency-Key`                                  |
-| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing    |
-| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents              |
-| `src/http/system/`          | Health and version                                                                                   |
-| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)              |
-| `src/config/`               | Schema and loading of the `platform` section                                                         |
-| `src/modules/`              | Internal modules (`tenancy` so far), each with `tables/`, `repositories/`, `interfaces/`, `index.ts` |
-| `src/shared/`               | Application and request context, stores, `database/`, `outbox/`, `clients/spicedb/`, `startup/`      |
-| `migrations/`               | Drizzle migrations                                                                                   |
+| Path                        | Contents                                                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                                                                    |
+| `src/http/middlewares/`     | Request id and trace context, access log, errors, tenant, authentication, rate limits, `Idempotency-Key`                                           |
+| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing                                                  |
+| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents                                                            |
+| `src/http/system/`          | Health and version                                                                                                                                 |
+| `src/operationHandlers.ts`  | The handler of every `operationId`; operations not built yet are `notImplemented` (501)                                                            |
+| `src/config/`               | Schema and loading of the `platform` section                                                                                                       |
+| `src/modules/`              | Internal modules (`identity`, `directory`, `tenancy`): `handlers/`, `services/`, `repositories/`, `mappers/`, `tables/`, `interfaces/`, `index.ts` |
+| `src/shared/`               | Application and request context, stores, `database/`, `outbox/`, `clients/` (spicedb, mailer), `crypto/`, `rateLimits/`, `startup/`                |
+| `migrations/`               | Drizzle migrations                                                                                                                                 |

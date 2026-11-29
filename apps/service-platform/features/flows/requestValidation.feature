@@ -1,26 +1,27 @@
 Feature: Request validation
   The dispatcher validates path, query, headers and body with the schemas
-  generated from the API document before any handler runs. Every problem is
-  a JSON:API error that names its source.
+  generated from the API document before any handler runs (after the
+  tenant, authentication and rate limits). Every problem is a JSON:API
+  error that names its source.
 
   Background:
-    Given a tenant "acme"
+    Given an organization "acme" with the owner "alice"
 
   Scenario: A query parameter the document does not list is rejected
-    When I send GET "/api/platform/v1/organization/users?colour=blue" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users?colour=blue" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
     And the error source parameter is "colour"
     And the response matches the documented schema
 
   Scenario: A query value outside the documented range is rejected
-    When I send GET "/api/platform/v1/organization/users?page[size]=0" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users?page[size]=0" to tenant "acme"
     Then the response status is 400
     And the error source parameter is "page[size]"
     And the response matches the documented schema
 
   Scenario: A path parameter that is no valid id is not found
-    When I send GET "/api/platform/v1/organization/users/not-an-id" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/not-an-id" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 
@@ -54,7 +55,7 @@ Feature: Request validation
       """
       { "data": { "type": "users", "id": "usr_abc123", "attributes": {} } }
       """
-    When I send PATCH "/api/platform/v1/organization/users/usr_abc123" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/organization/users/usr_abc123" to tenant "acme"
     Then the response status is 428
     And the response is the error "precondition_required"
     And the error source header is "If-Match"

@@ -1,0 +1,19 @@
+/**
+ * @file Public API of the identity module (sign-in, sessions, MFA): the
+ * only file other modules and the HTTP layer import from.
+ */
+export { acceptInvitationHandler } from "./handlers/acceptInvitationHandler.ts";
+export { createSignInHandler } from "./handlers/createSignInHandler.ts";
+export { deleteCurrentSessionHandler } from "./handlers/deleteCurrentSessionHandler.ts";
+export { enrollSignInMfaHandler } from "./handlers/enrollSignInMfaHandler.ts";
+export { getCurrentSessionHandler } from "./handlers/getCurrentSessionHandler.ts";
+export { getMeHandler } from "./handlers/getMeHandler.ts";
+export { getSignInHandler } from "./handlers/getSignInHandler.ts";
+export { reauthenticateCurrentSessionHandler } from "./handlers/reauthenticateCurrentSessionHandler.ts";
+export { resendSignInCodeHandler } from "./handlers/resendSignInCodeHandler.ts";
+export { verifySignInEmailCodeHandler } from "./handlers/verifySignInEmailCodeHandler.ts";
+export { verifySignInMfaHandler } from "./handlers/verifySignInMfaHandler.ts";
+export type { Principal } from "./interfaces/Principal.ts";
+export { sessionCookieNames } from "./mappers/sessionCookieNames.ts";
+export { authenticateSession } from "./services/authenticateSession.ts";
+export { servesOperators } from "./services/servesOperators.ts";

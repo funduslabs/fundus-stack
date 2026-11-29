@@ -12,12 +12,14 @@ import { replayResponse } from "./replayResponse.ts";
  * The same key with a different request is `422`
  * `idempotency_key_reused`; a retry while the first still runs is `409`
  * `idempotency_key_in_use`. Failed requests are not stored, so they can be
- * retried. Keys are scoped by operation (tenant and principal follow).
+ * retried. Keys are scoped by tenant, principal (or, for public
+ * operations, client address) and operation.
  */
 export const idempotencyMiddleware: Middleware = async (context, next) => {
   const key = readIdempotencyKey(context);
   if (key === undefined) return next(context);
-  const storeKey = `${context.operation?.operationId}:${key}`;
+  const caller = context.principal?.id ?? `client:${context.clientAddress}`;
+  const storeKey = `${context.tenant?.id ?? "base"}:${caller}:${context.operation?.operationId}:${key}`;
   const fingerprint = await fingerprintRequest(context);
   const stored = await context.idempotencyStore.find(storeKey);
   if (stored !== undefined) return answerFromStore(stored, fingerprint);

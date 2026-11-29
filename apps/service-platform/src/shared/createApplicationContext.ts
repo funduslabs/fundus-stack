@@ -3,8 +3,10 @@ import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { operations } from "../generated/operations.ts";
 import { compileRoutes } from "../http/dispatcher/compileRoutes.ts";
+import { createMailTransport } from "./clients/mailer/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
 import { createMemoryIdempotencyStore } from "./createMemoryIdempotencyStore.ts";
+import { createMemoryRateLimitStore } from "./rateLimits/index.ts";
 import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
 import { createDatabaseReadinessCheck } from "./startup/createDatabaseReadinessCheck.ts";
 import { createSpiceDbReadinessCheck } from "./startup/createSpiceDbReadinessCheck.ts";
@@ -12,7 +14,7 @@ import { createSpiceDbReadinessCheck } from "./startup/createSpiceDbReadinessChe
 /**
  * Creates the application context once at start: loads the configuration
  * (failing fast when it is invalid), the logger, the compiled route table,
- * the stores, the database pool and the SpiceDB connection, and the
+ * the stores, the database pool, the SpiceDB connection, the mail transport, and the
  * readiness checks of PostgreSQL and SpiceDB. Nothing connects yet;
  * `startApplication` does that in the background.
  */
@@ -31,5 +33,7 @@ export function createApplicationContext(): ApplicationContext {
     routes: compileRoutes(operations),
     readinessChecks: [createDatabaseReadinessCheck(dependencies), createSpiceDbReadinessCheck(dependencies)],
     idempotencyStore: createMemoryIdempotencyStore(),
+    mailer: createMailTransport(config),
+    rateLimitStore: createMemoryRateLimitStore(),
   };
 }

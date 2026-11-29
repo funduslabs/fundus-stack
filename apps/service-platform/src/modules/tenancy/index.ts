@@ -2,6 +2,9 @@
  * @file Public API of the tenancy module: the only file other modules and
  * the HTTP layer import from.
  */
+export { createTenantHandler } from "./handlers/createTenantHandler.ts";
+export { getTenantHandler } from "./handlers/getTenantHandler.ts";
+export { listTenantsHandler } from "./handlers/listTenantsHandler.ts";
 export type { Tenant } from "./interfaces/Tenant.ts";
 export { findSingleTenant } from "./repositories/findSingleTenant.ts";
 export { findTenantBySlug } from "./repositories/findTenantBySlug.ts";

@@ -1,9 +1,11 @@
 /**
  * @file `Then` steps on the last response: status, headers, content type,
- * body and the documented schema of the operation.
+ * body, cookies and the documented schema of the operation, and the answer
+ * to a request started in the background.
  */
 import { partialDeepStrictEqual, strictEqual, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
+import { formatExchange } from "../../support/formatExchange.ts";
 import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { readJsonPointer } from "../../support/readJsonPointer.ts";
@@ -62,4 +64,53 @@ Then("the response matches the documented schema", function (this: PlatformWorld
   }
   const result = documented.schema.safeParse(response.json);
   ok(result.success, `The body does not match the documented schema: ${result.error?.message}`);
+});
+
+Then(
+  "the request I started answers {int}",
+  { timeout: 30_000 },
+  async function (this: PlatformWorld, status: number) {
+    const started = this.backgroundRequests.shift();
+    ok(started, "No request was started.");
+    const exchange = await started;
+    strictEqual(exchange.response.status, status, formatExchange(exchange));
+  },
+);
+
+Then(
+  "the response sets the cookie {string} with {string}",
+  function (this: PlatformWorld, name: string, attributes: string) {
+    const cookie = setCookieOf(this, name);
+    for (const attribute of attributes.split(";").map((part) => part.trim())) {
+      ok(
+        cookie
+          .split(";")
+          .map((part) => part.trim())
+          .includes(attribute),
+        `${cookie} lacks ${attribute}.`,
+      );
+    }
+  },
+);
+
+Then("the response clears the cookie {string}", function (this: PlatformWorld, name: string) {
+  const cookie = setCookieOf(this, name);
+  ok(cookie.startsWith(`${name}=;`) && cookie.includes("Max-Age=0"), `${cookie} does not clear ${name}.`);
+});
+
+Then("the response sets no cookie {string}", function (this: PlatformWorld, name: string) {
+  const cookies = requireLastExchange(this).response.cookies;
+  ok(!cookies.some((cookie) => cookie.startsWith(`${name}=`)), `The response sets ${name}.`);
+});
+
+/** The `Set-Cookie` of the last response for a cookie name. */
+function setCookieOf(world: PlatformWorld, name: string): string {
+  const cookie = requireLastExchange(world).response.cookies.find((value) => value.startsWith(`${name}=`));
+  ok(cookie, `The response sets no cookie ${name}.`);
+  return cookie;
+}
+
+Then("the response has the value {string}", function (this: PlatformWorld, pointer: string) {
+  const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
+  ok(value !== undefined && value !== null, `The response has no value at ${pointer}.`);
 });

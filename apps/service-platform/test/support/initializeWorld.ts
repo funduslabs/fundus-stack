@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
+import { createTestClient } from "./createTestClient.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 
 /**
  * Gives the world of a new scenario its state: the shared environment, a
- * random scenario id (remembered as `{scenario}`), and empty tenants,
+ * random scenario id (remembered as `{scenario}`), its own client, and empty tenants,
  * principals, values, exchanges, replicas and paused containers.
  * Called by the `Before` hook, so no state leaks between scenarios.
  */
@@ -14,6 +15,8 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.tenants = new Map();
   world.principals = new Map();
   world.values = new Map([["scenario", world.scenarioId]]);
+  world.client = createTestClient();
+  world.backgroundRequests = [];
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
   world.replicas = [];

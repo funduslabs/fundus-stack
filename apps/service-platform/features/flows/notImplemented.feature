@@ -4,10 +4,10 @@ Feature: Operations that are not built yet
   operations as pending. Replace a scenario here when its operation is built.
 
   Background:
-    Given a tenant "acme"
+    Given an organization "acme" with the owner "alice"
 
   Scenario: A JSON:API operation that is not built answers 501
-    When I send GET "/api/platform/v1/organization" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 501
     And the response is the error "not_implemented"
 

@@ -2,6 +2,7 @@ import type { ApplicationContext } from "../shared/interfaces/ApplicationContext
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 import { matchRoute } from "./dispatcher/matchRoute.ts";
 import { readRequestId } from "./middlewares/readRequestId.ts";
+import { readClientAddress } from "./readClientAddress.ts";
 import { readTraceContext } from "./middlewares/readTraceContext.ts";
 
 /**
@@ -25,6 +26,7 @@ export function createRequestContext(application: ApplicationContext, request: R
     trace,
     logger: application.logger.child({ requestId, traceId: trace.traceId }),
     receivedAt: Date.now(),
+    clientAddress: readClientAddress({ request, trustedProxies: application.config.http.trustedProxies }),
     routeMatch,
     ...(routeMatch.kind === "matched" ? { operation: routeMatch.route.operation } : {}),
   };

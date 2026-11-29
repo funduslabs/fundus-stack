@@ -56,6 +56,69 @@ export const platformConfigSchema = z
       .object({
         /** Validate every handler result against the documented response schema (on in tests, off in production). */
         validateResponses: z.boolean().default(false),
+        /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
+        trustedProxies: z.array(z.string().min(1)).default([]),
+      })
+      .prefault({}),
+    /** The operators of the installation: email addresses that sign in on the base host (ADR G-0012 §1.5). */
+    operators: z
+      .array(z.email())
+      .default([])
+      .transform((addresses) => addresses.map((address) => address.toLowerCase())),
+    /** Outgoing mail: sign-in codes and invitations. */
+    mail: z
+      .object({
+        /** Sender of every mail. */
+        from: z.string().min(1).default("Fundus <no-reply@localhost>"),
+        /** The SMTP server mails are handed to. */
+        smtp: z
+          .object({
+            /** Host name of the SMTP server. */
+            host: z.string().min(1).default("localhost"),
+            /** Port of the SMTP server. */
+            port: z.number().int().positive().default(587),
+            /** Use TLS from the start (port 465); otherwise STARTTLS when the server offers it. */
+            tls: z.enum(["implicit", "starttls"]).default("starttls"),
+            /** User name, when the server needs authentication. */
+            user: z.string().min(1).optional(),
+            /** Password of `user`, a reference such as `${env:NAME}`. */
+            password: z.string().min(1).optional(),
+          })
+          .prefault({}),
+      })
+      .prefault({}),
+    /** Authenticator apps (TOTP). */
+    mfa: z.object({
+      /** Issuer shown in authenticator apps. */
+      issuer: z.string().min(1).default("Fundus"),
+      /** Base64 of 32 random bytes; encrypts the authenticator secrets at rest. A reference such as `${env:NAME}`. */
+      encryptionKey: z
+        .string()
+        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+    }),
+    /** Limits of passwordless sign-in. */
+    signIn: z
+      .object({
+        /** Wrong codes (email, authenticator or recovery) before a sign-in fails. */
+        maxAttempts: z.number().int().positive().default(5),
+        /** How many times the email code of one sign-in can be sent again. */
+        maxResends: z.number().int().nonnegative().default(3),
+      })
+      .prefault({}),
+    /** Limits of browser sessions. */
+    sessions: z
+      .object({
+        /** Wrong codes at `reauthenticate` before the session is revoked. */
+        maxReauthenticationFailures: z.number().int().positive().default(5),
+      })
+      .prefault({}),
+    /** Request limits; counted in windows of `durations.rateLimitWindow`. */
+    rateLimits: z
+      .object({
+        /** Requests per client address and window. */
+        requestsPerClient: z.number().int().positive().default(600),
+        /** Sign-ins started per email address within `durations.signInAddressWindow`. */
+        signInsPerAddress: z.number().int().positive().default(5),
       })
       .prefault({}),
     /** Lifetimes and intervals; short in the test configuration. */
@@ -77,6 +140,12 @@ export const platformConfigSchema = z
         refreshToken: durationSchema.prefault("30d"),
         /** How long an invitation can be accepted. */
         invitation: durationSchema.prefault("7d"),
+        /** Window in which `rateLimits.requestsPerClient` is counted. */
+        rateLimitWindow: durationSchema.prefault("1m"),
+        /** Window in which `rateLimits.signInsPerAddress` is counted. */
+        signInAddressWindow: durationSchema.prefault("10m"),
+        /** How often `lastActiveAt` of a session is updated at most. */
+        sessionActivity: durationSchema.prefault("1m"),
         /** How long a stored response is replayed for the same `Idempotency-Key`. */
         idempotencyKey: durationSchema.prefault("24h"),
         /** How long one readiness check may take before it counts as failed. */

@@ -1,12 +1,19 @@
 import type { TestConfigInput } from "../interfaces/TestConfigInput.ts";
+import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";
+import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
 import { postgresUrl } from "../postgresUrl.ts";
 import { testBaseHost } from "../testBaseHost.ts";
 
+/** Key of the authenticator secrets in tests (base64 of 32 bytes); test data only. */
+const TEST_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
+
 /**
  * The test `fundus.config.yaml` of the service, as an object: `multi`
- * tenancy on the test base host, the PostgreSQL roles and SpiceDB of the
- * run, short durations so that expiry and retries can be tested by
- * waiting, and response validation on.
+ * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
+ * of the run, the harness operator and a pool of operator addresses for
+ * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
+ * has its own address), small rate limits, short durations so that expiry
+ * and retries can be tested by waiting, and response validation on.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
   const { postgres } = input;
@@ -21,7 +28,18 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         ownerUrl: postgresUrl({ endpoint: postgres, role: postgres.owner, database }),
       },
       spiceDb: { url: input.spiceDb.url, presharedKey: input.spiceDb.presharedKey },
-      http: { validateResponses: true },
+      http: { validateResponses: true, trustedProxies: ["127.0.0.1", "::1"] },
+      operators: [harnessOperatorEmail, ...operatorPoolAddresses],
+      mail: {
+        from: "Fundus Test <no-reply@platform.test>",
+        // nodemailer resolves host names through DNS, which does not know `localhost` everywhere.
+        smtp: {
+          host: input.mailpit.smtpHost.replace(/^localhost$/u, "127.0.0.1"),
+          port: input.mailpit.smtpPort,
+        },
+      },
+      mfa: { issuer: "Fundus Test", encryptionKey: TEST_MFA_ENCRYPTION_KEY },
+      rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       durations: {
         signInCode: "5s",
         signInCodeResend: "1s",
@@ -32,6 +50,9 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         refreshToken: "2m",
         invitation: "5s",
         idempotencyKey: "1m",
+        rateLimitWindow: "1m",
+        signInAddressWindow: "1m",
+        sessionActivity: "1m",
         readinessTimeout: "1s",
         startRetry: "200ms",
         outboxPoll: "100ms",

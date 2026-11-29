@@ -2,10 +2,16 @@ Feature: Outbox
   State changes write their events and SpiceDB relationship changes into
   the outbox in their own transaction. The outbox dispatcher of every
   replica claims pending messages, so each is worked off once, and writes
-  the relationships to SpiceDB. Until an operation writes relationships,
-  the messages are written the way `withTenantTransaction` does.
+  the relationships to SpiceDB. The replica scenario writes its messages
+  the way `withTenantTransaction` does, to have many at once.
 
   Scenario: A relationship write in the outbox reaches SpiceDB
+    Given an organization "acme" with the owner "alice"
+    When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
+    And I remember the response value "/data/id" as "aliceId"
+    Then SpiceDB has the relationship "tenant:{acme.id}#member@user:{aliceId}"
+
+  Scenario: A relationship write queued by the database reaches SpiceDB
     Given a tenant "acme"
     And the outbox of tenant "acme" holds the relationship "team:tem_{scenario}#member@user:usr_{scenario}"
     Then SpiceDB has the relationship "team:tem_{scenario}#member@user:usr_{scenario}"

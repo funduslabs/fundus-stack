@@ -1,5 +1,6 @@
-import { text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
+import type { TenantSettings } from "../interfaces/TenantSettings.ts";
 
 /**
  * The tenants of the installation. The one table without `tenant_id` and
@@ -19,6 +20,15 @@ export const tenancyTenant = platformSchema.table(
     status: text("status", { enum: ["active", "suspended"] })
       .notNull()
       .default("active"),
+    /** Language for users who chose none. */
+    defaultLocale: text("default_locale", { enum: ["en", "de"] })
+      .notNull()
+      .default("en"),
+    /** Settings of the tenant's admins, defaults applied. */
+    settings: jsonb("settings")
+      .$type<TenantSettings>()
+      .notNull()
+      .default({ serviceAccounts: { onOwnerDeactivated: "suspend" }, security: { mfaRequired: false } }),
     /** When the tenant was created. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */

@@ -8,4 +8,6 @@ export interface OperationResult {
   readonly document?: unknown;
   /** Extra response headers (`Location`, `Cache-Control`). An `ETag` here replaces the computed one. */
   readonly headers?: Readonly<Record<string, string>>;
+  /** `Set-Cookie` values, one per cookie (session and sign-in cookies). */
+  readonly cookies?: readonly string[];
 }

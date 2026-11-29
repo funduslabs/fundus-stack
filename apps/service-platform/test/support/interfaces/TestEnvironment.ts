@@ -2,6 +2,7 @@ import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
 import type { ServiceProcess } from "./ServiceProcess.ts";
 import type { StartedContainers } from "./StartedContainers.ts";
+import type { TestIdentity } from "./TestIdentity.ts";
 
 /**
  * Everything one test run starts: containers, stubs and the service. Shared
@@ -19,4 +20,6 @@ export interface TestEnvironment extends StartedContainers {
   readonly runDirectory: string;
   /** Folder where service processes write V8 coverage. */
   readonly v8CoverageDirectory: string;
+  /** The harness operator and the operator pool. */
+  readonly identity: TestIdentity;
 }

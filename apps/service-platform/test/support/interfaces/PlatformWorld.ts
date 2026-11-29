@@ -8,6 +8,7 @@ import type { PendingRequest } from "./PendingRequest.ts";
 import type { ServiceProcess } from "./ServiceProcess.ts";
 import type { Principal } from "./Principal.ts";
 import type { TenantFixture } from "./TenantFixture.ts";
+import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 
 /**
@@ -25,6 +26,10 @@ export interface PlatformWorld extends IWorld {
   principals: Map<string, Principal>;
   /** Values remembered by steps (ids, tokens, codes), used as `{name}` in paths and bodies. */
   values: Map<string, string>;
+  /** The scenario's own client ("I" in the steps): address and cookies. */
+  client: TestClient;
+  /** Requests started without waiting for their answer (`I start sending …`), oldest first. */
+  backgroundRequests: Promise<HttpExchange>[];
   /** Headers and body for the next request. */
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */

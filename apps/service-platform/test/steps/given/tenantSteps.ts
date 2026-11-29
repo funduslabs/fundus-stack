@@ -1,21 +1,100 @@
 /**
- * @file `Given` steps for tenants. Each scenario gets fresh tenants with a
- * unique slug and host, so scenarios never share data.
+ * @file `Given` steps for tenants (organizations). Tenants are created by
+ * the harness operator through `POST /tenants`, with a unique slug per
+ * scenario; an organization with an owner also has its owner invitation
+ * accepted, so the owner is signed in.
  */
-import { randomBytes } from "node:crypto";
 import { Given } from "@cucumber/cucumber";
-import { insertTenant } from "../../support/insertTenant.ts";
+import { createTestClient } from "../../support/createTestClient.ts";
+import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
+import { createTenantThroughApi } from "../../support/identity/createTenantThroughApi.ts";
+import type { OrganizationOwnerInput } from "../../support/interfaces/OrganizationOwnerInput.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { testBaseHost } from "../../support/testBaseHost.ts";
+import type { ScenarioTenantInput } from "../../support/interfaces/ScenarioTenantInput.ts";
+import type { TenantFixture } from "../../support/interfaces/TenantFixture.ts";
+import { mailAddressOf } from "../../support/mailAddressOf.ts";
+
+/** Creates a tenant of the scenario and remembers its id as `{<alias>.id}`. */
+async function createTenant(world: PlatformWorld, input: ScenarioTenantInput): Promise<TenantFixture> {
+  const tenant = await createTenantThroughApi(world.environment, {
+    alias: input.alias,
+    slug: `${input.alias.toLowerCase()}-${world.scenarioId}`,
+    ownerEmail: input.ownerEmail,
+    mfaRequired: input.mfaRequired,
+  });
+  world.tenants.set(input.alias, tenant);
+  world.values.set(`${input.alias}.id`, tenant.id);
+  world.values.set(`${input.alias}.slug`, tenant.slug);
+  return tenant;
+}
+
+/** Creates an organization whose owner accepted the invitation and is signed in. */
+async function createOrganizationWithOwner(
+  world: PlatformWorld,
+  input: OrganizationOwnerInput,
+): Promise<void> {
+  const email = mailAddressOf(input.owner, world.scenarioId);
+  const tenant = await createTenant(world, {
+    alias: input.alias,
+    ownerEmail: email,
+    mfaRequired: input.mfaRequired,
+  });
+  const client = createTestClient();
+  const authenticator = await acceptInvitationThroughApi({
+    environment: world.environment,
+    client,
+    tenant,
+    email,
+    displayName: input.owner,
+  });
+  world.principals.set(input.owner, {
+    alias: input.owner,
+    email,
+    headers: {},
+    client,
+    ...(authenticator ? { authenticator } : {}),
+  });
+  world.values.set(`${input.owner}.email`, email);
+}
 
 Given("a tenant {string}", async function (this: PlatformWorld, alias: string) {
-  const slug = `${alias.toLowerCase()}-${this.scenarioId}`;
-  const tenant = {
-    id: `ten_${randomBytes(8).toString("hex")}`,
+  await createTenant(this, {
     alias,
-    slug,
-    host: `${slug}.${testBaseHost}`,
-  };
-  await insertTenant(this.environment.postgres.url, tenant);
-  this.tenants.set(alias, tenant);
+    ownerEmail: mailAddressOf(`${alias}-owner`, this.scenarioId),
+    mfaRequired: false,
+  });
 });
+
+Given(
+  "a tenant {string} with the invited owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    this.values.set(`${owner}.email`, mailAddressOf(owner, this.scenarioId));
+    await createTenant(this, {
+      alias,
+      ownerEmail: mailAddressOf(owner, this.scenarioId),
+      mfaRequired: false,
+    });
+  },
+);
+
+Given(
+  "a tenant {string} that requires MFA with the invited owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    this.values.set(`${owner}.email`, mailAddressOf(owner, this.scenarioId));
+    await createTenant(this, { alias, ownerEmail: mailAddressOf(owner, this.scenarioId), mfaRequired: true });
+  },
+);
+
+Given(
+  "an organization {string} with the owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    await createOrganizationWithOwner(this, { alias, owner, mfaRequired: false });
+  },
+);
+
+Given(
+  "an organization {string} that requires MFA with the owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    await createOrganizationWithOwner(this, { alias, owner, mfaRequired: true });
+  },
+);

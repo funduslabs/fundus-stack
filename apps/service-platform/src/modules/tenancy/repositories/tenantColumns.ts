@@ -8,4 +8,8 @@ export const tenantColumns = {
   slug: tenancyTenant.slug,
   name: tenancyTenant.name,
   status: tenancyTenant.status,
+  defaultLocale: tenancyTenant.defaultLocale,
+  settings: tenancyTenant.settings,
+  createdAt: tenancyTenant.createdAt,
+  updatedAt: tenancyTenant.updatedAt,
 };

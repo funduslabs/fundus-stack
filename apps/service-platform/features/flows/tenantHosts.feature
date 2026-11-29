@@ -5,8 +5,8 @@ Feature: Tenant hosts
   is a 404 before authentication.
 
   Scenario: A tenant host of an existing tenant reaches the operation
-    Given a tenant "acme"
-    When I send GET "/api/platform/v1/organization" to tenant "acme"
+    Given an organization "acme" with the owner "alice"
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 501
 
   Scenario: A tenant host without a tenant is not found
@@ -28,8 +28,9 @@ Feature: Tenant hosts
     And the response is the error "not_found"
 
   Scenario: An operator operation reaches the base host
-    When I send GET "/api/platform/v1/tenants"
-    Then the response status is 501
+    Given "olga" is signed in as an operator
+    When "olga" sends GET "/api/platform/v1/tenants"
+    Then the response status is 200
 
   Scenario: A host outside the installation is not found
     Given the request header "Host" is "example.org"
