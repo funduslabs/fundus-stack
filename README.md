@@ -22,7 +22,7 @@ a central audit trail, compliance features, additional login methods and SLAs.
 | Package                                       | What it gives every product                                                      |
 | --------------------------------------------- | -------------------------------------------------------------------------------- |
 | [`@fundusstack/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
-| [`@fundusstack/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, RBAC (`definePolicy`), `AuthProvider`      |
+| [`@fundusstack/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                             |
 | [`@fundusstack/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)  |
 | [`@fundusstack/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                        |
 
