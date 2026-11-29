@@ -260,7 +260,7 @@ Changing one is a breaking change for every product and needs an ADR. Each of
 the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@fundusstack/core`): `id`, `type`
-  (`<snake_resource>.<past_tense>`), `source` (`fundus-<slug>`), `tenantId`,
+  (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
   `actor`, `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
