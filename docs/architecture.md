@@ -75,9 +75,9 @@ contracts below.
  │ module-platform (MF host)                        │
  │ identity · tenants · tokens · registry · proxy   │──── SpiceDB
  │ authorisation API · settings · notifications     │──── PostgreSQL
- │ webhook intake and forwarding · realtime (SSE)   │──── Valkey
+ │ event intake · webhook forwarding · realtime     │──── Valkey
  └───────────┬──────────────────────────▲───────────┘
-   JWT, /api/<slug>/…                   │ FundusEvent webhooks
+   JWT, /api/<slug>/…                   │ POST /events (product credential)
              ▼                          │
  ┌──────── fundus-<slug> ────────┐      │
  │ MF remote + API (one image)   │──────┘
@@ -146,9 +146,10 @@ from `@fundusstack/config` and reads only its own section.
 
 ## Identity and requests
 
-- Login lives only in the platform: a minimal OIDC provider with email and
-  password, password reset, invitations and break-glass admins. Users belong to
-  a tenant; email addresses are unique per tenant. Further login methods are
+- Login lives only in the platform: a minimal OIDC provider with passwordless
+  sign-in by a one-time email code, authenticator-app MFA, invitations and
+  break-glass admins (ADR G-0012). No passwords are stored. Users belong to a
+  tenant; email addresses are unique per tenant. Further login methods are
   connectors that register as OIDC issuers through `AuthProvider`.
 - Browsers hold only an httpOnly session cookie. Machines use personal access
   tokens or service-account API tokens. Tokens MUST NOT be stored where scripts

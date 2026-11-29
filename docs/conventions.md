@@ -95,7 +95,7 @@ product's `<slug>-contracts`, never on its apps.
 | Private package           | same scope; `"private": true`, or restricted access for private products | `@fundusstack/audit-contracts`                    |
 | Extension                 | `extensions/<target>-<name>` → `@fundusstack/ext-<target>-<name>`        | `@fundusstack/ext-mcp-gateway-audit-tab`          |
 | Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`           | `fundus_mcp_gateway`                              |
-| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/…`                                | `/api/mcp-gateway/servers`                        |
+| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/v1/…`                             | `/api/mcp-gateway/v1/servers`                     |
 | Plugin slot               | `<slug>.<view>.<place>`                                                  | `mcp-gateway.server_detail.tabs`                  |
 | Database                  | one per product (or one schema), `fundus_<slug_snake>`                   | `fundus_platform`                                 |
 | Event type                | `<snake_resource>.<past_tense>`                                          | `access_review.completed`                         |
@@ -140,6 +140,41 @@ product's `<slug>-contracts`, never on its apps.
   `@fundusstack/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
 - Git hooks (husky): `pre-commit` formats and lints staged files,
   `pre-push` runs `pnpm check`. Do not bypass them with `--no-verify`.
+
+## HTTP APIs
+
+([ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md);
+the platform's resources are in [ADR 0010](./decisions/0010-service-platform-api-v1.md).)
+
+Every resource API follows [JSON:API 1.1](https://jsonapi.org/format/1.1/),
+built from zod schemas with `@fundusstack/server`.
+
+| Topic          | Rule                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                 |
+| Media type     | `application/vnd.api+json`                                                                                 |
+| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                               |
+| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                             |
+| IDs            | `createId` with a prefix (`usr_…`); never sequences                                                        |
+| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next` |
+| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                         |
+| Sorting        | `sort=name,-createdAt` on declared fields                                                                  |
+| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                           |
+| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`user.deactivated`)               |
+| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                |
+| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)            |
+| Retries        | `Idempotency-Key` on every `POST` that creates something                                                   |
+| Secrets        | returned once, in `meta.secret` of the `201` response                                                      |
+| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`      |
+| Not found      | a missing resource and a denied one are both `404`                                                         |
+| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                       |
+| OpenAPI        | 3.1, generated from the zod schemas; served at `/api/<slug>/v1/openapi.json`                               |
+| SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`   |
+
+Exceptions are documented in the OpenAPI document: the platform's
+authorisation API (`/authz/*`, plain JSON), protocol endpoints with their own
+standards (OIDC, OAuth, SSE, health, version) and product
+protocols such as MCP.
 
 ## Releases
 
