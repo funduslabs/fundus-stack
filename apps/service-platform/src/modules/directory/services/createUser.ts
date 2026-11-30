@@ -1,0 +1,110 @@
+import { createId } from "@fundusstack/core";
+import {
+  assertTenantPermission,
+  hasTenantPermission,
+  permissionNotHeldError,
+} from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  enqueueRelationshipWrite,
+} from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { giveAssignments } from "../../access/index.ts";
+import type { CreateUserInput } from "../interfaces/CreateUserInput.ts";
+import type { User } from "../interfaces/User.ts";
+import type { UserCreation } from "../interfaces/UserCreation.ts";
+import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
+import { findTeamIds } from "../repositories/findTeamIds.ts";
+import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
+import { insertUser } from "../repositories/insertUser.ts";
+import { joinTeams } from "./joinTeams.ts";
+import { sendWelcomeMail } from "./sendWelcomeMail.ts";
+import { userCreationError } from "./userCreationError.ts";
+
+/**
+ * Creates a user of the organization in one atomic step with its direct
+ * roles (`role.assigned`) and teams (`team.member_added`), emits
+ * `user.created` and, unless `meta.sendWelcomeEmail` is `false`, mails a
+ * welcome after the commit. Needs `platform.manage_users` (else `404`);
+ * roles also need `platform.manage_access` and every permission they
+ * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
+ * A taken address or `externalId` is `409`; unknown roles or teams are
+ * `422`.
+ */
+export async function createUser(context: RequestContext, input: CreateUserInput): Promise<User> {
+  const tenant = requestTenantOf(context);
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  const { attributes, relationships } = input.document.data;
+  const roles = relationships?.roles?.data ?? [];
+  const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
+  if (roles.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_access" }))) {
+    throw permissionNotHeldError("Creating a user with roles needs platform.manage_access.");
+  }
+  if (teams.length > 0 && !(await hasTenantPermission(context, { permission: "platform.manage_teams" }))) {
+    throw permissionNotHeldError("Creating a user in teams needs platform.manage_teams.");
+  }
+  const creation = await withTenantTransaction(context, {
+    tenantId: tenant.id,
+    work: async (transaction): Promise<UserCreation> => {
+      const externalId = attributes.externalId;
+      if (typeof externalId === "string" && (await findUserByExternalId(transaction, { externalId }))) {
+        return { kind: "external_id_taken" };
+      }
+      const existing = new Set(await findTeamIds(transaction, { teamIds: teams }));
+      const unknown = teams.findIndex((id) => !existing.has(id));
+      if (unknown !== -1) return { kind: "unknown_team", index: unknown };
+      const user = await insertUser(transaction, {
+        ...attributes,
+        id: createId("usr"),
+        email: attributes.email.toLowerCase(),
+      });
+      if (user === undefined) return { kind: "already_member" };
+      await enqueueRelationshipWrite(transaction, {
+        updates: toNewUserRelationships(user).filter(
+          (update) => user.status === "active" || update.relationship.relation !== "member",
+        ),
+      });
+      await emitEvent(transaction, {
+        type: "user.created",
+        actor: principalActorOf(context),
+        data: { userId: user.id },
+      });
+      const subject = { type: "user" as const, id: user.id };
+      if (roles.length > 0) {
+        await giveAssignments(context, {
+          transaction,
+          subject,
+          kind: "role",
+          entries: roles,
+          pointer: "/data/relationships/roles/data",
+        });
+      }
+      await joinTeams(context, {
+        transaction,
+        userId: user.id,
+        teamIds: teams,
+        actor: principalActorOf(context),
+      });
+      return { kind: "created", user };
+    },
+  });
+  if (creation.kind !== "created") throw userCreationError(creation);
+  await applyQueuedRelationships(context, { tenantId: tenant.id });
+  if (input.document.meta?.sendWelcomeEmail !== false) {
+    await sendWelcomeMail(context, {
+      to: creation.user.email,
+      organizationName: tenant.name,
+      host: context.url.host,
+    }).catch((error: unknown) => {
+      context.logger.error("welcome mail failed", {
+        userId: creation.user.id,
+        cause: error instanceof Error ? error.message : error,
+      });
+    });
+  }
+  return creation.user;
+}

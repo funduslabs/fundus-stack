@@ -4,8 +4,9 @@ import type { User } from "../interfaces/User.ts";
 import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
- * Inserts an active user into the transaction's tenant. Returns `undefined`
- * when the tenant already has a user with that address.
+ * Inserts a user into the transaction's tenant, active unless the input
+ * says otherwise. Returns `undefined` when the tenant already has a user
+ * with that address or `externalId`.
  */
 export async function insertUser(
   transaction: TenantTransaction,
@@ -18,6 +19,10 @@ export async function insertUser(
       id: input.id,
       email: input.email,
       displayName: input.displayName,
+      ...(input.locale === undefined ? {} : { locale: input.locale }),
+      ...(input.status === undefined ? {} : { status: input.status }),
+      ...(input.breakGlass === undefined ? {} : { breakGlass: input.breakGlass }),
+      ...(input.externalId === undefined ? {} : { externalId: input.externalId }),
     })
     .onConflictDoNothing()
     .returning();

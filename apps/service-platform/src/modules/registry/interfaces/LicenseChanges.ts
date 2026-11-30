@@ -13,6 +13,8 @@ export type LicenseChanges = Partial<
     | "cancelledAt"
     | "expiredAt"
     | "dataRetainedUntil"
+    | "dataPurgeDueAt"
+    | "limits"
     | "hadTrial"
   >
 >;

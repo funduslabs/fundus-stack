@@ -1515,7 +1515,7 @@ export const operations = {
   /**
    * Create an active user
    *
-   * Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`.
+   * Needs `platform.manage_users` (404 otherwise, like every denied operation). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`.
    *
    * `POST /organization/users`
    */
@@ -1564,6 +1564,14 @@ export const operations = {
        * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
        */
       "403": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -1740,7 +1748,7 @@ export const operations = {
   /**
    * Delete a user (GDPR erasure)
    *
-   * Pseudonymises the user. Products must handle `user.deleted`. A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
+   * Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
    *
    * `DELETE /organization/users/{id}`
    */
@@ -1790,6 +1798,14 @@ export const operations = {
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -7545,7 +7561,7 @@ export const operations = {
   /**
    * Create a tenant and invite its owner
    *
-   * Refused in `single` mode (409).
+   * In `single` mode the operator creates the one tenant once; every later creation is 409.
    *
    * `POST /tenants`
    */
@@ -7669,7 +7685,7 @@ export const operations = {
   /**
    * Rename, suspend or reactivate a tenant
    *
-   * Operators change `name` and `status`; tenant settings stay with the tenant's admins.
+   * Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything.
    *
    * `PATCH /tenants/{id}`
    */
@@ -7715,14 +7731,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
@@ -7759,7 +7767,7 @@ export const operations = {
   /**
    * Break-glass: reset a tenant owner's access
    *
-   * For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. The event is also delivered to the tenant's webhooks.
+   * For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. A user with the address who is no active owner is 409 `not_owner`. The event carries the `reason` and is also delivered to the tenant's webhooks.
    *
    * `POST /tenants/{id}/reset-owner-access`
    */
@@ -7825,6 +7833,8 @@ export const operations = {
   /**
    * List a tenant's licenses
    *
+   * An unknown tenant has no licenses (an empty list).
+   *
    * `GET /tenants/{id}/licenses`
    */
   listTenantLicenses: {
@@ -7876,7 +7886,7 @@ export const operations = {
   /**
    * Give a tenant a license
    *
-   * Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`). 409 `license_exists` if the tenant has one; change it with PATCH instead.
+   * Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`): a `trial` until `trialEndsAt` when one is given, else `active`. `limits` overrides the plan's. An unknown product or plan, or a date that does not lie in the future, is 422; an unknown tenant 404. 409 `license_exists` if the tenant has one; change it with PATCH instead.
    *
    * `POST /tenants/{id}/licenses`
    */
@@ -7917,6 +7927,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -8001,7 +8019,7 @@ export const operations = {
   /**
    * Change, suspend or lift the suspension of a license
    *
-   * `status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`). Every event is also delivered to the tenant.
+   * `status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant.
    *
    * `PATCH /tenants/{id}/licenses/{licenseId}`
    */

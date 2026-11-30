@@ -3,14 +3,14 @@ import { suspendServiceAccountsOfOwner } from "../../directory/index.ts";
 import { findTenantById } from "../repositories/findTenantById.ts";
 
 /**
- * Outbox consumer of `user.deactivated`: applies the organization's
+ * Outbox consumer of `user.deactivated` and `user.deleted`: applies the organization's
  * `settings.serviceAccounts.onOwnerDeactivated` (ADR G-0012 §8). With
  * `suspend`, the default, the service accounts the user owns are suspended
  * (`service_account.suspended`, reason `owner_deactivated`); with `keep`
  * they go on working.
  */
 export const suspendServiceAccountsOfDeactivatedOwner: EventConsumer = async (context, event) => {
-  if (event.type !== "user.deactivated") return;
+  if (event.type !== "user.deactivated" && event.type !== "user.deleted") return;
   const { userId } = event.data as { readonly userId?: unknown };
   if (typeof userId !== "string") return;
   const tenant = await findTenantById(context, { tenantId: event.tenantId });

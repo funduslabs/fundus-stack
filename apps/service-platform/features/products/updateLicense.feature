@@ -101,6 +101,28 @@ Feature: Change, convert, cancel or renew a license
     And the webhook receiver receives a delivery of "license.activated" whose "/data/renewed" is "true"
     And SpiceDB has the relationship "tenant:{acme.id}#licensed_wiki@product:wiki"
 
+  Scenario: A license an operator suspended is changed by operators only
+    Given "olga" is signed in as an operator
+    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}"
+    And I remember the response header "ETag" as "operatorEtag"
+    And the request header "If-Match" is "{operatorEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "status": "suspended" } } }
+      """
+    And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}"
+    And "alice" sends GET "/api/platform/v1/organization/licenses/{notes.license}" to tenant "acme"
+    And I remember the response header "ETag" as "suspendedEtag"
+    And the request header "If-Match" is "{suspendedEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "plan": "enterprise" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/licenses/{notes.license}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "license_suspended"
+    And the response matches the documented schema
+
   Scenario Outline: Dates, limits and suspension belong to operators
     Given the request header "If-Match" is "{etag}"
     And the request body is:

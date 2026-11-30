@@ -9,8 +9,9 @@ import { servesServer } from "./servesServer.ts";
  * Resolves the tenant from the `Host` header (ADR G-0011 §5.3) and checks
  * that the operation is served on that host (`servers` of the API
  * document). A tenant host adds `tenant` to the context; the base host has
- * none. An unknown host, an unknown tenant or an operation of the other
- * host is `404` `not_found`.
+ * none. An unknown host, an unknown or suspended tenant or an operation of
+ * the other host is `404` `not_found`; a suspended tenant's origin serves
+ * nothing until an operator reactivates it.
  */
 export const resolveTenantMiddleware: Middleware = async (context, next) => {
   const operation = context.operation;
@@ -22,15 +23,16 @@ export const resolveTenantMiddleware: Middleware = async (context, next) => {
   if (host.kind === "base" && servesServer(operation, "baseHost")) return next(context);
   if (host.kind === "single") {
     const tenant = await findSingleTenant(context);
-    if (tenant !== undefined && servesServer(operation, "tenantHost")) return next({ ...context, tenant });
+    if (tenant?.status === "active" && servesServer(operation, "tenantHost"))
+      return next({ ...context, tenant });
     if (servesServer(operation, "baseHost")) return next(context);
   }
   throw notServedHere(context);
 };
 
-/** The context with the tenant of a tenant host, or `404` when there is none. */
+/** The context with the tenant of a tenant host, or `404` when there is none or it is suspended. */
 function withTenant(context: RequestContext, tenant: Tenant | undefined): RequestContext {
-  if (tenant === undefined) throw notServedHere(context);
+  if (tenant?.status !== "active") throw notServedHere(context);
   return { ...context, tenant };
 }
 

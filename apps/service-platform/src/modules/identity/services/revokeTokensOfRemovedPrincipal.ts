@@ -6,11 +6,12 @@ import { updateToken } from "../repositories/updateToken.ts";
 /** The events whose principal loses its tokens, the data member naming it, and the reason. */
 const REMOVALS: Readonly<Record<string, { readonly member: string; readonly reason: string }>> = {
   "user.deactivated": { member: "userId", reason: "user_deactivated" },
+  "user.deleted": { member: "userId", reason: "user_deleted" },
   "service_account.deleted": { member: "serviceAccountId", reason: "service_account_deleted" },
 };
 
 /**
- * Outbox consumer of `user.deactivated` and `service_account.deleted`:
+ * Outbox consumer of `user.deactivated`, `user.deleted` and `service_account.deleted`:
  * revokes every token the user or service account had at that moment and
  * emits `token.revoked` for each. Authentication refuses them already, so
  * this makes the end permanent and visible; tokens of a later reactivation

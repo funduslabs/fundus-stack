@@ -3,15 +3,22 @@ import { emitEvent, type EventConsumer } from "../../../shared/outbox/index.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 
+/** The events that end a user's sessions, and the `reason` of their `session.revoked`. */
+const REASONS: Readonly<Record<string, string>> = {
+  "user.deactivated": "user_deactivated",
+  "user.deleted": "user_deleted",
+};
+
 /**
- * Outbox consumer of `user.deactivated`: revokes every session the user
- * had when it was deactivated and emits `session.revoked` (reason
- * `user_deactivated`) for each. Sessions of a later reactivation stay.
+ * Outbox consumer of `user.deactivated` and `user.deleted`: revokes every
+ * session the user had at that moment and emits `session.revoked` (reason
+ * `user_deactivated` or `user_deleted`) for each. Sessions of a later reactivation stay.
  * Authentication refuses a deactivated user already, so this only makes
  * the end of the sessions permanent and visible.
  */
 export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, event) => {
-  if (event.type !== "user.deactivated") return;
+  const reason = REASONS[event.type];
+  if (reason === undefined) return;
   const { userId } = event.data as { readonly userId?: unknown };
   if (typeof userId !== "string") return;
   await withTenantTransaction(context, {
@@ -26,7 +33,7 @@ export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, ev
         await emitEvent(transaction, {
           type: "session.revoked",
           actor: event.actor,
-          data: { sessionId: session.id, reason: "user_deactivated" },
+          data: { sessionId: session.id, reason },
         });
       }
     },

@@ -228,6 +228,8 @@ export const platformConfigSchema = z
         webhookPoll: durationSchema.prefault("1s"),
         /** How long the previous secret keeps signing after a rotation. */
         webhookSecretOverlap: durationSchema.prefault("24h"),
+        /** Pause of the license sweeper between two looks for licenses whose trial, term or data retention ended. */
+        licenseSweep: durationSchema.prefault("1m"),
         /** How long deliveries are kept and listed. */
         webhookRetention: durationSchema.prefault("30d"),
         /** Interval of the keep-alive comment on open event streams. */

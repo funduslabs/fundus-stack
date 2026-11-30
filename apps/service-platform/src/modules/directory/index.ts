@@ -4,6 +4,8 @@
  */
 export { addTeamMembersHandler } from "./handlers/addTeamMembersHandler.ts";
 export { createInvitationHandler } from "./handlers/createInvitationHandler.ts";
+export { createUserHandler } from "./handlers/createUserHandler.ts";
+export { deleteUserHandler } from "./handlers/deleteUserHandler.ts";
 export { createTeamHandler } from "./handlers/createTeamHandler.ts";
 export { deleteTeamHandler } from "./handlers/deleteTeamHandler.ts";
 export { getInvitationHandler } from "./handlers/getInvitationHandler.ts";

@@ -59,6 +59,7 @@ export function licenseTransitionOf(input: LicenseTransitionInput): LicenseTrans
         cancelledAt: null,
         expiredAt: null,
         dataRetainedUntil: null,
+        dataPurgeDueAt: null,
       };
       events.push({ type: "license.activated", data: { renewed: true } });
       access = "grant";

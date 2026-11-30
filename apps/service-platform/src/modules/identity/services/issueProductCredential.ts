@@ -25,7 +25,8 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * `invalid_target`; the base host needs it). The tenant must exist and
  * hold a license of the product in any status, else `invalid_target`. The
  * credential is a JWT with `aud: platform`, `sub: product:<slug>`, the
- * tenant and `client_id`, valid five minutes. The other grants come with
+ * tenant and `client_id`, valid five minutes. A suspended tenant is
+ * `invalid_target` too. The other grants come with
  * the authorization server (`501` until then).
  */
 export async function issueProductCredential(
@@ -56,7 +57,7 @@ export async function issueProductCredential(
   const tenant = await findTenantById(context, { tenantId });
   const license =
     tenant === undefined ? undefined : await readTenantLicense(context, { tenantId, product: product.slug });
-  if (tenant === undefined || license === undefined) {
+  if (tenant?.status !== "active" || license === undefined) {
     throw oauthError("invalid_target", "no license of this product for the tenant");
   }
   const jwt = await signPlatformJwt(context, {

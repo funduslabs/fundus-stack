@@ -1,19 +1,18 @@
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { applySparseFieldsets } from "../../../http/jsonApi/applySparseFieldsets.ts";
-import { createResourceDocument } from "../../../http/jsonApi/createResourceDocument.ts";
+import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
 import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
 import { toTenantResource } from "../mappers/toTenantResource.ts";
 import { readTenant } from "../services/readTenant.ts";
 
 /**
- * `GET /tenants/{id}`: one tenant (operators).
+ * `GET /tenants/{id}`: one tenant (operators), with the `ETag` of the whole
+ * resource for a later `PATCH`.
  */
 export const getTenantHandler: OperationHandler<"getTenant"> = async (context, input) => {
-  const resource = toTenantResource(context, await readTenant(context, { tenantId: input.path.id }));
-  return {
+  const tenant = await readTenant(context, { tenantId: input.path.id });
+  return createResourceResult({
     status: 200,
-    document: createResourceDocument({
-      resource: applySparseFieldsets({ resource, fieldsets: parseFieldsets(input.query) }),
-    }),
-  };
+    resource: toTenantResource(context, tenant),
+    fieldsets: parseFieldsets(input.query),
+  });
 };

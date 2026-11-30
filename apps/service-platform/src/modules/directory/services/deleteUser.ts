@@ -1,0 +1,70 @@
+import { assertIfMatch } from "../../../http/jsonApi/assertIfMatch.ts";
+import { computeEtag } from "../../../http/jsonApi/computeEtag.ts";
+import { hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  enqueueRelationshipDelete,
+  enqueueRelationshipWrite,
+} from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { removeSubjectAssignments } from "../../access/index.ts";
+import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
+import type { UserDeletion } from "../interfaces/UserDeletion.ts";
+import { toUserResource } from "../mappers/toUserResource.ts";
+import { lockUser } from "../repositories/lockUser.ts";
+import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";
+import { isLastActiveOwner } from "./isLastActiveOwner.ts";
+import { removeMemberships } from "./removeMemberships.ts";
+import { userDeletionError } from "./userDeletionError.ts";
+
+/**
+ * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row,
+ * removes its roles and permissions (`*.unassigned`), team memberships
+ * (`team.member_removed`) and SpiceDB relationships, and emits
+ * `user.deleted`; the identity module revokes its sessions and tokens and
+ * the tenancy module applies `onOwnerDeactivated` to its service accounts
+ * on that event. Needs `user#manage` (else `404`) and the current `ETag`
+ * in `If-Match` (`412`). A user its connector maintains, and the last
+ * active owner, are `409`.
+ */
+export async function deleteUser(context: RequestContext, input: DeleteUserInput): Promise<void> {
+  const tenantId = requestTenantOf(context).id;
+  const subject = { type: "user" as const, id: input.userId };
+  const deletion = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<UserDeletion> => {
+      const user = await lockUser(transaction, input);
+      if (user === undefined) return { kind: "not_found" };
+      if (!(await hasResourcePermission(context, { resource: subject, permission: "manage" }))) {
+        return { kind: "not_found" };
+      }
+      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });
+      if (user.managedBy !== null) return { kind: "managed_externally" };
+      if (await isLastActiveOwner(context, { transaction, user })) return { kind: "last_owner" };
+      await removeSubjectAssignments(context, { transaction, subject });
+      await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
+      await pseudonymiseUserRow(transaction, input);
+      await enqueueRelationshipWrite(transaction, {
+        updates: [
+          {
+            operation: "delete",
+            relationship: { resource: { type: "tenant", id: tenantId }, relation: "member", subject },
+          },
+        ],
+      });
+      await enqueueRelationshipDelete(transaction, { filter: { resourceType: "user", resourceId: user.id } });
+      await emitEvent(transaction, {
+        type: "user.deleted",
+        actor: principalActorOf(context),
+        data: { userId: user.id },
+      });
+      return { kind: "deleted" };
+    },
+  });
+  if (deletion.kind !== "deleted") throw userDeletionError(deletion);
+  await applyQueuedRelationships(context, { tenantId });
+}

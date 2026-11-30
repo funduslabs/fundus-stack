@@ -19,7 +19,7 @@ openapi: "3.1.0"
 info:
   title: Fundus platform API
   version: "1.0.0"
-  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `404` on a host that does not serve the operation (its `servers`), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
+  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -1260,11 +1260,13 @@ paths:
           "$ref": "#/components/responses/Unprocessable"
         "403":
           "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`."
+      description: "Needs `platform.manage_users` (404 otherwise, like every denied operation). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`."
       x-fundus-permission: "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams"
       x-fundus-events: [user.created, role.assigned, team.member_added]
   "/organization/users/{id}":
@@ -1359,9 +1361,11 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
         "409":
           "$ref": "#/components/responses/Conflict"
-      description: "Pseudonymises the user. Products must handle `user.deleted`. A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first."
+      description: "Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first."
       x-fundus-permission: platform.manage_users
       x-fundus-events: [user.deleted]
   "/organization/users/{id}/tokens":
@@ -4454,7 +4458,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: Refused in `single` mode (409).
+      description: "In `single` mode the operator creates the one tenant once; every later creation is 409."
       x-fundus-permission: operator
       x-fundus-events: [tenant.created]
       security:
@@ -4520,8 +4524,6 @@ paths:
               "$ref": "#/components/headers/ETag"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
         "422":
@@ -4532,7 +4534,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Operators change `name` and `status`; tenant settings stay with the tenant's admins."
+      description: "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything."
       x-fundus-permission: operator
       x-fundus-events: [tenant.updated]
       security:
@@ -4593,7 +4595,7 @@ paths:
                         reason:
                           type: string
                           minLength: 10
-      description: "For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. The event is also delivered to the tenant's webhooks."
+      description: "For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. A user with the address who is no active owner is 409 `not_owner`. The event carries the `reason` and is also delivered to the tenant's webhooks."
       x-fundus-permission: operator
       x-fundus-events: [tenant.owner_access_reset]
       security:
@@ -4656,6 +4658,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: An unknown tenant has no licenses (an empty list).
       x-fundus-permission: operator
       security:
         - operatorSession: []
@@ -4684,6 +4687,8 @@ paths:
               "$ref": "#/components/headers/ETag"
         "400":
           "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
         "422":
@@ -4692,7 +4697,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`). 409 `license_exists` if the tenant has one; change it with PATCH instead."
+      description: "Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`): a `trial` until `trialEndsAt` when one is given, else `active`. `limits` overrides the plan's. An unknown product or plan, or a date that does not lie in the future, is 422; an unknown tenant 404. 409 `license_exists` if the tenant has one; change it with PATCH instead."
       x-fundus-permission: operator
       x-fundus-events: [license.trial_started, license.activated]
       security:
@@ -4785,7 +4790,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "`status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`). Every event is also delivered to the tenant."
+      description: "`status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant."
       x-fundus-permission: operator
       x-fundus-events:
         - license.activated

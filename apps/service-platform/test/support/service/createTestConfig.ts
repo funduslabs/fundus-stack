@@ -60,6 +60,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       tokens: { maxLifetime: "400d" },
+      licensing: { dataRetentionDays: 0 },
       durations: {
         signInCode: "5s",
         signInCodeResend: "1s",
@@ -84,6 +85,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         webhookPoll: "100ms",
         webhookSecretOverlap: "3s",
         webhookRetention: "8s",
+        licenseSweep: "200ms",
         eventStreamHeartbeat: "1s",
         signingKeyRotation: "6s",
         jwksMaxAge: "1s",

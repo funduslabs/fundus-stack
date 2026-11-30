@@ -34,5 +34,6 @@ export { giveInvitedRoles } from "./services/giveInvitedRoles.ts";
 export { listOwnerAssignments } from "./services/listOwnerAssignments.ts";
 export { listSubjectAssignments } from "./services/listSubjectAssignments.ts";
 export { loadRoles } from "./services/loadRoles.ts";
+export { ownerRoleIdOf } from "./services/ownerRoleIdOf.ts";
 export { removeSubjectAssignments } from "./services/removeSubjectAssignments.ts";
 export { takeAssignments } from "./services/takeAssignments.ts";

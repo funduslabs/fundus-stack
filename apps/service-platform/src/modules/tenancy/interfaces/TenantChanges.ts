@@ -6,6 +6,8 @@ import type { TenantSettings } from "./TenantSettings.ts";
 export interface TenantChanges {
   /** New display name. */
   readonly name?: string;
+  /** New status; set by operators only. */
+  readonly status?: "active" | "suspended";
   /** New language for users who chose none. */
   readonly defaultLocale?: "en" | "de";
   /** New settings, complete. */

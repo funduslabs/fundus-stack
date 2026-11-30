@@ -32,6 +32,8 @@ export const directoryUser = platformSchema
       mfaEnabled: boolean("mfa_enabled").notNull().default(false),
       /** When the user last signed in. */
       lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
+      /** When the user was deleted (pseudonymised, GDPR erasure); null for every other user. */
+      deletedAt: timestamp("deleted_at", { withTimezone: true }),
       /** When the user was created. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the user last changed. */

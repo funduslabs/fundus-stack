@@ -12,6 +12,8 @@ export type NewLicense = Pick<
   | "status"
   | "source"
   | "trialEndsAt"
+  | "endsAt"
+  | "limits"
   | "hadTrial"
   | "acquiredByType"
   | "acquiredById"

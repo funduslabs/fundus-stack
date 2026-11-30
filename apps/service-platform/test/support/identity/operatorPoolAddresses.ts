@@ -1,5 +1,5 @@
 /** How many operator addresses scenarios can claim in one run. */
-const POOL_SIZE = 60;
+const POOL_SIZE = 200;
 
 /**
  * Operator addresses listed in the test configuration that scenarios claim

@@ -56,7 +56,7 @@ export const proxyMiddleware: Middleware = async (context, next) => {
   return forwardToProduct(caller, { ...call, token: await mintProductJwt(caller, { product: slug }) });
 };
 
-/** The tenant of a tenant host (or the one tenant in `single` mode); `404` on any other host. */
+/** The active tenant of a tenant host (or the one tenant in `single` mode); `404` on any other host. */
 async function proxyTenantOf(context: RequestContext): Promise<Tenant> {
   const host = classifyHost(context.config, context.url.hostname);
   const tenant =
@@ -65,7 +65,7 @@ async function proxyTenantOf(context: RequestContext): Promise<Tenant> {
       : host.kind === "single"
         ? await findSingleTenant(context)
         : undefined;
-  if (tenant === undefined) {
+  if (tenant?.status !== "active") {
     throw new FundusError("not_found", `${context.url.pathname} is not served at ${context.url.hostname}.`, {
       status: 404,
     });

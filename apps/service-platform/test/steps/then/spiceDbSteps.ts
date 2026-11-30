@@ -2,7 +2,7 @@
  * @file `Then` steps that inspect SpiceDB: the schema the service wrote and
  * relationships the outbox dispatcher wrote.
  */
-import { ok, strictEqual } from "node:assert/strict";
+import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -34,9 +34,11 @@ Then("SpiceDB has the relationship {string}", async function (this: PlatformWorl
 
 Then("SpiceDB has no relationship {string}", async function (this: PlatformWorld, text: string) {
   const relationship = interpolate(text, this.values);
-  strictEqual(
-    await hasRelationship(this.environment.spiceDb, relationship),
-    false,
-    `SpiceDB has ${relationship}.`,
+  await waitUntil(
+    async () => ((await hasRelationship(this.environment.spiceDb, relationship)) ? undefined : true),
+    {
+      timeoutMs: 10_000,
+      description: `SpiceDB to lose ${relationship}`,
+    },
   );
 });

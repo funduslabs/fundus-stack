@@ -64,6 +64,8 @@ export async function createLicense(context: RequestContext, input: CreateLicens
         status: trial ? "trial" : "active",
         source: "self_service",
         trialEndsAt: trial ? new Date(Date.now() + (plan.trialDays ?? 0) * DAY_MS) : null,
+        endsAt: null,
+        limits: null,
         hadTrial: trial,
         acquiredByType: principal?.type === "service_account" ? "service-accounts" : "users",
         acquiredById: principal?.id ?? null,

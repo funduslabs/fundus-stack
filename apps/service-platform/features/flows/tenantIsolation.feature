@@ -81,6 +81,7 @@ Feature: Organizations stay apart
     Examples:
       | method | path                                                                 |
       | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}                    |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}                        |
       | POST   | /api/platform/v1/organization/invitations/{garyInvitation}/resend    |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions               |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession} |

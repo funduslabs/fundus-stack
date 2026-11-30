@@ -96,6 +96,8 @@ import {
   listServiceAccountPermissionsHandler,
   addServiceAccountPermissionsHandler,
   removeServiceAccountPermissionsHandler,
+  createUserHandler,
+  deleteUserHandler,
 } from "./modules/directory/index.ts";
 import {
   createTenantHandler,
@@ -103,7 +105,15 @@ import {
   getTenantHandler,
   listTenantsHandler,
   updateOrganizationHandler,
+  updateTenantHandler,
 } from "./modules/tenancy/index.ts";
+import {
+  createTenantLicenseHandler,
+  getTenantLicenseHandler,
+  listTenantLicensesHandler,
+  resetTenantOwnerAccessHandler,
+  updateTenantLicenseHandler,
+} from "./modules/operator/index.ts";
 import {
   createWebhookSubscriptionHandler,
   deleteWebhookSubscriptionHandler,
@@ -146,10 +156,10 @@ export const operationHandlers: OperationHandlers = {
   getJwks: getJwksHandler,
   getUserinfo: notImplemented,
   listUsers: listUsersHandler,
-  createUser: notImplemented,
+  createUser: createUserHandler,
   getUser: getUserHandler,
   updateUser: updateUserHandler,
-  deleteUser: notImplemented,
+  deleteUser: deleteUserHandler,
   listUserTokens: listUserTokensHandler,
   createUserToken: createUserTokenHandler,
   revokeUserToken: revokeUserTokenHandler,
@@ -242,10 +252,10 @@ export const operationHandlers: OperationHandlers = {
   listTenants: listTenantsHandler,
   createTenant: createTenantHandler,
   getTenant: getTenantHandler,
-  updateTenant: notImplemented,
-  resetTenantOwnerAccess: notImplemented,
-  listTenantLicenses: notImplemented,
-  createTenantLicense: notImplemented,
-  getTenantLicense: notImplemented,
-  updateTenantLicense: notImplemented,
+  updateTenant: updateTenantHandler,
+  resetTenantOwnerAccess: resetTenantOwnerAccessHandler,
+  listTenantLicenses: listTenantLicensesHandler,
+  createTenantLicense: createTenantLicenseHandler,
+  getTenantLicense: getTenantLicenseHandler,
+  updateTenantLicense: updateTenantLicenseHandler,
 };
