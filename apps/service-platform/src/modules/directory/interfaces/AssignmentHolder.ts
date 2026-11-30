@@ -1,9 +1,10 @@
 /**
- * A directory subject roles and permissions are given to: a user or a team.
+ * A directory subject roles and permissions are given to: a user, a team
+ * or a service account.
  */
 export interface AssignmentHolder {
-  /** `user` or `team`. */
-  readonly type: "user" | "team";
-  /** Id of the user or team of the path. */
+  /** `user`, `team` or `service_account`. */
+  readonly type: "user" | "team" | "service_account";
+  /** Id of the user, team or service account of the path. */
   readonly id: string;
 }

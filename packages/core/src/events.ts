@@ -2,7 +2,7 @@ import { createId } from "./id.ts";
 
 /** Who caused something to happen. */
 export interface Actor {
-  type: "user" | "service" | "system";
+  type: "user" | "service" | "service_account" | "system";
   id: string;
   displayName?: string;
 }

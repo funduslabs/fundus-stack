@@ -10,3 +10,4 @@ export { updateOrganizationHandler } from "./handlers/updateOrganizationHandler.
 export type { Tenant } from "./interfaces/Tenant.ts";
 export { findSingleTenant } from "./repositories/findSingleTenant.ts";
 export { findTenantBySlug } from "./repositories/findTenantBySlug.ts";
+export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";

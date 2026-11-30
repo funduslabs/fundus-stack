@@ -14,7 +14,7 @@ import {
 import type { UserIncludes } from "../interfaces/UserIncludes.ts";
 import type { UserIncludesInput } from "../interfaces/UserIncludesInput.ts";
 import { toTeamResource } from "../mappers/toTeamResource.ts";
-import { findTeamIdsOfUsers } from "../repositories/findTeamIdsOfUsers.ts";
+import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
 
 /**
@@ -40,7 +40,10 @@ export async function userIncludesOf(
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const teamsOf = wanted.has("teams")
-        ? await findTeamIdsOfUsers(transaction, { userIds: input.users.map((user) => user.id) })
+        ? await findTeamIdsOfMembers(transaction, {
+            memberType: "user",
+            memberIds: input.users.map((user) => user.id),
+          })
         : new Map<string, string[]>();
       const roleIds: string[] = [];
       for (const user of input.users) {

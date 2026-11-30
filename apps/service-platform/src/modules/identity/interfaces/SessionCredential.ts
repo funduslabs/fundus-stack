@@ -1,6 +1,6 @@
 /**
  * The credential a request was authenticated with: a browser session.
- * Tokens (personal access, service account, OAuth) follow as further kinds.
+ * Bearer tokens are a `TokenCredential`.
  */
 export interface SessionCredential {
   /** Kind of credential. */

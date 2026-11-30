@@ -1,5 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
+import { sessionIdOf } from "../services/sessionIdOf.ts";
 
 /**
  * The attributes of a `sessions` resource; `current` marks the session of
@@ -12,7 +13,7 @@ export function toSessionAttributes(context: RequestContext, session: Session): 
     method: session.method,
     mfa: session.mfa,
     breakGlass: session.breakGlass,
-    current: context.principal?.credential.sessionId === session.id,
+    current: sessionIdOf(context) === session.id,
     authenticatedAt: session.authenticatedAt.toISOString(),
     lastActiveAt: session.lastActiveAt.toISOString(),
     userAgent: session.userAgent,

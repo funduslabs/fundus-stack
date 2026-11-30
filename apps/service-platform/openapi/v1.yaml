@@ -1396,7 +1396,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "The user's own tokens; to list yours, pass your own id. Admins see them to revoke tokens of others. Secrets are never listed."
+      description: "The user's own tokens; to list yours, pass your own id. Admins with `platform.manage_users` see them to revoke tokens of others; for anyone else the list is empty. Revoked tokens are left out; secrets are never listed."
       x-fundus-permission: user#view_credentials
     post:
       tags: [users]
@@ -1412,6 +1412,8 @@ paths:
             schema:
               "$ref": "#/components/schemas/PersonalAccessTokensCreateDocument"
       responses:
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "201":
           description: Created
           content:
@@ -1437,7 +1439,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else. The token carries no rights of its own; it identifies the user. To replace a token, create a new one and revoke the old."
+      description: "Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else; another id, or a caller without `platform.create_personal_access_token`, is 404. The token carries no rights of its own; it identifies the user. The secret is in `meta.secret` of this response only. Names are unique among your tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum. To replace a token, create a new one and revoke the old."
       x-fundus-permission: user#create_personal_access_token
       x-fundus-events: [token.created]
   "/organization/users/{id}/tokens/{tokenId}":
@@ -1461,7 +1463,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: Revokes the token at once. Users revoke their own; admins revoke anyone's.
+      description: "Revokes the token at once (`token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404."
       x-fundus-permission: user#manage_credentials
       x-fundus-events: [token.revoked]
   "/organization/users/{id}/applications":
@@ -3071,6 +3073,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "The service accounts the caller may see: with `platform.view_directory`, or a service account itself. `filter[status]` matches the shown status (`suspended` includes expired accounts)."
       x-fundus-permission: platform.view_directory
     post:
       tags: [service-accounts]
@@ -3085,6 +3088,8 @@ paths:
             schema:
               "$ref": "#/components/schemas/ServiceAccountsCreateDocument"
       responses:
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "201":
           description: Created
           content:
@@ -3104,6 +3109,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "`relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Without `platform.manage_service_accounts` the collection is 404. A new service account holds no permission until it is given roles or permissions; the `member` role is for users only."
       x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [service_account.created]
   "/organization/service-accounts/{id}":
@@ -3138,6 +3144,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "`status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`."
       x-fundus-permission: platform.view_directory
     patch:
       tags: [service-accounts]
@@ -3176,8 +3183,9 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "`status: suspended` refuses its tokens at once and `active` accepts them again (`service_account.suspended`, `service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422)."
       x-fundus-permission: platform.manage_service_accounts
-      x-fundus-events: [service_account.updated, service_account.suspended]
+      x-fundus-events: [service_account.updated, service_account.suspended, service_account.reactivated]
     delete:
       tags: [service-accounts]
       operationId: deleteServiceAccount
@@ -3186,6 +3194,8 @@ paths:
         - "$ref": "#/components/parameters/Id"
         - "$ref": "#/components/parameters/IfMatch"
       responses:
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
         "204":
           "$ref": "#/components/responses/NoContent"
         "404":
@@ -3196,6 +3206,7 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
+      description: "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`)."
       x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [service_account.deleted]
   "/organization/service-accounts/{id}/relationships/roles":
@@ -3269,13 +3280,11 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`)."
+      description: "Removes the roles; permissions the subject holds another way stay. Taking `owner` from a service account never leaves the organization without an owner, since only users count as its owners."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [role.unassigned]
   "/organization/service-accounts/{id}/relationships/permissions":
@@ -3319,15 +3328,13 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`)."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -3349,8 +3356,6 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
@@ -3390,6 +3395,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked tokens are left out; secrets are never listed."
       x-fundus-permission: platform.manage_service_accounts
     post:
       tags: [service-accounts]
@@ -3405,6 +3411,8 @@ paths:
             schema:
               "$ref": "#/components/schemas/ApiTokensCreateDocument"
       responses:
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "201":
           description: Created
           content:
@@ -3430,6 +3438,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "The secret is in `meta.secret` of this response only. A missing account, or one the caller may not manage, is 404. Token names are unique among the account's tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum."
       x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [token.created]
   "/organization/service-accounts/{id}/tokens/{tokenId}":
@@ -3453,6 +3462,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "Revokes the token at once (`token.revoked`, reason `revoked`). An unknown or revoked token is 404."
       x-fundus-permission: platform.manage_service_accounts
       x-fundus-events: [token.revoked]
   "/organization/applications":

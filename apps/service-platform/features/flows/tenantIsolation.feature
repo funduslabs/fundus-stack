@@ -20,6 +20,8 @@ Feature: Organizations stay apart
     And I remember the response value "/data/id" as "garyInvitation"
     And "gary" created the role "garyRole" with the permissions "platform.view_access" in "globex"
     And "gary" gave the role "garyRole" to the team "garyTeam" in "globex"
+    And the organization "globex" has the service account "garyBot"
+    And "gary" created the personal access token "garyCli" in "globex"
 
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
@@ -39,6 +41,9 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/users/{gary.id}/relationships/permissions  |
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/roles    |
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}              |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/roles |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions |
 
   Scenario Outline: Changing a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -56,6 +61,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/teams/{garyTeam.id} | { "data": { "type": "teams", "id": "{garyTeam.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/invitations/{garyInvitation} | { "data": { "type": "invitations", "id": "{garyInvitation}", "attributes": { "status": "revoked" } } } |
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
 
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -72,6 +78,9 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/reset  |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown        |
       | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}          |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens/{garyBot.tokenId} |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}/tokens/{garyCli.tokenId} |
 
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:
@@ -106,6 +115,24 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/roles      | roles       | {garyRole.id}         |
       | POST   | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions | permissions | platform.view_access |
       | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions | permissions | platform.view_access |
+      | POST   | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/roles | roles | {garyRole.id} |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/roles | roles | {garyRole.id} |
+      | POST   | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
+
+  Scenario Outline: Creating a token for a principal of another organization is not found
+    Given the request body is:
+      """
+      { "data": { "type": "<type>", "attributes": { "name": "stolen" } } }
+      """
+    When "alice" sends POST "<path>" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+    Examples:
+      | path                                                              | type                   |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens | api-tokens             |
+      | /api/platform/v1/organization/users/{gary.id}/tokens               | personal-access-tokens |
 
   Scenario: A role of another organization cannot be given
     Given the request body is:
@@ -168,6 +195,12 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=none" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={garyRole.id}" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/tokens" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/tokens" to tenant "acme"
     Then the response lists 0 resources
 
   Scenario: Webhooks get only their own organization's events

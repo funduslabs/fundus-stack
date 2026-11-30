@@ -10,6 +10,7 @@ import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
 import { findSession } from "../repositories/findSession.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { userRealmOf } from "./userRealmOf.ts";
+import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
  * Revokes one session of a user at once and emits `session.revoked`. A
@@ -27,7 +28,7 @@ export async function revokeUserSession(
     permission: "manage_credentials",
   });
   if (!permitted) throw notFoundError("The session");
-  const current = context.principal?.credential.sessionId === input.sessionId;
+  const current = sessionIdOf(context) === input.sessionId;
   await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {

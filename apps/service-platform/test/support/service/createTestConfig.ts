@@ -15,7 +15,8 @@ const TEST_WEBHOOK_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
  * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
  * of the run, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
- * has its own address), small rate limits, short durations so that expiry
+ * has its own address), small rate limits, a longest token lifetime,
+ * short durations so that expiry
  * and retries can be tested by waiting, and response validation on.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
@@ -44,6 +45,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       mfa: { issuer: "Fundus Test", encryptionKey: TEST_MFA_ENCRYPTION_KEY },
       webhooks: { encryptionKey: TEST_WEBHOOK_ENCRYPTION_KEY },
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
+      tokens: { maxLifetime: "400d" },
       durations: {
         signInCode: "5s",
         signInCodeResend: "1s",
@@ -57,6 +59,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         rateLimitWindow: "1m",
         signInAddressWindow: "1m",
         sessionActivity: "1m",
+        tokenActivity: "1m",
         readinessTimeout: "1s",
         startRetry: "200ms",
         outboxPoll: "100ms",

@@ -36,6 +36,13 @@
       "when": 1796023578738,
       "tag": "0004_roles_and_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796037844942,
+      "tag": "0005_service_accounts_and_tokens",
+      "breakpoints": true
     }
   ]
 }

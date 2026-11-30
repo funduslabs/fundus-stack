@@ -10,9 +10,9 @@ export interface AssignmentFixtureInput {
   readonly kind: "roles" | "permissions";
   /** Id of the role or permission. */
   readonly id: string;
-  /** `users` or `teams`. */
-  readonly holderType: "users" | "teams";
-  /** Id of the user or team. */
+  /** `users`, `teams` or `service-accounts`. */
+  readonly holderType: "users" | "teams" | "service-accounts";
+  /** Id of the user, team or service account. */
   readonly holderId: string;
   /** Teams only: also the members of every subteam. */
   readonly includeSubteams?: boolean;

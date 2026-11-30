@@ -4,11 +4,11 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { listSubjectAssignments, type Assignment } from "../../access/index.ts";
 import type { HolderAssignmentsInput } from "../interfaces/HolderAssignmentsInput.ts";
-import { findTeamById } from "../repositories/findTeamById.ts";
-import { findUserById } from "../repositories/findUserById.ts";
+import { holderDescription } from "./holderDescription.ts";
+import { holderFound } from "./holderFound.ts";
 
 /**
- * The roles or permissions given directly to a user or team. Needs
+ * The roles or permissions given directly to a user, team or service account. Needs
  * `platform.view_access`; a missing or denied subject is `404`.
  */
 export async function readHolderAssignments(
@@ -17,18 +17,14 @@ export async function readHolderAssignments(
 ): Promise<Assignment[]> {
   const tenantId = requestTenantOf(context).id;
   const { holder } = input;
-  const description = holder.type === "user" ? "The user" : "The team";
+  const description = holderDescription(holder);
   if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
     throw notFoundError(description);
   }
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      const exists =
-        holder.type === "user"
-          ? (await findUserById(transaction, { userId: holder.id })) !== undefined
-          : (await findTeamById(transaction, { teamId: holder.id })) !== undefined;
-      if (!exists) throw notFoundError(description);
+      if (!(await holderFound(context, { transaction, holder }))) throw notFoundError(description);
       return listSubjectAssignments(context, { transaction, subject: holder, kind: input.kind });
     },
   });

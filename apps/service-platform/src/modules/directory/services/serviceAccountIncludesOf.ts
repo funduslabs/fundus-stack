@@ -1,0 +1,79 @@
+import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
+import { hasTenantPermission, subjectOf } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { findRoleRows, loadRoles, toIncludedPermissions, toRoleResource } from "../../access/index.ts";
+import type { ServiceAccountIncludes } from "../interfaces/ServiceAccountIncludes.ts";
+import type { ServiceAccountIncludesInput } from "../interfaces/ServiceAccountIncludesInput.ts";
+import { toTeamResource } from "../mappers/toTeamResource.ts";
+import { toUserResource } from "../mappers/toUserResource.ts";
+import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
+import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
+import { findUsersByIds } from "../repositories/findUsersByIds.ts";
+import { accessLinkageOf } from "./accessLinkageOf.ts";
+
+/**
+ * The relationships and included resources `include` asks for on service
+ * accounts: their owners and teams (seen with `platform.view_directory` or
+ * by the account itself), the roles and permissions given to them directly
+ * and their effective permissions (seen by the account itself and with
+ * `platform.view_access`). What the caller may not see is left out.
+ */
+export async function serviceAccountIncludesOf(
+  context: RequestContext,
+  input: ServiceAccountIncludesInput,
+): Promise<ServiceAccountIncludes> {
+  const wanted = new Set(input.include);
+  if (wanted.size === 0 || input.serviceAccounts.length === 0)
+    return { relationships: new Map(), included: [] };
+  const caller = subjectOf(context);
+  const viewsAccess = await hasTenantPermission(context, { permission: "platform.view_access" });
+  const viewsDirectory = await hasTenantPermission(context, { permission: "platform.view_directory" });
+  const relationships = new Map<string, Record<string, unknown>>();
+  const included: JsonApiResource[] = [];
+  const roleIds: string[] = [];
+  const permissionIds: string[] = [];
+  const ownerIds = new Set<string>();
+  await withTenantTransaction(context, {
+    tenantId: requestTenantOf(context).id,
+    work: async (transaction) => {
+      const memberIds = input.serviceAccounts.map((serviceAccount) => serviceAccount.id);
+      const teamsOf = wanted.has("teams")
+        ? await findTeamIdsOfMembers(transaction, { memberType: "service_account", memberIds })
+        : new Map<string, string[]>();
+      const teamIds = new Set<string>();
+      for (const serviceAccount of input.serviceAccounts) {
+        const itself = caller?.type === "service_account" && caller.id === serviceAccount.id;
+        const linkage: Record<string, unknown> = {};
+        if (viewsDirectory || itself) {
+          if (wanted.has("owner")) ownerIds.add(serviceAccount.ownerId);
+          if (wanted.has("teams")) {
+            const ids = teamsOf.get(serviceAccount.id) ?? [];
+            for (const id of ids) teamIds.add(id);
+            linkage["teams"] = { data: ids.map((id) => ({ type: "teams", id })) };
+          }
+        }
+        if (viewsAccess || itself) {
+          const subject = { type: "service_account" as const, id: serviceAccount.id };
+          const access = await accessLinkageOf(context, { transaction, subject, wanted });
+          Object.assign(linkage, access.linkage);
+          roleIds.push(...access.roleIds);
+          permissionIds.push(...access.permissionIds);
+        }
+        relationships.set(serviceAccount.id, linkage);
+      }
+      for (const user of await findUsersByIds(transaction, { userIds: [...ownerIds] }))
+        included.push(toUserResource(context, user));
+      for (const team of await findTeamsByIds(transaction, { teamIds: [...teamIds] }))
+        included.push(toTeamResource(context, team));
+      const roles = await loadRoles(context, {
+        transaction,
+        rows: await findRoleRows(transaction, { roleIds: [...new Set(roleIds)] }),
+      });
+      for (const role of roles) included.push(toRoleResource(context, role));
+    },
+  });
+  included.push(...toIncludedPermissions(context, permissionIds));
+  return { relationships, included };
+}

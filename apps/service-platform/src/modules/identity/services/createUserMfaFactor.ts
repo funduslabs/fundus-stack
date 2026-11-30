@@ -53,7 +53,8 @@ export async function createUserMfaFactor(
         actor: { type: "user", id: subjectId },
         data: { factorId: factor.id },
       });
-      const email = context.principal?.email ?? "";
+      const principal = context.principal;
+      const email = principal?.type === "user" ? principal.email : "";
       return { factor, otpauthUri: toOtpauthUri(context, { email, secret }) };
     },
   });

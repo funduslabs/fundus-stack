@@ -1,4 +1,5 @@
 import type { SessionCredential } from "./SessionCredential.ts";
+import type { TokenCredential } from "./TokenCredential.ts";
 
 /**
  * A user of the request's tenant.
@@ -12,6 +13,6 @@ export interface UserPrincipal {
   readonly tenantId: string;
   /** The user's mail address. */
   readonly email: string;
-  /** How the request was authenticated. */
-  readonly credential: SessionCredential;
+  /** How the request was authenticated: a browser session or a personal access token. */
+  readonly credential: SessionCredential | TokenCredential;
 }

@@ -112,6 +112,13 @@ export const platformConfigSchema = z
         maxResends: z.number().int().nonnegative().default(3),
       })
       .prefault({}),
+    /** Personal access tokens and API tokens (ADR G-0012 §3). */
+    tokens: z
+      .object({
+        /** Longest lifetime of a new token, e.g. `90d`; tokens without `expiresAt` get it. Unset: tokens may never expire. */
+        maxLifetime: durationSchema.optional(),
+      })
+      .prefault({}),
     /** Limits of browser sessions. */
     sessions: z
       .object({
@@ -153,6 +160,8 @@ export const platformConfigSchema = z
         signInAddressWindow: durationSchema.prefault("10m"),
         /** How often `lastActiveAt` of a session is updated at most. */
         sessionActivity: durationSchema.prefault("1m"),
+        /** How often `lastUsedAt` of a personal access token or API token is updated at most. */
+        tokenActivity: durationSchema.prefault("1m"),
         /** How long a stored response is replayed for the same `Idempotency-Key`. */
         idempotencyKey: durationSchema.prefault("24h"),
         /** How long one readiness check may take before it counts as failed. */

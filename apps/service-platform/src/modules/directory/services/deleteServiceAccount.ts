@@ -1,0 +1,65 @@
+import { assertIfMatch } from "../../../http/jsonApi/assertIfMatch.ts";
+import { computeEtag } from "../../../http/jsonApi/computeEtag.ts";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  enqueueRelationshipDelete,
+  enqueueRelationshipWrite,
+} from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { removeSubjectAssignments } from "../../access/index.ts";
+import type { DeleteServiceAccountInput } from "../interfaces/DeleteServiceAccountInput.ts";
+import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
+import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
+import { loadManageableServiceAccount } from "./loadManageableServiceAccount.ts";
+import { removeMemberships } from "./removeMemberships.ts";
+
+/**
+ * Deletes a service account with its roles and permissions
+ * (`*.unassigned`), its team memberships (`team.member_removed`) and its
+ * SpiceDB relationships, and emits `service_account.deleted`; the identity
+ * module revokes its tokens on that event. Authentication refuses them at
+ * once, since the account is gone.
+ */
+export async function deleteServiceAccount(
+  context: RequestContext,
+  input: DeleteServiceAccountInput,
+): Promise<void> {
+  const tenantId = requestTenantOf(context).id;
+  const subject = { type: "service_account" as const, id: input.serviceAccountId };
+  await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction) => {
+      const serviceAccount = await loadManageableServiceAccount(context, { ...input, transaction });
+      if (serviceAccount === undefined) throw notFoundError("The service account");
+      assertIfMatch({
+        ifMatch: input.ifMatch,
+        currentEtag: computeEtag(toServiceAccountResource(context, serviceAccount)),
+      });
+      await removeSubjectAssignments(context, { transaction, subject });
+      await removeMemberships(context, { transaction, memberType: subject.type, memberId: subject.id });
+      await deleteServiceAccountRow(transaction, input);
+      await enqueueRelationshipWrite(transaction, {
+        updates: [
+          {
+            operation: "delete",
+            relationship: { resource: { type: "tenant", id: tenantId }, relation: "member", subject },
+          },
+        ],
+      });
+      await enqueueRelationshipDelete(transaction, {
+        filter: { resourceType: "service_account", resourceId: subject.id },
+      });
+      await emitEvent(transaction, {
+        type: "service_account.deleted",
+        actor: principalActorOf(context),
+        data: { serviceAccountId: subject.id },
+      });
+    },
+  });
+  await applyQueuedRelationships(context, { tenantId });
+}

@@ -1807,7 +1807,7 @@ export const operations = {
   /**
    * List a user's personal access tokens
    *
-   * The user's own tokens; to list yours, pass your own id. Admins see them to revoke tokens of others. Secrets are never listed.
+   * The user's own tokens; to list yours, pass your own id. Admins with `platform.manage_users` see them to revoke tokens of others; for anyone else the list is empty. Revoked tokens are left out; secrets are never listed.
    *
    * `GET /organization/users/{id}/tokens`
    */
@@ -1860,7 +1860,7 @@ export const operations = {
   /**
    * Create a personal access token for yourself
    *
-   * Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else. The token carries no rights of its own; it identifies the user. To replace a token, create a new one and revoke the old.
+   * Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else; another id, or a caller without `platform.create_personal_access_token`, is 404. The token carries no rights of its own; it identifies the user. The secret is in `meta.secret` of this response only. Names are unique among your tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum. To replace a token, create a new one and revoke the old.
    *
    * `POST /organization/users/{id}/tokens`
    */
@@ -1906,6 +1906,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
@@ -1934,7 +1942,7 @@ export const operations = {
   /**
    * Revoke a personal access token
    *
-   * Revokes the token at once. Users revoke their own; admins revoke anyone's.
+   * Revokes the token at once (`token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.
    *
    * `DELETE /organization/users/{id}/tokens/{tokenId}`
    */
@@ -4966,6 +4974,8 @@ export const operations = {
   /**
    * List service accounts
    *
+   * The service accounts the caller may see: with `platform.view_directory`, or a service account itself. `filter[status]` matches the shown status (`suspended` includes expired accounts).
+   *
    * `GET /organization/service-accounts`
    */
   listServiceAccounts: {
@@ -5016,6 +5026,8 @@ export const operations = {
   /**
    * Create a service account
    *
+   * `relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Without `platform.manage_service_accounts` the collection is 404. A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.
+   *
    * `POST /organization/service-accounts`
    */
   createServiceAccount: {
@@ -5059,6 +5071,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
@@ -5086,6 +5106,8 @@ export const operations = {
   },
   /**
    * Get a service account
+   *
+   * `status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`.
    *
    * `GET /organization/service-accounts/{id}`
    */
@@ -5138,6 +5160,8 @@ export const operations = {
   /**
    * Update, suspend or reactivate a service account
    *
+   * `status: suspended` refuses its tokens at once and `active` accepts them again (`service_account.suspended`, `service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).
+   *
    * `PATCH /organization/service-accounts/{id}`
    */
   updateServiceAccount: {
@@ -5147,7 +5171,7 @@ export const operations = {
     servers: ["https://{tenantHost}/api/platform/v1"],
     tags: ["service-accounts"],
     permission: "platform.manage_service_accounts",
-    events: ["service_account.updated", "service_account.suspended"],
+    events: ["service_account.updated", "service_account.suspended", "service_account.reactivated"],
     security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
     pathParameters: updateServiceAccountPathParametersSchema,
     headerParameters: updateServiceAccountHeaderParametersSchema,
@@ -5226,6 +5250,8 @@ export const operations = {
   /**
    * Delete a service account and revoke its tokens
    *
+   * Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`).
+   *
    * `DELETE /organization/service-accounts/{id}`
    */
   deleteServiceAccount: {
@@ -5266,6 +5292,14 @@ export const operations = {
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -5414,7 +5448,7 @@ export const operations = {
   /**
    * Take roles from a service account
    *
-   * Removes the roles; permissions the subject holds another way stay. The last owner cannot be removed (409 `last_owner`).
+   * Removes the roles; permissions the subject holds another way stay. Taking `owner` from a service account never leaves the organization without an owner, since only users count as its owners.
    *
    * `DELETE /organization/service-accounts/{id}/relationships/roles`
    */
@@ -5460,14 +5494,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -5537,7 +5563,7 @@ export const operations = {
   /**
    * Give permissions to a service account
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`).
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status.
    *
    * `POST /organization/service-accounts/{id}/relationships/permissions`
    */
@@ -5583,14 +5609,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -5667,14 +5685,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Rate limit exceeded (`code`: `rate_limited`).
        */
       "429": {
@@ -5686,6 +5696,8 @@ export const operations = {
   },
   /**
    * List a service account's tokens
+   *
+   * Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked tokens are left out; secrets are never listed.
    *
    * `GET /organization/service-accounts/{id}/tokens`
    */
@@ -5738,6 +5750,8 @@ export const operations = {
   /**
    * Create a token for a service account
    *
+   * The secret is in `meta.secret` of this response only. A missing account, or one the caller may not manage, is 404. Token names are unique among the account's tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum.
+   *
    * `POST /organization/service-accounts/{id}/tokens`
    */
   createServiceAccountToken: {
@@ -5782,6 +5796,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
@@ -5809,6 +5831,8 @@ export const operations = {
   },
   /**
    * Revoke a service-account token
+   *
+   * Revokes the token at once (`token.revoked`, reason `revoked`). An unknown or revoked token is 404.
    *
    * `DELETE /organization/service-accounts/{id}/tokens/{tokenId}`
    */

@@ -1,9 +1,10 @@
 /**
  * @file `Then` steps that inspect PostgreSQL (ADR G-0013 §3.8): the schema
  * the service migrated, its roles, row-level security, composite keys and
- * the outbox.
+ * the outbox, and that tokens are stored hashed.
  */
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { countMigrations } from "../../support/database/countMigrations.ts";
@@ -202,5 +203,23 @@ Then(
       rows.every((row) => row.attempts === 1),
       "A message was claimed more than once.",
     );
+  },
+);
+
+Then(
+  "tenant {string} stores the token {string} only as its hash",
+  async function (this: PlatformWorld, tenant: string, alias: string) {
+    const secret = this.values.get(`${alias}.token`) ?? "";
+    const tokenId = this.values.get(`${alias}.tokenId`) ?? "";
+    const rows = await queryAsTenant(
+      { url: applicationUrl(this), tenantId: requireTenant(this, tenant).id },
+      (transaction) =>
+        transaction<
+          { tokenHash: string; row: string }[]
+        >`select token_hash as "tokenHash", row_to_json(t)::text as row from platform.identity_token t where id = ${tokenId}`,
+    );
+    equal(rows.length, 1);
+    equal(rows[0]?.tokenHash, createHash("sha256").update(secret, "utf8").digest("base64url"));
+    ok(!(rows[0]?.row ?? "").includes(secret), "The token secret is stored in plain text.");
   },
 );

@@ -43,3 +43,18 @@ export { removeTeamPermissionsHandler } from "./handlers/removeTeamPermissionsHa
 export { removeTeamRolesHandler } from "./handlers/removeTeamRolesHandler.ts";
 export { removeUserPermissionsHandler } from "./handlers/removeUserPermissionsHandler.ts";
 export { removeUserRolesHandler } from "./handlers/removeUserRolesHandler.ts";
+
+export { addServiceAccountPermissionsHandler } from "./handlers/addServiceAccountPermissionsHandler.ts";
+export { addServiceAccountRolesHandler } from "./handlers/addServiceAccountRolesHandler.ts";
+export { createServiceAccountHandler } from "./handlers/createServiceAccountHandler.ts";
+export { deleteServiceAccountHandler } from "./handlers/deleteServiceAccountHandler.ts";
+export { getServiceAccountHandler } from "./handlers/getServiceAccountHandler.ts";
+export { listServiceAccountPermissionsHandler } from "./handlers/listServiceAccountPermissionsHandler.ts";
+export { listServiceAccountRolesHandler } from "./handlers/listServiceAccountRolesHandler.ts";
+export { listServiceAccountsHandler } from "./handlers/listServiceAccountsHandler.ts";
+export { removeServiceAccountPermissionsHandler } from "./handlers/removeServiceAccountPermissionsHandler.ts";
+export { removeServiceAccountRolesHandler } from "./handlers/removeServiceAccountRolesHandler.ts";
+export { updateServiceAccountHandler } from "./handlers/updateServiceAccountHandler.ts";
+export { serviceAccountStatusOf } from "./mappers/serviceAccountStatusOf.ts";
+export { findServiceAccountById } from "./repositories/findServiceAccountById.ts";
+export { suspendServiceAccountsOfOwner } from "./services/suspendServiceAccountsOfOwner.ts";

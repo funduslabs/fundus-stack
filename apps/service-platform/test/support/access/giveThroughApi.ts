@@ -5,8 +5,8 @@ import { requirePrincipal } from "../requirePrincipal.ts";
 import { requireTenant } from "../requireTenant.ts";
 
 /**
- * Gives a role or permission to a user or team through
- * `POST /organization/{users|teams}/{id}/relationships/{roles|permissions}`.
+ * Gives a role or permission to a user, team or service account through
+ * `POST /organization/{users|teams|service-accounts}/{id}/relationships/{roles|permissions}`.
  */
 export async function giveThroughApi(world: PlatformWorld, input: AssignmentFixtureInput): Promise<void> {
   await callAsClient({

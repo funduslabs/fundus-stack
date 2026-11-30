@@ -6,10 +6,11 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { giveAssignments, takeAssignments } from "../../access/index.ts";
 import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAssignmentsInput.ts";
 import { assertOwnerRemains } from "./assertOwnerRemains.ts";
+import { holderDescription } from "./holderDescription.ts";
 import { holderExists } from "./holderExists.ts";
 
 /**
- * Gives roles or permissions to a user or team, or takes them away
+ * Gives roles or permissions to a user, team or service account, or takes them away
  * (`relationships/roles`, `relationships/permissions`). Needs
  * `platform.manage_access`; a missing or denied subject is `404`. Taking
  * away the last owner is `409` `last_owner`, and nothing changes.
@@ -24,7 +25,7 @@ export async function changeHolderAssignments(
     tenantId,
     work: async (transaction) => {
       if (!(await holderExists(context, { transaction, holder: input.holder }))) {
-        throw notFoundError(input.holder.type === "user" ? "The user" : "The team");
+        throw notFoundError(holderDescription(input.holder));
       }
       const change = {
         transaction,

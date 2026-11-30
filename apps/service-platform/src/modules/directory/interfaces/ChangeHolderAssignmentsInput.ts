@@ -2,11 +2,11 @@ import type { AssignmentKind, LinkageEntry } from "../../access/index.ts";
 import type { AssignmentHolder } from "./AssignmentHolder.ts";
 
 /**
- * Roles or permissions to give to or take from a user or team, as the
+ * Roles or permissions to give to or take from a user, team or service account, as the
  * linkage document names them.
  */
 export interface ChangeHolderAssignmentsInput {
-  /** The user or team of the path. */
+  /** The user, team or service account of the path. */
   readonly holder: AssignmentHolder;
   /** Roles or permissions. */
   readonly kind: AssignmentKind;

@@ -1,0 +1,18 @@
+import type { RelationshipUpdate } from "../../../shared/clients/spicedb/index.ts";
+import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
+
+/**
+ * The change of a service account's tenant membership for its stored
+ * status: an active account is a member (every permission needs it), a
+ * suspended one is not. Its roles and permissions stay for a reactivation.
+ */
+export function toServiceAccountMembershipUpdate(serviceAccount: ServiceAccount): RelationshipUpdate {
+  return {
+    operation: serviceAccount.status === "active" ? "touch" : "delete",
+    relationship: {
+      resource: { type: "tenant", id: serviceAccount.tenantId },
+      relation: "member",
+      subject: { type: "service_account", id: serviceAccount.id },
+    },
+  };
+}
