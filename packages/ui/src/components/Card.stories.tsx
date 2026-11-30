@@ -83,3 +83,25 @@ export const Stats: Story = {
     </div>
   ),
 };
+
+export const Notched: Story = {
+  decorators: [(Story) => <div className="w-[44rem]">{Story()}</div>],
+  render: () => (
+    <div className="grid grid-cols-2 gap-3">
+      {[
+        {
+          title: "Gateway",
+          description: "Every tool call passes one gate, tied to a person and a permission.",
+        },
+        { title: "Audit trail", description: "Each call leaves a record that compliance can read back." },
+      ].map((feature) => (
+        <Card key={feature.title} variant="outline" notched>
+          <CardHeader title={feature.title} description={feature.description} />
+          <CardContent>
+            <div className="h-32" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  ),
+};

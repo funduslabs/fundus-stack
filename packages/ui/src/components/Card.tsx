@@ -4,15 +4,18 @@ import { cn } from "../lib/cn.ts";
 export interface CardProps extends ComponentProps<"div"> {
   /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */
   variant?: "raised" | "outline" | "sunken";
+  /** Cut the top-right corner (ADR 0012), for cards that introduce a feature or product. */
+  notched?: boolean;
 }
 
 /** A container that groups related content. */
-export function Card({ variant = "raised", className, ...props }: CardProps) {
+export function Card({ variant = "raised", notched = false, className, ...props }: CardProps) {
   return (
     <div
       data-slot="card"
       className={cn(
         "flex flex-col rounded-xl border text-fg",
+        notched && "notch",
         variant === "raised" && "border-border bg-surface shadow-card",
         variant === "outline" && "border-border bg-surface",
         variant === "sunken" && "border-border-subtle bg-surface-sunken shadow-sunken",

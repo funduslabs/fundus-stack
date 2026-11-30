@@ -54,6 +54,7 @@
     "@fontsource-variable/hanken-grotesk": "catalog:",
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/schibsted-grotesk": "catalog:",
+    "@fontsource-variable/space-grotesk": "catalog:",
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
     "@fundusstack/tsconfig": "workspace:*",
