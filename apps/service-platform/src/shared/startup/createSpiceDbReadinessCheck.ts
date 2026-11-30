@@ -1,5 +1,5 @@
-import { readSchema } from "../clients/spicedb/readSchema.ts";
-import type { ReadinessCheck } from "../interfaces/ReadinessCheck.ts";
+import { readSchema } from "@fundusstack/authz";
+import type { ReadinessCheck } from "@fundusstack/server";
 import { assertStepDone } from "./assertStepDone.ts";
 import type { ReadinessCheckContext } from "./interfaces/ReadinessCheckContext.ts";
 

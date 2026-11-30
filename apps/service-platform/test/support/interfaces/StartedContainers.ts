@@ -1,8 +1,6 @@
+import type { MailpitEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@fundusstack/testing";
 import type { StartedTestContainer } from "testcontainers";
-import type { MailpitEndpoint } from "./MailpitEndpoint.ts";
 import type { PostgresEndpoint } from "./PostgresEndpoint.ts";
-import type { SpiceDbEndpoint } from "./SpiceDbEndpoint.ts";
-import type { ValkeyEndpoint } from "./ValkeyEndpoint.ts";
 
 /**
  * The infrastructure containers of a test run and how to reach them.

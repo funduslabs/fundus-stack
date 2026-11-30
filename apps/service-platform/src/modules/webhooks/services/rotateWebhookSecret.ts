@@ -1,3 +1,4 @@
+import { createWebhookSecret } from "@fundusstack/events-server";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { encryptSecret } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
@@ -10,7 +11,6 @@ import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
-import { createWebhookSecret } from "./createWebhookSecret.ts";
 
 /**
  * Gives a subscription a new signing secret and emits

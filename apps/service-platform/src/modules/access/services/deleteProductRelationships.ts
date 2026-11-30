@@ -1,4 +1,4 @@
-import { readRelationships, writeRelationships } from "../../../shared/clients/spicedb/index.ts";
+import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";

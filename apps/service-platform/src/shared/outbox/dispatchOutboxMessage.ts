@@ -1,3 +1,4 @@
+import { dispatchOutboxMessage as dispatchMessage } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { ClaimedOutboxMessage } from "./interfaces/ClaimedOutboxMessage.ts";
 import { processOutboxMessage } from "./processOutboxMessage.ts";
@@ -12,21 +13,13 @@ export async function dispatchOutboxMessage(
   context: ApplicationContext,
   message: ClaimedOutboxMessage,
 ): Promise<void> {
-  try {
-    await processOutboxMessage(context, message);
-    await markOutboxMessageProcessed(context, message);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    context.logger.warn("outbox message failed", {
-      messageId: message.id,
-      attempts: message.attempts,
-      reason,
-    });
-    await markOutboxMessageFailed(context, { message, error: reason }).catch((failure: unknown) => {
-      context.logger.warn("outbox failure not recorded", {
-        messageId: message.id,
-        reason: failure instanceof Error ? failure.message : String(failure),
-      });
-    });
-  }
+  await dispatchMessage(
+    {
+      process: (claimed) => processOutboxMessage(context, claimed),
+      markProcessed: (claimed) => markOutboxMessageProcessed(context, claimed),
+      markFailed: (failure) => markOutboxMessageFailed(context, failure),
+      logger: context.logger,
+    },
+    message,
+  );
 }

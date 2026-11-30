@@ -5,10 +5,10 @@
  * formatter does not show attachments), and whatever a scenario changed in
  * the shared environment undone after it.
  */
+import { formatExchange } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
 import { cleanUpScenario } from "./cleanUpScenario.ts";
-import { formatExchange } from "./formatExchange.ts";
 import { initializeWorld } from "./initializeWorld.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";

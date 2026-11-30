@@ -1,5 +1,6 @@
+import type { Middleware } from "@fundusstack/server";
+import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
-import type { Middleware } from "../interfaces/Middleware.ts";
 
 /**
  * Limits the API requests of each client address to
@@ -7,7 +8,7 @@ import type { Middleware } from "../interfaces/Middleware.ts";
  * that a request is `429` `rate_limited` with `Retry-After` and the
  * `RateLimit` headers. Health and version are not counted.
  */
-export const rateLimitMiddleware: Middleware = async (context, next) => {
+export const rateLimitMiddleware: Middleware<RequestContext> = async (context, next) => {
   if (context.operation === undefined) return next(context);
   await enforceRateLimit(context, {
     policy: "client",

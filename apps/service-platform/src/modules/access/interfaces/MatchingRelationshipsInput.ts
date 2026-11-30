@@ -1,4 +1,4 @@
-import type { ReadRelationshipsInput } from "../../../shared/clients/spicedb/index.ts";
+import type { ReadRelationshipsInput } from "@fundusstack/authz";
 
 /**
  * A relationship read of the authorisation API, optionally limited to the

@@ -1,9 +1,9 @@
+import type { StoredRelationship } from "@fundusstack/authz";
 import {
   hasTenantPermission,
   permissionNotHeldError,
   productOf,
 } from "../../../shared/authorization/index.ts";
-import type { StoredRelationship } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { namespaceOf } from "../../../shared/products/index.ts";
 import type { IdPage } from "../interfaces/IdPage.ts";

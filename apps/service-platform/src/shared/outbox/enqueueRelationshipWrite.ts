@@ -1,5 +1,5 @@
+import type { WriteRelationshipsInput } from "@fundusstack/authz";
 import { createId } from "@fundusstack/core";
-import type { WriteRelationshipsInput } from "../clients/spicedb/interfaces/WriteRelationshipsInput.ts";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";
 

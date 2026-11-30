@@ -1,4 +1,4 @@
-import { lookupSubjects } from "../../../shared/clients/spicedb/index.ts";
+import { lookupSubjects } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { UserInTransactionInput } from "../interfaces/UserInTransactionInput.ts";
 import { listActiveUserIds } from "../repositories/listActiveUserIds.ts";

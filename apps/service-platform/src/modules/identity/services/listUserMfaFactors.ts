@@ -1,5 +1,5 @@
-import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
-import { readListPage } from "../../../http/jsonApi/readListPage.ts";
+import { readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
 import { hasResourcePermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

@@ -1,5 +1,5 @@
+import type { ReadinessCheck } from "@fundusstack/server";
 import type { RealtimeHub } from "../realtime/index.ts";
-import type { ReadinessCheck } from "../interfaces/ReadinessCheck.ts";
 import type { ValkeyReadinessInput } from "./interfaces/ValkeyReadinessInput.ts";
 
 /**

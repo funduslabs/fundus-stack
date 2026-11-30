@@ -1,5 +1,5 @@
+import { createResourceResult } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
 import { toUserResource } from "../../directory/index.ts";
 import { resetUserMfaFactor } from "../services/resetUserMfaFactor.ts";
 

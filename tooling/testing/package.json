@@ -1,0 +1,50 @@
+{
+  "name": "@fundusstack/testing",
+  "version": "0.0.0",
+  "description": "Black-box test setup of Fundus services: Testcontainers environment, service process, HTTP exchanges, Mailpit, generic Cucumber steps and the API coverage gate.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "tooling/testing"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
+  },
+  "dependencies": {
+    "@fundusstack/server": "workspace:^",
+    "testcontainers": "catalog:"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "catalog:",
+    "@fundusstack/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@cucumber/cucumber": "catalog:"
+  }
+}

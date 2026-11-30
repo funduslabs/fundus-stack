@@ -1,9 +1,8 @@
+import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { postWebhook } from "../clients/postWebhook.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { DeliveryTarget } from "../interfaces/DeliveryTarget.ts";
 import { signingSecretsOf } from "./signingSecretsOf.ts";
-import { signWebhook } from "./signWebhook.ts";
 
 /**
  * Posts the event of a delivery to its subscription with the Standard
@@ -22,7 +21,7 @@ export async function attemptDelivery(
     signWebhook({ secret, id: delivery.eventId, timestamp, body }),
   );
   try {
-    const responseStatus = await postWebhook(context, {
+    const responseStatus = await postWebhook({
       url: subscription.url,
       headers: {
         "content-type": "application/json",
@@ -31,6 +30,8 @@ export async function attemptDelivery(
         "webhook-signature": signatures.join(" "),
       },
       body,
+      allowedPrivateAddresses: context.config.webhooks.allowedPrivateAddresses,
+      timeoutMs: context.config.durations.webhookTimeout,
     });
     const delivered = responseStatus >= 200 && responseStatus < 300;
     return { responseStatus, error: delivered ? null : `The endpoint answered ${responseStatus}.` };

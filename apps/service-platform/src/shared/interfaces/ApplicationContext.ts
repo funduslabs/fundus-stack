@@ -1,8 +1,7 @@
-import type { Logger } from "@fundusstack/core";
+import type { SpiceDbConnection } from "@fundusstack/authz";
+import type { ServerApplication } from "@fundusstack/server";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
-import type { CompiledRoute } from "../../http/dispatcher/interfaces/CompiledRoute.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
-import type { SpiceDbConnection } from "../clients/spicedb/interfaces/SpiceDbConnection.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
 import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
 import type { ProductRegistry } from "../products/index.ts";
@@ -10,30 +9,19 @@ import type { SigningKeyCache } from "../signing/index.ts";
 import type { RateLimitStore } from "../rateLimits/index.ts";
 import type { RealtimeHub } from "../realtime/index.ts";
 import type { StartState } from "../startup/interfaces/StartState.ts";
-import type { BuildInfo } from "./BuildInfo.ts";
-import type { IdempotencyStore } from "./IdempotencyStore.ts";
-import type { ReadinessCheck } from "./ReadinessCheck.ts";
 
 /**
- * Everything the service creates once at start and shares between requests.
- * Created by the Nitro plugin.
+ * Everything the service creates once at start and shares between requests:
+ * what the HTTP layer of `@fundusstack/server` needs (logger, build, route
+ * table, readiness checks, idempotency store, server settings) and the
+ * platform's own dependencies. Created by the Nitro plugin.
  */
-export interface ApplicationContext {
+export interface ApplicationContext extends ServerApplication {
   /** The `platform` section of `fundus.config.yaml`. */
   readonly config: PlatformConfig;
-  /** The service logger; requests use a child with their ids. */
-  readonly logger: Logger;
-  /** Name and version reported by `/version`. */
-  readonly build: BuildInfo;
-  /** The route table compiled for matching, most specific first. */
-  readonly routes: readonly CompiledRoute[];
-  /** Checks that `/health/ready` runs; all must pass. */
-  readonly readinessChecks: readonly ReadinessCheck[];
-  /** Stored responses of requests with an `Idempotency-Key`. */
-  readonly idempotencyStore: IdempotencyStore;
   /** The connection pool of the application role; used through `withTenantTransaction`. */
   readonly database: PlatformDatabase;
-  /** Where SpiceDB is; used through `shared/clients/spicedb/`. */
+  /** Where SpiceDB is; used through `@fundusstack/authz`. */
   readonly spiceDb: SpiceDbConnection;
   /** The SMTP transport for sign-in codes and invitations. */
   readonly mailer: MailTransport;

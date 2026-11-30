@@ -1,3 +1,4 @@
+import { createWebhookSecret } from "@fundusstack/events-server";
 import { createId } from "@fundusstack/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { encryptSecret } from "../../../shared/crypto/index.ts";
@@ -10,7 +11,6 @@ import type { CreatedWebhookSubscription } from "../interfaces/CreatedWebhookSub
 import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhookSubscriptionInput.ts";
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
-import { createWebhookSecret } from "./createWebhookSecret.ts";
 
 /**
  * Subscribes an endpoint of the organization to event types with a new

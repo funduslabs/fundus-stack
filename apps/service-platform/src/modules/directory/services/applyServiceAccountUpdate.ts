@@ -1,5 +1,4 @@
-import { assertIfMatch } from "../../../http/jsonApi/assertIfMatch.ts";
-import { computeEtag } from "../../../http/jsonApi/computeEtag.ts";
+import { assertIfMatch, computeEtag } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";

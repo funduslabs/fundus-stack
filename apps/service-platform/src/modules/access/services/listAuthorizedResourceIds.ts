@@ -1,5 +1,5 @@
+import { lookupResources } from "@fundusstack/authz";
 import { subjectOf } from "../../../shared/authorization/index.ts";
-import { lookupResources } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";
 import type { IdPage } from "../interfaces/IdPage.ts";

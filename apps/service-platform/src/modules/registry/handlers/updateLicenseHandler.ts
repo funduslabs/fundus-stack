@@ -1,5 +1,5 @@
+import { createResourceResult } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
 import { toLicenseResource } from "../mappers/toLicenseResource.ts";
 import { licenseSeatsOf } from "../services/licenseSeatsOf.ts";
 import { updateLicense } from "../services/updateLicense.ts";

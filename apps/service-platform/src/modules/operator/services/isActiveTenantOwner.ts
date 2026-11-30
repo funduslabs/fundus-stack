@@ -1,4 +1,4 @@
-import { checkPermission } from "../../../shared/clients/spicedb/index.ts";
+import { checkPermission } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { OwnerCheckInput } from "../interfaces/OwnerCheckInput.ts";
 

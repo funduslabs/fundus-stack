@@ -1,9 +1,9 @@
+import { formatExchange } from "@fundusstack/testing";
+import type { HttpExchange } from "@fundusstack/testing";
 import { createTestClient } from "../createTestClient.ts";
-import { formatExchange } from "../formatExchange.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { FlowRequest } from "../interfaces/FlowRequest.ts";
 import type { AuthorizationFlowInput } from "../interfaces/AuthorizationFlowInput.ts";
-import type { HttpExchange } from "../interfaces/HttpExchange.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";
 import { requireTenant } from "../requireTenant.ts";

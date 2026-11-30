@@ -3,14 +3,13 @@
  * ("I") to a state through the API, so a feature can test the next step.
  * The sign-in id is remembered as `{signIn}`.
  */
+import { readJsonPointer, waitForMail } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { ScenarioPost } from "../../support/interfaces/ScenarioPost.ts";
 import type { ScenarioSignInInput } from "../../support/interfaces/ScenarioSignInInput.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
-import { waitForMail } from "../../support/mailpit/waitForMail.ts";
-import { readJsonPointer } from "../../support/readJsonPointer.ts";
 
 /** The mail address of an alias: its principal's, or the scenario address. */
 function emailOf(world: PlatformWorld, alias: string): string {

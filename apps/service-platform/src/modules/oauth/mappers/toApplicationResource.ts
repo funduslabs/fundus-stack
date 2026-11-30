@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { Application } from "../interfaces/Application.ts";
 

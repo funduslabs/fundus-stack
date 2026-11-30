@@ -2,14 +2,12 @@
  * @file `Then` steps on open event streams: which events a principal's
  * stream received, and their values.
  */
+import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { EventStream } from "../../support/interfaces/EventStream.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { readJsonPointer } from "../../support/readJsonPointer.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 /** How long a streamed event may take to arrive. */
 const EVENT_TIMEOUT_MS = 10_000;

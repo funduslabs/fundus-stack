@@ -1,4 +1,4 @@
-import type { SentRequest } from "./SentRequest.ts";
+import type { SentRequest } from "@fundusstack/testing";
 
 /**
  * A request that opens an event stream.

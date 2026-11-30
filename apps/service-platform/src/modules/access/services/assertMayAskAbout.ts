@@ -1,10 +1,10 @@
+import type { SubjectReference } from "@fundusstack/authz";
 import {
   hasTenantPermission,
   permissionNotHeldError,
   productOf,
   subjectOf,
 } from "../../../shared/authorization/index.ts";
-import type { SubjectReference } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 
 /**

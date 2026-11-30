@@ -1,4 +1,4 @@
-import { formatExchange } from "../formatExchange.ts";
+import { formatExchange } from "@fundusstack/testing";
 import type { ClientCall } from "../interfaces/ClientCall.ts";
 import { sendClientRequest } from "./sendClientRequest.ts";
 

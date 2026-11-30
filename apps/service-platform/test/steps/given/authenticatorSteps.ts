@@ -3,9 +3,9 @@
  * principal's enrolled app, or for a secret from an `enroll-mfa` response.
  * They remember the code as a value for the next request body.
  */
+import { interpolate } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { computeTotp } from "../../support/totp/computeTotp.ts";

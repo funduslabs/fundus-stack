@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
+import type { JsonApiResource } from "@fundusstack/server";
 import { defaultPlanOf, type RegisteredProduct } from "../../../shared/products/index.ts";
 import type { License } from "../interfaces/License.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";

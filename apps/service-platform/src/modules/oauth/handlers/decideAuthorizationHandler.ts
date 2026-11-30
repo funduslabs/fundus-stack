@@ -1,5 +1,5 @@
+import { createResourceResult } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
 import { toAuthorizationResource } from "../mappers/toAuthorizationResource.ts";
 import { decideAuthorization } from "../services/decideAuthorization.ts";
 

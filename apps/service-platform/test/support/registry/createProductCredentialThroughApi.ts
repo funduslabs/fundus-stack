@@ -1,5 +1,5 @@
+import { formatExchange } from "@fundusstack/testing";
 import { createTestClient } from "../createTestClient.ts";
-import { formatExchange } from "../formatExchange.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ProductCredentialInput } from "../interfaces/ProductCredentialInput.ts";

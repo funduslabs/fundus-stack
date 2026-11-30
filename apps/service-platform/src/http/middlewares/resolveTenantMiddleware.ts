@@ -1,7 +1,7 @@
+import type { Middleware } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
-import type { Middleware } from "../interfaces/Middleware.ts";
 import { classifyHost } from "./classifyHost.ts";
 import { servesServer } from "./servesServer.ts";
 
@@ -13,7 +13,7 @@ import { servesServer } from "./servesServer.ts";
  * the other host is `404` `not_found`; a suspended tenant's origin serves
  * nothing until an operator reactivates it.
  */
-export const resolveTenantMiddleware: Middleware = async (context, next) => {
+export const resolveTenantMiddleware: Middleware<RequestContext> = async (context, next) => {
   const operation = context.operation;
   if (operation === undefined) return next(context);
   const host = classifyHost(context.config, context.url.hostname);

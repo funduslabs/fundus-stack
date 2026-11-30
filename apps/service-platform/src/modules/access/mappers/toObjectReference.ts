@@ -1,4 +1,4 @@
-import type { ObjectReference } from "../../../shared/clients/spicedb/index.ts";
+import type { ObjectReference } from "@fundusstack/authz";
 
 /**
  * Reads an `ObjectRef` of the authorisation API, `<type>:<id>`; the

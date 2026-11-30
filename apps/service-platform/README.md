@@ -7,12 +7,14 @@ it, spec first ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/d
 
 ## Generated contract
 
-`scripts/generateContract.ts` reads the document and writes `src/generated/`:
+`scripts/generateContract.ts` runs the contract generator of
+`@fundusstack/server/contract`, which reads the document and writes
+`src/generated/`:
 
 | Path            | Contents                                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------------------- |
 | `schemas/`      | One zod schema per component schema, parameter set (path, query, header) and inline body or response      |
-| `interfaces/`   | One `z.infer` type per schema, plus the types of the route table (`OperationDefinition`, `OperationId`)   |
+| `interfaces/`   | One `z.infer` type per schema, plus `OperationId`; `OperationDefinition` comes from `@fundusstack/server` |
 | `operations.ts` | The route table: per `operationId` method, path, servers, permission, events, security, schemas, statuses |
 
 ```bash
@@ -21,9 +23,9 @@ pnpm generate:check    # regenerate and fail if src/generated differs from what 
 ```
 
 The generated files are committed and never edited by hand. The generator
-supports only the OpenAPI and JSON Schema constructs the document uses and
-fails with the location of anything else; extend it when the document needs
-more.
+supports only the OpenAPI and JSON Schema constructs the documents use and
+fails with the location of anything else; extend it in `@fundusstack/server`
+when the document needs more.
 
 ## Running the service
 
@@ -64,7 +66,7 @@ ADR G-0011 §5, §7 and §8, built in `src/shared/` and used by every module.
 | Tables            | In `platformSchema` (`src/shared/database/tables/`), named `<module>_<entity>`, defined in the module's `tables/`. A tenant table has `tenant_id`, keys that start with it (`primaryKey({ columns: [t.tenantId, t.id] })`, foreign keys on `(tenant_id, parent_id)`), `tenantIsolationPolicy()` and `.enableRLS()`; add `ALTER TABLE … FORCE ROW LEVEL SECURITY` to its migration by hand (Drizzle Kit does not).                        |
 | Tenant work       | A service runs every state change in `withTenantTransaction(context, { tenantId, work })` (`src/shared/database/`), which sets `app.tenant_id` for the transaction. Repositories get the `TenantTransaction` and still filter by `tenantId`.                                                                                                                                                                                             |
 | Outbox            | Inside the same transaction: `emitEvent(transaction, { type, actor, data })`, `enqueueRelationshipWrite(transaction, { updates })`, `enqueueRelationshipDelete(transaction, { filter })` (`src/shared/outbox/`). The dispatcher of every replica claims due messages (`FOR UPDATE SKIP LOCKED`, lease `durations.outboxLease`), retries with backoff (`durations.outboxRetry`, doubled) and sets them `dead` after `outbox.maxAttempts`. |
-| SpiceDB           | `src/shared/clients/spicedb/`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The schema (`composeSchema.ts`: base schema plus product fragments) is written at start and when manifests change.                                                                                                                                            |
+| SpiceDB           | `@fundusstack/authz`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The schema (`src/shared/authorization/composeSchema.ts`: base schema plus product fragments) is written at start and when manifests change.                                                                                                                            |
 | Tenant resolution | `resolveTenantMiddleware`: `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                             |
 
 ## Authorisation, events and webhooks
@@ -76,7 +78,7 @@ ADR G-0011 §7 and §8, ADR G-0012 §6 and §9.4. `organization` and
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Permissions      | `src/shared/authorization/`: `assertTenantPermission(context, { permission })` for operations on the organization or a collection (`member`, `platform.manage_users`, … as `tenant#platform_manage_users`), `hasResourcePermission(context, { resource, permission })` for one resource, `lookupPermittedIds(context, { resourceType, permission })` for lists. Fully consistent until ZedTokens are stored. Operators hold nothing in a tenant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Denied           | A missing or denied resource, and a denied operation on the organization or a collection, is `404` `not_found` (`notFoundError`). A single resource is loaded with the tenant filter first, then checked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Lists            | `readListPage` (`src/http/jsonApi/`) parses `sort` and `page[…]` and pages with keyset cursors; the repository reads only the ids SpiceDB returned (`LookupResources`) plus the `filter[…]` conditions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Lists            | `readListPage` (`@fundusstack/server`) parses `sort` and `page[…]` and pages with keyset cursors; the repository reads only the ids SpiceDB returned (`LookupResources`) plus the `filter[…]` conditions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ETag             | `createResourceResult` sets the `ETag` of the whole resource, also when `fields[…]` trims the document. An update locks the row, compares `If-Match` with `computeEtag` of the mapped resource (`412`) and checks `data.id` (`assertDocumentId`, `422`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | SpiceDB schema   | `composeSchema.ts`: one permission on `tenant` per permission of the catalogue (`catalogPermissions`: the platform's and, per product with a manifest, `<namespace>.use` and the declared ones; product permissions also need `licensed_<namespace>->principal`), `role`, `user`, `service_account`, `team`, `product`, then the products' fragments. Accepting an invitation writes `user#tenant`, `user#self`, `tenant#member` (and `tenant#owner`); deactivation deletes `tenant#member`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Relationships    | A service that queued relationship changes calls `applyQueuedRelationships(context, { tenantId })` after the commit, so the next request is authorised with them; what fails stays in the outbox.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -128,15 +130,19 @@ of the service process (`c8 report`, not a gate) and runs the API coverage
 gate. It is part of `pnpm check` and CI; the first run pulls the container
 images, later runs start in a few seconds.
 
-| Path                            | Contents                                                                                     |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                     |
-| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)       |
-| `features/system/`              | Health and version, outside the API document                                                 |
-| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, containers, the service process, HTTP and Mailpit helpers |
-| `test/steps/{given,when,then}/` | Generic steps                                                                                |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver                  |
-| `test/coverage/`                | Recording of every response and the API coverage gate                                        |
+| Path                            | Contents                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)  |
+| `features/system/`              | Health and version, outside the API document                                            |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers  |
+| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver             |
+| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate                 |
+
+Containers (SpiceDB, Valkey, Mailpit, pinned images), the service process,
+HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
+and the coverage gate come from `@fundusstack/testing`.
 
 Each Cucumber process starts PostgreSQL (with an owner and an application
 role, like an operator creates them), SpiceDB (in-memory datastore),
@@ -160,16 +166,12 @@ steps (ADR G-0013 §3.8); scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
-**API coverage gate** (`test/coverage/checkApiCoverage.ts`): every response
-of a scenario is recorded as operation, path template and status, and
-compared with `src/generated/operations.ts`. Every documented status of
-every operation must be hit (`default` and ranges are not counted). While
-service-platform is being built, `pnpm test` passes `--allow-pending`: an
-operation counts as built once a scenario received one of its documented
-success statuses (2xx or 3xx), and from then on all its documented statuses
-must be hit or the run fails; operations without a success yet are listed
-as pending. The flag is removed once every operation is built, which makes
-the gate the 100 % gate of ADR G-0013. The report also lists statuses
+**API coverage gate** (`test/coverage/checkApiCoverage.ts`, with
+`checkApiCoverage` of `@fundusstack/testing`): every response of a scenario
+is recorded as operation, path template and status, and compared with
+`src/generated/operations.ts`. Every documented status of every operation
+must be hit, or the run fails (ADR G-0013 §3.4; `default` and ranges are not
+counted, there is no exception list). The report also lists statuses
 received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
 
@@ -177,18 +179,20 @@ the details, `coverage/lines/` the line coverage report.
 
 Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one
 catch-all handler (`src/server.ts`) and one plugin (`src/plugin.ts`) that
-creates the application context. Everything else is the service's own code.
+creates the application context. The HTTP layer (request context,
+pipeline, dispatcher, generic middlewares, JSON:API, errors, health and
+version) is `@fundusstack/server`, the SpiceDB client
+`@fundusstack/authz`, the outbox dispatch step, polling workers and
+Standard Webhooks `@fundusstack/events-server`; the service composes them.
 
 | Path                        | Contents                                                                                                                                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/http/handleRequest.ts` | Request context, then middlewares in order, then the dispatcher                                                                                                                                                     |
-| `src/http/middlewares/`     | Request id and trace context, access log, errors, tenant, authentication, rate limits, `Idempotency-Key`                                                                                                            |
-| `src/http/dispatcher/`      | Route matching, validation with the generated schemas (406, 404, 400, 428, 415), response writing                                                                                                                   |
-| `src/http/jsonApi/`         | Documents, cursor pagination, `sort`/`filter`/`include`/`fields`, ETag, error documents                                                                                                                             |
-| `src/http/system/`          | Health and version                                                                                                                                                                                                  |
+| `src/http/handleRequest.ts` | Request context, then the middlewares in order (the generic ones of `@fundusstack/server` and the platform's), then the dispatcher                                                                                  |
+| `src/http/middlewares/`     | The platform's middlewares: product proxy, tenant from the host, authentication, rate limits                                                                                                                        |
+| `src/http/dispatcher/`      | Handler and input types of the platform's operations, the OAuth error codes for bodies that do not match the document                                                                                               |
 | `src/operationHandlers.ts`  | The handler of every `operationId`                                                                                                                                                                                  |
 | `src/config/`               | Schema and loading of the `platform` section                                                                                                                                                                        |
 | `src/modules/`              | Internal modules (`identity`, `directory`, `tenancy`, `access`, `registry`, `events`, `webhooks`, `operator`, `oauth`): `handlers/`, `services/`, `repositories/`, `mappers/`, `tables/`, `interfaces/`, `index.ts` |
 | `src/outboxConsumers.ts`    | What the modules do with outbox events and tasks (session revocation, webhook deliveries)                                                                                                                           |
-| `src/shared/`               | Application and request context, stores, `authorization/`, `database/`, `outbox/`, `clients/` (spicedb, mailer), `crypto/`, `rateLimits/`, `startup/`                                                               |
+| `src/shared/`               | Application and request context, stores, `authorization/`, `database/`, `outbox/`, `clients/` (mailer, valkey), `crypto/`, `rateLimits/`, `startup/`                                                                |
 | `migrations/`               | Drizzle migrations                                                                                                                                                                                                  |

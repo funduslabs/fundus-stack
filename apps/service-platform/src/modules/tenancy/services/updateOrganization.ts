@@ -1,6 +1,4 @@
-import { assertDocumentId } from "../../../http/jsonApi/assertDocumentId.ts";
-import { assertIfMatch } from "../../../http/jsonApi/assertIfMatch.ts";
-import { computeEtag } from "../../../http/jsonApi/computeEtag.ts";
+import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

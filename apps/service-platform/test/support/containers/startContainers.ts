@@ -1,8 +1,6 @@
+import { startMailpit, startSpiceDb, startValkey } from "@fundusstack/testing";
 import type { StartedContainers } from "../interfaces/StartedContainers.ts";
-import { startMailpit } from "./startMailpit.ts";
 import { startPostgres } from "./startPostgres.ts";
-import { startSpiceDb } from "./startSpiceDb.ts";
-import { startValkey } from "./startValkey.ts";
 
 /**
  * Starts PostgreSQL, SpiceDB, Valkey and Mailpit in parallel.

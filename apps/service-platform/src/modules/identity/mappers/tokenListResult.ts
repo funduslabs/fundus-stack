@@ -1,7 +1,5 @@
-import type { OperationResult } from "../../../http/dispatcher/interfaces/OperationResult.ts";
-import { applySparseFieldsets } from "../../../http/jsonApi/applySparseFieldsets.ts";
-import { createCollectionDocument } from "../../../http/jsonApi/createCollectionDocument.ts";
-import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
+import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
+import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { TokenListResultInput } from "../interfaces/TokenListResultInput.ts";
 import { toTokenResource } from "./toTokenResource.ts";

@@ -1,7 +1,5 @@
+import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { applySparseFieldsets } from "../../../http/jsonApi/applySparseFieldsets.ts";
-import { createCollectionDocument } from "../../../http/jsonApi/createCollectionDocument.ts";
-import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
 import { toAuthorizedApplicationResource } from "../mappers/toAuthorizedApplicationResource.ts";
 import { listUserApplications } from "../services/listUserApplications.ts";
 

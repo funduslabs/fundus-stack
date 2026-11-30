@@ -1,3 +1,4 @@
+import type { Middleware } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
 import type { Principal } from "../../modules/identity/index.ts";
 import { authorizeProductCall, forwardToProduct, mintProductJwt } from "../../modules/registry/index.ts";
@@ -6,7 +7,6 @@ import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/t
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
-import type { Middleware } from "../interfaces/Middleware.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { classifyHost } from "./classifyHost.ts";
 
@@ -28,7 +28,7 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * mints the product JWT and forwards the request with the trace context
  * and request id. The access log, outside, records it like any request.
  */
-export const proxyMiddleware: Middleware = async (context, next) => {
+export const proxyMiddleware: Middleware<RequestContext> = async (context, next) => {
   const match = PROXY_PATH.exec(context.url.pathname);
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next(context);

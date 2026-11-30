@@ -1,7 +1,6 @@
+import { pageRowsInMemory, readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
 import type { ListProductsQueryParameters } from "../../../generated/interfaces/ListProductsQueryParameters.ts";
-import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
-import { pageRowsInMemory } from "../../../http/jsonApi/pageRowsInMemory.ts";
-import { readListPage } from "../../../http/jsonApi/readListPage.ts";
 import { hasTenantPermission, holdsPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";

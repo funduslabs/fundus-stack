@@ -1,7 +1,5 @@
+import { createResourceResult, parseFieldsets, parseInclude } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
-import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
-import { parseInclude } from "../../../http/jsonApi/parseInclude.ts";
 import { toLicenseResource } from "../mappers/toLicenseResource.ts";
 import { includedProductsOf } from "../services/includedProductsOf.ts";
 import { licenseIncludes } from "../services/licenseIncludes.ts";

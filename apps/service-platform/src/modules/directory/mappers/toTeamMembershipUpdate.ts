@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "../../../shared/clients/spicedb/index.ts";
+import type { RelationshipUpdate } from "@fundusstack/authz";
 import type { TeamMembershipChangeInput } from "../interfaces/TeamMembershipChangeInput.ts";
 
 /**

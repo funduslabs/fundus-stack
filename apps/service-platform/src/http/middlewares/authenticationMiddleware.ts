@@ -1,5 +1,6 @@
+import type { Middleware } from "@fundusstack/server";
+import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { FundusError } from "@fundusstack/core";
-import type { Middleware } from "../interfaces/Middleware.ts";
 import { invalidTokenError } from "../../modules/oauth/index.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 
@@ -14,7 +15,7 @@ import { authenticateCredential } from "./authenticateCredential.ts";
  * operation that takes only OAuth access tokens (UserInfo) answers `401`
  * `invalid_token` with `WWW-Authenticate: Bearer` (RFC 6750).
  */
-export const authenticationMiddleware: Middleware = async (context, next) => {
+export const authenticationMiddleware: Middleware<RequestContext> = async (context, next) => {
   const security = context.operation?.security;
   if (security === undefined || security.length === 0) return next(context);
   const schemes = new Set(security.flat());

@@ -1,11 +1,11 @@
+import { compileRoutes, createMemoryIdempotencyStore } from "@fundusstack/server";
 import { createLogger } from "@fundusstack/core";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
+import { oAuthErrorSchema } from "../generated/schemas/oAuthErrorSchema.ts";
 import { operations } from "../generated/operations.ts";
-import { compileRoutes } from "../http/dispatcher/compileRoutes.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
-import { createMemoryIdempotencyStore } from "./createMemoryIdempotencyStore.ts";
 import { createProductRegistry } from "./products/index.ts";
 import { createRealtimeHub } from "./realtime/index.ts";
 import { createSigningKeyCache } from "./signing/index.ts";
@@ -19,6 +19,7 @@ import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck
 /**
  * Creates the application context once at start: loads the configuration
  * (failing fast when it is invalid), the logger, the compiled route table,
+ * the HTTP settings,
  * the stores, the database pool, the SpiceDB connection, the mail transport, the
  * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
  * (their manifests are read at start) and an empty signing key cache, with
@@ -46,6 +47,11 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
       createValkeyReadinessCheck({ realtime, timeoutMs: config.durations.readinessTimeout }),
     ],
     idempotencyStore: createMemoryIdempotencyStore(),
+    server: {
+      validateResponses: config.http.validateResponses,
+      trustedProxies: config.http.trustedProxies,
+      oauthErrors: { schema: oAuthErrorSchema, codes: oAuthErrorSchema.shape.error.options },
+    },
     mailer: createMailTransport(config),
     rateLimitStore: createMemoryRateLimitStore(),
     outboxConsumers: input.outboxConsumers,

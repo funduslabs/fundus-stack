@@ -35,13 +35,13 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 
 ## Layout
 
-| Path              | Contents                                                                  |
-| ----------------- | ------------------------------------------------------------------------- |
-| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008) |
-| `packages/`       | Production building blocks: `core` → `auth` → `ui`                        |
-| `tooling/`        | Development packages: `tsconfig`; build presets and testing planned       |
-| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                 |
-| `.agents/skills/` | Step-by-step workflows (see below)                                        |
+| Path              | Contents                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008)                        |
+| `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server` |
+| `tooling/`        | Development packages: `tsconfig`, `testing`; build presets planned                               |
+| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                        |
+| `.agents/skills/` | Step-by-step workflows (see below)                                                               |
 
 ## Reusable code becomes a module
 

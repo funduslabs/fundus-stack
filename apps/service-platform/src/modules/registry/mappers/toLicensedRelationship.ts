@@ -1,4 +1,4 @@
-import type { Relationship } from "../../../shared/clients/spicedb/index.ts";
+import type { Relationship } from "@fundusstack/authz";
 import { namespaceOf } from "../../../shared/products/index.ts";
 import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
 

@@ -1,4 +1,4 @@
-import type { SubjectReference } from "../../../shared/clients/spicedb/index.ts";
+import type { SubjectReference } from "@fundusstack/authz";
 import { toObjectReference } from "./toObjectReference.ts";
 
 /**

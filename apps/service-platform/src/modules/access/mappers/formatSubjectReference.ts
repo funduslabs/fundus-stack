@@ -1,4 +1,4 @@
-import type { SubjectReference } from "../../../shared/clients/spicedb/index.ts";
+import type { SubjectReference } from "@fundusstack/authz";
 
 /**
  * Writes a subject the way the authorisation API shows it:

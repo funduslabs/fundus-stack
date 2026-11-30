@@ -1,8 +1,8 @@
+import { containerImages } from "@fundusstack/testing";
+import type { StartedContainer } from "@fundusstack/testing";
 import { GenericContainer, Wait } from "testcontainers";
 import type { PostgresEndpoint } from "../interfaces/PostgresEndpoint.ts";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
 import { postgresUrl } from "../postgresUrl.ts";
-import { containerImages } from "./containerImages.ts";
 
 /** Port PostgreSQL listens on inside the container. */
 const POSTGRES_PORT = 5432;

@@ -1,3 +1,4 @@
+import { exponentialBackoff } from "@fundusstack/events-server";
 import { and, eq } from "drizzle-orm";
 import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 import { withOutboxDispatcherTransaction } from "../../database/withOutboxDispatcherTransaction.ts";
@@ -15,7 +16,10 @@ export async function markOutboxMessageFailed(
 ): Promise<void> {
   const { message, error } = input;
   const dead = message.attempts >= context.config.outbox.maxAttempts;
-  const delayMs = context.config.durations.outboxRetry * 2 ** (message.attempts - 1);
+  const delayMs = exponentialBackoff({
+    baseMs: context.config.durations.outboxRetry,
+    attempts: message.attempts,
+  });
   await withOutboxDispatcherTransaction(context, (database) =>
     database
       .update(outboxMessage)

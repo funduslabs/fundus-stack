@@ -1,3 +1,4 @@
+import { checkPermission } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
 import {
   hasResourcePermission,
@@ -5,7 +6,6 @@ import {
   notFoundError,
   permissionNotHeldError,
 } from "../../../shared/authorization/index.ts";
-import { checkPermission } from "../../../shared/clients/spicedb/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";

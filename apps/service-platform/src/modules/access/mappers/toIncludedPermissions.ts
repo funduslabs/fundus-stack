@@ -1,5 +1,5 @@
+import type { JsonApiResource } from "@fundusstack/server";
 import { findCatalogPermission } from "../../../shared/authorization/index.ts";
-import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { toPermissionResource } from "./toPermissionResource.ts";
 

@@ -1,5 +1,5 @@
+import { assertDocumentId } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
-import { assertDocumentId } from "../../../http/jsonApi/assertDocumentId.ts";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

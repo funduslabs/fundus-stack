@@ -1,6 +1,5 @@
+import { createResourceResult, parseFieldsets } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceResult } from "../../../http/jsonApi/createResourceResult.ts";
-import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
 import { toRecoveryCodeSetResource } from "../mappers/toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "../services/readUserRecoveryCodes.ts";
 

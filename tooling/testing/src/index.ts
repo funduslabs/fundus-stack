@@ -1,0 +1,57 @@
+/**
+ * @file Public API of `@fundusstack/testing`: the black-box test setup of a
+ * spec-first Fundus service (ADR G-0013 §3): containers and the service
+ * process, HTTP exchanges with an explicit `Host`, Mailpit, the generic
+ * Cucumber steps on responses, and the API coverage gate.
+ */
+export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
+export { createApiCallRecorder } from "./apiCoverage/createApiCallRecorder.ts";
+export { resetCoverage } from "./apiCoverage/resetCoverage.ts";
+export type { ApiCall } from "./apiCoverage/interfaces/ApiCall.ts";
+export type { ApiCallInput } from "./apiCoverage/interfaces/ApiCallInput.ts";
+export type { ApiCallRecorder } from "./apiCoverage/interfaces/ApiCallRecorder.ts";
+export type { ApiCoverage } from "./apiCoverage/interfaces/ApiCoverage.ts";
+export type { ApiCoverageInput } from "./apiCoverage/interfaces/ApiCoverageInput.ts";
+export type { OperationCoverage } from "./apiCoverage/interfaces/OperationCoverage.ts";
+
+export { containerImages } from "./containers/containerImages.ts";
+export { startMailpit } from "./containers/startMailpit.ts";
+export { startSpiceDb } from "./containers/startSpiceDb.ts";
+export { startValkey } from "./containers/startValkey.ts";
+export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
+export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
+export type { SpiceDbEndpoint } from "./interfaces/SpiceDbEndpoint.ts";
+export type { StartedContainer } from "./interfaces/StartedContainer.ts";
+export type { ValkeyEndpoint } from "./interfaces/ValkeyEndpoint.ts";
+
+export { findFreePort } from "./service/findFreePort.ts";
+export { startServiceProcess } from "./service/startServiceProcess.ts";
+export { stopProcess } from "./service/stopProcess.ts";
+export type { ServiceProcess } from "./interfaces/ServiceProcess.ts";
+export type { ServiceProcessInput } from "./interfaces/ServiceProcessInput.ts";
+
+export { formatExchange } from "./formatExchange.ts";
+export { interpolate } from "./http/interpolate.ts";
+export { sendHttpRequest } from "./http/sendHttpRequest.ts";
+export { toReceivedResponse } from "./http/toReceivedResponse.ts";
+export { listedIdsOf } from "./listedIdsOf.ts";
+export { readJsonPointer } from "./readJsonPointer.ts";
+export { requireLastExchange } from "./requireLastExchange.ts";
+export { waitUntil } from "./waitUntil.ts";
+export type { ExchangeWorld } from "./interfaces/ExchangeWorld.ts";
+export type { HttpExchange } from "./interfaces/HttpExchange.ts";
+export type { HttpRequestInput } from "./interfaces/HttpRequestInput.ts";
+export type { IncomingResponseInput } from "./interfaces/IncomingResponseInput.ts";
+export type { ReceivedResponse } from "./interfaces/ReceivedResponse.ts";
+export type { SentRequest } from "./interfaces/SentRequest.ts";
+export type { WaitOptions } from "./interfaces/WaitOptions.ts";
+
+export { deleteMail } from "./mailpit/deleteMail.ts";
+export { readMail } from "./mailpit/readMail.ts";
+export { searchMails } from "./mailpit/searchMails.ts";
+export { waitForMail } from "./mailpit/waitForMail.ts";
+export type { MailMessage } from "./interfaces/MailMessage.ts";
+export type { MailSearchInput } from "./mailpit/interfaces/MailSearchInput.ts";
+export type { MailpitSummary } from "./mailpit/interfaces/MailpitSummary.ts";
+
+export { defineResponseSteps } from "./steps/defineResponseSteps.ts";

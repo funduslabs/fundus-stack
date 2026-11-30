@@ -3,11 +3,10 @@
  * OAuth error format of `/auth/oauth/*`. The authorisation API
  * (`/authz/*`) answers its errors as plain `application/json`.
  */
+import { readJsonPointer, requireLastExchange } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { readJsonPointer } from "../../support/readJsonPointer.ts";
-import { requireLastExchange } from "../../support/requireLastExchange.ts";
 
 Then("the response is the error {string}", function (this: PlatformWorld, code: string) {
   const { response } = requireLastExchange(this);

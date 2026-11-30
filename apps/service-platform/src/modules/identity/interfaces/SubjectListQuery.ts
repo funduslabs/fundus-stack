@@ -1,4 +1,4 @@
-import type { ListRowsRequest } from "../../../http/jsonApi/interfaces/ListRowsRequest.ts";
+import type { ListRowsRequest } from "@fundusstack/server";
 
 /**
  * One page of the sessions, authenticator apps or tokens of a user or service account to read.

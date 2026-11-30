@@ -1,5 +1,5 @@
+import { lookupSubjects } from "@fundusstack/authz";
 import { authorizationConsistency } from "../../../shared/authorization/index.ts";
-import { lookupSubjects } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import type { License } from "../interfaces/License.ts";

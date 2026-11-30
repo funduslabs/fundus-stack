@@ -3,11 +3,11 @@
  * at the webhook receiver, created through the API, and the status the
  * receiver answers with, in general or at one path below the scenario's.
  */
+import { interpolate } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { interpolate } from "../../support/http/interpolate.ts";
 import { subscribeThroughApi } from "../../support/webhooks/subscribeThroughApi.ts";
 import { webhookReceiverPathOf } from "../../support/webhooks/webhookReceiverPathOf.ts";
 import { webhookReceiverUrlOf } from "../../support/webhooks/webhookReceiverUrlOf.ts";

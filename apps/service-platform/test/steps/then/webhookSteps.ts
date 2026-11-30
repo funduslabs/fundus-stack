@@ -2,15 +2,13 @@
  * @file `Then` steps on the webhook receiver: deliveries of the scenario by
  * event type, their body and their Standard Webhooks signature.
  */
+import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { verifyWebhookSignature } from "@fundusstack/events-server";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { readJsonPointer } from "../../support/readJsonPointer.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 import { scenarioDeliveriesOf } from "../../support/webhooks/scenarioDeliveriesOf.ts";
-import { verifyWebhookSignature } from "../../stubs/verifyWebhookSignature.ts";
 import { webhookReceiverPathOf } from "../../support/webhooks/webhookReceiverPathOf.ts";
 
 /** How long a delivery may take to arrive. */
@@ -87,7 +85,11 @@ Then(
 Then("the delivery is signed with the secret {string}", function (this: PlatformWorld, secret: string) {
   ok(this.lastDelivery, "No webhook delivery was received yet.");
   ok(
-    verifyWebhookSignature({ secret: interpolate(secret, this.values), delivery: this.lastDelivery }),
+    verifyWebhookSignature({
+      secret: interpolate(secret, this.values),
+      headers: this.lastDelivery.headers,
+      body: this.lastDelivery.body,
+    }),
     "The webhook signature does not verify.",
   );
 });
@@ -95,7 +97,11 @@ Then("the delivery is signed with the secret {string}", function (this: Platform
 Then("the delivery is not signed with the secret {string}", function (this: PlatformWorld, secret: string) {
   ok(this.lastDelivery, "No webhook delivery was received yet.");
   ok(
-    !verifyWebhookSignature({ secret: interpolate(secret, this.values), delivery: this.lastDelivery }),
+    !verifyWebhookSignature({
+      secret: interpolate(secret, this.values),
+      headers: this.lastDelivery.headers,
+      body: this.lastDelivery.body,
+    }),
     "The webhook delivery is signed with this secret.",
   );
 });

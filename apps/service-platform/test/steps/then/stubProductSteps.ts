@@ -3,13 +3,12 @@
  * JWT it verified against the platform's JWKS, which a product may forward
  * to the platform (`I remember the platform JWT as …`).
  */
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
 import { decodeProtectedHeader } from "jose";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 Then(
   "the stub product received {word} {string} with a valid platform JWT",

@@ -1,4 +1,4 @@
-import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
+import type { ListPage } from "@fundusstack/server";
 import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

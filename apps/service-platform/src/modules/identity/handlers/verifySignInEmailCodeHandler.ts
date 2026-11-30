@@ -1,5 +1,5 @@
+import { readCookie } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { readCookie } from "../../../http/cookies/readCookie.ts";
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { verifySignInEmailCode } from "../services/verifySignInEmailCode.ts";

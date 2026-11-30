@@ -2,13 +2,12 @@
  * @file `Then` steps that inspect SpiceDB: the schema the service wrote and
  * relationships the outbox dispatcher wrote.
  */
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { callTestSpiceDb } from "../../support/spiceDb/callTestSpiceDb.ts";
 import { hasRelationship } from "../../support/spiceDb/hasRelationship.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 Then("the SpiceDB schema defines {string}", async function (this: PlatformWorld, list: string) {
   const answer = await callTestSpiceDb(this.environment.spiceDb, { path: "/v1/schema/read", body: {} });

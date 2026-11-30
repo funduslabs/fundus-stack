@@ -1,7 +1,5 @@
+import { applySparseFieldsets, createResourceDocument, parseFieldsets } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { applySparseFieldsets } from "../../../http/jsonApi/applySparseFieldsets.ts";
-import { createResourceDocument } from "../../../http/jsonApi/createResourceDocument.ts";
-import { parseFieldsets } from "../../../http/jsonApi/parseFieldsets.ts";
 import {
   requestedIncludes,
   singleUserIncludes,

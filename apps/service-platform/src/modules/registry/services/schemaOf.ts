@@ -1,5 +1,5 @@
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
-import { composeSchema } from "../../../shared/clients/spicedb/index.ts";
+import { composeSchema } from "../../../shared/authorization/index.ts";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
 
 /**

@@ -1,5 +1,5 @@
+import type { SpiceDbContext } from "@fundusstack/authz";
 import type { PlatformConfig } from "../../../config/interfaces/PlatformConfig.ts";
-import type { SpiceDbContext } from "../../clients/spicedb/interfaces/SpiceDbContext.ts";
 import type { DatabaseContext } from "../../database/interfaces/DatabaseContext.ts";
 import type { StartState } from "./StartState.ts";
 

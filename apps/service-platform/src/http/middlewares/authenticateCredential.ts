@@ -1,3 +1,4 @@
+import { readBearerToken, readCookie } from "@fundusstack/server";
 import {
   authenticateProductJwt,
   authenticateSession,
@@ -8,8 +9,6 @@ import {
 } from "../../modules/identity/index.ts";
 import { authenticateOAuthAccessToken } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
-import { readCookie } from "../cookies/readCookie.ts";
-import { readBearerToken } from "./readBearerToken.ts";
 
 /** Prefix of OAuth access tokens. */
 const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";

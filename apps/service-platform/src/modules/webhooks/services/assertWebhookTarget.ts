@@ -1,8 +1,8 @@
+import { isForbiddenAddress } from "@fundusstack/events-server";
 import { isIP } from "node:net";
 import { FundusError } from "@fundusstack/core";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
-import { isForbiddenAddress } from "../clients/isForbiddenAddress.ts";
 
 /** An event type (`user.deactivated`), a namespace with `.*` (`user.*`), or `*`. */
 const EVENT_TYPE_PATTERN = /^(?:\*|[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*\.(?:[a-z][a-z0-9_]*|\*))$/u;

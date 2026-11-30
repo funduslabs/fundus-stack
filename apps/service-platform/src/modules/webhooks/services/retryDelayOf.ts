@@ -1,3 +1,4 @@
+import { exponentialBackoff } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 
 /**
@@ -5,5 +6,5 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
  * `durations.webhookRetry`, doubled with every further attempt.
  */
 export function retryDelayOf(context: ApplicationContext, attempts: number): number {
-  return context.config.durations.webhookRetry * 2 ** Math.max(0, attempts - 1);
+  return exponentialBackoff({ baseMs: context.config.durations.webhookRetry, attempts });
 }

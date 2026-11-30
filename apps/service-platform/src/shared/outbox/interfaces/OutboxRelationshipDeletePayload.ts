@@ -1,4 +1,4 @@
-import type { RelationshipFilter } from "../../clients/spicedb/interfaces/RelationshipFilter.ts";
+import type { RelationshipFilter } from "@fundusstack/authz";
 
 /**
  * An outbox message that deletes the SpiceDB relationships a filter

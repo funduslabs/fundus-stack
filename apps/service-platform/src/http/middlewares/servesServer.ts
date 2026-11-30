@@ -1,4 +1,4 @@
-import type { OperationDefinition } from "../../generated/interfaces/OperationDefinition.ts";
+import type { OperationDefinition } from "@fundusstack/server";
 
 /**
  * Whether the operation is served on the given server variable of the API

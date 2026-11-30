@@ -1,4 +1,4 @@
-import { lookupResources } from "../clients/spicedb/index.ts";
+import { lookupResources } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermittedResourcesInput } from "./interfaces/PermittedResourcesInput.ts";

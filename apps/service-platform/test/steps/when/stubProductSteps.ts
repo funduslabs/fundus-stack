@@ -2,8 +2,8 @@
  * @file `When` steps that call the stub product, the way a client uses a
  * token the platform issued.
  */
+import { interpolate } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 When(

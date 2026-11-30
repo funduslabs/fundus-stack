@@ -1,5 +1,5 @@
-import type { RelationshipUpdate } from "../../../shared/clients/spicedb/index.ts";
-import { readRelationships, writeRelationships } from "../../../shared/clients/spicedb/index.ts";
+import { readRelationships, writeRelationships } from "@fundusstack/authz";
+import type { RelationshipUpdate } from "@fundusstack/authz";
 import { permissionNotHeldError } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";

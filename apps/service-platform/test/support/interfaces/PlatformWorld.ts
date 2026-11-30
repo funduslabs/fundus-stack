@@ -1,12 +1,10 @@
+import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
 import type { EventStream } from "./EventStream.ts";
-import type { HttpExchange } from "./HttpExchange.ts";
-import type { MailMessage } from "./MailMessage.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
-import type { ServiceProcess } from "./ServiceProcess.ts";
 import type { Principal } from "./Principal.ts";
 import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestClient } from "./TestClient.ts";

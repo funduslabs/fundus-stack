@@ -1,4 +1,4 @@
-import type { SubjectReference } from "../clients/spicedb/index.ts";
+import type { SubjectReference } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 
 /**

@@ -1,7 +1,7 @@
+import { toReceivedResponse } from "@fundusstack/testing";
 import { request as httpRequest } from "node:http";
 import type { EventStream } from "../interfaces/EventStream.ts";
 import type { EventStreamRequest } from "../interfaces/EventStreamRequest.ts";
-import { toReceivedResponse } from "../http/toReceivedResponse.ts";
 
 /** The first comment of an open stream, sent once the service listens. */
 const CONNECTED = ": connected\n\n";

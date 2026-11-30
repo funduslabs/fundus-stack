@@ -1,5 +1,5 @@
+import { createResourceDocument } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createResourceDocument } from "../../../http/jsonApi/createResourceDocument.ts";
 import { toEventResource } from "../mappers/toEventResource.ts";
 import { publishEvent } from "../services/publishEvent.ts";
 

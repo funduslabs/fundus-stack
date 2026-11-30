@@ -1,5 +1,5 @@
+import { formatTraceparent } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
-import { formatTraceparent } from "../../../http/middlewares/formatTraceparent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ForwardInput } from "../interfaces/ForwardInput.ts";
 

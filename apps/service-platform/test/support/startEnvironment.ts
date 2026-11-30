@@ -1,3 +1,4 @@
+import { findFreePort } from "@fundusstack/testing";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +8,6 @@ import { startContainers } from "./containers/startContainers.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
 import { createTestClient } from "./createTestClient.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
-import { findFreePort } from "./service/findFreePort.ts";
 import { startService } from "./service/startService.ts";
 import { waitForReadiness } from "./service/waitForReadiness.ts";
 import { writeTestConfig } from "./service/writeTestConfig.ts";

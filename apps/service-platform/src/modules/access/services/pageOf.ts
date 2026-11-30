@@ -1,5 +1,4 @@
-import { decodeCursor } from "../../../http/jsonApi/decodeCursor.ts";
-import { encodeCursor } from "../../../http/jsonApi/encodeCursor.ts";
+import { decodeCursor, encodeCursor } from "@fundusstack/server";
 import type { IdPage } from "../interfaces/IdPage.ts";
 import type { PageOfInput } from "../interfaces/PageOfInput.ts";
 

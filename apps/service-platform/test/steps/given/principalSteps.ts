@@ -3,9 +3,9 @@
  * Sign-in steps that create principals with a session come with the
  * identity module.
  */
+import { interpolate } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { interpolate } from "../../support/http/interpolate.ts";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
 

@@ -1,4 +1,4 @@
-import { serializeCookie } from "../../../http/cookies/serializeCookie.ts";
+import { serializeCookie } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SessionCookieInput } from "../interfaces/SessionCookieInput.ts";
 import { sessionCookieNames } from "./sessionCookieNames.ts";

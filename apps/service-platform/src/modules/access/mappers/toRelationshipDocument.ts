@@ -1,4 +1,4 @@
-import type { StoredRelationship } from "../../../shared/clients/spicedb/index.ts";
+import type { StoredRelationship } from "@fundusstack/authz";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
 /**

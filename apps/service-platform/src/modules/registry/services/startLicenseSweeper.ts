@@ -1,4 +1,4 @@
-import { setTimeout as sleep } from "node:timers/promises";
+import { startPollingWorker } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { findDueLicenses } from "../repositories/findDueLicenses.ts";
@@ -15,28 +15,12 @@ const ROUND_SIZE = 50;
  * license keeps two from changing it twice.
  */
 export function startLicenseSweeper(context: ApplicationContext): BackgroundWorker {
-  const controller = new AbortController();
-  const loop = runLoop(context, controller.signal);
-  return {
-    stop: async () => {
-      controller.abort();
-      await loop;
-    },
-  };
-}
-
-/** The loop of the sweeper; ends when the signal aborts. */
-async function runLoop(context: ApplicationContext, signal: AbortSignal): Promise<void> {
-  while (!signal.aborted) {
-    const swept = await runRound(context).catch((error: unknown) => {
-      context.logger.warn("license sweep failed", {
-        reason: error instanceof Error ? error.message : String(error),
-      });
-      return 0;
-    });
-    if (swept === ROUND_SIZE) continue;
-    await sleep(context.config.durations.licenseSweep, undefined, { signal }).catch(() => {});
-  }
+  return startPollingWorker({
+    runRound: async () => ((await runRound(context)) === ROUND_SIZE ? "more" : "idle"),
+    intervalMs: context.config.durations.licenseSweep,
+    logger: context.logger,
+    failureMessage: "license sweep failed",
+  });
 }
 
 /** Sweeps one round of due licenses one after another; returns how many it found. */

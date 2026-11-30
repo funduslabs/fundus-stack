@@ -1,5 +1,5 @@
+import type { ReadRelationshipsFilter } from "@fundusstack/authz";
 import type { ListRelationshipsQueryParameters } from "../../../generated/interfaces/ListRelationshipsQueryParameters.ts";
-import type { ReadRelationshipsFilter } from "../../../shared/clients/spicedb/index.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 
 /**

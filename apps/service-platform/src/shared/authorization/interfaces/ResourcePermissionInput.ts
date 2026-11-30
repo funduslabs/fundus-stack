@@ -1,4 +1,4 @@
-import type { ObjectReference } from "../../clients/spicedb/index.ts";
+import type { ObjectReference } from "@fundusstack/authz";
 
 /**
  * Names a permission of the request's principal on one resource.

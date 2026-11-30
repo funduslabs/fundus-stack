@@ -1,10 +1,10 @@
-import type { HttpExchange } from "../interfaces/HttpExchange.ts";
+import { interpolate } from "@fundusstack/testing";
+import type { HttpExchange } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ScenarioRequestInput } from "../interfaces/ScenarioRequestInput.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";
 import { requireTenant } from "../requireTenant.ts";
 import { testBaseHost } from "../testBaseHost.ts";
-import { interpolate } from "./interpolate.ts";
 import { sendClientRequest } from "./sendClientRequest.ts";
 
 /** Content type of a body when the scenario set none. */

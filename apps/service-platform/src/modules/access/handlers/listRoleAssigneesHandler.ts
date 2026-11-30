@@ -1,5 +1,5 @@
+import { createCollectionDocument } from "@fundusstack/server";
 import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
-import { createCollectionDocument } from "../../../http/jsonApi/createCollectionDocument.ts";
 import { toAssigneeIdentifier } from "../mappers/toAssigneeIdentifier.ts";
 import { listRoleAssignees } from "../services/listRoleAssignees.ts";
 

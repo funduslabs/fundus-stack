@@ -1,12 +1,11 @@
 /**
  * @file `Then` steps on the JWKS and the access token of the last response.
  */
+import { interpolate, requireLastExchange } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { decodeJwt, decodeProtectedHeader } from "jose";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { requireLastExchange } from "../../support/requireLastExchange.ts";
 
 /** The key ids of the JWKS in the last response. */
 function keyIdsOf(world: PlatformWorld): string[] {

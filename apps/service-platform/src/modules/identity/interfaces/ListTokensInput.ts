@@ -1,4 +1,4 @@
-import type { ListQuery } from "../../../http/jsonApi/interfaces/ListQuery.ts";
+import type { ListQuery } from "@fundusstack/server";
 import type { TokenHolder } from "./TokenHolder.ts";
 
 /**

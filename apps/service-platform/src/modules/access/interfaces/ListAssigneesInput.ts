@@ -1,4 +1,4 @@
-import type { PageQuery } from "../../../http/jsonApi/interfaces/PageQuery.ts";
+import type { PageQuery } from "@fundusstack/server";
 
 /**
  * A page of the direct assignees of one role or permission.

@@ -1,4 +1,4 @@
-import { splitList } from "../../../http/jsonApi/splitList.ts";
+import { splitList } from "@fundusstack/server";
 
 /**
  * The relationships an `include` value names that are among the allowed

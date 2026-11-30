@@ -1,6 +1,5 @@
-import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
-import { parseFilters } from "../../../http/jsonApi/parseFilters.ts";
-import { readListPage } from "../../../http/jsonApi/readListPage.ts";
+import { parseFilters, readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";

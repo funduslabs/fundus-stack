@@ -26,7 +26,7 @@ packages/               production → @fundusstack/<name>
 tooling/                development → @fundusstack/<name>
   tsconfig/             strict TypeScript configs
   build/                Rsbuild and Module Federation presets
-  testing/              fake platform, test principal, test tenant
+  testing/              service test setup, generic steps, API coverage gate; fake platform planned
   create-fundus/        `pnpm create fundus`, with templates/product and templates/plugin
 deploy/
   compose/              platform for local product development

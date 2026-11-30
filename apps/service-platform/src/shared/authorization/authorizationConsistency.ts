@@ -1,4 +1,4 @@
-import type { Consistency } from "../clients/spicedb/index.ts";
+import type { Consistency } from "@fundusstack/authz";
 
 /**
  * Freshness of every permission check of a request. Fully consistent until

@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { RegistryContext } from "../../../shared/products/index.ts";
 import type { LicenseView } from "../interfaces/LicenseView.ts";
 import { toLicenseResource } from "./toLicenseResource.ts";

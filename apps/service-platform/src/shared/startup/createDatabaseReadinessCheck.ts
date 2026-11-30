@@ -1,5 +1,5 @@
+import type { ReadinessCheck } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
-import type { ReadinessCheck } from "../interfaces/ReadinessCheck.ts";
 import { assertStepDone } from "./assertStepDone.ts";
 import type { ReadinessCheckContext } from "./interfaces/ReadinessCheckContext.ts";
 import { withTimeout } from "./withTimeout.ts";

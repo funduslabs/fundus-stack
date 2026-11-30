@@ -1,4 +1,4 @@
-import { waitUntil } from "../waitUntil.ts";
+import { waitUntil } from "@fundusstack/testing";
 import { probeReadiness } from "./probeReadiness.ts";
 
 /** How long a service may take to become ready, in milliseconds. */

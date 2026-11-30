@@ -1,4 +1,4 @@
-import type { ListRowsRequest } from "../../../http/jsonApi/interfaces/ListRowsRequest.ts";
+import type { ListRowsRequest } from "@fundusstack/server";
 import type { ApplicationFilters } from "./ApplicationFilters.ts";
 
 /**

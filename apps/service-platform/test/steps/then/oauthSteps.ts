@@ -2,6 +2,7 @@
  * @file `Then` steps on OAuth redirects, ID tokens and how OAuth secrets
  * are stored.
  */
+import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
@@ -9,11 +10,8 @@ import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { queryAsTenant } from "../../support/database/queryAsTenant.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { requireLastExchange } from "../../support/requireLastExchange.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 /** The `Location` of the last response, or `meta.redirectUri` of a decision. */
 function redirectOf(world: PlatformWorld): URL {

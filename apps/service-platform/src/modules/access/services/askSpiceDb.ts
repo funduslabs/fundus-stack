@@ -1,4 +1,4 @@
-import { isSpiceDbInvalidArgument } from "../../../shared/clients/spicedb/index.ts";
+import { isSpiceDbInvalidArgument } from "@fundusstack/authz";
 import { invalidRequestError } from "./invalidRequestError.ts";
 
 /**

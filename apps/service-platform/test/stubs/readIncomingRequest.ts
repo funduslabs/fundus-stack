@@ -1,5 +1,5 @@
+import type { SentRequest } from "@fundusstack/testing";
 import type { IncomingMessage } from "node:http";
-import type { SentRequest } from "../support/interfaces/SentRequest.ts";
 
 /**
  * Reads method, path, headers and the whole body of a request a stub

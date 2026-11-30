@@ -6,13 +6,11 @@
  * a GET repeated until a value is reached, and waiting for time-based
  * behaviour (durations are short in tests).
  */
+import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
 import { setTimeout as sleep } from "node:timers/promises";
 import { When } from "@cucumber/cucumber";
-import { interpolate } from "../../support/http/interpolate.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { readJsonPointer } from "../../support/readJsonPointer.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 When("I send {word} {string}", async function (this: PlatformWorld, method: string, path: string) {
   await sendScenarioRequest(this, { method, path });

@@ -1,4 +1,4 @@
-import type { Relationship } from "../../../shared/clients/spicedb/index.ts";
+import type { Relationship } from "@fundusstack/authz";
 import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 

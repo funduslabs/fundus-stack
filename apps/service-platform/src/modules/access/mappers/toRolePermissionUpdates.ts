@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "../../../shared/clients/spicedb/index.ts";
+import type { RelationshipUpdate } from "@fundusstack/authz";
 import type { RolePermissionUpdatesInput } from "../interfaces/RolePermissionUpdatesInput.ts";
 
 /** The wildcards a role's permission relation holds, so that every assignee gains it. */

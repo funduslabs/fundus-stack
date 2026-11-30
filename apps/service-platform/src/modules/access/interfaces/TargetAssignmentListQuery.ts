@@ -1,4 +1,4 @@
-import type { SortField } from "../../../http/jsonApi/interfaces/SortField.ts";
+import type { SortField } from "@fundusstack/server";
 import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
 
 /**

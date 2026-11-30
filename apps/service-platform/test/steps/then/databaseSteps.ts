@@ -3,6 +3,7 @@
  * the service migrated, its roles, row-level security, composite keys and
  * the outbox, and that tokens are stored hashed.
  */
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
@@ -11,10 +12,8 @@ import { countMigrations } from "../../support/database/countMigrations.ts";
 import { queryAsTenant } from "../../support/database/queryAsTenant.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { useDatabase } from "../../support/database/useDatabase.ts";
-import { interpolate } from "../../support/http/interpolate.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { waitUntil } from "../../support/waitUntil.ts";
 
 Then(
   "the schema {string} has the tables {string}",

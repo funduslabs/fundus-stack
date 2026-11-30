@@ -1,9 +1,8 @@
+import { deleteMail, waitForMail } from "@fundusstack/testing";
 import { callAsClient } from "../http/callAsClient.ts";
 import type { AuthenticatorApp } from "../interfaces/AuthenticatorApp.ts";
 import type { SignInFlowInput } from "../interfaces/SignInFlowInput.ts";
 import type { SignInState } from "../interfaces/SignInState.ts";
-import { deleteMail } from "../mailpit/deleteMail.ts";
-import { waitForMail } from "../mailpit/waitForMail.ts";
 import { finishMfaStep } from "./finishMfaStep.ts";
 
 /** Subject of the mail with a sign-in code. */

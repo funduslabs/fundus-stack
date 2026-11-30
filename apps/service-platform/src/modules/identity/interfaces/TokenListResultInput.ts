@@ -1,4 +1,4 @@
-import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
+import type { ListPage } from "@fundusstack/server";
 import type { Token } from "./Token.ts";
 
 /**

@@ -228,28 +228,28 @@ Every product MUST:
 
 ## Shared building blocks
 
-| Package                      | Status    | What it gives every product                                                       |
-| ---------------------------- | --------- | --------------------------------------------------------------------------------- |
-| `@fundusstack/tsconfig`      | available | Strict TypeScript configs (development package in `tooling/`)                     |
-| `@fundusstack/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`  |
-| `@fundusstack/auth`          | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced) |
-| `@fundusstack/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)           |
-| `@fundusstack/config`        | available | Loads one section of `fundus.config.yaml`: secret references, durations           |
-| `@fundusstack/server`        | planned   | Nitro kit: JWT verification, errors, OpenAPI, OpenTelemetry, health, metrics      |
-| `@fundusstack/db`            | planned   | Drizzle setup, tenant-scoped repositories, row-level security, migrations         |
-| `@fundusstack/authz`         | planned   | Client for the platform's authorisation API, schema fragment helpers              |
-| `@fundusstack/identity`      | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)      |
-| `@fundusstack/events-server` | planned   | Outbox and Standard Webhooks dispatcher and receiver                              |
-| `@fundusstack/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                       |
-| `@fundusstack/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                 |
-| `@fundusstack/secrets`       | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                       |
-| `@fundusstack/connectors-*`  | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products               |
-| `@fundusstack/manifest`      | planned   | Product manifest schema and validation                                            |
-| `@fundusstack/module-sdk`    | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                            |
-| `@fundusstack/plugin-sdk`    | planned   | `defineUiPlugin()` for slot plugins                                               |
-| `@fundusstack/build`         | planned   | Development: Rsbuild and Module Federation presets                                |
-| `@fundusstack/testing`       | planned   | Development: fake platform, test principals and tenants, contract test suite      |
-| `create-fundus`              | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                   |
+| Package                      | Status    | What it gives every product                                                                                                                         |
+| ---------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fundusstack/tsconfig`      | available | Strict TypeScript configs (development package in `tooling/`)                                                                                       |
+| `@fundusstack/core`          | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`                                                                    |
+| `@fundusstack/auth`          | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                   |
+| `@fundusstack/ui`            | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                             |
+| `@fundusstack/config`        | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                             |
+| `@fundusstack/server`        | available | Contract generator, dispatcher, middlewares, JSON:API, errors, health, JWT via JWKS; OpenTelemetry and metrics planned                              |
+| `@fundusstack/authz`         | available | SpiceDB HTTP API client; client of the platform's authorisation API and schema fragment helpers planned                                             |
+| `@fundusstack/events-server` | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                        |
+| `@fundusstack/testing`       | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned |
+| `@fundusstack/db`            | planned   | Drizzle setup, tenant-scoped repositories, row-level security, migrations                                                                           |
+| `@fundusstack/identity`      | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                        |
+| `@fundusstack/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                         |
+| `@fundusstack/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                                                                                   |
+| `@fundusstack/secrets`       | planned   | Credentials from Vault, Key Vault, CyberArk; token exchange                                                                                         |
+| `@fundusstack/connectors-*`  | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                 |
+| `@fundusstack/manifest`      | planned   | Product manifest schema and validation                                                                                                              |
+| `@fundusstack/module-sdk`    | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                              |
+| `@fundusstack/plugin-sdk`    | planned   | `defineUiPlugin()` for slot plugins                                                                                                                 |
+| `@fundusstack/build`         | planned   | Development: Rsbuild and Module Federation presets                                                                                                  |
+| `create-fundus`              | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                                                                     |
 
 The platform itself is not a package: `apps/module-platform` and
 `apps/service-platform` in this repository, published as the image

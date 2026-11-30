@@ -1,4 +1,4 @@
-import { formatExchange } from "../formatExchange.ts";
+import { formatExchange } from "@fundusstack/testing";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { ApplicationStatusInput } from "../interfaces/ApplicationStatusInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
