@@ -6488,6 +6488,8 @@ export const operations = {
   /**
    * List webhook subscriptions
    *
+   * Without `platform.manage_webhooks` the list is empty. Default order: oldest first.
+   *
    * `GET /webhook/subscriptions`
    */
   listWebhookSubscriptions: {
@@ -6538,7 +6540,7 @@ export const operations = {
   /**
    * Subscribe an endpoint to events
    *
-   * Deliveries follow Standard Webhooks, signed with the returned secret. Without `platform.manage_webhooks` the answer is 404. `url` must be `http` or `https`, and each of `eventTypes` an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`).
+   * Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`).
    *
    * `POST /webhook/subscriptions`
    */
@@ -6670,6 +6672,8 @@ export const operations = {
   /**
    * Update, disable or enable a subscription
    *
+   * Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
+   *
    * `PATCH /webhook/subscriptions/{id}`
    */
   updateWebhookSubscription: {
@@ -6714,14 +6718,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
@@ -6757,6 +6753,8 @@ export const operations = {
   },
   /**
    * Delete a webhook subscription
+   *
+   * Deletes the subscription with its delivery log. Without `platform.manage_webhooks` the answer is 404.
    *
    * `DELETE /webhook/subscriptions/{id}`
    */
@@ -6803,6 +6801,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Rate limit exceeded (`code`: `rate_limited`).
        */
       "429": {
@@ -6815,7 +6821,7 @@ export const operations = {
   /**
    * Rotate the signing secret
    *
-   * The old secret keeps signing alongside the new one for 24 hours (multiple signatures, Standard Webhooks).
+   * The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Without `platform.manage_webhooks` the answer is 404.
    *
    * `POST /webhook/subscriptions/{id}/rotate-secret`
    */
@@ -6875,6 +6881,8 @@ export const operations = {
   },
   /**
    * List deliveries of the last 30 days
+   *
+   * The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Without `platform.manage_webhooks` the list is empty. Default order: newest first.
    *
    * `GET /webhook/deliveries`
    */
@@ -6977,7 +6985,7 @@ export const operations = {
   /**
    * Deliver the event again
    *
-   * Creates a new delivery with `redeliveryOf` pointing at this one.
+   * Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Without `platform.manage_webhooks` the answer is 404.
    *
    * `POST /webhook/deliveries/{id}/redeliver`
    */

@@ -1,10 +1,11 @@
-import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
 
 /**
  * The webhook subscriptions of a tenant (ADR G-0012 §9.4): an endpoint, the
  * event types it receives and the secret its deliveries are signed with,
- * encrypted with `platform.webhooks.encryptionKey`.
+ * encrypted with `platform.webhooks.encryptionKey`. After a rotation the
+ * previous secret keeps signing until `previous_secret_expires_at`.
  */
 export const webhooksSubscription = platformSchema
   .table(
@@ -28,6 +29,12 @@ export const webhooksSubscription = platformSchema
       disabledReason: text("disabled_reason", { enum: ["manual", "consecutive_failures"] }),
       /** The signing secret (`whsec_…`), AES-256-GCM encrypted. */
       secret: text("secret").notNull(),
+      /** The secret before the last rotation, encrypted; signs alongside until it expires. */
+      previousSecret: text("previous_secret"),
+      /** Until when the previous secret signs too. */
+      previousSecretExpiresAt: timestamp("previous_secret_expires_at", { withTimezone: true }),
+      /** Failed delivery attempts since the last successful one. */
+      consecutiveFailures: integer("consecutive_failures").notNull().default(0),
       /** When the subscription was created. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it last changed. */

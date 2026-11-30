@@ -2,6 +2,7 @@ import type { IWorld } from "@cucumber/cucumber";
 import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
+import type { EventStream } from "./EventStream.ts";
 import type { HttpExchange } from "./HttpExchange.ts";
 import type { MailMessage } from "./MailMessage.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
@@ -40,6 +41,10 @@ export interface PlatformWorld extends IWorld {
   lastProductRequest?: ProductRequest;
   /** The webhook delivery the last receiver step found. */
   lastDelivery?: WebhookDelivery;
+  /** Open event streams by the alias of the principal that opened them, closed after the scenario. */
+  eventStreams: Map<string, EventStream>;
+  /** The streamed event the last stream step found. */
+  lastStreamedEvent?: Readonly<Record<string, unknown>>;
   /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
   database?: string;
   /** Extra service processes the scenario started, stopped after it. */

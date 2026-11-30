@@ -10,4 +10,6 @@ export interface NewWebhookDelivery {
   readonly subscriptionId: string;
   /** The event. */
   readonly event: FundusEvent;
+  /** The delivery this one repeats, for a redelivery. */
+  readonly redeliveryOf?: string;
 }

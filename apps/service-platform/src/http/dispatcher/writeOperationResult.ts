@@ -7,13 +7,21 @@ import { validateResponse } from "./validateResponse.ts";
 /**
  * Writes a handler result as the response: the documented media type, the
  * handler's headers, and a strong `ETag` computed from `data` when the
- * documented response has an `ETag` header and the handler set none.
+ * documented response has an `ETag` header and the handler set none. A
+ * streamed result (server-sent events) is passed on unbuffered and
+ * uncached.
  */
 export function writeOperationResult(context: RequestContext, result: OperationResult): Response {
   if (context.config.http.validateResponses) validateResponse(context, result);
   const definition = context.operation?.responses[String(result.status)];
   const headers = new Headers(result.headers);
   for (const cookie of result.cookies ?? []) headers.append("set-cookie", cookie);
+  if (result.stream !== undefined) {
+    headers.set("content-type", definition?.contentType ?? "application/octet-stream");
+    headers.set("cache-control", "no-store");
+    headers.set("x-accel-buffering", "no");
+    return new Response(result.stream, { status: result.status, headers });
+  }
   if (result.document === undefined) return new Response(null, { status: result.status, headers });
   headers.set("content-type", definition?.contentType ?? jsonApiMediaType);
   if (definition?.headers.includes("ETag") && !headers.has("etag")) {

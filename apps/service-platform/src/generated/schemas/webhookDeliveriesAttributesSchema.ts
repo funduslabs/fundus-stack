@@ -18,6 +18,8 @@ export const webhookDeliveriesAttributesSchema = z.object({
    */
   eventType: z.string().optional(),
   /**
+   * `pending` until the first attempt, `succeeded` after a `2xx`, `failed` while a retry is due at `nextAttemptAt`, `dead` when no attempt follows (attempts used up, or the subscription was disabled).
+   *
    * Read-only: set by the server, ignored in requests.
    */
   status: z.enum(["pending", "succeeded", "failed", "dead"]).optional(),

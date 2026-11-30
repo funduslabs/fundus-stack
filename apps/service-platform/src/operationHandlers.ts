@@ -47,7 +47,7 @@ import {
   getJwksHandler,
   tokenHandler,
 } from "./modules/identity/index.ts";
-import { publishEventHandler } from "./modules/events/index.ts";
+import { publishEventHandler, streamEventsHandler } from "./modules/events/index.ts";
 import {
   createLicenseHandler,
   getLicenseHandler,
@@ -104,7 +104,17 @@ import {
   listTenantsHandler,
   updateOrganizationHandler,
 } from "./modules/tenancy/index.ts";
-import { createWebhookSubscriptionHandler } from "./modules/webhooks/index.ts";
+import {
+  createWebhookSubscriptionHandler,
+  deleteWebhookSubscriptionHandler,
+  getWebhookDeliveryHandler,
+  getWebhookSubscriptionHandler,
+  listWebhookDeliveriesHandler,
+  listWebhookSubscriptionsHandler,
+  redeliverWebhookHandler,
+  rotateWebhookSecretHandler,
+  updateWebhookSubscriptionHandler,
+} from "./modules/webhooks/index.ts";
 import type { OperationHandlers } from "./http/dispatcher/interfaces/OperationHandlers.ts";
 
 /**
@@ -213,21 +223,21 @@ export const operationHandlers: OperationHandlers = {
   createLicense: createLicenseHandler,
   getLicense: getLicenseHandler,
   updateLicense: updateLicenseHandler,
-  listWebhookSubscriptions: notImplemented,
+  listWebhookSubscriptions: listWebhookSubscriptionsHandler,
   createWebhookSubscription: createWebhookSubscriptionHandler,
-  getWebhookSubscription: notImplemented,
-  updateWebhookSubscription: notImplemented,
-  deleteWebhookSubscription: notImplemented,
-  rotateWebhookSecret: notImplemented,
-  listWebhookDeliveries: notImplemented,
-  getWebhookDelivery: notImplemented,
-  redeliverWebhook: notImplemented,
+  getWebhookSubscription: getWebhookSubscriptionHandler,
+  updateWebhookSubscription: updateWebhookSubscriptionHandler,
+  deleteWebhookSubscription: deleteWebhookSubscriptionHandler,
+  rotateWebhookSecret: rotateWebhookSecretHandler,
+  listWebhookDeliveries: listWebhookDeliveriesHandler,
+  getWebhookDelivery: getWebhookDeliveryHandler,
+  redeliverWebhook: redeliverWebhookHandler,
   evaluate: evaluateHandler,
   listAuthorizedResources: listAuthorizedResourcesHandler,
   listRelationships: listRelationshipsHandler,
   updateRelationships: updateRelationshipsHandler,
   deleteRelationships: deleteRelationshipsHandler,
-  streamEvents: notImplemented,
+  streamEvents: streamEventsHandler,
   publishEvent: publishEventHandler,
   listTenants: listTenantsHandler,
   createTenant: createTenantHandler,

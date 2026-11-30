@@ -1,0 +1,165 @@
+Feature: Update, disable or enable a webhook subscription
+  Admins with `platform.manage_webhooks` change a subscription's endpoint,
+  description and event types, or disable and enable it, with the ETag
+  they last read. Changes emit `webhook_subscription.updated`; disabling
+  also emits `webhook_subscription.disabled`, and a disabled subscription
+  receives nothing.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "webhook_subscription.*" as "watcher"
+    And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "user.*" as "hook"
+    And "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+
+  Scenario: An owner changes the endpoint and the event types
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "{webhookReceiver}/moved", "description": "SIEM", "eventTypes": ["team.*"] } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/url" is "{webhookReceiver}/moved"
+    And the response value "/data/attributes/description" is "SIEM"
+    And the response value "/data/attributes/eventTypes" is "[\"team.*\"]"
+    And the response has the header "ETag"
+    And the response matches the documented schema
+    And the webhook receiver receives a delivery of "webhook_subscription.updated" whose "/data/webhookSubscriptionId" is "{hook}"
+    And the delivery value "/data/changed" is "[\"url\",\"description\",\"eventTypes\"]"
+    Given "alice" created the team "moved" in "acme"
+    Then the webhook receiver receives a delivery of "team.created" at "/moved"
+
+  Scenario: A disabled subscription receives nothing until it is enabled again
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/status" is "disabled"
+    And the response value "/data/attributes/disabledReason" is "manual"
+    And the webhook receiver receives a delivery of "webhook_subscription.disabled" whose "/data/webhookSubscriptionId" is "{hook}"
+    And the delivery value "/data/reason" is "manual"
+    And I remember the response header "ETag" as "disabled"
+    Given the organization "acme" has the member "bob"
+    Then the webhook receiver receives no delivery of "user.created"
+    Given the request header "If-Match" is "{disabled}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "active" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/status" is "active"
+    And the response value "/data/attributes/disabledReason" is "null"
+    Given the organization "acme" has the member "carol"
+    Then the webhook receiver receives a delivery of "user.created" at "/hook"
+
+  Scenario: Nothing changed emits nothing
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["user.*"] } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 200
+    And the response header "ETag" is "{etag}"
+    And the webhook receiver receives no delivery of "webhook_subscription.updated"
+
+  Scenario: A private address is refused
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "http://169.254.169.254/latest/meta-data" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/url"
+    And the response matches the documented schema
+
+  Scenario: An event type that is none is refused
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["*", "user."] } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/attributes/eventTypes/1"
+
+  Scenario: A document for another subscription is refused
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{watcher}", "attributes": { "description": "x" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/id"
+
+  Scenario: A stale ETag is refused
+    Given the request header "If-Match" is "\"stale\""
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "description": "x" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 412
+    And the response is the error "precondition_failed"
+    And the response matches the documented schema
+
+  Scenario: A change without If-Match is refused
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "description": "x" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 428
+    And the response is the error "precondition_required"
+    And the response matches the documented schema
+
+  Scenario: An unknown subscription is not found
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "whs_unknown", "attributes": { "description": "x" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/whs_unknown" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: A member without the permission gets not found
+    Given the organization "acme" has the member "bob"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
+      """
+    When "bob" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: Without a session nobody changes it
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
+      """
+    When I send PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"

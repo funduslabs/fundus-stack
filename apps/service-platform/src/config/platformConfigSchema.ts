@@ -97,12 +97,31 @@ export const platformConfigSchema = z
         .string()
         .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
     }),
+    /** Valkey: realtime fan-out between replicas (pub/sub, ADR G-0011 §8.7). */
+    valkey: z.object({
+      /** Connection URL, `redis://[user:password@]host:port[/db]`; a reference such as `${env:NAME}` when it holds a password. */
+      url: z.string().min(1),
+    }),
     /** Tenant webhooks (ADR G-0012 §9.4). */
     webhooks: z.object({
       /** Base64 of 32 random bytes; encrypts the signing secrets of subscriptions at rest. A reference such as `${env:NAME}`. */
       encryptionKey: z
         .string()
         .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+      /** Attempts of one delivery before it is `dead`; retries wait `durations.webhookRetry`, doubled each time. */
+      maxAttempts: z.number().int().positive().default(8),
+      /** Failed attempts in a row after which a subscription disables itself (`consecutive_failures`). */
+      disableAfterFailures: z.number().int().positive().default(50),
+      /** Deliveries one replica attempts at the same time. */
+      concurrency: z.number().int().positive().default(10),
+      /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
+      allowHttp: z.boolean().default(false),
+      /**
+       * Private, loopback and link-local addresses endpoints may still resolve to
+       * (exact IP addresses). Every other such address is refused, at subscription
+       * time for IP literals and at connection time for host names.
+       */
+      allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
     }),
     /**
      * The products of the installation (ADR G-0011 §3.4, ADR G-0012 §12):
@@ -203,6 +222,16 @@ export const platformConfigSchema = z
         outboxRetry: durationSchema.prefault("5s"),
         /** How long a webhook endpoint may take to answer a delivery. */
         webhookTimeout: durationSchema.prefault("10s"),
+        /** Delay before the first retry of a failed delivery; doubles with every attempt. */
+        webhookRetry: durationSchema.prefault("30s"),
+        /** Pause of the delivery worker when no delivery was due. */
+        webhookPoll: durationSchema.prefault("1s"),
+        /** How long the previous secret keeps signing after a rotation. */
+        webhookSecretOverlap: durationSchema.prefault("24h"),
+        /** How long deliveries are kept and listed. */
+        webhookRetention: durationSchema.prefault("30d"),
+        /** Interval of the keep-alive comment on open event streams. */
+        eventStreamHeartbeat: durationSchema.prefault("25s"),
         /** How long a signing key signs before the next one takes over. */
         signingKeyRotation: durationSchema.prefault("30d"),
         /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */

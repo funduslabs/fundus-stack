@@ -1,6 +1,8 @@
 Feature: Subscribe an endpoint to events
   Admins with `platform.manage_webhooks` (owners for now) subscribe an
-  endpoint to event types of their organization. The signing secret is
+  endpoint to event types of their organization. Endpoints on private,
+  loopback or link-local addresses are refused unless allowed (the test
+  configuration allows 127.0.0.1, where the webhook receiver runs). The signing secret is
   returned once; every matching event is posted to the endpoint, signed
   with it (Standard Webhooks), and retried while the endpoint fails.
 
@@ -57,6 +59,16 @@ Feature: Subscribe an endpoint to events
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/url"
     And the response matches the documented schema
+
+  Scenario: An endpoint on a private address is refused
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "http://10.0.0.5/hook", "eventTypes": ["*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/url"
 
   Scenario: An event type that is none is refused
     Given the request body is:

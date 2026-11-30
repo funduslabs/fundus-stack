@@ -22,8 +22,7 @@ Feature: Invite someone by email
     And the response matches the documented schema
     And I remember the response value "/data/id" as "invitation"
     And "carol" receives a mail with the subject "You are invited to acme"
-    And the webhook receiver receives a delivery of "user.invited"
-    And the delivery value "/data/invitationId" is "{invitation}"
+    And the webhook receiver receives a delivery of "user.invited" whose "/data/invitationId" is "{invitation}"
     Given "carol" accepted the invitation to "acme"
     When "alice" sends GET "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
     Then the response value "/data/attributes/status" is "accepted"

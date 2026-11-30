@@ -15,8 +15,8 @@ import { createWebhookSecret } from "./createWebhookSecret.ts";
 /**
  * Subscribes an endpoint of the organization to event types with a new
  * signing secret and emits `webhook_subscription.created`. Needs
- * `platform.manage_webhooks` (else `404`); an unusable URL or event type is
- * `422`.
+ * `platform.manage_webhooks` (else `404`); an unusable URL (see
+ * `assertWebhookTarget`) or event type is `422`.
  */
 export async function createWebhookSubscription(
   context: RequestContext,
@@ -24,7 +24,7 @@ export async function createWebhookSubscription(
 ): Promise<CreatedWebhookSubscription> {
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
-  assertWebhookTarget(input);
+  assertWebhookTarget(context, input);
   const secret = createWebhookSecret();
   const status = input.status ?? "active";
   const subscription = await withTenantTransaction(context, {

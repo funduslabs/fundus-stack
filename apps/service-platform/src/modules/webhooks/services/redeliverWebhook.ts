@@ -1,0 +1,57 @@
+import { createId, FundusError } from "@fundusstack/core";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { DeliveryIdInput } from "../interfaces/DeliveryIdInput.ts";
+import type { Redelivery } from "../interfaces/Redelivery.ts";
+import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";
+import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
+import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
+import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
+
+/**
+ * Schedules the event of a kept delivery again as a new delivery
+ * (`redeliveryOf`), due at once, with the same `webhook-id`, so receivers
+ * that already handled it can ignore it. A disabled subscription is `409`
+ * `subscription_disabled`; a missing delivery, or any without
+ * `platform.manage_webhooks`, `404`.
+ */
+export async function redeliverWebhook(
+  context: RequestContext,
+  input: DeliveryIdInput,
+): Promise<WebhookDelivery> {
+  const tenantId = requestTenantOf(context).id;
+  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook delivery");
+  const redelivery = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<Redelivery> => {
+      const original = await findWebhookDelivery(transaction, {
+        deliveryId: input.deliveryId,
+        createdAfter: deliveryRetentionStartOf(context),
+      });
+      if (original === undefined) return { kind: "not_found" };
+      const subscription = await lockWebhookSubscription(transaction, {
+        subscriptionId: original.subscriptionId,
+      });
+      if (subscription?.status !== "active") return { kind: "subscription_disabled" };
+      const delivery = await insertWebhookDelivery(transaction, {
+        id: createId("whd"),
+        subscriptionId: original.subscriptionId,
+        event: original.event,
+        redeliveryOf: original.id,
+      });
+      if (delivery === undefined) throw new Error("The redelivery was not inserted.");
+      return { kind: "done", delivery };
+    },
+  });
+  if (redelivery.kind === "not_found") throw notFoundError("The webhook delivery");
+  if (redelivery.kind === "subscription_disabled") {
+    throw new FundusError("subscription_disabled", "The subscription of this delivery is disabled.", {
+      status: 409,
+    });
+  }
+  return redelivery.delivery;
+}

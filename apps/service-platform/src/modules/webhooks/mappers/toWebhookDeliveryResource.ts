@@ -1,0 +1,36 @@
+import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+
+/**
+ * Turns a delivery into its `webhook-deliveries` resource, linked to its
+ * subscription and to the delivery it repeats. The event itself and the
+ * error text are not shown.
+ */
+export function toWebhookDeliveryResource(
+  _context: RequestContext,
+  delivery: WebhookDelivery,
+): JsonApiResource {
+  return {
+    type: "webhook-deliveries",
+    id: delivery.id,
+    attributes: {
+      eventId: delivery.eventId,
+      eventType: delivery.eventType,
+      status: delivery.status,
+      attempts: delivery.attempts,
+      responseStatus: delivery.responseStatus,
+      lastAttemptAt: delivery.lastAttemptAt?.toISOString() ?? null,
+      nextAttemptAt: delivery.nextAttemptAt?.toISOString() ?? null,
+      createdAt: delivery.createdAt.toISOString(),
+    },
+    relationships: {
+      subscription: { data: { type: "webhook-subscriptions", id: delivery.subscriptionId } },
+      redeliveryOf: {
+        data:
+          delivery.redeliveryOf === null ? null : { type: "webhook-deliveries", id: delivery.redeliveryOf },
+      },
+    },
+    links: { self: `/api/platform/v1/webhook/deliveries/${delivery.id}` },
+  };
+}

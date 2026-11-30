@@ -1,6 +1,7 @@
 /**
  * @file Database access of service-platform: tenant transactions with
- * row-level security, and the helpers for defining tenant tables.
+ * row-level security, the webhook worker's cross-tenant transaction, and
+ * the helpers for defining tenant tables.
  */
 export type { DatabaseContext } from "./interfaces/DatabaseContext.ts";
 export type { KeysetField } from "./interfaces/KeysetField.ts";
@@ -12,3 +13,4 @@ export { platformSchema } from "./tables/platformSchema.ts";
 export { tenantIdSetting } from "./tenantIdSetting.ts";
 export { tenantIsolationPolicy } from "./tenantIsolationPolicy.ts";
 export { withTenantTransaction } from "./withTenantTransaction.ts";
+export { withWebhookWorkerTransaction } from "./withWebhookWorkerTransaction.ts";

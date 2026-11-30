@@ -3868,6 +3868,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "Without `platform.manage_webhooks` the list is empty. Default order: oldest first."
       x-fundus-permission: platform.manage_webhooks
     post:
       tags: [webhooks]
@@ -3909,7 +3910,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Deliveries follow Standard Webhooks, signed with the returned secret. Without `platform.manage_webhooks` the answer is 404. `url` must be `http` or `https`, and each of `eventTypes` an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`)."
+      description: "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`)."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.created]
   "/webhook/subscriptions/{id}":
@@ -3965,8 +3966,6 @@ paths:
               "$ref": "#/components/headers/ETag"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
         "422":
@@ -3977,6 +3976,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
+      description: "Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`)."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.updated, webhook_subscription.disabled]
     delete:
@@ -3997,6 +3997,9 @@ paths:
           "$ref": "#/components/responses/TooManyRequests"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
+      description: "Deletes the subscription with its delivery log. Without `platform.manage_webhooks` the answer is 404."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.deleted]
   "/webhook/subscriptions/{id}/rotate-secret":
@@ -4031,7 +4034,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: The old secret keeps signing alongside the new one for 24 hours (multiple signatures, Standard Webhooks).
+      description: "The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Without `platform.manage_webhooks` the answer is 404."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.secret_rotated]
   "/webhook/deliveries":
@@ -4039,6 +4042,7 @@ paths:
       tags: [webhooks]
       operationId: listWebhookDeliveries
       summary: List deliveries of the last 30 days
+      description: "The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Without `platform.manage_webhooks` the list is empty. Default order: newest first."
       parameters:
         - "$ref": "#/components/parameters/PageSize"
         - "$ref": "#/components/parameters/PageAfter"
@@ -4145,7 +4149,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: Creates a new delivery with `redeliveryOf` pointing at this one.
+      description: "Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Without `platform.manage_webhooks` the answer is 404."
       x-fundus-permission: platform.manage_webhooks
   "/authz/evaluations":
     post:
@@ -7324,6 +7328,7 @@ components:
         status:
           type: string
           enum: [pending, succeeded, failed, dead]
+          description: "`pending` until the first attempt, `succeeded` after a `2xx`, `failed` while a retry is due at `nextAttemptAt`, `dead` when no attempt follows (attempts used up, or the subscription was disabled)."
           readOnly: true
         attempts:
           type: integer

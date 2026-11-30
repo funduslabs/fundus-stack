@@ -12,7 +12,7 @@ import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";
 
 /**
  * Creates the built-in roles `owner`, `admin` and `member` of a new
- * organization inside its creating transaction, writes their SpiceDB
+ * organization inside its creating transaction (ids in this order), writes their SpiceDB
  * relationships through the outbox and emits `role.created` for each.
  */
 export async function createBuiltInRoles(
@@ -20,9 +20,11 @@ export async function createBuiltInRoles(
   input: TransactionInput,
 ): Promise<BuiltInRoles> {
   const ids: Record<string, string> = {};
-  for (const definition of builtInRoleDefinitions) {
+  const createdAt = Date.now();
+  for (const [index, definition] of builtInRoleDefinitions.entries()) {
     const row = await insertRole(input.transaction, {
-      id: createId("rol"),
+      // One millisecond apart, so the ids keep the definitions' order among rows created at the same time.
+      id: createId("rol", createdAt + index),
       name: definition.name,
       description: definition.description,
       builtIn: definition.builtIn,

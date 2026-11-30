@@ -8,6 +8,7 @@ import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
 import type { ProductRegistry } from "../products/index.ts";
 import type { SigningKeyCache } from "../signing/index.ts";
 import type { RateLimitStore } from "../rateLimits/index.ts";
+import type { RealtimeHub } from "../realtime/index.ts";
 import type { StartState } from "../startup/interfaces/StartState.ts";
 import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
@@ -15,7 +16,7 @@ import type { ReadinessCheck } from "./ReadinessCheck.ts";
 
 /**
  * Everything the service creates once at start and shares between requests.
- * Created by the Nitro plugin; later clients (Valkey) are added here.
+ * Created by the Nitro plugin.
  */
 export interface ApplicationContext {
   /** The `platform` section of `fundus.config.yaml`. */
@@ -46,4 +47,6 @@ export interface ApplicationContext {
   readonly registry: ProductRegistry;
   /** This replica's copy of the signing keys. */
   readonly signingKeyCache: SigningKeyCache;
+  /** Realtime fan-out between replicas (Valkey pub/sub). */
+  readonly realtime: RealtimeHub;
 }

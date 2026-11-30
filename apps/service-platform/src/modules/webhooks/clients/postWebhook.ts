@@ -1,19 +1,55 @@
+import { lookup, type LookupAddress } from "node:dns";
+import { request as httpRequest, type IncomingMessage, type RequestOptions } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { isIP, type LookupFunction } from "node:net";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookRequest } from "../interfaces/WebhookRequest.ts";
+import { isForbiddenAddress } from "./isForbiddenAddress.ts";
 
 /**
  * Posts one delivery to a subscriber's endpoint and returns the HTTP
  * status of the answer. Redirects are not followed; the endpoint has
- * `durations.webhookTimeout` to answer. Fails when there is no answer.
+ * `durations.webhookTimeout` to answer. The address is checked when the
+ * connection is made, so a host name that resolves to a forbidden address
+ * (`isForbiddenAddress`) is refused even if it did not when subscribed.
+ * Fails when there is no answer.
  */
 export async function postWebhook(context: ApplicationContext, input: WebhookRequest): Promise<number> {
-  const response = await fetch(input.url, {
+  const url = new URL(input.url);
+  const allowed = context.config.webhooks.allowedPrivateAddresses;
+  const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
+  if (isIP(host) !== 0 && isForbiddenAddress({ address: host, allowed })) {
+    throw new Error(`The endpoint address ${host} is not allowed.`);
+  }
+  const send = url.protocol === "https:" ? httpsRequest : httpRequest;
+  const options: RequestOptions = {
     method: "POST",
-    headers: input.headers,
-    body: input.body,
-    redirect: "manual",
+    headers: { ...input.headers, "content-length": String(Buffer.byteLength(input.body)) },
+    lookup: guardedLookup(allowed),
     signal: AbortSignal.timeout(context.config.durations.webhookTimeout),
+  };
+  const response = await new Promise<IncomingMessage>((resolve, reject) => {
+    const outgoing = send(url, options, resolve);
+    outgoing.on("error", reject);
+    outgoing.end(input.body);
   });
-  await response.body?.cancel();
-  return response.status;
+  response.resume();
+  return response.statusCode ?? 0;
+}
+
+/** A DNS lookup that fails when any address of the host is forbidden. */
+function guardedLookup(allowed: readonly string[]): LookupFunction {
+  return (hostname, options, callback) => {
+    lookup(hostname, { ...options, all: true }, (error, addresses: LookupAddress[]) => {
+      if (error !== null) return callback(error, "", 0);
+      const forbidden = addresses.find((entry) => isForbiddenAddress({ address: entry.address, allowed }));
+      if (forbidden !== undefined) {
+        return callback(new Error(`The endpoint address ${forbidden.address} is not allowed.`), "", 0);
+      }
+      if (options.all === true) return callback(null, addresses as never, 0);
+      const [first] = addresses;
+      if (first === undefined) return callback(new Error(`No address for ${hostname}.`), "", 0);
+      return callback(null, first.address, first.family);
+    });
+  };
 }

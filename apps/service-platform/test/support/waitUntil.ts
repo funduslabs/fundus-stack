@@ -20,6 +20,6 @@ export async function waitUntil<T>(
     if (value !== undefined) return value;
     if (Date.now() > deadline)
       throw new Error(`Timed out after ${options.timeoutMs} ms waiting for ${options.description}.`);
-    await sleep(POLL_INTERVAL_MS);
+    await sleep(options.intervalMs ?? POLL_INTERVAL_MS);
   }
 }

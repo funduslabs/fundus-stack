@@ -1,6 +1,7 @@
 import { revokeSessionsOfDeactivatedUser, revokeTokensOfRemovedPrincipal } from "./modules/identity/index.ts";
 import { suspendServiceAccountsOfDeactivatedOwner } from "./modules/tenancy/index.ts";
-import { deliverWebhook, scheduleWebhookDeliveries, webhookDeliveryTask } from "./modules/webhooks/index.ts";
+import { publishRealtimeEvent } from "./modules/events/index.ts";
+import { scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
@@ -8,7 +9,7 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
  * of a state change. Event consumers run in this order for every event;
  * reactions that emit events of their own (revoked sessions and tokens,
  * suspended service accounts) come before
- * the webhook deliveries of the event itself.
+ * the webhook deliveries and the realtime fan-out of the event itself.
  */
 export const outboxConsumers: OutboxConsumers = {
   events: [
@@ -16,6 +17,7 @@ export const outboxConsumers: OutboxConsumers = {
     revokeTokensOfRemovedPrincipal,
     suspendServiceAccountsOfDeactivatedOwner,
     scheduleWebhookDeliveries,
+    publishRealtimeEvent,
   ],
-  tasks: { [webhookDeliveryTask]: deliverWebhook },
+  tasks: {},
 };

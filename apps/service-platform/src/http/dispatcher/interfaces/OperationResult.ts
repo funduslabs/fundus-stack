@@ -10,4 +10,6 @@ export interface OperationResult {
   readonly headers?: Readonly<Record<string, string>>;
   /** `Set-Cookie` values, one per cookie (session and sign-in cookies). */
   readonly cookies?: readonly string[];
+  /** A streamed body instead of a document (`text/event-stream`). */
+  readonly stream?: ReadableStream<Uint8Array>;
 }

@@ -1,6 +1,6 @@
 /**
- * Whether an event type is one a subscription asked for: the type itself,
- * its namespace with `.*` (`user.*`), or `*`.
+ * Whether an event type is one a webhook subscription or an event stream
+ * asked for: the type itself, its namespace with `.*` (`user.*`), or `*`.
  */
 export function matchesEventType(patterns: readonly string[], eventType: string): boolean {
   return patterns.some((pattern) => {

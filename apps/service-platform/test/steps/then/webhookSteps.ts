@@ -11,6 +11,7 @@ import { readJsonPointer } from "../../support/readJsonPointer.ts";
 import { waitUntil } from "../../support/waitUntil.ts";
 import { scenarioDeliveriesOf } from "../../support/webhooks/scenarioDeliveriesOf.ts";
 import { verifyWebhookSignature } from "../../stubs/verifyWebhookSignature.ts";
+import { webhookReceiverPathOf } from "../../support/webhooks/webhookReceiverPathOf.ts";
 
 /** How long a delivery may take to arrive. */
 const DELIVERY_TIMEOUT_MS = 10_000;
@@ -90,3 +91,22 @@ Then("the delivery is signed with the secret {string}", function (this: Platform
     "The webhook signature does not verify.",
   );
 });
+
+Then("the delivery is not signed with the secret {string}", function (this: PlatformWorld, secret: string) {
+  ok(this.lastDelivery, "No webhook delivery was received yet.");
+  ok(
+    !verifyWebhookSignature({ secret: interpolate(secret, this.values), delivery: this.lastDelivery }),
+    "The webhook delivery is signed with this secret.",
+  );
+});
+
+Then(
+  "the webhook receiver receives a delivery of {string} at {string}",
+  async function (this: PlatformWorld, eventType: string, path: string) {
+    const wanted = `${webhookReceiverPathOf(this.scenarioId)}${path}`;
+    this.lastDelivery = await waitUntil(
+      () => scenarioDeliveriesOf(this, eventType).findLast((delivery) => delivery.path === wanted),
+      { timeoutMs: DELIVERY_TIMEOUT_MS, description: `a webhook delivery of ${eventType} at ${path}` },
+    );
+  },
+);

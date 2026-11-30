@@ -1,0 +1,52 @@
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { encryptSecret } from "../../../shared/crypto/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { RotatedWebhookSecret } from "../interfaces/RotatedWebhookSecret.ts";
+import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
+import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
+import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
+import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { createWebhookSecret } from "./createWebhookSecret.ts";
+
+/**
+ * Gives a subscription a new signing secret and emits
+ * `webhook_subscription.secret_rotated`. The replaced secret keeps
+ * signing alongside for `durations.webhookSecretOverlap`; one replaced
+ * before stops at once. Without `platform.manage_webhooks` or for a
+ * missing subscription `404`.
+ */
+export async function rotateWebhookSecret(
+  context: RequestContext,
+  input: SubscriptionIdInput,
+): Promise<RotatedWebhookSecret> {
+  const tenantId = requestTenantOf(context).id;
+  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
+  const secret = createWebhookSecret();
+  const subscription = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction) => {
+      const current = await lockWebhookSubscription(transaction, input);
+      if (current === undefined) return undefined;
+      const rotated = await updateWebhookSubscriptionRow(transaction, {
+        subscriptionId: current.id,
+        changes: {
+          secret: encryptSecret({ key: context.config.webhooks.encryptionKey, value: secret }),
+          previousSecret: current.secret,
+          previousSecretExpiresAt: new Date(Date.now() + context.config.durations.webhookSecretOverlap),
+        },
+      });
+      await emitEvent(transaction, {
+        type: "webhook_subscription.secret_rotated",
+        actor: principalActorOf(context),
+        data: { webhookSubscriptionId: current.id },
+      });
+      return rotated;
+    },
+  });
+  if (subscription === undefined) throw notFoundError("The webhook subscription");
+  return { subscription, secret };
+}

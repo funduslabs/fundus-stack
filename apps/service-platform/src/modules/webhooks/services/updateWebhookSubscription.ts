@@ -1,0 +1,70 @@
+import { assertDocumentId } from "../../../http/jsonApi/assertDocumentId.ts";
+import { assertIfMatch } from "../../../http/jsonApi/assertIfMatch.ts";
+import { computeEtag } from "../../../http/jsonApi/computeEtag.ts";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { SubscriptionChange } from "../interfaces/SubscriptionChange.ts";
+import type { UpdateWebhookSubscriptionInput } from "../interfaces/UpdateWebhookSubscriptionInput.ts";
+import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
+import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
+import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
+import { assertWebhookTarget } from "./assertWebhookTarget.ts";
+import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
+
+/**
+ * Changes, disables or enables a subscription. Emits
+ * `webhook_subscription.updated` with the changed attributes, and
+ * `webhook_subscription.disabled` (reason `manual`) when it is disabled;
+ * nothing when nothing changed. Without `platform.manage_webhooks` or for
+ * a missing subscription `404`; an unusable URL or event type `422`; a
+ * stale `If-Match` `412`.
+ */
+export async function updateWebhookSubscription(
+  context: RequestContext,
+  input: UpdateWebhookSubscriptionInput,
+): Promise<WebhookSubscription> {
+  const tenantId = requestTenantOf(context).id;
+  const { attributes } = input.document.data;
+  assertDocumentId({ documentId: input.document.data.id, resourceId: input.subscriptionId });
+  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
+  assertWebhookTarget(context, attributes);
+  const change = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<SubscriptionChange> => {
+      const current = await lockWebhookSubscription(transaction, input);
+      if (current === undefined) return { kind: "not_found" };
+      assertIfMatch({
+        ifMatch: input.ifMatch,
+        currentEtag: computeEtag(toWebhookSubscriptionResource(context, current)),
+      });
+      const plan = subscriptionChangesOf(current, attributes);
+      if (plan.changed.length === 0) return { kind: "done", subscription: current };
+      const subscription = await updateWebhookSubscriptionRow(transaction, {
+        subscriptionId: current.id,
+        changes: plan.changes,
+      });
+      const actor = principalActorOf(context);
+      await emitEvent(transaction, {
+        type: "webhook_subscription.updated",
+        actor,
+        data: { webhookSubscriptionId: current.id, changed: plan.changed },
+      });
+      if (current.status === "active" && subscription.status === "disabled") {
+        await emitEvent(transaction, {
+          type: "webhook_subscription.disabled",
+          actor,
+          data: { webhookSubscriptionId: current.id, reason: "manual" },
+        });
+      }
+      return { kind: "done", subscription };
+    },
+  });
+  if (change.kind === "not_found") throw notFoundError("The webhook subscription");
+  return change.subscription;
+}

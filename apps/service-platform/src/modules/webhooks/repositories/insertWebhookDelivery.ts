@@ -5,8 +5,9 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
  * Schedules the delivery of an event to a subscription in the
- * transaction's tenant. Returns `undefined` when it is scheduled already,
- * so working off an event again schedules nothing twice.
+ * transaction's tenant, due at once. Returns `undefined` when the event
+ * was scheduled for it already (not for redeliveries), so working off an
+ * event again schedules nothing twice.
  */
 export async function insertWebhookDelivery(
   transaction: TenantTransaction,
@@ -21,6 +22,7 @@ export async function insertWebhookDelivery(
       eventId: input.event.id,
       eventType: input.event.type,
       event: input.event,
+      redeliveryOf: input.redeliveryOf ?? null,
     })
     .onConflictDoNothing()
     .returning();

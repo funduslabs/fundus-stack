@@ -1,14 +1,15 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
-import type { DeliveryAttempt } from "../interfaces/DeliveryAttempt.ts";
+import type { DeliveryAttemptRecord } from "../interfaces/DeliveryAttemptRecord.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
- * Records one attempt of a delivery: counts it and keeps its outcome.
+ * Records one attempt of a delivery: counts it, keeps its outcome, sets
+ * when the next one is due and releases the worker's claim.
  */
 export async function recordDeliveryAttempt(
   transaction: TenantTransaction,
-  input: DeliveryAttempt,
+  input: DeliveryAttemptRecord,
 ): Promise<void> {
   const now = new Date();
   await transaction.database
@@ -19,7 +20,9 @@ export async function recordDeliveryAttempt(
       responseStatus: input.responseStatus,
       lastError: input.error,
       lastAttemptAt: now,
-      ...(input.status === "delivered" ? { deliveredAt: now } : {}),
+      nextAttemptAt: input.nextAttemptAt,
+      lockedUntil: null,
+      ...(input.status === "succeeded" ? { deliveredAt: now } : {}),
     })
     .where(
       and(eq(webhooksDelivery.tenantId, transaction.tenantId), eq(webhooksDelivery.id, input.deliveryId)),

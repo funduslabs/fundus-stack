@@ -7,18 +7,20 @@ import { createMailTransport } from "./clients/mailer/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
 import { createMemoryIdempotencyStore } from "./createMemoryIdempotencyStore.ts";
 import { createProductRegistry } from "./products/index.ts";
+import { createRealtimeHub } from "./realtime/index.ts";
 import { createSigningKeyCache } from "./signing/index.ts";
 import { createMemoryRateLimitStore } from "./rateLimits/index.ts";
 import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
 import type { ApplicationContextInput } from "./interfaces/ApplicationContextInput.ts";
 import { createDatabaseReadinessCheck } from "./startup/createDatabaseReadinessCheck.ts";
 import { createSpiceDbReadinessCheck } from "./startup/createSpiceDbReadinessCheck.ts";
+import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck.ts";
 
 /**
  * Creates the application context once at start: loads the configuration
  * (failing fast when it is invalid), the logger, the compiled route table,
- * the stores, the database pool, the SpiceDB connection, the mail transport, and the
- * readiness checks of PostgreSQL and SpiceDB, the configured products
+ * the stores, the database pool, the SpiceDB connection, the mail transport, the
+ * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
  * (their manifests are read at start) and an empty signing key cache, with
  * the outbox consumers of the modules. Nothing connects yet; `startApplication` does that in the
  * background.
@@ -31,17 +33,24 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     spiceDb: { url: config.spiceDb.url, presharedKey: config.spiceDb.presharedKey },
     start: { database: { done: false }, spiceDbSchema: { done: false } },
   };
+  const logger = createLogger({ level: config.logLevel, fields: { service: "service-platform" } });
+  const realtime = createRealtimeHub({ config, logger });
   return {
     ...dependencies,
-    logger: createLogger({ level: config.logLevel, fields: { service: "service-platform" } }),
+    logger,
     build: { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] },
     routes: compileRoutes(operations),
-    readinessChecks: [createDatabaseReadinessCheck(dependencies), createSpiceDbReadinessCheck(dependencies)],
+    readinessChecks: [
+      createDatabaseReadinessCheck(dependencies),
+      createSpiceDbReadinessCheck(dependencies),
+      createValkeyReadinessCheck({ realtime, timeoutMs: config.durations.readinessTimeout }),
+    ],
     idempotencyStore: createMemoryIdempotencyStore(),
     mailer: createMailTransport(config),
     rateLimitStore: createMemoryRateLimitStore(),
     outboxConsumers: input.outboxConsumers,
     registry: createProductRegistry(config),
     signingKeyCache: createSigningKeyCache(),
+    realtime,
   };
 }
