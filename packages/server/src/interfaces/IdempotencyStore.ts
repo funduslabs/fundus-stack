@@ -1,12 +1,17 @@
 import type { IdempotencyRecord } from "./IdempotencyRecord.ts";
 
 /**
- * Where responses of requests with an `Idempotency-Key` are kept. The
- * in-memory store is replaced by a database-backed one with the database.
+ * Where responses of requests with an `Idempotency-Key` are kept. Every
+ * replica of a service must share it (e.g. in Valkey), so that `claim` is
+ * atomic across them; `createMemoryIdempotencyStore` serves one process.
  */
 export interface IdempotencyStore {
-  /** Returns the live record of a key, or `undefined`. */
-  readonly find: (key: string) => Promise<IdempotencyRecord | undefined>;
+  /**
+   * Stores the record of a key unless a live one exists, atomically.
+   * Returns the live record that was there, or `undefined` once the given
+   * record is stored.
+   */
+  readonly claim: (key: string, record: IdempotencyRecord) => Promise<IdempotencyRecord | undefined>;
   /** Stores or replaces the record of a key. */
   readonly save: (key: string, record: IdempotencyRecord) => Promise<void>;
   /** Forgets a key, e.g. after the first request failed. */

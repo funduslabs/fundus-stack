@@ -14,3 +14,4 @@ export type { RegisteredProduct } from "./interfaces/RegisteredProduct.ts";
 export type { RegistryContext } from "./interfaces/RegistryContext.ts";
 export { namespaceOf } from "./namespaceOf.ts";
 export { productManifestSchema } from "./productManifestSchema.ts";
+export { productOfEventType } from "./productOfEventType.ts";

@@ -8,7 +8,8 @@ Feature: Tokens from the token endpoint
   credential.
 
   Applications exchange an authorization code (single use, 60 seconds,
-  bound to client, `redirect_uri` and the S256 PKCE challenge) for an
+  bound to client, `redirect_uri`, the S256 PKCE challenge and the open
+  browser session that authorized it) for an
   opaque access token, a refresh token and, with `openid`, an ID token.
   Refresh tokens rotate on every use; a reused code or rotated refresh
   token revokes the grant (`token.revoked`, `reuse_detected`). Every
@@ -276,6 +277,28 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "code" as "code"
     When 6 seconds pass
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_grant"
+
+  Scenario: A code is refused once the session that authorized it has ended
+    Given the application "mcp" is registered in "acme"
+    And I remember a PKCE verifier as "v"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
+    And I remember the redirect parameter "authorization" as "authorization"
+    And the request body is:
+      """
+      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      """
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And I remember the redirect parameter "code" as "code"
+    And "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    When the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """
       grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}

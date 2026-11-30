@@ -24,11 +24,13 @@ export function createIdempotencyMiddleware<TContext extends ServerRequestContex
     if (key === undefined) return next(context);
     const storeKey = `${input.scopeOf(context)}:${context.operation?.operationId}:${key}`;
     const fingerprint = await fingerprintRequest(context);
-    const stored = await context.idempotencyStore.find(storeKey);
-    if (stored !== undefined) return answerFromStore(stored, fingerprint);
-
     const expiresAt = Date.now() + input.retentionOf(context);
-    await context.idempotencyStore.save(storeKey, { fingerprint, state: "processing", expiresAt });
+    const stored = await context.idempotencyStore.claim(storeKey, {
+      fingerprint,
+      state: "processing",
+      expiresAt,
+    });
+    if (stored !== undefined) return answerFromStore(stored, fingerprint);
     const response = await next(context).catch(async (error: unknown) => {
       await context.idempotencyStore.remove(storeKey);
       throw error;

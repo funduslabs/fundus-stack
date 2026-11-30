@@ -15,6 +15,7 @@ const CONNECTED = ": connected\n\n";
 export function connectEventStream(input: EventStreamRequest): Promise<EventStream> {
   return new Promise((resolve, reject) => {
     const events: Record<string, unknown>[] = [];
+    let ended = false;
     const outgoing = httpRequest(
       {
         host: "127.0.0.1",
@@ -35,6 +36,7 @@ export function connectEventStream(input: EventStreamRequest): Promise<EventStre
             resolve({
               response: toReceivedResponse({ incoming, body: "" }),
               events: () => events,
+              ended: () => ended,
               close: () => outgoing.destroy(),
             });
           }
@@ -50,10 +52,12 @@ export function connectEventStream(input: EventStreamRequest): Promise<EventStre
           }
         });
         incoming.on("end", () => {
+          ended = true;
           if (incoming.statusCode === 200) return;
           resolve({
             response: toReceivedResponse({ incoming, body: buffer }),
             events: () => events,
+            ended: () => ended,
             close: () => outgoing.destroy(),
           });
         });

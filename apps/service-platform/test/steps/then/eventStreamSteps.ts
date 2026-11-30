@@ -1,6 +1,6 @@
 /**
  * @file `Then` steps on open event streams: which events a principal's
- * stream received, and their values.
+ * stream received, their values, and when the service ends it.
  */
 import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
@@ -35,6 +35,18 @@ Then(
     strictEqual(received.length, 0, `The stream of ${principal} received ${eventType}.`);
   },
 );
+
+Then("the event stream of {string} ends", async function (this: PlatformWorld, principal: string) {
+  const stream = streamOf(this, principal);
+  await waitUntil(() => (stream.ended() ? true : undefined), {
+    timeoutMs: EVENT_TIMEOUT_MS,
+    description: `the end of the event stream of ${principal}`,
+  });
+});
+
+Then("the event stream of {string} is open", function (this: PlatformWorld, principal: string) {
+  strictEqual(streamOf(this, principal).ended(), false, `The event stream of ${principal} ended.`);
+});
 
 Then(
   "the streamed event value {string} is {string}",

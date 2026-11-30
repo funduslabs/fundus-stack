@@ -3,18 +3,16 @@ import type { IdempotencyStore } from "./interfaces/IdempotencyStore.ts";
 
 /**
  * Creates an `IdempotencyStore` that keeps records in the memory of this
- * process. Good for one instance; the database-backed store replaces it.
+ * process. Good for one instance; replicas share a store such as Valkey.
  */
 export function createMemoryIdempotencyStore(): IdempotencyStore {
   const records = new Map<string, IdempotencyRecord>();
   return {
-    find: async (key) => {
-      const record = records.get(key);
-      if (record && record.expiresAt <= Date.now()) {
-        records.delete(key);
-        return undefined;
-      }
-      return record;
+    claim: async (key, record) => {
+      const current = records.get(key);
+      if (current !== undefined && current.expiresAt > Date.now()) return current;
+      records.set(key, record);
+      return undefined;
     },
     save: async (key, record) => {
       records.set(key, record);

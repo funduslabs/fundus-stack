@@ -5,7 +5,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { UserTokenResponse } from "../../../generated/interfaces/UserTokenResponse.ts";
-import { oauthError } from "../../identity/index.ts";
+import { isSessionOpen, oauthError } from "../../identity/index.ts";
 import type { CodeExchangeInput } from "../interfaces/CodeExchangeInput.ts";
 import type { Grant } from "../interfaces/Grant.ts";
 import type { TokenExchange } from "../interfaces/TokenExchange.ts";
@@ -24,7 +24,8 @@ import { tokenResponseOf } from "./tokenResponseOf.ts";
  * The authorization code grant: the code must be known, unused, unexpired
  * and issued to this application for this `redirect_uri`, the
  * `code_verifier` must match its S256 challenge, a `resource` must be the
- * grant's, and the user must be active; otherwise `invalid_grant` (or
+ * grant's, the user must be active and the browser session that
+ * authorized it still open; otherwise `invalid_grant` (or
  * `invalid_target`). A code presented a second time revokes its grant and
  * every token issued from it. Issues an access and a refresh token, and
  * an ID token with `openid`.
@@ -58,6 +59,9 @@ export async function exchangeAuthorizationCode(
       }
       const user = await findUserById(transaction, { userId: grant.userId });
       if (user?.status !== "active") return refusedExchange("The user is not active.");
+      if (!(await isSessionOpen(transaction, { sessionId: grant.sessionId, at }))) {
+        return refusedExchange("The session that authorized the code has ended.");
+      }
       await consumeAuthorizationCode(transaction, { codeId: code.id, at });
       const tokens = await insertTokens(transaction, {
         grantId: grant.id,

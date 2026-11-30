@@ -19,7 +19,7 @@ openapi: "3.1.0"
 info:
   title: Fundus platform API
   version: "1.0.0"
-  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
+  description: "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `400` `invalid_request` for query parameters, headers or a request body that do not match this document (one error object per problem, with `source.parameter`, `source.header` or `source.pointer`), `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -891,7 +891,9 @@ paths:
 
         - **`authorization_code`**: `code`, `redirect_uri` and
           `code_verifier`. Codes are single-use and valid for 60 seconds; a
-          reused code revokes every token issued from it.
+          reused code revokes every token issued from it, and a code whose
+          browser session was signed out, revoked or expired is
+          `invalid_grant`.
         - **`refresh_token`**: `refresh_token`, optionally `resource` (must be
           the one of the original grant). Refresh tokens rotate on every use
           (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.
@@ -4001,7 +4003,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`)."
+      description: "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs a license of it that gives access (422). Events of a product are delivered only while its license gives access, also to `*`."
       x-fundus-permission: platform.manage_webhooks
       x-fundus-events: [webhook_subscription.created]
   "/webhook/subscriptions/{id}":
@@ -4400,7 +4402,7 @@ paths:
       tags: [events]
       operationId: streamEvents
       summary: Stream realtime events (server-sent events)
-      description: "Delivers events whose audience matches the session. May lose events; refetch details through the API."
+      description: "Delivers events whose audience matches the session. Platform events (`source: fundus-platform`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired."
       parameters:
         - name: types
           in: query

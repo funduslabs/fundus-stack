@@ -5,6 +5,7 @@ Feature: Subscribe an endpoint to events
   configuration allows 127.0.0.1, where the webhook receiver runs). The signing secret is
   returned once; every matching event is posted to the endpoint, signed
   with it (Standard Webhooks), and retried while the endpoint fails.
+  Event types of a product need a license of it that gives access.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -32,7 +33,7 @@ Feature: Subscribe an endpoint to events
 
   Scenario: A failing endpoint gets the delivery again with the same webhook-id
     Given the webhook receiver answers 500
-    And "alice" subscribed the webhook receiver of tenant "acme" to "*"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
     Then the webhook receiver receives a delivery of "webhook_subscription.created"
     Given the webhook receiver answers 204
     Then the webhook receiver receives 2 deliveries of "webhook_subscription.created" with the same webhook-id
@@ -77,6 +78,16 @@ Feature: Subscribe an endpoint to events
       """
     When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response status is 422
+    And the error source pointer is "/data/attributes/eventTypes/1"
+
+  Scenario: Event types of a product the organization holds no license of are refused
+    Given the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["user.*", "notes.*"] } } }
+      """
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/eventTypes/1"
 
   Scenario: A subscription without event types is rejected

@@ -1202,7 +1202,9 @@ export const operations = {
    *
    * - **`authorization_code`**: `code`, `redirect_uri` and
    *   `code_verifier`. Codes are single-use and valid for 60 seconds; a
-   *   reused code revokes every token issued from it.
+   *   reused code revokes every token issued from it, and a code whose
+   *   browser session was signed out, revoked or expired is
+   *   `invalid_grant`.
    * - **`refresh_token`**: `refresh_token`, optionally `resource` (must be
    *   the one of the original grant). Refresh tokens rotate on every use
    *   (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.
@@ -6691,7 +6693,7 @@ export const operations = {
   /**
    * Subscribe an endpoint to events
    *
-   * Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`).
+   * Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs a license of it that gives access (422). Events of a product are delivered only while its license gives access, also to `*`.
    *
    * `POST /webhook/subscriptions`
    */
@@ -7513,7 +7515,7 @@ export const operations = {
   /**
    * Stream realtime events (server-sent events)
    *
-   * Delivers events whose audience matches the session. May lose events; refetch details through the API.
+   * Delivers events whose audience matches the session. Platform events (`source: fundus-platform`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.
    *
    * `GET /events`
    */

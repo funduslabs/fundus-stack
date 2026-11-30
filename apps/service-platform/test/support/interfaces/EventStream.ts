@@ -8,6 +8,8 @@ export interface EventStream {
   readonly response: ReceivedResponse;
   /** The events received so far, parsed from their `data:` lines, oldest first. */
   readonly events: () => readonly Readonly<Record<string, unknown>>[];
+  /** Whether the service ended the stream. */
+  readonly ended: () => boolean;
   /** Closes the connection. */
   readonly close: () => void;
 }

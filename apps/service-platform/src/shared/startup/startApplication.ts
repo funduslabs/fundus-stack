@@ -52,6 +52,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
       await Promise.all([database, products]);
       await Promise.all([dispatcher?.stop(), ...workers.map((worker) => worker.stop())]);
       await context.realtime.close();
+      context.valkey.disconnect();
       await context.database.$client.end({ timeout: 5 });
     },
   };

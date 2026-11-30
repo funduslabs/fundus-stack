@@ -1,5 +1,6 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
 import type { ServerApplication } from "@fundusstack/server";
+import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
@@ -25,7 +26,9 @@ export interface ApplicationContext extends ServerApplication {
   readonly spiceDb: SpiceDbConnection;
   /** The SMTP transport for sign-in codes and invitations. */
   readonly mailer: MailTransport;
-  /** Request counts for rate limits. */
+  /** The Valkey connection for state every replica shares: rate limits and `Idempotency-Key` records. */
+  readonly valkey: Valkey;
+  /** Request counts for rate limits, in Valkey. */
   readonly rateLimitStore: RateLimitStore;
   /** Progress of the start steps readiness waits for. */
   readonly start: StartState;

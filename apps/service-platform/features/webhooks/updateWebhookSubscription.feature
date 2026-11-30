@@ -90,6 +90,17 @@ Feature: Update, disable or enable a webhook subscription
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
+  Scenario: Event types of a product the organization holds no license of are refused
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook.created"] } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/eventTypes/0"
+
   Scenario: A document for another subscription is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
