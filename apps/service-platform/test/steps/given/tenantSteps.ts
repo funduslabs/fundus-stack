@@ -42,6 +42,7 @@ async function createOrganizationWithOwner(
     ownerEmail: email,
     mfaRequired: input.mfaRequired,
   });
+  world.tenants.set(input.alias, { ...tenant, ownerAlias: input.owner });
   const client = createTestClient();
   const authenticator = await acceptInvitationThroughApi({
     environment: world.environment,

@@ -6,7 +6,8 @@ import { toReceivedResponse } from "./toReceivedResponse.ts";
 /**
  * Sends one HTTP request to 127.0.0.1 with an explicit `Host` header, so a
  * tenant host such as `acme-1a2b.platform.test` reaches the local service
- * without DNS. `fetch` cannot do this: it ignores `Host`.
+ * without DNS. `fetch` cannot do this: it ignores `Host`. A body always
+ * gets its `Content-Length`, also on `DELETE`, which Node sends without one.
  */
 export function sendHttpRequest(input: HttpRequestInput): Promise<ReceivedResponse> {
   return new Promise((resolve, reject) => {
@@ -16,7 +17,11 @@ export function sendHttpRequest(input: HttpRequestInput): Promise<ReceivedRespon
         port: input.port,
         method: input.method,
         path: input.path,
-        headers: { ...input.headers, host: input.host },
+        headers: {
+          ...input.headers,
+          host: input.host,
+          ...(input.body === undefined ? {} : { "content-length": String(Buffer.byteLength(input.body)) }),
+        },
       },
       (incoming) => {
         const chunks: Buffer[] = [];

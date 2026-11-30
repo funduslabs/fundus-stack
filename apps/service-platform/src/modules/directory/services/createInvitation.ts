@@ -1,0 +1,62 @@
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { CreateInvitationInput } from "../interfaces/CreateInvitationInput.ts";
+import type { Invitation } from "../interfaces/Invitation.ts";
+import type { InvitationChange } from "../interfaces/InvitationChange.ts";
+import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
+import { findTeamIds } from "../repositories/findTeamIds.ts";
+import { findUserByEmail } from "../repositories/findUserByEmail.ts";
+import { assertNoRoles } from "./assertNoRoles.ts";
+import { invitationRefusalError } from "./invitationRefusalError.ts";
+import { inviteUser } from "./inviteUser.ts";
+import { mailInvitation } from "./mailInvitation.ts";
+
+/**
+ * Invites an address to the organization with the teams it joins on
+ * acceptance, emits `user.invited` and mails the link after the commit.
+ * Needs `platform.manage_users` (else `404`). An address with a user or a
+ * pending invitation is `409`; unknown teams or roles are `422`.
+ */
+export async function createInvitation(
+  context: RequestContext,
+  input: CreateInvitationInput,
+): Promise<Invitation> {
+  const tenantId = requestTenantOf(context).id;
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
+  const { attributes, relationships } = input.document.data;
+  assertNoRoles(relationships?.roles);
+  const email = attributes.email.toLowerCase();
+  const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
+  const change = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<InvitationChange> => {
+      if ((await findUserByEmail(transaction, { email })) !== undefined) return { kind: "already_member" };
+      if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
+        return { kind: "already_invited" };
+      }
+      const existing = new Set(await findTeamIds(transaction, { teamIds: teams }));
+      const unknown = teams.findIndex((id) => !existing.has(id));
+      if (unknown !== -1) return { kind: "unknown_team", index: unknown };
+      const invited = await inviteUser(context, {
+        transaction,
+        email,
+        roles: [],
+        teams,
+        invitedBy: context.principal?.id ?? null,
+      });
+      await emitEvent(transaction, {
+        type: "user.invited",
+        actor: principalActorOf(context),
+        data: { invitationId: invited.invitation.id },
+      });
+      return { kind: "done", ...invited };
+    },
+  });
+  if (change.kind !== "done") throw invitationRefusalError(change);
+  await mailInvitation(context, change);
+  return change.invitation;
+}

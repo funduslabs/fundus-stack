@@ -10,4 +10,6 @@ export interface TenantFixture {
   readonly slug: string;
   /** The tenant host requests are sent to, e.g. `acme-3f9a1c2e.platform.test`. */
   readonly host: string;
+  /** Alias of the signed-in owner, when the organization was created with one; it invites further users. */
+  readonly ownerAlias?: string;
 }

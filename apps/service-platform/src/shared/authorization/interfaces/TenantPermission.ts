@@ -8,4 +8,5 @@ export type TenantPermission =
   | "platform.view_directory"
   | "platform.manage_organization"
   | "platform.manage_users"
+  | "platform.manage_teams"
   | "platform.manage_webhooks";

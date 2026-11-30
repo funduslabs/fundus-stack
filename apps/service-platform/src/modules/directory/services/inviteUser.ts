@@ -17,6 +17,7 @@ export async function inviteUser(context: RequestContext, input: InviteUserInput
     email: input.email.toLowerCase(),
     tokenHash: hashToken(token),
     roles: input.roles,
+    teams: input.teams,
     invitedBy: input.invitedBy,
     expiresAt: new Date(Date.now() + context.config.durations.invitation),
   });

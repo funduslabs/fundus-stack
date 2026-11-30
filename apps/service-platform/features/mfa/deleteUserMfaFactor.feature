@@ -1,0 +1,80 @@
+Feature: Remove an authenticator app
+  Users remove their own authenticator apps with the recovery codes. An
+  active app needs a recently confirmed session, and the last active app
+  stays while MFA is required.
+
+  Scenario: A pending app is removed
+    Given an organization "acme" with the owner "alice"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "mfa_factor.deleted"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/id" as "factor"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "mfa_factor.deleted"
+    And the delivery value "/data/factorId" is "{factor}"
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    Then the response lists 0 resources
+
+  Scenario: An active app is removed and the user is no longer mfaEnabled
+    Given an organization "acme" with the owner "alice"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/id" as "factor"
+    And I remember the response value "/meta/secret" as "secret"
+    And I remember the authenticator code for "{secret}" as "code"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}/verify" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}" to tenant "acme"
+    Then the response status is 204
+    When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
+    Then the response value "/data/attributes/mfaEnabled" is "false"
+
+  Scenario: The last active app stays while the organization requires MFA
+    Given an organization "acme" that requires MFA with the owner "alice"
+    And "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/0/id" as "factor"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "mfa_required"
+    And the response matches the documented schema
+
+  Scenario: Removing an active app needs a recently confirmed session
+    Given an organization "acme" that requires MFA with the owner "alice"
+    And "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/0/id" as "factor"
+    And 6 seconds pass
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "reauthentication_required"
+    And the response matches the documented schema
+
+  Scenario: Another user's app is not found
+    Given an organization "acme" that requires MFA with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/0/id" as "factor"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: Without a session nothing is removed
+    Given an organization "acme" with the owner "alice"
+    When I send DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/mfa_unknown" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given an organization "acme" with the owner "alice"
+    And "alice" has used up the rate limit
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/mfa_unknown" to tenant "acme"
+    Then the response status is 429

@@ -37,6 +37,7 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
         transaction,
         email: input.ownerEmail,
         roles: ["owner"],
+        teams: [],
         invitedBy: null,
       });
       await emitEvent(transaction, {

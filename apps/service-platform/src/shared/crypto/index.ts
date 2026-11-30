@@ -13,4 +13,5 @@ export { findTotpCounter } from "./findTotpCounter.ts";
 export { hashCode } from "./hashCode.ts";
 export { hashToken } from "./hashToken.ts";
 export { normalizeRecoveryCode } from "./normalizeRecoveryCode.ts";
+export { totpStepMs } from "./totpStepMs.ts";
 export { verifyCode } from "./verifyCode.ts";

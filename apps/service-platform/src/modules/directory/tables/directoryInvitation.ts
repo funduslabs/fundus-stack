@@ -23,6 +23,8 @@ export const directoryInvitation = platformSchema
         .default("pending"),
       /** Built-in roles the user gets on acceptance, e.g. `owner` for the owner invitation of a new tenant. */
       roles: jsonb("roles").$type<readonly string[]>().notNull().default([]),
+      /** Teams (`tea_…`) the user joins on acceptance; deleted ones are skipped. */
+      teams: jsonb("teams").$type<readonly string[]>().notNull().default([]),
       /** The user who invited; null for the owner invitation of an operator. */
       invitedBy: text("invited_by"),
       /** The user the accepted invitation created. */
@@ -33,6 +35,8 @@ export const directoryInvitation = platformSchema
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it was accepted. */
       acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+      /** When it was revoked. */
+      revokedAt: timestamp("revoked_at", { withTimezone: true }),
     },
     (table) => [
       primaryKey({ columns: [table.tenantId, table.id] }),

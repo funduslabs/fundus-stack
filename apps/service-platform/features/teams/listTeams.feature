@@ -1,0 +1,49 @@
+Feature: List teams
+  Every member of the organization sees its teams (`platform.view_directory`),
+  filtered, sorted and paged.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" created the team "platform" in "acme"
+    And "alice" created the team "backend" inside "platform" in "acme"
+
+  Scenario: A member lists the teams
+    When "bob" sends GET "/api/platform/v1/organization/teams" to tenant "acme"
+    Then the response status is 200
+    And the response lists the resources "{platform.id}, {backend.id}" in this order
+    And the response value "/data/1/relationships/parent/data/id" is "{platform.id}"
+    And the response matches the documented schema
+
+  Scenario: Teams are filtered by parent and sorted by name
+    When "bob" sends GET "/api/platform/v1/organization/teams?filter[parent]=null" to tenant "acme"
+    Then the response lists the resources "{platform.id}" in this order
+    When "bob" sends GET "/api/platform/v1/organization/teams?filter[parent]={platform.id}" to tenant "acme"
+    Then the response lists the resources "{backend.id}" in this order
+    When "bob" sends GET "/api/platform/v1/organization/teams?sort=-name&include=members" to tenant "acme"
+    Then the response lists the resources "{platform.id}, {backend.id}" in this order
+    When "bob" sends GET "/api/platform/v1/organization/teams?filter[search]=back&fields[teams]=name" to tenant "acme"
+    Then the response lists the resources "{backend.id}" in this order
+    And the response has no value "/data/0/attributes/createdAt"
+
+  Scenario: Teams are paged
+    When "bob" sends GET "/api/platform/v1/organization/teams?page[size]=1" to tenant "acme"
+    Then the response lists the resources "{platform.id}" in this order
+    And I remember the response value "/links/next" as "next"
+    When "bob" sends GET "{next}" to tenant "acme"
+    Then the response lists the resources "{backend.id}" in this order
+
+  Scenario: An unknown include is refused
+    When "bob" sends GET "/api/platform/v1/organization/teams?include=owners" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+  Scenario: Without a session nothing is listed
+    When I send GET "/api/platform/v1/organization/teams" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "bob" has used up the rate limit
+    When "bob" sends GET "/api/platform/v1/organization/teams" to tenant "acme"
+    Then the response status is 429

@@ -2344,7 +2344,7 @@ export const operations = {
   /**
    * Add an authenticator app for yourself
    *
-   * `meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.
+   * `meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.
    *
    * `POST /organization/users/{id}/mfa`
    */
@@ -2393,6 +2393,14 @@ export const operations = {
        * The session must be confirmed with a factor first (`code`: `reauthentication_required`): `POST /auth/sessions/current/reauthenticate`, or a sign-in within the last 10 minutes.
        */
       "403": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -2492,7 +2500,7 @@ export const operations = {
   /**
    * Activate an authenticator app with its first code
    *
-   * Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`.
+   * Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.
    *
    * `POST /organization/users/{id}/mfa/{mfaId}/verify`
    */
@@ -2541,6 +2549,14 @@ export const operations = {
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Validation failed; `source.pointer` names the field (`code`: `validation_failed`).
+       */
+      "422": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -2609,7 +2625,7 @@ export const operations = {
   /**
    * Generate new recovery codes for an authenticator app
    *
-   * Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes.
+   * Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.
    *
    * `POST /organization/users/{id}/mfa/{mfaId}/codes`
    */
@@ -2649,6 +2665,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
        */
       "409": {
@@ -2669,7 +2693,7 @@ export const operations = {
   /**
    * Reset one of a user's authenticator apps
    *
-   * Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting a user who holds a permission the caller does not hold is refused (403 `permission_not_held`), so only owners reset owners.
+   * Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session.
    *
    * `POST /organization/users/{id}/mfa/{mfaId}/reset`
    */
@@ -2697,14 +2721,6 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
-       */
-      "403": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -3192,7 +3208,7 @@ export const operations = {
   /**
    * Create a team
    *
-   * `relationships.parent` makes it a subteam. Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`.
+   * `relationships.parent` makes it a subteam; an unknown parent is 422. An `externalId` another team has is 409 `external_id_taken`. Without `platform.manage_teams` the collection is 404. Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`.
    *
    * `POST /organization/teams`
    */
@@ -3232,6 +3248,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -3461,6 +3485,14 @@ export const operations = {
         headers: [],
       },
       /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
        * Rate limit exceeded (`code`: `rate_limited`).
        */
       "429": {
@@ -3524,7 +3556,7 @@ export const operations = {
   /**
    * Add users or service accounts to a team
    *
-   * The members of a team with `managedBy` set come from its connector: adding users is 409 `managed_externally`. Service accounts, which no identity provider knows, can still be added.
+   * Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
    *
    * `POST /organization/teams/{id}/relationships/members`
    */
@@ -3563,14 +3595,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Validation failed; `source.pointer` names the field (`code`: `validation_failed`).
        */
       "422": {
@@ -3591,7 +3615,7 @@ export const operations = {
   /**
    * Remove members from a team
    *
-   * Removing users from a team with `managedBy` set is 409 `managed_externally`; service accounts can be removed.
+   * Members not in the team are ignored. Emits one `team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
    *
    * `DELETE /organization/teams/{id}/relationships/members`
    */
@@ -3625,14 +3649,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -4104,7 +4120,7 @@ export const operations = {
   /**
    * Invite someone by email
    *
-   * `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now: roles need `platform.manage_access` and every permission they confer (403 `permission_not_held`), teams need `platform.manage_teams` (403), unknown ids are 422. A role or team deleted before acceptance is skipped; teams that are `managedBy` a connector are refused (409 `managed_externally`).
+   * `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now: unknown ids are 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404.
    *
    * `POST /organization/invitations`
    */
@@ -4150,9 +4166,9 @@ export const operations = {
         headers: [],
       },
       /**
-       * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
-      "403": {
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],

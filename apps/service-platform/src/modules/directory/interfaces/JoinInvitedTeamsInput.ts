@@ -1,0 +1,16 @@
+import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { Invitation } from "./Invitation.ts";
+import type { User } from "./User.ts";
+
+/**
+ * A user created by an accepted invitation, inside the transaction of the
+ * acceptance.
+ */
+export interface JoinInvitedTeamsInput {
+  /** The open transaction. */
+  readonly transaction: TenantTransaction;
+  /** The accepted invitation. */
+  readonly invitation: Invitation;
+  /** The new user. */
+  readonly user: User;
+}

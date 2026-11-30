@@ -24,6 +24,8 @@ definition tenant {
   permission platform_manage_users = owner & member
   /** Manage the organization's webhook subscriptions. */
   permission platform_manage_webhooks = owner & member
+  /** Create, change and delete teams and their members. */
+  permission platform_manage_teams = owner & member
 }
 
 /** A user of one tenant; self is the user itself, which may always see itself. */
@@ -33,8 +35,12 @@ definition user {
 
   /** Read the user. */
   permission view = (self + tenant->platform_view_directory) & tenant->member
-  /** Change, deactivate or reactivate the user. */
+  /** Change, deactivate or reactivate the user, reset its authenticator apps. */
   permission manage = tenant->platform_manage_users & tenant->member
+  /** See the user's sessions and authenticator apps: the user itself and its admins. */
+  permission view_credentials = (self + tenant->platform_manage_users) & tenant->member
+  /** Revoke the user's sessions: the user itself and its admins. */
+  permission manage_credentials = (self + tenant->platform_manage_users) & tenant->member
 }
 
 /** A service account of one tenant. */
@@ -42,11 +48,16 @@ definition service_account {
   relation tenant: tenant
 }
 
-/** A team of one tenant. */
+/** A team of one tenant; parent makes it a subteam. */
 definition team {
   relation tenant: tenant
   relation member: user | service_account
   relation parent: team
+
+  /** Read the team and its members. */
+  permission view = tenant->platform_view_directory & tenant->member
+  /** Change or delete the team, add and remove its members. */
+  permission manage = tenant->platform_manage_teams & tenant->member
 }
 
 /** A product configured for the installation, enabled per tenant. */

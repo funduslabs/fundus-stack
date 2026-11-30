@@ -2,6 +2,16 @@
  * @file Public API of the identity module (sign-in, sessions, MFA): the
  * only file other modules and the HTTP layer import from.
  */
+export { createUserMfaFactorHandler } from "./handlers/createUserMfaFactorHandler.ts";
+export { deleteUserMfaFactorHandler } from "./handlers/deleteUserMfaFactorHandler.ts";
+export { getUserMfaRecoveryCodesHandler } from "./handlers/getUserMfaRecoveryCodesHandler.ts";
+export { listUserMfaFactorsHandler } from "./handlers/listUserMfaFactorsHandler.ts";
+export { listUserSessionsHandler } from "./handlers/listUserSessionsHandler.ts";
+export { regenerateUserMfaRecoveryCodesHandler } from "./handlers/regenerateUserMfaRecoveryCodesHandler.ts";
+export { resetUserMfaFactorHandler } from "./handlers/resetUserMfaFactorHandler.ts";
+export { revokeUserSessionHandler } from "./handlers/revokeUserSessionHandler.ts";
+export { revokeUserSessionsHandler } from "./handlers/revokeUserSessionsHandler.ts";
+export { verifyUserMfaFactorHandler } from "./handlers/verifyUserMfaFactorHandler.ts";
 export { acceptInvitationHandler } from "./handlers/acceptInvitationHandler.ts";
 export { createSignInHandler } from "./handlers/createSignInHandler.ts";
 export { deleteCurrentSessionHandler } from "./handlers/deleteCurrentSessionHandler.ts";

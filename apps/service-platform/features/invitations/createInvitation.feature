@@ -1,0 +1,106 @@
+Feature: Invite someone by email
+  Admins with `platform.manage_users` (owners for now) invite an address;
+  the invitation mail carries the link. Teams named in the invitation are
+  joined on acceptance.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" } } }
+      """
+
+  Scenario: An owner invites someone
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.invited"
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/status" is "pending"
+    And the response value "/data/relationships/invitedBy/data/id" is "{alice.id}"
+    And the response has the header "ETag"
+    And the response matches the documented schema
+    And I remember the response value "/data/id" as "invitation"
+    And "carol" receives a mail with the subject "You are invited to acme"
+    And the webhook receiver receives a delivery of "user.invited"
+    And the delivery value "/data/invitationId" is "{invitation}"
+    Given "carol" accepted the invitation to "acme"
+    When "alice" sends GET "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
+    Then the response value "/data/attributes/status" is "accepted"
+    And the response value "/data/relationships/user/data/id" is "{carol.id}"
+
+  Scenario: The invited person joins the teams of the invitation
+    Given "alice" created the team "platform" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "teams": { "data": [ { "type": "teams", "id": "{platform.id}" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/relationships/teams/data/0/id" is "{platform.id}"
+    Given "carol" accepted the invitation to "acme"
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response lists the resource "{carol.id}"
+
+  Scenario: An address with a user is refused
+    Given the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "{bob.email}" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "already_member"
+    And the response matches the documented schema
+
+  Scenario: An address with a pending invitation is refused
+    Given "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "Carol.{scenario}@mail.test" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "already_invited"
+
+  Scenario: An unknown team is refused
+    Given the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "teams": { "data": [ { "type": "teams", "id": "tea_unknown" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/relationships/teams/data/0"
+    And the response matches the documented schema
+
+  Scenario: An unknown role is refused
+    Given the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "rol_unknown" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/relationships/roles/data/0"
+
+  Scenario: An invalid address is refused
+    Given the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "not an address" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+
+  Scenario: A member without the permission gets not found
+    When "bob" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: Without a session nobody is invited
+    When I send POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 429

@@ -1,0 +1,58 @@
+Feature: Add users or service accounts to a team
+  Admins with `platform.manage_teams` (owners for now) add users of the
+  organization to a team; each new member emits `team.member_added` and
+  becomes `team#member` in SpiceDB.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" created the team "platform" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" } ] }
+      """
+
+  Scenario: An owner adds a user to a team
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.member_added"
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "team.member_added"
+    And the delivery value "/data/memberId" is "{bob.id}"
+    And SpiceDB has the relationship "team:{platform.id}#member@user:{bob.id}"
+
+  Scenario: Adding a member twice changes nothing
+    Given "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 204
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response lists 1 resource
+
+  Scenario: Only users of the organization can be added
+    Given the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "usr_unknown" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/1"
+    And the response matches the documented schema
+
+  Scenario: A member without the permission gets not found
+    When "bob" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: Without a session nothing is added
+    When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 429

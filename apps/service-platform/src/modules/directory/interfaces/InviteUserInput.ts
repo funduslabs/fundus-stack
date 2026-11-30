@@ -10,6 +10,8 @@ export interface InviteUserInput {
   readonly email: string;
   /** Built-in roles given on acceptance, e.g. `owner`. */
   readonly roles: readonly string[];
+  /** Teams the user joins on acceptance. */
+  readonly teams: readonly string[];
   /** The inviting user; null for the owner invitation of an operator. */
   readonly invitedBy: string | null;
 }

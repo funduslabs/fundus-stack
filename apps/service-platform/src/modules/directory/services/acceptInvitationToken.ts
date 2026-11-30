@@ -9,12 +9,13 @@ import { toNewUserRelationships } from "../mappers/toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";
 import { markInvitationAccepted } from "../repositories/markInvitationAccepted.ts";
+import { joinInvitedTeams } from "./joinInvitedTeams.ts";
 
 /**
  * Accepts an invitation inside the caller's tenant transaction: creates the
  * user, marks the invitation accepted, writes the user's SpiceDB
  * relationships (tenant, self, member, and owner when the invitation says
- * so) through the outbox, and emits `user.created`. Returns `undefined` when the token is
+ * so) through the outbox, adds it to the invitation's teams, and emits `user.created`. Returns `undefined` when the token is
  * unknown, used, expired or its address already has a user.
  */
 export async function acceptInvitationToken(
@@ -32,6 +33,7 @@ export async function acceptInvitationToken(
   if (user === undefined) return undefined;
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
   await enqueueRelationshipWrite(transaction, { updates: toNewUserRelationships(user, invitation.roles) });
+  await joinInvitedTeams(context, { transaction, invitation, user });
   await emitEvent(transaction, {
     type: "user.created",
     actor: { type: "user", id: user.id },
