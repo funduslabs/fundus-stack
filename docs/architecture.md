@@ -238,7 +238,7 @@ Every product MUST:
 | `@fundusstack/server`        | planned   | Nitro kit: JWT verification, errors, OpenAPI, OpenTelemetry, health, metrics      |
 | `@fundusstack/db`            | planned   | Drizzle setup, tenant-scoped repositories, row-level security, migrations         |
 | `@fundusstack/authz`         | planned   | Client for the platform's authorisation API, schema fragment helpers              |
-| `@fundusstack/identity`      | planned   | Identity contract of the platform; engine chosen by a spike                       |
+| `@fundusstack/identity`      | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)      |
 | `@fundusstack/events-server` | planned   | Outbox and Standard Webhooks dispatcher and receiver                              |
 | `@fundusstack/policy`        | planned   | Attribute-based decisions (Cedar), simulation, observe mode                       |
 | `@fundusstack/approvals`     | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                 |
