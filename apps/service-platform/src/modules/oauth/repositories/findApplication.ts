@@ -1,0 +1,22 @@
+import { and, eq } from "drizzle-orm";
+import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { Application } from "../interfaces/Application.ts";
+import type { ApplicationIdInput } from "../interfaces/ApplicationIdInput.ts";
+import { oauthApplication } from "../tables/oauthApplication.ts";
+
+/**
+ * Finds an application of the transaction's tenant by id.
+ */
+export async function findApplication(
+  transaction: TenantTransaction,
+  input: ApplicationIdInput,
+): Promise<Application | undefined> {
+  const [application] = await transaction.database
+    .select()
+    .from(oauthApplication)
+    .where(
+      and(eq(oauthApplication.tenantId, transaction.tenantId), eq(oauthApplication.id, input.applicationId)),
+    )
+    .limit(1);
+  return application;
+}

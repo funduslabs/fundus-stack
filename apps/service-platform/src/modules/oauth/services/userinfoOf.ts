@@ -1,0 +1,29 @@
+import type { UserinfoClaims } from "../../../generated/interfaces/UserinfoClaims.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { findUserById } from "../../directory/index.ts";
+import { userinfoClaimsOf } from "../mappers/userinfoClaimsOf.ts";
+import { invalidTokenError } from "./invalidTokenError.ts";
+
+/**
+ * OIDC UserInfo for the user of an access token whose grant has `openid`:
+ * `sub` and `tenantId`, and the claims the granted scopes cover. Any other
+ * token is `401` `invalid_token`.
+ */
+export async function userinfoOf(context: RequestContext): Promise<UserinfoClaims> {
+  const principal = context.principal;
+  if (
+    principal?.type !== "user" ||
+    principal.credential.type !== "oauthAccessToken" ||
+    !principal.credential.claims.includes("openid")
+  ) {
+    throw invalidTokenError("The access token is not from a grant with openid.");
+  }
+  const { claims } = principal.credential;
+  const user = await withTenantTransaction(context, {
+    tenantId: principal.tenantId,
+    work: (transaction) => findUserById(transaction, { userId: principal.id }),
+  });
+  if (user === undefined) throw invalidTokenError("The user no longer exists.");
+  return { sub: user.id, tenantId: principal.tenantId, ...userinfoClaimsOf({ user, claims }) };
+}

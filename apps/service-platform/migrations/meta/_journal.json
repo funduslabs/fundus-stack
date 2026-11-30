@@ -64,6 +64,13 @@
       "when": 1796057616600,
       "tag": "0008_operator_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796072811145,
+      "tag": "0009_oauth_applications_and_grants",
+      "breakpoints": true
     }
   ]
 }

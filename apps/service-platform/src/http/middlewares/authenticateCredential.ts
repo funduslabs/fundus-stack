@@ -6,9 +6,13 @@ import {
   servesOperators,
   sessionCookieNames,
 } from "../../modules/identity/index.ts";
+import { authenticateOAuthAccessToken } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { readCookie } from "../cookies/readCookie.ts";
 import { readBearerToken } from "./readBearerToken.ts";
+
+/** Prefix of OAuth access tokens. */
+const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
 
 /** A compact JWT: three base64url parts. */
 const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
@@ -16,8 +20,9 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
 /**
  * The principal of the first credential of the request that one of the
  * accepted security schemes allows and that checks out: the user session
- * cookie, a bearer token (a platform JWT for `productJwt`, else a personal
- * access token or API token) on a tenant host, or the operator session
+ * cookie, a bearer token (a platform JWT for `productJwt`, an OAuth access
+ * token `foat_…` for `oauthAccessToken`, else a personal access token or
+ * API token) on a tenant host, or the operator session
  * cookie on the base host. `undefined` when there is none. A credential
  * of another tenant is not found in this tenant.
  */
@@ -52,6 +57,11 @@ async function authenticateBearer(
   if (tenant === undefined || token === undefined) return undefined;
   if (JWT_PATTERN.test(token)) {
     return schemes.has("productJwt") ? authenticateProductJwt(context, { tenant, token }) : undefined;
+  }
+  if (token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) {
+    return schemes.has("oauthAccessToken")
+      ? authenticateOAuthAccessToken(context, { tenant, token })
+      : undefined;
   }
   return schemes.has("bearerToken") ? authenticateToken(context, { tenant, token }) : undefined;
 }

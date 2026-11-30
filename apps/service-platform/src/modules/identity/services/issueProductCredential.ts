@@ -1,4 +1,3 @@
-import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { signPlatformJwt } from "../../../shared/signing/index.ts";
@@ -26,19 +25,13 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * hold a license of the product in any status, else `invalid_target`. The
  * credential is a JWT with `aud: platform`, `sub: product:<slug>`, the
  * tenant and `client_id`, valid five minutes. A suspended tenant is
- * `invalid_target` too. The other grants come with
- * the authorization server (`501` until then).
+ * `invalid_target` too.
  */
 export async function issueProductCredential(
   context: RequestContext,
   input: IssueTokenInput,
 ): Promise<ProductCredentialToken> {
   const { body } = input;
-  if (body.grant_type !== "client_credentials") {
-    throw new FundusError("not_implemented", `The grant ${body.grant_type} is not available yet.`, {
-      status: 501,
-    });
-  }
   const client = readClientAuthentication(context, body);
   const product = client === undefined ? undefined : findRegisteredProduct(context, client.clientId);
   const expected = product?.config.secret;

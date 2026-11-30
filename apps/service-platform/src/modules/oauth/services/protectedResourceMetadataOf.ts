@@ -1,0 +1,32 @@
+import { FundusError } from "@fundusstack/core";
+import type { ProtectedResourceMetadata } from "../../../generated/interfaces/ProtectedResourceMetadata.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import type { ResourcePathInput } from "../interfaces/ResourcePathInput.ts";
+import { findOAuthResource } from "./findOAuthResource.ts";
+
+/**
+ * The Protected Resource Metadata (RFC 9728) of a product path a manifest
+ * declares as an OAuth resource; the same for every tenant except the
+ * host, whether or not the organization holds a license. Another path is
+ * `404`.
+ */
+export function protectedResourceMetadataOf(
+  context: RequestContext,
+  input: ResourcePathInput,
+): ProtectedResourceMetadata {
+  const resource = findOAuthResource(context, input);
+  if (resource === undefined) {
+    throw new FundusError("not_found", "No product declares this path as an OAuth resource.", {
+      status: 404,
+    });
+  }
+  const issuer = tenantIssuerOf(context, requestTenantOf(context));
+  return {
+    resource: `${issuer.slice(0, -1)}${resource.path}`,
+    authorization_servers: [issuer],
+    bearer_methods_supported: ["header"],
+    resource_name: resource.product.manifest?.name ?? resource.product.slug,
+  };
+}

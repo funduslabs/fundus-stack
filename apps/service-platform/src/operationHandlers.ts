@@ -1,4 +1,3 @@
-import { notImplemented } from "./http/dispatcher/notImplemented.ts";
 import {
   createRoleHandler,
   deleteRelationshipsHandler,
@@ -45,8 +44,24 @@ import {
   revokeServiceAccountTokenHandler,
   getAuthorizationServerMetadataHandler,
   getJwksHandler,
-  tokenHandler,
 } from "./modules/identity/index.ts";
+import {
+  authorizeHandler,
+  decideAuthorizationHandler,
+  getApplicationHandler,
+  getAuthorizationHandler,
+  getOpenIdConfigurationHandler,
+  getProtectedResourceMetadataHandler,
+  getUserApplicationHandler,
+  getUserinfoHandler,
+  listApplicationsHandler,
+  listUserApplicationsHandler,
+  registerClientHandler,
+  revokeTokenHandler,
+  revokeUserApplicationHandler,
+  tokenHandler,
+  updateApplicationHandler,
+} from "./modules/oauth/index.ts";
 import { publishEventHandler, streamEventsHandler } from "./modules/events/index.ts";
 import {
   createLicenseHandler,
@@ -129,8 +144,8 @@ import type { OperationHandlers } from "./http/dispatcher/interfaces/OperationHa
 
 /**
  * The handler of every operation, keyed by `operationId`. Modules export
- * their handlers from their `index.ts`; an operation not built yet maps to
- * `notImplemented` (`501`).
+ * their handlers from their `index.ts`; every operation of the API
+ * document has one.
  */
 export const operationHandlers: OperationHandlers = {
   getOrganization: getOrganizationHandler,
@@ -146,15 +161,17 @@ export const operationHandlers: OperationHandlers = {
   reauthenticateCurrentSession: reauthenticateCurrentSessionHandler,
   acceptInvitation: acceptInvitationHandler,
   getMe: getMeHandler,
+  getAuthorization: getAuthorizationHandler,
+  decideAuthorization: decideAuthorizationHandler,
   getAuthorizationServerMetadata: getAuthorizationServerMetadataHandler,
-  getOpenIdConfiguration: notImplemented,
-  getProtectedResourceMetadata: notImplemented,
-  authorize: notImplemented,
+  getOpenIdConfiguration: getOpenIdConfigurationHandler,
+  getProtectedResourceMetadata: getProtectedResourceMetadataHandler,
+  authorize: authorizeHandler,
   token: tokenHandler,
-  registerClient: notImplemented,
-  revokeToken: notImplemented,
+  registerClient: registerClientHandler,
+  revokeToken: revokeTokenHandler,
   getJwks: getJwksHandler,
-  getUserinfo: notImplemented,
+  getUserinfo: getUserinfoHandler,
   listUsers: listUsersHandler,
   createUser: createUserHandler,
   getUser: getUserHandler,
@@ -163,9 +180,9 @@ export const operationHandlers: OperationHandlers = {
   listUserTokens: listUserTokensHandler,
   createUserToken: createUserTokenHandler,
   revokeUserToken: revokeUserTokenHandler,
-  listUserApplications: notImplemented,
-  getUserApplication: notImplemented,
-  revokeUserApplication: notImplemented,
+  listUserApplications: listUserApplicationsHandler,
+  getUserApplication: getUserApplicationHandler,
+  revokeUserApplication: revokeUserApplicationHandler,
   listUserSessions: listUserSessionsHandler,
   revokeUserSessions: revokeUserSessionsHandler,
   revokeUserSession: revokeUserSessionHandler,
@@ -224,9 +241,9 @@ export const operationHandlers: OperationHandlers = {
   listServiceAccountTokens: listServiceAccountTokensHandler,
   createServiceAccountToken: createServiceAccountTokenHandler,
   revokeServiceAccountToken: revokeServiceAccountTokenHandler,
-  listApplications: notImplemented,
-  getApplication: notImplemented,
-  updateApplication: notImplemented,
+  listApplications: listApplicationsHandler,
+  getApplication: getApplicationHandler,
+  updateApplication: updateApplicationHandler,
   listProducts: listProductsHandler,
   getProduct: getProductHandler,
   listLicenses: listLicensesHandler,

@@ -1,9 +1,9 @@
-import type { TokenRequestBody } from "../../../generated/interfaces/TokenRequestBody.ts";
+import type { ClientCredentialsRequest } from "../../../generated/interfaces/ClientCredentialsRequest.ts";
 
 /**
- * A request of the token endpoint.
+ * A client credentials request of the token endpoint.
  */
 export interface IssueTokenInput {
   /** The validated form body. */
-  readonly body: TokenRequestBody;
+  readonly body: ClientCredentialsRequest;
 }

@@ -1,0 +1,36 @@
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import type { EndAuthorizationsInTransactionInput } from "../interfaces/EndAuthorizationsInTransactionInput.ts";
+import type { EndedAuthorizations } from "../interfaces/EndedAuthorizations.ts";
+import { deleteConsents } from "../repositories/deleteConsents.ts";
+import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
+import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
+
+/**
+ * Ends authorizations of a user, an application or both in one
+ * transaction: deletes the consents, revokes the grants and every token of
+ * them, and emits `authorized_application.revoked` per user and
+ * application that had a consent.
+ */
+export async function endAuthorizations(
+  input: EndAuthorizationsInTransactionInput,
+): Promise<EndedAuthorizations> {
+  const { transaction } = input;
+  const at = new Date();
+  const subject = {
+    ...(input.userId === undefined ? {} : { userId: input.userId }),
+    ...(input.applicationId === undefined ? {} : { applicationId: input.applicationId }),
+  };
+  const consents = await deleteConsents(transaction, subject);
+  const grantIds = await revokeGrantRows(transaction, { ...subject, reason: input.reason, at });
+  await revokeTokensOfGrants(transaction, { grantIds, at });
+  const pairs = new Set(consents.map((consent) => `${consent.userId} ${consent.applicationId}`));
+  for (const pair of [...pairs].toSorted()) {
+    const [userId, applicationId] = pair.split(" ");
+    await emitEvent(transaction, {
+      type: "authorized_application.revoked",
+      actor: input.actor,
+      data: { userId, applicationId, reason: input.reason },
+    });
+  }
+  return { consents, grantIds };
+}

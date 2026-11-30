@@ -17,7 +17,9 @@ import { applicationsDocumentSchema } from "./schemas/applicationsDocumentSchema
 import { applicationsListDocumentSchema } from "./schemas/applicationsListDocumentSchema.ts";
 import { applicationsUpdateDocumentSchema } from "./schemas/applicationsUpdateDocumentSchema.ts";
 import { assigneeLinkageDocumentSchema } from "./schemas/assigneeLinkageDocumentSchema.ts";
+import { authorizationDecisionsCreateDocumentSchema } from "./schemas/authorizationDecisionsCreateDocumentSchema.ts";
 import { authorizationServerMetadataSchema } from "./schemas/authorizationServerMetadataSchema.ts";
+import { authorizationsDocumentSchema } from "./schemas/authorizationsDocumentSchema.ts";
 import { authorizeQueryParametersSchema } from "./schemas/authorizeQueryParametersSchema.ts";
 import { authorizeResponse400Schema } from "./schemas/authorizeResponse400Schema.ts";
 import { authorizedApplicationsDocumentSchema } from "./schemas/authorizedApplicationsDocumentSchema.ts";
@@ -46,6 +48,8 @@ import { createUserTokenPathParametersSchema } from "./schemas/createUserTokenPa
 import { createUserTokenResponse201Schema } from "./schemas/createUserTokenResponse201Schema.ts";
 import { createWebhookSubscriptionHeaderParametersSchema } from "./schemas/createWebhookSubscriptionHeaderParametersSchema.ts";
 import { createWebhookSubscriptionResponse201Schema } from "./schemas/createWebhookSubscriptionResponse201Schema.ts";
+import { decideAuthorizationPathParametersSchema } from "./schemas/decideAuthorizationPathParametersSchema.ts";
+import { decideAuthorizationResponse200Schema } from "./schemas/decideAuthorizationResponse200Schema.ts";
 import { deleteRelationshipsQueryParametersSchema } from "./schemas/deleteRelationshipsQueryParametersSchema.ts";
 import { deleteRoleHeaderParametersSchema } from "./schemas/deleteRoleHeaderParametersSchema.ts";
 import { deleteRolePathParametersSchema } from "./schemas/deleteRolePathParametersSchema.ts";
@@ -71,6 +75,8 @@ import { eventsDocumentSchema } from "./schemas/eventsDocumentSchema.ts";
 import { fundusEventSchema } from "./schemas/fundusEventSchema.ts";
 import { getApplicationPathParametersSchema } from "./schemas/getApplicationPathParametersSchema.ts";
 import { getApplicationQueryParametersSchema } from "./schemas/getApplicationQueryParametersSchema.ts";
+import { getAuthorizationPathParametersSchema } from "./schemas/getAuthorizationPathParametersSchema.ts";
+import { getAuthorizationQueryParametersSchema } from "./schemas/getAuthorizationQueryParametersSchema.ts";
 import { getCurrentSessionQueryParametersSchema } from "./schemas/getCurrentSessionQueryParametersSchema.ts";
 import { getInvitationPathParametersSchema } from "./schemas/getInvitationPathParametersSchema.ts";
 import { getInvitationQueryParametersSchema } from "./schemas/getInvitationQueryParametersSchema.ts";
@@ -1124,10 +1130,11 @@ export const operations = {
    * Start an authorization (code flow with PKCE)
    *
    * Browser endpoint. Without a session the platform shows its sign-in
-   * screens (`/auth/*`) first, then the consent screen
-   * (`/consent`) when the user has not yet consented, and finally
-   * redirects to `redirect_uri` with `code` and `state` (and `iss`,
-   * RFC 9207).
+   * screen first (`/sign-in?returnTo=<this request>`, which repeats the
+   * request after the sign-in), then the consent screen
+   * (`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)
+   * when the user has not yet consented, and finally redirects to
+   * `redirect_uri` with `code` and `state` (and `iss`, RFC 9207).
    *
    * Checks, in order:
    *
@@ -1149,7 +1156,15 @@ export const operations = {
    *
    * Errors after step 1 are redirected as `error`, `error_description`,
    * `state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get
-   * `error=unauthorized_client`.
+   * the 400 page like unknown ones. A request whose parameters do not
+   * match this document (a missing `code_challenge`, `plain`, a
+   * malformed `redirect_uri`) is the 400 page as well, without a
+   * redirect; parameters this document does not list are ignored
+   * (RFC 6749 §3.1). Codes are valid for 60 seconds, single use and
+   * bound to the client, `redirect_uri`, the PKCE challenge, `resource`,
+   * `nonce` and the session. Consents are recorded at
+   * `POST /auth/authorizations/{id}/decision`, so this operation emits
+   * no event.
    *
    * `GET /auth/oauth/authorize`
    */
@@ -1160,7 +1175,7 @@ export const operations = {
     servers: ["https://{tenantHost}/api/platform/v1"],
     tags: ["oauth"],
     permission: "member; with resource also `<namespace>.use` and the product license",
-    events: ["authorized_application.created", "authorized_application.updated"],
+    events: [],
     security: [],
     queryParameters: authorizeQueryParametersSchema,
     responses: {
@@ -1458,7 +1473,135 @@ export const operations = {
        * `invalid_token` (RFC 6750): missing, expired or revoked, or not from a grant with `openid`.
        */
       "401": {
+        contentType: "application/json",
+        schema: oAuthErrorSchema,
         headers: ["WWW-Authenticate"],
+      },
+    },
+  },
+  /**
+   * Get a pending authorization for the consent screen
+   *
+   * The consent screen (`/consent?authorization=<id>`) reads what `/auth/oauth/authorize` asks the user to agree to: the application with its name and redirect URI, the product of `resource` and the identity claims. An authorization belongs to the browser session that started it; any other session, an expired authorization (after `durations.authorizationRequest`, 10 minutes) or an unknown id is 404. Browser session only.
+   *
+   * `GET /auth/authorizations/{id}`
+   */
+  getAuthorization: {
+    operationId: "getAuthorization",
+    method: "GET",
+    path: "/auth/authorizations/{id}",
+    servers: ["https://{tenantHost}/api/platform/v1"],
+    tags: ["auth"],
+    permission: "self",
+    events: [],
+    security: [["sessionCookie"]],
+    pathParameters: getAuthorizationPathParametersSchema,
+    queryParameters: getAuthorizationQueryParametersSchema,
+    responses: {
+      /**
+       * OK
+       */
+      "200": {
+        contentType: "application/vnd.api+json",
+        schema: authorizationsDocumentSchema,
+        headers: [],
+      },
+      /**
+       * No valid credential (`code`: `unauthenticated`).
+       */
+      "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Rate limit exceeded (`code`: `rate_limited`).
+       */
+      "429": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: ["Retry-After", "RateLimit", "RateLimit-Policy"],
+      },
+    },
+  },
+  /**
+   * Approve or deny a pending authorization
+   *
+   * Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the license and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
+   *
+   * `POST /auth/authorizations/{id}/decision`
+   */
+  decideAuthorization: {
+    operationId: "decideAuthorization",
+    method: "POST",
+    path: "/auth/authorizations/{id}/decision",
+    servers: ["https://{tenantHost}/api/platform/v1"],
+    tags: ["auth"],
+    permission: "self",
+    events: ["authorized_application.created", "authorized_application.updated"],
+    security: [["sessionCookie"]],
+    pathParameters: decideAuthorizationPathParametersSchema,
+    requestBody: {
+      contentType: "application/vnd.api+json",
+      requirement: "required",
+      schema: authorizationDecisionsCreateDocumentSchema,
+    },
+    responses: {
+      /**
+       * Decided. `meta.redirectUri` is where the consent screen sends the browser: the application's `redirect_uri` with `code`, `state` and `iss` after an approval, or with `error=access_denied`, `state` and `iss` after a denial.
+       */
+      "200": {
+        contentType: "application/vnd.api+json",
+        schema: decideAuthorizationResponse200Schema,
+        headers: [],
+      },
+      /**
+       * Invalid query parameters or document (`code`: `invalid_request`).
+       */
+      "400": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * No valid credential (`code`: `unauthenticated`).
+       */
+      "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
+       */
+      "409": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Rate limit exceeded (`code`: `rate_limited`).
+       */
+      "429": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: ["Retry-After", "RateLimit", "RateLimit-Policy"],
       },
     },
   },
@@ -6023,7 +6166,7 @@ export const operations = {
   /**
    * Block or unblock an application
    *
-   * Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`application.registered`). Blocking revokes every user's authorisation of the application and its tokens, and refuses new ones; unblocking allows new authorisations but restores nothing.
+   * Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`application.blocked`); unblocking allows new authorisations but restores nothing (`application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.
    *
    * `PATCH /organization/applications/{id}`
    */
@@ -6064,14 +6207,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],

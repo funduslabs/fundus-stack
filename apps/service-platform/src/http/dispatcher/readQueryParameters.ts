@@ -6,13 +6,17 @@ import { createValidationError } from "../jsonApi/createValidationError.ts";
 /**
  * Validates the query string against the operation's query schema. A
  * parameter the document does not list is a `400` (JSON:API), because the
- * generated schemas would silently drop it.
+ * generated schemas would silently drop it; the OAuth and OpenID Connect
+ * endpoints ignore it instead (RFC 6749 §3.1).
  */
 export function readQueryParameters(context: RequestContext): unknown {
   const query = Object.fromEntries(context.url.searchParams);
   const schema = context.operation?.queryParameters;
   const declared = schema instanceof z.ZodObject ? Object.keys(schema.shape) : [];
-  const unknownParameter = Object.keys(query).find((name) => !declared.includes(name));
+  const ignoresUnknown = context.operation?.tags.some((tag) => tag === "oauth" || tag === "oidc") === true;
+  const unknownParameter = ignoresUnknown
+    ? undefined
+    : Object.keys(query).find((name) => !declared.includes(name));
   if (unknownParameter !== undefined) {
     throw new FundusError("invalid_request", `The query parameter ${unknownParameter} is not supported.`, {
       status: 400,

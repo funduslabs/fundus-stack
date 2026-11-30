@@ -1,0 +1,25 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { endAuthorizations } from "./endAuthorizations.ts";
+
+/** The events whose user loses its authorisations, and the reason. */
+const REMOVALS: Readonly<Record<string, string>> = {
+  "user.deactivated": "user_deactivated",
+  "user.deleted": "user_deleted",
+};
+
+/**
+ * Outbox consumer of `user.deactivated` and `user.deleted`: deletes the
+ * user's consents and revokes their OAuth grants and tokens, with
+ * `authorized_application.revoked` per application. Authentication
+ * refuses their tokens already; this makes the end permanent and visible.
+ */
+export const endAuthorizationsOfRemovedUser: EventConsumer = async (context, event) => {
+  const reason = REMOVALS[event.type];
+  const userId = (event.data as Readonly<Record<string, unknown>>)["userId"];
+  if (reason === undefined || typeof userId !== "string") return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: (transaction) => endAuthorizations({ transaction, userId, reason, actor: event.actor }),
+  });
+};

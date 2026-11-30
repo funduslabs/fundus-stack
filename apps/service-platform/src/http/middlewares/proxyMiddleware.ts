@@ -1,6 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import type { Principal } from "../../modules/identity/index.ts";
 import { authorizeProductCall, forwardToProduct, mintProductJwt } from "../../modules/registry/index.ts";
+import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
 import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
@@ -12,14 +13,16 @@ import { classifyHost } from "./classifyHost.ts";
 /** `/api/<slug>` and what follows it. */
 const PROXY_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
 
-/** Credentials the proxy accepts (ADR G-0011 §6.6.2); OAuth access tokens follow with the authorization server. */
-const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken"]);
+/** Credentials the proxy accepts (ADR G-0011 §6.6.2, ADR G-0012 §7.6). */
+const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken", "oauthAccessToken"]);
 
 /**
  * The proxy for `/api/<slug>/…` of every product but the platform (ADR
  * G-0011 §6.6): resolves the tenant from the host (`404` elsewhere),
- * authenticates the session cookie, personal access token or API token
- * (`401`), refuses unknown products (`404`), applies the product's rate
+ * authenticates the session cookie, personal access token, API token or
+ * an OAuth access token of a grant for this product (`401`, with
+ * `resource_metadata` on a path a manifest declares as an OAuth resource),
+ * refuses unknown products (`404`), applies the product's rate
  * limits per tenant and per credential (`429`), checks availability,
  * license, `<namespace>.use` and the route permission (`503`, `403`),
  * mints the product JWT and forwards the request with the trace context
@@ -30,11 +33,17 @@ export const proxyMiddleware: Middleware = async (context, next) => {
   const slug = match?.[1];
   if (slug === undefined || slug === "platform") return next(context);
   const tenant = await proxyTenantOf(context);
-  const principal = await authenticateCredential({ ...context, tenant }, PROXY_SCHEMES);
-  if (principal === undefined) {
-    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
+  const tenanted: RequestContext = { ...context, tenant };
+  const principal = await authenticateCredential(tenanted, PROXY_SCHEMES);
+  const credential = principal?.credential;
+  if (principal === undefined || (credential?.type === "oauthAccessToken" && credential.product !== slug)) {
+    const challenge = resourceMetadataChallengeOf(tenanted, { path: context.url.pathname });
+    throw new FundusError("unauthenticated", "A valid credential is required.", {
+      status: 401,
+      details: challenge === undefined ? {} : { headers: { "www-authenticate": challenge } },
+    });
   }
-  const caller: RequestContext = { ...context, tenant, principal };
+  const caller: RequestContext = { ...tenanted, principal };
   const product = findRegisteredProduct(caller, slug);
   if (product === undefined)
     throw new FundusError("not_found", `No product is called ${slug}.`, { status: 404 });

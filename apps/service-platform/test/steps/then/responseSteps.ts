@@ -62,7 +62,7 @@ Then("the response matches the documented schema", function (this: PlatformWorld
     strictEqual(response.text, "", `${operation.operationId} ${response.status} has no documented body.`);
     return;
   }
-  const result = documented.schema.safeParse(response.json);
+  const result = documented.schema.safeParse(response.json === undefined ? response.text : response.json);
   ok(result.success, `The body does not match the documented schema: ${result.error?.message}`);
 });
 

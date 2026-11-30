@@ -3,6 +3,7 @@ import { createJsonResponse } from "../createJsonResponse.ts";
 import { errorFormatOf } from "./errorFormatOf.ts";
 import { readErrorDetails } from "./readErrorDetails.ts";
 import { toErrorDocument } from "./toErrorDocument.ts";
+import { toErrorPage } from "./toErrorPage.ts";
 import { toInternalError } from "./toInternalError.ts";
 import { toOAuthError } from "./toOAuthError.ts";
 
@@ -22,12 +23,19 @@ export function createErrorResponse(context: RequestContext, thrown: unknown): R
     });
   }
   const format = errorFormatOf(context.operation);
+  if (format.kind === "html") {
+    const headers = new Headers(readErrorDetails(error).headers ?? {});
+    headers.set("content-type", format.contentType);
+    headers.set("cache-control", "no-store");
+    return new Response(toErrorPage(error), { status: error.status, headers });
+  }
   const body = format.kind === "oauth" ? toOAuthError(error) : toErrorDocument(error, context.trace.traceId);
+  const headers = readErrorDetails(error).headers ?? {};
   return createJsonResponse({
     status: error.status,
     body,
     contentType: format.contentType,
-    headers: readErrorDetails(error).headers ?? {},
+    headers: format.kind === "oauth" ? { "cache-control": "no-store", ...headers } : headers,
   });
 }
 

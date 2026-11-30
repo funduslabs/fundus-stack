@@ -1,5 +1,5 @@
-import type { TokenRequestBody } from "../../../generated/interfaces/TokenRequestBody.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ClientSecretFields } from "../interfaces/ClientSecretFields.ts";
 import type { ProductClient } from "../interfaces/ProductClient.ts";
 
 /** `Authorization: Basic <base64>`. */
@@ -13,7 +13,7 @@ const BASIC = /^Basic +([A-Za-z0-9+/]+=*)$/iu;
  */
 export function readClientAuthentication(
   context: RequestContext,
-  body: TokenRequestBody,
+  body: ClientSecretFields,
 ): ProductClient | undefined {
   const basic = BASIC.exec(context.request.headers.get("authorization")?.trim() ?? "")?.[1];
   if (basic !== undefined) {
@@ -25,7 +25,6 @@ export function readClientAuthentication(
       secret: decodeURIComponent(decoded.slice(separator + 1).replaceAll("+", " ")),
     };
   }
-  if (!("client_secret" in body) || body.client_id === undefined || body.client_secret === undefined)
-    return undefined;
+  if (body.client_id === undefined || body.client_secret === undefined) return undefined;
   return { clientId: body.client_id, secret: body.client_secret };
 }

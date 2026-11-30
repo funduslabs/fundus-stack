@@ -5,6 +5,7 @@ import { createValidationError } from "../jsonApi/createValidationError.ts";
 import { hasOnlyJsonApiParameters } from "../jsonApi/hasOnlyJsonApiParameters.ts";
 import { jsonApiMediaType } from "../jsonApi/jsonApiMediaType.ts";
 import { parseMediaType } from "../jsonApi/parseMediaType.ts";
+import { oauthValidationError } from "./oauthValidationError.ts";
 
 const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
 
@@ -12,7 +13,8 @@ const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
  * Reads and validates the request body of the operation: `415` for another
  * media type (or JSON:API with parameters other than `ext`/`profile`),
  * `400` for a missing required body, malformed JSON or a document that does
- * not match the generated schema. Operations without a body ignore it.
+ * not match the generated schema (with the OAuth error codes the RFCs
+ * prescribe, see `oauthValidationError`). Operations without a body ignore it.
  */
 export async function readRequestBody(context: RequestContext): Promise<unknown> {
   const definition = context.operation?.requestBody;
@@ -20,9 +22,14 @@ export async function readRequestBody(context: RequestContext): Promise<unknown>
   const text = await context.request.text();
   if (text === "") return readEmptyBody(definition);
   checkContentType(context.request.headers.get("content-type"), definition.contentType);
-  const result = definition.schema.safeParse(parseBody(text, definition.contentType));
+  const body = parseBody(text, definition.contentType);
+  const result = definition.schema.safeParse(body);
   if (result.success) return result.data;
-  throw createValidationError({ issues: result.error.issues, location: "body" });
+  const { issues } = result.error;
+  throw (
+    oauthValidationError({ operationId: context.operation?.operationId, body, issues }) ??
+    createValidationError({ issues, location: "body" })
+  );
 }
 
 /** An empty body is fine for an optional one and a `400` for a required one. */

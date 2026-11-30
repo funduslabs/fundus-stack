@@ -165,6 +165,15 @@ export const platformConfigSchema = z
         maxLifetime: durationSchema.optional(),
       })
       .prefault({}),
+    /** The screens the OAuth authorization endpoint sends browsers to, as paths on the tenant origin. */
+    oauth: z
+      .object({
+        /** Sign-in screen; gets the authorization request to repeat as `returnTo`. */
+        signInPath: z.string().startsWith("/").default("/sign-in"),
+        /** Consent screen; gets the pending authorization as `authorization`. */
+        consentPath: z.string().startsWith("/").default("/consent"),
+      })
+      .prefault({}),
     /** Limits of browser sessions. */
     sessions: z
       .object({
@@ -194,8 +203,10 @@ export const platformConfigSchema = z
         session: durationSchema.prefault("12h"),
         /** Lifetime of an OAuth authorization code. */
         authorizationCode: durationSchema.prefault("60s"),
+        /** How long a pending authorization waits on the consent screen. */
+        authorizationRequest: durationSchema.prefault("10m"),
         /** Lifetime of an OAuth access token. */
-        accessToken: durationSchema.prefault("15m"),
+        accessToken: durationSchema.prefault("1h"),
         /** Lifetime of an OAuth refresh token. */
         refreshToken: durationSchema.prefault("30d"),
         /** How long an invitation can be accepted. */

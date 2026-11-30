@@ -19,6 +19,7 @@ export const oAuthErrorSchema = z.object({
     "invalid_target",
     "invalid_redirect_uri",
     "invalid_client_metadata",
+    "invalid_token",
     "rate_limited",
   ]),
   /**

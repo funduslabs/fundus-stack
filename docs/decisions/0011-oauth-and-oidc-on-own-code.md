@@ -1,6 +1,6 @@
 # 0011: OAuth 2.1 and OIDC on our own code
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-30
 - Settles: the identity spike of [G-0011 §6.3](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) and the OIDC row of [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) §5
 - Builds on: [0010](./0010-service-platform-api-v1.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §7
