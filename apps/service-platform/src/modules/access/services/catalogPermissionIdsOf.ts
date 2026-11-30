@@ -1,5 +1,6 @@
 import type { LinkageEntry } from "../interfaces/LinkageEntry.ts";
-import { findCatalogPermission } from "./findCatalogPermission.ts";
+import { findCatalogPermission } from "../../../shared/authorization/index.ts";
+import type { RegistryContext } from "../../../shared/products/index.ts";
 import { validationError } from "./validationError.ts";
 
 /**
@@ -7,9 +8,9 @@ import { validationError } from "./validationError.ts";
  * permission of the catalogue (`422` with the entry's pointer), without
  * duplicates.
  */
-export function catalogPermissionIdsOf(entries: readonly LinkageEntry[]): string[] {
+export function catalogPermissionIdsOf(context: RegistryContext, entries: readonly LinkageEntry[]): string[] {
   entries.forEach((entry, index) => {
-    if (findCatalogPermission(entry.id) === undefined) {
+    if (findCatalogPermission(context, entry.id) === undefined) {
       throw validationError(
         "The permission does not exist.",
         `/data/relationships/permissions/data/${index}`,

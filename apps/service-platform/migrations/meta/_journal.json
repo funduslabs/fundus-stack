@@ -43,6 +43,13 @@
       "when": 1796037844942,
       "tag": "0005_service_accounts_and_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796039460689,
+      "tag": "0006_registry_signing_keys_and_events",
+      "breakpoints": true
     }
   ]
 }

@@ -230,6 +230,9 @@ importers:
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(postgres@4.1.1)
+      jose:
+        specifier: 'catalog:'
+        version: 6.2.18
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -261,9 +264,6 @@ importers:
       drizzle-kit:
         specifier: 'catalog:'
         version: 0.31.11
-      jose:
-        specifier: 'catalog:'
-        version: 6.2.18
       oxfmt:
         specifier: 'catalog:'
         version: 0.80.0

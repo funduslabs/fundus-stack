@@ -1,7 +1,7 @@
 import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
 import { parseFilters } from "../../../http/jsonApi/parseFilters.ts";
 import { readListPage } from "../../../http/jsonApi/readListPage.ts";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { hasTenantPermission, findCatalogPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -9,7 +9,6 @@ import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
 import type { Role } from "../interfaces/Role.ts";
 import { roleSortValueOf } from "../mappers/roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
-import { findCatalogPermission } from "./findCatalogPermission.ts";
 import { loadRoles } from "./loadRoles.ts";
 
 /**
@@ -21,7 +20,9 @@ export async function listRoles(context: RequestContext, query: ListRolesInput):
   const tenantId = requestTenantOf(context).id;
   const filters = parseFilters(query);
   const visible = await hasTenantPermission(context, { permission: "platform.view_access" });
-  const permissions = (filters["permission"] ?? []).filter((id) => findCatalogPermission(id) !== undefined);
+  const permissions = (filters["permission"] ?? []).filter(
+    (id) => findCatalogPermission(context, id) !== undefined,
+  );
   const impossible = filters["permission"] !== undefined && permissions.length === 0;
   return withTenantTransaction(context, {
     tenantId,

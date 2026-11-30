@@ -3,6 +3,7 @@ import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";
 import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
 import { postgresUrl } from "../postgresUrl.ts";
 import { testBaseHost } from "../testBaseHost.ts";
+import { testProducts } from "./testProducts.ts";
 
 /** Key of the authenticator secrets in tests (base64 of 32 bytes); test data only. */
 const TEST_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
@@ -10,13 +11,17 @@ const TEST_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
 /** Key of the webhook signing secrets in tests (base64 of 32 bytes); test data only. */
 const TEST_WEBHOOK_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
 
+/** Key of the private signing keys in tests (base64 of 32 bytes); test data only. */
+const TEST_SIGNING_KEY_ENCRYPTION_KEY = Buffer.alloc(32, 11).toString("base64");
+
 /**
  * The test `fundus.config.yaml` of the service, as an object: `multi`
  * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
  * of the run, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
- * has its own address), small rate limits, a longest token lifetime,
- * short durations so that expiry
+ * has its own address), small rate limits, a longest token lifetime, the
+ * test products (`testProducts`) served by the stub product, short
+ * durations so that expiry, key rotation
  * and retries can be tested by waiting, and response validation on.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
@@ -44,6 +49,8 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       },
       mfa: { issuer: "Fundus Test", encryptionKey: TEST_MFA_ENCRYPTION_KEY },
       webhooks: { encryptionKey: TEST_WEBHOOK_ENCRYPTION_KEY },
+      signingKeys: { encryptionKey: TEST_SIGNING_KEY_ENCRYPTION_KEY },
+      products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       tokens: { maxLifetime: "400d" },
       durations: {
@@ -66,6 +73,11 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         outboxLease: "5s",
         outboxRetry: "200ms",
         webhookTimeout: "2s",
+        signingKeyRotation: "6s",
+        jwksMaxAge: "1s",
+        manifestRefresh: "1s",
+        manifestTimeout: "1s",
+        proxyTimeout: "2s",
       },
     },
   };

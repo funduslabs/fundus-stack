@@ -29,7 +29,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     startStubProduct({ servicePort }),
     startWebhookReceiver(),
   ]);
-  const configFile = writeTestConfig({ ...containers, directory: runDirectory });
+  const configFile = writeTestConfig({ ...containers, stubProduct, directory: runDirectory });
   const service = await startService({ port: servicePort, configFile, runDirectory, v8CoverageDirectory });
   await waitForReadiness(service.port);
   const identity = {

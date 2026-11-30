@@ -33,7 +33,7 @@ export async function createBuiltInRoles(
       permissionIds: definition.permissionIds,
     });
     await enqueueRelationshipWrite(input.transaction, {
-      updates: toNewRoleUpdates(toRole(row, definition.permissionIds)),
+      updates: toNewRoleUpdates(toRole(context, { row, permissionIds: definition.permissionIds })),
     });
     await emitEvent(input.transaction, {
       type: "role.created",

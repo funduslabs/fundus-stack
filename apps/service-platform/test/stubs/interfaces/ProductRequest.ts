@@ -12,6 +12,8 @@ export interface ProductRequest {
   readonly headers: Readonly<Record<string, string>>;
   /** Raw body. */
   readonly body: string;
+  /** The bearer token as received, which the product may forward to the platform. */
+  readonly bearer?: string;
   /** The check of the bearer token; absent without `Authorization: Bearer`. */
   readonly token?: TokenVerification;
 }

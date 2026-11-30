@@ -1,10 +1,10 @@
-import { platformPermissions } from "../../../shared/authorization/index.ts";
+import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import { checkBulkPermissions, type SubjectReference } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 
 /**
- * Every permission of the catalogue a subject holds in the request's
+ * Every permission of the catalogue (products' included) a subject holds in the request's
  * tenant, as SpiceDB evaluates it: given directly, through roles (`member`
  * included) and through teams (`effectivePermissions`).
  */
@@ -13,15 +13,14 @@ export async function effectivePermissionIdsOf(
   subject: SubjectReference,
 ): Promise<string[]> {
   const tenant = { type: "tenant", id: requestTenantOf(context).id };
+  const catalogue = catalogPermissions(context);
   const result = await checkBulkPermissions(context, {
-    checks: platformPermissions.map((permission) => ({
+    checks: catalogue.map((permission) => ({
       resource: tenant,
       permission: permission.id.replaceAll(".", "_"),
       subject,
     })),
     consistency: { kind: "full" },
   });
-  return platformPermissions.flatMap((permission, index) =>
-    result.allowed[index] === true ? [permission.id] : [],
-  );
+  return catalogue.flatMap((permission, index) => (result.allowed[index] === true ? [permission.id] : []));
 }

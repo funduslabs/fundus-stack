@@ -2,8 +2,9 @@
 # Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
 # Secrets come from the environment: PLATFORM_DATABASE_URL (application
 # role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
-# PLATFORM_MFA_ENCRYPTION_KEY and PLATFORM_WEBHOOK_ENCRYPTION_KEY (each
-# `openssl rand -base64 32`).
+# PLATFORM_MFA_ENCRYPTION_KEY, PLATFORM_WEBHOOK_ENCRYPTION_KEY and
+# PLATFORM_SIGNING_KEY_ENCRYPTION_KEY (each `openssl rand -base64 32`).
+# Products are listed under `products` (slug, origin, plans); none locally.
 platform:
   logLevel: debug
   tenancy:
@@ -27,3 +28,5 @@ platform:
     encryptionKey: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
   webhooks:
     encryptionKey: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
+  signingKeys:
+    encryptionKey: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}

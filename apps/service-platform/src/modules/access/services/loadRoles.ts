@@ -7,9 +7,9 @@ import { findRolePermissionIds } from "../repositories/findRolePermissionIds.ts"
 /**
  * Completes stored roles with their permissions, in the same order.
  */
-export async function loadRoles(_context: RequestContext, input: LoadRolesInput): Promise<Role[]> {
+export async function loadRoles(context: RequestContext, input: LoadRolesInput): Promise<Role[]> {
   const permissions = await findRolePermissionIds(input.transaction, {
     roleIds: input.rows.map((row) => row.id),
   });
-  return input.rows.map((row) => toRole(row, permissions.get(row.id) ?? []));
+  return input.rows.map((row) => toRole(context, { row, permissionIds: permissions.get(row.id) ?? [] }));
 }

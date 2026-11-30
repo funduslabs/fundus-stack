@@ -2052,13 +2052,15 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`)."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -2478,13 +2480,15 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -3328,13 +3332,15 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`)."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -3733,6 +3739,8 @@ paths:
               "$ref": "#/components/headers/ETag"
         "400":
           "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
         "422":
@@ -3741,7 +3749,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`."
+      description: "Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`. Needs `platform.manage_licenses` (404 otherwise). An unknown product or plan, or `trialEndsAt`, `endsAt` or `limits` (written by operators only), is 422."
       x-fundus-permission: platform.manage_licenses
       x-fundus-events: [license.trial_started, license.activated]
   "/organization/licenses/{id}":
@@ -3800,6 +3808,8 @@ paths:
           headers:
             ETag:
               "$ref": "#/components/headers/ETag"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
         "409":
@@ -3814,7 +3824,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "`plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`). Grants and product data are kept when access ends."
+      description: "`plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only, and only operators suspend (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`); cancelling an expired license is 409 `conflict`; other statuses and unknown plans are 422. Needs `platform.manage_licenses` (404 otherwise). Grants and product data are kept when access ends."
       x-fundus-permission: platform.manage_licenses
       x-fundus-events:
         - license.plan_changed

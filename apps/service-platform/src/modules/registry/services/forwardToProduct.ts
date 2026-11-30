@@ -1,0 +1,85 @@
+import { FundusError } from "@fundusstack/core";
+import { formatTraceparent } from "../../../http/middlewares/formatTraceparent.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ForwardInput } from "../interfaces/ForwardInput.ts";
+
+/** Request headers the proxy does not pass on: hop-by-hop, credentials and those it sets itself. */
+const DROPPED_REQUEST_HEADERS = new Set([
+  "host",
+  "cookie",
+  "authorization",
+  "connection",
+  "keep-alive",
+  "proxy-authorization",
+  "proxy-connection",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "content-length",
+  "traceparent",
+  "x-request-id",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-forwarded-proto",
+]);
+
+/** Response headers the proxy does not pass back: hop-by-hop and what `fetch` already decoded. */
+const DROPPED_RESPONSE_HEADERS = new Set([
+  "connection",
+  "keep-alive",
+  "transfer-encoding",
+  "upgrade",
+  "content-encoding",
+  "content-length",
+]);
+
+/**
+ * Forwards a request to the product (ADR G-0011 §6.6.6, §6.6.9): the same
+ * method, path below the product, query and body, with the product JWT as
+ * bearer token, the trace context and request id, and the client's
+ * address; cookies and the caller's credential stay behind. The answer is
+ * streamed back. A product that cannot be reached is `502`
+ * `bad_gateway`, one slower than `durations.proxyTimeout` `504`
+ * `gateway_timeout`.
+ */
+export async function forwardToProduct(context: RequestContext, input: ForwardInput): Promise<Response> {
+  const target = `${input.product.config.origin.replace(/\/+$/u, "")}${input.path}${context.url.search}`;
+  const headers = new Headers();
+  context.request.headers.forEach((value, name) => {
+    if (!DROPPED_REQUEST_HEADERS.has(name)) headers.set(name, value);
+  });
+  headers.set("authorization", `Bearer ${input.token}`);
+  headers.set("traceparent", formatTraceparent(context.trace));
+  headers.set("x-request-id", context.requestId);
+  headers.set("x-forwarded-for", context.clientAddress);
+  headers.set("x-forwarded-host", context.url.host);
+  headers.set("x-forwarded-proto", context.url.protocol.replace(":", ""));
+  const hasBody = input.method !== "GET" && input.method !== "HEAD";
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method: input.method,
+      headers,
+      redirect: "manual",
+      signal: AbortSignal.timeout(context.config.durations.proxyTimeout),
+      ...(hasBody ? { body: context.request.body, duplex: "half" } : {}),
+    } as RequestInit);
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    throw new FundusError(
+      timedOut ? "gateway_timeout" : "bad_gateway",
+      `${input.product.slug} ${timedOut ? "did not answer in time" : "cannot be reached"}.`,
+      { status: timedOut ? 504 : 502 },
+    );
+  }
+  const answer = new Headers();
+  upstream.headers.forEach((value, name) => {
+    if (!DROPPED_RESPONSE_HEADERS.has(name)) answer.append(name, value);
+  });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: answer,
+  });
+}

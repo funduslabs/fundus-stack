@@ -3,7 +3,7 @@
  * body, cookies and the documented schema of the operation, and the answer
  * to a request started in the background.
  */
-import { partialDeepStrictEqual, strictEqual, ok } from "node:assert/strict";
+import { match, partialDeepStrictEqual, strictEqual, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { formatExchange } from "../../support/formatExchange.ts";
 import { interpolate } from "../../support/http/interpolate.ts";
@@ -119,3 +119,11 @@ Then("the response has no value {string}", function (this: PlatformWorld, pointe
   const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
   strictEqual(value, undefined, `The response has a value at ${pointer}.`);
 });
+
+Then(
+  "the response value {string} matches {string}",
+  function (this: PlatformWorld, pointer: string, pattern: string) {
+    const value = readJsonPointer(requireLastExchange(this).response.json, pointer);
+    match(String(value), new RegExp(interpolate(pattern, this.values), "u"));
+  },
+);

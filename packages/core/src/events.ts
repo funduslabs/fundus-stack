@@ -2,7 +2,7 @@ import { createId } from "./id.ts";
 
 /** Who caused something to happen. */
 export interface Actor {
-  type: "user" | "service" | "service_account" | "system";
+  type: "user" | "service" | "service_account" | "product" | "operator" | "system";
   id: string;
   displayName?: string;
 }
@@ -24,7 +24,16 @@ export interface FundusEvent<TType extends string = string, TData = unknown> {
   actor: Actor;
   occurredAt: string;
   data: TData;
+  /** Who should see the event in realtime; absent: nobody. */
+  audience?: readonly EventAudience[];
 }
+
+/** One entry of `FundusEvent.audience`: a user, a team, the whole tenant, or whoever has a permission on a resource. */
+export type EventAudience =
+  | { kind: "user"; id: string }
+  | { kind: "team"; id: string }
+  | { kind: "tenant" }
+  | { kind: "permission"; resource: string; permission: string };
 
 export interface CreateEventInput<TType extends string, TData> {
   type: TType;

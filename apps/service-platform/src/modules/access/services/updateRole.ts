@@ -44,7 +44,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
       const role = await lockManageableRole(context, { transaction, roleId: input.roleId });
       if (role === undefined) throw notFoundError("The role");
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toRoleResource(context, role)) });
-      const changes = roleChangesOf(role, input.document);
+      const changes = roleChangesOf(context, { role, document: input.document });
       assertRoleChangeAllowed(role, input.document, changes);
       await assertConferredHeld(context, {
         permissionIds: [...changes.added, ...changes.removed],
@@ -82,7 +82,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
         ...role.permissionIds.filter((id) => !changes.removed.includes(id)),
         ...changes.added,
       ].toSorted();
-      return { role: toRole(row, permissionIds), changed: true };
+      return { role: toRole(context, { row, permissionIds }), changed: true };
     },
   });
   if (updated.changed) await applyQueuedRelationships(context, { tenantId });

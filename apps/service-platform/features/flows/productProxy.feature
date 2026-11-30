@@ -1,0 +1,141 @@
+Feature: The proxy to products
+  Every request to `/api/<slug>/…` of a product goes through the platform
+  (ADR G-0011 §6.6): the tenant comes from the host, the caller
+  authenticates with a session, personal access token or API token, the
+  organization's license must give access and the caller must hold
+  `<namespace>.use` and the permission of a matching route rule. The
+  platform mints a JWT (`aud` the product, 60 s), passes the trace
+  context and request id, limits per tenant and credential, and forwards
+  the request; the product verifies the JWT against the JWKS.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" acquired "notes" in "acme"
+
+  Scenario: A licensed caller with the use permission reaches the product with a JWT
+    Given "alice" gave the permission "notes.use" to "bob" in "acme"
+    And the request header "traceparent" is "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+    And the request header "X-Request-Id" is "req_proxy{scenario}"
+    When "bob" sends GET "/api/notes/notebooks?limit=5" to tenant "acme"
+    Then the response status is 200
+    And the response header "x-stub-product" is "notes"
+    And the response body contains:
+      """
+      { "ok": true, "path": "/notes/notebooks?limit=5" }
+      """
+    And the stub product received GET "/notes/notebooks?limit=5" with a valid platform JWT
+    And the platform JWT claim "aud" is "notes"
+    And the platform JWT claim "sub" is "{bob.id}"
+    And the platform JWT claim "principalType" is "user"
+    And the platform JWT claim "tenantId" is "{acme.id}"
+    And the platform JWT claim "iss" is "http://{acme.slug}.platform.test/"
+    And the platform JWT expires 60 seconds after it was issued
+    And the stub product request header "x-request-id" is "req_proxy{scenario}"
+    And the stub product request header "traceparent" starts with "00-0af7651916cd43dd8448eb211c80319c-"
+    And the stub product request has no header "cookie"
+
+  Scenario: Bodies, methods and statuses pass through
+    Given the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "title": "Ideas" }
+      """
+    When "alice" sends POST "/api/notes/teapot" to tenant "acme"
+    Then the response status is 418
+    And the response body contains:
+      """
+      { "body": "{ \"title\": \"Ideas\" }" }
+      """
+
+  Scenario: Service accounts call products with their API token
+    Given the organization "acme" has the service account "robot" with the permissions "notes.use"
+    When "robot" sends GET "/api/notes/sync" to tenant "acme"
+    Then the response status is 200
+    And the stub product received GET "/notes/sync" with a valid platform JWT
+    And the platform JWT claim "principalType" is "service_account"
+    And the platform JWT claim "sub" is "{robot.id}"
+
+  Scenario: A caller without the use permission is refused
+    When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the stub product received no request for "/notes/notebooks"
+
+  Scenario: A route rule of the manifest needs its permission
+    Given "alice" gave the permission "notes.use" to "bob" in "acme"
+    When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    Given "alice" gave the permission "notes.manage" to "bob" in "acme"
+    When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
+    Then the response status is 200
+
+  Scenario: A product the organization holds no license of is refused
+    When "alice" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "product_not_licensed"
+    And the stub product received no request for "/wiki/pages"
+
+  Scenario: A license that expired refuses access, keeping the assignments
+    Given "alice" acquired "wiki" in "acme"
+    And "alice" gave the permission "wiki.use" to "bob" in "acme"
+    When "bob" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 200
+    Given "alice" sends GET "/api/platform/v1/organization/licenses/{wiki.license}" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    And the request header "If-Match" is "{etag}"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "licenses", "id": "{wiki.license}", "attributes": { "status": "cancelled" } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/licenses/{wiki.license}" to tenant "acme"
+    When "bob" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "product_not_licensed"
+
+  Scenario: Products that cannot be served are unavailable
+    Given "alice" acquired "offline" in "acme"
+    When "alice" sends GET "/api/offline/anything" to tenant "acme"
+    Then the response status is 503
+    And the response is the error "product_unavailable"
+    When "alice" sends GET "/api/legacy/anything" to tenant "acme"
+    Then the response status is 503
+
+  Scenario: A product that fails or is too slow is a gateway error
+    When "alice" sends GET "/api/notes/broken" to tenant "acme"
+    Then the response status is 502
+    And the response is the error "bad_gateway"
+    When "alice" sends GET "/api/notes/slow" to tenant "acme"
+    Then the response status is 504
+    And the response is the error "gateway_timeout"
+
+  Scenario: Unknown products, the base host and missing credentials are refused
+    When "alice" sends GET "/api/crm/contacts" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    When I send GET "/api/notes/notebooks"
+    Then the response status is 404
+    When I send GET "/api/notes/notebooks" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
+  Scenario: A product JWT is no credential for the proxy
+    Given "alice" sends GET "/api/notes/first" to tenant "acme"
+    And the stub product received GET "/notes/first" with a valid platform JWT
+    And I remember the platform JWT as "forwarded"
+    And "replayer" uses the bearer token "{forwarded}"
+    When "replayer" sends GET "/api/notes/again" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Calls are limited per credential
+    Given "alice" acquired "wiki" in "acme"
+    When "alice" sends GET "/api/wiki/one" to tenant "acme"
+    And "alice" sends GET "/api/wiki/two" to tenant "acme"
+    And "alice" sends GET "/api/wiki/three" to tenant "acme"
+    Then the response status is 200
+    When "alice" sends GET "/api/wiki/four" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"
+    And the response has the header "Retry-After"

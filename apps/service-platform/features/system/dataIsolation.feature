@@ -15,11 +15,10 @@ Feature: Data isolation in PostgreSQL
 
   Scenario: A transaction sees and writes only the rows of its tenant
     # Creating a tenant writes tenant.created, role.created for its three built-in roles
-    # and the relationships of admin and member (6 messages); the step adds a relationship.
+    # and the relationships of admin and member (6 messages).
     Given a tenant "acme"
     And a tenant "globex"
-    And the outbox of tenant "acme" holds the relationship "team:tem_{scenario}#member@user:usr_{scenario}"
-    Then a transaction of tenant "acme" sees 7 outbox messages of tenant "acme"
+    Then a transaction of tenant "acme" sees 6 outbox messages of tenant "acme"
     And a transaction of tenant "globex" sees 0 outbox messages of tenant "acme"
     And the application role sees no outbox message outside a tenant transaction
     And a transaction of tenant "globex" cannot write an outbox message of tenant "acme"

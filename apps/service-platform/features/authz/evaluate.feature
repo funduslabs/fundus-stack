@@ -88,3 +88,18 @@ Feature: Evaluate permissions
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 429
+
+  Scenario: A product asks about the users of its organization
+    Given "alice" acquired "notes" in "acme"
+    And the product "notes" holds a credential for "acme"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "items": [
+        { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" },
+        { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{bob.id}" }
+      ] }
+      """
+    When "notes" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response value "/results" is "[{\"allowed\":true},{\"allowed\":false}]"

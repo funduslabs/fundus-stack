@@ -36,3 +36,7 @@ export { revokeServiceAccountTokenHandler } from "./handlers/revokeServiceAccoun
 export { revokeUserTokenHandler } from "./handlers/revokeUserTokenHandler.ts";
 export { authenticateToken } from "./services/authenticateToken.ts";
 export { revokeTokensOfRemovedPrincipal } from "./services/revokeTokensOfRemovedPrincipal.ts";
+export { authenticateProductJwt } from "./services/authenticateProductJwt.ts";
+export { getAuthorizationServerMetadataHandler } from "./handlers/getAuthorizationServerMetadataHandler.ts";
+export { getJwksHandler } from "./handlers/getJwksHandler.ts";
+export { tokenHandler } from "./handlers/tokenHandler.ts";

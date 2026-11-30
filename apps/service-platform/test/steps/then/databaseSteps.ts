@@ -223,3 +223,29 @@ Then(
     ok(!(rows[0]?.row ?? "").includes(secret), "The token secret is stored in plain text.");
   },
 );
+
+Then(
+  "every outbox message of tenant {string} is processed after one attempt",
+  async function (this: PlatformWorld, alias: string) {
+    const tenantId = requireTenant(this, alias).id;
+    const rows = await waitUntil(
+      async () => {
+        const messages = await useDatabase(
+          superuserUrl(this),
+          (sql) =>
+            sql<
+              { status: string; attempts: number }[]
+            >`select status, attempts from platform.outbox_message where tenant_id = ${tenantId}`,
+        );
+        return messages.length > 0 && messages.every((message) => message.status === "processed")
+          ? messages
+          : undefined;
+      },
+      { timeoutMs: 10_000, description: `the outbox messages of ${alias} to be processed` },
+    );
+    ok(
+      rows.every((row) => row.attempts === 1),
+      "A message was claimed more than once.",
+    );
+  },
+);

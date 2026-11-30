@@ -2,7 +2,7 @@
  * @file Steps that remember values of a response (ids, tokens, secrets) for
  * later steps, which use them as `{name}`.
  */
-import { ok } from "node:assert/strict";
+import { notStrictEqual, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { readJsonPointer } from "../../support/readJsonPointer.ts";
@@ -23,5 +23,12 @@ Then(
     const value = requireLastExchange(this).response.headers[header.toLowerCase()];
     ok(value, `The response has no ${header} header.`);
     this.values.set(name, value);
+  },
+);
+
+Then(
+  "the value {string} differs from the value {string}",
+  function (this: PlatformWorld, name: string, other: string) {
+    notStrictEqual(this.values.get(name), this.values.get(other));
   },
 );

@@ -1,5 +1,6 @@
 import { durationSchema } from "@fundusstack/config";
 import { z } from "zod";
+import { productConfigSchema } from "./productConfigSchema.ts";
 
 /**
  * zod schema of the `platform` section of `fundus.config.yaml`. Every key
@@ -103,6 +104,32 @@ export const platformConfigSchema = z
         .string()
         .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
     }),
+    /**
+     * The products of the installation (ADR G-0011 §3.4, ADR G-0012 §12):
+     * where each is reached, its credential secret and its plans. Every
+     * product listed is offered to every tenant.
+     */
+    products: z
+      .array(productConfigSchema)
+      .default([])
+      .refine(
+        (products) => new Set(products.map((product) => product.slug)).size === products.length,
+        "Every product slug may appear once.",
+      ),
+    /** Keys that sign product JWTs and product credentials (`/auth/oauth/jwks`). */
+    signingKeys: z.object({
+      /** Base64 of 32 random bytes; encrypts the private signing keys at rest. A reference such as `${env:NAME}`. */
+      encryptionKey: z
+        .string()
+        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+    }),
+    /** Product licenses (ADR G-0012 §12). */
+    licensing: z
+      .object({
+        /** Days a tenant's product data is kept after its license expired (`dataRetainedUntil`). */
+        dataRetentionDays: z.number().int().nonnegative().default(90),
+      })
+      .prefault({}),
     /** Limits of passwordless sign-in. */
     signIn: z
       .object({
@@ -148,7 +175,7 @@ export const platformConfigSchema = z
         session: durationSchema.prefault("12h"),
         /** Lifetime of an OAuth authorization code. */
         authorizationCode: durationSchema.prefault("60s"),
-        /** Lifetime of an OAuth access token and of the product JWT. */
+        /** Lifetime of an OAuth access token. */
         accessToken: durationSchema.prefault("15m"),
         /** Lifetime of an OAuth refresh token. */
         refreshToken: durationSchema.prefault("30d"),
@@ -176,6 +203,16 @@ export const platformConfigSchema = z
         outboxRetry: durationSchema.prefault("5s"),
         /** How long a webhook endpoint may take to answer a delivery. */
         webhookTimeout: durationSchema.prefault("10s"),
+        /** How long a signing key signs before the next one takes over. */
+        signingKeyRotation: durationSchema.prefault("30d"),
+        /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */
+        jwksMaxAge: durationSchema.prefault("5m"),
+        /** How often the manifests of the products are fetched again. */
+        manifestRefresh: durationSchema.prefault("1m"),
+        /** How long fetching one product manifest may take. */
+        manifestTimeout: durationSchema.prefault("5s"),
+        /** How long a product may take to answer a proxied request. */
+        proxyTimeout: durationSchema.prefault("30s"),
       })
       .prefault({}),
   })

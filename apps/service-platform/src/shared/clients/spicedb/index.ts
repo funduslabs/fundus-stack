@@ -3,7 +3,9 @@
  * (ADR G-0013 §5). Relationship writes and deletes of a state change go
  * through the outbox (`shared/outbox`), not through this client.
  */
-export { baseSchema } from "./baseSchema.ts";
+export { composeSchema } from "./composeSchema.ts";
+export type { SchemaFragment } from "./interfaces/SchemaFragment.ts";
+export type { SchemaInput } from "./interfaces/SchemaInput.ts";
 export { checkBulkPermissions } from "./checkBulkPermissions.ts";
 export { checkPermission } from "./checkPermission.ts";
 export { deleteRelationships } from "./deleteRelationships.ts";

@@ -5,6 +5,8 @@ import type { MailTransport } from "../clients/mailer/index.ts";
 import type { SpiceDbConnection } from "../clients/spicedb/interfaces/SpiceDbConnection.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
 import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
+import type { ProductRegistry } from "../products/index.ts";
+import type { SigningKeyCache } from "../signing/index.ts";
 import type { RateLimitStore } from "../rateLimits/index.ts";
 import type { StartState } from "../startup/interfaces/StartState.ts";
 import type { BuildInfo } from "./BuildInfo.ts";
@@ -40,4 +42,8 @@ export interface ApplicationContext {
   readonly start: StartState;
   /** What the modules do with events and tasks of the outbox. */
   readonly outboxConsumers: OutboxConsumers;
+  /** The products of the installation, kept current by the registry. */
+  readonly registry: ProductRegistry;
+  /** This replica's copy of the signing keys. */
+  readonly signingKeyCache: SigningKeyCache;
 }

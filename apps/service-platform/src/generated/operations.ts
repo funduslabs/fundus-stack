@@ -3024,7 +3024,7 @@ export const operations = {
   /**
    * Give permissions to a user
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status.
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).
    *
    * `POST /organization/users/{id}/relationships/permissions`
    */
@@ -3070,6 +3070,14 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
+       */
+      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -3920,7 +3928,7 @@ export const operations = {
   /**
    * Give permissions to a team
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
    *
    * `POST /organization/teams/{id}/relationships/permissions`
    */
@@ -3966,6 +3974,14 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
+       */
+      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -5563,7 +5579,7 @@ export const operations = {
   /**
    * Give permissions to a service account
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status.
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).
    *
    * `POST /organization/service-accounts/{id}/relationships/permissions`
    */
@@ -5609,6 +5625,14 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
+       */
+      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -6228,7 +6252,7 @@ export const operations = {
   /**
    * Acquire a product
    *
-   * Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`.
+   * Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`. Needs `platform.manage_licenses` (404 otherwise). An unknown product or plan, or `trialEndsAt`, `endsAt` or `limits` (written by operators only), is 422.
    *
    * `POST /organization/licenses`
    */
@@ -6268,6 +6292,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -6352,7 +6384,7 @@ export const operations = {
   /**
    * Change the plan, convert a trial, cancel or renew
    *
-   * `plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`). Grants and product data are kept when access ends.
+   * `plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only, and only operators suspend (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`); cancelling an expired license is 409 `conflict`; other statuses and unknown plans are 422. Needs `platform.manage_licenses` (404 otherwise). Grants and product data are kept when access ends.
    *
    * `PATCH /organization/licenses/{id}`
    */
@@ -6391,6 +6423,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
+       */
+      "403": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],

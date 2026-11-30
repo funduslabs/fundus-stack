@@ -53,3 +53,24 @@ Feature: List relationships
     Given "alice" has used up the rate limit
     When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
     Then the response status is 429
+
+  Scenario: A product reads only its own namespace
+    Given "alice" acquired "notes" in "acme"
+    And the product "notes" holds a credential for "acme"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] }
+      """
+    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    And the request header "Fundus-Consistency" is "full"
+    When "notes" sends GET "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 200
+    And the response body contains:
+      """
+      { "relationships": [ { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } ] }
+      """
+    And the response has no value "/relationships/1"
+    When "notes" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"

@@ -12,6 +12,8 @@ export interface TestConfigInput {
   readonly mailpit: MailpitEndpoint;
   /** The SpiceDB of the run. */
   readonly spiceDb: SpiceDbEndpoint;
+  /** The stub product, the origin of the test products. */
+  readonly stubProduct: { readonly url: string };
   /** Database of the service; the run's `platform` database when absent. */
   readonly database?: string;
 }

@@ -1,49 +1,43 @@
 import type { ListPage } from "../../../http/jsonApi/interfaces/ListPage.ts";
+import { pageRowsInMemory } from "../../../http/jsonApi/pageRowsInMemory.ts";
 import { parseFilters } from "../../../http/jsonApi/parseFilters.ts";
 import { readListPage } from "../../../http/jsonApi/readListPage.ts";
 import {
+  catalogPermissions,
   hasTenantPermission,
-  platformPermissions,
-  type PlatformPermissionDefinition,
+  type PermissionDefinition,
 } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
- * platform's own (products add theirs with the registry). `filter[product]`
- * matches only product permissions. Members see it; for others the list
- * is empty.
+ * platform's own and those of the products whose manifests are known.
+ * `filter[namespace]` keeps namespaces (`platform` or a product's),
+ * `filter[product]` the permissions of products by slug. Members see it;
+ * for others the list is empty.
  */
 export async function listPermissions(
   context: RequestContext,
   query: ListPermissionsInput,
-): Promise<ListPage<PlatformPermissionDefinition>> {
+): Promise<ListPage<PermissionDefinition>> {
   const filters = parseFilters(query);
   const visible = await hasTenantPermission(context, { permission: "member" });
-  const namespaces = filters["namespace"] ?? [];
-  const catalogue = platformPermissions.filter(
+  const namespaces = filters["namespace"];
+  const products = filters["product"];
+  const catalogue = catalogPermissions(context).filter(
     (permission) =>
       visible &&
-      filters["product"] === undefined &&
-      (namespaces.length === 0 || namespaces.includes("platform")) &&
-      permission.id.startsWith("platform."),
+      (namespaces === undefined || namespaces.includes(permission.namespace)) &&
+      (products === undefined || (permission.product !== undefined && products.includes(permission.product))),
   );
-  return readListPage<PlatformPermissionDefinition>({
+  return readListPage<PermissionDefinition>({
     query,
     sortable: [],
     defaultSort: [],
     timestampFields: [],
-    readRows: async (request) => {
-      const ascending = request.sort[0]?.direction !== "descending";
-      const after = request.cursor?.[0];
-      return catalogue
-        .filter((permission) =>
-          after === undefined ? true : ascending ? permission.id > after : permission.id < after,
-        )
-        .toSorted((left, right) => (left.id < right.id === ascending ? -1 : 1))
-        .slice(0, request.limit);
-    },
+    readRows: async (request) =>
+      pageRowsInMemory({ rows: catalogue, request, valueOf: (permission) => permission.id }),
     valueOf: (permission) => permission.id,
   });
 }

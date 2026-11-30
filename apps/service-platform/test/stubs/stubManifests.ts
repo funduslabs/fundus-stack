@@ -1,0 +1,32 @@
+/**
+ * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
+ * `legacy` needs a platform major version that does not exist.
+ */
+export const stubManifests: Readonly<Record<string, unknown>> = {
+  notes: {
+    id: "notes",
+    name: "Notes",
+    description: "Shared notebooks.",
+    version: "1.4.0",
+    requiredPlatformVersion: "0.x",
+    permissions: [
+      { name: "edit", label: "Edit notebooks", description: "Write in the notebooks one owns." },
+      { name: "manage", label: "Manage notes", description: "Change the settings of notes." },
+    ],
+    schema: [
+      "/** A notebook of the notes product. */",
+      "definition notes/notebook {",
+      "  relation tenant: tenant",
+      "  relation owner: user | service_account",
+      "  relation reader: user | service_account | team#member | team#all_members",
+      "  permission read = (owner + reader) & tenant->notes_use",
+      "  permission edit = owner & tenant->notes_edit",
+      "}",
+    ].join("\n"),
+    events: ["notes.notebook.created", "notes.notebook.archived"],
+    routes: [{ pathPrefix: "/admin", permission: "manage" }],
+    oauthResources: ["/mcp"],
+  },
+  wiki: { id: "wiki", name: "Wiki", version: "2.0.0", events: ["wiki.page.published"] },
+  legacy: { id: "legacy", name: "Legacy", version: "0.1.0", requiredPlatformVersion: "9.x" },
+};

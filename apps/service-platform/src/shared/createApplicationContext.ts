@@ -6,6 +6,8 @@ import { compileRoutes } from "../http/dispatcher/compileRoutes.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
 import { createMemoryIdempotencyStore } from "./createMemoryIdempotencyStore.ts";
+import { createProductRegistry } from "./products/index.ts";
+import { createSigningKeyCache } from "./signing/index.ts";
 import { createMemoryRateLimitStore } from "./rateLimits/index.ts";
 import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
 import type { ApplicationContextInput } from "./interfaces/ApplicationContextInput.ts";
@@ -16,8 +18,9 @@ import { createSpiceDbReadinessCheck } from "./startup/createSpiceDbReadinessChe
  * Creates the application context once at start: loads the configuration
  * (failing fast when it is invalid), the logger, the compiled route table,
  * the stores, the database pool, the SpiceDB connection, the mail transport, and the
- * readiness checks of PostgreSQL and SpiceDB, with the outbox consumers of
- * the modules. Nothing connects yet; `startApplication` does that in the
+ * readiness checks of PostgreSQL and SpiceDB, the configured products
+ * (their manifests are read at start) and an empty signing key cache, with
+ * the outbox consumers of the modules. Nothing connects yet; `startApplication` does that in the
  * background.
  */
 export function createApplicationContext(input: ApplicationContextInput): ApplicationContext {
@@ -38,5 +41,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     mailer: createMailTransport(config),
     rateLimitStore: createMemoryRateLimitStore(),
     outboxConsumers: input.outboxConsumers,
+    registry: createProductRegistry(config),
+    signingKeyCache: createSigningKeyCache(),
   };
 }

@@ -1,10 +1,16 @@
-import { hasTenantPermission, permissionNotHeldError } from "../../../shared/authorization/index.ts";
+import {
+  hasTenantPermission,
+  permissionNotHeldError,
+  productOf,
+} from "../../../shared/authorization/index.ts";
 import type { StoredRelationship } from "../../../shared/clients/spicedb/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { namespaceOf } from "../../../shared/products/index.ts";
 import type { IdPage } from "../interfaces/IdPage.ts";
 import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
+import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { pageOf } from "./pageOf.ts";
 import { readMatchingRelationships } from "./readMatchingRelationships.ts";
@@ -16,20 +22,26 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
  * sorted and paged by `resource#relation@subject`: those whose resource is
  * the tenant or belongs to it. Users need `platform.view_access` and then
  * read every namespace, the base schema included (`403` otherwise);
- * product principals reading their own namespace follow with the registry.
+ * product principals read only their own namespace (`403` for another).
  */
 export async function listTenantRelationships(
   context: RequestContext,
   input: RelationshipsQueryInput,
 ): Promise<IdPage<StoredRelationship>> {
-  if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
+  const product = productOf(context);
+  const namespace = product === undefined ? undefined : namespaceOf(product);
+  const filter = relationshipFilterOf(input.query);
+  if (namespace !== undefined) {
+    if (filter.resourceType !== undefined) assertOwnNamespace({ namespace, types: [filter.resourceType] });
+  } else if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
     throw permissionNotHeldError("Reading relationships needs platform.view_access.");
   }
   const consistency = consistencyOf(input.consistency);
   const relationships = await askSpiceDb(async () => {
     const read = await readMatchingRelationships(context, {
-      filter: relationshipFilterOf(input.query),
+      filter,
       consistency,
+      ...(namespace === undefined ? {} : { namespace }),
     });
     const inTenant = await subjectsInTenant(context, {
       subjects: read.map((relationship) => relationship.resource),

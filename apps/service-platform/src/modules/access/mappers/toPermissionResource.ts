@@ -1,14 +1,14 @@
 import type { JsonApiResource } from "../../../http/jsonApi/interfaces/JsonApiResource.ts";
-import type { PlatformPermissionDefinition } from "../../../shared/authorization/index.ts";
+import type { PermissionDefinition } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 
 /**
  * Turns a permission of the catalogue into its `permissions` resource.
- * Platform permissions have no product.
+ * Platform permissions have no product; product permissions link theirs.
  */
 export function toPermissionResource(
   _context: RequestContext,
-  permission: PlatformPermissionDefinition,
+  permission: PermissionDefinition,
 ): JsonApiResource {
   const self = `/api/platform/v1/organization/permissions/${permission.id}`;
   return {
@@ -17,10 +17,12 @@ export function toPermissionResource(
     attributes: {
       name: permission.name,
       description: permission.description,
-      namespace: permission.id.slice(0, permission.id.indexOf(".")),
+      namespace: permission.namespace,
     },
     relationships: {
-      product: { data: null },
+      product: {
+        data: permission.product === undefined ? null : { type: "products", id: permission.product },
+      },
       assignees: { links: { related: `${self}/relationships/assignees` } },
     },
     links: { self },

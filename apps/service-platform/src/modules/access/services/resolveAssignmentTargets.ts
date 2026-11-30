@@ -1,11 +1,12 @@
+import { findCatalogPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
 import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
 import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
 import type { Role } from "../interfaces/Role.ts";
 import { findRoleRows } from "../repositories/findRoleRows.ts";
+import { assertProductsLicensed } from "./assertProductsLicensed.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
-import { findCatalogPermission } from "./findCatalogPermission.ts";
 import { loadRoles } from "./loadRoles.ts";
 import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 import { validationError } from "./validationError.ts";
@@ -16,7 +17,8 @@ import { validationError } from "./validationError.ts";
  * with the entry's pointer, or left out when taking away),
  * `meta.includeSubteams` is for teams only (`422`), and the built-in
  * `member` cannot be given or taken, since every active user holds it
- * (`409` `built_in_role`). Returns the targets with what they confer.
+ * (`409` `built_in_role`). Product permissions are given only with a
+ * license of the product in any status (`409` `product_not_licensed`). Returns the targets with what they confer.
  */
 export async function resolveAssignmentTargets(
   context: RequestContext,
@@ -33,10 +35,15 @@ export async function resolveAssignmentTargets(
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (input.kind === "permission") {
     const targets = entries.filter((entry) => {
-      if (findCatalogPermission(entry.id) !== undefined) return true;
+      if (findCatalogPermission(context, entry.id) !== undefined) return true;
       if (input.unknown === "refuse") throw validationError("The permission does not exist.", entry.pointer);
       return false;
     });
+    if (input.unknown === "refuse")
+      await assertProductsLicensed(
+        context,
+        targets.map((target) => target.id),
+      );
     return {
       targets,
       conferred: { permissionIds: targets.map((target) => target.id), owner: false },

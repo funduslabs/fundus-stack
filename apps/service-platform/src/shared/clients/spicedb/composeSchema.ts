@@ -1,40 +1,43 @@
-import { platformPermissions } from "../../authorization/platformPermissions.ts";
-
-/** SpiceDB names of the platform permissions: `platform.manage_users` is `platform_manage_users`. */
-const permissionNames = platformPermissions.map((permission) => permission.id.replaceAll(".", "_"));
+import type { PermissionDefinition } from "../../authorization/interfaces/PermissionDefinition.ts";
+import type { SchemaInput } from "./interfaces/SchemaInput.ts";
 
 /** Who can be given a role or permission: users, service accounts and the members of a team, with or without its subteams. */
 const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members";
 
 /**
- * The platform's base SpiceDB schema (ADR G-0011 §7.2, ADR G-0012 §6.6),
- * written at start. Every resource definition has `relation tenant:
- * tenant`, and every permission of a resource ends with `& tenant->member`
- * (§7.4.6).
+ * Composes the SpiceDB schema (ADR G-0011 §7.2, ADR G-0012 §6.6) the
+ * platform writes at start and whenever the products' manifests change:
+ * the base schema with one permission of the `tenant` per permission of
+ * the catalogue, then the products' fragments (`<namespace>/…`). Every
+ * resource definition has `relation tenant: tenant`, and every permission
+ * of a resource ends with `& tenant->member` (§7.4.6).
  *
- * Roles and permissions are additive: a platform permission of a tenant is
- * held by its owners (the built-in role `owner`), by whoever was given it
- * directly (`assigned_<permission>`), and by the assignees of every role of
- * the tenant that contains it (`role#<permission>` holds the wildcards
+ * Roles and permissions are additive: a permission of a tenant is held by
+ * its owners (the built-in role `owner`), by whoever was given it directly
+ * (`assigned_<permission>`), and by the assignees of every role of the
+ * tenant that contains it (`role#<permission>` holds the wildcards
  * `user:*` and `service_account:*`). The built-in role `member` has the
  * assignee `user:*`, so every active user holds it. Assigned to a team, a
  * role or permission reaches `team#member`, or with subteams
- * `team#all_members`. Product fragments (`<namespace>/…`) are composed in
- * by the registry.
+ * `team#all_members`. A product's permissions hold only while the tenant's
+ * license gives access: `licensed_<namespace>` then points to the product,
+ * whose `principal` is every user and service account.
  */
-export const baseSchema = `
+export function composeSchema(input: SchemaInput): string {
+  const permissionNames = input.permissions.map((permission) => spiceDbNameOf(permission));
+  const namespaces = [...new Set(input.products.map((product) => product.namespace))];
+  const base = `
 /** A tenant; its members are every active user and service account, its owners hold every permission. */
 definition tenant {
   relation member: user | service_account
   relation owner: ${ASSIGNEE_TYPES}
   relation role: role
+${namespaces.map((namespace) => `  relation licensed_${namespace}: product`).join("\n")}
 ${permissionNames.map((name) => `  relation assigned_${name}: ${ASSIGNEE_TYPES}`).join("\n")}
 
   /** An active holder of the built-in role owner. */
   permission is_owner = owner & member
-${permissionNames
-  .map((name) => `  permission ${name} = (owner + assigned_${name} + role->grants_${name}) & member`)
-  .join("\n")}
+${input.permissions.map((permission) => tenantPermissionOf(permission)).join("\n")}
 }
 
 /** A role of one tenant: a named set of permissions and the subjects it is assigned to. */
@@ -89,8 +92,25 @@ definition team {
   permission manage = tenant->platform_manage_teams & tenant->member
 }
 
-/** A product configured for the installation, enabled per tenant. */
+/** A product of the installation; principal is every user and service account, reached while a tenant's license points to it. */
 definition product {
-  relation tenant: tenant
+  relation principal: user:* | service_account:*
 }
 `;
+  const fragments = input.products.map((product) => product.fragment.trim()).filter((text) => text !== "");
+  return [base, ...fragments].join("\n\n");
+}
+
+/** SpiceDB name of a permission: `platform.manage_users` is `platform_manage_users`. */
+function spiceDbNameOf(permission: PermissionDefinition): string {
+  return permission.id.replaceAll(".", "_");
+}
+
+/** The `tenant` permission of a catalogue permission, gated by the license for product permissions. */
+function tenantPermissionOf(permission: PermissionDefinition): string {
+  const name = spiceDbNameOf(permission);
+  const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
+  return permission.namespace === "platform"
+    ? `  permission ${name} = ${held}`
+    : `  permission ${name} = ${held} & licensed_${permission.namespace}->principal`;
+}

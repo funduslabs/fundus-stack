@@ -4,6 +4,11 @@
  * lists, and the `404` of a missing or denied resource.
  */
 export { assertTenantPermission } from "./assertTenantPermission.ts";
+export { catalogPermissions } from "./catalogPermissions.ts";
+export { findCatalogPermission } from "./findCatalogPermission.ts";
+export { holdsPermission } from "./holdsPermission.ts";
+export type { PermissionDefinition } from "./interfaces/PermissionDefinition.ts";
+export type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";
 export { hasResourcePermission } from "./hasResourcePermission.ts";
 export { hasTenantPermission } from "./hasTenantPermission.ts";
 export { heldTenantPermissions } from "./heldTenantPermissions.ts";
@@ -18,6 +23,7 @@ export { lookupPermittedIds } from "./lookupPermittedIds.ts";
 export { notFoundError } from "./notFoundError.ts";
 export { permissionNotHeldError } from "./permissionNotHeldError.ts";
 export { platformPermissions } from "./platformPermissions.ts";
+export { productOf } from "./productOf.ts";
 export { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 export { subjectOf } from "./subjectOf.ts";
 export { authorizationConsistency } from "./authorizationConsistency.ts";

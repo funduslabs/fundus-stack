@@ -22,6 +22,7 @@ Feature: Organizations stay apart
     And "gary" gave the role "garyRole" to the team "garyTeam" in "globex"
     And the organization "globex" has the service account "garyBot"
     And "gary" created the personal access token "garyCli" in "globex"
+    And "gary" acquired "notes" in "globex"
 
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
@@ -44,6 +45,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/service-accounts/{garyBot.id}              |
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/roles |
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions |
+      | /api/platform/v1/organization/licenses/{notes.license}                   |
 
   Scenario Outline: Changing a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -62,6 +64,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/invitations/{garyInvitation} | { "data": { "type": "invitations", "id": "{garyInvitation}", "attributes": { "status": "revoked" } } } |
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
+      | /api/platform/v1/organization/licenses/{notes.license} | { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "status": "cancelled" } } } |
 
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -197,6 +200,10 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={garyRole.id}" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/service-accounts" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/licenses" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[licensed]=true" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/tokens" to tenant "acme"
     Then the response lists 0 resources
