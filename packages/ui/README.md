@@ -98,6 +98,11 @@ building product UI:
 | Well     | `bg-field` / `bg-surface-sunken` + `border`                 | Inputs, tracks, code, table headers |
 | Key      | `bg-control` + `border`; `bg-primary` for the main action   | Buttons, toggles, active items      |
 
+Cards that introduce a feature, a product or an option cut their top-right
+corner: `notch` utility or `<Card notched>`. Drawings beside them are hairline
+axonometric outlines with one part in the `data` green
+([ADR 0010](../../docs/decisions/0010-notched-panels-and-line-drawings.md)).
+
 Only floating panels (menus, popovers, dialogs) cast a shadow. Details:
 `rule-t` / `rule-b` (hairline dividers), `label-caps` (monospaced uppercase
 labels), `led` with `--led` (square status pixels) and `spectrum` (mint to
