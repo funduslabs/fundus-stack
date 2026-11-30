@@ -1,0 +1,36 @@
+Feature: Get a role
+  Admins with `platform.view_access` read one role with its permissions;
+  `owner` contains every permission of the catalogue.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And I remember the owner role of "acme" as "ownerRole"
+
+  Scenario: An owner reads the owner role with its permissions
+    When "alice" sends GET "/api/platform/v1/organization/roles/{ownerRole}?include=permissions" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/builtIn" is "owner"
+    And the response value "/data/relationships/permissions/data/10/id" is "platform.create_personal_access_token"
+    And the response value "/included/0/attributes/namespace" is "platform"
+    And the response has the header "ETag"
+    And the response matches the documented schema
+
+  Scenario: A member without platform.view_access gets not found
+    When "bob" sends GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
+  Scenario: An unknown role is not found
+    When "alice" sends GET "/api/platform/v1/organization/roles/rol_unknown" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a session no role is read
+    When I send GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
+    Then the response status is 429

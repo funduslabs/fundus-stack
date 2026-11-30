@@ -3,7 +3,8 @@ Feature: Organizations stay apart
   organization, on its own host and with its own session, reaches nothing
   of another organization. Resources of the other organization are `404`
   (the same as missing ones), lists leave them out, and its webhooks get
-  none of the events. Add a row for every operation that takes an id.
+  none of the events; the authorisation API answers nothing about it. Add
+  a row for every operation that takes an id.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -17,6 +18,8 @@ Feature: Organizations stay apart
       """
     And "gary" sends POST "/api/platform/v1/organization/invitations" to tenant "globex"
     And I remember the response value "/data/id" as "garyInvitation"
+    And "gary" created the role "garyRole" with the permissions "platform.view_access" in "globex"
+    And "gary" gave the role "garyRole" to the team "garyTeam" in "globex"
 
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
@@ -30,6 +33,12 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/members  |
       | /api/platform/v1/organization/invitations/{garyInvitation}               |
       | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/codes      |
+      | /api/platform/v1/organization/roles/{garyRole.id}                        |
+      | /api/platform/v1/organization/roles/{garyRole.id}/relationships/assignees |
+      | /api/platform/v1/organization/users/{gary.id}/relationships/roles        |
+      | /api/platform/v1/organization/users/{gary.id}/relationships/permissions  |
+      | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/roles    |
+      | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions |
 
   Scenario Outline: Changing a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -46,6 +55,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/users/{gary.id} | { "data": { "type": "users", "id": "{gary.id}", "attributes": { "status": "deactivated" } } }         |
       | /api/platform/v1/organization/teams/{garyTeam.id} | { "data": { "type": "teams", "id": "{garyTeam.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/invitations/{garyInvitation} | { "data": { "type": "invitations", "id": "{garyInvitation}", "attributes": { "status": "revoked" } } } |
+      | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
 
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -61,6 +71,7 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession} |
       | POST   | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/reset  |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown        |
+      | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
 
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:
@@ -75,6 +86,57 @@ Feature: Organizations stay apart
       | method |
       | POST   |
       | DELETE |
+
+  Scenario Outline: Giving or taking access in another organization is not found
+    Given the request body is:
+      """
+      { "data": [ { "type": "<type>", "id": "<id>" } ] }
+      """
+    When "alice" sends <method> "<path>" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+    Examples:
+      | method | path                                                                       | type        | id                    |
+      | POST   | /api/platform/v1/organization/users/{gary.id}/relationships/roles          | roles       | {garyRole.id}         |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}/relationships/roles          | roles       | {garyRole.id}         |
+      | POST   | /api/platform/v1/organization/users/{gary.id}/relationships/permissions    | permissions | platform.view_access  |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}/relationships/permissions    | permissions | platform.view_access  |
+      | POST   | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/roles      | roles       | {garyRole.id}         |
+      | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/roles      | roles       | {garyRole.id}         |
+      | POST   | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions | permissions | platform.view_access |
+      | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/permissions | permissions | platform.view_access |
+
+  Scenario: A role of another organization cannot be given
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{garyRole.id}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
+    Then the response status is 422
+
+  Scenario: The authorisation API answers nothing about another organization
+    Given the request header "Content-Type" is "application/json"
+    And the request header "Fundus-Consistency" is "full"
+    And the request body is:
+      """
+      { "items": [
+        { "resource": "tenant:{globex.id}", "permission": "member" },
+        { "resource": "tenant:{globex.id}", "permission": "member", "subject": "user:{gary.id}" },
+        { "resource": "team:{garyTeam.id}", "permission": "view", "subject": "user:{gary.id}" }
+      ] }
+      """
+    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response value "/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":false}]"
+    Given the request header "Fundus-Consistency" is "full"
+    When "alice" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{gary.id}" to tenant "acme"
+    Then the response value "/resourceIds" is "[]"
+    Given the request header "Fundus-Consistency" is "full"
+    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team&filter[resourceId]={garyTeam.id}" to tenant "acme"
+    Then the response value "/relationships" is "[]"
+    Given the request header "Fundus-Consistency" is "full"
+    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[subject]=team:{garyTeam.id}%23member" to tenant "acme"
+    Then the response value "/relationships" is "[]"
 
   Scenario: The organization of the host is the only one
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
@@ -102,6 +164,10 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/sessions" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/mfa" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=none" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={garyRole.id}" to tenant "acme"
     Then the response lists 0 resources
 
   Scenario: Webhooks get only their own organization's events

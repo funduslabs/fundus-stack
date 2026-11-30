@@ -1916,6 +1916,8 @@ paths:
           headers:
             ETag:
               "$ref": "#/components/headers/ETag"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
         "409":
@@ -1924,7 +1926,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session."
+      description: "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session."
       x-fundus-permission: platform.manage_users
       x-fundus-events: [user.mfa_reset]
   "/organization/users/{id}/relationships/roles":
@@ -1976,7 +1978,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`)."
+      description: "Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`)."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [role.assigned]
     delete:
@@ -2048,15 +2050,13 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`)."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -2078,8 +2078,6 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
@@ -2406,7 +2404,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
+      description: "Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [role.assigned]
     delete:
@@ -2478,15 +2476,13 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "422":
           "$ref": "#/components/responses/Unprocessable"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
+      description: "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [permission.assigned]
     delete:
@@ -2508,8 +2504,6 @@ paths:
           "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
-        "409":
-          "$ref": "#/components/responses/Conflict"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
@@ -2588,6 +2582,8 @@ paths:
               "$ref": "#/components/headers/ETag"
         "400":
           "$ref": "#/components/responses/BadRequest"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
         "404":
           "$ref": "#/components/responses/NotFound"
         "409":
@@ -2598,7 +2594,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "`relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now: unknown ids are 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404."
+      description: "`relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.includeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404."
       x-fundus-permission: "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams"
       x-fundus-events: [user.invited]
   "/organization/invitations/{id}":
@@ -2780,6 +2776,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "403":
           "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
         "409":
           "$ref": "#/components/responses/Conflict"
         "422":
@@ -2788,7 +2786,7 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`)."
+      description: "A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Without `platform.manage_access` the collection is 404."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [role.created]
   "/organization/roles/{id}":
@@ -2884,11 +2882,13 @@ paths:
           "$ref": "#/components/responses/Conflict"
         "412":
           "$ref": "#/components/responses/PreconditionFailed"
+        "428":
+          "$ref": "#/components/responses/PreconditionRequired"
         "401":
           "$ref": "#/components/responses/Unauthorized"
         "429":
           "$ref": "#/components/responses/TooManyRequests"
-      description: "Removes the role and all its assignments (`role.unassigned` for each). Built-in roles cannot be deleted (409 `built_in_role`)."
+      description: "Removes the role and all its assignments (`role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`)."
       x-fundus-permission: platform.manage_access
       x-fundus-events: [role.deleted]
   "/organization/roles/{id}/relationships/assignees":

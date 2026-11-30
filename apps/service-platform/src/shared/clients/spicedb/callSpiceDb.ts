@@ -3,8 +3,8 @@ import type { SpiceDbRequestInput } from "./interfaces/SpiceDbRequestInput.ts";
 
 /**
  * Calls one endpoint of SpiceDB's HTTP API with the preshared key and
- * returns the raw response text. Fails with SpiceDB's message when the
- * answer is not `200`.
+ * returns the raw response text. Fails with SpiceDB's message and status
+ * (`SpiceDbError`) when the answer is not `200`.
  */
 export async function callSpiceDb(context: SpiceDbContext, input: SpiceDbRequestInput): Promise<string> {
   const response = await fetch(new URL(input.path, context.spiceDb.url), {
@@ -18,7 +18,9 @@ export async function callSpiceDb(context: SpiceDbContext, input: SpiceDbRequest
   });
   const text = await response.text();
   if (response.status !== 200) {
-    throw new Error(`SpiceDB ${input.path} answered ${response.status}: ${text}`);
+    throw Object.assign(new Error(`SpiceDB ${input.path} answered ${response.status}: ${text}`), {
+      spiceDbStatus: response.status,
+    });
   }
   return text;
 }

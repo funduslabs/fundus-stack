@@ -1,0 +1,6 @@
+import type { platformPermissions } from "../platformPermissions.ts";
+
+/**
+ * The id of one of the platform's own permissions, e.g. `platform.manage_users`.
+ */
+export type PlatformPermissionId = (typeof platformPermissions)[number]["id"];

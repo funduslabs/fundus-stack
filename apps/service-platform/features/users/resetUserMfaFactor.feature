@@ -1,8 +1,8 @@
 Feature: Reset one of a user's authenticator apps
-  Admins with `platform.manage_users` (owners for now) reset the app of a
-  user who lost the device: the app and its recovery codes are deleted and
-  the user's sessions revoked. With MFA required, the user enrols again at
-  the next sign-in.
+  Admins with `platform.manage_users` reset the app of a user who lost the
+  device: the app and its recovery codes are deleted and the user's
+  sessions revoked. Only owners reset an owner's app. With MFA required,
+  the user enrols again at the next sign-in.
 
   Background:
     Given an organization "acme" that requires MFA with the owner "alice"
@@ -56,3 +56,17 @@ Feature: Reset one of a user's authenticator apps
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{bobFactor}/reset" to tenant "acme"
     Then the response status is 429
+
+  Scenario: Only owners reset the app of an owner
+    Given the organization "acme" has the admin "carol"
+    And "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
+    And I remember the response value "/data/0/id" as "aliceFactor"
+    When "carol" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa/{aliceFactor}/reset" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+  Scenario: An admin resets the app of a member
+    Given the organization "acme" has the admin "carol"
+    When "carol" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{bobFactor}/reset" to tenant "acme"
+    Then the response status is 200

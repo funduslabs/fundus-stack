@@ -57,10 +57,31 @@ Feature: List users
     Then the response status is 400
     And the error source parameter is "page[after]"
 
-  Scenario: Filtering by role is not supported yet
-    When "alice" sends GET "/api/platform/v1/organization/users?filter[role]=rol_abc123" to tenant "acme"
+  Scenario: Users are filtered by the roles given to them directly
+    Given the organization "acme" has the admin "carol"
+    And I remember the admin role of "acme" as "adminRole"
+    When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={adminRole}" to tenant "acme"
+    Then the response status is 200
+    And the response lists 1 resource
+    And the response lists the resource "{carol.id}"
+
+  Scenario: Users come with their roles, permissions and teams when included
+    Given the organization "acme" has the admin "carol"
+    And "alice" created the team "platform" in "acme"
+    And "alice" added "carol" to the team "platform" in "acme"
+    And "alice" gave the permission "platform.manage_licenses" to "carol" in "acme"
+    And I remember the admin role of "acme" as "adminRole"
+    When "alice" sends GET "/api/platform/v1/organization/users?filter[id]={carol.id}&include=roles,permissions,teams" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/0/relationships/roles/data/0/id" is "{adminRole}"
+    And the response value "/data/0/relationships/permissions/data/0/id" is "platform.manage_licenses"
+    And the response value "/data/0/relationships/teams/data/0/id" is "{platform.id}"
+    And the response matches the documented schema
+
+  Scenario: Only declared relationships can be included
+    When "alice" sends GET "/api/platform/v1/organization/users?include=effectivePermissions" to tenant "acme"
     Then the response status is 400
-    And the error source parameter is "filter[role]"
+    And the error source parameter is "include"
 
   Scenario: Without a session no users are listed
     When I send GET "/api/platform/v1/organization/users" to tenant "acme"

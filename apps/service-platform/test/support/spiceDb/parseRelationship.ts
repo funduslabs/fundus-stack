@@ -1,7 +1,7 @@
 import type { ParsedRelationship } from "./interfaces/ParsedRelationship.ts";
 
 /** `type:id#relation@type:id`, the subject optionally with `#relation`. */
-const RELATIONSHIP = /^([\w/]+):([\w-]+)#(\w+)@([\w/]+):([\w-]+)(?:#(\w+))?$/u;
+const RELATIONSHIP = /^([\w/]+):([\w-]+)#(\w+)@([\w/]+):([\w*-]+)(?:#(\w+))?$/u;
 
 /**
  * Parses a relationship written like in SpiceDB, e.g.

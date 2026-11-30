@@ -1,7 +1,8 @@
 import { createId, FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { createBuiltInRoles } from "../../access/index.ts";
 import { inviteUser, sendInvitationMail } from "../../directory/index.ts";
 import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
 import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
@@ -12,8 +13,8 @@ import { insertTenant } from "../repositories/insertTenant.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 
 /**
- * Creates a tenant with an owner invitation and emits `tenant.created`,
- * then mails the invitation. A taken slug is `409` `slug_taken`; a
+ * Creates a tenant with its built-in roles and an owner invitation, emits
+ * `tenant.created`, then mails the invitation. A taken slug is `409` `slug_taken`; a
  * `single` mode installation has exactly one tenant, so it is `409` there.
  */
 export async function createTenant(context: RequestContext, input: CreateTenantInput): Promise<Tenant> {
@@ -33,10 +34,11 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
         settings: settingsWithDefaults(input.settings),
       });
       if (tenant === undefined) return { kind: "slug_taken" };
+      const roles = await createBuiltInRoles(context, { transaction });
       const invited = await inviteUser(context, {
         transaction,
         email: input.ownerEmail,
-        roles: ["owner"],
+        roles: [roles.owner],
         teams: [],
         invitedBy: null,
       });
@@ -54,6 +56,7 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
       details: { source: { pointer: "/data/attributes/slug" } },
     });
   }
+  await applyQueuedRelationships(context, { tenantId });
   await mailOwnerInvitation(context, { ...creation, ownerEmail: input.ownerEmail });
   return creation.tenant;
 }

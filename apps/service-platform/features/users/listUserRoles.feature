@@ -1,0 +1,40 @@
+Feature: List the roles of a user
+  Admins with `platform.view_access` see the roles given to a user
+  directly; `member`, which every active user holds, is not listed.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And the organization "acme" has the admin "carol"
+    And I remember the admin role of "acme" as "adminRole"
+
+  Scenario: An owner lists the roles of an admin
+    When "alice" sends GET "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
+    Then the response status is 200
+    And the response lists 1 resource
+    And the response value "/data/0/id" is "{adminRole}"
+    And the response has the value "/data/0/meta/assignedAt"
+    And the response matches the documented schema
+
+  Scenario: A member has no direct roles
+    When "carol" sends GET "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
+    Then the response status is 200
+    And the response lists 0 resources
+
+  Scenario: A member without platform.view_access gets not found
+    When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
+  Scenario: An unknown user is not found
+    When "alice" sends GET "/api/platform/v1/organization/users/usr_unknown/relationships/roles" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a session nothing is listed
+    When I send GET "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
+    Then the response status is 429

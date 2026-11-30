@@ -1,24 +1,33 @@
 import type { SpiceDbEndpoint } from "../interfaces/SpiceDbEndpoint.ts";
-import { callTestSpiceDb } from "./callTestSpiceDb.ts";
 import { parseRelationship } from "./parseRelationship.ts";
 
 /**
- * Whether the test SpiceDB holds the relationship, checked fully
- * consistent.
+ * Whether SpiceDB stores exactly this relationship (fully consistent
+ * `ReadRelationships`), e.g. `team:tea_1#member@user:usr_2`,
+ * `role:rol_1#assignee@team:tea_1#all_members` or a wildcard
+ * `role:rol_1#platform_manage_teams@user:*`.
  */
 export async function hasRelationship(endpoint: SpiceDbEndpoint, text: string): Promise<boolean> {
   const { resource, relation, subject } = parseRelationship(text);
-  const answer = await callTestSpiceDb(endpoint, {
-    path: "/v1/permissions/check",
-    body: {
+  const response = await fetch(new URL("/v1/relationships/read", endpoint.url), {
+    method: "POST",
+    headers: { authorization: `Bearer ${endpoint.presharedKey}`, "content-type": "application/json" },
+    body: JSON.stringify({
       consistency: { fullyConsistent: true },
-      resource: { objectType: resource.type, objectId: resource.id },
-      permission: relation,
-      subject: {
-        object: { objectType: subject.type, objectId: subject.id },
-        ...(subject.relation === undefined ? {} : { optionalRelation: subject.relation }),
+      relationshipFilter: {
+        resourceType: resource.type,
+        optionalResourceId: resource.id,
+        optionalRelation: relation,
+        optionalSubjectFilter: {
+          subjectType: subject.type,
+          optionalSubjectId: subject.id,
+          optionalRelation: { relation: subject.relation ?? "" },
+        },
       },
-    },
+    }),
   });
-  return answer["permissionship"] === "PERMISSIONSHIP_HAS_PERMISSION";
+  const answer = await response.text();
+  if (response.status !== 200)
+    throw new Error(`SpiceDB /v1/relationships/read: ${response.status} ${answer}`);
+  return answer.split("\n").some((line) => line.includes('"relationship"'));
 }

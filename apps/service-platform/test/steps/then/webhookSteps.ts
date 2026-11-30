@@ -29,6 +29,24 @@ Then(
 );
 
 Then(
+  "the webhook receiver receives a delivery of {string} whose {string} is {string}",
+  async function (this: PlatformWorld, eventType: string, pointer: string, expected: string) {
+    const wanted = interpolate(expected, this.values);
+    this.lastDelivery = await waitUntil(
+      () =>
+        scenarioDeliveriesOf(this, eventType).find((delivery) => {
+          const value = readJsonPointer(JSON.parse(delivery.body), pointer);
+          return (typeof value === "string" ? value : JSON.stringify(value)) === wanted;
+        }),
+      {
+        timeoutMs: DELIVERY_TIMEOUT_MS,
+        description: `a webhook delivery of ${eventType} with ${pointer} ${wanted}`,
+      },
+    );
+  },
+);
+
+Then(
   "the webhook receiver receives {int} deliveries of {string} with the same webhook-id",
   async function (this: PlatformWorld, count: number, eventType: string) {
     const deliveries = await waitUntil(

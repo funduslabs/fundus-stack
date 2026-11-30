@@ -7,7 +7,7 @@ Feature: Operations that are not built yet
     Given an organization "acme" with the owner "alice"
 
   Scenario: A JSON:API operation that is not built answers 501
-    When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts" to tenant "acme"
     Then the response status is 501
     And the response is the error "not_implemented"
 

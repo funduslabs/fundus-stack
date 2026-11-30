@@ -2693,7 +2693,7 @@ export const operations = {
   /**
    * Reset one of a user's authenticator apps
    *
-   * Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session.
+   * Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session.
    *
    * `POST /organization/users/{id}/mfa/{mfaId}/reset`
    */
@@ -2721,6 +2721,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
+       */
+      "403": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -2806,7 +2814,7 @@ export const operations = {
   /**
    * Give roles to a user
    *
-   * Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`).
+   * Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`).
    *
    * `POST /organization/users/{id}/relationships/roles`
    */
@@ -3008,7 +3016,7 @@ export const operations = {
   /**
    * Give permissions to a user
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`).
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status.
    *
    * `POST /organization/users/{id}/relationships/permissions`
    */
@@ -3054,14 +3062,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -3133,14 +3133,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -3718,7 +3710,7 @@ export const operations = {
   /**
    * Give roles to a team
    *
-   * Adds roles additively; nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
+   * Adds roles additively (the built-in `member` is held by every active user and is 409 `built_in_role`); nothing is ever revoked by another assignment. Needs every permission the roles confer, and only owners assign `owner` (403 `permission_not_held`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
    *
    * `POST /organization/teams/{id}/relationships/roles`
    */
@@ -3920,7 +3912,7 @@ export const operations = {
   /**
    * Give permissions to a team
    *
-   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). A product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
+   * Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Product permissions join the catalogue with the registry; giving one will need a license of the product in any status. `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
    *
    * `POST /organization/teams/{id}/relationships/permissions`
    */
@@ -3966,14 +3958,6 @@ export const operations = {
        * Missing or not permitted; both are 404 (`code`: `not_found`).
        */
       "404": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -4050,14 +4034,6 @@ export const operations = {
         headers: [],
       },
       /**
-       * Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).
-       */
-      "409": {
-        contentType: "application/vnd.api+json",
-        schema: errorDocumentSchema,
-        headers: [],
-      },
-      /**
        * Rate limit exceeded (`code`: `rate_limited`).
        */
       "429": {
@@ -4120,7 +4096,7 @@ export const operations = {
   /**
    * Invite someone by email
    *
-   * `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now: unknown ids are 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404.
+   * `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.includeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404.
    *
    * `POST /organization/invitations`
    */
@@ -4161,6 +4137,14 @@ export const operations = {
        * No valid credential (`code`: `unauthenticated`).
        */
       "401": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
+       */
+      "403": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -4452,7 +4436,7 @@ export const operations = {
   /**
    * Create a role
    *
-   * A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`).
+   * A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Without `platform.manage_access` the collection is 404.
    *
    * `POST /organization/roles`
    */
@@ -4500,6 +4484,14 @@ export const operations = {
        * Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.
        */
       "403": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * Missing or not permitted; both are 404 (`code`: `not_found`).
+       */
+      "404": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],
@@ -4682,7 +4674,7 @@ export const operations = {
   /**
    * Delete a role
    *
-   * Removes the role and all its assignments (`role.unassigned` for each). Built-in roles cannot be deleted (409 `built_in_role`).
+   * Removes the role and all its assignments (`role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).
    *
    * `DELETE /organization/roles/{id}`
    */
@@ -4740,6 +4732,14 @@ export const operations = {
        * `If-Match` does not match the current `ETag` (`code`: `precondition_failed`).
        */
       "412": {
+        contentType: "application/vnd.api+json",
+        schema: errorDocumentSchema,
+        headers: [],
+      },
+      /**
+       * `If-Match` is missing (`code`: `precondition_required`).
+       */
+      "428": {
         contentType: "application/vnd.api+json",
         schema: errorDocumentSchema,
         headers: [],

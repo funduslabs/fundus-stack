@@ -3,7 +3,8 @@
  * the harness operator through `POST /tenants`, with a unique slug per
  * scenario; an organization with an owner also has its owner invitation
  * accepted, so the owner is signed in (`{<owner>.id}`, `{<owner>.email}`).
- * More users join through invitations.
+ * More users join through invitations; extra owners and admins are given
+ * the built-in role by the owner.
  */
 import { Given } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
@@ -118,5 +119,12 @@ Given(
   "the organization {string} has the owner {string}",
   async function (this: PlatformWorld, alias: string, user: string) {
     await joinOrganization(this, { tenant: alias, user, roles: ["owner"] });
+  },
+);
+
+Given(
+  "the organization {string} has the admin {string}",
+  async function (this: PlatformWorld, alias: string, user: string) {
+    await joinOrganization(this, { tenant: alias, user, roles: ["admin"] });
   },
 );

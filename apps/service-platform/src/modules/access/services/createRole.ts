@@ -1,0 +1,58 @@
+import { createId } from "@fundusstack/core";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  enqueueRelationshipWrite,
+} from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { CreateRoleInput } from "../interfaces/CreateRoleInput.ts";
+import type { Role } from "../interfaces/Role.ts";
+import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
+import { toRole } from "../mappers/toRole.ts";
+import { insertRole } from "../repositories/insertRole.ts";
+import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
+import { assertConferredHeld } from "./assertConferredHeld.ts";
+import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
+import { roleNameTakenError } from "./roleNameTakenError.ts";
+
+/**
+ * Creates a custom role with its permissions, writes its SpiceDB
+ * relationships and emits `role.created`. Needs `platform.manage_access`
+ * (else `404`) and every permission the role contains (`403`
+ * `permission_not_held`); an unknown permission is `422`, a taken name
+ * `409` `role_name_taken`.
+ */
+export async function createRole(context: RequestContext, input: CreateRoleInput): Promise<Role> {
+  const tenantId = requestTenantOf(context).id;
+  await assertTenantPermission(context, { permission: "platform.manage_access" });
+  const { attributes, relationships } = input.document.data;
+  const permissionIds = catalogPermissionIdsOf(relationships?.permissions?.data ?? []);
+  await assertConferredHeld(context, { permissionIds, owner: false });
+  const role = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<Role> => {
+      const row = await insertRole(transaction, {
+        id: createId("rol"),
+        name: attributes.name,
+        description: attributes.description ?? "",
+        builtIn: null,
+      });
+      if (row === undefined) throw roleNameTakenError();
+      await insertRolePermissions(transaction, { roleId: row.id, permissionIds });
+      const created = toRole(row, permissionIds);
+      await enqueueRelationshipWrite(transaction, { updates: toNewRoleUpdates(created) });
+      await emitEvent(transaction, {
+        type: "role.created",
+        actor: principalActorOf(context),
+        data: { roleId: created.id },
+      });
+      return created;
+    },
+  });
+  await applyQueuedRelationships(context, { tenantId });
+  return role;
+}

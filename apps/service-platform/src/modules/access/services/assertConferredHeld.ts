@@ -1,0 +1,32 @@
+import {
+  heldTenantPermissions,
+  permissionNotHeldError,
+  type TenantPermission,
+} from "../../../shared/authorization/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
+
+/**
+ * Throws `403` `permission_not_held` unless the caller holds every
+ * permission a change confers or touches, and is an owner when it gives
+ * or takes the `owner` role: nobody gives more than they have.
+ */
+export async function assertConferredHeld(
+  context: RequestContext,
+  input: ConferredPermissions,
+): Promise<void> {
+  const needed = [
+    ...new Set<TenantPermission>([
+      ...(input.permissionIds as TenantPermission[]),
+      ...(input.owner ? (["owner"] as const) : []),
+    ]),
+  ];
+  const held = await heldTenantPermissions(context, { permissions: needed });
+  const missing = needed.filter((permission) => !held.has(permission));
+  if (missing.length === 0) return;
+  throw permissionNotHeldError(
+    missing.includes("owner")
+      ? "Only owners give or take the owner role."
+      : `You do not hold ${missing.join(", ")}.`,
+  );
+}

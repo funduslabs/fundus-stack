@@ -1,7 +1,8 @@
 Feature: Invite someone by email
-  Admins with `platform.manage_users` (owners for now) invite an address;
-  the invitation mail carries the link. Teams named in the invitation are
-  joined on acceptance.
+  Admins with `platform.manage_users` invite an address; the invitation
+  mail carries the link. Roles named in the invitation are given and teams
+  joined on acceptance; naming them needs `platform.manage_access` and the
+  roles' permissions, or `platform.manage_teams`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -104,3 +105,55 @@ Feature: Invite someone by email
     Given "alice" has used up the rate limit
     When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 429
+
+  Scenario: The roles of an invitation are given on acceptance
+    Given I remember the admin role of "acme" as "adminRole"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "role.assigned"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "{adminRole}" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/relationships/roles/data/0/id" is "{adminRole}"
+    And the response matches the documented schema
+    Given "carol" accepted the invitation to "acme"
+    Then the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{carol.id}"
+    And the delivery value "/actor/id" is "{carol.id}"
+    When "carol" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response lists 3 resources
+
+  Scenario: Inviting with roles needs platform.manage_access
+    Given "alice" created the role "People" with the permissions "platform.manage_users" in "acme"
+    And "alice" gave the role "People" to "bob" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "{People.id}" } ] } } } }
+      """
+    When "bob" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+  Scenario: Inviting with a role needs every permission it confers
+    Given the organization "acme" has the admin "dave"
+    And I remember the owner role of "acme" as "ownerRole"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "{ownerRole}" } ] } } } }
+      """
+    When "dave" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+
+  Scenario: Inviting into teams needs platform.manage_teams
+    Given "alice" created the role "People" with the permissions "platform.manage_users" in "acme"
+    And "alice" gave the role "People" to "bob" in "acme"
+    And "alice" created the team "platform" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "teams": { "data": [ { "type": "teams", "id": "{platform.id}" } ] } } } }
+      """
+    When "bob" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"

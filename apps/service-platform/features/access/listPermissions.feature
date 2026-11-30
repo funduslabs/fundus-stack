@@ -1,0 +1,51 @@
+Feature: List the permissions that can be given
+  Every member sees the catalogue of tenant-wide permissions: the
+  platform's own; products add theirs with the registry.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+
+  Scenario: A member lists the catalogue
+    When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
+    Then the response status is 200
+    And the response lists 11 resources
+    And the response value "/data/0/id" is "platform.create_personal_access_token"
+    And the response value "/data/0/attributes/namespace" is "platform"
+    And the response value "/data/0/relationships/product/data" is "null"
+    And the response matches the documented schema
+
+  Scenario: The catalogue is filtered by namespace and product
+    When "bob" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=platform" to tenant "acme"
+    Then the response lists 11 resources
+    When "bob" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=mcp_gateway" to tenant "acme"
+    Then the response lists 0 resources
+    When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=mcp-gateway" to tenant "acme"
+    Then the response lists 0 resources
+
+  Scenario: The catalogue is paged with cursors
+    When "bob" sends GET "/api/platform/v1/organization/permissions?page[size]=10&fields[permissions]=name" to tenant "acme"
+    Then the response lists 10 resources
+    And the response has no value "/data/0/attributes/namespace"
+    And I remember the response value "/links/next" as "next"
+    When "bob" sends GET "{next}" to tenant "acme"
+    Then the response lists the resources "platform.view_directory" in this order
+    And I remember the response value "/links/prev" as "prev"
+    When "bob" sends GET "{prev}" to tenant "acme"
+    Then the response lists 10 resources
+    And the response value "/data/9/id" is "platform.view_access"
+
+  Scenario: Only declared relationships can be included
+    When "bob" sends GET "/api/platform/v1/organization/permissions?include=assignees" to tenant "acme"
+    Then the response status is 400
+    And the error source parameter is "include"
+    And the response matches the documented schema
+
+  Scenario: Without a session nothing is listed
+    When I send GET "/api/platform/v1/organization/permissions" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "bob" has used up the rate limit
+    When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
+    Then the response status is 429

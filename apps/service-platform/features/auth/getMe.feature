@@ -42,3 +42,13 @@ Feature: The calling user
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 429
     And the response matches the documented schema
+
+  Scenario: A user sees its effective permissions
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    When "bob" sends GET "/api/platform/v1/auth/me?include=effectivePermissions,roles" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/relationships/effectivePermissions/data" is "[{\"type\":\"permissions\",\"id\":\"platform.view_directory\"},{\"type\":\"permissions\",\"id\":\"platform.create_personal_access_token\"}]"
+    And the response value "/data/relationships/roles/data" is "[]"
+    And the response value "/included/0/id" is "platform.view_directory"
+    And the response matches the documented schema

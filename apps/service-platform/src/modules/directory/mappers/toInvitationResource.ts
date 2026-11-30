@@ -5,7 +5,7 @@ import { invitationStatusOf } from "./invitationStatusOf.ts";
 
 /**
  * Turns an invitation into its `invitations` resource. The token is never
- * part of it. Roles get their linkage with the access module.
+ * part of it.
  */
 export function toInvitationResource(_context: RequestContext, invitation: Invitation): JsonApiResource {
   return {
@@ -20,6 +20,7 @@ export function toInvitationResource(_context: RequestContext, invitation: Invit
     relationships: {
       invitedBy: { data: invitation.invitedBy === null ? null : { type: "users", id: invitation.invitedBy } },
       user: { data: invitation.userId === null ? null : { type: "users", id: invitation.userId } },
+      roles: { data: invitation.roles.map((id) => ({ type: "roles", id })) },
       teams: { data: invitation.teams.map((id) => ({ type: "teams", id })) },
     },
     links: { self: `/api/platform/v1/organization/invitations/${invitation.id}` },

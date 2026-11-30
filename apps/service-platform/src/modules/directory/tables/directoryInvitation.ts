@@ -21,7 +21,7 @@ export const directoryInvitation = platformSchema
       status: text("status", { enum: ["pending", "accepted", "expired", "revoked"] })
         .notNull()
         .default("pending"),
-      /** Built-in roles the user gets on acceptance, e.g. `owner` for the owner invitation of a new tenant. */
+      /** Roles (`rol_…`) the user is given on acceptance, e.g. `owner` for the owner invitation of a new tenant; deleted ones are skipped. */
       roles: jsonb("roles").$type<readonly string[]>().notNull().default([]),
       /** Teams (`tea_…`) the user joins on acceptance; deleted ones are skipped. */
       teams: jsonb("teams").$type<readonly string[]>().notNull().default([]),

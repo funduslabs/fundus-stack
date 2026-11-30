@@ -1,0 +1,16 @@
+import type { Assignment } from "../interfaces/Assignment.ts";
+
+/**
+ * The linkage entry of an assignment in a subject's list: the role or
+ * permission, with `assignedAt` and, for teams, `includeSubteams`.
+ */
+export function toAssignedIdentifier(assignment: Assignment): Record<string, unknown> {
+  return {
+    type: assignment.kind === "role" ? "roles" : "permissions",
+    id: assignment.targetId,
+    meta: {
+      ...(assignment.subjectType === "team" ? { includeSubteams: assignment.includeSubteams } : {}),
+      assignedAt: assignment.assignedAt.toISOString(),
+    },
+  };
+}

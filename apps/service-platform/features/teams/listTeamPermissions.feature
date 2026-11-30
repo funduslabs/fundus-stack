@@ -1,0 +1,35 @@
+Feature: List the permissions given to a team
+  Admins with `platform.view_access` see the permissions given to a team
+  directly, each with `meta.includeSubteams`.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" created the team "platform" in "acme"
+    And "alice" gave the permission "platform.manage_teams" to the team "platform" in "acme"
+
+  Scenario: An owner lists the permissions of a team
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 200
+    And the response lists 1 resource
+    And the response value "/data/0/id" is "platform.manage_teams"
+    And the response value "/data/0/meta/includeSubteams" is "false"
+    And the response matches the documented schema
+
+  Scenario: A member without platform.view_access gets not found
+    When "bob" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
+  Scenario: An unknown team is not found
+    When "alice" sends GET "/api/platform/v1/organization/teams/tea_unknown/relationships/permissions" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a session nothing is listed
+    When I send GET "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 429

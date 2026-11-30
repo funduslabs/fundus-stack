@@ -1,0 +1,90 @@
+Feature: Evaluate permissions
+  Any principal asks SpiceDB whether it holds permissions, 1 to 500 checks
+  in one plain JSON call; nothing is stored. Asking about another subject
+  needs `platform.view_access`, and the answer for a subject of another
+  organization is always no.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And the request header "Content-Type" is "application/json"
+    And the request header "Fundus-Consistency" is "full"
+
+  Scenario: A member evaluates its own permissions
+    Given the request body is:
+      """
+      { "items": [
+        { "resource": "tenant:{acme.id}", "permission": "platform_view_directory" },
+        { "resource": "tenant:{acme.id}", "permission": "platform_manage_users" },
+        { "resource": "user:{bob.id}", "permission": "view" }
+      ] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "application/json"
+    And the response value "/results" is "[{\"allowed\":true},{\"allowed\":false},{\"allowed\":true}]"
+    And the response matches the documented schema
+
+  Scenario: An owner evaluates the permissions of another user
+    Given the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "platform_view_directory", "subject": "user:{bob.id}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response value "/results/0/allowed" is "true"
+
+  Scenario: The answer follows a permission given a moment ago
+    Given "alice" gave the permission "platform.manage_users" to "bob" in "acme"
+    And the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "platform_manage_users" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response value "/results/0/allowed" is "true"
+
+  Scenario: Asking about another subject needs platform.view_access
+    Given the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "is_owner", "subject": "user:{alice.id}" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 403
+    And the response content type is "application/json"
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+  Scenario: A permission the schema does not define is a bad request
+    Given the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "fly" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+  Scenario: At least one check is needed
+    Given the request body is:
+      """
+      { "items": [] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 400
+
+  Scenario: Without a session nothing is evaluated
+    Given the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "member" } ] }
+      """
+    When I send POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "bob" has used up the rate limit
+    And the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "member" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 429

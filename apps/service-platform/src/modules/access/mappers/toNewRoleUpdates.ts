@@ -1,0 +1,28 @@
+import type { RelationshipUpdate } from "../../../shared/clients/spicedb/index.ts";
+import type { Role } from "../interfaces/Role.ts";
+import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
+
+/**
+ * The SpiceDB relationships of a new role: its tenant both ways
+ * (`role#tenant`, `tenant#role`), its permissions, and for the built-in
+ * `member` the assignee `user:*`. The built-in `owner` is the relation
+ * `tenant#owner` and has none.
+ */
+export function toNewRoleUpdates(role: Role): RelationshipUpdate[] {
+  if (role.builtIn === "owner") return [];
+  const resource = { type: "role", id: role.id };
+  const tenant = { type: "tenant", id: role.tenantId };
+  return [
+    { operation: "touch", relationship: { resource, relation: "tenant", subject: tenant } },
+    { operation: "touch", relationship: { resource: tenant, relation: "role", subject: resource } },
+    ...(role.builtIn === "member"
+      ? [
+          {
+            operation: "touch" as const,
+            relationship: { resource, relation: "assignee", subject: { type: "user", id: "*" } },
+          },
+        ]
+      : []),
+    ...toRolePermissionUpdates({ roleId: role.id, permissionIds: role.permissionIds, operation: "touch" }),
+  ];
+}

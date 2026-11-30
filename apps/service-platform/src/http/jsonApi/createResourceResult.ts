@@ -10,13 +10,24 @@ import type { ResourceResultInput } from "./interfaces/ResourceResultInput.ts";
  * of a `GET` with `fields[…]` still matches `If-Match` of a later `PATCH`.
  */
 export function createResourceResult(input: ResourceResultInput): OperationResult {
+  const shown =
+    input.includedRelationships === undefined
+      ? input.resource
+      : {
+          ...input.resource,
+          relationships: { ...input.resource.relationships, ...input.includedRelationships },
+        };
   const resource =
     input.fieldsets === undefined
-      ? input.resource
-      : applySparseFieldsets({ resource: input.resource, fieldsets: input.fieldsets });
+      ? shown
+      : applySparseFieldsets({ resource: shown, fieldsets: input.fieldsets });
   return {
     status: input.status,
-    document: createResourceDocument({ resource, ...(input.meta === undefined ? {} : { meta: input.meta }) }),
+    document: createResourceDocument({
+      resource,
+      ...(input.included === undefined ? {} : { included: input.included }),
+      ...(input.meta === undefined ? {} : { meta: input.meta }),
+    }),
     headers: { etag: computeEtag(input.resource) },
   };
 }
