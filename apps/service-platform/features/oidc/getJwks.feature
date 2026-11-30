@@ -1,10 +1,10 @@
 Feature: Signing keys of platform JWTs
   The JWKS lists the public keys that verify product JWTs and product
   credentials. Keys rotate on a schedule (`durations.signingKeyRotation`,
-  6 s in tests): a new key is published twice `max-age`
-  (`durations.jwksMaxAge`, 1 s in tests) before it signs, and an old key
-  stays published after it stopped signing, so cached key sets and
-  issued JWTs keep verifying.
+  6 s in tests): the first JWT signed once the next key is due creates
+  it, the new key is published twice `max-age` (`durations.jwksMaxAge`,
+  1 s in tests) before it signs, and an old key stays published after it
+  stopped signing, so cached key sets and issued JWTs keep verifying.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -25,7 +25,9 @@ Feature: Signing keys of platform JWTs
     When "alice" sends GET "/api/notes/first" to tenant "acme"
     Then the stub product received GET "/notes/first" with a valid platform JWT
     And I remember the key of the platform JWT as "firstKey"
-    When 7 seconds pass
+    When 5 seconds pass
+    And "alice" sends GET "/api/notes/between" to tenant "acme"
+    And 3 seconds pass
     And "alice" sends GET "/api/notes/second" to tenant "acme"
     Then the stub product received GET "/notes/second" with a valid platform JWT
     And I remember the key of the platform JWT as "secondKey"
