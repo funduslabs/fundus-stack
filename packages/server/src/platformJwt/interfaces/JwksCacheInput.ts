@@ -1,0 +1,13 @@
+/**
+ * What `createJwksCache` needs.
+ */
+export interface JwksCacheInput {
+  /** URL of the JWKS. */
+  readonly url: URL;
+  /** Reads the JWKS document. */
+  readonly fetchJson: (url: URL) => Promise<unknown>;
+  /** How long a read JWKS is used, in milliseconds. */
+  readonly maxAgeMs: number;
+  /** Shortest time between two reads, in milliseconds. */
+  readonly refreshIntervalMs: number;
+}

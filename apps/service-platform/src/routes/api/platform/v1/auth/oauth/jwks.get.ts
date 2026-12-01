@@ -15,7 +15,7 @@ defineRouteMeta({
       {
         url: "https://{baseHost}",
         description:
-          "Base host and the internal service address: products get credentials for any tenant here, naming it in `resource`.",
+          "Base host: products read the JWKS here (an internal address must reach the service with the base host as `Host`).",
         variables: { baseHost: { default: "example.com" } },
       },
     ],

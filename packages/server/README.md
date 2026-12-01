@@ -4,8 +4,8 @@ The HTTP layer of a Fundus service on Nitro file routing and h3
 ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §2 and §7):
 the Nitro middlewares and error handler, the route middleware of an
 operation, the input readers and the response writer of route files, the
-JSON:API layer, health and version, and JWT verification against the JWKS
-of an issuer.
+JSON:API layer, health and version, the authentication of a product
+with the platform JWT, and the `Idempotency-Key` store in Valkey.
 
 Routing, validation with zod, middleware order and the OpenAPI document
 are Nitro and h3 features; this package only adds what every Fundus
@@ -18,13 +18,13 @@ context of the event from the service (`applicationOf`).
 A service creates its application context once at start (in its Nitro
 plugin) and extends `ServerApplication`:
 
-| Field              | Purpose                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `logger`           | The service logger; every request gets a child with `requestId` and `traceId`            |
-| `build`            | `BuildInfo` reported by `/version`                                                       |
-| `readinessChecks`  | `ReadinessCheck`s run by `/health/ready`                                                 |
-| `idempotencyStore` | `IdempotencyStore` shared by every replica (`createMemoryIdempotencyStore` for one)      |
-| `server`           | `ServerSettings`: `validateResponses`, `trustedProxies`, `oauthErrors` (the OAuth codes) |
+| Field              | Purpose                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `logger`           | The service logger; every request gets a child with `requestId` and `traceId`                                       |
+| `build`            | `BuildInfo` reported by `/version`                                                                                  |
+| `readinessChecks`  | `ReadinessCheck`s run by `/health/ready`                                                                            |
+| `idempotencyStore` | `IdempotencyStore` shared by every replica (`createValkeyIdempotencyStore`; `createMemoryIdempotencyStore` for one) |
+| `server`           | `ServerSettings`: `validateResponses`, `trustedProxies`, `oauthErrors` (the OAuth codes)                            |
 
 `HttpApplication` is the part the middlewares read (logger, idempotency
 store, `server`).
@@ -115,10 +115,80 @@ export default defineHandler({
 `jsonApiMediaType`, `createJsonResponse`, `readCookie`, `serializeCookie`,
 `readBearerToken`, `formatTraceparent`.
 
-## JWT verification
+## Idempotency stores
 
-| Export              | Purpose                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `verifyJwtOfIssuer` | Reads `iss`, fetches its authorization server metadata and JWKS, checks signature, issuer, expiry and audience; never throws |
+| Export                         | Purpose                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `createValkeyIdempotencyStore` | `IdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt` |
+| `createMemoryIdempotencyStore` | `IdempotencyStore` in the memory of one process                                                           |
 
-Products use it to verify the platform JWT of a request.
+`createValkeyIdempotencyStore({ valkey, service })` takes any client with
+the `IdempotencyValkey` commands (`set`, `get`, `del`), such as an
+`iovalkey` or `ioredis` client, so this package does not depend on a
+driver. Keys are `fundus:idempotency:<service>:<key>`: `service` (e.g. the
+product slug) keeps the records of services that share one Valkey apart.
+
+## Product authentication with the platform JWT
+
+A product accepts only the JWT the platform mints for every forwarded
+request ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §6.7,
+[ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §4)
+and takes the tenant and the principal only from it.
+
+| Export                                  | Purpose                                                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPlatformJwtVerifier`             | Creates a `PlatformJwtVerifier` for the configured platform (`PlatformJwtVerifierInput`); never throws, returns `valid`, `invalid` or `unavailable` |
+| `createProductAuthenticationMiddleware` | Route middleware: `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; sets the `PlatformCaller`      |
+| `readPlatformCaller`                    | The `PlatformCaller` of the request: `tenantId`, `principal` (`id`, `type`), `actingClientId`, the `token` to forward, `tokenId`, `issuedAt`        |
+
+What the verifier checks:
+
+- **Keys only from the configured platform.** The JWKS is read from
+  `<platformUrl>/api/platform/v1/auth/oauth/jwks`, never from a URL in the
+  token. `platformUrl` defaults to `issuers.baseUrl`; the platform serves
+  the JWKS only on its base host and tenant hosts, so another address (such
+  as one inside the cluster) must reach it with that host. The keys are
+  cached for `jwksMaxAgeMs` (default 5 minutes, at most the platform's
+  `durations.jwksMaxAge`, so rotated keys overlap the cache, G-0012 §4) and
+  then read again, after a failed read at most once a second. An unknown
+  `kid` reads them again at most once per `jwksRefreshIntervalMs` (default
+  30 seconds). A read that fails or lists no usable RS256 key keeps the
+  keys read before; once they are older than `jwksMaxAgeMs` and the JWKS
+  cannot be read, every token is `unavailable`.
+- **Issuer:** in `single` mode the origin of `issuers.baseUrl`; in `multi`
+  mode a tenant subdomain of the base host of `issuers.baseUrl`
+  (`https://<tenant>.<base host>/`, same scheme and port).
+- **Audience:** `aud` is required and must be exactly the product slug.
+- **Token:** RS256 with a `kid`, `typ` `JWT`, not expired, at most 60
+  seconds between `iat` and `exp` (5 seconds clock tolerance), with `sub`,
+  `principalType` (`user` or `service_account`), `tenantId` and `jti`;
+  `act.sub` names the acting OAuth client.
+
+```ts
+// at start (Nitro plugin)
+const verifyPlatformJwt = createPlatformJwtVerifier({
+  issuers: { mode: "multi", baseUrl: "https://fundus.example.com" },
+  audience: "gateway",
+});
+// in a route file
+export default defineHandler({
+  middleware: [
+    describeOperation({ operationId: "createThing" }),
+    createProductAuthenticationMiddleware({ verifierOf: () => verifyPlatformJwt }),
+    createIdempotencyRouteMiddleware({
+      scopeOf: (event) => {
+        const caller = readPlatformCaller(event);
+        return `${caller.tenantId}:${caller.principal.id}`;
+      },
+      retentionOf: () => 86_400_000,
+      storeOf: (event) => readApplicationContext(event).idempotencyStore,
+    }),
+    createResponseMiddleware({ responses: { "201": thingResponse }, applicationOf: readApplicationContext }),
+  ],
+  handler: async (event) =>
+    createThing(
+      readRequestContext(event),
+      await readValidatedRequestBody(event, { schema, contentType: jsonApiMediaType }),
+    ),
+});
+```

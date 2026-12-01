@@ -1,0 +1,487 @@
+import { createLogger } from "@funduslabs/core";
+import { type CryptoKey, exportJWK, generateKeyPair, type JWK, type JWTPayload, SignJWT } from "jose";
+import { defineHandler, H3 } from "h3";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createErrorHandler,
+  createMemoryIdempotencyStore,
+  createPlatformJwtVerifier,
+  createProductAuthenticationMiddleware,
+  createRequestFieldsMiddleware,
+  createValkeyIdempotencyStore,
+  describeOperation,
+  handOverErrors,
+  type HttpApplication,
+  type IdempotencyValkey,
+  type PlatformJwtVerifier,
+  type PlatformJwtVerifierInput,
+  readPlatformCaller,
+} from "./index.ts";
+
+/** The internal URL of the platform in these tests. */
+const PLATFORM_URL = "http://service-platform:3000";
+
+/** The JWKS URL the verifier must read, and only it. */
+const JWKS_URL = `${PLATFORM_URL}/api/platform/v1/auth/oauth/jwks`;
+
+/** A tenant issuer of the `multi` installation on `https://fundus.test`. */
+const ACME_ISSUER = "https://acme.fundus.test/";
+
+/** A signing key of the fake platform: its private key and its public JWK with `kid`. */
+interface TestKey {
+  readonly privateKey: CryptoKey;
+  readonly jwk: JWK & { readonly kid: string };
+}
+
+/** Creates an RS256 key with the given `kid`. */
+async function createKey(kid: string): Promise<TestKey> {
+  const { privateKey, publicKey } = await generateKeyPair("RS256");
+  return { privateKey, jwk: { ...(await exportJWK(publicKey)), kid, alg: "RS256", use: "sig" } };
+}
+
+/** What `signToken` changes about a valid platform JWT. */
+interface TokenChanges {
+  readonly claims?: Readonly<Record<string, unknown>>;
+  readonly header?: Record<string, unknown>;
+  readonly lifetimeSeconds?: number;
+  readonly issuedAt?: number;
+}
+
+/** Signs a platform JWT the way the platform's `mintProductJwt` does, with changes. */
+function signToken(key: TestKey, changes: TokenChanges = {}): Promise<string> {
+  const issuedAt = changes.issuedAt ?? Math.floor(Date.now() / 1000);
+  return new SignJWT({
+    iss: ACME_ISSUER,
+    aud: "gateway",
+    sub: "usr_1",
+    principalType: "user",
+    tenantId: "ten_1",
+    jti: "jti_1",
+    ...changes.claims,
+  } as JWTPayload)
+    .setProtectedHeader({ alg: "RS256", kid: key.jwk.kid, typ: "JWT", ...changes.header })
+    .setIssuedAt(issuedAt)
+    .setExpirationTime(issuedAt + (changes.lifetimeSeconds ?? 60))
+    .sign(key.privateKey);
+}
+
+/** A fake platform JWKS endpoint: the published keys, a count of reads and a switch to fail. */
+interface FakeJwks {
+  keys: JWK[];
+  reads: number;
+  failing: boolean;
+  readonly fetchJson: (url: URL) => Promise<unknown>;
+}
+
+/** Creates a fake JWKS endpoint that publishes the given keys. */
+function createFakeJwks(keys: JWK[]): FakeJwks {
+  const fake: FakeJwks = {
+    keys,
+    reads: 0,
+    failing: false,
+    fetchJson: async (url) => {
+      if (url.href !== JWKS_URL) throw new Error(`Unexpected fetch of ${url.href}`);
+      fake.reads += 1;
+      if (fake.failing) throw new Error("connection refused");
+      return { keys: fake.keys };
+    },
+  };
+  return fake;
+}
+
+/** Creates the verifier of the `gateway` product on the `multi` installation `https://fundus.test`. */
+function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput> = {}): PlatformJwtVerifier {
+  return createPlatformJwtVerifier({
+    platformUrl: PLATFORM_URL,
+    issuers: { mode: "multi", baseUrl: "https://fundus.test" },
+    audience: "gateway",
+    jwksMaxAgeMs: 60_000,
+    jwksRefreshIntervalMs: 10_000,
+    fetchJson: jwks.fetchJson,
+    ...input,
+  });
+}
+
+/** An h3 app wired like a product service, whose route answers with the caller of the request. */
+async function createApp(verifier: PlatformJwtVerifier): Promise<H3> {
+  const application: HttpApplication = {
+    logger: createLogger({ level: "error", sink: () => undefined }),
+    idempotencyStore: createMemoryIdempotencyStore(),
+    server: { validateResponses: false, trustedProxies: [] },
+  };
+  const applicationOf = (): HttpApplication => application;
+  const app = new H3({ onError: createErrorHandler({ applicationOf }) });
+  app.use(createRequestFieldsMiddleware({ applicationOf }));
+  app.use(handOverErrors);
+  app.get(
+    "/caller",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "getCaller" }),
+        createProductAuthenticationMiddleware({ verifierOf: () => verifier }),
+      ],
+      handler: (event) => readPlatformCaller(event),
+    }),
+  );
+  return app;
+}
+
+/** An in-memory stand-in for the Valkey commands the store uses. */
+function createFakeValkey(): IdempotencyValkey & { readonly entries: Map<string, string> } {
+  const entries = new Map<string, string>();
+  return {
+    entries,
+    set: (async (key: string, value: string, _expiry: "PXAT", _at: number, condition?: "NX") => {
+      if (condition === "NX" && entries.has(key)) return null;
+      entries.set(key, value);
+      return "OK";
+    }) as IdempotencyValkey["set"],
+    get: async (key) => entries.get(key) ?? null,
+    del: async (key) => (entries.delete(key) ? 1 : 0),
+  };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-01T12:00:00Z") });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("createPlatformJwtVerifier", () => {
+  it("verifies a platform JWT and returns its claims", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const token = await signToken(key, { claims: { act: { sub: "app_1" }, extra: "dropped" } });
+    expect(await verify(token)).toEqual({
+      status: "valid",
+      claims: {
+        iss: ACME_ISSUER,
+        aud: "gateway",
+        sub: "usr_1",
+        principalType: "user",
+        tenantId: "ten_1",
+        act: { sub: "app_1" },
+        jti: "jti_1",
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + 60,
+      },
+    });
+  });
+
+  it("reads the JWKS once and caches it, not per call", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks);
+    const token = await signToken(key);
+    const results = await Promise.all([verify(token), verify(token), verify(token)]);
+    expect(results.map((result) => result.status)).toEqual(["valid", "valid", "valid"]);
+    await verify(token);
+    expect(jwks.reads).toBe(1);
+    vi.advanceTimersByTime(60_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    expect(jwks.reads).toBe(2);
+  });
+
+  it("refuses issuers that are not a tenant of the configured platform", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const issuers = [
+      "https://attacker.test/",
+      "https://acme.fundus.test.attacker.test/",
+      "https://a.b.fundus.test/",
+      "http://acme.fundus.test/",
+      "https://acme.fundus.test:8443/",
+      "https://acme.fundus.test",
+      "https://fundus.test/",
+    ];
+    const results = await Promise.all(
+      issuers.map(async (iss) => verify(await signToken(key, { claims: { iss } }))),
+    );
+    expect(results).toEqual(
+      issuers.map(() => ({ status: "invalid", reason: "the issuer is not the platform" })),
+    );
+  });
+
+  it("accepts only the base URL's origin in single mode", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]), {
+      issuers: { mode: "single", baseUrl: "https://fundus.example.com/app" },
+    });
+    const own = await signToken(key, { claims: { iss: "https://fundus.example.com/" } });
+    expect((await verify(own)).status).toBe("valid");
+    const tenant = await signToken(key, { claims: { iss: "https://acme.fundus.example.com/" } });
+    expect(await verify(tenant)).toMatchObject({ status: "invalid" });
+  });
+
+  it("requires aud to be the product slug", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    expect(await verify(await signToken(key, { claims: { aud: "other" } }))).toMatchObject({
+      status: "invalid",
+    });
+    expect(await verify(await signToken(key, { claims: { aud: ["gateway", "other"] } }))).toMatchObject({
+      status: "invalid",
+    });
+    expect(await verify(await signToken(key, { claims: { aud: undefined } }))).toMatchObject({
+      status: "invalid",
+    });
+  });
+
+  it("refuses expired, long-lived and old tokens", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const token = await signToken(key);
+    vi.advanceTimersByTime(66_000);
+    expect(await verify(token)).toMatchObject({ status: "invalid" });
+    expect(await verify(await signToken(key, { lifetimeSeconds: 3600 }))).toEqual({
+      status: "invalid",
+      reason: "the token lives longer than 60 seconds",
+    });
+    const issuedAt = Math.floor(Date.now() / 1000) - 120;
+    expect(await verify(await signToken(key, { issuedAt, lifetimeSeconds: 600 }))).toMatchObject({
+      status: "invalid",
+    });
+  });
+
+  it("refuses forged, unsigned and incomplete tokens", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const forger = await createKey("k1");
+    expect(await verify(await signToken(forger))).toMatchObject({ status: "invalid" });
+    expect(await verify(await signToken(key, { header: { typ: "at+jwt" } }))).toMatchObject({
+      status: "invalid",
+    });
+    expect(await verify(await signToken(key, { claims: { tenantId: undefined } }))).toEqual({
+      status: "invalid",
+      reason: "the claims are not those of a platform JWT",
+    });
+    expect(await verify(await signToken(key, { claims: { principalType: "operator" } }))).toMatchObject({
+      status: "invalid",
+    });
+    const unsigned = `${btoa(JSON.stringify({ alg: "none", kid: "k1" }))}.${btoa(JSON.stringify({ sub: "usr_1" }))}.`;
+    expect(await verify(unsigned)).toEqual({
+      status: "invalid",
+      reason: "the token is not signed with RS256",
+    });
+    expect(await verify("not-a-jwt")).toMatchObject({ status: "invalid" });
+  });
+
+  it("reads the JWKS again for an unknown kid, at most once per refresh interval", async () => {
+    const first = await createKey("k1");
+    const second = await createKey("k2");
+    const jwks = createFakeJwks([first.jwk]);
+    const verify = createVerifier(jwks);
+    expect((await verify(await signToken(first))).status).toBe("valid");
+    jwks.keys = [first.jwk, second.jwk];
+    vi.advanceTimersByTime(10_000);
+    expect((await verify(await signToken(second))).status).toBe("valid");
+    expect(jwks.reads).toBe(2);
+    const unknown = await signToken(await createKey("k3"));
+    expect(await verify(unknown)).toEqual({ status: "invalid", reason: "the JWKS does not list the kid" });
+    expect(await verify(unknown)).toEqual({ status: "invalid", reason: "the JWKS does not list the kid" });
+    expect(jwks.reads).toBe(2);
+    vi.advanceTimersByTime(10_000);
+    await verify(unknown);
+    expect(jwks.reads).toBe(3);
+  });
+
+  it("verifies with every published key while keys rotate, and drops a retired one", async () => {
+    const old = await createKey("k1");
+    const next = await createKey("k2");
+    const jwks = createFakeJwks([old.jwk, next.jwk]);
+    const verify = createVerifier(jwks);
+    expect((await verify(await signToken(old))).status).toBe("valid");
+    expect((await verify(await signToken(next))).status).toBe("valid");
+    jwks.keys = [next.jwk];
+    vi.advanceTimersByTime(60_000);
+    expect(await verify(await signToken(old))).toMatchObject({ status: "invalid" });
+    expect((await verify(await signToken(next))).status).toBe("valid");
+  });
+
+  it("is unavailable once the cached JWKS is too old and cannot be read", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    jwks.failing = true;
+    vi.advanceTimersByTime(60_000);
+    expect(await verify(await signToken(key))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: connection refused",
+    });
+    await verify(await signToken(key));
+    expect(jwks.reads).toBe(2);
+    jwks.failing = false;
+    vi.advanceTimersByTime(1_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("reads expired keys again before the refresh interval of unknown kids has passed", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks, { jwksMaxAgeMs: 5_000, jwksRefreshIntervalMs: 30_000 });
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    vi.advanceTimersByTime(5_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    expect(jwks.reads).toBe(2);
+  });
+
+  it("keeps the keys it has when a read yields no usable key", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([]);
+    const verify = createVerifier(jwks);
+    expect(await verify(await signToken(key))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+    });
+    jwks.keys = [key.jwk];
+    vi.advanceTimersByTime(1_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    jwks.keys = [{ kty: "EC", kid: "k2" }];
+    vi.advanceTimersByTime(10_000);
+    await verify(await signToken(await createKey("k2")));
+    expect(jwks.reads).toBe(3);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("uses only public RS256 verification keys", async () => {
+    const key = await createKey("k1");
+    const { privateKey } = await generateKeyPair("RS256", { extractable: true });
+    const unusable: JWK[] = [
+      { ...key.jwk, kid: "enc", use: "enc" },
+      { ...key.jwk, kid: "oaep", alg: "RSA-OAEP" },
+      { ...key.jwk, kid: "ops", key_ops: [] },
+      { ...(await exportJWK(privateKey)), kid: "private" },
+    ];
+    const jwks = createFakeJwks(unusable);
+    const verify = createVerifier(jwks);
+    expect(await verify(await signToken({ ...key, jwk: { ...key.jwk, kid: "enc" } }))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+    });
+  });
+
+  it("is unavailable when a refresh for an unknown kid fails after the keys expired", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks, {
+      fetchJson: async (url) => {
+        vi.advanceTimersByTime(2_000);
+        return jwks.fetchJson(url);
+      },
+    });
+    const token = await signToken(key);
+    expect((await verify(token)).status).toBe("valid");
+    vi.advanceTimersByTime(58_000);
+    jwks.failing = true;
+    expect(await verify(await signToken(await createKey("k2")))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: connection refused",
+    });
+  });
+
+  it("recovers when reading the JWKS throws at once", async () => {
+    const key = await createKey("k1");
+    let throwing = true;
+    const verify = createVerifier(createFakeJwks([key.jwk]), {
+      fetchJson: (() => {
+        if (throwing) throw new Error("no route to host");
+        return Promise.resolve({ keys: [key.jwk] });
+      }) as (url: URL) => Promise<unknown>,
+    });
+    expect(await verify(await signToken(key))).toMatchObject({ status: "unavailable" });
+    throwing = false;
+    vi.advanceTimersByTime(1_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("reads the JWKS from the base URL of the issuers by default", async () => {
+    const key = await createKey("k1");
+    const fetched: string[] = [];
+    const verify = createPlatformJwtVerifier({
+      issuers: { mode: "multi", baseUrl: "https://fundus.test" },
+      audience: "gateway",
+      fetchJson: async (url) => {
+        fetched.push(url.href);
+        return { keys: [key.jwk] };
+      },
+    });
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    expect(fetched).toEqual(["https://fundus.test/api/platform/v1/auth/oauth/jwks"]);
+  });
+});
+
+describe("createProductAuthenticationMiddleware", () => {
+  it("puts the caller of a valid platform JWT into the request context", async () => {
+    const key = await createKey("k1");
+    const app = await createApp(createVerifier(createFakeJwks([key.jwk])));
+    const token = await signToken(key, { claims: { act: { sub: "app_1" } } });
+    const response = await app.request("/caller", { headers: { authorization: `Bearer ${token}` } });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      tenantId: "ten_1",
+      principal: { id: "usr_1", type: "user" },
+      actingClientId: "app_1",
+      token,
+      tokenId: "jti_1",
+      issuedAt: Math.floor(Date.now() / 1000),
+    });
+  });
+
+  it("answers 401 without a valid platform JWT and 503 when the JWKS cannot be read", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const app = await createApp(createVerifier(jwks));
+    const missing = await app.request("/caller");
+    expect(missing.status).toBe(401);
+    expect(missing.headers.get("www-authenticate")).toBe("Bearer");
+    expect(await missing.json()).toMatchObject({ errors: [{ status: "401", code: "unauthenticated" }] });
+    const wrongAudience = await signToken(key, { claims: { aud: "other" } });
+    const refused = await app.request("/caller", { headers: { authorization: `Bearer ${wrongAudience}` } });
+    expect(refused.status).toBe(401);
+    jwks.failing = true;
+    vi.advanceTimersByTime(60_000);
+    const unavailable = await app.request("/caller", {
+      headers: { authorization: `Bearer ${await signToken(key)}` },
+    });
+    expect(unavailable.status).toBe(503);
+    expect(await unavailable.json()).toMatchObject({
+      errors: [{ status: "503", code: "platform_unavailable" }],
+    });
+  });
+});
+
+describe("createValkeyIdempotencyStore", () => {
+  it("claims a key once, saves and removes its record under the service's prefix", async () => {
+    const valkey = createFakeValkey();
+    const store = createValkeyIdempotencyStore({ valkey, service: "gateway" });
+    const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
+    expect(await store.claim("ten_1:createThing:k1", record)).toBeUndefined();
+    expect(await store.claim("ten_1:createThing:k1", { ...record, fingerprint: "f2" })).toEqual(record);
+    const completed = { ...record, state: "completed" as const, status: 201, body: "{}" };
+    await store.save("ten_1:createThing:k1", completed);
+    expect(JSON.parse(valkey.entries.get("fundus:idempotency:gateway:ten_1:createThing:k1") ?? "")).toEqual(
+      completed,
+    );
+    await store.remove("ten_1:createThing:k1");
+    expect(valkey.entries.size).toBe(0);
+  });
+
+  it("keeps the records of services sharing one Valkey apart", async () => {
+    const valkey = createFakeValkey();
+    const gateway = createValkeyIdempotencyStore({ valkey, service: "gateway" });
+    const notes = createValkeyIdempotencyStore({ valkey, service: "notes" });
+    const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
+    expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
+    expect(await notes.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
+    expect(valkey.entries.size).toBe(2);
+  });
+
+  it("refuses a service that is no slug", () => {
+    expect(() => createValkeyIdempotencyStore({ valkey: createFakeValkey(), service: "a:b" })).toThrow(
+      "a:b is no service slug.",
+    );
+  });
+});

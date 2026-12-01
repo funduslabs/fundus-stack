@@ -239,7 +239,7 @@ Every product MUST:
 | `@funduslabs/auth`             | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                                                                                                             |
 | `@funduslabs/ui`               | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                                                                                                                       |
 | `@funduslabs/config`           | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                                                                                                                       |
-| `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, JWT via JWKS; OpenTelemetry and metrics planned                                                                  |
+| `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, platform JWT authentication of products, Idempotency-Key store; OpenTelemetry and metrics planned                |
 | `@funduslabs/authz`            | available | SpiceDB HTTP API client of the platform; schema fragment helpers planned                                                                                                                                                                      |
 | `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                                                                                  |
 | `@funduslabs/manifest`         | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                      |
@@ -273,7 +273,7 @@ the planned ones gets its own ADR before it is implemented.
   shared singletons and the version policy.
 - **Manifest** (`manifestSchema` in `@funduslabs/manifest`): `fundus-manifest.json`; the fields of the module contract are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
-- **Request JWT** (planned): claims, lifetime, key rotation.
+- **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): claims, lifetime and key rotation of ADR G-0012 §4.
 - **Authorisation schema** (planned): base schema and product fragments.
 - **Identity** (`Principal`, `Session` in `@funduslabs/auth`): one tenant per principal.
 - **Errors** (`FundusError`): stable codes, RFC 9457 responses.
