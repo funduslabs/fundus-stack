@@ -254,7 +254,7 @@ should follow them too.
   repositories of the organisation need read access to each package
   ("Manage Actions access" in the package settings) to install it from Actions.
 - Consumers add an `.npmrc` and pass a token with `read:packages`
-  (`GITHUB_TOKEN` with `packages: read` in Actions, a personal access token
+  (`GITHUB_TOKEN` with `packages: read` in Actions, a classic personal access token
   locally):
 
   ```ini
