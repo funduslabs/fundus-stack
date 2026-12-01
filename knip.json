@@ -13,6 +13,9 @@
         "src/shared/outbox/index.ts",
         "test/steps/**/*.ts"
       ]
+    },
+    "packages/platform-sdk": {
+      "ignore": ["src/openapi/v1.ts"]
     }
   }
 }

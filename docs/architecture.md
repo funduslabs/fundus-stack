@@ -166,8 +166,9 @@ from `@funduslabs/config` and reads only its own section.
 ## Authorisation and tenant isolation
 
 SpiceDB decides who may do what; the data layer keeps tenants apart. Products
-reach SpiceDB only through the platform's authorisation API
-(`@funduslabs/authz`). The platform owns the base schema (`tenant`, `user`,
+reach SpiceDB only through the platform's authorisation API, with the client
+`platform.authz` of `@funduslabs/platform-sdk`; `@funduslabs/authz` is the
+platform's own SpiceDB client. The platform owns the base schema (`tenant`, `user`,
 `team`, `service_account`, `product`); each product ships a fragment
 namespaced `<slug>/…` in `<slug>-contracts`.
 
@@ -214,7 +215,7 @@ Every product MUST:
       │
  fundus-<slug>/packages/*  product libraries and SDKs (e.g. @funduslabs/mcp-gateway-sdk)
       │
- packages/server, db, authz, events-server, module-sdk   building blocks
+ packages/server, db, authz, events-server, platform-sdk, module-sdk   building blocks
       │
  packages/ui               design system: components, layouts, LoginScreen
       │
@@ -230,28 +231,29 @@ Every product MUST:
 
 ## Shared building blocks
 
-| Package                        | Status    | What it gives every product                                                                                                                                                  |
-| ------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@funduslabs/tsconfig`         | available | Strict TypeScript configs (development package in `tooling/`)                                                                                                                |
-| `@funduslabs/core`             | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`                                                                                             |
-| `@funduslabs/auth`             | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                                            |
-| `@funduslabs/ui`               | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                                                      |
-| `@funduslabs/config`           | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                                                      |
-| `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, JWT via JWKS; OpenTelemetry and metrics planned |
-| `@funduslabs/authz`            | available | SpiceDB HTTP API client; client of the platform's authorisation API and schema fragment helpers planned                                                                      |
-| `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                 |
-| `@funduslabs/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                          |
-| `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                 |
-| `@funduslabs/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                                                  |
-| `@funduslabs/approvals`        | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                                                                                                            |
-| `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                      |
-| `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                               |
-| `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                          |
-| `@funduslabs/manifest`         | planned   | Product manifest schema and validation                                                                                                                                       |
-| `@funduslabs/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                                                       |
-| `@funduslabs/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                                          |
-| `@funduslabs/build`            | planned   | Development: Rsbuild and Module Federation presets                                                                                                                           |
-| `create-fundus`                | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                                                                                              |
+| Package                        | Status    | What it gives every product                                                                                                                                                                                                                   |
+| ------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@funduslabs/tsconfig`         | available | Strict TypeScript configs (development package in `tooling/`)                                                                                                                                                                                 |
+| `@funduslabs/core`             | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`                                                                                                                                                              |
+| `@funduslabs/auth`             | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                                                                                                             |
+| `@funduslabs/ui`               | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                                                                                                                       |
+| `@funduslabs/config`           | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                                                                                                                       |
+| `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, JWT via JWKS; OpenTelemetry and metrics planned                                                                  |
+| `@funduslabs/authz`            | available | SpiceDB HTTP API client of the platform; schema fragment helpers planned                                                                                                                                                                      |
+| `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                                                                                  |
+| `@funduslabs/platform-sdk`     | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`; directory, licenses, applications and React hooks planned |
+| `@funduslabs/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                                                                                           |
+| `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                  |
+| `@funduslabs/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                                                                                                                   |
+| `@funduslabs/approvals`        | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                                                                                                                                                                             |
+| `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                                                                                       |
+| `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                                                                                                |
+| `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                           |
+| `@funduslabs/manifest`         | planned   | Product manifest schema and validation                                                                                                                                                                                                        |
+| `@funduslabs/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                                                                                                                        |
+| `@funduslabs/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                                                                                                           |
+| `@funduslabs/build`            | planned   | Development: Rsbuild and Module Federation presets                                                                                                                                                                                            |
+| `create-fundus`                | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                                                                                                                                                               |
 
 The platform itself is not a package: `apps/module-platform` and
 `apps/service-platform` in this repository, published as the image
