@@ -106,9 +106,10 @@ One file, `fundus.config.yaml`, configures the whole installation. It is
 mounted into every container; each deployable validates it with the schema
 from `@funduslabs/config` and reads only its own section.
 
-- Products are listed as `{ slug, origin }`. The platform derives routes,
-  proxy targets and its Content Security Policy from the list; nothing else
-  can be loaded.
+- Products are listed as `{ slug, origin }`. The platform derives routes and
+  proxy targets from the list; nothing else can be loaded. Browsers never
+  reach a product origin: the platform serves module assets itself, so the
+  Content Security Policy is `script-src 'self'`.
 - Webhook subscribers are listed per deployable.
 - `tenancy.mode` is `single` or `multi`.
 - Secrets are never in the file, only referenced (`${env:NAME}` or a file path).
@@ -117,23 +118,35 @@ from `@funduslabs/config` and reads only its own section.
 
 - `module-platform` is the only host. It owns the router, layout, navigation,
   login screens, administration and plugin slots.
-- `module-<slug>` is a remote named `fundus_<slug_snake>`. It exposes
-  `./routes`, which calls `defineRoutes(parentRoute)` from
-  `@funduslabs/module-sdk` and returns lazily loaded TanStack Router routes.
+- `module-<slug>` is a remote named `fundus_<slug_snake>`, built with the
+  `@funduslabs/build` preset. Its `./routes` default-exports
+  `defineRoutes((parentRoute) => routes, { translations })` from
+  `@funduslabs/module-sdk`; the routes are relative to `/<slug>` and load
+  lazily. Loaders get the platform object from the router context.
+- The product image serves the build below `/module/<version>/`; the
+  platform serves it at `/_modules/<slug>/<version>/…` only to users who may
+  use the product and only for the accepted version (static files, no
+  credentials forwarded). Remotes are trusted code: the module rules are
+  enforced by the build preset, lint and review.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
-  `@funduslabs/manifest`): id, version, routes, permissions, SpiceDB schema
-  fragment, event types, OAuth resources and `requiredPlatformVersion`;
-  navigation and slots are planned with the module contract.
-- After login the host loads only the products enabled for the tenant and
-  granted to the user, registers their remotes, loads their `./routes`, builds
-  the route tree and starts the router.
+  `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)). Today it has id, version,
+  routes, permissions, SpiceDB schema fragment, event types, OAuth resources
+  and `requiredPlatformVersion`. G-0016 adds `manifestVersion`, localized
+  texts, `eventPrefix`, the module entry, navigation, notification templates
+  and plugin slots, renames `routes` to `apiRoutes` and rejects unknown
+  members. The platform's registry fetches and validates it; the browser never
+  does.
+- After login the host loads only the products whose license gives the tenant
+  access and whose `<namespace>.use` the user holds, registers their remotes,
+  loads their `./routes`, builds the route tree and starts the router.
 - `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
   `@funduslabs/ui` and `@funduslabs/module-sdk` are strict singletons. A
-  platform major version fixes their majors; a module with a mismatching
-  `requiredPlatformVersion` is shown as unavailable, not loaded.
+  platform major version fixes their majors and the `usePlatform()` surface.
+  `requiredPlatformVersion` is required and stays within one major (`1.x`,
+  `^1.4`); a module that does not match is shown as unavailable, not loaded.
 - Modules talk to the platform only through `usePlatform()` (principal, tenant,
-  permissions, `fetch`, `useEvents`, notifications, i18n). They never touch
-  cookies, tokens or browser storage.
+  product, permissions, `fetch`, `useEvents`, toasts, i18n). They never touch
+  cookies, tokens or browser storage and never call `window.fetch`.
 - UI plugins are remotes rendered into slots named `<slug>.<view>.<place>`.
 
 ## Tenancy
@@ -143,8 +156,8 @@ from `@funduslabs/config` and reads only its own section.
   install. `multi` mode allows tenant sign-up. Both are the same code.
 - Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
   the tenant from the `Host` header.
-- The operator enables products per tenant; tenant admins grant them to users
-  and teams.
+- Tenants acquire product licenses themselves; tenant admins decide who uses
+  a product through its `<namespace>.use` permission (ADR G-0012 §6.6, §12).
 
 ## Identity and requests
 
@@ -171,7 +184,7 @@ reach SpiceDB only through the platform's authorisation API, with the client
 `platform.authz` of `@funduslabs/platform-sdk`; `@funduslabs/authz` is the
 platform's own SpiceDB client. The platform owns the base schema (`tenant`, `user`,
 `team`, `service_account`, `product`); each product ships a fragment
-namespaced `<slug>/…` in `<slug>-contracts`.
+namespaced `<namespace>/…` (the slug in snake_case) in `<slug>-contracts`.
 
 Every product MUST:
 
@@ -247,7 +260,6 @@ Every product MUST:
 | `@funduslabs/approvals`        | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                          |
 | `@funduslabs/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                                                                                           |
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                  |
-| `@funduslabs/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                                                                                                                   |
 | `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                                                                                       |
 | `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                                                                                                |
 | `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                           |
@@ -269,9 +281,12 @@ the planned ones gets its own ADR before it is implemented.
   (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
   `actor`, `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
-- **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
-  shared singletons and the version policy.
-- **Manifest** (`manifestSchema` in `@funduslabs/manifest`): `fundus-manifest.json`; the fields of the module contract are planned.
+- **Module contract** ([ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)): remote `fundus_<namespace>`,
+  `./routes` with `defineRoutes`, `usePlatform`, shared singletons and the
+  version policy.
+- **Manifest** (`manifestSchema` in `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)):
+  `fundus-manifest.json`, its fields, validation rules and how the platform
+  reads it; the G-0016 fields are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
 - **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): claims, lifetime and key rotation of ADR G-0012 §4.
 - **Authorisation schema** (planned): base schema and product fragments.
