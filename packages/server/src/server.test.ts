@@ -1,4 +1,3 @@
-import { generateKeyPair, exportJWK, SignJWT } from "jose";
 import { FundusError } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
@@ -16,7 +15,6 @@ import {
   readBearerToken,
   readCookie,
   serializeCookie,
-  verifyJwtOfIssuer,
 } from "./index.ts";
 
 const base = "https://acme.demo.test/api/demo/v1";
@@ -99,33 +97,5 @@ describe("HTTP helpers", () => {
     expect(formatTraceparent({ traceId: "t".repeat(32), spanId: "s".repeat(16), flags: "01" })).toBe(
       `00-${"t".repeat(32)}-${"s".repeat(16)}-01`,
     );
-  });
-});
-
-describe("verifyJwtOfIssuer", () => {
-  it("verifies a token against the JWKS of its issuer and refuses another issuer's key", async () => {
-    const { privateKey, publicKey } = await generateKeyPair("RS256");
-    const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" };
-    const issuer = "https://acme.platform.test/";
-    const documents: Record<string, unknown> = {
-      [`${issuer}.well-known/oauth-authorization-server`]: { jwks_uri: `${issuer}.well-known/jwks.json` },
-      [`${issuer}.well-known/jwks.json`]: { keys: [jwk] },
-    };
-    const fetchJson = async (url: URL): Promise<unknown> => documents[url.href];
-    const token = await new SignJWT({ tenantId: "ten_1" })
-      .setProtectedHeader({ alg: "RS256", kid: "k1" })
-      .setIssuer(issuer)
-      .setAudience("demo")
-      .setExpirationTime("5m")
-      .sign(privateKey);
-    const verified = await verifyJwtOfIssuer({ token, audience: "demo", fetchJson });
-    expect(verified.status === "valid" && verified.claims["tenantId"]).toBe("ten_1");
-    const other = await generateKeyPair("RS256");
-    const forged = await new SignJWT({})
-      .setProtectedHeader({ alg: "RS256", kid: "k1" })
-      .setIssuer(issuer)
-      .sign(other.privateKey);
-    expect((await verifyJwtOfIssuer({ token: forged, fetchJson })).status).toBe("invalid");
-    expect(await verifyJwtOfIssuer({ token: "not-a-jwt", fetchJson })).toMatchObject({ status: "invalid" });
   });
 });

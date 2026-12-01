@@ -25,7 +25,7 @@ Then(
     ok(request.token, "The request carried no bearer token.");
     ok(
       request.token.status === "valid",
-      `The platform JWT is not valid: ${request.token.status === "invalid" ? request.token.reason : ""}`,
+      `The platform JWT is not valid: ${request.token.status === "valid" ? "" : request.token.reason}`,
     );
   },
 );
@@ -35,7 +35,7 @@ Then(
   function (this: PlatformWorld, claim: string, expected: string) {
     const token = this.lastProductRequest?.token;
     ok(token?.status === "valid", "No valid platform JWT was received yet.");
-    const value = token.claims[claim];
+    const value = (token.claims as unknown as Readonly<Record<string, unknown>>)[claim];
     strictEqual(
       typeof value === "string" ? value : JSON.stringify(value),
       interpolate(expected, this.values),

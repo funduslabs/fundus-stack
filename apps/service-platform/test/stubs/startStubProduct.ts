@@ -44,7 +44,14 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       body: received.body ?? "",
       ...(token === undefined
         ? {}
-        : { bearer: token, token: await verifyPlatformJwt({ token, servicePort: input.servicePort }) }),
+        : {
+            bearer: token,
+            token: await verifyPlatformJwt({
+              token,
+              product: received.path.split("/")[1] ?? "",
+              servicePort: input.servicePort,
+            }),
+          }),
     });
     const path = received.path.split("?")[0] ?? "";
     if (path.endsWith("/broken")) {

@@ -39,8 +39,10 @@ export type { ServerSettings } from "./interfaces/ServerSettings.ts";
 export type { TraceContext } from "./interfaces/TraceContext.ts";
 
 export { createMemoryIdempotencyStore } from "./idempotency/createMemoryIdempotencyStore.ts";
+export { createValkeyIdempotencyStore } from "./idempotency/createValkeyIdempotencyStore.ts";
 export type { IdempotencyRecord } from "./interfaces/IdempotencyRecord.ts";
 export type { IdempotencyStore } from "./interfaces/IdempotencyStore.ts";
+export type { IdempotencyValkey } from "./interfaces/IdempotencyValkey.ts";
 
 export type { BodyValidationError } from "./validation/interfaces/BodyValidationError.ts";
 export type { BodyValidationErrorInput } from "./validation/interfaces/BodyValidationErrorInput.ts";
@@ -103,6 +105,13 @@ export type { SparseFieldsetInput } from "./jsonApi/interfaces/SparseFieldsetInp
 export type { ValidationErrorInput } from "./jsonApi/interfaces/ValidationErrorInput.ts";
 export type { ValidationIssue } from "./jsonApi/interfaces/ValidationIssue.ts";
 
-export { verifyJwtOfIssuer } from "./jwt/verifyJwtOfIssuer.ts";
-export type { IssuerJwtInput } from "./jwt/interfaces/IssuerJwtInput.ts";
-export type { JwtVerification } from "./jwt/interfaces/JwtVerification.ts";
+export { createPlatformJwtVerifier } from "./platformJwt/createPlatformJwtVerifier.ts";
+export { createProductAuthenticationMiddleware } from "./h3/createProductAuthenticationMiddleware.ts";
+export { readPlatformCaller } from "./h3/readPlatformCaller.ts";
+export type { PlatformCaller } from "./interfaces/PlatformCaller.ts";
+export type { PlatformIssuers } from "./platformJwt/interfaces/PlatformIssuers.ts";
+export type { PlatformJwtClaims } from "./platformJwt/interfaces/PlatformJwtClaims.ts";
+export type { PlatformJwtVerification } from "./platformJwt/interfaces/PlatformJwtVerification.ts";
+export type { PlatformJwtVerifier } from "./platformJwt/interfaces/PlatformJwtVerifier.ts";
+export type { PlatformJwtVerifierInput } from "./platformJwt/interfaces/PlatformJwtVerifierInput.ts";
+export type { ProductAuthenticationMiddlewareInput } from "./h3/interfaces/ProductAuthenticationMiddlewareInput.ts";

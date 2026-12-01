@@ -1,4 +1,5 @@
 import { createLogger } from "@funduslabs/core";
+import { createValkeyIdempotencyStore } from "@funduslabs/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
@@ -7,7 +8,6 @@ import { createDatabase } from "./database/createDatabase.ts";
 import { createProductRegistry } from "./products/index.ts";
 import { createRealtimeHub } from "./realtime/index.ts";
 import { createSigningKeyCache } from "./signing/index.ts";
-import { createValkeyIdempotencyStore } from "./idempotency/index.ts";
 import { createValkeyRateLimitStore } from "./rateLimits/index.ts";
 import { oAuthErrorSchema } from "./schemas/oAuthErrorSchema.ts";
 import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";

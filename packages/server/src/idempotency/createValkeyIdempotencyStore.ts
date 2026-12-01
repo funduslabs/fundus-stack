@@ -1,5 +1,6 @@
-import type { IdempotencyRecord, IdempotencyStore } from "@funduslabs/server";
-import type { Valkey } from "iovalkey";
+import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
+import type { IdempotencyStore } from "../interfaces/IdempotencyStore.ts";
+import type { IdempotencyValkey } from "../interfaces/IdempotencyValkey.ts";
 
 /** Prefix of the Valkey keys of `Idempotency-Key` records; the scoped key follows. */
 const KEY_PREFIX = "fundus:idempotency:";
@@ -12,7 +13,7 @@ const CLAIM_ATTEMPTS = 3;
  * record is a JSON string that expires at its `expiresAt`, and `claim`
  * stores it with `SET … NX`, so only one replica runs the first request.
  */
-export function createValkeyIdempotencyStore(valkey: Valkey): IdempotencyStore {
+export function createValkeyIdempotencyStore(valkey: IdempotencyValkey): IdempotencyStore {
   return {
     claim: async (key, record) => {
       for (let attempt = 0; attempt < CLAIM_ATTEMPTS; attempt++) {
