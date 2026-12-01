@@ -18,7 +18,8 @@ const ACTOR_TYPES = new Set(["user", "service_account", "product", "operator", "
  * since the platform takes `tenantId` and `source` from the token. Only
  * `201` (accepted) and `200` (accepted earlier) with the event's id count
  * as delivered. The actor goes without `displayName`, since event data
- * carries ids, never names (ADR G-0012 §9.1).
+ * carries ids, never names (ADR G-0012 §9.1); a `pseudonymous` actor keeps
+ * its marker (ADR 0013).
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {
@@ -58,7 +59,10 @@ function toEventsCreateDocument(event: DeliverableEvent): components["schemas"][
       id: event.id,
       attributes: {
         type: event.type,
-        actor: { type: actorType, id: event.actor.id },
+        actor:
+          event.actor.pseudonymous === true
+            ? { type: "user", id: event.actor.id, pseudonymous: true }
+            : { type: actorType, id: event.actor.id },
         occurredAt: event.occurredAt,
         data,
         ...(event.audience === undefined ? {} : { audience: [...event.audience] }),

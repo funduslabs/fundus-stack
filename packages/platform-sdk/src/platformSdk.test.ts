@@ -615,6 +615,19 @@ describe("events", () => {
     });
   });
 
+  it("keeps the marker of a pseudonymous actor", async () => {
+    platform.answer(EVENTS, () => ({
+      status: 201,
+      body: { data: { type: "events", id: event.id, attributes: {} } },
+    }));
+    const actor = { type: "user" as const, id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true };
+
+    await productClient().events.publish({ ...event, actor });
+
+    const [request] = requestsTo(EVENTS);
+    expect(JSON.parse(request?.body ?? "").data.attributes.actor).toEqual(actor);
+  });
+
   it("recognises a retried delivery", async () => {
     platform.answer(EVENTS, () => ({
       status: 200,
