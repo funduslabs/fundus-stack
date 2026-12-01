@@ -253,8 +253,10 @@ export const platformConfigSchema = z
         manifestRefresh: durationSchema.prefault("1m"),
         /** How long fetching one product manifest may take. */
         manifestTimeout: durationSchema.prefault("5s"),
-        /** How long a product may take to answer a proxied request. */
+        /** How long a product may take to send the status and headers of its answer to a proxied request. */
         proxyTimeout: durationSchema.prefault("30s"),
+        /** How long a streamed answer of a product may stay silent before the proxy closes it; the whole stream has no limit. */
+        proxyIdleTimeout: durationSchema.prefault("1m"),
       })
       .prefault({}),
   })

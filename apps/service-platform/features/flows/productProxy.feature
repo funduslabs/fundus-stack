@@ -6,7 +6,12 @@ Feature: The proxy to products
   `<namespace>.use` and the permission of a matching route rule. The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
   context and request id, limits per tenant and credential, and forwards
-  the request; the product verifies the JWT against the JWKS.
+  the request; the product verifies the JWT against the JWKS. Answers are
+  streamed (Streamable HTTP and SSE, ADR G-0012 §7.2): only the status and
+  headers must arrive within `durations.proxyTimeout` (2 s in tests), a
+  stream is closed when it stays silent for `durations.proxyIdleTimeout`
+  (1 s in tests), and a client that goes away cancels the request to the
+  product.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -144,3 +149,20 @@ Feature: The proxy to products
     Then the response status is 429
     And the response is the error "rate_limited"
     And the response has the header "Retry-After"
+
+  Scenario: A streamed answer longer than the proxy timeout reaches the client completely
+    When "alice" reads the stream "/api/notes/stream/long" of tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/event-stream"
+    And the stream ended after 8 events
+
+  Scenario: A streamed answer that stays silent is closed after the idle timeout
+    When "alice" reads the stream "/api/notes/stream/idle" of tenant "acme"
+    Then the response status is 200
+    And the stream broke off after 1 event
+    And the stub product saw the stream "/notes/stream/idle" closed before its end
+
+  Scenario: A client that goes away cancels the request to the product
+    When "alice" reads the stream "/api/notes/stream/endless" of tenant "acme" and closes it after 2 events
+    Then the stream broke off after 2 events
+    And the stub product saw the stream "/notes/stream/endless" closed before its end

@@ -6,6 +6,7 @@ import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts"
 import type { EventStream } from "./EventStream.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
 import type { Principal } from "./Principal.ts";
+import type { ProxiedStream } from "./ProxiedStream.ts";
 import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
@@ -43,6 +44,8 @@ export interface PlatformWorld extends IWorld {
   eventStreams: Map<string, EventStream>;
   /** The streamed event the last stream step found. */
   lastStreamedEvent?: Readonly<Record<string, unknown>>;
+  /** The streamed answer of a product the last stream step read through the proxy. */
+  lastStream?: ProxiedStream;
   /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
   database?: string;
   /** Extra service processes the scenario started, stopped after it. */

@@ -115,6 +115,15 @@ export default defineHandler({
 `jsonApiMediaType`, `createJsonResponse`, `readCookie`, `serializeCookie`,
 `readBearerToken`, `formatTraceparent`.
 
+## Streaming
+
+`limitIdleTime(stream, { idleTimeoutMs })` relays a byte stream (a proxied
+answer, server-sent events) without a limit on its total length: it fails
+with a `TimeoutError` and cancels the source only when the source stays
+silent for `idleTimeoutMs`. It reads a chunk only when its reader asks for
+one (backpressure, nothing buffered), and cancelling it, as the server
+does when the client goes away, cancels the source.
+
 ## Idempotency stores
 
 | Export                         | Purpose                                                                                                   |

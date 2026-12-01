@@ -1,0 +1,11 @@
+import type { ReceivedResponse } from "@funduslabs/testing";
+
+/**
+ * A streamed answer a scenario read through the proxy.
+ */
+export interface ProxiedStream {
+  /** Status, headers and the text received until the stream ended or broke off. */
+  readonly response: ReceivedResponse;
+  /** Whether the stream ended properly; `false` when the connection was closed before its end. */
+  readonly complete: boolean;
+}

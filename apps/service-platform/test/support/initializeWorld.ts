@@ -31,5 +31,6 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.replicas = [];
   world.pausedContainers = [];
   world.eventStreams = new Map();
+  delete world.lastStream;
   delete world.database;
 }

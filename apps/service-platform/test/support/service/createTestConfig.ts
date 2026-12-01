@@ -93,6 +93,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         manifestRefresh: "1s",
         manifestTimeout: "1s",
         proxyTimeout: "2s",
+        proxyIdleTimeout: "1s",
       },
     },
   };

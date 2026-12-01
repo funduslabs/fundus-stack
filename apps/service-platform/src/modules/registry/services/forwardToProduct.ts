@@ -1,4 +1,4 @@
-import { formatTraceparent } from "@funduslabs/server";
+import { formatTraceparent, limitIdleTime } from "@funduslabs/server";
 import { FundusError } from "@funduslabs/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ForwardInput } from "../interfaces/ForwardInput.ts";
@@ -38,10 +38,13 @@ const DROPPED_RESPONSE_HEADERS = new Set([
  * Forwards a request to the product (ADR G-0011 §6.6.6, §6.6.9): the same
  * method, path below the product, query and body, with the product JWT as
  * bearer token, the trace context and request id, and the client's
- * address; cookies and the caller's credential stay behind. The answer is
- * streamed back. A product that cannot be reached is `502`
- * `bad_gateway`, one slower than `durations.proxyTimeout` `504`
- * `gateway_timeout`.
+ * address; cookies and the caller's credential stay behind. Request and
+ * answer are streamed, not buffered (ADR G-0012 §7.2: Streamable HTTP and
+ * SSE). A product that cannot be reached is `502` `bad_gateway`, one
+ * that sends no status and headers within `durations.proxyTimeout` `504`
+ * `gateway_timeout`. A streamed answer has no total limit; it is closed
+ * when the product stays silent for `durations.proxyIdleTimeout`. A
+ * client that goes away cancels the request to the product.
  */
 export async function forwardToProduct(context: RequestContext, input: ForwardInput): Promise<Response> {
   const target = `${input.product.config.origin.replace(/\/+$/u, "")}${input.path}${context.url.search}`;
@@ -56,28 +59,45 @@ export async function forwardToProduct(context: RequestContext, input: ForwardIn
   headers.set("x-forwarded-host", context.url.host);
   headers.set("x-forwarded-proto", context.url.protocol.replace(":", ""));
   const hasBody = input.method !== "GET" && input.method !== "HEAD";
+  const { proxyTimeout, proxyIdleTimeout } = context.config.durations;
+  const clientGone = context.request.signal;
+  const waitForHeaders = new AbortController();
+  const timer = setTimeout(
+    () => waitForHeaders.abort(new DOMException("No answer in time.", "TimeoutError")),
+    proxyTimeout,
+  );
   let upstream: Response;
   try {
     upstream = await fetch(target, {
       method: input.method,
       headers,
       redirect: "manual",
-      signal: AbortSignal.timeout(context.config.durations.proxyTimeout),
+      signal: AbortSignal.any([waitForHeaders.signal, clientGone]),
       ...(hasBody ? { body: context.request.body, duplex: "half" } : {}),
     } as RequestInit);
   } catch (error) {
-    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    if (clientGone.aborted) {
+      throw new FundusError("client_closed_request", "The client closed the request.", {
+        status: 499,
+        cause: error,
+      });
+    }
+    const timedOut = waitForHeaders.signal.aborted;
     throw new FundusError(
       timedOut ? "gateway_timeout" : "bad_gateway",
       `${input.product.slug} ${timedOut ? "did not answer in time" : "cannot be reached"}.`,
       { status: timedOut ? 504 : 502 },
     );
+  } finally {
+    clearTimeout(timer);
   }
   const answer = new Headers();
   upstream.headers.forEach((value, name) => {
     if (!DROPPED_RESPONSE_HEADERS.has(name)) answer.append(name, value);
   });
-  return new Response(upstream.body, {
+  const body =
+    upstream.body === null ? null : limitIdleTime(upstream.body, { idleTimeoutMs: proxyIdleTimeout });
+  return new Response(body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: answer,
