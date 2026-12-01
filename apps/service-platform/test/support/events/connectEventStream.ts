@@ -1,4 +1,4 @@
-import { toReceivedResponse } from "@fundusstack/testing";
+import { toReceivedResponse } from "@funduslabs/testing";
 import { request as httpRequest } from "node:http";
 import type { EventStream } from "../interfaces/EventStream.ts";
 import type { EventStreamRequest } from "../interfaces/EventStreamRequest.ts";

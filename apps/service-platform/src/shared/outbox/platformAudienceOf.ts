@@ -1,4 +1,4 @@
-import type { EventAudience, FundusEvent } from "@fundusstack/core";
+import type { EventAudience, FundusEvent } from "@funduslabs/core";
 import { spiceDbPermissionOf, type TenantPermission } from "../authorization/index.ts";
 
 /** Prefix of tenant ids; events of the operator partition reach no stream. */

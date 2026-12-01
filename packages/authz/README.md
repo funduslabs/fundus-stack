@@ -1,4 +1,4 @@
-# @fundusstack/authz
+# @funduslabs/authz
 
 Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API
 ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §5, ADR G-0011 §7). No gRPC.

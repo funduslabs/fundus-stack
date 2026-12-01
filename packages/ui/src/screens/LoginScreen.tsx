@@ -1,4 +1,4 @@
-import { type AuthMethod, hasPasswordLogin, type SsoMethod, ssoMethods } from "@fundusstack/auth";
+import { type AuthMethod, hasPasswordLogin, type SsoMethod, ssoMethods } from "@funduslabs/auth";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Alert } from "../components/Alert.tsx";
 import { Button } from "../components/Button.tsx";
@@ -28,7 +28,7 @@ const defaultLabels: LoginScreenLabels = {
 export interface LoginScreenProps {
   /** Shown in the title, e.g. "Fundus Audit". */
   productName: string;
-  /** Login methods this product offers (from `@fundusstack/auth`). */
+  /** Login methods this product offers (from `@funduslabs/auth`). */
   methods: readonly AuthMethod[];
   onPasswordSignIn?: (credentials: { email: string; password: string }) => void | Promise<void>;
   onSsoSignIn?: (method: SsoMethod) => void | Promise<void>;

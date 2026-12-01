@@ -1,5 +1,5 @@
-import { readSchema } from "@fundusstack/authz";
-import type { ReadinessCheck } from "@fundusstack/server";
+import { readSchema } from "@funduslabs/authz";
+import type { ReadinessCheck } from "@funduslabs/server";
 import { assertStepDone } from "./assertStepDone.ts";
 import type { ReadinessCheckContext } from "./interfaces/ReadinessCheckContext.ts";
 

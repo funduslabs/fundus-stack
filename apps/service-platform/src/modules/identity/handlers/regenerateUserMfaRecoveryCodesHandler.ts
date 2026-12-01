@@ -1,4 +1,4 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { createResourceDocument, type OperationResult } from "@funduslabs/server";
 import { toRecoveryCodeSetResource } from "../mappers/toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "../services/regenerateUserRecoveryCodes.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

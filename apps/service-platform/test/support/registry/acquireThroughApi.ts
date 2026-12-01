@@ -1,4 +1,4 @@
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@funduslabs/testing";
 import { callAsClient } from "../http/callAsClient.ts";
 import type { AcquisitionInput } from "../interfaces/AcquisitionInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

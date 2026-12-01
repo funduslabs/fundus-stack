@@ -1,4 +1,4 @@
-import { lookupSubjects } from "@fundusstack/authz";
+import { lookupSubjects } from "@funduslabs/authz";
 import { authorizationConsistency } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";

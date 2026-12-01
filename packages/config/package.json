@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/config",
+  "name": "@funduslabs/config",
   "version": "0.0.0",
   "description": "Loads and validates one section of fundus.config.yaml, with secret references and durations.",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
         "default": "./dist/index.js"
       }
     },
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,12 +32,12 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^",
+    "@funduslabs/core": "workspace:^",
     "yaml": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

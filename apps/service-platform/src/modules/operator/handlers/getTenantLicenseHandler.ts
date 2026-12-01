@@ -1,9 +1,4 @@
-import {
-  createResourceResult,
-  parseFieldsets,
-  parseInclude,
-  type OperationResult,
-} from "@fundusstack/server";
+import { createResourceResult, parseFieldsets, parseInclude, type OperationResult } from "@funduslabs/server";
 import {
   includedProductsOf,
   licenseSeatsOf,

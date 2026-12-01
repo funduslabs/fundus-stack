@@ -1,4 +1,4 @@
-import { createId, type FundusEvent } from "@fundusstack/core";
+import { createId, type FundusEvent } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";
 

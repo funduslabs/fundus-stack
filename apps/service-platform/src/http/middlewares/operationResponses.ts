@@ -1,4 +1,4 @@
-import { createResponseMiddleware, type ResponseDefinition } from "@fundusstack/server";
+import { createResponseMiddleware, type ResponseDefinition } from "@funduslabs/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../../readApplicationContext.ts";
 

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 
 /**
  * The `403` of a product call the organization or the caller may not make

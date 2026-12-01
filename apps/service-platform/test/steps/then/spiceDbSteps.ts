@@ -2,7 +2,7 @@
  * @file `Then` steps that inspect SpiceDB: the schema the service wrote and
  * relationships the outbox dispatcher wrote.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@funduslabs/testing";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,5 +1,5 @@
-import { readRelationships, writeRelationships } from "@fundusstack/authz";
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import { readRelationships, writeRelationships } from "@funduslabs/authz";
+import type { RelationshipUpdate } from "@funduslabs/authz";
 import { permissionNotHeldError } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";

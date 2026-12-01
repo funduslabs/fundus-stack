@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import type { EnqueueTaskInput } from "./interfaces/EnqueueTaskInput.ts";
 import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";

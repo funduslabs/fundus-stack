@@ -1,5 +1,5 @@
-import { interpolate } from "@fundusstack/testing";
-import type { HttpExchange } from "@fundusstack/testing";
+import { interpolate } from "@funduslabs/testing";
+import type { HttpExchange } from "@funduslabs/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ScenarioRequestInput } from "../interfaces/ScenarioRequestInput.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";

@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/ui",
+  "name": "@funduslabs/ui",
   "version": "0.0.0",
   "description": "The Fundus design system: accessible, presentational React components, layouts and the shared login screen for every Fundus product.",
   "license": "Apache-2.0",
@@ -29,7 +29,7 @@
       "./styles.css": "./dist/styles.css",
       "./theme.css": "./dist/theme.css"
     },
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown && tailwindcss --input ./src/styles.css --output ./dist/styles.css --minify && cp ./src/theme.css ./dist/theme.css",
@@ -40,7 +40,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@fundusstack/auth": "workspace:^",
+    "@funduslabs/auth": "workspace:^",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "cmdk": "catalog:",
@@ -57,7 +57,7 @@
     "@fontsource-variable/space-grotesk": "catalog:",
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/addon-themes": "catalog:",

@@ -1,4 +1,4 @@
-# @fundusstack/core
+# @funduslabs/core
 
 The foundation every Fundus package and product builds on. Framework-agnostic,
 runs in Node and the browser.

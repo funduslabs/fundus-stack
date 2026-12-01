@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 
 /**
  * The `401` `invalid_token` of a resource that takes OAuth access tokens

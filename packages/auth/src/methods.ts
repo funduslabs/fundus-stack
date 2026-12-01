@@ -1,6 +1,6 @@
 /**
  * Login methods a product offers. The same description drives the backend
- * (which flows to accept) and the shared login screen in `@fundusstack/ui`
+ * (which flows to accept) and the shared login screen in `@funduslabs/ui`
  * (which buttons and fields to render), so both always agree.
  */
 export type AuthMethod =

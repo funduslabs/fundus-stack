@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { DocumentIdInput } from "./interfaces/DocumentIdInput.ts";
 
 /**

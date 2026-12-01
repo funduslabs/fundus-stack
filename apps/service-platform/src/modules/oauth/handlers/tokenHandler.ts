@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { issueTokens } from "../services/issueTokens.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { TokenRequest } from "../interfaces/TokenRequest.ts";

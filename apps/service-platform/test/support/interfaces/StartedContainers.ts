@@ -1,4 +1,4 @@
-import type { MailpitEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@fundusstack/testing";
+import type { MailpitEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@funduslabs/testing";
 import type { StartedTestContainer } from "testcontainers";
 import type { PostgresEndpoint } from "./PostgresEndpoint.ts";
 

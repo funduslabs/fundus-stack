@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { JsonApiResource } from "@funduslabs/server";
 
 /**
  * What `include` adds to a document of users.

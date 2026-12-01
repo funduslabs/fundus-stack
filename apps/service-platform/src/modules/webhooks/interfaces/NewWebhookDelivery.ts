@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 
 /**
  * A delivery of one event to one subscription, to schedule.

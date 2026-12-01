@@ -1,4 +1,4 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { createResourceResult, type OperationResult } from "@funduslabs/server";
 import { toLicenseResource } from "../mappers/toLicenseResource.ts";
 import { licenseSeatsOf } from "../services/licenseSeatsOf.ts";
 import { updateLicense } from "../services/updateLicense.ts";

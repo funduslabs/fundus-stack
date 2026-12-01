@@ -19,12 +19,12 @@ a central audit trail, compliance features, additional login methods and SLAs.
 
 ## Packages
 
-| Package                                       | What it gives every product                                                      |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`@fundusstack/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
-| [`@fundusstack/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                             |
-| [`@fundusstack/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)  |
-| [`@fundusstack/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                        |
+| Package                                      | What it gives every product                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`@funduslabs/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
+| [`@funduslabs/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                             |
+| [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)  |
+| [`@funduslabs/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                        |
 
 More are planned, see [docs/architecture.md](./docs/architecture.md).
 
@@ -38,15 +38,15 @@ pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint,
 pnpm check:push   # the same without Cucumber features (pre-push hook; CI runs them)
 ```
 
-| Command                             | What it does                                |
-| ----------------------------------- | ------------------------------------------- |
-| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)  |
-| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                              |
-| `pnpm knip`                         | Unused files, exports and dependencies      |
-| `pnpm sherif`                       | Monorepo `package.json` consistency         |
-| `pnpm publint`                      | Builds, then checks the packed packages     |
-| `pnpm storybook`                    | Storybook of `@fundusstack/ui` on port 6006 |
-| `pnpm changeset`                    | Records a change for the next release       |
+| Command                             | What it does                               |
+| ----------------------------------- | ------------------------------------------ |
+| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo) |
+| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                             |
+| `pnpm knip`                         | Unused files, exports and dependencies     |
+| `pnpm sherif`                       | Monorepo `package.json` consistency        |
+| `pnpm publint`                      | Builds, then checks the packed packages    |
+| `pnpm storybook`                    | Storybook of `@funduslabs/ui` on port 6006 |
+| `pnpm changeset`                    | Records a change for the next release      |
 
 Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md) (this repository) and the
 [global ADRs](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md).

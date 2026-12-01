@@ -1,4 +1,4 @@
-import type { ReceivedResponse } from "@fundusstack/testing";
+import type { ReceivedResponse } from "@funduslabs/testing";
 
 /**
  * An event stream (`GET /events`) a scenario opened.

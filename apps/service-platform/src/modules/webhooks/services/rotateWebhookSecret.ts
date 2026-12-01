@@ -1,4 +1,4 @@
-import { createWebhookSecret } from "@fundusstack/events-server";
+import { createWebhookSecret } from "@funduslabs/events-server";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { encryptSecret } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

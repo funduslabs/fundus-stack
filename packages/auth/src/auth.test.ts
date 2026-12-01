@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
   type AuthMethod,

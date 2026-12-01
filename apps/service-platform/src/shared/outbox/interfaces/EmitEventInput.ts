@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { Actor } from "@funduslabs/core";
 
 /**
  * The event a state change emits; tenant, source, id and time are set by

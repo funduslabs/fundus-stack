@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   parseInclude,
   type OperationResult,
-} from "@fundusstack/server";
+} from "@funduslabs/server";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { includedLicensesOf } from "../services/includedLicensesOf.ts";
 import { listProducts } from "../services/listProducts.ts";

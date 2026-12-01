@@ -1,4 +1,4 @@
-import { loadFundusConfig } from "@fundusstack/config";
+import { loadFundusConfig } from "@funduslabs/config";
 import type { PlatformConfig } from "./interfaces/PlatformConfig.ts";
 import { platformConfigSchema } from "./platformConfigSchema.ts";
 

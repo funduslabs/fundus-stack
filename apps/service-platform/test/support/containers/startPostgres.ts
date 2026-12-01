@@ -1,5 +1,5 @@
-import { containerImages } from "@fundusstack/testing";
-import type { StartedContainer } from "@fundusstack/testing";
+import { containerImages } from "@funduslabs/testing";
+import type { StartedContainer } from "@funduslabs/testing";
 import { GenericContainer, Wait } from "testcontainers";
 import type { PostgresEndpoint } from "../interfaces/PostgresEndpoint.ts";
 import { postgresUrl } from "../postgresUrl.ts";

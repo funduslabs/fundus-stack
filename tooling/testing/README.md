@@ -1,4 +1,4 @@
-# @fundusstack/testing
+# @funduslabs/testing
 
 The black-box test setup of a Fundus service
 ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §3).

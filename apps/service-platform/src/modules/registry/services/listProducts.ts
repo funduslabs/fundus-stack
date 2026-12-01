@@ -1,5 +1,5 @@
-import { pageRowsInMemory, readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { pageRowsInMemory, readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
 import { hasTenantPermission, holdsPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { Logger } from "@funduslabs/core";
 import type { ClaimedMessage } from "./ClaimedMessage.ts";
 import type { MessageFailure } from "./MessageFailure.ts";
 

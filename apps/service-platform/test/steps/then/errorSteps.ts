@@ -3,7 +3,7 @@
  * OAuth error format of `/auth/oauth/*`. The authorisation API
  * (`/authz/*`) answers its errors as plain `application/json`.
  */
-import { readJsonPointer, requireLastExchange } from "@fundusstack/testing";
+import { readJsonPointer, requireLastExchange } from "@funduslabs/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

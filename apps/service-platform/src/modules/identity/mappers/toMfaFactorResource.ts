@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { JsonApiResource } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { totpStepMs } from "../../../shared/crypto/index.ts";
 import type { MfaFactor } from "../interfaces/MfaFactor.ts";

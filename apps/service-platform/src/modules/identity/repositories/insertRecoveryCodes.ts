@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { InsertRecoveryCodesInput } from "../interfaces/InsertRecoveryCodesInput.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";

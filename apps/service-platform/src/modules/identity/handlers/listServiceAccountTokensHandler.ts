@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { tokenListResult } from "../mappers/tokenListResult.ts";
 import { listTokens } from "../services/listTokens.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

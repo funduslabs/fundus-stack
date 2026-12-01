@@ -1,4 +1,4 @@
-import { dispatchOutboxMessage as dispatchMessage } from "@fundusstack/events-server";
+import { dispatchOutboxMessage as dispatchMessage } from "@funduslabs/events-server";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { ClaimedOutboxMessage } from "./interfaces/ClaimedOutboxMessage.ts";
 import { processOutboxMessage } from "./processOutboxMessage.ts";

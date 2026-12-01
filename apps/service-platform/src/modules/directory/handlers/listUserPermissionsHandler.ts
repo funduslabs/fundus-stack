@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { toAssignedIdentifier } from "../../access/index.ts";
 import { readHolderAssignments } from "../services/readHolderAssignments.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

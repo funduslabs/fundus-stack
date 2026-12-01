@@ -1,4 +1,4 @@
-import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { assertIfMatch, computeEtag } from "@funduslabs/server";
 import { hasResourcePermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";

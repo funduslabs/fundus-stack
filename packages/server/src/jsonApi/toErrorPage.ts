@@ -1,4 +1,4 @@
-import type { FundusError } from "@fundusstack/core";
+import type { FundusError } from "@funduslabs/core";
 
 /** Characters escaped in HTML text. */
 const HTML_ESCAPES: Readonly<Record<string, string>> = {

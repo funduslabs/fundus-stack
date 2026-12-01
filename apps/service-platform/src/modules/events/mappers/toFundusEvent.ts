@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 import { eventSourceOf } from "./eventSourceOf.ts";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 

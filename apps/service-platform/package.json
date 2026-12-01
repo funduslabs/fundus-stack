@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/service-platform",
+  "name": "@funduslabs/service-platform",
   "version": "0.0.0",
   "private": true,
   "description": "The platform monolith of the Fundus Stack: identity, tenants, authorisation API, registry, webhooks and realtime events.",
@@ -15,11 +15,11 @@
     "test:features": "node test/coverage/resetCoverage.ts && cucumber-js && c8 report && node test/coverage/checkApiCoverage.ts"
   },
   "dependencies": {
-    "@fundusstack/authz": "workspace:^",
-    "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
-    "@fundusstack/events-server": "workspace:^",
-    "@fundusstack/server": "workspace:^",
+    "@funduslabs/authz": "workspace:^",
+    "@funduslabs/config": "workspace:^",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/events-server": "workspace:^",
+    "@funduslabs/server": "workspace:^",
     "drizzle-orm": "catalog:",
     "iovalkey": "catalog:",
     "jose": "catalog:",
@@ -30,8 +30,8 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/testing": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/testing": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/nodemailer": "catalog:",
     "c8": "catalog:",

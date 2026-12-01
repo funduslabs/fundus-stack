@@ -1,4 +1,4 @@
-import type { ListQuery } from "@fundusstack/server";
+import type { ListQuery } from "@funduslabs/server";
 import type { TokenHolder } from "./TokenHolder.ts";
 
 /**

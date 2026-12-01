@@ -1,4 +1,4 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@funduslabs/server";
 import { toRecoveryCodeSetResource } from "../mappers/toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "../services/readUserRecoveryCodes.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

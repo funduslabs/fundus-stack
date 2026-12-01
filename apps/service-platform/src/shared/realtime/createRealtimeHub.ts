@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 import { createValkeyConnection } from "../clients/valkey/index.ts";
 import type { RealtimeHub } from "./interfaces/RealtimeHub.ts";
 import type { RealtimeHubInput } from "./interfaces/RealtimeHubInput.ts";

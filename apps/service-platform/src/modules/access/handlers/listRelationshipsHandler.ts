@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { toListLinks } from "../mappers/toListLinks.ts";
 import { toRelationshipDocument } from "../mappers/toRelationshipDocument.ts";
 import { listTenantRelationships } from "../services/listTenantRelationships.ts";

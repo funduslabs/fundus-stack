@@ -1,4 +1,4 @@
-import { createEvent, type FundusEvent } from "@fundusstack/core";
+import { createEvent, type FundusEvent } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { eventSource } from "./eventSource.ts";
 import type { EmitEventInput } from "./interfaces/EmitEventInput.ts";

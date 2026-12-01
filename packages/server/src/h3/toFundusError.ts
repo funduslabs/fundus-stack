@@ -1,4 +1,4 @@
-import { FundusError, isFundusError } from "@fundusstack/core";
+import { FundusError, isFundusError } from "@funduslabs/core";
 import { type H3Event, HTTPError } from "h3";
 import { toInternalError } from "../jsonApi/toInternalError.ts";
 

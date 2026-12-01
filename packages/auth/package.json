@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/auth",
+  "name": "@funduslabs/auth",
   "version": "0.0.0",
   "description": "Shared authentication and authorization contracts for the Fundus Stack: principals, sessions, login methods and RBAC.",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
         "default": "./dist/index.js"
       }
     },
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,10 +32,10 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^"
+    "@funduslabs/core": "workspace:^"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

@@ -1,4 +1,4 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { createResourceResult, type OperationResult } from "@funduslabs/server";
 import { toRoleResource } from "../mappers/toRoleResource.ts";
 import { updateRole } from "../services/updateRole.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

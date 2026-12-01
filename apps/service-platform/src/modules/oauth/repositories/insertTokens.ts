@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { IssuedTokens } from "../interfaces/IssuedTokens.ts";

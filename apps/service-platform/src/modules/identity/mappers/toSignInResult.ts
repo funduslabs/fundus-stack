@@ -1,5 +1,5 @@
-import { createResourceDocument } from "@fundusstack/server";
-import type { OperationResult } from "@fundusstack/server";
+import { createResourceDocument } from "@funduslabs/server";
+import type { OperationResult } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInResultInput } from "../interfaces/SignInResultInput.ts";
 import { toInteractionCookie } from "./toInteractionCookie.ts";

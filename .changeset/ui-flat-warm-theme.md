@@ -1,8 +1,8 @@
 ---
-"@fundusstack/ui": minor
+"@funduslabs/ui": minor
 ---
 
-Give `@fundusstack/ui` a flat, warm visual language (ADR 0009): cream and near-black
+Give `@funduslabs/ui` a flat, warm visual language (ADR 0009): cream and near-black
 neutrals, hairline borders instead of shadows, near-square corners, ink-black
 primary buttons (new `--fui-primary*` tokens), an orange accent for controls,
 a chalkboard green for data display (new `--fui-data*` tokens and a `data`

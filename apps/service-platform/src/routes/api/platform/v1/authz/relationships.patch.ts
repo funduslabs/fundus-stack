@@ -1,4 +1,4 @@
-import { readValidatedHeaders, readValidatedQuery, readValidatedRequestBody } from "@fundusstack/server";
+import { readValidatedHeaders, readValidatedQuery, readValidatedRequestBody } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import {
   idempotency,

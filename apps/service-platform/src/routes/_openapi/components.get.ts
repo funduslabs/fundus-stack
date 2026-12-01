@@ -120,7 +120,7 @@ defineRouteMeta({
               status: { type: "string", examples: ["404"] },
               code: {
                 type: "string",
-                description: "FundusError code from @fundusstack/core.",
+                description: "FundusError code from @funduslabs/core.",
                 examples: ["not_found"],
               },
               title: { type: "string" },

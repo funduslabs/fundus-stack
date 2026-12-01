@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR 0007 gave `@fundusstack/ui` a tactile look: four materials lit from above, with
+ADR 0007 gave `@funduslabs/ui` a tactile look: four materials lit from above, with
 sheens, bevels, inner shadows, engraved dividers, glowing LEDs and a grain on
 the canvas, an indigo accent and Inter throughout. In practice that look reads
 as a desktop application more than a calm web tool, adds many layered shadows
@@ -48,7 +48,7 @@ stay; only values and a few utilities change.
 - A recognisable identity: warm paper, ink actions, an orange signal.
 - Products ship three more font files (Geist, Space Mono, DM Mono). Missing
   faces fall back to Inter and the system font, so nothing breaks.
-- `@fundusstack/ui` has not been released yet, so the removed utilities need no
+- `@funduslabs/ui` has not been released yet, so the removed utilities need no
   migration.
 
 ## Alternatives considered

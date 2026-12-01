@@ -1,4 +1,4 @@
-import { exponentialBackoff } from "@fundusstack/events-server";
+import { exponentialBackoff } from "@funduslabs/events-server";
 import { and, eq } from "drizzle-orm";
 import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 import { withOutboxDispatcherTransaction } from "../../database/withOutboxDispatcherTransaction.ts";

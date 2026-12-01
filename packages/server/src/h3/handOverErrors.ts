@@ -1,4 +1,4 @@
-import { isFundusError } from "@fundusstack/core";
+import { isFundusError } from "@funduslabs/core";
 import { HTTPError, type Middleware } from "h3";
 
 /**

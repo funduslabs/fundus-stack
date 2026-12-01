@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { deleteServiceAccount } from "../services/deleteServiceAccount.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { DeleteServiceAccountRequest } from "../interfaces/DeleteServiceAccountRequest.ts";

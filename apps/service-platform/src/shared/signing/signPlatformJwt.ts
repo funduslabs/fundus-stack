@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { type CryptoKey, importJWK, SignJWT } from "jose";
 import { decryptSecret } from "../crypto/index.ts";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";

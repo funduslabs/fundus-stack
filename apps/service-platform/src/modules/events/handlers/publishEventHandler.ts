@@ -1,4 +1,4 @@
-import { createResourceDocument, type OperationResult } from "@fundusstack/server";
+import { createResourceDocument, type OperationResult } from "@funduslabs/server";
 import { toEventResource } from "../mappers/toEventResource.ts";
 import { publishEvent } from "../services/publishEvent.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

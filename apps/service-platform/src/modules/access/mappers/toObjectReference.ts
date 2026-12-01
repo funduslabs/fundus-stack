@@ -1,4 +1,4 @@
-import type { ObjectReference } from "@fundusstack/authz";
+import type { ObjectReference } from "@funduslabs/authz";
 
 /**
  * Reads an `ObjectRef` of the authorisation API, `<type>:<id>`; the

@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@fundusstack/authz";
+import type { RelationshipUpdate } from "@funduslabs/authz";
 
 /**
  * An outbox message that carries SpiceDB relationship changes of a state

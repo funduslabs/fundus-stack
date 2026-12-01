@@ -1,4 +1,4 @@
-import { findFreePort, saveOpenApiDocument } from "@fundusstack/testing";
+import { findFreePort, saveOpenApiDocument } from "@funduslabs/testing";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

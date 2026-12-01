@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 import { sql } from "drizzle-orm";
 import {
   foreignKey,

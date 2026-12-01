@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/core",
+  "name": "@funduslabs/core",
   "version": "0.0.0",
   "description": "Foundation of the Fundus Stack: errors, results, IDs, config, logging and the shared event envelope.",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
         "default": "./dist/index.js"
       }
     },
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown",
@@ -35,7 +35,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

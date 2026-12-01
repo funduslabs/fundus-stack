@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { H3Event } from "h3";
 import type { z } from "zod";
 import { createValidationError } from "../jsonApi/createValidationError.ts";

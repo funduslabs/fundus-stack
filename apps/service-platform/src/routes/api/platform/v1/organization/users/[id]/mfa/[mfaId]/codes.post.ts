@@ -1,4 +1,4 @@
-import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import {
   operationMiddleware,

@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AddUserPermissionsRequest } from "../interfaces/AddUserPermissionsRequest.ts";

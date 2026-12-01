@@ -2,7 +2,7 @@
  * @file `Then` steps on OAuth redirects, ID tokens and how OAuth secrets
  * are stored.
  */
-import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import { interpolate, requireLastExchange, waitUntil } from "@funduslabs/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";

@@ -194,7 +194,7 @@ are opaque secrets from `shared/crypto` (`hashToken`), not JWTs.
 
 **Elsewhere.** G-0013's stack row and G-0011 §6.3 name the two engines;
 the workspace repository records this outcome there (separate change).
-`@fundusstack/identity` stays a contract package to extract later, as
+`@funduslabs/identity` stays a contract package to extract later, as
 planned in FUN-14's last sub-issue.
 
 ## Alternatives considered

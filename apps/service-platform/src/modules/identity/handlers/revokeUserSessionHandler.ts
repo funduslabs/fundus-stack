@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { toSessionCookie } from "../mappers/toSessionCookie.ts";
 import { revokeUserSession } from "../services/revokeUserSession.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

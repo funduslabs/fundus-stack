@@ -1,5 +1,5 @@
 {
-  "name": "@fundusstack/server",
+  "name": "@funduslabs/server",
   "version": "0.0.0",
   "description": "The HTTP layer of a Fundus service on Nitro file routing: request fields, access log, error handler, route middleware for operations and Idempotency-Key, input readers, JSON:API, health and version, JWT verification against JWKS.",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
         "default": "./dist/index.js"
       }
     },
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,13 +32,13 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^",
+    "@funduslabs/core": "workspace:^",
     "h3": "catalog:",
     "jose": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

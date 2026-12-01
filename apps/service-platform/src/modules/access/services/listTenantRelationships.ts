@@ -1,4 +1,4 @@
-import type { StoredRelationship } from "@fundusstack/authz";
+import type { StoredRelationship } from "@funduslabs/authz";
 import {
   hasTenantPermission,
   permissionNotHeldError,
