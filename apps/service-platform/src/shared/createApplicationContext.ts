@@ -48,7 +48,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
       createSpiceDbReadinessCheck(dependencies),
       createValkeyReadinessCheck({ realtime, timeoutMs: config.durations.readinessTimeout }),
     ],
-    idempotencyStore: createValkeyIdempotencyStore(valkey),
+    idempotencyStore: createValkeyIdempotencyStore({ valkey, service: "platform" }),
     server: {
       validateResponses: config.http.validateResponses,
       trustedProxies: config.http.trustedProxies,

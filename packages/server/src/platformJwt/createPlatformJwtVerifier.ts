@@ -23,7 +23,8 @@ const CLOCK_TOLERANCE_SECONDS = 5;
 /**
  * Creates the verifier of the platform JWT a product receives with every
  * request (ADR G-0011 §6.7, ADR G-0012 §4). It trusts only the configured
- * platform: the keys come from the JWKS at `platformUrl`, cached (see
+ * platform: the keys come from its JWKS (`platformUrl`, by default the
+ * base URL of `issuers`), cached (see
  * `jwksMaxAgeMs`, `jwksRefreshIntervalMs`); `iss` must be one of the
  * platform's tenant issuers, `aud` the product slug, `typ` `JWT`, the
  * signature RS256 by a listed key, and the token current and issued for
@@ -33,7 +34,7 @@ const CLOCK_TOLERANCE_SECONDS = 5;
 export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): PlatformJwtVerifier {
   const isPlatformIssuer = createIssuerCheck(input.issuers);
   const jwks = createJwksCache({
-    url: new URL(platformJwksPath, input.platformUrl),
+    url: new URL(platformJwksPath, input.platformUrl ?? input.issuers.baseUrl),
     fetchJson: input.fetchJson ?? fetchJsonDocument,
     maxAgeMs: input.jwksMaxAgeMs ?? DEFAULT_JWKS_MAX_AGE_MS,
     refreshIntervalMs: input.jwksRefreshIntervalMs ?? DEFAULT_JWKS_REFRESH_INTERVAL_MS,

@@ -314,8 +314,66 @@ describe("createPlatformJwtVerifier", () => {
     await verify(await signToken(key));
     expect(jwks.reads).toBe(2);
     jwks.failing = false;
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(1_000);
     expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("reads expired keys again before the refresh interval of unknown kids has passed", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks, { jwksMaxAgeMs: 5_000, jwksRefreshIntervalMs: 30_000 });
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    vi.advanceTimersByTime(5_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    expect(jwks.reads).toBe(2);
+  });
+
+  it("keeps the keys it has when a read yields no usable key", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([]);
+    const verify = createVerifier(jwks);
+    expect(await verify(await signToken(key))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+    });
+    jwks.keys = [key.jwk];
+    vi.advanceTimersByTime(1_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    jwks.keys = [{ kty: "EC", kid: "k2" }];
+    vi.advanceTimersByTime(10_000);
+    await verify(await signToken(await createKey("k2")));
+    expect(jwks.reads).toBe(3);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("recovers when reading the JWKS throws at once", async () => {
+    const key = await createKey("k1");
+    let throwing = true;
+    const verify = createVerifier(createFakeJwks([key.jwk]), {
+      fetchJson: (() => {
+        if (throwing) throw new Error("no route to host");
+        return Promise.resolve({ keys: [key.jwk] });
+      }) as (url: URL) => Promise<unknown>,
+    });
+    expect(await verify(await signToken(key))).toMatchObject({ status: "unavailable" });
+    throwing = false;
+    vi.advanceTimersByTime(1_000);
+    expect((await verify(await signToken(key))).status).toBe("valid");
+  });
+
+  it("reads the JWKS from the base URL of the issuers by default", async () => {
+    const key = await createKey("k1");
+    const fetched: string[] = [];
+    const verify = createPlatformJwtVerifier({
+      issuers: { mode: "multi", baseUrl: "https://fundus.test" },
+      audience: "gateway",
+      fetchJson: async (url) => {
+        fetched.push(url.href);
+        return { keys: [key.jwk] };
+      },
+    });
+    expect((await verify(await signToken(key))).status).toBe("valid");
+    expect(fetched).toEqual(["https://fundus.test/api/platform/v1/auth/oauth/jwks"]);
   });
 });
 
@@ -359,18 +417,28 @@ describe("createProductAuthenticationMiddleware", () => {
 });
 
 describe("createValkeyIdempotencyStore", () => {
-  it("claims a key once, saves and removes its record under the shared prefix", async () => {
+  it("claims a key once, saves and removes its record under the service's prefix", async () => {
     const valkey = createFakeValkey();
-    const store = createValkeyIdempotencyStore(valkey);
+    const store = createValkeyIdempotencyStore({ valkey, service: "gateway" });
     const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
     expect(await store.claim("ten_1:createThing:k1", record)).toBeUndefined();
     expect(await store.claim("ten_1:createThing:k1", { ...record, fingerprint: "f2" })).toEqual(record);
     const completed = { ...record, state: "completed" as const, status: 201, body: "{}" };
     await store.save("ten_1:createThing:k1", completed);
-    expect(JSON.parse(valkey.entries.get("fundus:idempotency:ten_1:createThing:k1") ?? "")).toEqual(
+    expect(JSON.parse(valkey.entries.get("fundus:idempotency:gateway:ten_1:createThing:k1") ?? "")).toEqual(
       completed,
     );
     await store.remove("ten_1:createThing:k1");
     expect(valkey.entries.size).toBe(0);
+  });
+
+  it("keeps the records of services sharing one Valkey apart", async () => {
+    const valkey = createFakeValkey();
+    const gateway = createValkeyIdempotencyStore({ valkey, service: "gateway" });
+    const notes = createValkeyIdempotencyStore({ valkey, service: "notes" });
+    const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
+    expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
+    expect(await notes.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
+    expect(valkey.entries.size).toBe(2);
   });
 });

@@ -30,7 +30,6 @@ export function verifyPlatformJwt(input: PlatformJwtInput): Promise<PlatformJwtV
   let verifier = verifiers.get(input.product);
   if (verifier === undefined) {
     verifier = createPlatformJwtVerifier({
-      platformUrl: TEST_BASE_URL,
       issuers: { mode: "multi", baseUrl: TEST_BASE_URL },
       audience: input.product,
       jwksMaxAgeMs: TEST_JWKS_MAX_AGE_MS,

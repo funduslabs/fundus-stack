@@ -122,9 +122,11 @@ export default defineHandler({
 | `createValkeyIdempotencyStore` | `IdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt` |
 | `createMemoryIdempotencyStore` | `IdempotencyStore` in the memory of one process                                                           |
 
-`createValkeyIdempotencyStore` takes any client with the `IdempotencyValkey`
-commands (`set`, `get`, `del`), such as an `iovalkey` or `ioredis` client;
-this package does not depend on a driver.
+`createValkeyIdempotencyStore({ valkey, service })` takes any client with
+the `IdempotencyValkey` commands (`set`, `get`, `del`), such as an
+`iovalkey` or `ioredis` client, so this package does not depend on a
+driver. Keys are `fundus:idempotency:<service>:<key>`: `service` (e.g. the
+product slug) keeps the records of services that share one Valkey apart.
 
 ## Product authentication with the platform JWT
 
@@ -143,11 +145,16 @@ What the verifier checks:
 
 - **Keys only from the configured platform.** The JWKS is read from
   `<platformUrl>/api/platform/v1/auth/oauth/jwks`, never from a URL in the
-  token. It is cached for `jwksMaxAgeMs` (default 5 minutes, at most the
-  platform's `durations.jwksMaxAge`, so rotated keys overlap the cache,
-  G-0012 §4). An unknown `kid` reads it again, at most once per
-  `jwksRefreshIntervalMs` (default 30 seconds). Once the cache is older than
-  `jwksMaxAgeMs` and the JWKS cannot be read, every token is `unavailable`.
+  token. `platformUrl` defaults to `issuers.baseUrl`; the platform serves
+  the JWKS only on its base host and tenant hosts, so another address (such
+  as one inside the cluster) must reach it with that host. The keys are
+  cached for `jwksMaxAgeMs` (default 5 minutes, at most the platform's
+  `durations.jwksMaxAge`, so rotated keys overlap the cache, G-0012 §4) and
+  then read again, after a failed read at most once a second. An unknown
+  `kid` reads them again at most once per `jwksRefreshIntervalMs` (default
+  30 seconds). A read that fails or lists no usable RS256 key keeps the
+  keys read before; once they are older than `jwksMaxAgeMs` and the JWKS
+  cannot be read, every token is `unavailable`.
 - **Issuer:** in `single` mode the origin of `issuers.baseUrl`; in `multi`
   mode a tenant subdomain of the base host of `issuers.baseUrl`
   (`https://<tenant>.<base host>/`, same scheme and port).
@@ -160,7 +167,6 @@ What the verifier checks:
 ```ts
 // at start (Nitro plugin)
 const verifyPlatformJwt = createPlatformJwtVerifier({
-  platformUrl: "http://service-platform:3000",
   issuers: { mode: "multi", baseUrl: "https://fundus.example.com" },
   audience: "gateway",
 });

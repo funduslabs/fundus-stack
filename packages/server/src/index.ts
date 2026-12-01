@@ -43,6 +43,7 @@ export { createValkeyIdempotencyStore } from "./idempotency/createValkeyIdempote
 export type { IdempotencyRecord } from "./interfaces/IdempotencyRecord.ts";
 export type { IdempotencyStore } from "./interfaces/IdempotencyStore.ts";
 export type { IdempotencyValkey } from "./interfaces/IdempotencyValkey.ts";
+export type { ValkeyIdempotencyStoreInput } from "./interfaces/ValkeyIdempotencyStoreInput.ts";
 
 export type { BodyValidationError } from "./validation/interfaces/BodyValidationError.ts";
 export type { BodyValidationErrorInput } from "./validation/interfaces/BodyValidationErrorInput.ts";
