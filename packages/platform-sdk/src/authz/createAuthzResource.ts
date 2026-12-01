@@ -2,6 +2,7 @@ import { FundusError } from "@funduslabs/core";
 import { answerOf } from "../http/answerOf.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
 import { malformedAnswer } from "../http/malformedAnswer.ts";
+import { nextCursor } from "../http/nextCursor.ts";
 import { readPages } from "../http/readPages.ts";
 import { readZedToken } from "../http/readZedToken.ts";
 import { toPlatformError } from "../http/toPlatformError.ts";
@@ -75,7 +76,7 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         );
         if (data === undefined) throw toPlatformError(response, error);
         if (!Array.isArray(data.resourceIds)) throw malformedAnswer("GET /authz/resources");
-        return { items: data.resourceIds, next: data.links?.next };
+        return { items: data.resourceIds, after: nextCursor(data.links?.next, "GET /authz/resources") };
       }),
     listRelationships: (input = {}) =>
       readPages(async (after) => {
@@ -93,7 +94,7 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         );
         if (data === undefined) throw toPlatformError(response, error);
         if (!Array.isArray(data.relationships)) throw malformedAnswer("GET /authz/relationships");
-        return { items: data.relationships, next: data.links?.next };
+        return { items: data.relationships, after: nextCursor(data.links?.next, "GET /authz/relationships") };
       }),
     updateRelationships: async ({ updates, idempotencyKey }) => {
       const { error, response } = await answerOf(

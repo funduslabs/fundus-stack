@@ -1,10 +1,9 @@
 import type { PlatformCredential } from "./PlatformCredential.ts";
 
 /**
- * Where a client's credential comes from, chosen when the client is created
- * (ADR G-0012 §11.3): the forwarded JWT of the current request
- * (`forwardedJwt`) or a product credential of one tenant
- * (`createProductCredentials(…).forTenant(tenantId)`).
+ * A server transport that sends a bearer token (ADR G-0012 §11.3): the
+ * forwarded JWT of the current request (`forwardedJwt`) or a product
+ * credential of one tenant (`createProductCredentials(…).forTenant(tenantId)`).
  */
 export interface PlatformTransport {
   /** The credential for the next request. */

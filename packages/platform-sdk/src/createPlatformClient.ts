@@ -5,12 +5,20 @@ import { createTransportFetch } from "./http/createTransportFetch.ts";
 import type { PlatformClient } from "./interfaces/PlatformClient.ts";
 import type { PlatformClientInput } from "./interfaces/PlatformClientInput.ts";
 import type { paths } from "./openapi/v1.ts";
+import { createApplicationsResource } from "./organization/createApplicationsResource.ts";
+import { createLicensesResource } from "./organization/createLicensesResource.ts";
+import { createPermissionsResource } from "./organization/createPermissionsResource.ts";
+import { createRolesResource } from "./organization/createRolesResource.ts";
+import { createServiceAccountsResource } from "./organization/createServiceAccountsResource.ts";
+import { createTeamsResource } from "./organization/createTeamsResource.ts";
+import { createUsersResource } from "./organization/createUsersResource.ts";
 
 /**
  * Creates a client of the platform API with the transport chosen here
- * (ADR G-0012 §11.3): `forwardedJwt(jwt)` on behalf of the caller, or
- * `productCredentials.forTenant(tenantId)` for background work. Requests
- * go to the credential's tenant; errors are `FundusError`s.
+ * (ADR G-0012 §11.3): `forwardedJwt(jwt)` on behalf of the caller,
+ * `productCredentials.forTenant(tenantId)` for background work, or
+ * `moduleFetch(usePlatform().fetch)` in the browser. Requests go to the
+ * credential's tenant; errors are `FundusError`s.
  */
 export function createPlatformClient(input: PlatformClientInput): PlatformClient {
   const transport = {
@@ -22,5 +30,12 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
   return {
     authz: createAuthzResource(api),
     events: createEventsResource({ api, transport }),
+    users: createUsersResource(api),
+    teams: createTeamsResource(api),
+    serviceAccounts: createServiceAccountsResource(api),
+    applications: createApplicationsResource(api),
+    licenses: createLicensesResource(api),
+    permissions: createPermissionsResource(api),
+    roles: createRolesResource(api),
   };
 }

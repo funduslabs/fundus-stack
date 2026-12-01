@@ -8,6 +8,7 @@ import {
   type PlatformCredential,
   createProductCredentials,
   forwardedJwt,
+  moduleFetch,
   type ProductCredentials,
 } from "./index.ts";
 
@@ -42,6 +43,7 @@ const EVALUATIONS = "/api/platform/v1/authz/evaluations";
 const RESOURCES = "/api/platform/v1/authz/resources";
 const RELATIONSHIPS = "/api/platform/v1/authz/relationships";
 const EVENTS = "/api/platform/v1/events";
+const ORGANIZATION = "/api/platform/v1/organization";
 
 let platform: StubPlatform;
 let server: Server;
@@ -679,5 +681,338 @@ describe("events", () => {
       code: "conflict",
       status: 409,
     });
+  });
+});
+
+/** A JSON:API resource object. */
+function resource(
+  type: string,
+  id: string,
+  attributes: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return { type, id, attributes, links: { self: `${ORGANIZATION}/${type}/${id}` } };
+}
+
+/** Collects an async iterable. */
+async function collect<TItem>(items: AsyncIterable<TItem>): Promise<TItem[]> {
+  const collected: TItem[] = [];
+  for await (const item of items) collected.push(item);
+  return collected;
+}
+
+describe("organization resources", () => {
+  it("lists users over every page with filters, sort and the JSON:API media type", async () => {
+    platform.answer(`${ORGANIZATION}/users`, (request) =>
+      request.url.searchParams.get("page[after]") === "c2"
+        ? { status: 200, body: { data: [resource("users", "usr_3")], links: { next: null } } }
+        : {
+            status: 200,
+            body: {
+              data: [
+                resource("users", "usr_1", { displayName: "Ada", status: "active" }),
+                resource("users", "usr_2"),
+              ],
+              links: { next: `${ORGANIZATION}/users?page%5Bafter%5D=c2&page%5Bsize%5D=2` },
+            },
+          },
+    );
+
+    const users = await collect(
+      forwardingClient().users.list({
+        filter: { status: ["active", "deactivated"], search: "ad", managedBy: [null, "con_1"] },
+        sort: "-createdAt",
+        pageSize: 2,
+      }),
+    );
+
+    expect(users).toEqual([
+      { id: "usr_1", displayName: "Ada", status: "active" },
+      { id: "usr_2" },
+      { id: "usr_3" },
+    ]);
+    const [first, second] = requestsTo(`${ORGANIZATION}/users`);
+    expect(Object.fromEntries(first?.url.searchParams ?? [])).toEqual({
+      "filter[status]": "active,deactivated",
+      "filter[search]": "ad",
+      "filter[managedBy]": "null,con_1",
+      sort: "-createdAt",
+      "page[size]": "2",
+    });
+    expect(second?.url.searchParams.get("page[after]")).toBe("c2");
+    expect(first?.headers.accept).toBe("application/vnd.api+json");
+    expect(bearerClaims(first)).toMatchObject({ tenantId: "ten_A1" });
+  });
+
+  it("reads one page and the cursor of the next", async () => {
+    platform.answer(`${ORGANIZATION}/teams`, () => ({
+      status: 200,
+      body: { data: [resource("teams", "tea_1", { name: "Platform" })], links: { next: "?page[after]=c9" } },
+    }));
+
+    const page = await forwardingClient().teams.page({ after: "c1" });
+
+    expect(page).toEqual({ items: [{ id: "tea_1", name: "Platform" }], after: "c9" });
+    expect(requestsTo(`${ORGANIZATION}/teams`)[0]?.url.searchParams.get("page[after]")).toBe("c1");
+  });
+
+  it("gets one resource of every kind by its id", async () => {
+    const kinds = [
+      ["users", "usr_1"],
+      ["teams", "tea_1"],
+      ["service-accounts", "sac_1"],
+      ["applications", "app_1"],
+      ["licenses", "lic_1"],
+      ["permissions", "mcp_gateway.use"],
+      ["roles", "rol_1"],
+    ] as const;
+    for (const [type, id] of kinds) {
+      platform.answer(`${ORGANIZATION}/${type}/${id}`, () => ({
+        status: 200,
+        body: { data: resource(type, id, { name: type }) },
+      }));
+    }
+    const client = forwardingClient();
+
+    const read = await Promise.all([
+      client.users.get("usr_1"),
+      client.teams.get("tea_1"),
+      client.serviceAccounts.get("sac_1"),
+      client.applications.get("app_1"),
+      client.licenses.get("lic_1"),
+      client.permissions.get("mcp_gateway.use"),
+      client.roles.get("rol_1"),
+    ]);
+
+    expect(read).toEqual(kinds.map(([type, id]) => ({ id, name: type })));
+  });
+
+  it("lists the licenses of one product", async () => {
+    platform.answer(`${ORGANIZATION}/licenses`, () => ({
+      status: 200,
+      body: { data: [resource("licenses", "lic_1", { plan: "team", status: "trial", usage: { seats: 3 } })] },
+    }));
+
+    const licenses = await collect(productClient().licenses.list({ filter: { product: ["mcp-gateway"] } }));
+
+    expect(licenses).toEqual([{ id: "lic_1", plan: "team", status: "trial", usage: { seats: 3 } }]);
+    expect(requestsTo(`${ORGANIZATION}/licenses`)[0]?.url.searchParams.get("filter[product]")).toBe(
+      "mcp-gateway",
+    );
+  });
+
+  it("lists service accounts, applications, permissions and roles", async () => {
+    for (const type of ["service-accounts", "applications", "permissions", "roles"]) {
+      platform.answer(`${ORGANIZATION}/${type}`, () => ({
+        status: 200,
+        body: { data: [resource(type, `${type}_1`)] },
+      }));
+    }
+    const client = forwardingClient();
+
+    const lists = await Promise.all([
+      collect(client.serviceAccounts.list({ filter: { owner: ["usr_1"] } })),
+      collect(client.applications.list({ filter: { status: ["active"] } })),
+      collect(client.permissions.list({ filter: { namespace: ["mcp_gateway"] } })),
+      collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["mcp_gateway.use"] } })),
+    ]);
+
+    expect(lists.map((items) => items.map((item) => item.id))).toEqual([
+      ["service-accounts_1"],
+      ["applications_1"],
+      ["permissions_1"],
+      ["roles_1"],
+    ]);
+    expect(requestsTo(`${ORGANIZATION}/roles`)[0]?.url.searchParams.get("filter[builtIn]")).toBe("none");
+  });
+
+  it("lists the members of a team and the assignees of roles and permissions", async () => {
+    platform.answer(`${ORGANIZATION}/teams/tea_1/relationships/members`, () => ({
+      status: 200,
+      body: {
+        data: [
+          { type: "users", id: "usr_1" },
+          { type: "service-accounts", id: "sac_1" },
+        ],
+      },
+    }));
+    platform.answer(`${ORGANIZATION}/roles/rol_1/relationships/assignees`, () => ({
+      status: 200,
+      body: {
+        data: [
+          { type: "teams", id: "tea_1", meta: { includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" } },
+        ],
+      },
+    }));
+    platform.answer(`${ORGANIZATION}/permissions/mcp_gateway.use/relationships/assignees`, () => ({
+      status: 200,
+      body: { data: [{ type: "users", id: "usr_2" }] },
+    }));
+    const client = forwardingClient();
+
+    expect(await collect(client.teams.members("tea_1"))).toEqual([
+      { type: "users", id: "usr_1" },
+      { type: "service-accounts", id: "sac_1" },
+    ]);
+    expect(await collect(client.roles.assignees("rol_1"))).toEqual([
+      { type: "teams", id: "tea_1", includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
+    ]);
+    expect((await client.permissions.assigneesPage("mcp_gateway.use", { pageSize: 10 })).items).toEqual([
+      { type: "users", id: "usr_2", includeSubteams: false },
+    ]);
+  });
+
+  it("refuses an empty id and filter values that would change the filter", async () => {
+    const client = forwardingClient();
+
+    expect((await rejectionOf(client.users.get(""))).code).toBe("bad_request");
+    expect((await rejectionOf(client.users.page({ filter: { email: ["a@x.test,b@x.test"] } }))).code).toBe(
+      "bad_request",
+    );
+    expect((await rejectionOf(client.teams.page({ filter: { id: [] } }))).code).toBe("bad_request");
+    expect((await rejectionOf(client.roles.assigneesPage(""))).code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+
+  it("refuses a resource of another type and maps errors to FundusError", async () => {
+    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+      status: 200,
+      body: { data: resource("teams", "usr_1") },
+    }));
+    platform.answer(`${ORGANIZATION}/applications/app_1`, () => ({
+      status: 404,
+      body: {
+        errors: [{ status: "404", code: "not_found", detail: "No such application." }],
+      },
+    }));
+    const client = forwardingClient();
+
+    expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
+    expect(await rejectionOf(client.applications.get("app_1"))).toMatchObject({
+      code: "not_found",
+      status: 404,
+    });
+  });
+});
+
+describe("organization answers and inputs", () => {
+  it("refuses ids that would change the route and blank filter values", async () => {
+    const client = forwardingClient();
+
+    for (const id of [".", "..", "usr_1/x", "usr_1?x", " usr_1"]) {
+      expect((await rejectionOf(client.users.get(id))).code).toBe("bad_request");
+    }
+    expect((await rejectionOf(client.permissions.get("../x"))).code).toBe("bad_request");
+    expect((await rejectionOf(client.teams.page({ filter: { id: [" "] } }))).code).toBe("bad_request");
+    expect((await rejectionOf(client.users.page({ filter: { search: "  " } }))).code).toBe("bad_request");
+    const withHole: string[] = ["usr_1"];
+    withHole[2] = "usr_2";
+    expect((await rejectionOf(client.users.page({ filter: { id: withHole } }))).code).toBe("bad_request");
+    expect(
+      (await rejectionOf(client.users.page({ filter: { "id]=x&filter[status": ["a"] } as never }))).code,
+    ).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+
+  it("refuses a resource without attributes and malformed next links", async () => {
+    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+      status: 200,
+      body: { data: { type: "users", id: "usr_1" } },
+    }));
+    platform.answer(`${ORGANIZATION}/teams`, (request) => ({
+      status: 200,
+      body: {
+        data: [],
+        links: {
+          next:
+            { no: "http://[", twice: "?page[after]=a&page[after]=b" }[
+              request.url.searchParams.get("filter[search]") ?? ""
+            ] ?? "/teams?page[size]=5",
+        },
+      },
+    }));
+    const client = forwardingClient();
+
+    expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "no" } }))).toMatchObject({ status: 502 });
+    expect(await rejectionOf(client.teams.page())).toMatchObject({ status: 502 });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "twice" } }))).toMatchObject({
+      status: 502,
+    });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "twice" } }))).toMatchObject({
+      status: 502,
+    });
+  });
+
+  it("stops a list whose cursors go round in a cycle", async () => {
+    platform.answer(`${ORGANIZATION}/roles`, (request) => ({
+      status: 200,
+      body: {
+        data: [resource("roles", "rol_1")],
+        links: { next: `?page[after]=${request.url.searchParams.get("page[after]") === "c1" ? "c2" : "c1"}` },
+      },
+    }));
+
+    const error = await rejectionOf(collect(forwardingClient().roles.list()));
+
+    expect(error).toMatchObject({ code: "internal", status: 502 });
+    expect(requestsTo(`${ORGANIZATION}/roles`)).toHaveLength(3);
+  });
+});
+
+/** A client of a module whose `fetch` adds the session and records the requests. */
+function moduleClient(): { client: ReturnType<typeof createPlatformClient>; sent: Request[] } {
+  const sent: Request[] = [];
+  const client = createPlatformClient({
+    platformUrl: platform.url,
+    transport: moduleFetch((request) => {
+      sent.push(request);
+      const withSession = new Request(request, {
+        headers: { ...Object.fromEntries(request.headers), cookie: "session=s" },
+      });
+      return fetch(withSession);
+    }),
+  });
+  return { client, sent };
+}
+
+describe("module fetch", () => {
+  it("sends requests through the module's fetch without a bearer token", async () => {
+    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+      status: 200,
+      body: { data: resource("users", "usr_1") },
+    }));
+    allowEverything();
+    const { client, sent } = moduleClient();
+
+    await client.users.get("usr_1");
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    expect(sent.map((request) => request.redirect)).toEqual(["error", "error"]);
+    expect(
+      platform.requests.map((request) => [request.headers.authorization, request.headers.cookie]),
+    ).toEqual([
+      [undefined, "session=s"],
+      [undefined, "session=s"],
+    ]);
+  });
+
+  it("does not deliver events from the browser", async () => {
+    const { client } = moduleClient();
+    const event: DeliverableEvent = {
+      ...createEvent({
+        type: "mcp_gateway.virtual_server.created",
+        source: "fundus-mcp-gateway",
+        tenantId: "ten_A1",
+        actor: { type: "user", id: "usr_1" },
+        data: { virtualServerId: "vsv_1" },
+      }),
+      actor: { type: "user", id: "usr_1" },
+    };
+
+    expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
+    expect((await rejectionOf(client.events.publish({ ...event, tenantId: undefined } as never))).code).toBe(
+      "bad_request",
+    );
+    expect(platform.requests).toHaveLength(0);
   });
 });
