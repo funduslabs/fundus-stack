@@ -1,5 +1,5 @@
 import type { SpiceDbConnection } from "@funduslabs/authz";
-import type { HttpApplication, ServerApplication } from "@funduslabs/server";
+import type { HttpApplication, ServerApplication, Telemetry } from "@funduslabs/server";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
@@ -20,6 +20,8 @@ import type { StartState } from "../startup/interfaces/StartState.ts";
  */
 export interface ApplicationContext
   extends HttpApplication, Pick<ServerApplication, "build" | "readinessChecks"> {
+  /** Request spans and metrics; flushed and stopped on shutdown. */
+  readonly telemetry: Telemetry;
   /** The `platform` section of `fundus.config.yaml`. */
   readonly config: PlatformConfig;
   /** The connection pool of the application role; used through `withTenantTransaction`. */

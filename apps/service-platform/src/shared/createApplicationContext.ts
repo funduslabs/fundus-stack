@@ -1,5 +1,5 @@
 import { createLogger } from "@funduslabs/core";
-import { createValkeyIdempotencyStore } from "@funduslabs/server";
+import { createTelemetry, createValkeyIdempotencyStore } from "@funduslabs/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
@@ -18,7 +18,9 @@ import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck
 
 /**
  * Creates the application context once at start: loads the configuration
- * (failing fast when it is invalid), the logger, the HTTP settings,
+ * (failing fast when it is invalid), the logger, the telemetry (request
+ * spans and metrics, OTLP export and the Prometheus endpoint when
+ * configured), the HTTP settings,
  * the rate limit and `Idempotency-Key` stores (Valkey), the database pool, the SpiceDB connection, the mail transport, the
  * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
  * (their manifests are read at start) and an empty signing key cache, with
@@ -34,6 +36,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     start: { database: { done: false }, spiceDbSchema: { done: false } },
   };
   const logger = createLogger({ level: config.logLevel, fields: { service: "service-platform" } });
+  const build = { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] };
   const realtime = createRealtimeHub({ config, logger });
   const valkey = createValkeyConnection(config);
   valkey.on("error", (error: Error) => {
@@ -42,7 +45,8 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
   return {
     ...dependencies,
     logger,
-    build: { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] },
+    build,
+    telemetry: createTelemetry({ config: config.telemetry, build, logger }),
     readinessChecks: [
       createDatabaseReadinessCheck(dependencies),
       createSpiceDbReadinessCheck(dependencies),

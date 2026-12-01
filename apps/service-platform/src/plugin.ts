@@ -11,7 +11,7 @@ import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
  * start with the modules' outbox consumers, starts migrations, the outbox
  * dispatcher, the webhook delivery workers (tenant subscriptions and products), the license sweeper, the product registry and the SpiceDB schema in
  * the background, attaches the context to every request event and stops
- * everything on shutdown.
+ * everything on shutdown, flushing traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
   const application = createApplicationContext({ outboxConsumers });
@@ -27,5 +27,6 @@ export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook("close", async () => {
     application.logger.info("service stopping");
     await running.stop();
+    await application.telemetry.shutdown();
   });
 });

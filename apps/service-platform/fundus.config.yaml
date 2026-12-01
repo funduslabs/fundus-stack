@@ -19,6 +19,12 @@ platform:
     presharedKey: ${env:SPICEDB_PRESHARED_KEY}
   http:
     validateResponses: true
+  telemetry:
+    # Prometheus scrapes GET http://127.0.0.1:9464/metrics; add `otlp.endpoint`
+    # (e.g. http://localhost:4318) to export traces and metrics to a collector.
+    prometheus:
+      port: 9464
+      host: 127.0.0.1
   operators:
     - operator@platform.localhost
   mail:

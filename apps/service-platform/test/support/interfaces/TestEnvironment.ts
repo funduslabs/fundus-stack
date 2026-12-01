@@ -1,4 +1,5 @@
 import type { ServiceProcess } from "@funduslabs/testing";
+import type { OtlpCollector } from "../../stubs/interfaces/OtlpCollector.ts";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
 import type { StartedContainers } from "./StartedContainers.ts";
@@ -16,6 +17,10 @@ export interface TestEnvironment extends StartedContainers {
   readonly stubProduct: StubProduct;
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
+  /** The stub OTLP collector the service exports traces and metrics to. */
+  readonly otlpCollector: OtlpCollector;
+  /** URL of the service's Prometheus endpoint, on a port of its own. */
+  readonly metricsUrl: string;
   /** Folder of the run's files: config files and service logs. */
   readonly runDirectory: string;
   /** Folder where service processes write V8 coverage. */

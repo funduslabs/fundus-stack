@@ -6,5 +6,5 @@ import type { HttpApplication } from "../../interfaces/HttpApplication.ts";
  */
 export interface RequestFieldsMiddlewareInput {
   /** The application context of the event, as the service's Nitro plugin attached it. */
-  readonly applicationOf: (event: H3Event) => Pick<HttpApplication, "logger" | "server">;
+  readonly applicationOf: (event: H3Event) => Pick<HttpApplication, "logger" | "server" | "telemetry">;
 }

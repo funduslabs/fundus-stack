@@ -3,6 +3,7 @@ import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
 import type { ReadinessCheck } from "./ReadinessCheck.ts";
 import type { ServerSettings } from "./ServerSettings.ts";
+import type { Telemetry } from "../telemetry/interfaces/Telemetry.ts";
 
 /**
  * What the HTTP layer needs from the application context a service creates
@@ -19,4 +20,6 @@ export interface ServerApplication {
   readonly idempotencyStore: IdempotencyStore;
   /** Settings of the HTTP layer. */
   readonly server: ServerSettings;
+  /** Traces and metrics of every request (`createTelemetry`); without it requests are neither traced nor measured. */
+  readonly telemetry?: Telemetry;
 }

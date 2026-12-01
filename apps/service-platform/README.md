@@ -78,14 +78,24 @@ becomes ready once it has migrated the database, read the products'
 manifests and written the composed SpiceDB schema (retried every
 `durations.startRetry`).
 
-| Endpoint                               | Answer                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| `GET /health/live`                     | `200 {"status":"pass"}` while the process runs (`getLiveness`)            |
-| `GET /health/ready`                    | `200` when every readiness check passes, `503` otherwise (`getReadiness`) |
-| `GET /version`                         | name, version and API versions (`getVersion`)                             |
-| `/api/platform/v1/…`, `/.well-known/…` | the operations of the route files in `src/routes/`                        |
-| `GET /_openapi.json`                   | the OpenAPI document Nitro builds from the route metadata                 |
-| `/api/<slug>/…`                        | the proxy to the product `<slug>` of `platform.products`, any method      |
+| Endpoint                                      | Answer                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /health/live`                            | `200 {"status":"pass"}` while the process runs (`getLiveness`)            |
+| `GET /health/ready`                           | `200` when every readiness check passes, `503` otherwise (`getReadiness`) |
+| `GET /version`                                | name, version and API versions (`getVersion`)                             |
+| `/api/platform/v1/…`, `/.well-known/…`        | the operations of the route files in `src/routes/`                        |
+| `GET /_openapi.json`                          | the OpenAPI document Nitro builds from the route metadata                 |
+| `/api/<slug>/…`                               | the proxy to the product `<slug>` of `platform.products`, any method      |
+| `GET /metrics` on `telemetry.prometheus.port` | Prometheus metrics, on a port of its own (off until configured)           |
+
+Every request runs in an OpenTelemetry span named after its operation
+(`@funduslabs/server`, `createTelemetry`): it continues the caller's
+`traceparent`, its ids are the `traceresponse` and the `traceparent` the
+proxy forwards, and its duration is recorded per operation.
+`platform.telemetry.otlp` exports traces and metrics to a collector,
+`platform.telemetry.prometheus` opens the Prometheus endpoint; both are off
+until configured. The endpoint has its own port, so neither the routes nor
+the proxy serve it.
 
 Health and version are routes like the API operations (tag `system`), but
 without tenant, authentication or rate limit, on every host. The proxy is
@@ -171,15 +181,15 @@ of the service process (`c8 report`, not a gate) and runs the API coverage
 gate. It is part of `pnpm check` and CI; the first run pulls the container
 images, later runs start in a few seconds.
 
-| Path                            | Contents                                                                                |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                |
-| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)  |
-| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                |
-| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers  |
-| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver             |
-| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate                 |
+| Path                            | Contents                                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                 |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)   |
+| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                 |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers   |
+| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package  |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector |
+| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate                  |
 
 Containers (SpiceDB, Valkey, Mailpit, pinned images), the service process,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
@@ -187,9 +197,10 @@ and the coverage gate come from `@funduslabs/testing`.
 
 Each Cucumber process starts PostgreSQL (with an owner and an application
 role, like an operator creates them), SpiceDB (in-memory datastore),
-Valkey and Mailpit with `GenericContainer`, the two stubs on 127.0.0.1, and
+Valkey and Mailpit with `GenericContainer`, the three stubs on 127.0.0.1, and
 the service from `.output/` with a generated test `fundus.config.yaml`
-(short durations, response validation on;
+(short durations, response validation on, the Prometheus endpoint on a free
+port and OTLP export to the stub collector every 200 ms;
 `test/support/service/createTestConfig.ts`). Requests reach tenant hosts
 (`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
 tenants and mail addresses; the stubs are cleared before each scenario.

@@ -1,9 +1,7 @@
 import type { H3Event, Middleware } from "h3";
 import { readRequestState } from "./readRequestState.ts";
+import { readResultStatus } from "./readResultStatus.ts";
 import { toFundusError } from "./toFundusError.ts";
-
-/** What h3 returns when no route matched. */
-const NOT_FOUND = Symbol.for("h3.notFound");
 
 /**
  * Nitro middleware that writes one JSON log line per request with method,
@@ -14,21 +12,13 @@ const NOT_FOUND = Symbol.for("h3.notFound");
 export const logAccess: Middleware = async (event, next) => {
   try {
     const result = await next();
-    writeLine(event, statusOf(result, event));
+    writeLine(event, readResultStatus(result, event));
     return result;
   } catch (error) {
     writeLine(event, toFundusError(error, event).status);
     throw error;
   }
 };
-
-/** The status the response to a route's result will have. */
-function statusOf(result: unknown, event: H3Event): number {
-  if (result instanceof Response) return result.status;
-  if (result instanceof Error) return toFundusError(result, event).status;
-  if (result === NOT_FOUND) return 404;
-  return event.res.status ?? 200;
-}
 
 /** Writes the access log line of the request. */
 function writeLine(event: H3Event, status: number): void {
