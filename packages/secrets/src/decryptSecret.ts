@@ -1,8 +1,9 @@
 import { createDecipheriv } from "node:crypto";
 import { FundusError } from "@funduslabs/core";
-import { authenticatedDataOf, parseCiphertext } from "./ciphertextFormat.ts";
+import { authenticatedDataOf } from "./authenticatedDataOf.ts";
 import type { DecryptSecretInput } from "./interfaces/DecryptSecretInput.ts";
-import { keyOf } from "./keyMaterial.ts";
+import { keyOf } from "./keyOf.ts";
+import { parseCiphertext } from "./parseCiphertext.ts";
 
 /**
  * Decrypts a ciphertext made by `encryptSecret` with the key it names,

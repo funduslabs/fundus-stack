@@ -2,7 +2,8 @@
 
 Secrets and credentials of every Fundus deployable (ADR G-0011 §3.3): stored
 secrets are encrypted with a key ring, external secrets are kept only as
-references and resolved at runtime, and logs never show a secret.
+references and resolved at runtime, and logs never show a secret
+([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md)).
 
 | Export                  | Purpose                                                                                                        |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -52,10 +53,14 @@ const secret = decryptSecret({ keyRing: config.mfa.encryptionKeys, ciphertext: s
 
 ### Rotating a key without downtime
 
-1. Add the new key to `keys` on every replica, keeping `active` as it is.
-2. Set `active` to the new key. New secrets use it; old ones still decrypt.
-3. Re-encrypt stored secrets: for each row, `reEncryptSecret` and write the
-   result when it differs (`needsReEncryption` finds the rows to visit).
+1. Generate a new key (`generateDataKey`) and add it to `keys` on every
+   replica, keeping `active` as it is. Never reuse key bytes under a new id.
+2. Once every replica has it, set `active` to the new key. New secrets use
+   it; old ones still decrypt.
+3. Once every replica runs with the new `active` key, re-encrypt stored
+   secrets: for each row `needsReEncryption` finds, call `reEncryptSecret`
+   and write the result only if the row still holds the ciphertext you read
+   (row lock or `WHERE secret = <old>`), so a concurrent change wins.
 4. Remove the old key once no ciphertext names it.
 
 Rotate a key long before it has encrypted 2³² values (random IVs).
@@ -83,5 +88,6 @@ logger.info("upstream call failed", redactSecrets({ url, headers, error: message
 
 Fields whose names end in `password`, `passphrase`, `secret`, `token`,
 `apiKey`, `authorization`, `cookie`, `privateKey`, `credential(s)`,
-`encryptionKey(s)` or `presharedKey` are hidden, at any depth. References
+`encryptionKey(s)` or `presharedKey` are hidden, at any depth. Errors and
+other objects come back as plain data, binary data as `[REDACTED]`. References
 (`secretReference`) stay readable.

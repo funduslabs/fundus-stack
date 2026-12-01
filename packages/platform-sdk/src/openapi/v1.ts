@@ -2314,7 +2314,7 @@ export interface components {
             type: "user";
             id: string;
             /**
-             * @description `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013).
+             * @description `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015).
              * @constant
              */
             pseudonymous: true;

@@ -69,7 +69,10 @@ server on `127.0.0.1:1025` (e.g. Mailpit) and Valkey on `localhost:6379`.
 Stored secrets (authenticator apps, webhook secrets, private signing keys)
 are encrypted with `@funduslabs/secrets`, bound to their tenant and row;
 each `encryptionKeys` is a key ring (`active` key id, `keys` by id), so a
-new key can be added and made active while older keys still decrypt. The service needs
+new key can be added and made active while older keys still decrypt.
+Ciphertexts written before `encryptionKeys` (the `<iv>.<tag>.<ciphertext>`
+format of `encryptionKey`) are not read: recreate local databases from that
+time (ADR 0015). The service needs
 PostgreSQL, SpiceDB (HTTP API) and Valkey; it starts while they are unreachable and
 becomes ready once it has migrated the database, read the products'
 manifests and written the composed SpiceDB schema (retried every

@@ -14,6 +14,7 @@ import {
   reEncryptSecret,
   redactSecrets,
   type SecretProvider,
+  type SecretReference,
   secretReferenceSchema,
 } from "./index.ts";
 
@@ -33,10 +34,29 @@ describe("createKeyRing and keyRingSchema", () => {
   });
 
   it("rejects an active key outside the ring, malformed ids and keys", () => {
-    expect(() => createKeyRing({ active: "k9", keys: { k1: KEY_1 } })).toThrow(/active key "k9"/);
+    expect(() => createKeyRing({ active: "k9", keys: { k1: KEY_1 } })).toThrow(/active: Must be the id/);
     expect(() => createKeyRing({ active: "a.b", keys: { "a.b": KEY_1 } })).toThrow(/keys\.a\.b: A key id/);
     expect(() => createKeyRing({ active: "k1", keys: { k1: "c2hvcnQ=" } })).toThrow(/base64 of 32 bytes/);
     expect(() => createKeyRing({ active: "k1", keys: {} })).toThrow(/At least one key/);
+  });
+
+  it("never repeats a configured value in a message, e.g. a key put into active by mistake", () => {
+    let message = "";
+    try {
+      createKeyRing({ active: KEY_2, keys: { k1: KEY_1 } });
+    } catch (error) {
+      message = JSON.stringify(error) + String(error);
+    }
+    expect(message).toMatch(/active/);
+    expect(message).not.toContain(KEY_2);
+    const result = keyRingSchema.safeParse({ active: KEY_2, keys: { k1: KEY_1 } });
+    expect(JSON.stringify(result.error?.issues)).not.toContain(KEY_2);
+  });
+
+  it("refuses the same key under two ids", () => {
+    expect(() => createKeyRing({ active: "k2", keys: { k1: KEY_1, k2: KEY_1 } })).toThrow(
+      /keys\.k2: Every key id needs its own/,
+    );
   });
 
   it("parses a configured key ring into a working key ring", () => {
@@ -82,10 +102,12 @@ describe("encryptSecret and decryptSecret", () => {
     );
   });
 
-  it("refuses a ciphertext whose key id was changed to another key of the ring", () => {
-    const ciphertext = encryptSecret({ keyRing: ringV2, plaintext: "x", associatedData: ROW });
-    const relabelled = ciphertext.replace(/^v1\.k2\./, "v1.k1.");
-    expect(() => decryptSecret({ keyRing: ringV2, ciphertext: relabelled, associatedData: ROW })).toThrow(
+  it("authenticates the key id: relabelled, the same key bytes do not decrypt", () => {
+    const ringA = createKeyRing({ active: "a", keys: { a: KEY_1 } });
+    const ringB = createKeyRing({ active: "b", keys: { b: KEY_1 } });
+    const ciphertext = encryptSecret({ keyRing: ringA, plaintext: "x", associatedData: ROW });
+    const relabelled = ciphertext.replace(/^v1\.a\./, "v1.b.");
+    expect(() => decryptSecret({ keyRing: ringB, ciphertext: relabelled, associatedData: ROW })).toThrow(
       expect.objectContaining({ code: "secret_decryption_failed" }),
     );
   });
@@ -260,6 +282,29 @@ describe("createSecretResolver", () => {
     });
   });
 
+  it("applies the grammar to parsed references too, before a provider sees them", async () => {
+    let calls = 0;
+    const counting: SecretProvider<"vault"> = {
+      scheme: "vault",
+      resolve: () => {
+        calls += 1;
+        return Promise.resolve({ value: "v" });
+      },
+    };
+    const resolver = createSecretResolver([counting]);
+    for (const reference of [
+      { scheme: "vault", mount: "kv", path: "", field: "key" },
+      { scheme: "vault", mount: "kv", path: "../other", field: "key" },
+      { scheme: "vault", mount: "kv", path: "app", field: "key?x=1" },
+      { scheme: "other", mount: "kv" },
+    ]) {
+      await expect(
+        resolver.resolve(reference as unknown as SecretReference, { tenantId: "ten_a" }),
+      ).rejects.toMatchObject({ code: "invalid_secret_reference" });
+    }
+    expect(calls).toBe(0);
+  });
+
   it("refuses two providers for one scheme", () => {
     expect(() => createSecretResolver([vault, vault])).toThrow(/Two secret providers/);
   });
@@ -291,7 +336,26 @@ describe("redactSecrets", () => {
     expect(redactSecrets("abc123", { secrets: ["abc123"] })).toBe("[REDACTED]");
   });
 
-  it("keeps cycles and values that are not plain objects", () => {
+  it("turns errors and other objects into redacted plain data", () => {
+    const error = Object.assign(new Error("call with abc123 failed"), { token: "abc123", status: 401 });
+    const output = JSON.stringify(redactSecrets({ error }, { secrets: ["abc123"] }));
+    expect(output).not.toContain("abc123");
+    expect(output).toContain('"token":"[REDACTED]"');
+    expect(output).toContain('"message":"call with [REDACTED] failed"');
+    expect(output).toContain('"status":401');
+
+    class Connection {
+      readonly refreshToken = "r3fresh";
+      readonly name = "github";
+    }
+    const withJson = { toJSON: () => ({ apiKey: "k3y" }) };
+    const redacted = JSON.stringify(redactSecrets([new Connection(), withJson, Buffer.from("raw")]));
+    expect(redacted).toBe(
+      '[{"refreshToken":"[REDACTED]","name":"github"},{"apiKey":"[REDACTED]"},"[REDACTED]"]',
+    );
+  });
+
+  it("keeps cycles and dates", () => {
     const at = new Date(0);
     const cyclic: Record<string, unknown> = { at, token: "t" };
     cyclic["self"] = cyclic;

@@ -19,7 +19,7 @@ const ACTOR_TYPES = new Set(["user", "service_account", "product", "operator", "
  * `201` (accepted) and `200` (accepted earlier) with the event's id count
  * as delivered. The actor goes without `displayName`, since event data
  * carries ids, never names (ADR G-0012 §9.1); a `pseudonymous` actor keeps
- * its marker (ADR 0013).
+ * its marker (ADR 0015).
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {

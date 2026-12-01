@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * A pseudonym (ADR 0013): `psn_` and 26 characters of lowercase Crockford
+ * A pseudonym (ADR 0015): `psn_` and 26 characters of lowercase Crockford
  * base32.
  */
 const PSEUDONYM_PATTERN = /^psn_[0-9a-hjkmnp-tv-z]{26}$/u;
@@ -9,7 +9,7 @@ const PSEUDONYM_PATTERN = /^psn_[0-9a-hjkmnp-tv-z]{26}$/u;
 /**
  * The `actor` of the OpenAPI component `FundusEvent`. An actor marked
  * `pseudonymous` is a `user` whose `id` is a pseudonym, without `act`
- * (ADR 0013).
+ * (ADR 0015).
  */
 export const actorSchema = z
   .object({
@@ -17,7 +17,7 @@ export const actorSchema = z
     id: z.string().optional(),
     act: z.string().optional(),
     /**
-     * `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013).
+     * `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015).
      */
     pseudonymous: z.boolean().optional(),
   })

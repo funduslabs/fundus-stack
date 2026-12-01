@@ -1,4 +1,4 @@
-import { parseCiphertext } from "./ciphertextFormat.ts";
+import { parseCiphertext } from "./parseCiphertext.ts";
 import type { NeedsReEncryptionInput } from "./interfaces/NeedsReEncryptionInput.ts";
 
 /**

@@ -6,7 +6,7 @@ export interface Actor {
   id: string;
   displayName?: string;
   /**
-   * `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013). Only a
+   * `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015). Only a
    * `user` actor carries it, without `displayName`.
    */
   pseudonymous?: boolean;

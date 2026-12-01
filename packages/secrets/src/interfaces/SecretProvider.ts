@@ -1,6 +1,7 @@
 import type { ResolvedSecret } from "./ResolvedSecret.ts";
-import type { SecretReference, SecretScheme } from "./SecretReference.ts";
+import type { SecretReference } from "./SecretReference.ts";
 import type { SecretResolveContext } from "./SecretResolveContext.ts";
+import type { SecretScheme } from "./SecretScheme.ts";
 
 /**
  * Resolves the secret references of one scheme against an external store
@@ -16,6 +17,3 @@ export interface SecretProvider<TScheme extends SecretScheme = SecretScheme> {
     context: SecretResolveContext,
   ): Promise<ResolvedSecret>;
 }
-
-/** A provider of any scheme. */
-export type AnySecretProvider = { [TScheme in SecretScheme]: SecretProvider<TScheme> }[SecretScheme];
