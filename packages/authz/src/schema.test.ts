@@ -69,6 +69,11 @@ describe("schemaFragmentProblemOf", () => {
     expect(schemaFragmentProblemOf({ namespace: "notes", fragment })).toBeUndefined();
   });
 
+  it("accepts Windows line ends and semicolons between blocks", () => {
+    const fragment = `${notebook};\n${notebook.replaceAll("notebook", "folder")};`.replaceAll("\n", "\r\n");
+    expect(schemaFragmentProblemOf({ namespace: "notes", fragment })).toBeUndefined();
+  });
+
   it("accepts a fragment that follows the rules, and an empty one", () => {
     expect(schemaFragmentProblemOf({ namespace: "notes", fragment: notebook })).toBeUndefined();
     expect(schemaFragmentProblemOf({ namespace: "notes", fragment: "\n" })).toBeUndefined();
@@ -169,6 +174,11 @@ describe("schemaFragmentProblemOf", () => {
     [
       "nested braces in a caveat",
       "caveat notes/a(v map<string, int>) { v == {1: 2} }",
+      "its SpiceDB schema cannot be read",
+    ],
+    [
+      "a carriage return that ends a comment for SpiceDB",
+      "// note\rdefinition wiki/page {\n  relation tenant: tenant\n}",
       "its SpiceDB schema cannot be read",
     ],
     ["text outside a definition", `use expiration\n${notebook}`, "its SpiceDB schema cannot be read"],

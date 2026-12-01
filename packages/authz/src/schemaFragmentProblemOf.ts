@@ -37,17 +37,20 @@ const UNREADABLE = "its SpiceDB schema cannot be read";
  * `relation tenant: tenant`; and every permission ends with
  * `& tenant->member` with no `+` or `-` outside parentheses before it, so
  * the gate applies to the whole expression whatever the operator
- * precedence. The check refuses rather than guesses: string literals,
- * nested braces and anything else it does not read make the fragment
- * unreadable. An empty fragment follows the rules.
+ * precedence. The check refuses rather than guesses: a lone carriage
+ * return (SpiceDB ends a `//` comment there), string literals, nested
+ * braces and anything else it does not read make the fragment unreadable;
+ * `;` between blocks is allowed. An empty fragment follows the rules.
  */
 export function schemaFragmentProblemOf(input: SchemaFragment): string | undefined {
-  let rest = input.fragment.replaceAll(COMMENT_PATTERN, " ").trim();
+  const text = input.fragment.replaceAll("\r\n", "\n");
+  if (text.includes("\r")) return UNREADABLE;
+  let rest = text.replaceAll(COMMENT_PATTERN, " ").replace(/^[\s;]+/u, "");
   if (LITERAL_PATTERN.test(rest)) return UNREADABLE;
   while (rest !== "") {
     const block = BLOCK_PATTERN.exec(rest);
     if (block === null) return UNREADABLE;
-    const [text, kind = "", name = "", body = ""] = block;
+    const [, kind = "", name = "", body = ""] = block;
     const local = name.startsWith(`${input.namespace}/`) ? name.slice(input.namespace.length + 1) : "";
     if (!LOCAL_NAME_PATTERN.test(local)) {
       return `the ${kind} ${name} is outside ${input.namespace}/`;
@@ -56,7 +59,7 @@ export function schemaFragmentProblemOf(input: SchemaFragment): string | undefin
       const problem = definitionProblemOf(name, body);
       if (problem !== undefined) return problem;
     }
-    rest = rest.slice(text.length).trim();
+    rest = rest.slice(block[0].length).replace(/^[\s;]+/u, "");
   }
   return undefined;
 }

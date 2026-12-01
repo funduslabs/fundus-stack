@@ -35,7 +35,7 @@ export async function createServiceDatabase(input: ServiceDatabaseInput): Promis
       }
       await sql.unsafe(`grant create on database ${identifierOf(database)} to ${identifierOf(owner.user)}`);
     } catch (error) {
-      await sql.unsafe(`drop database ${identifierOf(database)}`);
+      await sql.unsafe(`drop database ${identifierOf(database)} with (force)`);
       for (const user of created) await sql.unsafe(`drop role ${identifierOf(user)}`);
       throw error;
     }
