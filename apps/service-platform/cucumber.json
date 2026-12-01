@@ -3,6 +3,7 @@
     "paths": ["features/**/*.feature"],
     "import": ["test/support/hooks.ts", "test/steps/**/*.ts"],
     "format": ["progress"],
-    "strict": true
+    "strict": true,
+    "parallel": 4
   }
 }
