@@ -106,9 +106,10 @@ One file, `fundus.config.yaml`, configures the whole installation. It is
 mounted into every container; each deployable validates it with the schema
 from `@funduslabs/config` and reads only its own section.
 
-- Products are listed as `{ slug, origin }`. The platform derives routes,
-  proxy targets and its Content Security Policy from the list; nothing else
-  can be loaded.
+- Products are listed as `{ slug, origin }`. The platform derives routes and
+  proxy targets from the list; nothing else can be loaded. Browsers never
+  reach a product origin: the platform serves module assets itself, so the
+  Content Security Policy is `script-src 'self'`.
 - Webhook subscribers are listed per deployable.
 - `tenancy.mode` is `single` or `multi`.
 - Secrets are never in the file, only referenced (`${env:NAME}` or a file path).
@@ -117,9 +118,15 @@ from `@funduslabs/config` and reads only its own section.
 
 - `module-platform` is the only host. It owns the router, layout, navigation,
   login screens, administration and plugin slots.
-- `module-<slug>` is a remote named `fundus_<slug_snake>`. It exposes
-  `./routes`, which calls `defineRoutes(parentRoute)` from
-  `@funduslabs/module-sdk` and returns lazily loaded TanStack Router routes.
+- `module-<slug>` is a remote named `fundus_<slug_snake>`, built with the
+  `@funduslabs/build` preset. Its `./routes` default-exports
+  `defineRoutes((parentRoute) => routes, { translations })` from
+  `@funduslabs/module-sdk`; the routes are relative to `/<slug>` and load
+  lazily. Loaders get the platform object from the router context.
+- The product image serves the build below `/module/`; the platform serves it
+  to signed-in browsers at `/_modules/<slug>/<version>/…` (static files only,
+  no credentials forwarded). Remotes are trusted code: the module rules are
+  enforced by the build preset, lint and review.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
   `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)). Today it has id, version,
   routes, permissions, SpiceDB schema fragment, event types, OAuth resources
@@ -148,8 +155,8 @@ from `@funduslabs/config` and reads only its own section.
   install. `multi` mode allows tenant sign-up. Both are the same code.
 - Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
   the tenant from the `Host` header.
-- The operator enables products per tenant; tenant admins grant them to users
-  and teams.
+- Tenants acquire product licenses themselves; tenant admins decide who uses
+  a product through its `<namespace>.use` permission (ADR G-0012 §6.6, §12).
 
 ## Identity and requests
 
