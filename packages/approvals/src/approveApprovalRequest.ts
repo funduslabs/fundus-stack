@@ -1,0 +1,17 @@
+import type { Result } from "@funduslabs/core";
+import { recordDecision } from "./recordDecision.ts";
+import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
+import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
+import type { DecideApprovalRequestInput } from "./interfaces/DecideApprovalRequestInput.ts";
+
+/**
+ * Records an approval. The change is `approved` once the policy's number of
+ * different approvers is reached, `approval_recorded` before that. Fails
+ * with `tenant_mismatch`, `request_closed`, `request_expired`,
+ * `approver_is_requester` (four eyes), `already_decided` or `reason_required`.
+ */
+export function approveApprovalRequest(
+  input: DecideApprovalRequestInput,
+): Result<ApprovalChange, ApprovalFailure> {
+  return recordDecision({ ...input, outcome: "approved" });
+}
