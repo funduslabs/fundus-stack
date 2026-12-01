@@ -30,6 +30,10 @@ export const eventsAttributesSchema = z.object({
       type: z.enum(["user", "service_account", "product", "operator", "system"]).optional(),
       id: z.string().optional(),
       act: z.string().optional(),
+      /**
+       * `true`: the user in `id` (or `act`) is a pseudonym, not a user id (ADR 0013).
+       */
+      pseudonymous: z.boolean().optional(),
     })
     .optional(),
   occurredAt: timestampSchema.optional(),

@@ -30,6 +30,20 @@ Feature: Deliver an event of a product
     And the delivery value "/tenantId" is "{acme.id}"
     And the delivery value "/data/notebookId" is "nbk_1"
 
+  Scenario: A pseudonymised event keeps its pseudonym and marker on the way to the webhooks
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "notes.*"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "pseudonymous": true }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" } } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/actor/pseudonymous" is "true"
+    And the response matches the documented schema
+    And the webhook receiver receives a delivery of "notes.notebook.created" whose "/id" is "evt_{scenario}"
+    And the delivery value "/actor/id" is "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p"
+    And the delivery value "/actor/pseudonymous" is "true"
+
   Scenario: Events of a product whose license gives no access reach no webhook
     Given "olga" is signed in as an operator
     And "alice" subscribed the webhook receiver of tenant "acme" to "*"

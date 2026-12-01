@@ -196,6 +196,12 @@ Every product MUST:
 
 - `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
   `actor`, `occurredAt`, `data` and an optional `audience`.
+- Usage by people is pseudonymised (ADR 0013): the actor is
+  `{ type: "user", id: "psn_…", pseudonymous: true }`, and neither `data`
+  nor `audience` names the person. Each product keeps the encrypted mapping
+  per tenant; re-identification needs a four-eyes approval, and
+  `user.deleted` deletes the mapping row. Administrative actions keep the
+  real actor.
 - Every state change writes an event to the product's outbox in the same
   transaction. The dispatcher of `@funduslabs/events-server` delivers it as a
   signed Standard Webhook to the subscribers in `fundus.config.yaml`, at least
@@ -249,7 +255,7 @@ Every product MUST:
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                  |
 | `@funduslabs/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                                                                                                                   |
 | `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                                                                                       |
-| `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                                                                                                |
+| `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval (ADR 0013)                                                                                                                                                     |
 | `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                           |
 | `@funduslabs/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                                                                                                                        |
 | `@funduslabs/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                                                                                                           |
@@ -267,7 +273,7 @@ the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@funduslabs/core`): `id`, `type`
   (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
-  `actor`, `occurredAt`, `data`, `audience` (planned).
+  `actor` (optionally `pseudonymous`, ADR 0013), `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
   shared singletons and the version policy.

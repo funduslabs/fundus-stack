@@ -51,6 +51,11 @@ defineRouteMeta({
                   },
                   id: { type: "string" },
                   act: { type: "string" },
+                  pseudonymous: {
+                    type: "boolean",
+                    description:
+                      "`true`: the user in `id` (or `act`) is a pseudonym, not a user id (ADR 0013).",
+                  },
                 },
               },
               occurredAt: { $ref: "#/components/schemas/Timestamp" },

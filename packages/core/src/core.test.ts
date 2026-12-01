@@ -90,4 +90,15 @@ describe("createEvent", () => {
     expect(event.occurredAt).toBe("2026-01-01T00:00:00.000Z");
     expect(event.data).toEqual({ method: "oidc" });
   });
+
+  it("keeps the marker of a pseudonymous actor", () => {
+    const event = createEvent({
+      type: "mcp_gateway.tool_called",
+      source: "fundus-mcp-gateway",
+      tenantId: "acme",
+      actor: { type: "user", id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true },
+      data: {},
+    });
+    expect(event.actor).toEqual({ type: "user", id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true });
+  });
 });
