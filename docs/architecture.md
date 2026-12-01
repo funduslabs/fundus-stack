@@ -123,9 +123,10 @@ from `@funduslabs/config` and reads only its own section.
   `defineRoutes((parentRoute) => routes, { translations })` from
   `@funduslabs/module-sdk`; the routes are relative to `/<slug>` and load
   lazily. Loaders get the platform object from the router context.
-- The product image serves the build below `/module/`; the platform serves it
-  to signed-in browsers at `/_modules/<slug>/<version>/…` (static files only,
-  no credentials forwarded). Remotes are trusted code: the module rules are
+- The product image serves the build below `/module/<version>/`; the
+  platform serves it at `/_modules/<slug>/<version>/…` only to users who may
+  use the product and only for the accepted version (static files, no
+  credentials forwarded). Remotes are trusted code: the module rules are
   enforced by the build preset, lint and review.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
   `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)). Today it has id, version,
