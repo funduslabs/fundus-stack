@@ -1,5 +1,5 @@
-import { pageRowsInMemory, parseFilters, readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { pageRowsInMemory, parseFilters, readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import {
   catalogPermissions,
   hasTenantPermission,

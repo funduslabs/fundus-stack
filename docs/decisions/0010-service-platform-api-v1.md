@@ -296,7 +296,7 @@ domains.
 
 ## Consequences
 
-- `@fundusstack/platform-sdk` and `module-platform` are built against the
+- `@funduslabs/platform-sdk` and `module-platform` are built against the
   OpenAPI documents before `service-platform` exists; the documents are the
   review surface for this API.
 - Once every operation is a Nitro route of `service-platform`, its

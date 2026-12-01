@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 
 /**
  * The `404` of a resource that is missing or that the principal may not

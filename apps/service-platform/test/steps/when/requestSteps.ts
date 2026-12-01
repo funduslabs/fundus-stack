@@ -6,7 +6,7 @@
  * a GET repeated until a value is reached, and waiting for time-based
  * behaviour (durations are short in tests).
  */
-import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, waitUntil } from "@funduslabs/testing";
 import { setTimeout as sleep } from "node:timers/promises";
 import { When } from "@cucumber/cucumber";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";

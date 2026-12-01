@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
 import type { IdempotentRunInput } from "./interfaces/IdempotentRunInput.ts";
 import { replayResponse } from "./replayResponse.ts";

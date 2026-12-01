@@ -1,4 +1,4 @@
-import { createLogger } from "@fundusstack/core";
+import { createLogger } from "@funduslabs/core";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";

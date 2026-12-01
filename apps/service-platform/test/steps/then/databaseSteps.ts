@@ -3,7 +3,7 @@
  * the service migrated, its roles, row-level security, composite keys and
  * the outbox, and that tokens are stored hashed.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@funduslabs/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";

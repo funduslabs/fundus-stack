@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { toListLinks } from "../mappers/toListLinks.ts";
 import { listAuthorizedResourceIds } from "../services/listAuthorizedResourceIds.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

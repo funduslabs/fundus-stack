@@ -1,4 +1,4 @@
-import { createErrorHandler } from "@fundusstack/server";
+import { createErrorHandler } from "@funduslabs/server";
 import { defineErrorHandler, type H3Event } from "nitro";
 import { readApplicationContext } from "./readApplicationContext.ts";
 

@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

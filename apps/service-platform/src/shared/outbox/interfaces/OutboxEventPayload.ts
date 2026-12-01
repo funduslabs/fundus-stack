@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 
 /**
  * An outbox message that carries the `FundusEvent` of a state change.

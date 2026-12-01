@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { Logger } from "@funduslabs/core";
 import type { OperationResult } from "./OperationResult.ts";
 import type { ResponseDefinition } from "../../interfaces/ResponseDefinition.ts";
 

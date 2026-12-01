@@ -1,4 +1,4 @@
-import { durationSchema } from "@fundusstack/config";
+import { durationSchema } from "@funduslabs/config";
 import { z } from "zod";
 import { productConfigSchema } from "./productConfigSchema.ts";
 

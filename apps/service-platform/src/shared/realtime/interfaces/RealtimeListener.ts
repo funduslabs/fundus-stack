@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@fundusstack/core";
+import type { FundusEvent } from "@funduslabs/core";
 
 /**
  * Receives the realtime events of one tenant on this replica.

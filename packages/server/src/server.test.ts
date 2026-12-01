@@ -1,5 +1,5 @@
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
   applySparseFieldsets,

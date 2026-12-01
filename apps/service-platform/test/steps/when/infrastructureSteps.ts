@@ -3,7 +3,7 @@
  * service: dependencies that stop answering, and extra replicas of the
  * service. The `After` hook undoes them.
  */
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort } from "@funduslabs/testing";
 import { When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

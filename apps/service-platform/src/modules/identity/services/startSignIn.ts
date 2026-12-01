@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { createEmailCode, createOpaqueToken, hashCode, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enforceRateLimit } from "../../../shared/rateLimits/index.ts";

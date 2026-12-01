@@ -1,4 +1,4 @@
-import type { ErrorFormat } from "@fundusstack/server";
+import type { ErrorFormat } from "@funduslabs/server";
 import type { SecurityScheme } from "./SecurityScheme.ts";
 import type { ServerVariable } from "./ServerVariable.ts";
 

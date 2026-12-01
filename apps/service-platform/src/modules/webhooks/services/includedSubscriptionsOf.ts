@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { JsonApiResource } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { IncludedSubscriptionsInput } from "../interfaces/IncludedSubscriptionsInput.ts";
 import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";

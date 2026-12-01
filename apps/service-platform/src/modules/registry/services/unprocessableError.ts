@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 
 /**
  * The `422` `validation_failed` of one member of the request document.

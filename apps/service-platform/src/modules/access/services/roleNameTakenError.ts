@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 
 /**
  * The `409` `role_name_taken` of a name another role of the organization has.

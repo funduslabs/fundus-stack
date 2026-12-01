@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@fundusstack/authz";
+import { checkBulkPermissions } from "@funduslabs/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";

@@ -1,4 +1,4 @@
-import type { Relationship } from "@fundusstack/authz";
+import type { Relationship } from "@funduslabs/authz";
 import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 

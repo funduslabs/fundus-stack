@@ -1,5 +1,5 @@
 /**
- * @file Public API of `@fundusstack/events-server`: delivering a service's
+ * @file Public API of `@funduslabs/events-server`: delivering a service's
  * events (ADR G-0011 §8): the outbox dispatch step and background polling
  * loops, and Standard Webhooks (signing, secrets, posting with protection
  * against server-side request forgery, and verifying on the receiving

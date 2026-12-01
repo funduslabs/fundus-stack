@@ -1,5 +1,5 @@
-import type { ObjectReference } from "@fundusstack/authz";
-import type { EventAudience } from "@fundusstack/core";
+import type { ObjectReference } from "@funduslabs/authz";
+import type { EventAudience } from "@funduslabs/core";
 import { hasResourcePermission, subjectOf } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 

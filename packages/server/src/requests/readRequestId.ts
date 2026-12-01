@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 
 const REQUEST_ID_PATTERN = /^[\w.:-]{1,128}$/;
 

@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import {
   assertTenantPermission,
   hasTenantPermission,

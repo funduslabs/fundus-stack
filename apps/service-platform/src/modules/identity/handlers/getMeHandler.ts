@@ -3,7 +3,7 @@ import {
   createResourceDocument,
   parseFieldsets,
   type OperationResult,
-} from "@fundusstack/server";
+} from "@funduslabs/server";
 import {
   requestedIncludes,
   singleUserIncludes,

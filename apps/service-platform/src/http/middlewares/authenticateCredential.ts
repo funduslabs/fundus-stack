@@ -1,4 +1,4 @@
-import { readBearerToken, readCookie } from "@fundusstack/server";
+import { readBearerToken, readCookie } from "@funduslabs/server";
 import {
   authenticateProductJwt,
   authenticateSession,

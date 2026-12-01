@@ -1,4 +1,4 @@
-import type { FundusError } from "@fundusstack/core";
+import type { FundusError } from "@funduslabs/core";
 import type { ErrorDetails } from "./interfaces/ErrorDetails.ts";
 
 /**

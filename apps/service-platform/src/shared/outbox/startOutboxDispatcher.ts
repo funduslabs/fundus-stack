@@ -1,4 +1,4 @@
-import { type PollingWorker, startPollingWorker } from "@fundusstack/events-server";
+import { type PollingWorker, startPollingWorker } from "@funduslabs/events-server";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { dispatchOutboxBatch } from "./dispatchOutboxBatch.ts";
 

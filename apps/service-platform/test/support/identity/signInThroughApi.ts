@@ -1,4 +1,4 @@
-import { deleteMail, waitForMail } from "@fundusstack/testing";
+import { deleteMail, waitForMail } from "@funduslabs/testing";
 import { callAsClient } from "../http/callAsClient.ts";
 import type { AuthenticatorApp } from "../interfaces/AuthenticatorApp.ts";
 import type { SignInFlowInput } from "../interfaces/SignInFlowInput.ts";

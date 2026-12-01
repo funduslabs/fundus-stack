@@ -1,4 +1,4 @@
-import { lookupResources } from "@fundusstack/authz";
+import { lookupResources } from "@funduslabs/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermittedResourcesInput } from "./interfaces/PermittedResourcesInput.ts";

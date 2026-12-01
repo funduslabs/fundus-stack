@@ -1,6 +1,6 @@
-import { isForbiddenAddress } from "@fundusstack/events-server";
+import { isForbiddenAddress } from "@funduslabs/events-server";
 import { isIP } from "node:net";
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
 

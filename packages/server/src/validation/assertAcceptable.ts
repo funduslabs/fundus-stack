@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { acceptsMediaType } from "../jsonApi/acceptsMediaType.ts";
 import type { AcceptCheckInput } from "./interfaces/AcceptCheckInput.ts";
 

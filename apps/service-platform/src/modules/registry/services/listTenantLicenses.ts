@@ -1,5 +1,5 @@
-import { pageRowsInMemory, parseFilters, readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { pageRowsInMemory, parseFilters, readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { License } from "../interfaces/License.ts";

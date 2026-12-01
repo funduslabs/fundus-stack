@@ -1,5 +1,5 @@
-import { parseFilters, readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { parseFilters, readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

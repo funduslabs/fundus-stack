@@ -1,4 +1,4 @@
-import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
+import type { HttpExchange, MailMessage, ServiceProcess } from "@funduslabs/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";

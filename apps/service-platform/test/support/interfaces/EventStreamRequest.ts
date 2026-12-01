@@ -1,4 +1,4 @@
-import type { SentRequest } from "@fundusstack/testing";
+import type { SentRequest } from "@funduslabs/testing";
 
 /**
  * A request that opens an event stream.

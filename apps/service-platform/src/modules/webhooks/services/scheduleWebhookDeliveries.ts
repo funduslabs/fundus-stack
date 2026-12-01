@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { EventConsumer } from "../../../shared/outbox/index.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";

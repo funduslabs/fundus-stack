@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@fundusstack/authz";
+import type { SubjectReference } from "@funduslabs/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 
 /**

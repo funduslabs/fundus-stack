@@ -1,5 +1,5 @@
 ---
-"@fundusstack/ui": minor
+"@funduslabs/ui": minor
 ---
 
 Add notched panels (ADR 0012): a `notch` utility that cuts the top-right corner

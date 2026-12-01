@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInRealm } from "../interfaces/SignInRealm.ts";
 import { servesOperators } from "./servesOperators.ts";

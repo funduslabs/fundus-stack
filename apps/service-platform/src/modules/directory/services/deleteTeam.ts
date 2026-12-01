@@ -1,4 +1,4 @@
-import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { assertIfMatch, computeEtag } from "@funduslabs/server";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {

@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import type { BodyValidationErrorInput } from "@fundusstack/server";
+import { FundusError } from "@funduslabs/core";
+import type { BodyValidationErrorInput } from "@funduslabs/server";
 
 /**
  * The error code the RFCs prescribe for a body that does not match the

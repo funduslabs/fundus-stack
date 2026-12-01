@@ -1,4 +1,4 @@
-import type { IdempotencyRecord, IdempotencyStore } from "@fundusstack/server";
+import type { IdempotencyRecord, IdempotencyStore } from "@funduslabs/server";
 import type { Valkey } from "iovalkey";
 
 /** Prefix of the Valkey keys of `Idempotency-Key` records; the scoped key follows. */

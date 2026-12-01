@@ -1,4 +1,4 @@
-import type { ReadRelationshipsFilter } from "@fundusstack/authz";
+import type { ReadRelationshipsFilter } from "@funduslabs/authz";
 import type { ListRelationshipsQuery } from "../interfaces/ListRelationshipsQuery.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 

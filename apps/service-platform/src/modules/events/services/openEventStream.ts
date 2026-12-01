@@ -1,4 +1,4 @@
-import { splitList } from "@fundusstack/server";
+import { splitList } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";

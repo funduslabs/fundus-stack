@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ResolveTeamMembersInput } from "../interfaces/ResolveTeamMembersInput.ts";
 import type { TeamMemberReference } from "../interfaces/TeamMemberReference.ts";

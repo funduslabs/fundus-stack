@@ -1,5 +1,5 @@
-import type { DeleteRelationshipsInput } from "@fundusstack/authz";
-import { createId } from "@fundusstack/core";
+import type { DeleteRelationshipsInput } from "@funduslabs/authz";
+import { createId } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";
 

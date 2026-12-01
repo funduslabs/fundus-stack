@@ -1,5 +1,5 @@
-import { createWebhookSecret } from "@fundusstack/events-server";
-import { createId } from "@fundusstack/core";
+import { createWebhookSecret } from "@funduslabs/events-server";
+import { createId } from "@funduslabs/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { encryptSecret } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

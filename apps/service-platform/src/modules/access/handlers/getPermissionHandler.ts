@@ -3,7 +3,7 @@ import {
   createResourceDocument,
   parseFieldsets,
   type OperationResult,
-} from "@fundusstack/server";
+} from "@funduslabs/server";
 import { toPermissionResource } from "../mappers/toPermissionResource.ts";
 import { readPermission } from "../services/readPermission.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

@@ -3,7 +3,7 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
-} from "@fundusstack/server";
+} from "@funduslabs/server";
 import { toTenantResource } from "../mappers/toTenantResource.ts";
 import { listTenants } from "../services/listTenants.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

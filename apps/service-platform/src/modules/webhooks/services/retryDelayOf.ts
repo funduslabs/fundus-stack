@@ -1,4 +1,4 @@
-import { exponentialBackoff } from "@fundusstack/events-server";
+import { exponentialBackoff } from "@funduslabs/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 
 /**

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { decodeCursor } from "./decodeCursor.ts";
 import type { CursorPage } from "./interfaces/CursorPage.ts";
 import type { PageQuery } from "./interfaces/PageQuery.ts";

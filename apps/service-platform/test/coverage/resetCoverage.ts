@@ -3,7 +3,7 @@
  * and the V8 coverage of earlier runs, so the gate and the line coverage
  * count only this run.
  */
-import { resetCoverage } from "@fundusstack/testing";
+import { resetCoverage } from "@funduslabs/testing";
 import { coverageDirectory } from "../support/coverageDirectory.ts";
 
 resetCoverage(coverageDirectory);

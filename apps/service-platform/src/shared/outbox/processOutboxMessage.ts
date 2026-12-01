@@ -1,4 +1,4 @@
-import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
+import { deleteRelationships, writeRelationships } from "@funduslabs/authz";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import type { ClaimedOutboxMessage } from "./interfaces/ClaimedOutboxMessage.ts";
 

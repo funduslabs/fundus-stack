@@ -2,7 +2,7 @@
  * @file `Then` steps on open event streams: which events a principal's
  * stream received, their values, and when the service ends it.
  */
-import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, waitUntil } from "@funduslabs/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";

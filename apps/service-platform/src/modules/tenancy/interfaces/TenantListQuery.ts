@@ -1,4 +1,4 @@
-import type { SortField } from "@fundusstack/server";
+import type { SortField } from "@funduslabs/server";
 
 /**
  * One page of tenants to read.

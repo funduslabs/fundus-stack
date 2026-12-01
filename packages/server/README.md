@@ -1,4 +1,4 @@
-# @fundusstack/server
+# @funduslabs/server
 
 The HTTP layer of a Fundus service on Nitro file routing and h3
 ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §2 and §7):

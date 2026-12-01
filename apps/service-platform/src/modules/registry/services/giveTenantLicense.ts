@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@fundusstack/core";
+import { createId, FundusError } from "@funduslabs/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {

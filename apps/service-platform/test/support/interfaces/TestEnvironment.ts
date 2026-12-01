@@ -1,4 +1,4 @@
-import type { ServiceProcess } from "@fundusstack/testing";
+import type { ServiceProcess } from "@funduslabs/testing";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "../../stubs/interfaces/WebhookReceiver.ts";
 import type { StartedContainers } from "./StartedContainers.ts";

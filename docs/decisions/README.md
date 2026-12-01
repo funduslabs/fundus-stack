@@ -11,7 +11,7 @@ the [workspace repository](https://github.com/funduslabs/workspace/blob/main/doc
 | #    | Decision                                                                       | Status                      |
 | ---- | ------------------------------------------------------------------------------ | --------------------------- |
 | 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)                             | accepted, amended by G-0011 |
-| 0007 | [Design system in @fundusstack/ui](./0007-design-system.md)                    | proposed                    |
+| 0007 | [Design system in @funduslabs/ui](./0007-design-system.md)                     | proposed                    |
 | 0009 | [Flat, warm visual language](./0009-flat-warm-visual-language.md)              | proposed                    |
 | 0010 | [service-platform API v1](./0010-service-platform-api-v1.md)                   | accepted, amended by G-0013 |
 | 0011 | [OAuth 2.1 and OIDC on our own code](./0011-oauth-and-oidc-on-own-code.md)     | accepted, amended by G-0013 |

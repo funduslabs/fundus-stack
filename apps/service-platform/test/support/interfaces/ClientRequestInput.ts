@@ -1,4 +1,4 @@
-import type { SentRequest } from "@fundusstack/testing";
+import type { SentRequest } from "@funduslabs/testing";
 import type { TestClient } from "./TestClient.ts";
 
 /**

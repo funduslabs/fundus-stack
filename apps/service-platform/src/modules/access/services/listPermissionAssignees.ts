@@ -1,4 +1,4 @@
-import type { ListPage } from "@fundusstack/server";
+import type { ListPage } from "@funduslabs/server";
 import {
   hasTenantPermission,
   notFoundError,

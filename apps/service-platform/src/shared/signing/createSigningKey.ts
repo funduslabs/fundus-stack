@@ -1,4 +1,4 @@
-import { createId } from "@fundusstack/core";
+import { createId } from "@funduslabs/core";
 import { exportJWK, generateKeyPair } from "jose";
 import { encryptSecret } from "../crypto/index.ts";
 import type { NewSigningKey } from "./interfaces/NewSigningKey.ts";

@@ -1,5 +1,5 @@
-import { readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AssigneePageInput } from "../interfaces/AssigneePageInput.ts";
 import type { Assignment } from "../interfaces/Assignment.ts";

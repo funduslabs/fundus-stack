@@ -2,7 +2,7 @@
  * @file `Then` steps that read mail from Mailpit: sign-in codes,
  * invitations. Addresses are per scenario (`mailAddressOf`).
  */
-import { interpolate, readMail, searchMails, waitForMail, waitUntil } from "@fundusstack/testing";
+import { interpolate, readMail, searchMails, waitForMail, waitUntil } from "@funduslabs/testing";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,5 +1,5 @@
-import { parseFilters, parseInclude, readListPage } from "@fundusstack/server";
-import type { ListPage } from "@fundusstack/server";
+import { parseFilters, parseInclude, readListPage } from "@funduslabs/server";
+import type { ListPage } from "@funduslabs/server";
 import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
 import { hasTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

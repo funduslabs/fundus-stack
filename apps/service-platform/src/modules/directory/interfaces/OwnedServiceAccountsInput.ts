@@ -1,4 +1,4 @@
-import type { Actor } from "@fundusstack/core";
+import type { Actor } from "@funduslabs/core";
 
 /**
  * The service accounts of a deactivated owner that are suspended.

@@ -1,4 +1,4 @@
-import { startMailpit, startSpiceDb, startValkey } from "@fundusstack/testing";
+import { startMailpit, startSpiceDb, startValkey } from "@funduslabs/testing";
 import type { StartedContainers } from "../interfaces/StartedContainers.ts";
 import { startPostgres } from "./startPostgres.ts";
 

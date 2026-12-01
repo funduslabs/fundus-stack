@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { evaluatePermissions } from "../services/evaluatePermissions.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";

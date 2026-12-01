@@ -1,4 +1,4 @@
-import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { assertIfMatch, computeEtag } from "@funduslabs/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";

@@ -1,5 +1,5 @@
 import { STATUS_CODES } from "node:http";
-import type { FundusError } from "@fundusstack/core";
+import type { FundusError } from "@funduslabs/core";
 import type { ErrorDetail } from "./interfaces/ErrorDetail.ts";
 import type { ErrorDocument } from "./interfaces/ErrorDocument.ts";
 import type { ErrorObject } from "./interfaces/ErrorObject.ts";

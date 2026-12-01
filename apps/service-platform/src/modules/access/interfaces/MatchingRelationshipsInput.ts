@@ -1,4 +1,4 @@
-import type { ReadRelationshipsInput } from "@fundusstack/authz";
+import type { ReadRelationshipsInput } from "@funduslabs/authz";
 
 /**
  * A relationship read of the authorisation API, optionally limited to the

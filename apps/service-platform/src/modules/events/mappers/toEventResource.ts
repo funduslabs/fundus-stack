@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@fundusstack/server";
+import type { JsonApiResource } from "@funduslabs/server";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 import { eventSourceOf } from "./eventSourceOf.ts";
 

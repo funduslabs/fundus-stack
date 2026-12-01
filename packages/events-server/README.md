@@ -1,4 +1,4 @@
-# @fundusstack/events-server
+# @funduslabs/events-server
 
 Event delivery for Fundus services (ADR G-0011 §8): the outbox dispatch step,
 background polling loops and Standard Webhooks. The service owns its outbox

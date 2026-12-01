@@ -3,7 +3,7 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
-} from "@fundusstack/server";
+} from "@funduslabs/server";
 import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
 import { listWebhookSubscriptions } from "../services/listWebhookSubscriptions.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

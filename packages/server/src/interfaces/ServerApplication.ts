@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { Logger } from "@funduslabs/core";
 import type { BuildInfo } from "./BuildInfo.ts";
 import type { IdempotencyStore } from "./IdempotencyStore.ts";
 import type { ReadinessCheck } from "./ReadinessCheck.ts";

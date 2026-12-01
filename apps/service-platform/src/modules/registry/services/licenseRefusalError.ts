@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { LicenseUpdate } from "../interfaces/LicenseUpdate.ts";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 

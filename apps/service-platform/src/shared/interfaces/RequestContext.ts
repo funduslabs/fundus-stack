@@ -1,4 +1,4 @@
-import type { RequestFields } from "@fundusstack/server";
+import type { RequestFields } from "@funduslabs/server";
 import type { Principal } from "../../modules/identity/index.ts";
 import type { Tenant } from "../../modules/tenancy/index.ts";
 import type { ApplicationContext } from "./ApplicationContext.ts";
@@ -6,7 +6,7 @@ import type { ApplicationContext } from "./ApplicationContext.ts";
 /**
  * The context every handler, service, repository, client and mapper gets as
  * its first argument: the application context plus what is known about the
- * current request (`RequestFields` of `@fundusstack/server`). Route
+ * current request (`RequestFields` of `@funduslabs/server`). Route
  * middleware add to it (the tenant, the principal); `readRequestContext`
  * reads it from the request.
  */

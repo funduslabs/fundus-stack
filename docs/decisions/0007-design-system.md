@@ -1,11 +1,11 @@
-# 0007: Design system in @fundusstack/ui
+# 0007: Design system in @funduslabs/ui
 
 - Status: proposed
 - Date: 2026-11-27
 
 ## Context
 
-ADR 0003 made `@fundusstack/ui` the home of the shared login screen and left visual
+ADR 0003 made `@funduslabs/ui` the home of the shared login screen and left visual
 design for later. Every product now needs more than a login: forms, tables,
 dialogs, navigation and an application frame. Built per product, these would
 drift apart, and accessibility would be solved (or not) many times over.
@@ -17,7 +17,7 @@ nothing may load from third-party CDNs at runtime.
 
 ## Decision
 
-`@fundusstack/ui` becomes the design system of the stack: presentational React
+`@funduslabs/ui` becomes the design system of the stack: presentational React
 components, layouts and screens.
 
 - **Presentational only.** Components render props and report user intent
@@ -30,8 +30,8 @@ components, layouts and screens.
 - **Styling with Tailwind CSS v4** and design tokens as CSS variables. Every
   colour is a `light-dark()` pair, so light, dark and system themes need no
   extra classes and nest. The package ships:
-  - `@fundusstack/ui/styles.css`: precompiled, for products without Tailwind.
-  - `@fundusstack/ui/theme.css`: the tokens as a Tailwind theme, for products that
+  - `@funduslabs/ui/styles.css`: precompiled, for products without Tailwind.
+  - `@funduslabs/ui/theme.css`: the tokens as a Tailwind theme, for products that
     use Tailwind, which also gives product code the same utilities.
 - **Branding through variables.** Products and customers override `--fui-accent*`
   (and any other token) without forking components.
@@ -45,14 +45,14 @@ components, layouts and screens.
   browser by the Storybook a11y addon.
 - **Layout building blocks** (`AppShell`, `Sidebar`, `Page`, `AuthLayout`) live
   here. The platform app shell (now `apps/module-platform`, ADR G-0008) composes them with tenant, user and
-  product switching, which need `@fundusstack/auth`.
+  product switching, which need `@funduslabs/auth`.
 
 ## Consequences
 
 - Products get accessible, consistent UI for free and only write product logic.
 - Changing a component changes every product after the next release; visual
   changes need care and a changeset.
-- `@fundusstack/ui` now has runtime dependencies (Radix, cmdk, sonner, lucide-react,
+- `@funduslabs/ui` now has runtime dependencies (Radix, cmdk, sonner, lucide-react,
   class-variance-authority, tailwind-merge). Renovate keeps them current.
 - Products that use Tailwind must use v4 to consume `theme.css`.
 - React Server Components need `"use client"` boundaries in the product for now;

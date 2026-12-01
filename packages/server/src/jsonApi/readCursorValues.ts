@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { CursorValuesInput } from "./interfaces/CursorValuesInput.ts";
 import type { SortField } from "./interfaces/SortField.ts";
 

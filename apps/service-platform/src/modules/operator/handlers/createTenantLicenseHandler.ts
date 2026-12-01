@@ -1,4 +1,4 @@
-import { createResourceResult, type OperationResult } from "@fundusstack/server";
+import { createResourceResult, type OperationResult } from "@funduslabs/server";
 import { licenseSeatsOf, toTenantLicenseResource } from "../../registry/index.ts";
 import { createTenantLicense } from "../services/createTenantLicense.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

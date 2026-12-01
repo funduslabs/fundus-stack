@@ -1,4 +1,4 @@
-import type { OperationResult } from "@fundusstack/server";
+import type { OperationResult } from "@funduslabs/server";
 import { openEventStream } from "../services/openEventStream.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { StreamEventsRequest } from "../interfaces/StreamEventsRequest.ts";

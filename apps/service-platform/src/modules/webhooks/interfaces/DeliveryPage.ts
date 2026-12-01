@@ -1,4 +1,4 @@
-import type { JsonApiResource, ListPage } from "@fundusstack/server";
+import type { JsonApiResource, ListPage } from "@funduslabs/server";
 import type { WebhookDelivery } from "./WebhookDelivery.ts";
 
 /**

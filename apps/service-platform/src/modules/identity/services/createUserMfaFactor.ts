@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@fundusstack/core";
+import { createId, FundusError } from "@funduslabs/core";
 import { createTotpSecret, encryptSecret } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";

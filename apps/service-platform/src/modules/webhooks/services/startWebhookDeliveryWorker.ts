@@ -1,4 +1,4 @@
-import { startPollingWorker } from "@fundusstack/events-server";
+import { startPollingWorker } from "@funduslabs/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
 import { claimDueDeliveries } from "../repositories/claimDueDeliveries.ts";

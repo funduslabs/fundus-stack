@@ -1,9 +1,9 @@
 ---
-"@fundusstack/ui": minor
+"@funduslabs/ui": minor
 ---
 
-Turn `@fundusstack/ui` into the Fundus design system: design tokens with light, dark
-and system themes (`@fundusstack/ui/styles.css`, `@fundusstack/ui/theme.css`), accessible
+Turn `@funduslabs/ui` into the Fundus design system: design tokens with light, dark
+and system themes (`@funduslabs/ui/styles.css`, `@funduslabs/ui/theme.css`), accessible
 components built on Radix UI (buttons, forms, menus, dialogs, sheets, command
 palette, toasts, tabs, tables, data table and more), layouts (`AppShell`,
 `Sidebar`, `Page`, `AuthLayout`), a tactile material system (chassis, panel,

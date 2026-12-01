@@ -1,4 +1,4 @@
-import type { Consistency } from "@fundusstack/authz";
+import type { Consistency } from "@funduslabs/authz";
 
 /**
  * The freshness a request of the authorisation API asks for with

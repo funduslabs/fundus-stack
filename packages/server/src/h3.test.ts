@@ -1,4 +1,4 @@
-import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
+import { createLogger, FundusError, type LogEntry } from "@funduslabs/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it } from "vitest";
 import {

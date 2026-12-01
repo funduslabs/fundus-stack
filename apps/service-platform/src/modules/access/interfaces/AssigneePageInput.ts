@@ -1,4 +1,4 @@
-import type { PageQuery } from "@fundusstack/server";
+import type { PageQuery } from "@funduslabs/server";
 import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
 import type { TransactionInput } from "./TransactionInput.ts";
 

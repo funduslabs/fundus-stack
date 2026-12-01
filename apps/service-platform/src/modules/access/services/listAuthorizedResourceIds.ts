@@ -1,4 +1,4 @@
-import { lookupResources } from "@fundusstack/authz";
+import { lookupResources } from "@funduslabs/authz";
 import { subjectOf } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";
