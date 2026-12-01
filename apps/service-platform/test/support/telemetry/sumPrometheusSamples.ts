@@ -1,4 +1,6 @@
+/** One sample line of the Prometheus text format: name, optional labels, value. */
 const SAMPLE_PATTERN = /^([a-zA-Z_:][\w:]*)(?:\{(.*)\})? (\S+)$/u;
+/** One `key="value"` label of a sample. */
 const LABEL_PATTERN = /([a-zA-Z_]\w*)="((?:[^"\\]|\\.)*)"/gu;
 
 /**

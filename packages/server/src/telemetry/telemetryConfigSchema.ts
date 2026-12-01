@@ -20,8 +20,12 @@ export const telemetryConfigSchema = z
       .object({
         /** Base URL of the collector's OTLP/HTTP receiver, e.g. `http://collector:4318`; `/v1/traces` and `/v1/metrics` are appended. */
         endpoint: z.url({ protocol: /^https?$/u }).refine((endpoint) => {
-          const url = new URL(endpoint);
-          return url.username === "" && url.password === "" && url.search === "" && url.hash === "";
+          // Never throws: a malformed URL is reported by `z.url`, without its text in an exception.
+          const url = URL.parse(endpoint);
+          if (url === null) return true;
+          return (
+            url.username === "" && url.password === "" && !endpoint.includes("?") && !endpoint.includes("#")
+          );
         }, "Must be a base URL without credentials, query or fragment; pass credentials in headers."),
         /** Headers sent with every export, e.g. an authorization header as `${env:NAME}`. */
         headers: z.record(z.string().min(1), z.string()).default({}),

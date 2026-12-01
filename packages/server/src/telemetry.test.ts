@@ -171,6 +171,8 @@ describe("telemetryConfigSchema", () => {
       { endpoint: "http://user:secret@collector:4318" },
       { endpoint: "http://collector:4318?token=secret" },
       { endpoint: "http://collector:4318#traces" },
+      { endpoint: "http://collector:4318?" },
+      { endpoint: "http://user:secret@[collector" },
     ]) {
       expect(telemetryConfigSchema.safeParse({ otlp }).success).toBe(false);
     }
