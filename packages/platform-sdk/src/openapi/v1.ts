@@ -31,15 +31,23 @@ export interface paths {
     /**
      * Protected Resource Metadata (RFC 9728)
      * @description Served for every product path that a product manifest declares as an
-     *     OAuth resource, for example
-     *     `/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` for
-     *     `https://<tenant-host>/api/mcp-gateway/mcp/sales`. `{resourcePath}`
-     *     is the path of the resource without the leading slash and may
-     *     contain slashes; a path that no manifest declares is a 404.
+     *     OAuth resource. A declared path may hold `{parameter}` segments, each
+     *     standing for one segment of unreserved characters without a leading
+     *     dot: the MCP gateway declares `/mcp/{virtualServer}`, so
+     *     `/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is
+     *     the document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and
+     *     `resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is
+     *     the path of the resource without the leading slash and may contain
+     *     slashes; a path that no manifest declares is a 404.
+     *
+     *     An access token issued for such a resource is bound to the product,
+     *     not to the one path (ADR G-0012 §7.6); which paths, e.g. which virtual
+     *     servers, its user may reach is the product's decision.
      *
      *     A 401 from such a path carries
      *     `WWW-Authenticate: Bearer resource_metadata="https://<tenant-host>/.well-known/oauth-protected-resource/<path>"`,
-     *     set by the proxy, so clients find this document (MCP authorization).
+     *     set by the proxy for the resource at or above the path, so clients
+     *     find this document (MCP authorization).
      *     The document is the same for every tenant except the host; it does
      *     not reveal whether the organization holds a license for the product.
      */
