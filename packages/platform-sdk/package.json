@@ -1,0 +1,50 @@
+{
+  "name": "@funduslabs/platform-sdk",
+  "version": "0.0.0",
+  "description": "Client for the Fundus platform API: forwarded JWT and product credential transports, authorisation API and event delivery.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "packages/platform-sdk"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "openapi:export": "openapi-typescript ../../apps/service-platform/openapi/v1.json --empty-objects-unknown --output src/openapi/v1.ts && oxfmt src/openapi/v1.ts",
+    "openapi:check": "pnpm openapi:export && git diff --exit-code -- src/openapi/v1.ts && test -z \"$(git ls-files --others --exclude-standard -- src/openapi/v1.ts)\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
+  },
+  "dependencies": {
+    "@funduslabs/core": "workspace:^",
+    "openapi-fetch": "catalog:"
+  },
+  "devDependencies": {
+    "@funduslabs/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "openapi-typescript": "catalog:",
+    "oxfmt": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

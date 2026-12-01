@@ -1,0 +1,670 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { createEvent, FundusError } from "@funduslabs/core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createPlatformClient,
+  type DeliverableEvent,
+  type PlatformCredential,
+  createProductCredentials,
+  forwardedJwt,
+  type ProductCredentials,
+} from "./index.ts";
+
+/** A request the stub platform received. */
+interface StubRequest {
+  readonly method: string;
+  readonly url: URL;
+  readonly headers: IncomingMessage["headers"];
+  readonly body: string;
+}
+
+/** What the stub platform answers. */
+interface StubAnswer {
+  readonly status: number;
+  readonly body?: unknown;
+  readonly headers?: Record<string, string>;
+}
+
+/** The local HTTP stub of the platform a test talks to. */
+interface StubPlatform {
+  /** `http://127.0.0.1:<port>`. */
+  readonly url: string;
+  /** Every request, in order. */
+  readonly requests: StubRequest[];
+  /** Answers the requests to one path. */
+  readonly answer: (path: string, handler: (request: StubRequest) => StubAnswer) => void;
+}
+
+/** The token endpoint and the API paths under test. */
+const TOKEN = "/api/platform/v1/auth/oauth/token";
+const EVALUATIONS = "/api/platform/v1/authz/evaluations";
+const RESOURCES = "/api/platform/v1/authz/resources";
+const RELATIONSHIPS = "/api/platform/v1/authz/relationships";
+const EVENTS = "/api/platform/v1/events";
+
+let platform: StubPlatform;
+let server: Server;
+
+beforeEach(async () => {
+  const handlers = new Map<string, (request: StubRequest) => StubAnswer>();
+  const requests: StubRequest[] = [];
+  server = createServer((incoming: IncomingMessage, outgoing: ServerResponse) => {
+    const chunks: Buffer[] = [];
+    incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+    incoming.on("end", () => {
+      const request: StubRequest = {
+        method: incoming.method ?? "GET",
+        url: new URL(incoming.url ?? "/", "http://stub"),
+        headers: incoming.headers,
+        body: Buffer.concat(chunks).toString("utf8"),
+      };
+      requests.push(request);
+      const answer = handlers.get(request.url.pathname)?.(request) ?? { status: 404 };
+      outgoing.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
+      outgoing.end(
+        typeof answer.body === "string" || answer.body === undefined
+          ? answer.body
+          : JSON.stringify(answer.body),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  platform = { url, requests, answer: (path, handler) => handlers.set(path, handler) };
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await new Promise((resolve) => server.close(resolve));
+});
+
+/** An unsigned JWT with the claims the SDK reads. */
+function jwt(claims: Record<string, unknown>): string {
+  return `${base64UrlJson({ alg: "none" })}.${base64UrlJson(claims)}.`;
+}
+
+/** A value as base64url-encoded JSON. */
+function base64UrlJson(value: unknown): string {
+  return Buffer.from(JSON.stringify(value)).toString("base64url");
+}
+
+/** The token endpoint of the stub: one numbered credential per request, for the tenant in `resource`. */
+function issueCredentials(expiresIn = 300): void {
+  let issued = 0;
+  platform.answer(TOKEN, (request) => {
+    issued += 1;
+    const tenantId = new URLSearchParams(request.body).get("resource")?.replace("urn:fundus:tenant:", "");
+    return {
+      status: 200,
+      body: {
+        access_token: jwt({ iss: `${platform.url}/`, tenantId, sub: "product:mcp-gateway", n: issued }),
+        token_type: "Bearer",
+        expires_in: expiresIn,
+      },
+    };
+  });
+}
+
+/** Evaluations answer every check as allowed. */
+function allowEverything(): void {
+  platform.answer(EVALUATIONS, (request) => ({
+    status: 200,
+    body: {
+      results: (JSON.parse(request.body) as { items: unknown[] }).items.map(() => ({ allowed: true })),
+    },
+  }));
+}
+
+/** The product credentials of the stub product. */
+function productCredentials(): ProductCredentials {
+  return createProductCredentials({
+    platformUrl: platform.url,
+    productSlug: "mcp-gateway",
+    clientSecret: "s3cret ü",
+  });
+}
+
+/** A client of tenant `ten_A1` with a forwarded JWT. */
+function forwardingClient(): ReturnType<typeof createPlatformClient> {
+  return createPlatformClient({
+    platformUrl: platform.url,
+    transport: forwardedJwt(jwt({ iss: `${platform.url}/`, tenantId: "ten_A1" })),
+  });
+}
+
+/** A client of tenant `ten_A1` with a product credential. */
+function productClient(): ReturnType<typeof createPlatformClient> {
+  issueCredentials();
+  return createPlatformClient({
+    platformUrl: platform.url,
+    transport: productCredentials().forTenant("ten_A1"),
+  });
+}
+
+/** The requests to one path. */
+function requestsTo(path: string): StubRequest[] {
+  return platform.requests.filter((request) => request.url.pathname === path);
+}
+
+/** The claims of the bearer token of a request. */
+function bearerClaims(request: StubRequest | undefined): Record<string, unknown> {
+  const token = request?.headers.authorization?.replace("Bearer ", "") ?? "";
+  return JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as Record<
+    string,
+    unknown
+  >;
+}
+
+/** The rejection of a promise. */
+async function rejectionOf(promise: Promise<unknown>): Promise<FundusError> {
+  const error = await promise.then(
+    () => undefined,
+    (reason: unknown) => reason,
+  );
+  expect(error).toBeInstanceOf(FundusError);
+  return error as FundusError;
+}
+
+describe("product credential", () => {
+  it("requests a credential for the tenant with the client credentials grant", async () => {
+    issueCredentials();
+    allowEverything();
+    const platformClient = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+
+    await platformClient.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    const [tokenRequest] = requestsTo(TOKEN);
+    expect(tokenRequest?.method).toBe("POST");
+    expect(tokenRequest?.headers["content-type"]).toBe("application/x-www-form-urlencoded");
+    expect(tokenRequest?.headers.authorization).toBe(
+      `Basic ${Buffer.from("mcp-gateway:s3cret+%C3%BC").toString("base64")}`,
+    );
+    expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
+      grant_type: "client_credentials",
+      resource: "urn:fundus:tenant:ten_A1",
+    });
+    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({ tenantId: "ten_A1" });
+  });
+
+  it("caches one credential per tenant and shares concurrent requests", async () => {
+    issueCredentials();
+    allowEverything();
+    const credentials = productCredentials();
+    const tenantA = createPlatformClient({
+      platformUrl: platform.url,
+      transport: credentials.forTenant("ten_A1"),
+    });
+    const tenantB = createPlatformClient({
+      platformUrl: platform.url,
+      transport: credentials.forTenant("ten_B2"),
+    });
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    await Promise.all([tenantA.authz.check(check), tenantA.authz.check(check), tenantB.authz.check(check)]);
+    await tenantA.authz.check(check);
+
+    expect(requestsTo(TOKEN)).toHaveLength(2);
+    const credentialsUsed = requestsTo(EVALUATIONS).map((request) => bearerClaims(request));
+    expect(credentialsUsed.map((claims) => claims.tenantId).toSorted()).toEqual([
+      "ten_A1",
+      "ten_A1",
+      "ten_A1",
+      "ten_B2",
+    ]);
+    const tokensOfTenantA = credentialsUsed
+      .filter((claims) => claims.tenantId === "ten_A1")
+      .map((claims) => claims.n);
+    expect(new Set(tokensOfTenantA).size).toBe(1);
+  });
+
+  it("renews a credential shortly before it expires", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    issueCredentials(300);
+    allowEverything();
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    await client.authz.check(check);
+    vi.advanceTimersByTime(239_000);
+    await client.authz.check(check);
+    vi.advanceTimersByTime(2_000);
+    await client.authz.check(check);
+
+    expect(requestsTo(TOKEN)).toHaveLength(2);
+    expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 1, 2]);
+  });
+
+  it("gets a new credential and retries once when the platform answers 401", async () => {
+    issueCredentials();
+    let calls = 0;
+    platform.answer(EVALUATIONS, () => {
+      calls += 1;
+      return calls === 1
+        ? {
+            status: 401,
+            body: { errors: [{ status: "401", code: "unauthenticated", title: "Unauthorized" }] },
+          }
+        : { status: 200, body: { results: [{ allowed: false }] } };
+    });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+
+    expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(
+      false,
+    );
+    expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2]);
+  });
+
+  it("maps a refused grant to FundusError and does not cache it", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 400,
+      body: { error: "invalid_target", error_description: "no license of this product for the tenant" },
+    }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    const error = await rejectionOf(client.authz.check(check));
+    await rejectionOf(client.authz.check(check));
+
+    expect(error).toMatchObject({ code: "forbidden", status: 400, details: { error: "invalid_target" } });
+    expect(requestsTo(TOKEN)).toHaveLength(2);
+    expect(requestsTo(EVALUATIONS)).toHaveLength(0);
+  });
+
+  it("refuses a tenant id that is none", async () => {
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1&resource=x"),
+    });
+
+    const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error.code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+  it("drops a credential rejected twice and requests a new one for the next call", async () => {
+    issueCredentials();
+    platform.answer(EVALUATIONS, () => ({ status: 401 }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    expect((await rejectionOf(client.authz.check(check))).code).toBe("unauthenticated");
+    await rejectionOf(client.authz.check(check));
+
+    expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps Retry-After of a rate-limited grant", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 429,
+      headers: { "retry-after": "30" },
+      body: { error: "rate_limited" },
+    }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+
+    const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 30 } });
+  });
+});
+
+describe("forwarded JWT", () => {
+  it("sends the JWT of the request to its tenant", async () => {
+    allowEverything();
+    const token = jwt({ iss: `${platform.url}/`, tenantId: "ten_A1", aud: "mcp-gateway" });
+    const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    expect(requestsTo(EVALUATIONS)[0]?.headers.authorization).toBe(`Bearer ${token}`);
+    expect(requestsTo(TOKEN)).toHaveLength(0);
+  });
+
+  it("never sends a token to an issuer outside the platform", async () => {
+    const token = jwt({ iss: "http://attacker.test/", tenantId: "ten_A1" });
+    const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
+
+    const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error.code).toBe("unauthenticated");
+    expect(platform.requests).toHaveLength(0);
+  });
+
+  it("refuses a token that is not a platform JWT", () => {
+    expect(() => forwardedJwt("not-a-jwt")).toThrow(FundusError);
+  });
+
+  it("sends the request to the tenant origin even when the path starts with two slashes", async () => {
+    allowEverything();
+    const sentTo: string[] = [];
+    const client = createPlatformClient({
+      platformUrl: `${platform.url}//`,
+      transport: forwardedJwt(jwt({ iss: `${platform.url}/`, tenantId: "ten_A1" })),
+      fetch: (request) => {
+        sentTo.push(request.url);
+        return fetch(request);
+      },
+    });
+
+    await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(sentTo.map((url) => new URL(url).origin)).toEqual([platform.url]);
+  });
+
+  it("does not follow redirects", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 307,
+      headers: { location: "http://example.invalid/collect" },
+    }));
+
+    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "unavailable", status: 503 });
+    expect(platform.requests).toHaveLength(1);
+  });
+});
+
+describe("authz", () => {
+  it("evaluates several checks in order and sends the consistency", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 200,
+      body: { results: [{ allowed: true }, { allowed: false }] },
+    }));
+
+    const allowed = await forwardingClient().authz.evaluate({
+      checks: [
+        { resource: "mcp_gateway/server:srv_1", permission: "call" },
+        { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
+      ],
+      consistency: { kind: "atLeastAsFresh", zedToken: "zed_1" },
+    });
+
+    expect(allowed).toEqual([true, false]);
+    const [request] = requestsTo(EVALUATIONS);
+    expect(request?.headers["fundus-consistency"]).toBe("at-least-as-fresh=zed_1");
+    expect(JSON.parse(request?.body ?? "")).toEqual({
+      items: [
+        { resource: "mcp_gateway/server:srv_1", permission: "call" },
+        { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
+      ],
+    });
+  });
+
+  it("takes 1 to 500 checks", async () => {
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    expect((await rejectionOf(forwardingClient().authz.evaluate({ checks: [] }))).code).toBe("bad_request");
+    expect(
+      (
+        await rejectionOf(
+          forwardingClient().authz.evaluate({ checks: Array.from({ length: 501 }, () => check) }),
+        )
+      ).code,
+    ).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+
+  it("lists resources over every page", async () => {
+    platform.answer(RESOURCES, (request) =>
+      request.url.searchParams.get("page[after]") === "c1"
+        ? { status: 200, body: { resourceIds: ["srv_3"], links: { next: null } } }
+        : {
+            status: 200,
+            body: {
+              resourceIds: ["srv_1", "srv_2"],
+              links: { next: `${RESOURCES}?page%5Bsize%5D=2&page%5Bafter%5D=c1` },
+            },
+          },
+    );
+
+    const ids: string[] = [];
+    for await (const id of forwardingClient().authz.listResources({
+      type: "mcp_gateway/server",
+      permission: "call",
+      pageSize: 2,
+      consistency: { kind: "full" },
+    })) {
+      ids.push(id);
+    }
+
+    expect(ids).toEqual(["srv_1", "srv_2", "srv_3"]);
+    const [first, second] = requestsTo(RESOURCES);
+    expect(Object.fromEntries(first?.url.searchParams ?? [])).toEqual({
+      "filter[type]": "mcp_gateway/server",
+      "filter[permission]": "call",
+      "page[size]": "2",
+    });
+    expect(first?.headers["fundus-consistency"]).toBe("full");
+    expect(second?.url.searchParams.get("page[after]")).toBe("c1");
+  });
+
+  it("lists relationships with a filter", async () => {
+    const relationship = { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" };
+    platform.answer(RELATIONSHIPS, () => ({
+      status: 200,
+      body: { relationships: [relationship], links: {} },
+    }));
+
+    const relationships = [];
+    for await (const found of forwardingClient().authz.listRelationships({
+      resourceType: "mcp_gateway/server",
+      relation: "owner",
+    })) {
+      relationships.push(found);
+    }
+
+    expect(relationships).toEqual([relationship]);
+    expect(Object.fromEntries(requestsTo(RELATIONSHIPS)[0]?.url.searchParams ?? [])).toEqual({
+      "filter[resourceType]": "mcp_gateway/server",
+      "filter[relation]": "owner",
+    });
+  });
+
+  it("returns the ZedToken of relationship writes and deletes", async () => {
+    platform.answer(RELATIONSHIPS, (request) => ({
+      status: 204,
+      headers: { "fundus-zedtoken": request.method === "PATCH" ? "zed_write" : "zed_delete" },
+    }));
+    const update = {
+      operation: "touch" as const,
+      relationship: { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" },
+    };
+
+    const written = await forwardingClient().authz.updateRelationships({
+      updates: [update],
+      idempotencyKey: "msg_1",
+    });
+    const deleted = await forwardingClient().authz.deleteRelationships({
+      resourceType: "mcp_gateway/server",
+      resourceId: "srv_1",
+    });
+
+    expect(written).toEqual({ zedToken: "zed_write" });
+    expect(deleted).toEqual({ zedToken: "zed_delete" });
+    const [patch, remove] = requestsTo(RELATIONSHIPS);
+    expect(patch?.method).toBe("PATCH");
+    expect(patch?.headers["idempotency-key"]).toBe("msg_1");
+    expect(JSON.parse(patch?.body ?? "")).toEqual({ updates: [update] });
+    expect(remove?.method).toBe("DELETE");
+    expect(Object.fromEntries(remove?.url.searchParams ?? [])).toEqual({
+      "filter[resourceType]": "mcp_gateway/server",
+      "filter[resourceId]": "srv_1",
+    });
+  });
+
+  it("maps JSON:API errors to FundusError", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 403,
+      body: {
+        errors: [
+          {
+            status: "403",
+            code: "permission_not_held",
+            title: "Forbidden",
+            detail: "platform.view_access is needed.",
+          },
+        ],
+      },
+    }));
+
+    const error = await rejectionOf(
+      forwardingClient().authz.check({
+        resource: "mcp_gateway/server:srv_1",
+        permission: "call",
+        subject: "user:usr_2",
+      }),
+    );
+
+    expect(error).toMatchObject({
+      code: "permission_not_held",
+      status: 403,
+      message: "platform.view_access is needed.",
+      details: { errors: [{ code: "permission_not_held", detail: "platform.view_access is needed." }] },
+    });
+  });
+
+  it("maps a rate limit with Retry-After", async () => {
+    platform.answer(EVALUATIONS, () => ({ status: 429, headers: { "retry-after": "7" } }));
+
+    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 7 } });
+  });
+
+  it("maps a success answer that is not JSON to FundusError", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 200,
+      body: "<html>proxy</html>",
+      headers: { "content-type": "text/html" },
+    }));
+
+    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "internal", status: 502 });
+  });
+
+  it("fails with unavailable when the platform cannot be reached", async () => {
+    const unreachable = `http://127.0.0.1:1`;
+    const offline = createPlatformClient({
+      platformUrl: unreachable,
+      transport: forwardedJwt(jwt({ iss: `${unreachable}/`, tenantId: "ten_A1" })),
+    });
+
+    const error = await rejectionOf(offline.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "unavailable", status: 503 });
+  });
+});
+
+describe("events", () => {
+  /** An outbox event of tenant `ten_A1`. */
+  const event: DeliverableEvent = {
+    ...createEvent({
+      type: "mcp_gateway.virtual_server.created",
+      source: "fundus-mcp-gateway",
+      tenantId: "ten_A1",
+      actor: { type: "user", id: "usr_1" },
+      data: { virtualServerId: "vsv_1" },
+    }),
+    actor: { type: "user", id: "usr_1", displayName: "Ada" },
+  };
+
+  it("delivers an event as a JSON:API document", async () => {
+    platform.answer(EVENTS, () => ({
+      status: 201,
+      body: { data: { type: "events", id: event.id, attributes: {} } },
+    }));
+
+    expect(await productClient().events.publish({ ...event, audience: [{ kind: "tenant" }] })).toEqual({
+      status: "created",
+    });
+
+    const [request] = requestsTo(EVENTS);
+    expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
+    expect(bearerClaims(request)).toMatchObject({ tenantId: "ten_A1", sub: "product:mcp-gateway" });
+    expect(JSON.parse(request?.body ?? "")).toEqual({
+      data: {
+        type: "events",
+        id: event.id,
+        attributes: {
+          type: "mcp_gateway.virtual_server.created",
+          actor: { type: "user", id: "usr_1" },
+          occurredAt: event.occurredAt,
+          data: { virtualServerId: "vsv_1" },
+          audience: [{ kind: "tenant" }],
+        },
+      },
+    });
+  });
+
+  it("recognises a retried delivery", async () => {
+    platform.answer(EVENTS, () => ({
+      status: 200,
+      body: { data: { type: "events", id: event.id, attributes: {} } },
+    }));
+
+    expect(await productClient().events.publish(event)).toEqual({ status: "alreadyAccepted" });
+  });
+
+  it("does not count an answer without the event as delivered", async () => {
+    platform.answer(EVENTS, () => ({ status: 204 }));
+
+    expect(await rejectionOf(productClient().events.publish(event))).toMatchObject({
+      code: "internal",
+      status: 502,
+    });
+  });
+
+  it("never delivers with a credential of another tenant, also on the retry", async () => {
+    platform.answer(EVENTS, () => ({ status: 401 }));
+    const credentials: PlatformCredential[] = ["ten_A1", "ten_B2"].map((tenantId) => ({
+      token: jwt({ iss: `${platform.url}/`, tenantId }),
+      issuer: `${platform.url}/`,
+      tenantId,
+    }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: { credential: async () => credentials.shift() ?? credentials[0]!, renew: () => {} },
+    });
+
+    expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
+    expect(requestsTo(EVENTS).map((request) => bearerClaims(request).tenantId)).toEqual(["ten_A1"]);
+  });
+
+  it("refuses an event of another tenant before sending it", async () => {
+    const error = await rejectionOf(productClient().events.publish({ ...event, tenantId: "ten_B2" }));
+
+    expect(error.code).toBe("forbidden");
+    expect(requestsTo(EVENTS)).toHaveLength(0);
+  });
+
+  it("maps a conflicting redelivery to FundusError", async () => {
+    platform.answer(EVENTS, () => ({
+      status: 409,
+      body: { errors: [{ status: "409", code: "conflict", title: "Conflict", detail: "Other content." }] },
+    }));
+
+    expect(await rejectionOf(productClient().events.publish(event))).toMatchObject({
+      code: "conflict",
+      status: 409,
+    });
+  });
+});
