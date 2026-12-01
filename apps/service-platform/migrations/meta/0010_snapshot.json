@@ -1,5 +1,5 @@
 {
-  "id": "6b0cc31f-3bdd-44be-8621-20022281ccdc",
+  "id": "8cbf0ac0-bf5e-48a4-a3fd-33b375fb167b",
   "prevId": "255a1d75-df60-4e80-9a69-833f0a2dffac",
   "version": "7",
   "dialect": "postgresql",
@@ -3151,6 +3151,12 @@
         "locked_until": {
           "name": "locked_until",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "claim_token": {
+          "name": "claim_token",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },

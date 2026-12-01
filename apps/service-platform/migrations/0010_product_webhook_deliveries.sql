@@ -14,6 +14,7 @@ CREATE TABLE "platform"."webhooks_product_delivery" (
 	"last_attempt_at" timestamp with time zone,
 	"next_attempt_at" timestamp with time zone DEFAULT now(),
 	"locked_until" timestamp with time zone,
+	"claim_token" text,
 	"delivered_at" timestamp with time zone,
 	CONSTRAINT "webhooks_product_delivery_tenant_id_id_pk" PRIMARY KEY("tenant_id","id")
 );

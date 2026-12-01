@@ -1,21 +1,24 @@
 import type { DatabaseContext } from "../../../shared/database/index.ts";
-import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
+import type { TenantProductAtInput } from "../interfaces/TenantProductAtInput.ts";
 import { licenseGivesAccess } from "../mappers/licenseGivesAccess.ts";
 import { licenseStatusOf } from "../mappers/licenseStatusOf.ts";
 import { readTenantLicense } from "./readTenantLicense.ts";
 
 /**
- * Whether a tenant holds a license of a product whose data the product
- * may still keep: one that gives access now, or one that expired or was
- * suspended and has not reached `license.data_purge_due`. Such a product
- * still has to hear of, for example, `user.deleted` to pseudonymise the
- * user. A tenant that never held the license gets `false`.
+ * Whether, at a moment, a tenant held a license of a product whose data
+ * the product may still keep: one that gave access then, or one that had
+ * expired or was suspended and whose `license.data_purge_due` came only
+ * later (or not yet). Such a product still has to hear of, for example,
+ * `user.deleted` to pseudonymise the user, also when the event is worked
+ * off after the purge became due. A tenant that never held the license
+ * gets `false`.
  */
 export async function keepsLicensedData(
   context: DatabaseContext,
-  input: TenantProductInput,
+  input: TenantProductAtInput,
 ): Promise<boolean> {
-  const license = await readTenantLicense(context, input);
+  const license = await readTenantLicense(context, { tenantId: input.tenantId, product: input.product });
   if (license === undefined) return false;
-  return licenseGivesAccess(licenseStatusOf(license, new Date())) || license.dataPurgeDueAt === null;
+  if (licenseGivesAccess(licenseStatusOf(license, input.at))) return true;
+  return license.dataPurgeDueAt === null || license.dataPurgeDueAt > input.at;
 }

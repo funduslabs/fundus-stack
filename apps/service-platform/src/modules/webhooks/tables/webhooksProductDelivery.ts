@@ -60,6 +60,8 @@ export const webhooksProductDelivery = platformSchema
       nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).defaultNow(),
       /** Until when the replica that claimed it holds it. */
       lockedUntil: timestamp("locked_until", { withTimezone: true }),
+      /** Token of the claim that holds it; only that claim records an attempt. */
+      claimToken: text("claim_token"),
       /** When an attempt succeeded. */
       deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     },

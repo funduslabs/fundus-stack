@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { eventTypePattern } from "./eventTypePattern.ts";
-import { platformEventNamespaces } from "./platformEventNamespaces.ts";
+import { isPlatformEventNamespace } from "./isPlatformEventNamespace.ts";
 
 /** A product slug: lower-case words joined by `-`; `platform` is the platform's own. */
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
@@ -26,7 +26,7 @@ export const productConfigSchema = z
       .regex(SLUG_PATTERN)
       .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
       .refine(
-        (slug) => !platformEventNamespaces.has(slug.replaceAll("-", "_")),
+        (slug) => !isPlatformEventNamespace(slug.replaceAll("-", "_")),
         "The slug is the namespace of platform events.",
       ),
     /** Base URL of the product; its manifest is `<origin>/fundus-manifest.json`. */
@@ -68,8 +68,14 @@ export const productConfigSchema = z
     webhooks: z
       .array(
         z.object({
-          /** Endpoint the deliveries are posted to; on the product's origin. */
-          url: z.url(),
+          /** Endpoint the deliveries are posted to: `http` or `https` on the product's origin, without user info. */
+          url: z
+            .url({ protocol: /^https?$/u })
+            .refine((url) => {
+              const parsed = URL.parse(url);
+              return parsed !== null && parsed.username === "" && parsed.password === "";
+            }, "The URL must not carry user info.")
+            .transform((url) => new URL(url).href),
           /** Event types, `<namespace>.*` or `*` for all. */
           eventTypes: z.array(z.string().regex(eventTypePattern)).min(1),
           /** Signing secret, `whsec_<base64>` of at least 24 bytes; a reference such as `${env:NAME}`. */
@@ -94,9 +100,10 @@ export const productConfigSchema = z
     { message: "defaultPlan must be one of the plans.", path: ["defaultPlan"] },
   )
   .superRefine((product, refinement) => {
+    if (!URL.canParse(product.origin)) return;
     const origin = new URL(product.origin).origin;
     product.webhooks.forEach((webhook, index) => {
-      if (new URL(webhook.url).origin === origin) return;
+      if (URL.parse(webhook.url)?.origin === origin) return;
       refinement.addIssue({
         code: "custom",
         message: "The webhook URL must be on the product's origin.",

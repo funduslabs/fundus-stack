@@ -14,7 +14,7 @@ export async function recordProductAttemptResult(
   context: ApplicationContext,
   input: ProductAttemptResultInput,
 ): Promise<void> {
-  const { delivery, outcome } = input;
+  const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;
   const succeeded = outcome.error === null;
   const retry = !succeeded && attempts < context.config.webhooks.maxAttempts;
@@ -24,6 +24,7 @@ export async function recordProductAttemptResult(
     work: (transaction) =>
       recordProductDeliveryAttempt(transaction, {
         deliveryId: delivery.id,
+        claimToken,
         status,
         responseStatus: outcome.responseStatus,
         error: outcome.error,

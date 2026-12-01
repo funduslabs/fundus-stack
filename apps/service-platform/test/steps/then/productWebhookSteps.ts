@@ -64,6 +64,14 @@ Then(
 );
 
 Then(
+  "the product {string} receives exactly {int} deliveries of {string}",
+  async function (this: PlatformWorld, product: string, count: number, eventType: string) {
+    await sleep(ABSENCE_WAIT_MS);
+    strictEqual(productDeliveriesOf(this, { product, eventType }).length, count);
+  },
+);
+
+Then(
   "the product {string} receives no delivery of {string} for tenant {string}",
   async function (this: PlatformWorld, product: string, eventType: string, tenant: string) {
     const tenantIds = [requireTenant(this, tenant).id];

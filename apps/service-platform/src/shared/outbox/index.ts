@@ -11,6 +11,7 @@ export { enqueueEvent } from "./enqueueEvent.ts";
 export { enqueueRelationshipDelete } from "./enqueueRelationshipDelete.ts";
 export { enqueueRelationshipWrite } from "./enqueueRelationshipWrite.ts";
 export { enqueueTask } from "./enqueueTask.ts";
+export { eventSource } from "./eventSource.ts";
 export type { EmitEventInput } from "./interfaces/EmitEventInput.ts";
 export type { EventConsumer } from "./interfaces/EventConsumer.ts";
 export type { OutboxConsumers } from "./interfaces/OutboxConsumers.ts";

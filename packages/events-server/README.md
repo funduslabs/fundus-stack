@@ -28,7 +28,9 @@ The platform delivers its events (`user.deleted`, `license.expired`,
 `fundus.config.yaml` (see the service-platform README). A product's receiver
 is a plain route on its own origin, reached by the platform directly, not
 through the proxy, so it carries no platform JWT: the signature is its only
-authentication.
+authentication. A request that reaches the route through the proxy (with a
+platform JWT) is not a delivery and fails the signature check like any
+other.
 
 ```ts
 import { verifyWebhookSignature } from "@funduslabs/events-server";
@@ -41,7 +43,7 @@ if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, bod
 const webhookId = headers["webhook-id"]; // the event id, the same on every retry
 if (await alreadyHandled(webhookId)) return new Response(null, { status: 204 });
 const event = JSON.parse(body) as FundusEvent;
-await handle(event); // in one transaction with recording `webhookId` as handled
+await handle(event); // in one transaction with recording `webhookId` as handled (unique key)
 return new Response(null, { status: 204 });
 ```
 
@@ -57,3 +59,8 @@ return new Response(null, { status: 204 });
   counts as a failure and is retried with exponential backoff.
 - **Scope by `tenantId`.** Every event carries the tenant it belongs to;
   apply it only to that tenant's data.
+- **Expect any order.** Deliveries are retried independently, so an older
+  event can arrive after a newer one (a retried `license.expired` after
+  `license.activated` of a renewal). Before an irreversible step, such as
+  deleting a tenant's data on `license.data_purge_due`, read the current
+  license from the platform and act only if it still applies.

@@ -11,7 +11,9 @@ import { isForbiddenAddress } from "./isForbiddenAddress.ts";
  * `timeoutMs` to answer. The address is checked when the
  * connection is made, so a host name that resolves to a forbidden address
  * (`isForbiddenAddress`) is refused even if it did not when subscribed;
- * an endpoint `configuredByOperator` is not checked.
+ * an endpoint `configuredByOperator` is not checked. Every delivery opens
+ * its own connection (no keep-alive pool), so a connection opened without
+ * the check is never reused for an endpoint that needs it.
  * Fails when there is no answer.
  */
 export async function postWebhook(input: WebhookRequest): Promise<number> {
@@ -25,6 +27,7 @@ export async function postWebhook(input: WebhookRequest): Promise<number> {
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
   const options: RequestOptions = {
     method: "POST",
+    agent: false,
     headers: { ...input.headers, "content-length": String(Buffer.byteLength(input.body)) },
     ...(checked ? { lookup: guardedLookup(allowed) } : {}),
     signal: AbortSignal.timeout(input.timeoutMs),

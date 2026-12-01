@@ -240,11 +240,14 @@ Every product MUST:
 - **How the platform reaches a product's receiver** (the exception to "only
   reachable through the platform", decided for FUN-37): the platform posts
   directly to the receiver URL on the product's origin from
-  `fundus.config.yaml`, service to service; the URL MUST be on that origin.
-  The receiver is not exposed through the proxy and carries no platform JWT:
-  it MUST verify the Standard Webhooks signature with
+  `fundus.config.yaml`, service to service, not through the proxy; the URL
+  MUST be on that origin. The delivery carries no platform JWT: the receiver
+  MUST verify the Standard Webhooks signature with
   `verifyWebhookSignature` (`@funduslabs/events-server`) before it reads the
-  body, and MUST be idempotent by `webhook-id`.
+  body (so a request through the proxy is refused like any unsigned one),
+  MUST be idempotent by `webhook-id`, and MUST NOT rely on the order of
+  deliveries: before deleting data on `license.data_purge_due` it checks
+  the current license.
 - Platform event types keep their resource names without a prefix
   (`user.deleted`, `license.expired`); these namespaces are reserved and no
   product slug may use one ([ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md), amended).

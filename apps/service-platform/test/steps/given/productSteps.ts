@@ -36,3 +36,10 @@ Given(
     this.environment.stubProduct.failNext(productWebhookPathOf(product), 1);
   },
 );
+
+Given(
+  "the product {string} fails the next {int} platform event deliveries",
+  function (this: PlatformWorld, product: string, count: number) {
+    this.environment.stubProduct.failNext(productWebhookPathOf(product), count);
+  },
+);
