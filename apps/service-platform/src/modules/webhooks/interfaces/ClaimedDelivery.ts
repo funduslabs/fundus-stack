@@ -5,6 +5,6 @@
 export type ClaimedDelivery = {
   /** The tenant. */
   readonly tenantId: string;
-  /** Id of the delivery, `whd_…`. */
+  /** Id of the delivery, `whd_…` (tenant subscription) or `whp_…` (product). */
   readonly id: string;
 };

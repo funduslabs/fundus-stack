@@ -71,6 +71,13 @@
       "when": 1796072811145,
       "tag": "0009_oauth_applications_and_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796165971530,
+      "tag": "0010_product_webhook_deliveries",
+      "breakpoints": true
     }
   ]
 }

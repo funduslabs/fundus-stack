@@ -112,6 +112,26 @@ describe("postWebhook", () => {
       }),
     ).rejects.toThrow("The endpoint address 10.1.2.3 is not allowed.");
   });
+
+  it("posts to a private address the operator configured", async () => {
+    const server = createServer((_request, response) => response.writeHead(202).end());
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    try {
+      const status = await postWebhook({
+        url: `http://127.0.0.1:${port}/hook`,
+        headers: {},
+        body: "{}",
+        allowedPrivateAddresses: [],
+        configuredByOperator: true,
+        timeoutMs: 2000,
+      });
+      expect(status).toBe(202);
+    } finally {
+      server.close();
+    }
+  });
 });
 
 describe("exponentialBackoff", () => {

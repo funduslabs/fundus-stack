@@ -15,3 +15,45 @@ protocol.
 | `verifyWebhookSignature` | The receiving side: id, timestamp within the tolerance and one matching `v1` signature                  |
 | `postWebhook`            | Posts a delivery without following redirects, with a timeout, refusing forbidden addresses at connect   |
 | `isForbiddenAddress`     | Private, loopback, link-local and reserved addresses (server-side request forgery), unless allowed      |
+
+`postWebhook` checks addresses only for endpoints a tenant chose. A
+subscriber the operator lists in `fundus.config.yaml` (for example the
+platform's deliveries to a product's origin) is posted with
+`configuredByOperator: true` and may resolve to a private address.
+
+## Receiving webhooks in a product
+
+The platform delivers its events (`user.deleted`, `license.expired`,
+`license.data_purge_due`, …) to the subscribers each product lists in
+`fundus.config.yaml` (see the service-platform README). A product's receiver
+is a plain route on its own origin, reached by the platform directly, not
+through the proxy, so it carries no platform JWT: the signature is its only
+authentication.
+
+```ts
+import { verifyWebhookSignature } from "@funduslabs/events-server";
+import type { FundusEvent } from "@funduslabs/core";
+
+// `body` is the raw request body, exactly as received: verify before parsing.
+if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {
+  return new Response(null, { status: 401 });
+}
+const webhookId = headers["webhook-id"]; // the event id, the same on every retry
+if (await alreadyHandled(webhookId)) return new Response(null, { status: 204 });
+const event = JSON.parse(body) as FundusEvent;
+await handle(event); // in one transaction with recording `webhookId` as handled
+return new Response(null, { status: 204 });
+```
+
+- **Verify first.** Read the raw body, check the signature, then parse.
+  Answer `401` when it does not verify; the platform retries and finally
+  sets the delivery aside as `dead`.
+- **Idempotent by `webhook-id`.** Delivery is at least once: a failed or
+  timed-out attempt is retried with the same `webhook-id`. Record the ids
+  you handled (for example a table with a unique `webhook_id`, kept longer
+  than the platform's retries) and answer `2xx` to a repeat without
+  handling it again.
+- **Answer quickly** with `2xx`; anything else, a timeout or a redirect
+  counts as a failure and is retried with exponential backoff.
+- **Scope by `tenantId`.** Every event carries the tenant it belongs to;
+  apply it only to that tenant's data.

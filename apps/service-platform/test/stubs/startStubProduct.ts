@@ -28,7 +28,8 @@ const SLOW_MS = 3000;
  * (`/<product>/fundus-manifest.json`, not recorded) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
- * with server-sent events, see `answerWithEventStream`), records it and,
+ * with server-sent events, see `answerWithEventStream`,
+ * a path set to fail with `503` as often as set), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
  * the service's JWKS. It also records the answers the platform closed
  * before they ended.
@@ -36,6 +37,7 @@ const SLOW_MS = 3000;
 export async function startStubProduct(input: StubProductInput): Promise<StubProduct> {
   let recorded: ProductRequest[] = [];
   let closedEarly: string[] = [];
+  let failuresByPath = new Map<string, number>();
   const server = createServer(async (request, response) => {
     const manifest = stubManifests[MANIFEST_PATTERN.exec(request.url ?? "")?.[1] ?? ""];
     if (manifest !== undefined) {
@@ -68,6 +70,12 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
       request.socket.destroy();
       return;
     }
+    const failures = failuresByPath.get(path) ?? 0;
+    if (failures > 0) {
+      failuresByPath.set(path, failures - 1);
+      response.writeHead(503).end();
+      return;
+    }
     const stream = STREAM_PATTERN.exec(path)?.[1];
     if (stream !== undefined) {
       await answerWithEventStream(stream, response);
@@ -87,9 +95,13 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
     url,
     requests: () => recorded,
     closedEarly: () => closedEarly,
+    failNext: (path, count) => {
+      failuresByPath.set(path, count);
+    },
     clear: () => {
       recorded = [];
       closedEarly = [];
+      failuresByPath = new Map();
     },
     stop: () => closeServer(server),
   };

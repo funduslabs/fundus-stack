@@ -1,11 +1,9 @@
 import { isForbiddenAddress } from "@funduslabs/events-server";
 import { isIP } from "node:net";
 import { FundusError } from "@funduslabs/core";
+import { eventTypePattern } from "../../../config/eventTypePattern.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
-
-/** An event type (`user.deactivated`), a namespace with `.*` (`user.*`), or `*`. */
-const EVENT_TYPE_PATTERN = /^(?:\*|[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*\.(?:[a-z][a-z0-9_]*|\*))$/u;
 
 /**
  * Throws `422` `validation_failed` with the pointer of the first member a
@@ -16,7 +14,7 @@ const EVENT_TYPE_PATTERN = /^(?:\*|[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*\.(?:[a-
  */
 export function assertWebhookTarget(context: ApplicationContext, input: WebhookTargetInput): void {
   if (input.url !== undefined) assertUrl(context, input.url);
-  const index = (input.eventTypes ?? []).findIndex((eventType) => !EVENT_TYPE_PATTERN.test(eventType));
+  const index = (input.eventTypes ?? []).findIndex((eventType) => !eventTypePattern.test(eventType));
   if (index !== -1) {
     throw invalid(`/data/attributes/eventTypes/${index}`, "Not an event type, a namespace with .* or *.");
   }

@@ -1,3 +1,6 @@
+import { productWebhookPathOf } from "../registry/productWebhookPathOf.ts";
+import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
+
 /**
  * The products of the test installation, all served by the stub product
  * under their slug except `offline`, whose origin answers nothing:
@@ -26,6 +29,13 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
       secret: "wiki-test-secret",
       plans: [{ id: "standard", name: "Standard" }],
       rateLimits: { perCredential: 3 },
+      webhooks: [
+        {
+          url: `${stubProductUrl}${productWebhookPathOf("wiki")}`,
+          eventTypes: ["user.deleted", "license.*"],
+          secret: productWebhookSecretOf("wiki"),
+        },
+      ],
     },
     { slug: "legacy", origin: `${stubProductUrl}/legacy`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "wonky", origin: `${stubProductUrl}/wonky`, plans: [{ id: "basic", name: "Basic" }] },
