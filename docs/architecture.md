@@ -163,7 +163,9 @@ from `@funduslabs/config` and reads only its own section.
 
 - Login lives only in the platform: a minimal OIDC provider with passwordless
   sign-in by a one-time email code, authenticator-app MFA, invitations and
-  break-glass admins (ADR G-0012). No passwords are stored. Users belong to a
+  break-glass admins (ADR G-0012). No passwords are stored. `AuthMethod`,
+  `Session` and the `LoginScreen` steps follow it
+  ([ADR 0014](decisions/0014-passwordless-authmethod-and-loginscreen.md)). Users belong to a
   tenant; email addresses are unique per tenant. Further login methods are
   connectors that register as OIDC issuers through `AuthProvider`.
 - Browsers hold only an httpOnly session cookie. Machines use personal access
