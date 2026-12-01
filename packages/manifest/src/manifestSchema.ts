@@ -10,7 +10,7 @@ const NAME_PATTERN = /^[a-z][a-z0-9_]*$/u;
  * product publishes, coarse route permissions of the proxy and the paths
  * it serves as OAuth protected resources. Unknown members are ignored.
  */
-export const productManifestSchema = z.object({
+export const manifestSchema = z.object({
   /** The product slug; must be the configured one. */
   id: z.string().min(1),
   /** Name shown to tenants. */

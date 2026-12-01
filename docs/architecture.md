@@ -121,8 +121,9 @@ from `@funduslabs/config` and reads only its own section.
   `./routes`, which calls `defineRoutes(parentRoute)` from
   `@funduslabs/module-sdk` and returns lazily loaded TanStack Router routes.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
-  `@funduslabs/manifest`): id, version, routes, navigation, permissions,
-  SpiceDB schema fragment, slots, event types and `requiredPlatformVersion`.
+  `@funduslabs/manifest`): id, version, routes, permissions, SpiceDB schema
+  fragment, event types, OAuth resources and `requiredPlatformVersion`;
+  navigation and slots are planned with the module contract.
 - After login the host loads only the products enabled for the tenant and
   granted to the user, registers their remotes, loads their `./routes`, builds
   the route tree and starts the router.
@@ -241,6 +242,7 @@ Every product MUST:
 | `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, JWT via JWKS; OpenTelemetry and metrics planned                                                                  |
 | `@funduslabs/authz`            | available | SpiceDB HTTP API client of the platform; schema fragment helpers planned                                                                                                                                                                      |
 | `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                                                                                  |
+| `@funduslabs/manifest`         | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                      |
 | `@funduslabs/platform-sdk`     | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`; directory, licenses, applications and React hooks planned |
 | `@funduslabs/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                                                                                           |
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                  |
@@ -249,7 +251,6 @@ Every product MUST:
 | `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                                                                                       |
 | `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                                                                                                |
 | `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                           |
-| `@funduslabs/manifest`         | planned   | Product manifest schema and validation                                                                                                                                                                                                        |
 | `@funduslabs/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                                                                                                                        |
 | `@funduslabs/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                                                                                                           |
 | `@funduslabs/build`            | planned   | Development: Rsbuild and Module Federation presets                                                                                                                                                                                            |
@@ -270,7 +271,7 @@ the planned ones gets its own ADR before it is implemented.
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
   shared singletons and the version policy.
-- **Manifest** (planned): `fundus-manifest.json`.
+- **Manifest** (`manifestSchema` in `@funduslabs/manifest`): `fundus-manifest.json`; the fields of the module contract are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
 - **Request JWT** (planned): claims, lifetime, key rotation.
 - **Authorisation schema** (planned): base schema and product fragments.

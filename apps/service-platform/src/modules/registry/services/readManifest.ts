@@ -1,4 +1,5 @@
-import { type ProductConfig, productManifestSchema } from "../../../shared/products/index.ts";
+import { validateManifest } from "@funduslabs/manifest";
+import type { ProductConfig } from "../../../shared/products/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
 import { manifestUrlOf } from "../mappers/manifestUrlOf.ts";
@@ -25,9 +26,9 @@ export async function readManifest(
   } catch (error) {
     return { status: "unreachable", reason: error instanceof Error ? error.message : String(error) };
   }
-  const parsed = productManifestSchema.safeParse(body);
-  if (!parsed.success) return { status: "incompatible", reason: "the manifest is invalid" };
-  const mismatch = manifestMismatchOf(product, parsed.data, context.build.version);
+  const validated = validateManifest(body);
+  if (!validated.ok) return { status: "incompatible", reason: "the manifest is invalid" };
+  const mismatch = manifestMismatchOf(product, validated.value, context.build.version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
-  return { status: "available", manifest: parsed.data };
+  return { status: "available", manifest: validated.value };
 }

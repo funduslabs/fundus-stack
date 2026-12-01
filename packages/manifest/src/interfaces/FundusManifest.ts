@@ -1,0 +1,7 @@
+import type { z } from "zod";
+import type { manifestSchema } from "../manifestSchema.ts";
+
+/**
+ * A product's manifest after validation, with every default applied.
+ */
+export type FundusManifest = z.output<typeof manifestSchema>;

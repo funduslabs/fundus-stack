@@ -1,6 +1,7 @@
 /**
  * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
- * `legacy` needs a platform major version that does not exist.
+ * `legacy` needs a platform major version that does not exist; `wonky`
+ * is invalid (no version, and it declares the implicit `use`).
  */
 export const stubManifests: Readonly<Record<string, unknown>> = {
   notes: {
@@ -29,4 +30,5 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   wiki: { id: "wiki", name: "Wiki", version: "2.0.0", events: ["wiki.page.published"] },
   legacy: { id: "legacy", name: "Legacy", version: "0.1.0", requiredPlatformVersion: "9.x" },
+  wonky: { id: "wonky", name: "Wonky", permissions: [{ name: "use", label: "Use" }] },
 };
