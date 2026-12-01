@@ -43,8 +43,9 @@ Constraints:
    `psn_` followed by 26 characters of Crockford base32 from a
    cryptographically secure random source (130 bits). It is not
    `createId`: a time-sortable id would reveal when the person was first
-   seen. The pseudonym is not derived from the user id; there is no keyed
-   hash a key holder could recompute for candidate ids.
+   seen. The pseudonym is not derived from the user id: whoever sees events
+   or records cannot compute it, with or without a key; only the mapping
+   links it to a person.
 2. The product keeps a **mapping** table in its own database, tenant
    scoped with row-level security like every tenant table (G-0011 §7):
 
@@ -60,7 +61,15 @@ Constraints:
    `lookup` is a blind index: it lets the product find the existing
    pseudonym of a user when it records the next tool call, and the row to
    delete on erasure. It never leaves the mapping table, is not an
-   identifier anywhere else and is deleted with the row.
+   identifier anywhere else and is deleted with the row. Assigning a
+   pseudonym inserts with a conflict on `(tenant_id, lookup)`, so
+   concurrent first uses end with one pseudonym.
+
+   Holding the tenant key and the mapping table is enough to re-identify
+   (decrypt `subject`, or recompute `lookup` for a candidate). So only the
+   product's service reads the key and the table; the four-eyes approval
+   below is enforced there, and the key never leaves the key store and the
+   service process.
 
 3. **Re-identification** is a lookup `pseudonym → subject` and nothing
    else. It runs only after a four-eyes approval (`@funduslabs/approvals`,
@@ -98,7 +107,9 @@ change to the envelope.
 - **Non-people** are never pseudonymised: service accounts, products,
   operators, the system.
 
-In a pseudonymised event the pseudonym replaces the subject's user id
+The product's own records of pseudonymised usage (audit records, usage
+tables) store the pseudonym as well, never the user id. In a pseudonymised
+event the pseudonym replaces the subject's user id
 everywhere, not only in `actor`: `data` carries no user id, email address
 or name of the subject, and `audience` has no `{ kind: "user" }` entry for
 the subject (use `tenant`, `team` or `permission` entries). Logs written
