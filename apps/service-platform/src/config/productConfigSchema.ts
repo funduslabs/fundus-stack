@@ -68,13 +68,15 @@ export const productConfigSchema = z
     webhooks: z
       .array(
         z.object({
-          /** Endpoint the deliveries are posted to: `http` or `https` on the product's origin, without user info. */
+          /** Endpoint the deliveries are posted to: `http` or `https` on the product's origin, without user info or fragment. */
           url: z
             .url({ protocol: /^https?$/u })
             .refine((url) => {
               const parsed = URL.parse(url);
-              return parsed !== null && parsed.username === "" && parsed.password === "";
-            }, "The URL must not carry user info.")
+              return (
+                parsed !== null && parsed.username === "" && parsed.password === "" && parsed.hash === ""
+              );
+            }, "The URL must not carry user info or a fragment.")
             .transform((url) => new URL(url).href),
           /** Event types, `<namespace>.*` or `*` for all. */
           eventTypes: z.array(z.string().regex(eventTypePattern)).min(1),

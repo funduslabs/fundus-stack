@@ -1,5 +1,5 @@
 {
-  "id": "8cbf0ac0-bf5e-48a4-a3fd-33b375fb167b",
+  "id": "f9df980d-d10a-4cd8-9ef5-5181e1016bd2",
   "prevId": "255a1d75-df60-4e80-9a69-833f0a2dffac",
   "version": "7",
   "dialect": "postgresql",
@@ -3084,6 +3084,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "event_source": {
+          "name": "event_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "event_id": {
           "name": "event_id",
           "type": "text",
@@ -3185,6 +3191,12 @@
             },
             {
               "expression": "url",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "event_source",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

@@ -33,6 +33,8 @@ export const webhooksProductDelivery = platformSchema
       product: text("product").notNull(),
       /** URL of the product's subscriber. */
       url: text("url").notNull(),
+      /** `source` of the event: `fundus-platform` or the producing product. */
+      eventSource: text("event_source").notNull(),
       /** Id of the event, also the `webhook-id` header. */
       eventId: text("event_id").notNull(),
       /** Type of the event. */
@@ -71,6 +73,7 @@ export const webhooksProductDelivery = platformSchema
         table.tenantId,
         table.product,
         table.url,
+        table.eventSource,
         table.eventId,
       ),
       index("webhooks_product_delivery_due")

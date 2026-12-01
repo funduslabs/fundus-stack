@@ -6,14 +6,15 @@ import { webhooksProductDelivery } from "../tables/webhooksProductDelivery.ts";
 /**
  * Records one attempt of a delivery to a product: counts it, keeps its
  * outcome, sets when the next one is due and releases the worker's claim.
- * Nothing changes when another claim holds the delivery by now.
+ * Nothing changes when another claim holds the delivery by now; returns
+ * whether the attempt was recorded.
  */
 export async function recordProductDeliveryAttempt(
   transaction: TenantTransaction,
   input: ProductAttemptRecord,
-): Promise<void> {
+): Promise<boolean> {
   const now = new Date();
-  await transaction.database
+  const rows = await transaction.database
     .update(webhooksProductDelivery)
     .set({
       status: input.status,
@@ -32,5 +33,7 @@ export async function recordProductDeliveryAttempt(
         eq(webhooksProductDelivery.id, input.deliveryId),
         eq(webhooksProductDelivery.claimToken, input.claimToken),
       ),
-    );
+    )
+    .returning({ id: webhooksProductDelivery.id });
+  return rows.length > 0;
 }

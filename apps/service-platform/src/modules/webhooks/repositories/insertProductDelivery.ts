@@ -4,8 +4,8 @@ import { webhooksProductDelivery } from "../tables/webhooksProductDelivery.ts";
 
 /**
  * Schedules the delivery of an event to a product's subscriber in the
- * transaction's tenant, due at once. An event scheduled for the subscriber
- * already is skipped, so working off an event again schedules nothing twice.
+ * transaction's tenant, due at once. An event (source and id) scheduled for
+ * the subscriber already is skipped, so working off an event again schedules nothing twice.
  */
 export async function insertProductDelivery(
   transaction: TenantTransaction,
@@ -18,6 +18,7 @@ export async function insertProductDelivery(
       id: input.id,
       product: input.product,
       url: input.url,
+      eventSource: input.event.source,
       eventId: input.event.id,
       eventType: input.event.type,
       event: input.event,

@@ -40,10 +40,10 @@ import type { FundusEvent } from "@funduslabs/core";
 if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {
   return new Response(null, { status: 401 });
 }
-const webhookId = headers["webhook-id"]; // the event id, the same on every retry
-if (await alreadyHandled(webhookId)) return new Response(null, { status: 204 });
 const event = JSON.parse(body) as FundusEvent;
-await handle(event); // in one transaction with recording `webhookId` as handled (unique key)
+const webhookId = headers["webhook-id"]; // the event id, the same on every retry
+if (await alreadyHandled(event.source, webhookId)) return new Response(null, { status: 204 });
+await handle(event); // in one transaction with recording (source, webhookId) as handled, a unique key
 return new Response(null, { status: 204 });
 ```
 
@@ -52,15 +52,17 @@ return new Response(null, { status: 204 });
   sets the delivery aside as `dead`.
 - **Idempotent by `webhook-id`.** Delivery is at least once: a failed or
   timed-out attempt is retried with the same `webhook-id`. Record the ids
-  you handled (for example a table with a unique `webhook_id`, kept longer
-  than the platform's retries) and answer `2xx` to a repeat without
-  handling it again.
+  you handled with the event's `source` (for example a table with a unique
+  `(source, webhook_id)`, kept longer than the platform's retries) and
+  answer `2xx` to a repeat without handling it again.
 - **Answer quickly** with `2xx`; anything else, a timeout or a redirect
   counts as a failure and is retried with exponential backoff.
 - **Scope by `tenantId`.** Every event carries the tenant it belongs to;
   apply it only to that tenant's data.
 - **Expect any order.** Deliveries are retried independently, so an older
   event can arrive after a newer one (a retried `license.expired` after
-  `license.activated` of a renewal). Before an irreversible step, such as
-  deleting a tenant's data on `license.data_purge_due`, read the current
-  license from the platform and act only if it still applies.
+  `license.activated` of a renewal). Before acting on a `license.*` event,
+  stopping background work or deleting data, read the current license from
+  the platform and act only if it still applies; before a purge, also
+  check that `dataRetainedUntil` of the event is that of the current
+  expiry.

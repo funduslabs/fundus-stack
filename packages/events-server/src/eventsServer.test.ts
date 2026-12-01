@@ -133,6 +133,8 @@ describe("postWebhook", () => {
           timeoutMs: 2000,
         });
       await post(true);
+      // Let the first socket go back to a keep-alive pool, where a pooled sender would reuse it.
+      await new Promise((resolve) => setTimeout(resolve, 50));
       await post(false);
       expect(connections).toBe(2);
     } finally {

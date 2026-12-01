@@ -8,7 +8,7 @@ import { retryDelayOf } from "./retryDelayOf.ts";
  * Records an attempt of a delivery to a product in its tenant:
  * `succeeded`, or `failed` with the next attempt after the backoff, or
  * `dead` after `webhooks.maxAttempts`, which is logged as a warning for
- * the operator.
+ * the operator. A replica whose claim was taken over records and logs nothing.
  */
 export async function recordProductAttemptResult(
   context: ApplicationContext,
@@ -19,7 +19,7 @@ export async function recordProductAttemptResult(
   const succeeded = outcome.error === null;
   const retry = !succeeded && attempts < context.config.webhooks.maxAttempts;
   const status = succeeded ? "succeeded" : retry ? "failed" : "dead";
-  await withTenantTransaction(context, {
+  const recorded = await withTenantTransaction(context, {
     tenantId: delivery.tenantId,
     work: (transaction) =>
       recordProductDeliveryAttempt(transaction, {
@@ -31,7 +31,7 @@ export async function recordProductAttemptResult(
         nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(context, attempts)) : null,
       }),
   });
-  if (status === "dead") {
+  if (recorded && status === "dead") {
     context.logger.warn("product webhook delivery is dead", {
       deliveryId: delivery.id,
       tenantId: delivery.tenantId,

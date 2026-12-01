@@ -3,6 +3,7 @@ CREATE TABLE "platform"."webhooks_product_delivery" (
 	"id" text NOT NULL,
 	"product" text NOT NULL,
 	"url" text NOT NULL,
+	"event_source" text NOT NULL,
 	"event_id" text NOT NULL,
 	"event_type" text NOT NULL,
 	"event" jsonb NOT NULL,
@@ -21,7 +22,7 @@ CREATE TABLE "platform"."webhooks_product_delivery" (
 --> statement-breakpoint
 ALTER TABLE "platform"."webhooks_product_delivery" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "platform"."webhooks_product_delivery" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE UNIQUE INDEX "webhooks_product_delivery_event" ON "platform"."webhooks_product_delivery" USING btree ("tenant_id","product","url","event_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "webhooks_product_delivery_event" ON "platform"."webhooks_product_delivery" USING btree ("tenant_id","product","url","event_source","event_id");--> statement-breakpoint
 CREATE INDEX "webhooks_product_delivery_due" ON "platform"."webhooks_product_delivery" USING btree ("next_attempt_at") WHERE next_attempt_at is not null;--> statement-breakpoint
 CREATE INDEX "webhooks_product_delivery_created" ON "platform"."webhooks_product_delivery" USING btree ("created_at");--> statement-breakpoint
 CREATE POLICY "tenant_isolation" ON "platform"."webhooks_product_delivery" AS PERMISSIVE FOR ALL TO public USING (tenant_id = current_setting('app.tenant_id', true)) WITH CHECK (tenant_id = current_setting('app.tenant_id', true));--> statement-breakpoint
