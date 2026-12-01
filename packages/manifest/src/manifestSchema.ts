@@ -4,12 +4,11 @@ import { z } from "zod";
 const NAME_PATTERN = /^[a-z][a-z0-9_]*$/u;
 
 /**
- * A declared OAuth resource: path segments (RFC 3986 `pchar`, no `.` or
- * `..`) or a `{parameter}` that stands for one segment of unreserved
- * characters, e.g. `/mcp` or `/mcp/{virtualServer}`.
+ * A declared OAuth resource: a path whose segments are literal (anything
+ * but `{` and `}`, as before parameters existed) or a whole `{parameter}`
+ * that stands for one segment, e.g. `/mcp` or `/mcp/{virtualServer}`.
  */
-const OAUTH_RESOURCE_PATTERN =
-  /^(?:\/(?:\{[A-Za-z][A-Za-z0-9_]*\}|(?!\.\.?(?:\/|$))[A-Za-z0-9._~!$&'()*+,;=:@%-]+))+$/u;
+const OAUTH_RESOURCE_PATTERN = /^(?:\/(?:[^/{}]*|\{[A-Za-z][A-Za-z0-9_]*\}))+$/u;
 
 /**
  * zod schema of `<origin>/fundus-manifest.json`, the part the platform

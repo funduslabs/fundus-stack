@@ -2,4 +2,4 @@
 "@funduslabs/manifest": minor
 ---
 
-`oauthResources` accept `{parameter}` segments, e.g. `/mcp/{virtualServer}`, for one OAuth resource per value of the segment (unreserved characters without a leading dot). Empty, `.` and `..` segments and `{` or `}` outside a whole-segment parameter are rejected; other literal paths stay valid.
+`oauthResources` accept `{parameter}` segments, e.g. `/mcp/{virtualServer}`, for one OAuth resource per value of the segment (the platform matches a value of unreserved characters without a leading dot). `{` and `}` are only allowed as a whole `{parameter}` segment; every other path stays valid.

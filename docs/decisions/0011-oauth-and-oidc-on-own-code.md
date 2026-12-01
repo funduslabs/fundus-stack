@@ -207,8 +207,9 @@ cannot name.
 - A manifest's `oauthResources` entry may hold `{parameter}` segments,
   e.g. `/mcp/{virtualServer}`. A parameter matches one path segment of
   unreserved characters (RFC 3986 §2.3) that does not start with a dot,
-  so no `.`, `..`, empty or percent-encoded segment is a resource. A
-  literal segment is any non-empty `pchar` sequence but `.` and `..`.
+  so no `.`, `..`, empty or percent-encoded segment is a resource.
+  Literal segments stay as free as before; `{` and `}` may only form a
+  whole parameter segment.
 - One matcher (`findOAuthResource`, exact match) serves the Protected
   Resource Metadata, the `resource` of `authorize` (and through the grant
   of `token`) and the `401` challenge of the proxy. `resource` must be the

@@ -18,10 +18,10 @@ The manifest holds the product's `id` (its slug), `name`, `description`,
 `1.x`), the `permissions` besides `<namespace>.use`, its SpiceDB `schema`
 fragment, the `events` types it publishes, coarse `routes` permissions the
 platform's proxy checks and the paths it serves as `oauthResources`. An
-OAuth resource is a path of non-empty segments other than `.` and `..`; a
-`{parameter}` segment, as in `/mcp/{virtualServer}`, makes one resource per
-value of that segment (unreserved characters, RFC 3986 §2.3, without a
-leading dot).
+OAuth resource is a path; a `{parameter}` segment, as in
+`/mcp/{virtualServer}`, makes one resource per value of that segment
+(unreserved characters, RFC 3986 §2.3, without a leading dot). `{` and `}`
+may only form such a whole segment.
 
 ```ts
 // packages/notes-contracts/src/manifest.ts

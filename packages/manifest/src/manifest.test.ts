@@ -83,29 +83,27 @@ describe("validateManifest", () => {
     expect(problemsOf({ ...minimal, permissions: [{ name: "Edit", label: "Edit" }] })).toHaveLength(1);
   });
 
-  it("accepts OAuth resources with {parameter} segments", () => {
+  it("accepts OAuth resources with {parameter} segments and any literal path", () => {
     const resources = [
       "/mcp",
+      "/mcp/",
       "/mcp/{virtualServer}",
       "/servers/{server}/mcp",
-      "/v1.2/a_b~c-d",
       "/mcp/v1:read",
-      "/.well-known-ish",
+      "/.hidden",
     ];
     expect(validateManifest({ ...minimal, oauthResources: resources }).ok).toBe(true);
   });
 
-  it("rejects OAuth resources with empty, dot or malformed segments", () => {
+  it("rejects OAuth resources with braces outside a whole {parameter} segment", () => {
     for (const resource of [
-      "/",
-      "/mcp/",
-      "//mcp",
-      "/mcp/.",
-      "/mcp/..",
+      "mcp",
       "/mcp/{}",
       "/mcp/{1st}",
       "/mcp/x{name}",
-      "/mcp/a b",
+      "/mcp/{name}x",
+      "/mcp/{a/b}",
+      "/mcp/}",
     ]) {
       expect(problemsOf({ ...minimal, oauthResources: [resource] })).toHaveLength(1);
     }
