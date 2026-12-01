@@ -14,8 +14,8 @@ export type { ApplicationsResource } from "./interfaces/ApplicationsResource.ts"
 export type { Assignee } from "./interfaces/Assignee.ts";
 export type { AuthzResource } from "./interfaces/AuthzResource.ts";
 export type { CheckInput } from "./interfaces/CheckInput.ts";
+export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
-export type { CredentialTransport } from "./interfaces/CredentialTransport.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
@@ -47,6 +47,7 @@ export type { Relationship } from "./interfaces/Relationship.ts";
 export type { RelationshipFilter } from "./interfaces/RelationshipFilter.ts";
 export type { RelationshipsWritten } from "./interfaces/RelationshipsWritten.ts";
 export type { RelationshipUpdate } from "./interfaces/RelationshipUpdate.ts";
+export type { RequestOptions } from "./interfaces/RequestOptions.ts";
 export type { Role } from "./interfaces/Role.ts";
 export type { RoleFilter } from "./interfaces/RoleFilter.ts";
 export type { RolesResource } from "./interfaces/RolesResource.ts";

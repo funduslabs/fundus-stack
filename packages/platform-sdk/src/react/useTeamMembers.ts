@@ -7,6 +7,7 @@ import {
 import type { TeamMember } from "../interfaces/TeamMember.ts";
 import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import { nextPageParam } from "./nextPageParam.ts";
 import { platformQueryKey } from "./platformQueryKey.ts";
 import { usePlatformClient } from "./usePlatformClient.ts";
 
@@ -15,18 +16,19 @@ export function useTeamMembers(
   id: string | undefined,
   input?: PageSizeInput,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<TeamMember>, string | undefined>> {
-  const { client, tenantId } = usePlatformClient();
+  const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
-    queryKey: platformQueryKey(tenantId, "teams", "members", id, input ?? {}),
+    queryKey: platformQueryKey(scope, "teams", "members", id, input ?? {}),
     queryFn:
       id === undefined
         ? skipToken
-        : ({ pageParam }) =>
+        : ({ pageParam, signal }) =>
             client.teams.membersPage(id, {
               ...input,
               ...(pageParam === undefined ? {} : { after: pageParam }),
+              signal,
             }),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.after,
+    getNextPageParam: nextPageParam,
   });
 }

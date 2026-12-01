@@ -16,8 +16,8 @@ import {
   useUsers,
 } from "./index.ts";
 
-/** The platform the module runs on. */
-const PLATFORM_URL = "https://acme.example.test";
+/** The platform the module runs on: the page's own origin. */
+const PLATFORM_URL = location.origin;
 
 /** The JSON:API answer of the in-memory platform to one request. */
 function answerTo(url: URL): unknown {
@@ -44,7 +44,7 @@ function answerTo(url: URL): unknown {
 }
 
 /** Renders the hooks under a fresh query client and a client whose `fetch` is the in-memory platform. */
-function setup(): {
+function setup(principalId = "usr_1"): {
   wrapper: (props: { children: ReactNode }) => ReactNode;
   requests: URL[];
   queryClient: QueryClient;
@@ -66,7 +66,7 @@ function setup(): {
     createElement(
       QueryClientProvider,
       { client: queryClient },
-      createElement(PlatformClientProvider, { client, tenantId: "ten_A1" }, children),
+      createElement(PlatformClientProvider, { client, tenantId: "ten_A1", principalId }, children),
     );
   return { wrapper, requests, queryClient };
 }
@@ -102,7 +102,7 @@ describe("@funduslabs/platform-sdk/react", () => {
     await waitFor(() => expect(result.current.data).toEqual({ id: "app_1", clientName: "Claude" }));
   });
 
-  it("keys every query by the tenant", async () => {
+  it("keys every query by the tenant and the principal", async () => {
     const { wrapper, queryClient } = setup();
     const { result } = renderHook(
       () => ({ user: useUser("usr_1"), licenses: useLicenses({ filter: { product: ["mcp-gateway"] } }) }),
@@ -113,7 +113,11 @@ describe("@funduslabs/platform-sdk/react", () => {
       expect(result.current.user.isSuccess && result.current.licenses.isSuccess).toBe(true),
     );
 
-    expect(queryClient.getQueryData(platformQueryKey("ten_A1", "users", "get", "usr_1"))).toEqual({
+    expect(
+      queryClient.getQueryData(
+        platformQueryKey({ tenantId: "ten_A1", principalId: "usr_1" }, "users", "get", "usr_1"),
+      ),
+    ).toEqual({
       id: "usr_1",
       displayName: "Ada",
     });
@@ -121,7 +125,7 @@ describe("@funduslabs/platform-sdk/react", () => {
       queryClient
         .getQueryCache()
         .getAll()
-        .every((query) => query.queryKey[0] === "fundus-platform" && query.queryKey[1] === "ten_A1"),
+        .every((query) => query.queryKey.slice(0, 3).join() === "fundus-platform,ten_A1,usr_1"),
     ).toBe(true);
   });
 
@@ -149,6 +153,62 @@ describe("@funduslabs/platform-sdk/react", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(result.current.error).toMatchObject({ code: "not_found", status: 404 });
+  });
+
+  it("never shows another principal's cached answers", async () => {
+    const admin = setup("usr_1");
+    const { result: adminResult } = renderHook(() => useApplication("app_1"), { wrapper: admin.wrapper });
+    await waitFor(() => expect(adminResult.current.isSuccess).toBe(true));
+
+    const member = setup("usr_2");
+    const { result } = renderHook(() => useApplication("app_1"), {
+      wrapper: ({ children }) =>
+        createElement(
+          QueryClientProvider,
+          { client: admin.queryClient },
+          createElement(member.wrapper, null, children),
+        ),
+    });
+
+    expect(result.current.data).toBeUndefined();
+  });
+
+  it("aborts the request of a cancelled query", async () => {
+    const signals: AbortSignal[] = [];
+    const client = createPlatformClient({
+      platformUrl: PLATFORM_URL,
+      transport: moduleFetch(async (request) => {
+        signals.push(request.signal);
+        return new Promise<Response>(() => {});
+      }),
+    });
+    const queryClient = new QueryClient();
+    renderHook(() => useUser("usr_1"), {
+      wrapper: ({ children }) =>
+        createElement(
+          QueryClientProvider,
+          { client: queryClient },
+          createElement(
+            PlatformClientProvider,
+            { client, tenantId: "ten_A1", principalId: "usr_1" },
+            children,
+          ),
+        ),
+    });
+    await waitFor(() => expect(signals).toHaveLength(1));
+
+    await queryClient.cancelQueries();
+
+    expect(signals[0]?.aborted).toBe(true);
+  });
+
+  it("refuses a platform URL of another origin than the page", () => {
+    expect(() =>
+      createPlatformClient({
+        platformUrl: "https://elsewhere.example.test",
+        transport: moduleFetch(async () => new Response()),
+      }),
+    ).toThrow("reaches only its own origin");
   });
 
   it("needs a PlatformClientProvider", () => {

@@ -2,7 +2,9 @@ import { FundusError } from "@funduslabs/core";
 import type { FetchFunction } from "../interfaces/FetchFunction.ts";
 import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
 import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";
+import { moduleOrigin } from "./moduleOrigin.ts";
 import { reachPlatform } from "./reachPlatform.ts";
+import { retarget } from "./retarget.ts";
 import { tenantOrigin } from "./tenantOrigin.ts";
 
 /**
@@ -11,18 +13,28 @@ import { tenantOrigin } from "./tenantOrigin.ts";
  * `Authorization: Bearer`, and, when the platform answers `401` and the
  * transport can renew its credential, once more with a new one. A
  * credential rejected twice is dropped as well. With `moduleFetch` it sends
- * the request as it is through the module's `fetch`.
+ * the request through the module's `fetch` to the origin the module runs
+ * on, never elsewhere. A request pinned to a tenant (event delivery) needs
+ * a credential transport and a tenant.
  */
 export function createTransportFetch(input: TransportFetchInput): FetchFunction {
   const { transport } = input;
+  if ("tenantId" in input && (typeof input.tenantId !== "string" || input.tenantId === "")) {
+    throw new FundusError("bad_request", "The request names no tenant.");
+  }
   if ("fetch" in transport) {
-    if (input.tenantId !== undefined) {
+    if ("tenantId" in input) {
       throw new FundusError(
         "forbidden",
         "A module in the browser cannot pin a request to a tenant; this call needs a server transport.",
       );
     }
-    return reachPlatform(transport.fetch);
+    const origin = moduleOrigin(input.platformUrl);
+    const sendThroughModule = reachPlatform(transport.fetch);
+    return async (request) => {
+      const body = request.body === null ? undefined : await request.arrayBuffer();
+      return sendThroughModule(retarget({ request, origin, headers: new Headers(request.headers), body }));
+    };
   }
   const send = reachPlatform(input.fetch);
   /** The transport's credential, checked against the required tenant. */
@@ -39,20 +51,10 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
   return async (request) => {
     const body = request.body === null ? undefined : await request.arrayBuffer();
     const sendWith = (credential: PlatformCredential): Promise<Response> => {
-      const url = new URL(request.url);
       const headers = new Headers(request.headers);
       headers.set("authorization", `Bearer ${credential.token}`);
-      const target = new URL(tenantOrigin(input.platformUrl, credential.issuer));
-      target.pathname = url.pathname;
-      target.search = url.search;
-      return send(
-        new Request(target, {
-          method: request.method,
-          headers,
-          signal: request.signal,
-          ...(body === undefined ? {} : { body }),
-        }),
-      );
+      const origin = tenantOrigin(input.platformUrl, credential.issuer);
+      return send(retarget({ request, origin, headers, body }));
     };
     const credential = await credentialOf();
     const response = await sendWith(credential);

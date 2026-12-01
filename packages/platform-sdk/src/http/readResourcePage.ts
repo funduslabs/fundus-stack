@@ -21,6 +21,7 @@ export async function readResourcePage<TItem>(
     throw malformedAnswer(operation);
   }
   const links = "links" in data && typeof data.links === "object" && data.links !== null ? data.links : {};
-  const next = "next" in links && typeof links.next === "string" ? links.next : undefined;
-  return { items: data.data.map(toItem), after: nextCursor(next) };
+  const next = "next" in links ? links.next : undefined;
+  if (next !== undefined && next !== null && typeof next !== "string") throw malformedAnswer(operation);
+  return { items: data.data.map(toItem), after: nextCursor(next, operation) };
 }

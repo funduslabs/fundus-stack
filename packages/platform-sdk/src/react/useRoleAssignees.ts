@@ -7,6 +7,7 @@ import {
 import type { Assignee } from "../interfaces/Assignee.ts";
 import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import { nextPageParam } from "./nextPageParam.ts";
 import { platformQueryKey } from "./platformQueryKey.ts";
 import { usePlatformClient } from "./usePlatformClient.ts";
 
@@ -15,18 +16,19 @@ export function useRoleAssignees(
   id: string | undefined,
   input?: PageSizeInput,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<Assignee>, string | undefined>> {
-  const { client, tenantId } = usePlatformClient();
+  const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
-    queryKey: platformQueryKey(tenantId, "roles", "assignees", id, input ?? {}),
+    queryKey: platformQueryKey(scope, "roles", "assignees", id, input ?? {}),
     queryFn:
       id === undefined
         ? skipToken
-        : ({ pageParam }) =>
+        : ({ pageParam, signal }) =>
             client.roles.assigneesPage(id, {
               ...input,
               ...(pageParam === undefined ? {} : { after: pageParam }),
+              signal,
             }),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.after,
+    getNextPageParam: nextPageParam,
   });
 }

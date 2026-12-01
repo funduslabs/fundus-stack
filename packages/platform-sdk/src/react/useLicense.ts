@@ -4,5 +4,9 @@ import { usePlatformItem } from "./usePlatformItem.ts";
 
 /** One product license (`GET /organization/licenses/{id}`). Waits while the id is `undefined`. */
 export function useLicense(id: string | undefined): UseQueryResult<License> {
-  return usePlatformItem({ key: ["licenses", "get"], id, read: (client, id) => client.licenses.get(id) });
+  return usePlatformItem({
+    key: ["licenses", "get"],
+    id,
+    read: (client, id, options) => client.licenses.get(id, options),
+  });
 }

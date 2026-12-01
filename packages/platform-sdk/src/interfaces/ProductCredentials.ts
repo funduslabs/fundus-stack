@@ -1,4 +1,4 @@
-import type { CredentialTransport } from "./CredentialTransport.ts";
+import type { PlatformTransport } from "./PlatformTransport.ts";
 
 /**
  * The product credentials of one product (client credentials grant,
@@ -7,5 +7,5 @@ import type { CredentialTransport } from "./CredentialTransport.ts";
  */
 export interface ProductCredentials {
   /** The transport for background work in one tenant. */
-  readonly forTenant: (tenantId: string) => CredentialTransport;
+  readonly forTenant: (tenantId: string) => PlatformTransport;
 }

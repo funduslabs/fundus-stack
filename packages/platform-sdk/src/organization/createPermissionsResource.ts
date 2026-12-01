@@ -4,13 +4,16 @@ import { listQuery } from "../http/listQuery.ts";
 import { readPages } from "../http/readPages.ts";
 import { readResource } from "../http/readResource.ts";
 import { readResourcePage } from "../http/readResourcePage.ts";
-import { requireId } from "../http/requireId.ts";
+import { signalOption } from "../http/signalOption.ts";
+import { requirePermissionId } from "../http/requirePermissionId.ts";
 import { toAssignee } from "../http/toAssignee.ts";
 import { toResource } from "../http/toResource.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
 import type { PageSizeInput } from "../interfaces/PageSizeInput.ts";
+
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { RequestOptions } from "../interfaces/RequestOptions.ts";
 import type { Permission } from "../interfaces/Permission.ts";
 import type { PermissionsResource } from "../interfaces/PermissionsResource.ts";
 
@@ -18,38 +21,42 @@ import type { PermissionsResource } from "../interfaces/PermissionsResource.ts";
 export function createPermissionsResource(api: PlatformApi): PermissionsResource {
   const operation = "GET /organization/permissions";
   const assigneesOperation = "GET /organization/permissions/{id}/relationships/assignees";
+  /** One page of the direct assignees of a permission. */
   const assigneesPage = (
     id: string,
-    input: PageSizeInput | undefined,
+    input: (PageSizeInput & RequestOptions) | undefined,
     after: string | undefined,
   ): Promise<PlatformPage<Assignee>> =>
     readResourcePage(
       () =>
         api.GET("/api/platform/v1/organization/permissions/{id}/relationships/assignees", {
-          params: { path: { id: requireId(id, "permission") }, query: listQuery(input, after) },
+          params: { path: { id: requirePermissionId(id) }, query: listQuery(input, after) },
           headers: jsonApiAccept,
+          ...signalOption(input?.signal),
         }),
       assigneesOperation,
       (value) => toAssignee(value, assigneesOperation),
     );
   return {
-    ...listOperations((input, after) =>
+    ...listOperations((input, after, signal) =>
       readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/permissions", {
             params: { query: listQuery(input, after) },
             headers: jsonApiAccept,
+            ...signalOption(signal),
           }),
         operation,
         (value) => toResource<Permission>(value, { operation, type: "permissions" }),
       ),
     ),
-    get: (id) =>
+    get: (id, options) =>
       readResource<Permission>(
         () =>
           api.GET("/api/platform/v1/organization/permissions/{id}", {
-            params: { path: { id: requireId(id, "permission") } },
+            params: { path: { id: requirePermissionId(id) } },
             headers: jsonApiAccept,
+            ...signalOption(options?.signal),
           }),
         { operation: "GET /organization/permissions/{id}", type: "permissions" },
       ),

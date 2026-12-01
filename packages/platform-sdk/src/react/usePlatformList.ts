@@ -1,6 +1,7 @@
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery } from "@tanstack/react-query";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import type { PlatformListQuery } from "./interfaces/PlatformListQuery.ts";
+import { nextPageParam } from "./nextPageParam.ts";
 import { platformQueryKey } from "./platformQueryKey.ts";
 import { usePlatformClient } from "./usePlatformClient.ts";
 
@@ -11,15 +12,16 @@ import { usePlatformClient } from "./usePlatformClient.ts";
 export function usePlatformList<TInput extends object, TItem>(
   query: PlatformListQuery<TInput, TItem>,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<TItem>, string | undefined>> {
-  const { client, tenantId } = usePlatformClient();
+  const { client, ...scope } = usePlatformClient();
   return useInfiniteQuery({
-    queryKey: platformQueryKey(tenantId, ...query.key, query.input ?? {}),
-    queryFn: ({ pageParam }) =>
+    queryKey: platformQueryKey(scope, ...query.key, query.input ?? {}),
+    queryFn: ({ pageParam, signal }) =>
       query.readPage(client, {
         ...(query.input as TInput),
         ...(pageParam === undefined ? {} : { after: pageParam }),
+        signal,
       }),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.after,
+    getNextPageParam: nextPageParam,
   });
 }

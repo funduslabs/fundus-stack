@@ -1,5 +1,5 @@
 import type { FetchFunction } from "./FetchFunction.ts";
-import type { PlatformTransport } from "./PlatformTransport.ts";
+import type { ClientTransport } from "./ClientTransport.ts";
 
 /** How to create a platform client (`createPlatformClient`). */
 export interface PlatformClientInput {
@@ -10,7 +10,7 @@ export interface PlatformClientInput {
    */
   readonly platformUrl: string;
   /** Where the credential comes from: `forwardedJwt(…)` or `productCredentials.forTenant(…)`. */
-  readonly transport: PlatformTransport;
+  readonly transport: ClientTransport;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: FetchFunction;
 }

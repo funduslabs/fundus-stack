@@ -4,10 +4,14 @@ import { readPages } from "./readPages.ts";
 
 /** `list` and `page` of a list, both on the request of one page. */
 export function listOperations<TInput, TItem>(
-  readPage: (input: TInput | undefined, after: string | undefined) => Promise<PlatformPage<TItem>>,
+  readPage: (
+    input: TInput | undefined,
+    after: string | undefined,
+    signal: AbortSignal | undefined,
+  ) => Promise<PlatformPage<TItem>>,
 ): ListOperations<TInput, TItem> {
   return {
-    list: (input) => readPages((after) => readPage(input, after)),
-    page: (input) => readPage(input, input?.after),
+    list: (input) => readPages((after) => readPage(input, after, undefined)),
+    page: (input) => readPage(input, input?.after, input?.signal),
   };
 }

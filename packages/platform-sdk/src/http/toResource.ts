@@ -4,7 +4,8 @@ import { malformedAnswer } from "./malformedAnswer.ts";
 /**
  * A JSON:API resource object as a domain object: its `id` and its
  * attributes, flat. Anything else than an object of the expected `type`
- * with a string `id` is a malformed answer.
+ * with a string `id` and an `attributes` object is a malformed answer; the
+ * attributes are taken as the generated contract describes them.
  */
 export function toResource<TResource>(value: unknown, reading: ResourceReading): TResource {
   if (
@@ -12,7 +13,7 @@ export function toResource<TResource>(value: unknown, reading: ResourceReading):
     value.type !== reading.type ||
     typeof value.id !== "string" ||
     value.id === "" ||
-    (value.attributes !== undefined && !isRecord(value.attributes))
+    !isRecord(value.attributes)
   ) {
     throw malformedAnswer(reading.operation);
   }

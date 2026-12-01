@@ -1,6 +1,7 @@
 import type { License } from "./License.ts";
 import type { LicenseFilter } from "./LicenseFilter.ts";
 import type { ListOperations } from "./ListOperations.ts";
+import type { RequestOptions } from "./RequestOptions.ts";
 import type { SortedListInput } from "./SortedListInput.ts";
 
 /**
@@ -10,5 +11,5 @@ import type { SortedListInput } from "./SortedListInput.ts";
  */
 export interface LicensesResource extends ListOperations<SortedListInput<LicenseFilter>, License> {
   /** `GET /organization/licenses/{id}`. */
-  readonly get: (id: string) => Promise<License>;
+  readonly get: (id: string, options?: RequestOptions) => Promise<License>;
 }

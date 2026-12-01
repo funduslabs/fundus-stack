@@ -1,17 +1,23 @@
+import { FundusError } from "@funduslabs/core";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 
 /**
  * Iterates over the items of a cursor-paginated list: requests the next
- * page with the cursor of the previous one until there is none, or until
- * the platform repeats a cursor.
+ * page with the cursor of the previous one until there is none. A cursor
+ * the platform already gave would loop, so it fails as a malformed answer.
  */
 export async function* readPages<TItem>(
   readPage: (after: string | undefined) => Promise<PlatformPage<TItem>>,
 ): AsyncGenerator<TItem> {
+  const seen = new Set<string>();
   let after: string | undefined;
   do {
     const page = await readPage(after);
     yield* page.items;
-    after = page.after === after ? undefined : page.after;
+    after = page.after;
+    if (after !== undefined && seen.has(after)) {
+      throw new FundusError("internal", `The platform repeated the cursor ${after}.`, { status: 502 });
+    }
+    if (after !== undefined) seen.add(after);
   } while (after !== undefined);
 }

@@ -7,6 +7,6 @@ export function useServiceAccount(id: string | undefined): UseQueryResult<Servic
   return usePlatformItem({
     key: ["serviceAccounts", "get"],
     id,
-    read: (client, id) => client.serviceAccounts.get(id),
+    read: (client, id, options) => client.serviceAccounts.get(id, options),
   });
 }

@@ -1,4 +1,5 @@
 import type { ListOperations } from "./ListOperations.ts";
+import type { RequestOptions } from "./RequestOptions.ts";
 import type { ServiceAccount } from "./ServiceAccount.ts";
 import type { ServiceAccountFilter } from "./ServiceAccountFilter.ts";
 import type { SortedListInput } from "./SortedListInput.ts";
@@ -9,5 +10,5 @@ export interface ServiceAccountsResource extends ListOperations<
   ServiceAccount
 > {
   /** `GET /organization/service-accounts/{id}`. */
-  readonly get: (id: string) => Promise<ServiceAccount>;
+  readonly get: (id: string, options?: RequestOptions) => Promise<ServiceAccount>;
 }

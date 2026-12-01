@@ -11,6 +11,7 @@ requests made with `openapi-fetch`. Errors are `FundusError`s.
 | `forwardedJwt`                        | Transport on behalf of the caller: the verified JWT of the current request                 |
 | `createProductCredentials`            | Product credentials for background work; `.forTenant(tenantId)` is the transport           |
 | `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`           |
+| `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`         |
 | `paths`, `components`, `operations`   | The generated OpenAPI types                                                                |
 | `User`, `Team`, `License`, ...        | Domain types of the resources: the `id` and the attributes, flat                           |
 | `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                    |
@@ -46,10 +47,12 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
   token rejected twice is dropped too). A token issued for another tenant
   than requested is refused.
 - **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
-  requests as they are through the platform's `fetch`, which carries the
-  session; the module never sees a token (ADR G-0011). `platformUrl` is the
-  origin the module runs on. Redirects are refused here too. Event delivery
-  needs a server transport, so `events.publish` is refused (`forbidden`).
+  requests through the platform's `fetch`, which carries the session; the
+  module never sees a token (ADR G-0011). `platformUrl` must be the origin
+  the page runs on (`location.origin`); another origin is refused when the
+  client is created, and every request goes to that origin, whatever path
+  it has. Redirects are refused here too. Event delivery needs a server
+  transport, so `events.publish` is refused (`forbidden`).
 - **Tenant routing:** requests go to the origin of the token's `iss` (the
   tenant issuer). It must be the host of `platformUrl` or a direct subdomain
   of it with the same scheme, so a token never leaves the platform.
@@ -96,11 +99,16 @@ Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
 reads one page and returns `{ items, after }`, the `after` to pass for the
 next one. Resources come back flat, `{ id, ...attributes }`; members and
 assignees as `{ type, id }` (assignees with `includeSubteams` and
-`assignedAt`). An empty id, an empty filter list or a value with a comma is
-refused (`bad_request`) before anything is sent.
+`assignedAt`). Ids must be platform ids (`usr_…`, permissions
+`<namespace>.<name>`), filter lists non-empty with values that are neither
+blank nor hold a comma; anything else is refused (`bad_request`) before
+anything is sent. A next link without a cursor, or a cursor the platform
+already gave, is a malformed answer (`internal`, `502`). `page` and `get`
+take `{ signal }` to abort the request.
 
 ```ts
-// A product reads its own license (plan, limits, usage) with its credential.
+// A product reads its own license (plan, limits, usage) with its credential
+// and keeps its cache current from the license.* events (ADR G-0012 §12.8).
 for await (const license of platform.licenses.list({ filter: { product: ["mcp-gateway"] } })) {
   console.log(license.status, license.plan, license.usage?.seats);
 }
@@ -111,7 +119,8 @@ application (`applications.get`), for example to show the MCP client of a
 call by name, needs that permission in the caller's session. Whoever views
 such a screen must hold it, or the product resolves the names at read time
 with the viewer's own session and shows only the id when the platform
-refuses. Do not copy application names into product data to work around it.
+answers `404` (it does not reveal that the application exists). Do not copy
+application names into product data to work around it.
 
 ### Events
 
@@ -151,7 +160,7 @@ import { PlatformClientProvider, useUsers } from "@funduslabs/platform-sdk/react
 
 const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(platform.fetch) });
 
-<PlatformClientProvider client={client} tenantId={platform.tenant.id}>
+<PlatformClientProvider client={client} tenantId={platform.tenant.id} principalId={platform.principal.id}>
   <UserPicker />
 </PlatformClientProvider>;
 
@@ -172,7 +181,11 @@ function UserPicker() {
 | `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys   |
 
 Hooks with an id wait while it is `undefined`. Every query key starts with
-`["fundus-platform", tenantId]`, so cached answers never mix tenants;
-`queryClient.invalidateQueries({ queryKey: platformQueryKey(tenantId, "users") })`
-refetches one resource after a change. Errors are the `FundusError`s of the
-client.
+`["fundus-platform", tenantId, principalId]`: answers depend on the
+principal's permissions, so cached answers never cross tenants or
+principals. When the session changes, pass the new principal (and remove
+the old principal's queries, `queryClient.removeQueries({ queryKey:
+platformQueryKey(oldScope) })`); after a change,
+`queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "users") })`
+refetches one resource. Queries pass TanStack's `signal`, so a cancelled
+query aborts its request. Errors are the `FundusError`s of the client.

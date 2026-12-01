@@ -879,18 +879,70 @@ describe("organization resources", () => {
       body: { data: resource("teams", "usr_1") },
     }));
     platform.answer(`${ORGANIZATION}/applications/app_1`, () => ({
-      status: 403,
+      status: 404,
       body: {
-        errors: [{ status: "403", code: "permission_missing", detail: "platform.manage_applications" }],
+        errors: [{ status: "404", code: "not_found", detail: "No such application." }],
       },
     }));
     const client = forwardingClient();
 
     expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
     expect(await rejectionOf(client.applications.get("app_1"))).toMatchObject({
-      code: "permission_missing",
-      status: 403,
+      code: "not_found",
+      status: 404,
     });
+  });
+});
+
+describe("organization answers and inputs", () => {
+  it("refuses ids that would change the route and blank filter values", async () => {
+    const client = forwardingClient();
+
+    for (const id of [".", "..", "usr_1/x", "usr_1?x", " usr_1"]) {
+      expect((await rejectionOf(client.users.get(id))).code).toBe("bad_request");
+    }
+    expect((await rejectionOf(client.permissions.get("../x"))).code).toBe("bad_request");
+    expect((await rejectionOf(client.teams.page({ filter: { id: [" "] } }))).code).toBe("bad_request");
+    expect(
+      (await rejectionOf(client.users.page({ filter: { "id]=x&filter[status": ["a"] } as never }))).code,
+    ).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+
+  it("refuses a resource without attributes and malformed next links", async () => {
+    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+      status: 200,
+      body: { data: { type: "users", id: "usr_1" } },
+    }));
+    platform.answer(`${ORGANIZATION}/teams`, (request) => ({
+      status: 200,
+      body: {
+        data: [],
+        links: {
+          next: request.url.searchParams.get("filter[search]") === "no" ? "http://[" : "/teams?page[size]=5",
+        },
+      },
+    }));
+    const client = forwardingClient();
+
+    expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "no" } }))).toMatchObject({ status: 502 });
+    expect(await rejectionOf(client.teams.page())).toMatchObject({ status: 502 });
+  });
+
+  it("stops a list whose cursors go round in a cycle", async () => {
+    platform.answer(`${ORGANIZATION}/roles`, (request) => ({
+      status: 200,
+      body: {
+        data: [resource("roles", "rol_1")],
+        links: { next: `?page[after]=${request.url.searchParams.get("page[after]") === "c1" ? "c2" : "c1"}` },
+      },
+    }));
+
+    const error = await rejectionOf(collect(forwardingClient().roles.list()));
+
+    expect(error).toMatchObject({ code: "internal", status: 502 });
+    expect(requestsTo(`${ORGANIZATION}/roles`)).toHaveLength(3);
   });
 });
 
@@ -945,6 +997,9 @@ describe("module fetch", () => {
     };
 
     expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
+    expect((await rejectionOf(client.events.publish({ ...event, tenantId: undefined } as never))).code).toBe(
+      "bad_request",
+    );
     expect(platform.requests).toHaveLength(0);
   });
 });

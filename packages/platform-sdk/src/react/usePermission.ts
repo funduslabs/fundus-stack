@@ -7,6 +7,6 @@ export function usePermission(id: string | undefined): UseQueryResult<Permission
   return usePlatformItem({
     key: ["permissions", "get"],
     id,
-    read: (client, id) => client.permissions.get(id),
+    read: (client, id, options) => client.permissions.get(id, options),
   });
 }
