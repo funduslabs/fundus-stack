@@ -1,0 +1,83 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  createSignInHandler,
+  createSignInHeadersSchema,
+  signInsCreateDocumentSchema,
+  signInsDocumentSchema,
+} from "../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createSignIn",
+    tags: ["auth"],
+    summary: "Start a sign-in: send a one-time code by email",
+    description:
+      "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+    servers: [
+      { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SignInsCreateDocument" } },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SignInsDocument" } } },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [],
+    "x-fundus-permission": "public",
+  },
+});
+
+/** `POST /auth/sign-ins`: Start a sign-in: send a one-time code by email. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createSignIn",
+      servers: ["tenantHost", "baseHost"],
+      security: [],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": { contentType: jsonApiMediaType, schema: signInsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createSignInHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: signInsCreateDocumentSchema,
+    });
+    return createSignInHandler(readRequestContext(event), { headers, body });
+  },
+});

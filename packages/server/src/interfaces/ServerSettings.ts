@@ -8,6 +8,6 @@ export interface ServerSettings {
   readonly validateResponses: boolean;
   /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
   readonly trustedProxies: readonly string[];
-  /** The OAuth error body of the document, when the service has OAuth endpoints. */
+  /** The OAuth error codes, when the service has OAuth endpoints. */
   readonly oauthErrors?: OAuthErrorFormat;
 }

@@ -1,6 +1,6 @@
 import { parseFilters, parseInclude, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListTeamsQueryParameters } from "../../../generated/interfaces/ListTeamsQueryParameters.ts";
+import type { ListTeamsQuery } from "../interfaces/ListTeamsQuery.ts";
 import { lookupPermittedIds } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -17,10 +17,7 @@ import { teamIncludes } from "./teamIncludes.ts";
  * oldest first. `include` is checked and accepted; included resources
  * follow with the relationships' owners.
  */
-export async function listTeams(
-  context: RequestContext,
-  query: ListTeamsQueryParameters,
-): Promise<ListPage<Team>> {
+export async function listTeams(context: RequestContext, query: ListTeamsQuery): Promise<ListPage<Team>> {
   const tenantId = requestTenantOf(context).id;
   parseInclude({ value: query.include, allowed: teamIncludes });
   const filters = teamFiltersOf(

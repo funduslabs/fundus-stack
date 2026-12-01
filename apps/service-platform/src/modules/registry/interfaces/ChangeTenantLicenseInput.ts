@@ -1,4 +1,4 @@
-import type { LicensesUpdateDocument } from "../../../generated/interfaces/LicensesUpdateDocument.ts";
+import type { LicensesUpdateDocument } from "../../../shared/interfaces/LicensesUpdateDocument.ts";
 
 /**
  * What an operator changes of a tenant's license.

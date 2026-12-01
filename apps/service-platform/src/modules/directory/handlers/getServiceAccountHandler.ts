@@ -1,16 +1,20 @@
-import { createResourceResult, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { readServiceAccount } from "../services/readServiceAccount.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { serviceAccountIncludesOf } from "../services/serviceAccountIncludesOf.ts";
 import { singleServiceAccountIncludes } from "../services/singleServiceAccountIncludes.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetServiceAccountRequest } from "../interfaces/GetServiceAccountRequest.ts";
 
 /**
  * `GET /organization/service-accounts/{id}`: one service account, with its
  * owner, teams, roles, permissions and effective permissions as `include` asks.
  */
-export const getServiceAccountHandler: OperationHandler<"getServiceAccount"> = async (context, input) => {
+export async function getServiceAccountHandler(
+  context: RequestContext,
+  input: GetServiceAccountRequest,
+): Promise<OperationResult> {
   const serviceAccount = await readServiceAccount(context, { serviceAccountId: input.path.id });
   const includes = await serviceAccountIncludesOf(context, {
     serviceAccounts: [serviceAccount],
@@ -24,4 +28,4 @@ export const getServiceAccountHandler: OperationHandler<"getServiceAccount"> = a
     ...(relationships === undefined ? {} : { includedRelationships: relationships }),
     included: includes.included,
   });
-};
+}

@@ -1,4 +1,4 @@
-import type { AuthorizationCodeRequest } from "../../../generated/interfaces/AuthorizationCodeRequest.ts";
+import type { AuthorizationCodeRequest } from "./AuthorizationCodeRequest.ts";
 import type { Application } from "./Application.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { RolesCreateDocument } from "../../../generated/interfaces/RolesCreateDocument.ts";
+import type { RolesCreateDocument } from "./RolesCreateDocument.ts";
 
 /**
  * A role to create from the request document.

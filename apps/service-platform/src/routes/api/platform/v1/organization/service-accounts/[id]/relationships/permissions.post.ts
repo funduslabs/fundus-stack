@@ -1,0 +1,66 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  addServiceAccountPermissionsHandler,
+  addServiceAccountPermissionsPathSchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "addServiceAccountPermissions",
+    tags: ["service-accounts"],
+    summary: "Give permissions to a service account",
+    description:
+      "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/PermissionLinkageDocument" } },
+      },
+    },
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_access",
+    "x-fundus-events": ["permission.assigned"],
+  },
+});
+
+/** `POST /organization/service-accounts/{id}/relationships/permissions`: Give permissions to a service account. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "addServiceAccountPermissions",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, addServiceAccountPermissionsPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: permissionLinkageDocumentSchema,
+    });
+    return addServiceAccountPermissionsHandler(readRequestContext(event), { path, body });
+  },
+});

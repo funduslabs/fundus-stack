@@ -1,4 +1,4 @@
-import type { ApplicationsUpdateDocument } from "../../../generated/interfaces/ApplicationsUpdateDocument.ts";
+import type { ApplicationsUpdateDocument } from "./ApplicationsUpdateDocument.ts";
 
 /**
  * A `PATCH /organization/applications/{id}` request.

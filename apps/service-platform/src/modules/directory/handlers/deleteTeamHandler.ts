@@ -1,10 +1,15 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { deleteTeam } from "../services/deleteTeam.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { DeleteTeamRequest } from "../interfaces/DeleteTeamRequest.ts";
 
 /**
  * `DELETE /organization/teams/{id}`: deletes a team without subteams.
  */
-export const deleteTeamHandler: OperationHandler<"deleteTeam"> = async (context, input) => {
+export async function deleteTeamHandler(
+  context: RequestContext,
+  input: DeleteTeamRequest,
+): Promise<OperationResult> {
   await deleteTeam(context, { teamId: input.path.id, ifMatch: input.headers["if-match"] });
   return { status: 204 };
-};
+}

@@ -3,18 +3,23 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { listServiceAccounts } from "../services/listServiceAccounts.ts";
 import { serviceAccountIncludes } from "../services/serviceAccountIncludes.ts";
 import { serviceAccountIncludesOf } from "../services/serviceAccountIncludesOf.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListServiceAccountsRequest } from "../interfaces/ListServiceAccountsRequest.ts";
 
 /**
  * `GET /organization/service-accounts`: a page of the service accounts the
  * principal may see, with their owners as `include` asks.
  */
-export const listServiceAccountsHandler: OperationHandler<"listServiceAccounts"> = async (context, input) => {
+export async function listServiceAccountsHandler(
+  context: RequestContext,
+  input: ListServiceAccountsRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: serviceAccountIncludes });
   const page = await listServiceAccounts(context, input.query);
   const includes = await serviceAccountIncludesOf(context, { serviceAccounts: page.rows, include });
@@ -39,4 +44,4 @@ export const listServiceAccountsHandler: OperationHandler<"listServiceAccounts">
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

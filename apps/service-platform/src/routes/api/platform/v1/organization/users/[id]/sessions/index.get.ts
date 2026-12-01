@@ -1,0 +1,64 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  listUserSessionsHandler,
+  listUserSessionsPathSchema,
+  listUserSessionsQuerySchema,
+  sessionsListDocumentSchema,
+} from "../../../../../../../../modules/identity/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listUserSessions",
+    tags: ["users"],
+    summary: "List a user's active sessions",
+    description:
+      "Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`current: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`).",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `createdAt`, `lastActiveAt`.",
+      },
+      { name: "fields[sessions]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SessionsListDocument" } },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "user#view_credentials",
+  },
+});
+
+/** `GET /organization/users/{id}/sessions`: List a user's active sessions. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listUserSessions",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: sessionsListDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, listUserSessionsPathSchema);
+    const query = await readValidatedQuery(event, { schema: listUserSessionsQuerySchema });
+    return listUserSessionsHandler(readRequestContext(event), { path, query });
+  },
+});

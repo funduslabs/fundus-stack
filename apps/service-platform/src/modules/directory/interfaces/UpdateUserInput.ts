@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { usersUpdateDocumentSchema } from "../../../generated/schemas/usersUpdateDocumentSchema.ts";
+import type { usersUpdateDocumentSchema } from "../schemas/usersUpdateDocumentSchema.ts";
 
 /**
  * What `PATCH /organization/users/{id}` asks for.

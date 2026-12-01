@@ -1,60 +1,60 @@
 /**
- * @file Public API of `@fundusstack/server`: the HTTP layer of a spec-first
- * Fundus service (ADR G-0013 §2). The contract generator is
- * `@fundusstack/server/contract`.
+ * @file Public API of `@fundusstack/server`: the HTTP layer of a Fundus
+ * service on Nitro file routing and h3 (ADR G-0013 §2, §7).
  */
-export { createRequestContext } from "./createRequestContext.ts";
-export { runPipeline } from "./runPipeline.ts";
+export { createRequestFieldsMiddleware } from "./h3/createRequestFieldsMiddleware.ts";
+export { logAccess } from "./h3/logAccess.ts";
+export { handOverErrors } from "./h3/handOverErrors.ts";
+export { createErrorHandler } from "./h3/createErrorHandler.ts";
+export { describeOperation } from "./h3/describeOperation.ts";
+export { createIdempotencyRouteMiddleware } from "./h3/createIdempotencyRouteMiddleware.ts";
+export { readRequestFields } from "./h3/readRequestFields.ts";
+export { readValidatedQuery } from "./h3/readValidatedQuery.ts";
+export { readValidatedPath } from "./h3/readValidatedPath.ts";
+export { readValidatedHeaders } from "./h3/readValidatedHeaders.ts";
+export { readValidatedRequestBody } from "./h3/readValidatedRequestBody.ts";
+export { createResponseMiddleware } from "./h3/createResponseMiddleware.ts";
+export type { ErrorHandler } from "./h3/interfaces/ErrorHandler.ts";
+export type { ErrorHandlerInput } from "./h3/interfaces/ErrorHandlerInput.ts";
+export type { IdempotencyRouteMiddlewareInput } from "./h3/interfaces/IdempotencyRouteMiddlewareInput.ts";
+export type { OperationDescription } from "./h3/interfaces/OperationDescription.ts";
+export type { QueryValidationInput } from "./h3/interfaces/QueryValidationInput.ts";
+export type { RequestBodyValidationInput } from "./h3/interfaces/RequestBodyValidationInput.ts";
+export type { ResponseMiddlewareInput } from "./h3/interfaces/ResponseMiddlewareInput.ts";
+export type { RequestFieldsMiddlewareInput } from "./h3/interfaces/RequestFieldsMiddlewareInput.ts";
+export type { ErrorFormat } from "./jsonApi/interfaces/ErrorFormat.ts";
+
+export { createRequestFields } from "./createRequestFields.ts";
 export { createJsonResponse } from "./createJsonResponse.ts";
-export { createMemoryIdempotencyStore } from "./createMemoryIdempotencyStore.ts";
+export { formatTraceparent } from "./requests/formatTraceparent.ts";
+export { readBearerToken } from "./requests/readBearerToken.ts";
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
-export type { HttpMethod } from "./interfaces/HttpMethod.ts";
-export type { IdempotencyRecord } from "./interfaces/IdempotencyRecord.ts";
-export type { IdempotencyStore } from "./interfaces/IdempotencyStore.ts";
+export type { HttpApplication } from "./interfaces/HttpApplication.ts";
 export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";
-export type { Middleware } from "./interfaces/Middleware.ts";
-export type { NextHandler } from "./interfaces/NextHandler.ts";
 export type { OAuthErrorFormat } from "./interfaces/OAuthErrorFormat.ts";
-export type { OperationDefinition } from "./interfaces/OperationDefinition.ts";
-export type { PipelineInput } from "./interfaces/PipelineInput.ts";
 export type { ReadinessCheck } from "./interfaces/ReadinessCheck.ts";
-export type { RequestBodyDefinition } from "./interfaces/RequestBodyDefinition.ts";
-export type { ResponseDefinition } from "./interfaces/ResponseDefinition.ts";
+export type { RequestFields } from "./interfaces/RequestFields.ts";
 export type { ServerApplication } from "./interfaces/ServerApplication.ts";
-export type { ServerRequestContext } from "./interfaces/ServerRequestContext.ts";
-export type { ServerRequestFields } from "./interfaces/ServerRequestFields.ts";
 export type { ServerSettings } from "./interfaces/ServerSettings.ts";
 export type { TraceContext } from "./interfaces/TraceContext.ts";
 
-export { compileRoutes } from "./dispatcher/compileRoutes.ts";
-export { matchRoute } from "./dispatcher/matchRoute.ts";
-export { createDispatcher } from "./dispatcher/createDispatcher.ts";
-export type { BodyValidationError } from "./dispatcher/interfaces/BodyValidationError.ts";
-export type { BodyValidationErrorInput } from "./dispatcher/interfaces/BodyValidationErrorInput.ts";
-export type { CompiledRoute } from "./dispatcher/interfaces/CompiledRoute.ts";
-export type { DispatcherInput } from "./dispatcher/interfaces/DispatcherInput.ts";
-export type { MatchRouteInput } from "./dispatcher/interfaces/MatchRouteInput.ts";
-export type { OperationInputOf } from "./dispatcher/interfaces/OperationInputOf.ts";
-export type { OperationResult } from "./dispatcher/interfaces/OperationResult.ts";
-export type { RouteMatch } from "./dispatcher/interfaces/RouteMatch.ts";
-export type { RouteSegment } from "./dispatcher/interfaces/RouteSegment.ts";
-export type { ValidatedHandler } from "./dispatcher/interfaces/ValidatedHandler.ts";
+export { createMemoryIdempotencyStore } from "./idempotency/createMemoryIdempotencyStore.ts";
+export type { IdempotencyRecord } from "./interfaces/IdempotencyRecord.ts";
+export type { IdempotencyStore } from "./interfaces/IdempotencyStore.ts";
 
-export { accessLogMiddleware } from "./middlewares/accessLogMiddleware.ts";
-export { createIdempotencyMiddleware } from "./middlewares/createIdempotencyMiddleware.ts";
-export { errorMiddleware } from "./middlewares/errorMiddleware.ts";
-export { requestIdMiddleware } from "./middlewares/requestIdMiddleware.ts";
-export { routeNotFoundMiddleware } from "./middlewares/routeNotFoundMiddleware.ts";
-export { systemEndpointsMiddleware } from "./system/systemEndpointsMiddleware.ts";
-export { formatTraceparent } from "./middlewares/formatTraceparent.ts";
-export { readBearerToken } from "./middlewares/readBearerToken.ts";
-export type { IdempotencyMiddlewareInput } from "./middlewares/interfaces/IdempotencyMiddlewareInput.ts";
+export type { BodyValidationError } from "./validation/interfaces/BodyValidationError.ts";
+export type { BodyValidationErrorInput } from "./validation/interfaces/BodyValidationErrorInput.ts";
+export type { OperationResult } from "./responses/interfaces/OperationResult.ts";
+export type { ResponseDefinition } from "./interfaces/ResponseDefinition.ts";
+
+export { handleLiveness } from "./system/handleLiveness.ts";
+export { handleReadiness } from "./system/handleReadiness.ts";
+export { handleVersion } from "./system/handleVersion.ts";
 
 export { readCookie } from "./cookies/readCookie.ts";
 export { serializeCookie } from "./cookies/serializeCookie.ts";
 export type { CookieInput } from "./cookies/interfaces/CookieInput.ts";
 
-export { createErrorResponse } from "./jsonApi/createErrorResponse.ts";
 export { applySparseFieldsets } from "./jsonApi/applySparseFieldsets.ts";
 export { assertDocumentId } from "./jsonApi/assertDocumentId.ts";
 export { assertIfMatch } from "./jsonApi/assertIfMatch.ts";
@@ -101,6 +101,7 @@ export type { ResourceResultInput } from "./jsonApi/interfaces/ResourceResultInp
 export type { SortField } from "./jsonApi/interfaces/SortField.ts";
 export type { SparseFieldsetInput } from "./jsonApi/interfaces/SparseFieldsetInput.ts";
 export type { ValidationErrorInput } from "./jsonApi/interfaces/ValidationErrorInput.ts";
+export type { ValidationIssue } from "./jsonApi/interfaces/ValidationIssue.ts";
 
 export { verifyJwtOfIssuer } from "./jwt/verifyJwtOfIssuer.ts";
 export type { IssuerJwtInput } from "./jwt/interfaces/IssuerJwtInput.ts";

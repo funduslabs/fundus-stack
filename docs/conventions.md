@@ -149,30 +149,31 @@ product's `<slug>-contracts`, never on its apps.
 the platform's resources are in [ADR 0010](./decisions/0010-service-platform-api-v1.md).)
 
 Every resource API follows [JSON:API 1.1](https://jsonapi.org/format/1.1/).
-The hand-written OpenAPI document is the source; zod schemas, types and the
-route table are generated from it ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md)).
+zod schemas in code are the source of validation and types; Nitro generates
+the OpenAPI document from the route metadata written next to them
+([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md)).
 
-| Topic          | Rule                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                 |
-| Media type     | `application/vnd.api+json`                                                                                 |
-| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                               |
-| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                             |
-| IDs            | `createId` with a prefix (`usr_…`); never sequences                                                        |
-| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next` |
-| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                         |
-| Sorting        | `sort=name,-createdAt` on declared fields                                                                  |
-| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                           |
-| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`user.deactivated`)               |
-| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                |
-| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)            |
-| Retries        | `Idempotency-Key` on every `POST` that creates something                                                   |
-| Secrets        | returned once, in `meta.secret` of the `201` response                                                      |
-| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`      |
-| Not found      | a missing resource and a denied one are both `404`                                                         |
-| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                       |
-| OpenAPI        | 3.1, written by hand in `openapi/v1.yaml`; served at `/api/<slug>/v1/openapi.json`                         |
-| SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`   |
+| Topic          | Rule                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                      |
+| Media type     | `application/vnd.api+json`                                                                                      |
+| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                                    |
+| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                                  |
+| IDs            | `createId` with a prefix (`usr_…`); never sequences                                                             |
+| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next`      |
+| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                              |
+| Sorting        | `sort=name,-createdAt` on declared fields                                                                       |
+| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                                |
+| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`user.deactivated`)                    |
+| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                     |
+| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)                 |
+| Retries        | `Idempotency-Key` on every `POST` that creates something                                                        |
+| Secrets        | returned once, in `meta.secret` of the `201` response                                                           |
+| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`           |
+| Not found      | a missing resource and a denied one are both `404`                                                              |
+| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                            |
+| OpenAPI        | 3.1, from `defineRouteMeta` of each route; served at `/_openapi.json`, snapshot `openapi/v1.json` checked in CI |
+| SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`        |
 
 Exceptions are documented in the OpenAPI document: the platform's
 authorisation API (`/authz/*`, plain JSON), protocol endpoints with their own
@@ -181,34 +182,50 @@ protocols such as MCP.
 
 ## Services
 
-([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md).) Every `apps/service-<slug>` follows these rules; packages
+([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md).) Every `apps/service-<slug>` follows these rules; packages
 should follow them too.
 
-- **Spec first.** `openapi/v1.yaml` is the source of truth.
-  `scripts/generateContract.ts` generates `src/generated/` (zod `schemas/`,
-  `interfaces/`, the `operations.ts` route table); generated files are
-  committed and CI fails when they are out of date.
-- **Nitro without file routing.** One catch-all handler and one plugin; a
-  dispatcher matches the route table, validates with the generated schemas
-  and calls the handler registered for the `operationId`.
-- **Layers.** `handler → service → repository / client → mapper`; every
-  function takes `(context, input)`. Only repositories touch tables.
+- **Code first.** zod schemas written by hand in the modules
+  (`modules/<module>/schemas/`) are the source of validation and types. No
+  contract generator, no `src/generated/`.
+- **Nitro file routing.** One file per operation in `src/routes/`
+  (URL-shaped names such as `[id].patch.ts` only there), with
+  `defineHandler` and the input readers of `@fundusstack/server`
+  (`readValidatedPath`, `readValidatedQuery`, `readValidatedHeaders`,
+  `readValidatedRequestBody`) on the zod schemas.
+  Operation-independent steps (request id, access log, error hand-over) are
+  Nitro `middleware/`; the steps that depend on the operation (servers and
+  tenant, authentication, rate limits, `Idempotency-Key`) are route
+  middleware on the handler; permissions are checked in services; errors go
+  through Nitro's `errorHandler`. Health and version are routes like any
+  operation. No catch-all and no dispatcher of our own.
+- **OpenAPI.** `experimental.openAPI` with `openAPI.production: "runtime"`;
+  every route declares `defineRouteMeta({ openAPI: { operationId, tags,
+  parameters, requestBody, responses, security, "x-fundus-permission",
+  "x-fundus-events" } })` as literals (references to zod schemas become
+  `undefined`), so schemas are written twice, as zod and as OpenAPI. CI
+  exports `/_openapi.json` to `openapi/v1.json` and fails on a diff;
+  responses are validated against zod in the test configuration.
+- **Layers.** `route handler → service → repository / client → mapper`;
+  every function takes `(context, input)`. Only repositories touch tables.
 - **Testing.** No unit tests. Black-box Cucumber features through the public
   API (`features/<tag>/<operationId>.feature`), infrastructure in
   Testcontainers (`GenericContainer`), the service as a real process.
-  Gate: every operation × every documented status hit by a scenario. Line
+  Tests import nothing from `src/`. Gate: every operation × every
+  documented status of `/_openapi.json` hit by a scenario. Line
   coverage (`NODE_V8_COVERAGE` + `c8`) is reported, not a gate. Time-based
   behaviour uses durations from `fundus.config.yaml`, never a test clock.
 - **Code.**
   - One export per file, named like the file; re-export-only `index.ts`
-    files are the exception.
+    files and the default export of Nitro files (routes, middleware,
+    plugins, `errorHandler`) are the exceptions.
   - Types and interfaces in `interfaces/` folders.
   - Functions only; classes only where a library requires one.
   - More than three parameters become one typed input object; no boolean
     parameters (split the function).
-  - camelCase functions, variables and folders; PascalCase types. Folder
-    names: `handlers`, `services`, `repositories`, `mappers`, `interfaces`,
-    `tables`, `clients`, `middlewares`.
+  - camelCase functions, variables and folders (URL-shaped names only in
+    `routes/`); PascalCase types. Folder names: `services`, `repositories`,
+    `mappers`, `schemas`, `interfaces`, `tables`, `clients`, `middlewares`.
   - JSDoc on every function, type, interface member and constant.
   - Small functions, readable over clever; no runtime dependency unless it
     is really needed.

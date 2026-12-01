@@ -1,0 +1,108 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  resetTenantOwnerAccessHandler,
+  resetTenantOwnerAccessHeadersSchema,
+  resetTenantOwnerAccessPathSchema,
+  resetTenantOwnerAccessRequestBodySchema,
+} from "../../../../../../modules/operator/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { tenantsDocumentSchema } from "../../../../../../shared/schemas/tenantsDocumentSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "resetTenantOwnerAccess",
+    tags: ["operator"],
+    summary: "Break-glass: reset a tenant owner's access",
+    description:
+      "For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. A user with the address who is no active owner is 409 `not_owner`. The event carries the `reason` and is also delivered to the tenant's webhooks.",
+    servers: [
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "owner-access-resets" },
+                  attributes: {
+                    type: "object",
+                    required: ["email", "reason"],
+                    properties: {
+                      email: { type: "string", format: "email" },
+                      reason: { type: "string", minLength: 10 },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/TenantsDocument" } } },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ operatorSession: [] }],
+    "x-fundus-permission": "operator",
+    "x-fundus-events": ["tenant.owner_access_reset"],
+  },
+});
+
+/** `POST /tenants/{id}/reset-owner-access`: Break-glass: reset a tenant owner's access. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "resetTenantOwnerAccess",
+      servers: ["baseHost"],
+      security: [["operatorSession"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: tenantsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, resetTenantOwnerAccessPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, resetTenantOwnerAccessHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: resetTenantOwnerAccessRequestBodySchema,
+    });
+    return resetTenantOwnerAccessHandler(readRequestContext(event), { path, headers, body });
+  },
+});

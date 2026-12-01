@@ -1,4 +1,4 @@
-import type { WebhookSubscriptionsUpdateDocument } from "../../../generated/interfaces/WebhookSubscriptionsUpdateDocument.ts";
+import type { WebhookSubscriptionsUpdateDocument } from "../interfaces/WebhookSubscriptionsUpdateDocument.ts";
 import type { SubscriptionUpdatePlan } from "../interfaces/SubscriptionUpdatePlan.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 

@@ -1,4 +1,4 @@
-import type { ClientRegistrationResponse } from "../../../generated/interfaces/ClientRegistrationResponse.ts";
+import type { ClientRegistrationResponse } from "../interfaces/ClientRegistrationResponse.ts";
 import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
 
 /**

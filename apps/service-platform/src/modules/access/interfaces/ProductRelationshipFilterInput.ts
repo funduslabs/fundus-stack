@@ -1,9 +1,9 @@
-import type { DeleteRelationshipsQueryParameters } from "../../../generated/interfaces/DeleteRelationshipsQueryParameters.ts";
+import type { DeleteRelationshipsQuery } from "./DeleteRelationshipsQuery.ts";
 
 /**
  * The filters of a product's relationship delete.
  */
 export interface ProductRelationshipFilterInput {
   /** The validated `filter[…]` parameters. */
-  readonly query: DeleteRelationshipsQueryParameters;
+  readonly query: DeleteRelationshipsQuery;
 }

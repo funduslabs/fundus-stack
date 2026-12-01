@@ -1,4 +1,4 @@
-import type { UserinfoClaims } from "../../../generated/interfaces/UserinfoClaims.ts";
+import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import type { ClaimsInput } from "../interfaces/ClaimsInput.ts";
 
 /**

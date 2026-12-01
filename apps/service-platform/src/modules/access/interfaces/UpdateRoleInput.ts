@@ -1,4 +1,4 @@
-import type { RolesUpdateDocument } from "../../../generated/interfaces/RolesUpdateDocument.ts";
+import type { RolesUpdateDocument } from "./RolesUpdateDocument.ts";
 
 /**
  * A change of a role from the request document.

@@ -1,16 +1,20 @@
-import { createResourceResult, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toUserResource } from "../mappers/toUserResource.ts";
 import { readUser } from "../services/readUser.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { singleUserIncludes } from "../services/singleUserIncludes.ts";
 import { userIncludesOf } from "../services/userIncludesOf.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetUserRequest } from "../interfaces/GetUserRequest.ts";
 
 /**
  * `GET /organization/users/{id}`: one user, with its teams, roles,
  * permissions and effective permissions as `include` asks.
  */
-export const getUserHandler: OperationHandler<"getUser"> = async (context, input) => {
+export async function getUserHandler(
+  context: RequestContext,
+  input: GetUserRequest,
+): Promise<OperationResult> {
   const user = await readUser(context, { userId: input.path.id });
   const includes = await userIncludesOf(context, {
     users: [user],
@@ -24,4 +28,4 @@ export const getUserHandler: OperationHandler<"getUser"> = async (context, input
     ...(relationships === undefined ? {} : { includedRelationships: relationships }),
     included: includes.included,
   });
-};
+}

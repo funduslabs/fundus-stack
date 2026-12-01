@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { TenantsUpdateDocument } from "../../../generated/interfaces/TenantsUpdateDocument.ts";
+import type { TenantsUpdateDocument } from "../interfaces/TenantsUpdateDocument.ts";
 
 /** Attributes of a tenant that stay with the tenant's admins (`PATCH /organization`). */
 const TENANT_ADMIN_ATTRIBUTES = ["defaultLocale", "settings"] as const;

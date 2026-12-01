@@ -1,4 +1,4 @@
-import type { ToMany } from "../../../generated/interfaces/ToMany.ts";
+import type { ToMany } from "../../../shared/interfaces/ToMany.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 
 /**

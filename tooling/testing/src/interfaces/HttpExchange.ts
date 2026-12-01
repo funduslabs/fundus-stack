@@ -1,10 +1,10 @@
-import type { OperationDefinition } from "@fundusstack/server";
+import type { ApiOperation } from "../apiCoverage/interfaces/ApiOperation.ts";
 import type { ReceivedResponse } from "./ReceivedResponse.ts";
 import type { SentRequest } from "./SentRequest.ts";
 
 /**
  * One request of a scenario with its response and the operation of the
- * route table it addressed, if any.
+ * service's OpenAPI document it addressed, if any.
  */
 export interface HttpExchange {
   /** What was sent. */
@@ -12,5 +12,5 @@ export interface HttpExchange {
   /** What came back. */
   readonly response: ReceivedResponse;
   /** The operation whose method and path template the request matched. */
-  readonly operation?: OperationDefinition;
+  readonly operation?: ApiOperation;
 }

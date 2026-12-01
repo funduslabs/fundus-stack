@@ -1,4 +1,4 @@
-import type { RevokeTokenRequestBody } from "../../../generated/interfaces/RevokeTokenRequestBody.ts";
+import type { RevokeTokenRequestBody } from "./RevokeTokenRequestBody.ts";
 
 /**
  * A request of the revocation endpoint.

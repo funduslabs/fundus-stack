@@ -1,4 +1,4 @@
-import type { TeamsUpdateDocument } from "../../../generated/interfaces/TeamsUpdateDocument.ts";
+import type { TeamsUpdateDocument } from "./TeamsUpdateDocument.ts";
 
 /**
  * A change of a team from the request document.

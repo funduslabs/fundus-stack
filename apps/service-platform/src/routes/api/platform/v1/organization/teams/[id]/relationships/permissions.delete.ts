@@ -1,0 +1,63 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  removeTeamPermissionsHandler,
+  removeTeamPermissionsPathSchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "removeTeamPermissions",
+    tags: ["teams"],
+    summary: "Take permissions from a team",
+    description: "Removes the permissions; permissions the subject holds another way stay.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/PermissionLinkageDocument" } },
+      },
+    },
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_access",
+    "x-fundus-events": ["permission.unassigned"],
+  },
+});
+
+/** `DELETE /organization/teams/{id}/relationships/permissions`: Take permissions from a team. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "removeTeamPermissions",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, removeTeamPermissionsPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: permissionLinkageDocumentSchema,
+    });
+    return removeTeamPermissionsHandler(readRequestContext(event), { path, body });
+  },
+});

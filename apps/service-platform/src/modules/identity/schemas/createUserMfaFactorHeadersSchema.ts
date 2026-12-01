@@ -1,0 +1,8 @@
+import { z } from "zod";
+
+/**
+ * Header parameters of `createUserMfaFactor` (POST /organization/users/{id}/mfa).
+ */
+export const createUserMfaFactorHeadersSchema = z.object({
+  "idempotency-key": z.string().max(255).optional(),
+});

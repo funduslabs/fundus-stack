@@ -3,18 +3,23 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { toIncludedPermissions } from "../mappers/toIncludedPermissions.ts";
 import { toRoleResource } from "../mappers/toRoleResource.ts";
 import { listRoles } from "../services/listRoles.ts";
 import { roleIncludes } from "../services/roleIncludes.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
 
 /**
  * `GET /organization/roles`: a page of the organization's roles, with
  * their permissions when `include=permissions`.
  */
-export const listRolesHandler: OperationHandler<"listRoles"> = async (context, input) => {
+export async function listRolesHandler(
+  context: RequestContext,
+  input: ListRolesRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   const page = await listRoles(context, input.query);
   const fieldsets = parseFieldsets(input.query);
@@ -37,4 +42,4 @@ export const listRolesHandler: OperationHandler<"listRoles"> = async (context, i
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

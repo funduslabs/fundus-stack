@@ -1,10 +1,15 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { AddUserPermissionsRequest } from "../interfaces/AddUserPermissionsRequest.ts";
 
 /**
  * `POST /organization/users/{id}/relationships/permissions`: gives permissions to a user, additively.
  */
-export const addUserPermissionsHandler: OperationHandler<"addUserPermissions"> = async (context, input) => {
+export async function addUserPermissionsHandler(
+  context: RequestContext,
+  input: AddUserPermissionsRequest,
+): Promise<OperationResult> {
   await changeHolderAssignments(context, {
     holder: { type: "user", id: input.path.id },
     kind: "permission",
@@ -12,4 +17,4 @@ export const addUserPermissionsHandler: OperationHandler<"addUserPermissions"> =
     entries: input.body.data,
   });
   return { status: 204 };
-};
+}

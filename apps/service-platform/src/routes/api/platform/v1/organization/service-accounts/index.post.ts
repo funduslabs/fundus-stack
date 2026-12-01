@@ -1,0 +1,82 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  createServiceAccountHandler,
+  createServiceAccountHeadersSchema,
+  serviceAccountsCreateDocumentSchema,
+  serviceAccountsDocumentSchema,
+} from "../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createServiceAccount",
+    tags: ["service-accounts"],
+    summary: "Create a service account",
+    description:
+      "`relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Without `platform.manage_service_accounts` the collection is 404. A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/ServiceAccountsCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ServiceAccountsDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_service_accounts",
+    "x-fundus-events": ["service_account.created"],
+  },
+});
+
+/** `POST /organization/service-accounts`: Create a service account. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createServiceAccount",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": { contentType: jsonApiMediaType, schema: serviceAccountsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createServiceAccountHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: serviceAccountsCreateDocumentSchema,
+    });
+    return createServiceAccountHandler(readRequestContext(event), { headers, body });
+  },
+});

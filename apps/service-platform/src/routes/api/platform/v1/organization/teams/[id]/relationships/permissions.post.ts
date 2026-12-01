@@ -1,0 +1,66 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  addTeamPermissionsHandler,
+  addTeamPermissionsPathSchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { permissionLinkageDocumentSchema } from "../../../../../../../../shared/schemas/permissionLinkageDocumentSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "addTeamPermissions",
+    tags: ["teams"],
+    summary: "Give permissions to a team",
+    description:
+      "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/PermissionLinkageDocument" } },
+      },
+    },
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_access",
+    "x-fundus-events": ["permission.assigned"],
+  },
+});
+
+/** `POST /organization/teams/{id}/relationships/permissions`: Give permissions to a team. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "addTeamPermissions",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, addTeamPermissionsPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: permissionLinkageDocumentSchema,
+    });
+    return addTeamPermissionsHandler(readRequestContext(event), { path, body });
+  },
+});

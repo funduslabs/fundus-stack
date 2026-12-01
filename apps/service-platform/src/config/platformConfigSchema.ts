@@ -52,7 +52,7 @@ export const platformConfigSchema = z
         maxAttempts: z.number().int().positive().default(10),
       })
       .prefault({}),
-    /** HTTP behaviour of the dispatcher. */
+    /** HTTP behaviour of the routes and the error handler. */
     http: z
       .object({
         /** Validate every handler result against the documented response schema (on in tests, off in production). */

@@ -1,14 +1,23 @@
-import { createResourceResult, parseFieldsets, parseInclude } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  createResourceResult,
+  parseFieldsets,
+  parseInclude,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toAuthorizedApplicationResource } from "../mappers/toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "../services/readUserApplication.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetUserApplicationRequest } from "../interfaces/GetUserApplicationRequest.ts";
 
 /**
  * `GET /organization/users/{id}/applications/{applicationId}`: one
  * application the user has authorised. `include` is validated and not yet
  * answered.
  */
-export const getUserApplicationHandler: OperationHandler<"getUserApplication"> = async (context, input) => {
+export async function getUserApplicationHandler(
+  context: RequestContext,
+  input: GetUserApplicationRequest,
+): Promise<OperationResult> {
   parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   const authorized = await readUserApplication(context, {
     userId: input.path.id,
@@ -19,4 +28,4 @@ export const getUserApplicationHandler: OperationHandler<"getUserApplication"> =
     resource: toAuthorizedApplicationResource(context, authorized),
     fieldsets: parseFieldsets(input.query),
   });
-};
+}

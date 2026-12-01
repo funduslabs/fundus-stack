@@ -1,13 +1,22 @@
-import { createResourceResult, parseFieldsets, parseInclude } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  createResourceResult,
+  parseFieldsets,
+  parseInclude,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { includedLicensesOf } from "../services/includedLicensesOf.ts";
 import { readProduct } from "../services/readProduct.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
 
 /**
  * `GET /organization/products/{id}`: one product, with its license as `include` asks.
  */
-export const getProductHandler: OperationHandler<"getProduct"> = async (context, input) => {
+export async function getProductHandler(
+  context: RequestContext,
+  input: GetProductRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: ["license"] });
   const view = await readProduct(context, { product: input.path.id });
   return createResourceResult({
@@ -16,4 +25,4 @@ export const getProductHandler: OperationHandler<"getProduct"> = async (context,
     fieldsets: parseFieldsets(input.query),
     included: include.includes("license") ? await includedLicensesOf(context, [view]) : [],
   });
-};
+}

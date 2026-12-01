@@ -1,16 +1,18 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { deleteServiceAccount } from "../services/deleteServiceAccount.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { DeleteServiceAccountRequest } from "../interfaces/DeleteServiceAccountRequest.ts";
 
 /**
  * `DELETE /organization/service-accounts/{id}`: deletes a service account; its tokens stop working.
  */
-export const deleteServiceAccountHandler: OperationHandler<"deleteServiceAccount"> = async (
-  context,
-  input,
-) => {
+export async function deleteServiceAccountHandler(
+  context: RequestContext,
+  input: DeleteServiceAccountRequest,
+): Promise<OperationResult> {
   await deleteServiceAccount(context, {
     serviceAccountId: input.path.id,
     ifMatch: input.headers["if-match"],
   });
   return { status: 204 };
-};
+}

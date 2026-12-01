@@ -1,4 +1,4 @@
-import type { UserTokenResponse } from "../../../generated/interfaces/UserTokenResponse.ts";
+import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { hashToken } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

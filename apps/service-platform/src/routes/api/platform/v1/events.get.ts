@@ -1,0 +1,66 @@
+import { readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../http/readRequestContext.ts";
+import {
+  fundusEventSchema,
+  streamEventsHandler,
+  streamEventsQuerySchema,
+  streamEventsResponse200Schema,
+} from "../../../../modules/events/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "streamEvents",
+    tags: ["events"],
+    summary: "Stream realtime events (server-sent events)",
+    description:
+      "Delivers events whose audience matches the session. Platform events (`source: fundus-platform`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      {
+        name: "types",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated event types, wildcards allowed (`mcp_gateway.*`).",
+      },
+    ],
+    responses: {
+      "200": {
+        description: "Event stream; each `data:` line is one FundusEvent.",
+        content: {
+          "text/event-stream": {
+            schema: { type: "string" },
+            "x-event-schema": { $ref: "#/components/schemas/FundusEvent" },
+          },
+        },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "audience match",
+  },
+});
+
+/** `GET /events`: Stream realtime events (server-sent events). */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "streamEvents",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": {
+        contentType: "text/event-stream",
+        schema: streamEventsResponse200Schema,
+        eventSchema: fundusEventSchema,
+      },
+    }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: streamEventsQuerySchema });
+    return streamEventsHandler(readRequestContext(event), { query });
+  },
+});

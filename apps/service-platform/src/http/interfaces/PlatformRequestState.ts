@@ -1,0 +1,13 @@
+import type { Principal } from "../../modules/identity/index.ts";
+import type { Tenant } from "../../modules/tenancy/index.ts";
+
+/**
+ * What the platform's route middleware keep on the event of one request of
+ * a file route, for `readRequestContext`.
+ */
+export interface PlatformRequestState {
+  /** The tenant of a tenant host, set by `servesServers`; absent on the base host. */
+  tenant?: Tenant;
+  /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
+  principal?: Principal;
+}

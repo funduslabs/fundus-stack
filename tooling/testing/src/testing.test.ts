@@ -3,7 +3,6 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { OperationDefinition } from "@fundusstack/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkApiCoverage,
@@ -16,34 +15,54 @@ import {
   readJsonPointer,
   requireLastExchange,
   resetCoverage,
+  saveOpenApiDocument,
   sendHttpRequest,
   waitUntil,
 } from "./index.ts";
 
-const operations = {
-  listThings: {
-    operationId: "listThings",
-    method: "GET",
-    path: "/things",
-    servers: ["https://{tenantHost}/api/demo/v1"],
-    tags: ["things"],
-    permission: "member",
-    events: [],
-    security: [],
-    responses: { "200": { headers: [] }, "401": { headers: [] }, default: { headers: [] } },
+/** A Nitro `/_openapi.json` with two operations, Nitro's own path and a carrier. */
+const nitroDocument = {
+  openapi: "3.1.0",
+  paths: {
+    "/api/demo/v1/things": {
+      get: {
+        operationId: "listThings",
+        tags: ["things"],
+        responses: {
+          "200": { description: "OK" },
+          "401": { $ref: "#/components/responses/Unauthorized" },
+          default: { description: "Error" },
+        },
+      },
+    },
+    "/.well-known/oauth-protected-resource/{resourcePath}": {
+      get: { operationId: "getResource", tags: ["oidc"], responses: { "200": { description: "OK" } } },
+    },
+    "/_openapi.json": { get: { tags: ["Internal"], responses: { "200": { description: "OK" } } } },
+    "/_openapi/things": { get: { tags: ["Internal"], responses: { "200": { description: "OK" } } } },
   },
-  getJwks: {
-    operationId: "getJwks",
-    method: "GET",
-    path: "/.well-known/jwks.json",
-    servers: ["https://{tenantHost}/"],
-    tags: ["oidc"],
-    permission: "public",
-    events: [],
-    security: [],
-    responses: { "200": { headers: [] } },
+  components: {
+    responses: {
+      Unauthorized: {
+        description: "Unauthorized",
+        content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+      },
+    },
+    schemas: { Error: { type: "object", required: ["code"], properties: { code: { type: "string" } } } },
   },
-} as const satisfies Record<string, OperationDefinition>;
+};
+
+/** Serves `body` as `/_openapi.json` on a free port and returns the port and a stop function. */
+async function serveDocument(body: unknown): Promise<{ readonly port: number; readonly stop: () => void }> {
+  const port = await findFreePort();
+  const server = createServer((request, response) => {
+    response.writeHead(request.url === "/_openapi.json" ? 200 : 404, { "content-type": "application/json" });
+    response.end(JSON.stringify(body));
+  });
+  server.listen(port, "127.0.0.1");
+  await once(server, "listening");
+  return { port, stop: () => server.close() };
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -82,28 +101,60 @@ describe("waitUntil", () => {
 });
 
 describe("the API coverage gate", () => {
-  it("records calls by operation and passes only when every documented status was hit", () => {
+  it("records calls by operation of /_openapi.json and passes only when every documented status was hit", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const coverageDirectory = mkdtempSync(join(tmpdir(), "fundus-coverage-"));
-    const record = createApiCallRecorder({ operations, coverageDirectory });
+    const service = await serveDocument(nitroDocument);
+    try {
+      await saveOpenApiDocument({ port: service.port, coverageDirectory });
+    } finally {
+      service.stop();
+    }
+    const record = createApiCallRecorder({ coverageDirectory });
     expect(
       record({ method: "GET", path: "/api/demo/v1/things?page[size]=1", status: 200 })?.operationId,
     ).toBe("listThings");
-    expect(record({ method: "GET", path: "/.well-known/jwks.json", status: 200 })?.operationId).toBe(
-      "getJwks",
-    );
+    expect(
+      record({ method: "GET", path: "/.well-known/oauth-protected-resource/api/demo/v1", status: 200 })
+        ?.operationId,
+    ).toBe("getResource");
+    expect(record({ method: "GET", path: "/_openapi.json", status: 200 })).toBeUndefined();
+    expect(
+      record({ method: "GET", path: "/api/demo/v1/things", status: 500 })?.responses["401"]?.content,
+    ).toEqual({
+      "application/json": {
+        $ref: "#/$defs/Error",
+        $defs: { Error: { type: "object", required: ["code"], properties: { code: { type: "string" } } } },
+      },
+    });
     expect(record({ method: "GET", path: "/health/live", status: 200 })).toBeUndefined();
-    expect(checkApiCoverage({ operations, coverageDirectory })).toBe(false);
+    expect(checkApiCoverage({ coverageDirectory })).toBe(false);
     record({ method: "GET", path: "/api/demo/v1/things", status: 401 });
-    expect(checkApiCoverage({ operations, coverageDirectory })).toBe(true);
+    expect(checkApiCoverage({ coverageDirectory })).toBe(true);
     const report = JSON.parse(readFileSync(join(coverageDirectory, "api-coverage.json"), "utf8")) as {
       readonly documentedStatuses: number;
       readonly hitStatuses: number;
+      readonly operations: readonly unknown[];
     };
     expect(report).toMatchObject({ documentedStatuses: 3, hitStatuses: 3 });
+    expect(report.operations).toHaveLength(2);
     resetCoverage(coverageDirectory);
     expect(existsSync(join(coverageDirectory, "api"))).toBe(false);
-    expect(checkApiCoverage({ operations, coverageDirectory })).toBe(false);
+    expect(existsSync(join(coverageDirectory, "openapi.json"))).toBe(false);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(checkApiCoverage({ coverageDirectory })).toBe(false);
+  });
+
+  it("refuses a document with a response $ref it cannot resolve", async () => {
+    const coverageDirectory = mkdtempSync(join(tmpdir(), "fundus-coverage-"));
+    const service = await serveDocument({ ...nitroDocument, components: {} });
+    try {
+      await expect(saveOpenApiDocument({ port: service.port, coverageDirectory })).rejects.toThrow(
+        "cannot resolve #/components/responses/Unauthorized",
+      );
+    } finally {
+      service.stop();
+    }
   });
 });
 

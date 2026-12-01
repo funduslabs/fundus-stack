@@ -1,0 +1,55 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  authorizationsDocumentSchema,
+  getAuthorizationHandler,
+  getAuthorizationPathSchema,
+  getAuthorizationQuerySchema,
+} from "../../../../../../modules/oauth/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getAuthorization",
+    tags: ["auth"],
+    summary: "Get a pending authorization for the consent screen",
+    description:
+      "The consent screen (`/consent?authorization=<id>`) reads what `/auth/oauth/authorize` asks the user to agree to: the application with its name and redirect URI, the product of `resource` and the identity claims. An authorization belongs to the browser session that started it; any other session, an expired authorization (after `durations.authorizationRequest`, 10 minutes) or an unknown id is 404. Browser session only.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { name: "fields[authorizations]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/AuthorizationsDocument" } },
+        },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "self",
+  },
+});
+
+/** `GET /auth/authorizations/{id}`: Get a pending authorization for the consent screen. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getAuthorization",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: authorizationsDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, getAuthorizationPathSchema);
+    const query = await readValidatedQuery(event, { schema: getAuthorizationQuerySchema });
+    return getAuthorizationHandler(readRequestContext(event), { path, query });
+  },
+});

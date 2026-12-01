@@ -1,17 +1,20 @@
 /**
  * @file Public API of `@fundusstack/testing`: the black-box test setup of a
- * spec-first Fundus service (ADR G-0013 §3): containers and the service
+ * code-first Fundus service (ADR G-0013 §3): containers and the service
  * process, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, and the API coverage gate.
  */
 export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
 export { createApiCallRecorder } from "./apiCoverage/createApiCallRecorder.ts";
 export { resetCoverage } from "./apiCoverage/resetCoverage.ts";
+export { saveOpenApiDocument } from "./apiCoverage/saveOpenApiDocument.ts";
 export type { ApiCall } from "./apiCoverage/interfaces/ApiCall.ts";
 export type { ApiCallInput } from "./apiCoverage/interfaces/ApiCallInput.ts";
 export type { ApiCallRecorder } from "./apiCoverage/interfaces/ApiCallRecorder.ts";
 export type { ApiCoverage } from "./apiCoverage/interfaces/ApiCoverage.ts";
 export type { ApiCoverageInput } from "./apiCoverage/interfaces/ApiCoverageInput.ts";
+export type { ApiOperation } from "./apiCoverage/interfaces/ApiOperation.ts";
+export type { OpenApiDocumentInput } from "./apiCoverage/interfaces/OpenApiDocumentInput.ts";
 export type { OperationCoverage } from "./apiCoverage/interfaces/OperationCoverage.ts";
 
 export { containerImages } from "./containers/containerImages.ts";

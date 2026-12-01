@@ -1,0 +1,50 @@
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import { getUserinfoHandler, userinfoClaimsSchema } from "../../../../../../modules/oauth/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getUserinfo",
+    tags: ["oidc"],
+    summary: "Claims about the signed-in user (OIDC UserInfo)",
+    description:
+      "Takes an access token of a grant with `openid`, with or without `resource`. Returns the claims the granted `scope` covers; `sub` and `tenantId` always. Fails for deactivated users, revoked consents and blocked applications.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    responses: {
+      "200": {
+        description: "OK",
+        headers: { "Cache-Control": { $ref: "#/components/headers/NoStore" } },
+        content: { "application/json": { schema: { $ref: "#/components/schemas/UserinfoClaims" } } },
+      },
+      "401": {
+        description:
+          "`invalid_token` (RFC 6750): missing, expired or revoked, or not from a grant with `openid`.",
+        headers: {
+          "WWW-Authenticate": { schema: { type: "string", examples: ['Bearer error="invalid_token"'] } },
+        },
+        content: { "application/json": { schema: { $ref: "#/components/schemas/OAuthError" } } },
+      },
+    },
+    security: [{ oauthAccessToken: [] }],
+    "x-fundus-permission": "self",
+  },
+});
+
+/** `GET /auth/oauth/userinfo`: Claims about the signed-in user (OIDC UserInfo). */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getUserinfo",
+      servers: ["tenantHost"],
+      security: [["oauthAccessToken"]],
+      errorFormat: { kind: "oauth", contentType: "application/json" },
+    }),
+    operationResponses({
+      "200": { contentType: "application/json", schema: userinfoClaimsSchema, headers: ["Cache-Control"] },
+    }),
+  ],
+  handler: async (event) => {
+    return getUserinfoHandler(readRequestContext(event));
+  },
+});

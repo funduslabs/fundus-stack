@@ -1,13 +1,15 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RemoveServiceAccountRolesRequest } from "../interfaces/RemoveServiceAccountRolesRequest.ts";
 
 /**
  * `DELETE /organization/service-accounts/{id}/relationships/roles`: takes roles from a service account.
  */
-export const removeServiceAccountRolesHandler: OperationHandler<"removeServiceAccountRoles"> = async (
-  context,
-  input,
-) => {
+export async function removeServiceAccountRolesHandler(
+  context: RequestContext,
+  input: RemoveServiceAccountRolesRequest,
+): Promise<OperationResult> {
   await changeHolderAssignments(context, {
     holder: { type: "service_account", id: input.path.id },
     kind: "role",
@@ -15,4 +17,4 @@ export const removeServiceAccountRolesHandler: OperationHandler<"removeServiceAc
     entries: input.body.data,
   });
   return { status: 204 };
-};
+}

@@ -1,6 +1,6 @@
 import { parseFilters, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListApplicationsQueryParameters } from "../../../generated/interfaces/ListApplicationsQueryParameters.ts";
+import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -16,7 +16,7 @@ import { canManageApplications } from "./canManageApplications.ts";
  */
 export async function listApplications(
   context: RequestContext,
-  query: ListApplicationsQueryParameters,
+  query: ListApplicationsQuery,
 ): Promise<ListPage<Application>> {
   const permitted = await canManageApplications(context);
   const statuses = parseFilters(query)["status"] ?? [];

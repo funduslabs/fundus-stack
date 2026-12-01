@@ -3,8 +3,8 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import {
   includedProductsOf,
   listTenantLicenses,
@@ -12,12 +12,17 @@ import {
   viewLicenses,
 } from "../../registry/index.ts";
 import { tenantLicenseIncludes } from "../services/tenantLicenseIncludes.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListTenantLicensesRequest } from "../interfaces/ListTenantLicensesRequest.ts";
 
 /**
  * `GET /tenants/{id}/licenses`: a page of a tenant's licenses (operators),
  * with their products as `include` asks.
  */
-export const listTenantLicensesHandler: OperationHandler<"listTenantLicenses"> = async (context, input) => {
+export async function listTenantLicensesHandler(
+  context: RequestContext,
+  input: ListTenantLicensesRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: tenantLicenseIncludes });
   const page = await listTenantLicenses(context, { tenantId: input.path.id, query: input.query });
   const fieldsets = parseFieldsets(input.query);
@@ -33,4 +38,4 @@ export const listTenantLicensesHandler: OperationHandler<"listTenantLicenses"> =
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

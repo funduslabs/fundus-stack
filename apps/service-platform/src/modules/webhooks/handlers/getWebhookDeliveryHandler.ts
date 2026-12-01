@@ -1,13 +1,17 @@
-import { createResourceResult, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "../mappers/toWebhookDeliveryResource.ts";
 import { readWebhookDelivery } from "../services/readWebhookDelivery.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDeliveryRequest.ts";
 
 /**
  * `GET /webhook/deliveries/{id}`: one delivery, with its subscription when
  * `include=subscription`.
  */
-export const getWebhookDeliveryHandler: OperationHandler<"getWebhookDelivery"> = async (context, input) => {
+export async function getWebhookDeliveryHandler(
+  context: RequestContext,
+  input: GetWebhookDeliveryRequest,
+): Promise<OperationResult> {
   const { delivery, included } = await readWebhookDelivery(context, {
     deliveryId: input.path.id,
     include: input.query.include,
@@ -18,4 +22,4 @@ export const getWebhookDeliveryHandler: OperationHandler<"getWebhookDelivery"> =
     fieldsets: parseFieldsets(input.query),
     ...(included.length === 0 ? {} : { included }),
   });
-};
+}

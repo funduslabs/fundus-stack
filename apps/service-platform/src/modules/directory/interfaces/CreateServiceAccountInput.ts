@@ -1,4 +1,4 @@
-import type { ServiceAccountsCreateDocument } from "../../../generated/interfaces/ServiceAccountsCreateDocument.ts";
+import type { ServiceAccountsCreateDocument } from "./ServiceAccountsCreateDocument.ts";
 
 /**
  * A service account to create from the request document.

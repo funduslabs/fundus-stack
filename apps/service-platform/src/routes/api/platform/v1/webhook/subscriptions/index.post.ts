@@ -1,0 +1,97 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  createWebhookSubscriptionHandler,
+  createWebhookSubscriptionHeadersSchema,
+  createWebhookSubscriptionResponse201Schema,
+  webhookSubscriptionsCreateDocumentSchema,
+} from "../../../../../../modules/webhooks/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createWebhookSubscription",
+    tags: ["webhooks"],
+    summary: "Subscribe an endpoint to events",
+    description:
+      "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs a license of it that gives access (422). Events of a product are delivered only while its license gives access, also to `*`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/WebhookSubscriptionsCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: {
+          "application/vnd.api+json": {
+            schema: {
+              allOf: [
+                { $ref: "#/components/schemas/WebhookSubscriptionsDocument" },
+                {
+                  type: "object",
+                  required: ["meta"],
+                  properties: { meta: { $ref: "#/components/schemas/SecretMeta" } },
+                },
+              ],
+            },
+          },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_webhooks",
+    "x-fundus-events": ["webhook_subscription.created"],
+  },
+});
+
+/** `POST /webhook/subscriptions`: Subscribe an endpoint to events. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createWebhookSubscription",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": {
+        contentType: jsonApiMediaType,
+        schema: createWebhookSubscriptionResponse201Schema,
+        headers: ["ETag"],
+      },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createWebhookSubscriptionHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: webhookSubscriptionsCreateDocumentSchema,
+    });
+    return createWebhookSubscriptionHandler(readRequestContext(event), { headers, body });
+  },
+});

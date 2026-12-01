@@ -1,0 +1,86 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  authorizedApplicationsListDocumentSchema,
+  listUserApplicationsHandler,
+  listUserApplicationsPathSchema,
+  listUserApplicationsQuerySchema,
+} from "../../../../../../../../modules/oauth/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listUserApplications",
+    tags: ["users"],
+    summary: "List the applications a user has authorised",
+    description:
+      "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "filter[application]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      {
+        name: "filter[product]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Product slug; comma-separated values match any.",
+      },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `name`, `authorizedAt`, `lastUsedAt`.",
+      },
+      {
+        name: "include",
+        in: "query",
+        schema: { type: "string" },
+        description: "Relationships: `application`, `products`.",
+      },
+      { name: "fields[authorized-applications]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/AuthorizedApplicationsListDocument" },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "user#view_credentials",
+  },
+});
+
+/** `GET /organization/users/{id}/applications`: List the applications a user has authorised. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listUserApplications",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: authorizedApplicationsListDocumentSchema },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, listUserApplicationsPathSchema);
+    const query = await readValidatedQuery(event, { schema: listUserApplicationsQuerySchema });
+    return listUserApplicationsHandler(readRequestContext(event), { path, query });
+  },
+});

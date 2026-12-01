@@ -1,0 +1,54 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  getPermissionHandler,
+  getPermissionPathSchema,
+  getPermissionQuerySchema,
+  permissionsDocumentSchema,
+} from "../../../../../../modules/access/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getPermission",
+    tags: ["access"],
+    summary: "Get a permission",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: { $ref: "#/components/schemas/PermissionId" } },
+      { name: "include", in: "query", schema: { type: "string" }, description: "Relationships: `product`." },
+      { name: "fields[permissions]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/PermissionsDocument" } },
+        },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "member",
+  },
+});
+
+/** `GET /organization/permissions/{id}`: Get a permission. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getPermission",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: permissionsDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, getPermissionPathSchema);
+    const query = await readValidatedQuery(event, { schema: getPermissionQuerySchema });
+    return getPermissionHandler(readRequestContext(event), { path, query });
+  },
+});

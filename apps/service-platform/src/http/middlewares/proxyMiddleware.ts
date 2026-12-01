@@ -1,5 +1,5 @@
-import type { Middleware } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
+import type { Middleware } from "nitro/h3";
 import type { Principal } from "../../modules/identity/index.ts";
 import { authorizeProductCall, forwardToProduct, mintProductJwt } from "../../modules/registry/index.ts";
 import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
@@ -7,6 +7,7 @@ import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/t
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
+import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { classifyHost } from "./classifyHost.ts";
 
@@ -27,11 +28,19 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * license, `<namespace>.use` and the route permission (`503`, `403`),
  * mints the product JWT and forwards the request with the trace context
  * and request id. The access log, outside, records it like any request.
+ * Every other request, `/api/platform/…` included, goes on to the routes,
+ * which answer `404` for an unknown path and `405` for another method of a
+ * known one. It runs as a Nitro middleware (`src/middleware/04.proxy.ts`),
+ * after request id, access log and error hand-over: as a route matching
+ * `/api/<slug>/**` with every method, the router would hand it the
+ * requests of a known platform path with another method, and the `405`
+ * would be lost.
  */
-export const proxyMiddleware: Middleware<RequestContext> = async (context, next) => {
-  const match = PROXY_PATH.exec(context.url.pathname);
+export const proxyMiddleware: Middleware = async (event, next) => {
+  const match = PROXY_PATH.exec(event.url.pathname);
   const slug = match?.[1];
-  if (slug === undefined || slug === "platform") return next(context);
+  if (slug === undefined || slug === "platform") return next();
+  const context = readRequestContext(event);
   const tenant = await proxyTenantOf(context);
   const tenanted: RequestContext = { ...context, tenant };
   const principal = await authenticateCredential(tenanted, PROXY_SCHEMES);

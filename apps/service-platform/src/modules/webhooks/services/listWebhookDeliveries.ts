@@ -1,5 +1,5 @@
 import { parseFilters, parseInclude, readListPage } from "@fundusstack/server";
-import type { ListWebhookDeliveriesQueryParameters } from "../../../generated/interfaces/ListWebhookDeliveriesQueryParameters.ts";
+import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -19,7 +19,7 @@ import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
  */
 export async function listWebhookDeliveries(
   context: RequestContext,
-  query: ListWebhookDeliveriesQueryParameters,
+  query: ListWebhookDeliveriesQuery,
 ): Promise<DeliveryPage> {
   const tenantId = requestTenantOf(context).id;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });

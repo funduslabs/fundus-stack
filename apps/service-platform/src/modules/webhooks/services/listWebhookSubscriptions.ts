@@ -1,6 +1,6 @@
 import { parseFilters, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListWebhookSubscriptionsQueryParameters } from "../../../generated/interfaces/ListWebhookSubscriptionsQueryParameters.ts";
+import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -16,7 +16,7 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
  */
 export async function listWebhookSubscriptions(
   context: RequestContext,
-  query: ListWebhookSubscriptionsQueryParameters,
+  query: ListWebhookSubscriptionsQuery,
 ): Promise<ListPage<WebhookSubscription>> {
   const tenantId = requestTenantOf(context).id;
   const permitted = await canManageWebhooks(context);

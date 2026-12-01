@@ -1,4 +1,4 @@
-import type { EventsCreateDocument } from "../../../generated/interfaces/EventsCreateDocument.ts";
+import type { EventsCreateDocument } from "./EventsCreateDocument.ts";
 
 /**
  * What `publishEvent` accepts.

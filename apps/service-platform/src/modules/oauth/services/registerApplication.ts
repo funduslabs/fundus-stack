@@ -1,5 +1,5 @@
 import { createId } from "@fundusstack/core";
-import type { ClientRegistrationRequest } from "../../../generated/interfaces/ClientRegistrationRequest.ts";
+import type { ClientRegistrationRequest } from "../interfaces/ClientRegistrationRequest.ts";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

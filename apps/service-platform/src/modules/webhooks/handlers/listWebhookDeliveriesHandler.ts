@@ -1,15 +1,21 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createCollectionDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "../mappers/toWebhookDeliveryResource.ts";
 import { listWebhookDeliveries } from "../services/listWebhookDeliveries.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeliveriesRequest.ts";
 
 /**
  * `GET /webhook/deliveries`: a page of the delivery log.
  */
-export const listWebhookDeliveriesHandler: OperationHandler<"listWebhookDeliveries"> = async (
-  context,
-  input,
-) => {
+export async function listWebhookDeliveriesHandler(
+  context: RequestContext,
+  input: ListWebhookDeliveriesRequest,
+): Promise<OperationResult> {
   const { page, included } = await listWebhookDeliveries(context, input.query);
   const fieldsets = parseFieldsets(input.query);
   const document = createCollectionDocument({
@@ -21,4 +27,4 @@ export const listWebhookDeliveriesHandler: OperationHandler<"listWebhookDeliveri
     ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
   });
   return { status: 200, document: included.length === 0 ? document : { ...document, included } };
-};
+}

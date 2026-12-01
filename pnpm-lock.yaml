@@ -96,6 +96,9 @@ catalogs:
     drizzle-orm:
       specifier: ^0.45.4
       version: 0.45.4
+    h3:
+      specifier: ^2.0.8
+      version: 2.0.8
     husky:
       specifier: ^9.1.7
       version: 9.1.7
@@ -430,12 +433,12 @@ importers:
       '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
+      h3:
+        specifier: 'catalog:'
+        version: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       jose:
         specifier: 'catalog:'
         version: 6.2.18
-      yaml:
-        specifier: 'catalog:'
-        version: 2.9.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -576,12 +579,12 @@ importers:
 
   tooling/testing:
     dependencies:
-      '@fundusstack/server':
-        specifier: workspace:^
-        version: link:../../packages/server
       testcontainers:
         specifier: 'catalog:'
         version: 12.2.2(bare-buffer@3.7.3)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@cucumber/cucumber':
         specifier: 'catalog:'

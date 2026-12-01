@@ -1,10 +1,10 @@
 import type { OperationCoverage } from "./OperationCoverage.ts";
 
 /**
- * The result of comparing the recorded calls with the route table.
+ * The result of comparing the recorded calls with the OpenAPI document.
  */
 export interface ApiCoverage {
-  /** Every operation of the route table, in route table order. */
+  /** Every operation of the document, in document order. */
   readonly operations: readonly OperationCoverage[];
   /** Number of documented operation × status pairs. */
   readonly documentedStatuses: number;

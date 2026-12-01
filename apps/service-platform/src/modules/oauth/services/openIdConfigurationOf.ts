@@ -1,4 +1,4 @@
-import type { OpenIdConfiguration } from "../../../generated/interfaces/OpenIdConfiguration.ts";
+import type { OpenIdConfiguration } from "../interfaces/OpenIdConfiguration.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { authorizationServerMetadataOf } from "../../identity/index.ts";
 

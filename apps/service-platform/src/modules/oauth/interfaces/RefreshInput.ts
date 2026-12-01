@@ -1,4 +1,4 @@
-import type { RefreshTokenRequest } from "../../../generated/interfaces/RefreshTokenRequest.ts";
+import type { RefreshTokenRequest } from "./RefreshTokenRequest.ts";
 import type { Application } from "./Application.ts";
 
 /**

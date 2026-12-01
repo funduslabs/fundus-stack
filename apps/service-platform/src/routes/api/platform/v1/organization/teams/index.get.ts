@@ -1,0 +1,90 @@
+import { jsonApiMediaType, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  listTeamsHandler,
+  listTeamsQuerySchema,
+  teamsListDocumentSchema,
+} from "../../../../../../modules/directory/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listTeams",
+    tags: ["teams"],
+    summary: "List teams",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "filter[id]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      { name: "filter[search]", in: "query", schema: { type: "string", minLength: 2 } },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `name`, `createdAt`.",
+      },
+      {
+        name: "filter[parent]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Subteams of these teams (comma-separated ids); `null` for top-level teams.",
+      },
+      {
+        name: "filter[externalId]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Exact match, comma-separated values match any (SCIM groups).",
+      },
+      {
+        name: "filter[managedBy]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Connector ids, comma-separated; `null` for teams managed in the platform.",
+      },
+      {
+        name: "include",
+        in: "query",
+        schema: { type: "string" },
+        description: "Relationships: `members`, `parent`, `subteams`, `roles`, `permissions`.",
+      },
+      { name: "fields[teams]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/TeamsListDocument" } },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.view_directory",
+  },
+});
+
+/** `GET /organization/teams`: List teams. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listTeams",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: teamsListDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: listTeamsQuerySchema });
+    return listTeamsHandler(readRequestContext(event), { query });
+  },
+});

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { organizationsUpdateDocumentSchema } from "../../../generated/schemas/organizationsUpdateDocumentSchema.ts";
+import type { organizationsUpdateDocumentSchema } from "../schemas/organizationsUpdateDocumentSchema.ts";
 
 /**
  * What `PATCH /organization` asks for.

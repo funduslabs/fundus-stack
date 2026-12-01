@@ -1,0 +1,79 @@
+import { jsonApiMediaType, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import {
+  listTenantsHandler,
+  listTenantsQuerySchema,
+  tenantsListDocumentSchema,
+} from "../../../../../modules/tenancy/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listTenants",
+    tags: ["operator"],
+    summary: "List tenants",
+    servers: [
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "filter[status]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      {
+        name: "filter[slug]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      { name: "filter[search]", in: "query", schema: { type: "string", minLength: 2 } },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `name`, `createdAt`.",
+      },
+      { name: "fields[tenants]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/TenantsListDocument" } },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ operatorSession: [] }],
+    "x-fundus-permission": "operator",
+  },
+});
+
+/** `GET /tenants`: List tenants. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listTenants",
+      servers: ["baseHost"],
+      security: [["operatorSession"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: tenantsListDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: listTenantsQuerySchema });
+    return listTenantsHandler(readRequestContext(event), { query });
+  },
+});
