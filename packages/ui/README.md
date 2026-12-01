@@ -82,6 +82,12 @@ import { LoginScreen } from "@funduslabs/ui";
 />;
 ```
 
+The platform signs in without passwords (ADR G-0012). The email and password
+form above is replaced by the passwordless steps of
+[ADR 0014](../../docs/decisions/0014-passwordless-authmethod-and-loginscreen.md)
+(email, email code, MFA, MFA enrolment, recovery codes) in the next major
+release; do not build new sign-in pages on `onPasswordSignIn`.
+
 ## Materials
 
 The look is flat and warm: paper-like cream neutrals in light mode, cool

@@ -1,6 +1,6 @@
 # 0003: Shared auth and UI
 
-- Status: accepted, amended by [ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
+- Status: accepted, amended by [ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) and [ADR 0014](./0014-passwordless-authmethod-and-loginscreen.md)
 - Date: 2026-11-27
 
 ## Context
@@ -21,7 +21,8 @@ login experience. Building this per product would be slow and inconsistent.
 ## Amended by ADR G-0011
 
 - Login lives in `service-platform` only. It is an OIDC provider of its own
-  (email and password, tenant-owned users) and signs users in through OIDC.
+  (passwordless since G-0012: a one-time email code and authenticator-app
+  MFA; tenant-owned users) and signs users in through OIDC.
   Products never sign users in; they accept only the short-lived JWT the
   platform attaches when it proxies a request.
 - `AuthProvider` is the platform's extension point for further login
@@ -32,6 +33,16 @@ login experience. Building this per product would be slow and inconsistent.
   a spike and recorded in its own ADR: [0011](./0011-oauth-and-oidc-on-own-code.md)
   chose neither and builds OAuth 2.1 and OIDC on our own code. The options
   below are superseded.
+
+## Amended by ADR 0014
+
+- `AuthMethod` is `email-code` or an SSO connector (`oidc`, `saml`);
+  `password` and `magic-link` are gone, and MFA is a server-decided step,
+  not a method.
+- `AuthProvider` loses `signInWithPassword`; `Session` gains `mfa` and
+  `authenticatedAt`.
+- The `LoginScreen` is a controlled step machine (email, email code, MFA,
+  MFA enrolment, recovery codes) driven by the platform's `/auth/sign-ins`.
 
 ## Open (superseded)
 

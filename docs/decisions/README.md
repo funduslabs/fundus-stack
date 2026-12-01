@@ -8,16 +8,17 @@ Decisions that apply to more than one repository are global ADRs (`G-NNNN`) in
 the [workspace repository](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md)
 (ADR G-0009).
 
-| #    | Decision                                                                                             | Status                      |
-| ---- | ---------------------------------------------------------------------------------------------------- | --------------------------- |
-| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)                                                   | accepted, amended by G-0011 |
-| 0007 | [Design system in @funduslabs/ui](./0007-design-system.md)                                           | proposed                    |
-| 0009 | [Flat, warm visual language](./0009-flat-warm-visual-language.md)                                    | proposed                    |
-| 0010 | [service-platform API v1](./0010-service-platform-api-v1.md)                                         | accepted, amended by G-0013 |
-| 0011 | [OAuth 2.1 and OIDC on our own code](./0011-oauth-and-oidc-on-own-code.md)                           | accepted, amended by G-0013 |
-| 0012 | [Notched panels and line drawings](./0012-notched-panels-and-line-drawings.md)                       | proposed                    |
-| 0013 | [Pseudonymization and the pseudonymous actor](./0013-pseudonymization-and-the-pseudonymous-actor.md) | accepted                    |
+| #    | Decision                                                                                             | Status                            |
+| ---- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
+| 0003 | [Shared auth and UI](./0003-shared-auth-and-ui.md)                                                   | accepted, amended by G-0011, 0014 |
+| 0007 | [Design system in @funduslabs/ui](./0007-design-system.md)                                           | proposed                          |
+| 0009 | [Flat, warm visual language](./0009-flat-warm-visual-language.md)                                    | proposed                          |
+| 0010 | [service-platform API v1](./0010-service-platform-api-v1.md)                                         | accepted, amended by G-0013       |
+| 0011 | [OAuth 2.1 and OIDC on our own code](./0011-oauth-and-oidc-on-own-code.md)                           | accepted, amended by G-0013       |
+| 0012 | [Notched panels and line drawings](./0012-notched-panels-and-line-drawings.md)                       | proposed                          |
+| 0013 | [Pseudonymization and the pseudonymous actor](./0013-pseudonymization-and-the-pseudonymous-actor.md) | accepted                          |
+| 0014 | [Passwordless AuthMethod and LoginScreen](./0014-passwordless-authmethod-and-loginscreen.md)         | accepted                          |
 
 Moved to the workspace (stubs keep the old links working): 0001 → G-0001,
 0002 → G-0002, 0004 → G-0004, 0005 → G-0005, 0006 → G-0006, 0008 → G-0008.
-The next local number is 0014.
+The next local number is 0015.
