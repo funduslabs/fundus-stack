@@ -37,12 +37,20 @@ fragments follow the base schema unchanged.
 `schemaFragmentProblemOf({ namespace, fragment })` checks a product's
 fragment before it is composed. It returns why the fragment is refused:
 
-- something other than `definition` and `caveat` blocks, or a block that
-  does not close: `its SpiceDB schema cannot be read`;
+- something other than `definition` and `caveat` blocks, a block that
+  does not close, nested braces, string literals or a statement other than
+  `relation` and `permission`: `its SpiceDB schema cannot be read`;
 - a definition or caveat not named `<namespace>/<name>`;
 - a definition without exactly `relation tenant: tenant`;
-- a permission that is not an intersection ending with `& tenant->member`
-  (a `+` or `-` outside parentheses would reach past the gate).
+- a permission that does not end with `& tenant->member`, or has a `+` or
+  `-` outside parentheses before it. Write unions and exclusions in
+  parentheses, `(owner + reader) & tenant->member`, so the gate covers the
+  whole expression whatever SpiceDB's operator precedence.
+
+Statements split the way SpiceDB splits them: at `;` and at a line that
+ends in a name, `)` or `*`. The check refuses what it cannot read rather
+than guessing, so a fragment it accepts is one whose permissions all carry
+the gate.
 
 ```text
 definition notes/notebook {

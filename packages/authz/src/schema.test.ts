@@ -60,11 +60,12 @@ describe("composeSchema", () => {
 });
 
 describe("schemaFragmentProblemOf", () => {
-  it("accepts a permission spread over several lines", () => {
-    const fragment = notebookWith(
-      "  permission edit = owner & tenant->member",
-      "  permission edit = (\n    owner +\n    reader\n  )\n  & tenant->member",
-    );
+  it.each([
+    ["spread over several lines", "  permission edit = (owner +\n    reader) &\n    tenant->member"],
+    ["typed, with spaces around the arrow", "  permission edit: user = owner & tenant -> member"],
+    ["after a semicolon", "  relation editor: user | user:*; permission edit = editor & tenant->member"],
+  ])("accepts a permission %s", (_case, replacement) => {
+    const fragment = notebookWith("  permission edit = owner & tenant->member", replacement);
     expect(schemaFragmentProblemOf({ namespace: "notes", fragment })).toBeUndefined();
   });
 
@@ -138,6 +139,37 @@ describe("schemaFragmentProblemOf", () => {
         "  permission edit = (owner & tenant->member) + reader",
       ),
       "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "a permission without the gate after a semicolon",
+      notebookWith(
+        "  relation reader: user | team#member",
+        "  relation reader: user | team#member; permission peek = reader",
+      ),
+      "the permission peek of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "a permission that SpiceDB ends at the line before the gate",
+      notebookWith(
+        "  permission edit = owner & tenant->member",
+        "  permission edit = owner\n    & tenant->member",
+      ),
+      "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "braces in a caveat that would hide a definition",
+      'caveat notes/opening(value string) { value == "{" }\ndefinition wiki/page {}\ncaveat notes/closing(value string) { value == "}" }',
+      "its SpiceDB schema cannot be read",
+    ],
+    [
+      "a comment marker in a string that would hide a definition",
+      'caveat notes/a(v string) { v == "/*" }\ndefinition wiki/page {}\ncaveat notes/b(v string) { v == "*/" }',
+      "its SpiceDB schema cannot be read",
+    ],
+    [
+      "nested braces in a caveat",
+      "caveat notes/a(v map<string, int>) { v == {1: 2} }",
+      "its SpiceDB schema cannot be read",
     ],
     ["text outside a definition", `use expiration\n${notebook}`, "its SpiceDB schema cannot be read"],
     ["an unclosed definition", notebook.replace(/\}$/u, ""), "its SpiceDB schema cannot be read"],

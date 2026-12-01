@@ -72,6 +72,28 @@ describe("createServiceDatabase", () => {
       ),
     ).rejects.toThrow(/permission denied/u);
   });
+
+  it("refuses an unsafe name and leaves nothing behind when the roles exist", async () => {
+    await expect(
+      createServiceDatabase({ url: postgres.endpoint.url, database: "service.v2" }),
+    ).rejects.toThrow(/must match/u);
+    await expect(createServiceDatabase({ url: postgres.endpoint.url, database: "service" })).rejects.toThrow(
+      /already exists/u,
+    );
+    await useDatabase(postgres.endpoint.url, async (sql) => {
+      await sql`create role clash_app login`;
+    });
+    await expect(createServiceDatabase({ url: postgres.endpoint.url, database: "clash" })).rejects.toThrow(
+      /already exists/u,
+    );
+    const left = await useDatabase(
+      postgres.endpoint.url,
+      (sql) => sql`
+        select rolname as name from pg_roles where rolname = 'clash_owner'
+        union all select datname from pg_database where datname = 'clash'`,
+    );
+    expect(left).toHaveLength(0);
+  });
 });
 
 describe("queryAsTenant", () => {

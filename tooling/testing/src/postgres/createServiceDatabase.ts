@@ -2,27 +2,43 @@ import type { ServiceDatabase } from "./interfaces/ServiceDatabase.ts";
 import type { ServiceDatabaseInput } from "./interfaces/ServiceDatabaseInput.ts";
 import { useDatabase } from "./useDatabase.ts";
 
+/** A database name that is also safe as the start of the role names. */
+const DATABASE_NAME_PATTERN = /^[a-z][a-z0-9_]{0,50}$/u;
+
 /**
  * Creates a service's database and the two roles an operator creates for
  * it (ADR G-0011 §7.4.3): the owner `<database>_owner`, which may create
  * schemas in the database and migrates, and the application role
  * `<database>_app`, a plain login role without `BYPASSRLS` that the
- * service serves with. Each role's password is its name. The service
+ * service serves with. Each role's password is its name. The name is
+ * lowercase letters, digits and `_`; if a role cannot be created, e.g.
+ * because it exists, the database and the roles it created are dropped. The service
  * creates its schema, runs its migrations and grants the application role
  * its rights itself.
  */
 export async function createServiceDatabase(input: ServiceDatabaseInput): Promise<ServiceDatabase> {
   const { database } = input;
+  if (!DATABASE_NAME_PATTERN.test(database)) {
+    throw new Error(`The database name ${database} must match ${DATABASE_NAME_PATTERN}.`);
+  }
   const owner = { user: `${database}_owner`, password: `${database}_owner` };
   const application = { user: `${database}_app`, password: `${database}_app` };
   await useDatabase(input.url, async (sql) => {
-    for (const role of [owner, application]) {
-      await sql.unsafe(
-        `create role ${identifierOf(role.user)} login nosuperuser nocreatedb nocreaterole nobypassrls password ${literalOf(role.password)}`,
-      );
+    await sql.unsafe(`create database ${identifierOf(database)}`);
+    const created: string[] = [];
+    try {
+      for (const role of [owner, application]) {
+        await sql.unsafe(
+          `create role ${identifierOf(role.user)} login nosuperuser nocreatedb nocreaterole nobypassrls password ${literalOf(role.password)}`,
+        );
+        created.push(role.user);
+      }
+      await sql.unsafe(`grant create on database ${identifierOf(database)} to ${identifierOf(owner.user)}`);
+    } catch (error) {
+      await sql.unsafe(`drop database ${identifierOf(database)}`);
+      for (const user of created) await sql.unsafe(`drop role ${identifierOf(user)}`);
+      throw error;
     }
-    await sql`create database ${sql(database)}`;
-    await sql`grant create on database ${sql(database)} to ${sql(owner.user)}`;
   });
   return { database, owner, application };
 }

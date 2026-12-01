@@ -30,6 +30,9 @@ export async function startPostgres(input: PostgresInput): Promise<StartedContai
   const created = await createServiceDatabase({
     url: postgresUrl({ endpoint: { host, port, database: "postgres" }, role: SUPERUSER }),
     database: input.database,
+  }).catch(async (error: unknown) => {
+    await container.stop();
+    throw error;
   });
   const endpoint = { host, port, superuser: SUPERUSER, ...created };
   return { container, endpoint: { ...endpoint, url: postgresUrl({ endpoint, role: SUPERUSER }) } };

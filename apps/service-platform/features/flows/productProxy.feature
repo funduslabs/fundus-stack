@@ -112,6 +112,8 @@ Feature: The proxy to products
     And the response is the error "product_unavailable"
     When "alice" sends GET "/api/legacy/anything" to tenant "acme"
     Then the response status is 503
+    When "alice" sends GET "/api/ungated/anything" to tenant "acme"
+    Then the response status is 503
 
   Scenario: A product that fails or is too slow is a gateway error
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
