@@ -23,16 +23,14 @@ export function startRequestSpan(telemetry: Telemetry, request: Request): Reques
           isRemote: true,
         });
   const method = normalizeMethod(request.method);
-  const url = new URL(request.url);
+  // No `url.path`: paths carry caller-controlled values (ids, product
+  // paths behind the proxy) that must not leave the process. The
+  // operation id names the span instead.
   const span = telemetry.tracer.startSpan(
     method,
     {
       kind: SpanKind.SERVER,
-      attributes: {
-        "http.request.method": method,
-        "url.path": url.pathname,
-        "url.scheme": url.protocol.slice(0, -1),
-      },
+      attributes: { "http.request.method": method, "url.scheme": new URL(request.url).protocol.slice(0, -1) },
     },
     parentContext,
   );

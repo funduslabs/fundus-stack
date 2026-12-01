@@ -1,25 +1,21 @@
 import { createServer } from "node:http";
 import { closeServer } from "./closeServer.ts";
+import type { ExportedMetricPoint } from "./interfaces/ExportedMetricPoint.ts";
 import type { ExportedSpan } from "./interfaces/ExportedSpan.ts";
+import type { MetricExport } from "./interfaces/MetricExport.ts";
 import type { OtlpCollector } from "./interfaces/OtlpCollector.ts";
+import type { TraceExport } from "./interfaces/TraceExport.ts";
 import { listen } from "./listen.ts";
 import { readIncomingRequest } from "./readIncomingRequest.ts";
 
-/** The parts of an OTLP/JSON trace export the collector reads. */
-interface TraceExport {
-  readonly resourceSpans?: readonly {
-    readonly scopeSpans?: readonly { readonly spans?: readonly ExportedSpan[] }[];
-  }[];
-}
-
 /**
  * Starts the stub OTLP collector: an HTTP server on 127.0.0.1 that accepts
- * OTLP/HTTP JSON exports, keeps the spans of `/v1/traces` and counts the
- * exports of `/v1/metrics`.
+ * OTLP/HTTP JSON exports and keeps the spans of `/v1/traces` and the
+ * metric data points of `/v1/metrics`.
  */
 export async function startOtlpCollector(): Promise<OtlpCollector> {
   let spans: ExportedSpan[] = [];
-  let metricExports = 0;
+  let metricPoints: ExportedMetricPoint[] = [];
   const server = createServer(async (request, response) => {
     const received = await readIncomingRequest(request);
     if (received.path === "/v1/traces") {
@@ -30,17 +26,32 @@ export async function startOtlpCollector(): Promise<OtlpCollector> {
         ),
       );
     }
-    if (received.path === "/v1/metrics") metricExports += 1;
+    if (received.path === "/v1/metrics") {
+      const body = JSON.parse(received.body ?? "{}") as MetricExport;
+      metricPoints.push(
+        ...(body.resourceMetrics ?? []).flatMap((resource) =>
+          (resource.scopeMetrics ?? []).flatMap((scope) =>
+            (scope.metrics ?? []).flatMap((metric) =>
+              [
+                ...(metric.histogram?.dataPoints ?? []),
+                ...(metric.sum?.dataPoints ?? []),
+                ...(metric.gauge?.dataPoints ?? []),
+              ].map((point) => ({ name: metric.name, attributes: point.attributes ?? [] })),
+            ),
+          ),
+        ),
+      );
+    }
     response.writeHead(200, { "content-type": "application/json" }).end("{}");
   });
   const url = await listen(server);
   return {
     url,
     spans: () => spans,
-    metricExports: () => metricExports,
+    metricPoints: () => metricPoints,
     clear: () => {
       spans = [];
-      metricExports = 0;
+      metricPoints = [];
     },
     stop: () => closeServer(server),
   };

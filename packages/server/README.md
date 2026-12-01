@@ -111,14 +111,14 @@ const telemetry = createTelemetry({ config: config.telemetry, build, logger });
 // on shutdown: await telemetry.shutdown();
 ```
 
-| Key                   | Default   | Purpose                                                                                 |
-| --------------------- | --------- | --------------------------------------------------------------------------------------- |
-| `otlp.endpoint`       | (off)     | Base URL of the collector's OTLP/HTTP receiver; traces and metrics are exported as JSON |
-| `otlp.headers`        | `{}`      | Headers of every export; secrets as `${env:NAME}`                                       |
-| `otlp.exportInterval` | `10s`     | How long spans are batched and how often metrics are pushed                             |
-| `otlp.sampleRatio`    | `1`       | Share of new traces that are sampled; a caller's decision is kept                       |
-| `prometheus.port`     | (off)     | Port of `GET /metrics`, never the service port (`9464` when only `prometheus: {}`)      |
-| `prometheus.host`     | `0.0.0.0` | Address the endpoint listens on                                                         |
+| Key                   | Default     | Purpose                                                                                                                                                             |
+| --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `otlp.endpoint`       | (off)       | Base URL of the collector's OTLP/HTTP receiver (no credentials, query or fragment); traces and metrics are exported as JSON; `https` when headers carry credentials |
+| `otlp.headers`        | `{}`        | Headers of every export; secrets as `${env:NAME}`                                                                                                                   |
+| `otlp.exportInterval` | `10s`       | How long spans are batched and how often metrics are pushed (above 0, at most 24d)                                                                                  |
+| `otlp.sampleRatio`    | `1`         | Share of new traces that are sampled; a caller's decision is kept                                                                                                   |
+| `prometheus.port`     | (off)       | Port of `GET /metrics`, never the service port (`9464` when only `prometheus: {}`)                                                                                  |
+| `prometheus.host`     | `127.0.0.1` | Address the endpoint listens on; `0.0.0.0` only on a private scrape network                                                                                         |
 
 With `telemetry` in the application context, `createRequestFieldsMiddleware`
 runs every request in a server span:
@@ -128,9 +128,13 @@ runs every request in a server span:
 - its ids are the request's `TraceContext`, so the log lines (`traceId`),
   `traceresponse` and `formatTraceparent` for outgoing calls all name it;
 - it is named after the `operationId` of `describeOperation` (the method
-  when no route matched) and carries `http.request.method`, `url.path`,
+  when no route matched) and carries `http.request.method`, `url.scheme`,
   `http.response.status_code`, `fundus.operation_id` and, for statuses of
-  500 and above, `error.type` and an error status.
+  500 and above, `error.type` and an error status;
+- it has no `url.path` or query: paths carry caller-controlled values (ids,
+  product paths behind the proxy) that must not leave the process;
+- it ends when the route has returned its response; the time a streamed
+  body (an event stream, a proxied download) takes is not part of it.
 
 Every request is recorded in the histogram `http.server.request.duration`
 (seconds) with method, status, `fundus.operation_id` and `error.type`. On
@@ -140,14 +144,19 @@ with the labels `http_request_method`, `http_response_status_code`,
 errors per operation. Unknown methods are counted as `_OTHER`.
 
 A product registers its own metrics on `telemetry.meter`; they appear on
-the Prometheus endpoint and in the OTLP export next to the request metrics:
+the Prometheus endpoint and in the OTLP export next to the request metrics.
+Their attributes become Prometheus labels: use a small, fixed set of
+values, never ids, names or other personal data:
 
 ```ts
 const toolCalls = application.telemetry.meter.createCounter("mcp.tool.calls");
-toolCalls.add(1, { "mcp.tool": name });
+toolCalls.add(1, { "mcp.outcome": "success" });
 ```
 
-Nothing is registered with the global OpenTelemetry API, so several
+The Prometheus endpoint has no authentication and serves the metrics of
+every tenant of the installation, so it listens on loopback unless
+`prometheus.host` is set; expose it only on a network Prometheus scrapes
+from. Nothing is registered with the global OpenTelemetry API, so several
 services or tests in one process stay apart. A port that is taken is
 logged; the service keeps running without the endpoint
 (`telemetry.prometheusUrl` resolves to `undefined`).

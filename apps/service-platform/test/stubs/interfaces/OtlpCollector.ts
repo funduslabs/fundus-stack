@@ -1,3 +1,4 @@
+import type { ExportedMetricPoint } from "./ExportedMetricPoint.ts";
 import type { ExportedSpan } from "./ExportedSpan.ts";
 
 /**
@@ -9,8 +10,8 @@ export interface OtlpCollector {
   readonly url: string;
   /** The spans received since the last `clear`, oldest first. */
   readonly spans: () => readonly ExportedSpan[];
-  /** How many metric exports were received since the last `clear`. */
-  readonly metricExports: () => number;
+  /** The metric data points received since the last `clear`, oldest first. */
+  readonly metricPoints: () => readonly ExportedMetricPoint[];
   /** Forgets what was received (before each scenario). */
   readonly clear: () => void;
   /** Stops the server. */

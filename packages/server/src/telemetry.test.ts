@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { type AddressInfo, connect } from "node:net";
 import { createLogger, FundusError, type LogEntry } from "@funduslabs/core";
-import { defineHandler, H3 } from "h3";
+import { defineHandler, H3, HTTPResponse } from "h3";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createErrorHandler,
@@ -21,6 +21,7 @@ import {
 interface StubCollector {
   readonly endpoint: string;
   readonly bodies: Map<string, unknown[]>;
+  readonly tokens: Map<string, string | undefined>;
   readonly close: () => Promise<void>;
 }
 
@@ -43,6 +44,7 @@ afterEach(async () => {
 
 async function startCollector(): Promise<StubCollector> {
   const bodies = new Map<string, unknown[]>();
+  const tokens = new Map<string, string | undefined>();
   const server: Server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -50,6 +52,7 @@ async function startCollector(): Promise<StubCollector> {
       const list = bodies.get(request.url ?? "") ?? [];
       list.push(JSON.parse(Buffer.concat(chunks).toString("utf8")));
       bodies.set(request.url ?? "", list);
+      tokens.set(request.url ?? "", request.headers["x-token"] as string | undefined);
       response.setHeader("content-type", "application/json");
       response.end("{}");
     });
@@ -59,6 +62,7 @@ async function startCollector(): Promise<StubCollector> {
   return {
     endpoint: `http://127.0.0.1:${port}`,
     bodies,
+    tokens,
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };
 }
@@ -90,6 +94,13 @@ function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readon
     }),
   );
   app.get(
+    "/unavailable",
+    defineHandler({
+      middleware: [describeOperation({ operationId: "unavailable" })],
+      handler: () => new HTTPResponse("down", { status: 503 }),
+    }),
+  );
+  app.get(
     "/broken",
     defineHandler({
       middleware: [describeOperation({ operationId: "broken" })],
@@ -117,6 +128,17 @@ async function readMetrics(telemetry: Telemetry): Promise<string> {
   return (await fetch(url)).text();
 }
 
+/** Sends a request as raw bytes, so that targets `fetch` would refuse reach the server; returns the raw answer. */
+function sendRawRequest(url: URL, request: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = connect(Number(url.port), url.hostname, () => socket.write(request));
+    const chunks: Buffer[] = [];
+    socket.on("data", (chunk: Buffer) => chunks.push(chunk));
+    socket.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    socket.on("error", reject);
+  });
+}
+
 function spansOf(collector: StubCollector): ExportedSpan[] {
   const exports = (collector.bodies.get("/v1/traces") ?? []) as {
     resourceSpans: { scopeSpans: { spans: ExportedSpan[] }[] }[];
@@ -133,7 +155,7 @@ describe("telemetryConfigSchema", () => {
       telemetryConfigSchema.parse({ otlp: { endpoint: "http://collector:4318" }, prometheus: {} }),
     ).toEqual({
       otlp: { endpoint: "http://collector:4318", headers: {}, exportInterval: 10_000, sampleRatio: 1 },
-      prometheus: { port: 9464, host: "0.0.0.0" },
+      prometheus: { port: 9464, host: "127.0.0.1" },
     });
     expect(
       telemetryConfigSchema.parse({ otlp: { endpoint: "https://otel.example/otlp", exportInterval: "1s" } }),
@@ -143,6 +165,15 @@ describe("telemetryConfigSchema", () => {
       false,
     );
     expect(telemetryConfigSchema.safeParse({ prometheus: { port: 70_000 } }).success).toBe(false);
+    for (const otlp of [
+      { endpoint: "http://c", exportInterval: "0ms" },
+      { endpoint: "http://c", exportInterval: "30d" },
+      { endpoint: "http://user:secret@collector:4318" },
+      { endpoint: "http://collector:4318?token=secret" },
+      { endpoint: "http://collector:4318#traces" },
+    ]) {
+      expect(telemetryConfigSchema.safeParse({ otlp }).success).toBe(false);
+    }
   });
 });
 
@@ -176,10 +207,14 @@ describe("createTelemetry", () => {
       expect.arrayContaining([
         { key: "http.request.method", value: { stringValue: "GET" } },
         { key: "http.response.status_code", value: { intValue: 200 } },
-        { key: "url.path", value: { stringValue: "/things/1" } },
         { key: "fundus.operation_id", value: { stringValue: "getThing" } },
       ]),
     );
+    expect(spans.flatMap((span) => span.attributes.map((attribute) => attribute.key))).not.toContain(
+      "url.path",
+    );
+    expect(collector.tokens.get("/v1/traces")).toBe("secret");
+    expect(collector.tokens.get("/v1/metrics")).toBe("secret");
     const broken = spans.find((span) => span.name === "broken");
     expect(broken?.parentSpanId).toBeUndefined();
     expect(broken?.status?.code).toBe(2);
@@ -214,6 +249,7 @@ describe("createTelemetry", () => {
     await app.request("http://demo.test/things/2");
     await app.request("http://demo.test/things/missing");
     await app.request("http://demo.test/broken");
+    await app.request("http://demo.test/unavailable");
     await app.request("http://demo.test/nowhere", { method: "BREW" });
     const metrics = await readMetrics(telemetry);
     expect(metrics).toContain(
@@ -231,11 +267,30 @@ describe("createTelemetry", () => {
     expect(metrics).toContain(
       'http_server_request_duration_bucket{http_request_method="GET",http_response_status_code="200",fundus_operation_id="getThing",le="0.001"}',
     );
+    expect(metrics).toContain(
+      'http_server_request_duration_count{http_request_method="GET",http_response_status_code="503",fundus_operation_id="unavailable",error_type="503"} 1',
+    );
     expect(metrics).toContain('demo_calls_total{demo_kind="test"} 3');
     expect(metrics).toContain('service_name="demo"');
     const url = new URL((await telemetry.prometheusUrl) ?? "");
     expect((await fetch(new URL("/other", url))).status).toBe(404);
     expect((await fetch(url, { method: "POST" })).status).toBe(404);
+    expect(await sendRawRequest(url, "GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")).toMatch(
+      /^HTTP\/1\.1 404/u,
+    );
+    expect((await fetch(url)).status).toBe(200);
+  });
+
+  it("does not open the Prometheus endpoint after an immediate shutdown", async () => {
+    const telemetry = createTelemetry({
+      config: { prometheus: { port: 0, host: "127.0.0.1" } },
+      build: { name: "demo", version: "1.2.3" },
+      logger: createLogger({ level: "error", sink: () => {} }),
+    });
+    await telemetry.shutdown();
+    const url = await telemetry.prometheusUrl;
+    if (url === undefined) return;
+    await expect(fetch(url)).rejects.toThrow("fetch failed");
   });
 
   it("logs a Prometheus port that is taken and keeps running", async () => {
@@ -250,7 +305,7 @@ describe("createTelemetry", () => {
     });
     cleanUps.push(telemetry.shutdown);
     expect(await telemetry.prometheusUrl).toBeUndefined();
-    expect(entries[0]?.msg).toBe("prometheus endpoint could not listen");
+    expect(entries[0]?.msg).toBe("prometheus endpoint failed");
     const { app } = createApp(telemetry);
     expect((await app.request("http://demo.test/things/1")).status).toBe(200);
   });

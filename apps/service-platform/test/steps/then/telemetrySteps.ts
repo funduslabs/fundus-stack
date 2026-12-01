@@ -1,27 +1,20 @@
 /**
  * @file `Then` steps on the service's telemetry: the Prometheus endpoint
- * on its own port and the spans the stub OTLP collector received.
+ * on its own port and the spans and metrics the stub OTLP collector received.
  */
 import { interpolate, requireLastExchange, waitUntil } from "@funduslabs/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { sumPrometheusSamples } from "../../support/telemetry/sumPrometheusSamples.ts";
+import { readPrometheusMetric } from "../../support/telemetry/readPrometheusMetric.ts";
 
 Then(
-  "the Prometheus metric {string} with the labels {string} is at least {int}",
-  async function (this: PlatformWorld, name: string, labelList: string, minimum: number) {
-    const labels = new Map(
-      labelList.split(",").map((pair) => {
-        const [key = "", value = ""] = pair.split("=");
-        return [key.trim(), value.trim()];
-      }),
-    );
-    const response = await fetch(this.environment.metricsUrl);
-    strictEqual(response.status, 200);
-    const text = await response.text();
-    const sum = sumPrometheusSamples(text, name, labels);
-    ok(sum >= minimum, `${name}{${labelList}} is ${sum}, expected at least ${minimum}:\n${text}`);
+  "the Prometheus metric {string} with the labels {string} grew by {int} since {string}",
+  async function (this: PlatformWorld, name: string, labelList: string, growth: number, valueName: string) {
+    const before = Number(this.values.get(valueName));
+    ok(!Number.isNaN(before), `No baseline "${valueName}" was remembered.`);
+    const after = await readPrometheusMetric(this.environment.metricsUrl, name, labelList);
+    strictEqual(after - before, growth, `${name}{${labelList}} went from ${before} to ${after}.`);
   },
 );
 
@@ -43,12 +36,25 @@ Then(
   },
 );
 
-Then("the OTLP collector receives metrics", async function (this: PlatformWorld) {
-  await waitUntil(() => (this.environment.otlpCollector.metricExports() > 0 ? true : undefined), {
-    timeoutMs: 5_000,
-    description: "a metric export",
-  });
-});
+Then(
+  "the OTLP collector receives the metric {string} of the operation {string}",
+  async function (this: PlatformWorld, name: string, operationId: string) {
+    await waitUntil(
+      () =>
+        this.environment.otlpCollector
+          .metricPoints()
+          .find(
+            (point) =>
+              point.name === name &&
+              point.attributes.some(
+                (attribute) =>
+                  attribute.key === "fundus.operation_id" && attribute.value["stringValue"] === operationId,
+              ),
+          ),
+      { timeoutMs: 5_000, description: `${name} of ${operationId}` },
+    );
+  },
+);
 
 Then(
   "the stub product request header {string} is the response header {string}",

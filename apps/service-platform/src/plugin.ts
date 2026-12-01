@@ -26,7 +26,10 @@ export default definePlugin((nitroApp) => {
   });
   nitroApp.hooks.hook("close", async () => {
     application.logger.info("service stopping");
-    await running.stop();
-    await application.telemetry.shutdown();
+    try {
+      await running.stop();
+    } finally {
+      await application.telemetry.shutdown();
+    }
   });
 });

@@ -41,7 +41,8 @@ export function createTelemetry(input: TelemetryInput): Telemetry {
     }),
     prometheusUrl: metricsServer?.url ?? Promise.resolve(undefined),
     shutdown: async () => {
-      await Promise.all([metricsServer?.close(), tracerProvider.shutdown(), meterProvider.shutdown()]);
+      await metricsServer?.close();
+      await Promise.all([tracerProvider.shutdown(), meterProvider.shutdown()]);
     },
   };
 }

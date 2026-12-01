@@ -1,3 +1,5 @@
+import type { OtlpAttribute } from "./OtlpAttribute.ts";
+
 /**
  * A span as the stub OTLP collector received it (OTLP/JSON), as far as
  * the steps read it.
@@ -12,5 +14,5 @@ export interface ExportedSpan {
   /** The caller's span, when the trace was continued. */
   readonly parentSpanId?: string;
   /** Attributes as OTLP/JSON key-value pairs. */
-  readonly attributes: readonly { readonly key: string; readonly value: Readonly<Record<string, unknown>> }[];
+  readonly attributes: readonly OtlpAttribute[];
 }
