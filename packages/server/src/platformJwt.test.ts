@@ -346,6 +346,42 @@ describe("createPlatformJwtVerifier", () => {
     expect((await verify(await signToken(key))).status).toBe("valid");
   });
 
+  it("uses only public RS256 verification keys", async () => {
+    const key = await createKey("k1");
+    const { privateKey } = await generateKeyPair("RS256", { extractable: true });
+    const unusable: JWK[] = [
+      { ...key.jwk, kid: "enc", use: "enc" },
+      { ...key.jwk, kid: "oaep", alg: "RSA-OAEP" },
+      { ...key.jwk, kid: "ops", key_ops: [] },
+      { ...(await exportJWK(privateKey)), kid: "private" },
+    ];
+    const jwks = createFakeJwks(unusable);
+    const verify = createVerifier(jwks);
+    expect(await verify(await signToken({ ...key, jwk: { ...key.jwk, kid: "enc" } }))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+    });
+  });
+
+  it("is unavailable when a refresh for an unknown kid fails after the keys expired", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const verify = createVerifier(jwks, {
+      fetchJson: async (url) => {
+        vi.advanceTimersByTime(2_000);
+        return jwks.fetchJson(url);
+      },
+    });
+    const token = await signToken(key);
+    expect((await verify(token)).status).toBe("valid");
+    vi.advanceTimersByTime(58_000);
+    jwks.failing = true;
+    expect(await verify(await signToken(await createKey("k2")))).toEqual({
+      status: "unavailable",
+      reason: "the JWKS could not be read: connection refused",
+    });
+  });
+
   it("recovers when reading the JWKS throws at once", async () => {
     const key = await createKey("k1");
     let throwing = true;
@@ -400,6 +436,7 @@ describe("createProductAuthenticationMiddleware", () => {
     const app = await createApp(createVerifier(jwks));
     const missing = await app.request("/caller");
     expect(missing.status).toBe(401);
+    expect(missing.headers.get("www-authenticate")).toBe("Bearer");
     expect(await missing.json()).toMatchObject({ errors: [{ status: "401", code: "unauthenticated" }] });
     const wrongAudience = await signToken(key, { claims: { aud: "other" } });
     const refused = await app.request("/caller", { headers: { authorization: `Bearer ${wrongAudience}` } });
@@ -440,5 +477,11 @@ describe("createValkeyIdempotencyStore", () => {
     expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
     expect(await notes.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
     expect(valkey.entries.size).toBe(2);
+  });
+
+  it("refuses a service that is no slug", () => {
+    expect(() => createValkeyIdempotencyStore({ valkey: createFakeValkey(), service: "a:b" })).toThrow(
+      "a:b is no service slug.",
+    );
   });
 });

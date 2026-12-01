@@ -16,7 +16,10 @@ export const platformJwtClaimsSchema = z.object({
   /** The tenant id. */
   tenantId: z.string().min(1),
   /** The acting OAuth client. */
-  act: z.object({ sub: z.string().min(1) }).optional(),
+  act: z
+    .object({ sub: z.string().min(1) })
+    .readonly()
+    .optional(),
   /** Id of the JWT. */
   jti: z.string().min(1),
   /** Issued at, seconds since the epoch. */

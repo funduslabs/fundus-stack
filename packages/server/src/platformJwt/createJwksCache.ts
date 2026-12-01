@@ -61,7 +61,10 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
     keyOf: async (keyId): Promise<JwksKeyLookup> => {
       if (isStale() && mayReadExpired()) await read();
       if (isStale()) return { status: "unavailable", reason: failure };
-      if (!keys.has(keyId) && mayReadUnknown()) await read();
+      if (!keys.has(keyId) && mayReadUnknown()) {
+        await read();
+        if (isStale()) return { status: "unavailable", reason: failure };
+      }
       const key = keys.get(keyId);
       return key === undefined ? { status: "unknown" } : { status: "found", key };
     },

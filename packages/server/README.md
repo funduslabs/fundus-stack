@@ -186,6 +186,9 @@ export default defineHandler({
     createResponseMiddleware({ responses: { "201": thingResponse }, applicationOf: readApplicationContext }),
   ],
   handler: async (event) =>
-    createThing(readRequestContext(event), await readValidatedRequestBody(event, { schema })),
+    createThing(
+      readRequestContext(event),
+      await readValidatedRequestBody(event, { schema, contentType: jsonApiMediaType }),
+    ),
 });
 ```
