@@ -43,15 +43,34 @@ defineRouteMeta({
               source: { type: "string", examples: ["fundus-platform"] },
               tenantId: { $ref: "#/components/schemas/Id" },
               actor: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    enum: ["user", "service_account", "product", "operator", "system"],
+                // Unmarked, or marked `pseudonymous`: then a user with a pseudonym as id and no `act` (ADR 0013).
+                anyOf: [
+                  {
+                    type: "object",
+                    properties: {
+                      type: {
+                        type: "string",
+                        enum: ["user", "service_account", "product", "operator", "system"],
+                      },
+                      id: { type: "string" },
+                      act: { type: "string" },
+                      pseudonymous: { const: false },
+                    },
                   },
-                  id: { type: "string" },
-                  act: { type: "string" },
-                },
+                  {
+                    type: "object",
+                    additionalProperties: false,
+                    required: ["type", "id", "pseudonymous"],
+                    properties: {
+                      type: { const: "user" },
+                      id: { type: "string", pattern: "^psn_[0-9a-hjkmnp-tv-z]{26}$" },
+                      pseudonymous: {
+                        const: true,
+                        description: "`true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013).",
+                      },
+                    },
+                  },
+                ],
               },
               occurredAt: { $ref: "#/components/schemas/Timestamp" },
               data: { type: "object", description: "Ids and a short summary; no email addresses or names." },

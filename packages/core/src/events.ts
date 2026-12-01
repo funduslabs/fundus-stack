@@ -5,6 +5,11 @@ export interface Actor {
   type: "user" | "service" | "service_account" | "product" | "operator" | "system";
   id: string;
   displayName?: string;
+  /**
+   * `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013). Only a
+   * `user` actor carries it, without `displayName`.
+   */
+  pseudonymous?: boolean;
 }
 
 /**

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { actorSchema } from "./actorSchema.ts";
 import { audienceSchema } from "./audienceSchema.ts";
 import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
@@ -17,11 +18,7 @@ export const fundusEventSchema = z.object({
    */
   source: z.string(),
   tenantId: idSchema,
-  actor: z.object({
-    type: z.enum(["user", "service_account", "product", "operator", "system"]).optional(),
-    id: z.string().optional(),
-    act: z.string().optional(),
-  }),
+  actor: actorSchema,
   occurredAt: timestampSchema,
   /**
    * Ids and a short summary; no email addresses or names.

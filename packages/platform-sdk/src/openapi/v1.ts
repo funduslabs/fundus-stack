@@ -2292,12 +2292,25 @@ export interface components {
       /** @example fundus-platform */
       source: string;
       tenantId: components["schemas"]["Id"];
-      actor: {
-        /** @enum {string} */
-        type?: "user" | "service_account" | "product" | "operator" | "system";
-        id?: string;
-        act?: string;
-      };
+      actor:
+        | {
+            /** @enum {string} */
+            type?: "user" | "service_account" | "product" | "operator" | "system";
+            id?: string;
+            act?: string;
+            /** @constant */
+            pseudonymous?: false;
+          }
+        | {
+            /** @constant */
+            type: "user";
+            id: string;
+            /**
+             * @description `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013).
+             * @constant
+             */
+            pseudonymous: true;
+          };
       occurredAt: components["schemas"]["Timestamp"];
       /** @description Ids and a short summary; no email addresses or names. */
       data: Record<string, unknown>;
