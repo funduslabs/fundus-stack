@@ -1,11 +1,12 @@
 import { createId } from "@funduslabs/core";
 import { type CryptoKey, importJWK, SignJWT } from "jose";
-import { decryptSecret } from "../crypto/index.ts";
+import { decryptSecret } from "@funduslabs/secrets";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";
 import type { SigningKeyRow } from "./interfaces/SigningKeyRow.ts";
 import type { SignJwtInput } from "./interfaces/SignJwtInput.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
+import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 
 /**
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
@@ -29,7 +30,11 @@ async function privateKeyOf(context: SigningContext, row: SigningKeyRow): Promis
   const cached = context.signingKeyCache.privateKeys.get(row.id);
   if (cached !== undefined) return cached;
   const jwk = JSON.parse(
-    decryptSecret({ key: context.config.signingKeys.encryptionKey, value: row.privateJwk }),
+    decryptSecret({
+      keyRing: context.config.signingKeys.encryptionKeys,
+      ciphertext: row.privateJwk,
+      associatedData: signingKeyBindingOf(row.id),
+    }),
   );
   const key = (await importJWK(jwk, "RS256")) as CryptoKey;
   context.signingKeyCache.privateKeys.set(row.id, key);

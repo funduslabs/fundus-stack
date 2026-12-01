@@ -1,4 +1,5 @@
 import { durationSchema } from "@funduslabs/config";
+import { keyRingSchema } from "@funduslabs/secrets";
 import { z } from "zod";
 import { productConfigSchema } from "./productConfigSchema.ts";
 
@@ -101,10 +102,8 @@ export const platformConfigSchema = z
     mfa: z.object({
       /** Issuer shown in authenticator apps. */
       issuer: z.string().min(1).default("Fundus"),
-      /** Base64 of 32 random bytes; encrypts the authenticator secrets at rest. A reference such as `${env:NAME}`. */
-      encryptionKey: z
-        .string()
-        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+      /** Key ring that encrypts the authenticator secrets at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
+      encryptionKeys: keyRingSchema,
     }),
     /** Valkey: realtime fan-out between replicas (pub/sub, ADR G-0011 §8.7). */
     valkey: z.object({
@@ -113,10 +112,8 @@ export const platformConfigSchema = z
     }),
     /** Tenant webhooks (ADR G-0012 §9.4). */
     webhooks: z.object({
-      /** Base64 of 32 random bytes; encrypts the signing secrets of subscriptions at rest. A reference such as `${env:NAME}`. */
-      encryptionKey: z
-        .string()
-        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+      /** Key ring that encrypts the signing secrets of subscriptions at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
+      encryptionKeys: keyRingSchema,
       /** Attempts of one delivery before it is `dead`; retries wait `durations.webhookRetry`, doubled each time. */
       maxAttempts: z.number().int().positive().default(8),
       /** Failed attempts in a row after which a subscription disables itself (`consecutive_failures`). */
@@ -146,10 +143,8 @@ export const platformConfigSchema = z
       ),
     /** Keys that sign product JWTs and product credentials (`/auth/oauth/jwks`). */
     signingKeys: z.object({
-      /** Base64 of 32 random bytes; encrypts the private signing keys at rest. A reference such as `${env:NAME}`. */
-      encryptionKey: z
-        .string()
-        .refine((key) => Buffer.from(key, "base64").length === 32, "Must be the base64 of 32 bytes."),
+      /** Key ring that encrypts the private signing keys at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
+      encryptionKeys: keyRingSchema,
     }),
     /** Product licenses (ADR G-0012 §12). */
     licensing: z

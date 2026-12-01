@@ -20,6 +20,7 @@
     "@funduslabs/core": "workspace:^",
     "@funduslabs/events-server": "workspace:^",
     "@funduslabs/manifest": "workspace:^",
+    "@funduslabs/secrets": "workspace:^",
     "@funduslabs/server": "workspace:^",
     "drizzle-orm": "catalog:",
     "iovalkey": "catalog:",

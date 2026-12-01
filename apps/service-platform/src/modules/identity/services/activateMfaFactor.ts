@@ -1,4 +1,5 @@
-import { decryptSecret, findTotpCounter } from "../../../shared/crypto/index.ts";
+import { decryptSecret } from "@funduslabs/secrets";
+import { findTotpCounter } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { setUserMfaEnabled } from "../../directory/index.ts";
@@ -7,6 +8,7 @@ import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
 import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
+import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 
 /**
  * Activates a pending authenticator app when the code is its current one:
@@ -19,7 +21,11 @@ export async function activateMfaFactor(
   input: ActivateMfaFactorInput,
 ): Promise<ActivatedMfaFactor | undefined> {
   const { transaction, realm, factor } = input;
-  const secret = decryptSecret({ key: context.config.mfa.encryptionKey, value: factor.secret });
+  const secret = decryptSecret({
+    keyRing: context.config.mfa.encryptionKeys,
+    ciphertext: factor.secret,
+    associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
+  });
   const counter = findTotpCounter({ secret, code: input.code, at: Date.now(), lastUsedCounter: null });
   if (counter === undefined) return undefined;
   const activated = await updateMfaFactor(transaction, {

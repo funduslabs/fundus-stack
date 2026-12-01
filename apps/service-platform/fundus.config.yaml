@@ -25,11 +25,20 @@ platform:
       host: 127.0.0.1
       port: 1025
   mfa:
-    encryptionKey: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
   valkey:
     url: redis://localhost:6379
   webhooks:
-    encryptionKey: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
     allowHttp: true
   signingKeys:
-    encryptionKey: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}

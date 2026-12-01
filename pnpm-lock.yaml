@@ -256,6 +256,9 @@ importers:
       '@funduslabs/manifest':
         specifier: workspace:^
         version: link:../../packages/manifest
+      '@funduslabs/secrets':
+        specifier: workspace:^
+        version: link:../../packages/secrets
       '@funduslabs/server':
         specifier: workspace:^
         version: link:../../packages/server
@@ -537,6 +540,34 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/secrets:
+    dependencies:
+      '@funduslabs/core':
+        specifier: workspace:^
+        version: link:../core
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@funduslabs/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)

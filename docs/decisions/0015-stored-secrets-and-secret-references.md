@@ -1,0 +1,55 @@
+# 0015: Stored secrets and secret references
+
+- Status: accepted
+- Date: 2026-12-01
+- Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §3.3 (secrets by reference)
+
+## Context
+
+Several deployables store secrets: `service-platform` keeps authenticator
+secrets, webhook signing secrets and private signing keys. Products will
+store more, such as the refresh tokens of people's connections in the MCP
+Gateway. Until now `service-platform` encrypted them with app-local
+AES-256-GCM helpers. Those helpers had one key per setting, no key id, no
+rotation and no binding to the row. Secrets held in a customer's vault must
+never be copied into configuration or records. They are referenced and
+resolved at runtime.
+
+## Decision
+
+`@funduslabs/secrets` is the one way a deployable encrypts stored secrets
+and refers to external ones.
+
+1. **Key ring.** Each encrypted setting is a key ring in `fundus.config.yaml`:
+   `active` (a key id) and `keys` (id → base64 of 32 bytes, each a
+   `${env:…}` or `${file:…}` reference). The active key encrypts. Every key
+   in the ring decrypts. The same key bytes under two ids are refused.
+2. **Format.** `v1.<keyId>.<iv>.<tag>.<ciphertext>`, base64url, AES-256-GCM
+   with a random 96-bit IV. The authenticated data is the version, the key
+   id and the caller's associated data, canonically encoded.
+3. **Associated data is required.** Every ciphertext is bound at least to
+   its tenant and row (`{ tenantId, record, id }`). It is not stored. A
+   ciphertext moved to another tenant or row does not decrypt. Records that
+   belong to the installation rather than a tenant (`signing_key`) bind
+   `{ record, id }` only.
+4. **Rotation without downtime.** Add the new key everywhere, then make it
+   active, then re-encrypt rows with `reEncryptSecret`. Remove the old key
+   once no ciphertext names it.
+5. **References.** External secrets are written `vault://<mount>/<path>#<field>`
+   or `azkv://<vault>/<secret>[/<version>]`, with a strict grammar. A
+   `SecretProvider` per scheme resolves them with the tenant as context
+   (`resolve(reference, { tenantId })`). The result carries the value,
+   version, expiry and lease. Providers are separate modules.
+6. **Logs.** `redactSecrets` removes fields with secret names and known
+   secret values before logging.
+
+## Consequences
+
+- The `platform.*.encryptionKey` settings of `service-platform` became
+  `encryptionKeys` key rings. Ciphertexts of the old format are not read.
+  `service-platform` was unreleased, so local databases are recreated
+  rather than migrated.
+- A product that stores a secret gets rotation and tenant binding without
+  writing cryptography. A bug fix in the package reaches every product.
+- Changing the format or the binding rules needs a new ADR. The `v1` tag
+  leaves room for a later format next to this one.

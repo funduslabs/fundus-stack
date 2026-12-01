@@ -18,7 +18,8 @@ the [workspace repository](https://github.com/funduslabs/workspace/blob/main/doc
 | 0012 | [Notched panels and line drawings](./0012-notched-panels-and-line-drawings.md)                       | proposed                          |
 | 0013 | [Pseudonymization and the pseudonymous actor](./0013-pseudonymization-and-the-pseudonymous-actor.md) | accepted                          |
 | 0014 | [Passwordless AuthMethod and LoginScreen](./0014-passwordless-authmethod-and-loginscreen.md)         | accepted                          |
+| 0015 | [Stored secrets and secret references](./0015-stored-secrets-and-secret-references.md)               | accepted                          |
 
 Moved to the workspace (stubs keep the old links working): 0001 → G-0001,
 0002 → G-0002, 0004 → G-0004, 0005 → G-0005, 0006 → G-0006, 0008 → G-0008.
-The next local number is 0015.
+The next local number is 0016.

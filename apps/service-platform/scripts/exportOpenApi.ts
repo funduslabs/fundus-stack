@@ -68,6 +68,9 @@ async function findFreePort(): Promise<number> {
   return address.port;
 }
 
+/** The key ring of every encrypted secret while exporting: one unused key. */
+const EXPORT_KEY_RING = { active: "export", keys: { export: "${env:EXPORT_KEY}" } };
+
 /** Writes the configuration the service starts with and returns its path. */
 function writeConfig(directory: string): string {
   const file = join(directory, "fundus.config.yaml");
@@ -76,10 +79,10 @@ function writeConfig(directory: string): string {
       logLevel: "error",
       database: { url: "${env:EXPORT_DATABASE_URL}", ownerUrl: "${env:EXPORT_DATABASE_URL}" },
       spiceDb: { url: `http://${UNREACHABLE}`, presharedKey: "${env:EXPORT_SPICEDB_KEY}" },
-      mfa: { encryptionKey: "${env:EXPORT_KEY}" },
+      mfa: { encryptionKeys: EXPORT_KEY_RING },
       valkey: { url: `redis://${UNREACHABLE}` },
-      webhooks: { encryptionKey: "${env:EXPORT_KEY}" },
-      signingKeys: { encryptionKey: "${env:EXPORT_KEY}" },
+      webhooks: { encryptionKeys: EXPORT_KEY_RING },
+      signingKeys: { encryptionKeys: EXPORT_KEY_RING },
     },
   };
   // JSON is YAML.

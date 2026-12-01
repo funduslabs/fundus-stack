@@ -1,5 +1,6 @@
 import { createId } from "@funduslabs/core";
-import { createTotpSecret, encryptSecret } from "../../../shared/crypto/index.ts";
+import { encryptSecret } from "@funduslabs/secrets";
+import { createTotpSecret } from "../../../shared/crypto/index.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { EnrollMfaInput } from "../interfaces/EnrollMfaInput.ts";
@@ -10,6 +11,8 @@ import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadSignIn } from "./loadSignIn.ts";
+import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
+import { partitionOf } from "./partitionOf.ts";
 import { signInRealmOfId } from "./signInRealmOfId.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -31,11 +34,16 @@ export async function enrollSignInMfa(
       const current = await loadSignIn(transaction, input);
       assertSignInStatus(current, ["mfa_enrollment_required"]);
       const subjectId = current.subjectId ?? "";
+      const id = createId("mfa");
       const factor = await insertMfaFactor(transaction, {
-        id: createId("mfa"),
+        id,
         subjectId,
         name: input.name,
-        secret: encryptSecret({ key: context.config.mfa.encryptionKey, value: secret }),
+        secret: encryptSecret({
+          keyRing: context.config.mfa.encryptionKeys,
+          plaintext: secret,
+          associatedData: mfaSecretBindingOf(partitionOf(realm), id),
+        }),
         status: "pending",
       });
       const signIn = await updateSignIn(transaction, {

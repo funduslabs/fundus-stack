@@ -1,5 +1,6 @@
 import { createId, FundusError } from "@funduslabs/core";
-import { createTotpSecret, encryptSecret } from "../../../shared/crypto/index.ts";
+import { encryptSecret } from "@funduslabs/secrets";
+import { createTotpSecret } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { CreatedMfaFactor } from "../interfaces/CreatedMfaFactor.ts";
@@ -10,6 +11,8 @@ import { findPendingMfaFactor } from "../repositories/findPendingMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
 import { assertOwnUser } from "./assertOwnUser.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
+import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
+import { partitionOf } from "./partitionOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -31,8 +34,9 @@ export async function createUserMfaFactor(
     });
   }
   const secret = createTotpSecret();
+  const realm = userRealmOf(context);
   return withRealmTransaction(context, {
-    realm: userRealmOf(context),
+    realm,
     work: async (transaction) => {
       const subjectId = input.userId;
       if ((await countActiveMfaFactors(transaction, { subjectId })) > 0) assertRecentAuthentication(context);
@@ -41,11 +45,16 @@ export async function createUserMfaFactor(
           status: 409,
         });
       }
+      const id = createId("mfa");
       const factor = await insertMfaFactor(transaction, {
-        id: createId("mfa"),
+        id,
         subjectId,
         name: input.name.trim(),
-        secret: encryptSecret({ key: context.config.mfa.encryptionKey, value: secret }),
+        secret: encryptSecret({
+          keyRing: context.config.mfa.encryptionKeys,
+          plaintext: secret,
+          associatedData: mfaSecretBindingOf(partitionOf(realm), id),
+        }),
         status: "pending",
       });
       await emitEvent(transaction, {
