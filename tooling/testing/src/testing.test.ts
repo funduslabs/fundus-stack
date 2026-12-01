@@ -12,6 +12,7 @@ import {
   formatExchange,
   interpolate,
   listedIdsOf,
+  postgresUrl,
   readJsonPointer,
   requireLastExchange,
   resetCoverage,
@@ -196,6 +197,26 @@ describe("HTTP exchanges", () => {
   it("fails when no request was sent", () => {
     expect(() => requireLastExchange({ exchanges: [], values: new Map(), backgroundRequests: [] })).toThrow(
       "No request was sent yet",
+    );
+  });
+});
+
+describe("postgresUrl", () => {
+  const endpoint = { host: "127.0.0.1", port: 32768, database: "platform" };
+
+  it("connects a role to the service's database or another one", () => {
+    const role = { user: "platform_app", password: "platform_app" };
+    expect(postgresUrl({ endpoint, role })).toBe(
+      "postgres://platform_app:platform_app@127.0.0.1:32768/platform",
+    );
+    expect(postgresUrl({ endpoint, role, database: "scenario_1" })).toBe(
+      "postgres://platform_app:platform_app@127.0.0.1:32768/scenario_1",
+    );
+  });
+
+  it("encodes credentials that are not URL-safe", () => {
+    expect(postgresUrl({ endpoint, role: { user: "app", password: "p@ss/word" } })).toBe(
+      "postgres://app:p%40ss%2Fword@127.0.0.1:32768/platform",
     );
   });
 });

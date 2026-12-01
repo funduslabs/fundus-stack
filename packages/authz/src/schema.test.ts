@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import { composeSchema, schemaFragmentProblemOf, type SchemaPermission } from "./index.ts";
+
+/** The platform permissions the base schema refers to, and one of a product. */
+const permissions: SchemaPermission[] = [
+  { id: "platform.view_directory", namespace: "platform" },
+  { id: "platform.manage_users", namespace: "platform" },
+  { id: "platform.manage_service_accounts", namespace: "platform" },
+  { id: "platform.manage_teams", namespace: "platform" },
+  { id: "platform.create_personal_access_token", namespace: "platform" },
+  { id: "notes.use", namespace: "notes" },
+];
+
+/** A fragment that follows every rule. */
+const notebook = [
+  "/** A notebook. */",
+  "definition notes/notebook {",
+  "  relation tenant: tenant",
+  "  relation owner: user | service_account",
+  "  relation reader: user | team#member",
+  "  // Readers and owners, while the tenant uses notes.",
+  "  permission read = (owner + reader) & tenant->notes_use & tenant->member",
+  "  permission edit = owner & tenant->member",
+  "}",
+].join("\n");
+
+/** The notebook with one line replaced. */
+function notebookWith(line: string, replacement: string): string {
+  return notebook.replace(line, replacement);
+}
+
+describe("composeSchema", () => {
+  it("writes one tenant permission per catalogue permission, license-gated for products", () => {
+    const schema = composeSchema({ permissions, products: [{ namespace: "notes", fragment: notebook }] });
+    expect(schema).toContain(
+      "permission platform_manage_users = (owner + assigned_platform_manage_users + role->grants_platform_manage_users) & member\n",
+    );
+    expect(schema).toContain(
+      "permission notes_use = (owner + assigned_notes_use + role->grants_notes_use) & member & licensed_notes->principal",
+    );
+    expect(schema).toContain("relation licensed_notes: product");
+    expect(schema).toContain("relation notes_use: user:* | service_account:*");
+    expect(schema).toContain("permission grants_notes_use = notes_use & assignee");
+  });
+
+  it("appends the products' fragments after the base schema and skips empty ones", () => {
+    const schema = composeSchema({
+      permissions,
+      products: [
+        { namespace: "notes", fragment: `\n${notebook}\n` },
+        { namespace: "wiki", fragment: "  " },
+      ],
+    });
+    expect(schema.endsWith(`\n\n${notebook}`)).toBe(true);
+    expect(schema).toContain("relation licensed_wiki: product");
+    for (const definition of ["tenant", "role", "user", "service_account", "team", "product"]) {
+      expect(schema).toMatch(new RegExp(`definition ${definition} \\{`, "u"));
+    }
+  });
+});
+
+describe("schemaFragmentProblemOf", () => {
+  it("accepts a permission spread over several lines", () => {
+    const fragment = notebookWith(
+      "  permission edit = owner & tenant->member",
+      "  permission edit = (\n    owner +\n    reader\n  )\n  & tenant->member",
+    );
+    expect(schemaFragmentProblemOf({ namespace: "notes", fragment })).toBeUndefined();
+  });
+
+  it("accepts a fragment that follows the rules, and an empty one", () => {
+    expect(schemaFragmentProblemOf({ namespace: "notes", fragment: notebook })).toBeUndefined();
+    expect(schemaFragmentProblemOf({ namespace: "notes", fragment: "\n" })).toBeUndefined();
+    expect(
+      schemaFragmentProblemOf({
+        namespace: "notes",
+        fragment: `caveat notes/during(now timestamp, until timestamp) {\n  now < until\n}\n${notebook}`,
+      }),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "a definition outside the namespace",
+      notebook.replace("notes/notebook", "wiki/page"),
+      "the definition wiki/page is outside notes/",
+    ],
+    [
+      "a definition without namespace",
+      notebook.replace("notes/notebook", "notebook"),
+      "the definition notebook is outside notes/",
+    ],
+    [
+      "a definition of the base schema",
+      notebook.replace("notes/notebook", "tenant"),
+      "the definition tenant is outside notes/",
+    ],
+    [
+      "a caveat outside the namespace",
+      "caveat during(now timestamp) {\n  true\n}",
+      "the caveat during is outside notes/",
+    ],
+    [
+      "no relation tenant",
+      notebookWith("  relation tenant: tenant", ""),
+      "the definition notes/notebook has no relation tenant",
+    ],
+    [
+      "a relation tenant that admits other subjects",
+      notebookWith("  relation tenant: tenant", "  relation tenant: tenant | user"),
+      "the definition notes/notebook has no relation tenant",
+    ],
+    [
+      "a permission without the tenant gate",
+      notebookWith("  permission edit = owner & tenant->member", "  permission edit = owner"),
+      "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "a union past the tenant gate",
+      notebookWith(
+        "  permission edit = owner & tenant->member",
+        "  permission edit = owner + reader & tenant->member",
+      ),
+      "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "an exclusion past the tenant gate",
+      notebookWith(
+        "  permission edit = owner & tenant->member",
+        "  permission edit = owner - reader & tenant->member",
+      ),
+      "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    [
+      "a gate inside parentheses only",
+      notebookWith(
+        "  permission edit = owner & tenant->member",
+        "  permission edit = (owner & tenant->member) + reader",
+      ),
+      "the permission edit of notes/notebook does not end with & tenant->member",
+    ],
+    ["text outside a definition", `use expiration\n${notebook}`, "its SpiceDB schema cannot be read"],
+    ["an unclosed definition", notebook.replace(/\}$/u, ""), "its SpiceDB schema cannot be read"],
+    [
+      "a statement after a relation that is no relation or permission",
+      notebookWith(
+        "  relation reader: user | team#member",
+        "  relation reader: user | team#member\n  reader everyone",
+      ),
+      "its SpiceDB schema cannot be read",
+    ],
+    [
+      "a statement that is no relation or permission",
+      notebookWith("  permission edit = owner & tenant->member", "  edit owner"),
+      "its SpiceDB schema cannot be read",
+    ],
+  ])("refuses %s", (_case, fragment, problem) => {
+    expect(schemaFragmentProblemOf({ namespace: "notes", fragment })).toBe(problem);
+  });
+});

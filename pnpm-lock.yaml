@@ -677,6 +677,9 @@ importers:
 
   tooling/testing:
     dependencies:
+      postgres:
+        specifier: 'catalog:'
+        version: 4.1.1
       testcontainers:
         specifier: 'catalog:'
         version: 12.2.2(bare-buffer@3.7.3)

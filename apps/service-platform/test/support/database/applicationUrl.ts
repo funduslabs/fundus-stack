@@ -1,5 +1,5 @@
+import { postgresUrl } from "@funduslabs/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
-import { postgresUrl } from "../postgresUrl.ts";
 
 /**
  * Connection URL of the service's application role, in the scenario's own

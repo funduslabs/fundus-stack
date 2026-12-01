@@ -1,18 +1,16 @@
 /**
  * @file Authorisation of requests through SpiceDB (ADR G-0011 §7): checks
  * of tenant-wide rights and of permissions on resources, lookups for
- * lists, the `404` of a missing or denied resource, and the SpiceDB
- * schema of the platform.
+ * lists, the `404` of a missing or denied resource, and the permission
+ * catalogue the SpiceDB schema (`composeSchema` of `@funduslabs/authz`)
+ * is composed from.
  */
 export { assertTenantPermission } from "./assertTenantPermission.ts";
 export { catalogPermissions } from "./catalogPermissions.ts";
-export { composeSchema } from "./composeSchema.ts";
 export { findCatalogPermission } from "./findCatalogPermission.ts";
 export { holdsPermission } from "./holdsPermission.ts";
 export type { PermissionDefinition } from "./interfaces/PermissionDefinition.ts";
 export type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";
-export type { SchemaFragment } from "./interfaces/SchemaFragment.ts";
-export type { SchemaInput } from "./interfaces/SchemaInput.ts";
 export { hasResourcePermission } from "./hasResourcePermission.ts";
 export { hasTenantPermission } from "./hasTenantPermission.ts";
 export { heldTenantPermissions } from "./heldTenantPermissions.ts";

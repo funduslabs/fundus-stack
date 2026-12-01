@@ -2,13 +2,12 @@
  * @file `Then` steps on OAuth redirects, ID tokens and how OAuth secrets
  * are stored.
  */
-import { interpolate, requireLastExchange, waitUntil } from "@funduslabs/testing";
+import { interpolate, queryAsTenant, requireLastExchange, waitUntil } from "@funduslabs/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
-import { queryAsTenant } from "../../support/database/queryAsTenant.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";

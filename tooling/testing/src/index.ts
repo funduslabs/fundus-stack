@@ -1,7 +1,8 @@
 /**
  * @file Public API of `@funduslabs/testing`: the black-box test setup of a
  * code-first Fundus service (ADR G-0013 §3): containers and the service
- * process, HTTP exchanges with an explicit `Host`, Mailpit, the generic
+ * process, the service's PostgreSQL database and roles and queries as a
+ * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, and the API coverage gate.
  */
 export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
@@ -19,13 +20,26 @@ export type { OperationCoverage } from "./apiCoverage/interfaces/OperationCovera
 
 export { containerImages } from "./containers/containerImages.ts";
 export { startMailpit } from "./containers/startMailpit.ts";
+export { startPostgres } from "./containers/startPostgres.ts";
 export { startSpiceDb } from "./containers/startSpiceDb.ts";
 export { startValkey } from "./containers/startValkey.ts";
 export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
 export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
+export type { PostgresEndpoint } from "./interfaces/PostgresEndpoint.ts";
+export type { PostgresInput } from "./interfaces/PostgresInput.ts";
+export type { PostgresRole } from "./interfaces/PostgresRole.ts";
 export type { SpiceDbEndpoint } from "./interfaces/SpiceDbEndpoint.ts";
 export type { StartedContainer } from "./interfaces/StartedContainer.ts";
 export type { ValkeyEndpoint } from "./interfaces/ValkeyEndpoint.ts";
+
+export { createServiceDatabase } from "./postgres/createServiceDatabase.ts";
+export { postgresUrl } from "./postgres/postgresUrl.ts";
+export { queryAsTenant } from "./postgres/queryAsTenant.ts";
+export { useDatabase } from "./postgres/useDatabase.ts";
+export type { PostgresUrlInput } from "./postgres/interfaces/PostgresUrlInput.ts";
+export type { ServiceDatabase } from "./postgres/interfaces/ServiceDatabase.ts";
+export type { ServiceDatabaseInput } from "./postgres/interfaces/ServiceDatabaseInput.ts";
+export type { TenantQueryInput } from "./postgres/interfaces/TenantQueryInput.ts";
 
 export { findFreePort } from "./service/findFreePort.ts";
 export { startServiceProcess } from "./service/startServiceProcess.ts";

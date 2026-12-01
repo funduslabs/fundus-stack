@@ -1,6 +1,6 @@
+import { useDatabase } from "@funduslabs/testing";
 import type { OutboxRelationshipInput } from "./interfaces/OutboxRelationshipInput.ts";
 import { parseRelationship } from "../spiceDb/parseRelationship.ts";
-import { useDatabase } from "./useDatabase.ts";
 
 /**
  * Writes an outbox message with a relationship write the way the service
