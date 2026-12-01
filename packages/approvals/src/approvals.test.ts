@@ -266,30 +266,39 @@ describe("approveApprovalRequest", () => {
 });
 
 describe("stored requests", () => {
-  it("treat an unknown separation as four eyes", () => {
-    const request = { ...pending(), policy: { ...fourEyes, separation: "maybe" as "none" } };
-    expect(approveApprovalRequest({ request, approver: requester, tenantId: TENANT })).toMatchObject({
+  it.each([
+    ["an unknown separation", { separation: "maybe" as "none" }],
+    ["an unknown reason rule", { decisionReason: "later" as "optional" }],
+    ["a quorum of zero", { requiredApprovals: 0 }],
+    ["a quorum that is not a number", { requiredApprovals: "1" as unknown as number }],
+    ["a missing quorum", { requiredApprovals: null as unknown as number }],
+  ])("refuse decisions under %s", (_name, override) => {
+    const request = { ...pending(), policy: { ...fourEyes, requiredApprovals: 2, ...override } };
+    expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
       ok: false,
-      error: { code: "approver_is_requester" },
+      error: { code: "invalid_request" },
     });
   });
 
-  it("treat an unknown reason rule as always", () => {
-    const request = { ...pending(), policy: { ...fourEyes, decisionReason: "later" as "optional" } };
-    expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-      ok: false,
-      error: { code: "reason_required" },
-    });
+  it("count each principal once towards the quorum, even with duplicate stored votes", () => {
+    const request = pending({ requiredApprovals: 3, separation: "four_eyes", decisionReason: "optional" });
+    const first = expectOk(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).request;
+    const duplicated = { ...first, decisions: [...first.decisions, ...first.decisions] };
+    const second = expectOk(approveApprovalRequest({ request: duplicated, approver: bob, tenantId: TENANT }));
+    expect(second.kind).toBe("approval_recorded");
   });
 
-  it("treat a malformed expiry as expired", () => {
-    const request = { ...pending(), expiresAt: "not a date" };
-    expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-      ok: false,
-      error: { code: "request_expired" },
-    });
-    expect(approvalStatusAt(request)).toBe("expired");
-  });
+  it.each(["not a date", "2099", "2099-02-30T00:00:00.000Z"])(
+    "treat a malformed expiry %s as expired",
+    (expiresAt) => {
+      const request = { ...pending(), expiresAt };
+      expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
+        ok: false,
+        error: { code: "request_expired" },
+      });
+      expect(approvalStatusAt(request)).toBe("expired");
+    },
+  );
 
   it("refuse an invalid now instead of throwing", () => {
     const now = new Date("not a date");
@@ -516,6 +525,10 @@ describe("approvalStatusAt", () => {
     expect(approvalStatusAt(request, created)).toBe("pending");
     expect(approvalStatusAt(request, later)).toBe("expired");
     expect(approvalStatusAt(pending())).toBe("pending");
+  });
+
+  it("throws for an invalid now", () => {
+    expect(() => approvalStatusAt(pending(), new Date("not a date"))).toThrow(RangeError);
   });
 
   it("keeps final statuses", () => {

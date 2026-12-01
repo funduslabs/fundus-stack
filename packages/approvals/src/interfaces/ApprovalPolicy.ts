@@ -4,8 +4,8 @@ import type { ApprovalSeparation } from "./ApprovalSeparation.ts";
 /**
  * The rules one kind of approval request follows. The product chooses them
  * per request type; they are stored with the request so later rule changes
- * do not change requests that are already open. A stored value this package
- * does not know is treated as the strictest one (four eyes, reason required).
+ * do not change requests that are already open. Decisions on a stored policy
+ * with values this package does not know fail with `invalid_request`.
  */
 export interface ApprovalPolicy {
   /** How many different principals must approve before the request is approved; an integer of at least 1. */

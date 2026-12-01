@@ -1,8 +1,8 @@
 import type { RequiresReasonInput } from "./interfaces/RequiresReasonInput.ts";
 
 /**
- * Whether the decision needs a reason. Fails closed: a stored rule this
- * package does not know requires one.
+ * Whether the decision needs a reason under a policy that `checkPolicy`
+ * accepted.
  */
 export function requiresReason(input: RequiresReasonInput): boolean {
   const { policy, outcome } = input;

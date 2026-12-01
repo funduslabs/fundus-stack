@@ -35,16 +35,16 @@ Each request stores the `ApprovalPolicy` it was created with:
 
 ## Rules and failures
 
-| Code                    | When                                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `invalid_request`       | Blank tenant, subject or reason; unknown policy value or bad `requiredApprovals`; past `expiresAt`; invalid `now` |
-| `tenant_mismatch`       | The acting principal's (or expiry worker's) `tenantId` is not the request's                                       |
-| `request_closed`        | The request is no longer `pending`                                                                                |
-| `request_expired`       | The request is pending but at or past `expiresAt`; expire it instead                                              |
-| `not_expired`           | `expireApprovalRequest` before `expiresAt`, or for a request without one                                          |
-| `approver_is_requester` | `four_eyes` and the requester approves or rejects                                                                 |
-| `already_decided`       | The principal has already approved or rejected this request                                                       |
-| `reason_required`       | The policy requires a reason for this decision                                                                    |
+| Code                    | When                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_request`       | Blank tenant, subject or reason; unknown policy value or bad `requiredApprovals` (also on a stored request); past `expiresAt`; invalid `now` |
+| `tenant_mismatch`       | The acting principal's (or expiry worker's) `tenantId` is not the request's                                                                  |
+| `request_closed`        | The request is no longer `pending`                                                                                                           |
+| `request_expired`       | The request is pending but at or past `expiresAt`; expire it instead                                                                         |
+| `not_expired`           | `expireApprovalRequest` before `expiresAt`, or for a request without one                                                                     |
+| `approver_is_requester` | `four_eyes` and the requester approves or rejects                                                                                            |
+| `already_decided`       | The principal has already approved or rejected this request                                                                                  |
+| `reason_required`       | The policy requires a reason for this decision                                                                                               |
 
 Principals are compared by `Actor.type` and `Actor.id`. Pass the
 `tenantId` from the verified request JWT; the package refuses principals of
@@ -52,9 +52,11 @@ another tenant as a second line of defence behind the product's
 repository filter.
 
 Policy values this package does not know (from configuration, or stored by
-a newer version) fail closed: `createApprovalRequest` refuses them, and a
-stored one is treated as four eyes with a reason required. A malformed
-stored `expiresAt` counts as expired.
+a newer version) fail closed with `invalid_request`, both when creating a
+request and when deciding a stored one. Each principal counts once towards
+`requiredApprovals`. A stored `expiresAt` that is not a canonical ISO 8601
+UTC time counts as expired. `approvalStatusAt` throws a `RangeError` for an
+invalid `now`.
 
 ## Usage
 
@@ -85,6 +87,7 @@ await db.transaction(async (tx) => {
       source: "fundus-mcp-gateway",
       tenantId: change.request.tenantId,
       actor: change.actor,
+      occurredAt: new Date(change.occurredAt),
       data: { approvalId: change.request.id, decision: change.decision },
     }),
   );

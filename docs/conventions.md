@@ -122,7 +122,7 @@ product's `<slug>-contracts`, never on its apps.
   other scope (ADR G-0008). For now that scope is `@funduslabs`, because the
   packages are published to GitHub Packages, which only accepts the scope of
   the owning organisation (see [Releases](#releases)). The planned scope
-  `@funduslabs` comes back with the move to the public npm registry.
+  `@fundusstack` comes back with the move to the public npm registry.
 - Every repository uses the same tooling (pnpm, Turborepo, TypeScript, oxlint,
   oxfmt, Vitest, Changesets, knip, sherif, publint, commitlint, husky, Snyk,
   Renovate) and the same `pnpm check` (ADR G-0001, ADR G-0006). Private

@@ -1,5 +1,7 @@
 import { ok, type Result } from "@funduslabs/core";
 import { checkActionable } from "./checkActionable.ts";
+import { checkPolicy } from "./checkPolicy.ts";
+import { countApprovers } from "./countApprovers.ts";
 import { failure } from "./failure.ts";
 import { isSameActor } from "./isSameActor.ts";
 import { normalizeReason } from "./normalizeReason.ts";
@@ -22,10 +24,11 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
   const now = input.now ?? new Date();
   const notActionable = checkActionable({ request, tenantId, now });
   if (notActionable) return notActionable;
+  const invalidPolicy = checkPolicy(request.policy);
+  if (invalidPolicy) return invalidPolicy;
 
   const byRequester = isSameActor(approver, request.requester);
-  // Fails closed: only an explicit `none` lets the requester decide.
-  if (byRequester && request.policy.separation !== "none") {
+  if (byRequester && request.policy.separation === "four_eyes") {
     return failure(
       "approver_is_requester",
       "Four eyes: the requester cannot decide their own approval request.",
@@ -52,7 +55,7 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
     byRequester,
   };
   const decisions = [...request.decisions, decision];
-  const approvals = decisions.filter((entry) => entry.outcome === "approved").length;
+  const approvals = countApprovers(decisions);
   const kind: ApprovalChangeKind =
     outcome === "rejected"
       ? "rejected"
