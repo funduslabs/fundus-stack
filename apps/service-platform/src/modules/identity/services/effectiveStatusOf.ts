@@ -1,0 +1,10 @@
+import type { SignIn } from "../interfaces/SignIn.ts";
+
+/**
+ * The status of a sign-in at a moment: a sign-in still in progress after
+ * `expiresAt` is `expired`.
+ */
+export function effectiveStatusOf(signIn: SignIn, at: Date): SignIn["status"] {
+  const inProgress = signIn.status !== "completed" && signIn.status !== "failed";
+  return inProgress && signIn.expiresAt.getTime() <= at.getTime() ? "expired" : signIn.status;
+}

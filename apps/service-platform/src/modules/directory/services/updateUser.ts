@@ -1,0 +1,51 @@
+import { assertDocumentId } from "@fundusstack/server";
+import { FundusError } from "@fundusstack/core";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
+import type { User } from "../interfaces/User.ts";
+import type { UserUpdate } from "../interfaces/UserUpdate.ts";
+import { applyUserUpdate } from "./applyUserUpdate.ts";
+
+/**
+ * Changes a user, deactivates or reactivates it (`user.updated`,
+ * `user.deactivated`, `user.reactivated`). Deactivation ends the user's
+ * tenant membership at once and its sessions through the outbox; the last
+ * active owner cannot be deactivated (`409` `last_owner`). Refusals are
+ * thrown after the transaction.
+ */
+export async function updateUser(context: RequestContext, input: UpdateUserInput): Promise<User> {
+  const tenantId = requestTenantOf(context).id;
+  assertDocumentId({ documentId: input.document.data.id, resourceId: input.userId });
+  const update = await withTenantTransaction(context, {
+    tenantId,
+    work: (transaction) => applyUserUpdate(context, { ...input, transaction }),
+  });
+  if (update.kind !== "updated") throw refusalOf(update);
+  if (update.statusChanged) await applyQueuedRelationships(context, { tenantId });
+  return update.user;
+}
+
+/** The error of a refused change. */
+function refusalOf(update: Exclude<UserUpdate, { kind: "updated" }>): FundusError {
+  if (update.kind === "not_found") return notFoundError("The user");
+  if (update.kind === "last_owner") {
+    return new FundusError("last_owner", "The organization must keep an active owner.", {
+      status: 409,
+      details: { source: { pointer: "/data/attributes/status" } },
+    });
+  }
+  if (update.kind === "external_id_taken") {
+    return new FundusError("external_id_taken", "Another user of the organization has this externalId.", {
+      status: 409,
+      details: { source: { pointer: "/data/attributes/externalId" } },
+    });
+  }
+  return new FundusError("managed_externally", `${update.field} is maintained by the user's connector.`, {
+    status: 409,
+    details: { source: { pointer: `/data/attributes/${update.field}` } },
+  });
+}

@@ -1,0 +1,69 @@
+import { compileRoutes } from "@fundusstack/server";
+import { createLogger } from "@fundusstack/core";
+import packageJson from "../../package.json" with { type: "json" };
+import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
+import { oAuthErrorSchema } from "../generated/schemas/oAuthErrorSchema.ts";
+import { operations } from "../generated/operations.ts";
+import { createMailTransport } from "./clients/mailer/index.ts";
+import { createValkeyConnection } from "./clients/valkey/index.ts";
+import { createDatabase } from "./database/createDatabase.ts";
+import { createProductRegistry } from "./products/index.ts";
+import { createRealtimeHub } from "./realtime/index.ts";
+import { createSigningKeyCache } from "./signing/index.ts";
+import { createValkeyIdempotencyStore } from "./idempotency/index.ts";
+import { createValkeyRateLimitStore } from "./rateLimits/index.ts";
+import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
+import type { ApplicationContextInput } from "./interfaces/ApplicationContextInput.ts";
+import { createDatabaseReadinessCheck } from "./startup/createDatabaseReadinessCheck.ts";
+import { createSpiceDbReadinessCheck } from "./startup/createSpiceDbReadinessCheck.ts";
+import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck.ts";
+
+/**
+ * Creates the application context once at start: loads the configuration
+ * (failing fast when it is invalid), the logger, the compiled route table,
+ * the HTTP settings,
+ * the rate limit and `Idempotency-Key` stores (Valkey), the database pool, the SpiceDB connection, the mail transport, the
+ * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
+ * (their manifests are read at start) and an empty signing key cache, with
+ * the outbox consumers of the modules. Nothing connects yet; `startApplication` does that in the
+ * background.
+ */
+export function createApplicationContext(input: ApplicationContextInput): ApplicationContext {
+  const config = loadPlatformConfig();
+  const dependencies = {
+    config,
+    database: createDatabase(config),
+    spiceDb: { url: config.spiceDb.url, presharedKey: config.spiceDb.presharedKey },
+    start: { database: { done: false }, spiceDbSchema: { done: false } },
+  };
+  const logger = createLogger({ level: config.logLevel, fields: { service: "service-platform" } });
+  const realtime = createRealtimeHub({ config, logger });
+  const valkey = createValkeyConnection(config);
+  valkey.on("error", (error: Error) => {
+    logger.warn("valkey connection failed", { reason: error.message });
+  });
+  return {
+    ...dependencies,
+    logger,
+    build: { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] },
+    routes: compileRoutes(operations),
+    readinessChecks: [
+      createDatabaseReadinessCheck(dependencies),
+      createSpiceDbReadinessCheck(dependencies),
+      createValkeyReadinessCheck({ realtime, timeoutMs: config.durations.readinessTimeout }),
+    ],
+    idempotencyStore: createValkeyIdempotencyStore(valkey),
+    server: {
+      validateResponses: config.http.validateResponses,
+      trustedProxies: config.http.trustedProxies,
+      oauthErrors: { schema: oAuthErrorSchema, codes: oAuthErrorSchema.shape.error.options },
+    },
+    mailer: createMailTransport(config),
+    valkey,
+    rateLimitStore: createValkeyRateLimitStore(valkey),
+    outboxConsumers: input.outboxConsumers,
+    registry: createProductRegistry(config),
+    signingKeyCache: createSigningKeyCache(),
+    realtime,
+  };
+}

@@ -1,0 +1,34 @@
+Feature: Get an application
+  Admins with `platform.manage_applications` read one application; for
+  anyone else it does not exist.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the application "Claude" is registered in "acme"
+
+  Scenario: An admin reads an application with its ETag
+    When "alice" sends GET "/api/platform/v1/organization/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 200
+    And the response has the header "ETag"
+    And the response value "/data/attributes/clientName" is "Claude"
+    And the response value "/data/attributes/lastUsedAt" is "null"
+    And the response matches the documented schema
+
+  Scenario: A member does not find it
+    Given the organization "acme" has the member "bob"
+    When "bob" sends GET "/api/platform/v1/organization/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: An unknown application
+    When "alice" sends GET "/api/platform/v1/organization/applications/app_unknown" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a credential
+    When I send GET "/api/platform/v1/organization/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 429

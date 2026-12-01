@@ -1,0 +1,15 @@
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
+import { findOAuthResource } from "./findOAuthResource.ts";
+
+/**
+ * The slug of the product whose OAuth resource a `resource` URL (RFC 8707)
+ * names on the host's tenant, or `undefined` for any other URL.
+ */
+export function productOfResource(context: RequestContext, resource: string): string | undefined {
+  const url = URL.parse(resource);
+  const issuer = tenantIssuerOf(context, requestTenantOf(context));
+  if (url === null || `${url.origin}/` !== issuer || url.search !== "" || url.hash !== "") return undefined;
+  return findOAuthResource(context, { path: url.pathname })?.product.slug;
+}

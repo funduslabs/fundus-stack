@@ -1,0 +1,26 @@
+import { readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { AssigneePageInput } from "../interfaces/AssigneePageInput.ts";
+import type { Assignment } from "../interfaces/Assignment.ts";
+import { assigneeSortValueOf } from "../mappers/assigneeSortValueOf.ts";
+import { listTargetAssignmentRows } from "../repositories/listTargetAssignmentRows.ts";
+
+/**
+ * Reads one page of the direct assignees of a role or permission, in the
+ * order of their kind and id.
+ */
+export async function readAssigneePage(
+  _context: RequestContext,
+  input: AssigneePageInput,
+): Promise<ListPage<Assignment>> {
+  return readListPage({
+    query: input.query,
+    sortable: [],
+    defaultSort: [],
+    timestampFields: [],
+    readRows: (request) =>
+      listTargetAssignmentRows(input.transaction, { kind: input.kind, targetId: input.targetId, ...request }),
+    valueOf: assigneeSortValueOf,
+  });
+}

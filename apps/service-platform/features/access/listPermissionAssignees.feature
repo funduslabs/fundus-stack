@@ -1,0 +1,38 @@
+Feature: List who was given a permission
+  Admins with `platform.view_access` see who holds a permission directly,
+  not through roles.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" gave the permission "platform.manage_teams" to "bob" in "acme"
+
+  Scenario: An owner lists the assignees of a permission
+    When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
+    Then the response status is 200
+    And the response lists 1 resource
+    And the response value "/data/0/id" is "{bob.id}"
+    And the response has the value "/data/0/meta/assignedAt"
+    And the response matches the documented schema
+
+  Scenario: Permissions held through roles are not listed
+    When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_users/relationships/assignees" to tenant "acme"
+    Then the response lists 0 resources
+
+  Scenario: A member without platform.view_access gets not found
+    When "bob" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
+  Scenario: An unknown permission is not found
+    When "alice" sends GET "/api/platform/v1/organization/permissions/platform.fly/relationships/assignees" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a session nothing is listed
+    When I send GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/permissions/platform.manage_teams/relationships/assignees" to tenant "acme"
+    Then the response status is 429

@@ -1,0 +1,121 @@
+Feature: Give roles to a team
+  Admins with `platform.manage_access` give roles to teams; the team's
+  members hold them, and with `meta.includeSubteams` so do the members of
+  every subteam, at any depth. Giving a role again updates its `meta`.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And the organization "acme" has the member "dave"
+    And the organization "acme" has the admin "carol"
+    And "alice" created the team "platform" in "acme"
+    And "alice" created the team "backend" inside "platform" in "acme"
+    And "alice" added "bob" to the team "platform" in "acme"
+    And "alice" added "dave" to the team "backend" in "acme"
+    And I remember the admin role of "acme" as "adminRole"
+    And I remember the owner role of "acme" as "ownerRole"
+
+  Scenario: The members of a team hold its role
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.assigned"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{platform.id}"
+    And the delivery value "/data/includeSubteams" is "false"
+    And SpiceDB has the relationship "role:{adminRole}#assignee@team:{platform.id}#member"
+    When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response lists 3 resources
+    When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response lists 0 resources
+
+  Scenario: With its subteams a role reaches their members too
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "includeSubteams": true } } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 204
+    And SpiceDB has the relationship "role:{adminRole}#assignee@team:{platform.id}#all_members"
+    When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response lists 3 resources
+
+  Scenario: Giving a role again changes its meta
+    Given "alice" gave the role "admin" to the team "platform" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "includeSubteams": true } } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 204
+    When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response value "/data/0/meta/includeSubteams" is "true"
+    When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response lists 3 resources
+
+  Scenario: Only owners give the owner role
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{ownerRole}" } ] }
+      """
+    When "carol" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+  Scenario: The member role is held by every active user
+    Given I remember the member role of "acme" as "memberRole"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{memberRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "built_in_role"
+    And the response matches the documented schema
+
+  Scenario: An unknown role is refused
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "rol_unknown" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/0"
+    And the response matches the documented schema
+
+  Scenario: A member without platform.manage_access gets not found
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
+  Scenario: An unknown team is not found
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/tea_unknown/relationships/roles" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a session nothing is given
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
+    Then the response status is 429

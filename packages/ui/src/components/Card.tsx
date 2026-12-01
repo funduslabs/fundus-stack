@@ -4,7 +4,7 @@ import { cn } from "../lib/cn.ts";
 export interface CardProps extends ComponentProps<"div"> {
   /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */
   variant?: "raised" | "outline" | "sunken";
-  /** Cut the top-right corner (ADR 0010), for cards that introduce a feature or product. */
+  /** Cut the top-right corner (ADR 0012), for cards that introduce a feature or product. */
   notched?: boolean;
 }
 

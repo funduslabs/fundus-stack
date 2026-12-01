@@ -1,0 +1,9 @@
+import type { SessionCredential } from "../../identity/index.ts";
+
+/**
+ * The authentication methods of a session (RFC 8176): `otp` for the email
+ * code, with `mfa` after an authenticator or recovery code.
+ */
+export function amrOf(credential: SessionCredential): readonly string[] {
+  return credential.mfa ? ["mfa", "otp"] : ["otp"];
+}

@@ -1,0 +1,94 @@
+Feature: Give roles to a service account
+  Admins with `platform.manage_access` give roles to service accounts,
+  additively. Nobody gives a role that confers a permission they do not
+  hold, only owners give `owner`, and `member` is for users only. The
+  account holds the role's permissions at once.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And the organization "acme" has the admin "carol"
+    And the organization "acme" has the service account "robot"
+    And I remember the admin role of "acme" as "adminRole"
+    And I remember the owner role of "acme" as "ownerRole"
+
+  Scenario: An owner gives a service account the admin role
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.assigned"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{robot.id}"
+    And the delivery value "/data/subjectType" is "service_account"
+    And SpiceDB has the relationship "role:{adminRole}#assignee@service_account:{robot.id}"
+    When "robot" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response status is 200
+    And the response lists 3 resources
+
+  Scenario: Only owners give the owner role
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{ownerRole}" } ] }
+      """
+    When "carol" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+  Scenario: The member role is for users only
+    Given I remember the member role of "acme" as "memberRole"
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{memberRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "built_in_role"
+    And the response matches the documented schema
+
+  Scenario: An unknown role is refused
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "rol_unknown" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/0"
+    And the response matches the documented schema
+
+  Scenario: A member without platform.manage_access gets not found
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "bob" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 404
+    And the response matches the documented schema
+
+  Scenario: An unknown service account is not found
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/sac_unknown/relationships/roles" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a credential nothing is given
+    Given the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    And the request body is:
+      """
+      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
+    Then the response status is 429

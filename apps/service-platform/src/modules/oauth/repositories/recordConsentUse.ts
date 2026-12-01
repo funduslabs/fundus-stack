@@ -1,0 +1,23 @@
+import { and, eq } from "drizzle-orm";
+import type { TenantTransaction } from "../../../shared/database/index.ts";
+import type { ConsentUseInput } from "../interfaces/ConsentUseInput.ts";
+import { oauthConsent } from "../tables/oauthConsent.ts";
+
+/**
+ * Records that a user's consents to an application were used (`lastUsedAt`).
+ */
+export async function recordConsentUse(
+  transaction: TenantTransaction,
+  input: ConsentUseInput,
+): Promise<void> {
+  await transaction.database
+    .update(oauthConsent)
+    .set({ lastUsedAt: input.at })
+    .where(
+      and(
+        eq(oauthConsent.tenantId, transaction.tenantId),
+        eq(oauthConsent.userId, input.userId),
+        eq(oauthConsent.applicationId, input.applicationId),
+      ),
+    );
+}

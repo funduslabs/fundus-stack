@@ -1,0 +1,88 @@
+import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import {
+  applyQueuedRelationships,
+  emitEvent,
+  enqueueRelationshipWrite,
+} from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { Role } from "../interfaces/Role.ts";
+import type { RoleUpdate } from "../interfaces/RoleUpdate.ts";
+import type { UpdateRoleInput } from "../interfaces/UpdateRoleInput.ts";
+import { toRole } from "../mappers/toRole.ts";
+import { toRolePermissionUpdates } from "../mappers/toRolePermissionUpdates.ts";
+import { toRoleResource } from "../mappers/toRoleResource.ts";
+import { deleteRolePermissions } from "../repositories/deleteRolePermissions.ts";
+import { findRoleIdByName } from "../repositories/findRoleIdByName.ts";
+import { insertRolePermissions } from "../repositories/insertRolePermissions.ts";
+import { updateRoleRow } from "../repositories/updateRoleRow.ts";
+import { assertConferredHeld } from "./assertConferredHeld.ts";
+import { assertRoleChangeAllowed } from "./assertRoleChangeAllowed.ts";
+import { lockManageableRole } from "./lockManageableRole.ts";
+import { roleChangesOf } from "./roleChangesOf.ts";
+import { roleNameTakenError } from "./roleNameTakenError.ts";
+
+/**
+ * Changes a role's name, description or whole set of permissions, which
+ * applies to every assignee at once (`role.updated`; nothing when nothing
+ * changes). Needs `platform.manage_access` (else `404`), the current
+ * `ETag` (`412`) and every permission added or removed (`403`
+ * `permission_not_held`). Built-in roles are `409` `built_in_role` as
+ * {@link assertRoleChangeAllowed} says.
+ */
+export async function updateRole(context: RequestContext, input: UpdateRoleInput): Promise<Role> {
+  const tenantId = requestTenantOf(context).id;
+  assertDocumentId({ documentId: input.document.data.id, resourceId: input.roleId });
+  const updated = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<RoleUpdate> => {
+      const role = await lockManageableRole(context, { transaction, roleId: input.roleId });
+      if (role === undefined) throw notFoundError("The role");
+      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toRoleResource(context, role)) });
+      const changes = roleChangesOf(context, { role, document: input.document });
+      assertRoleChangeAllowed(role, input.document, changes);
+      await assertConferredHeld(context, {
+        permissionIds: [...changes.added, ...changes.removed],
+        owner: false,
+      });
+      const changed = [
+        ...(changes.name === undefined ? [] : ["name"]),
+        ...(changes.description === undefined ? [] : ["description"]),
+        ...(changes.added.length + changes.removed.length === 0 ? [] : ["permissions"]),
+      ];
+      if (changed.length === 0) return { role, changed: false };
+      if (changes.name !== undefined && (await findRoleIdByName(transaction, { name: changes.name }))) {
+        throw roleNameTakenError();
+      }
+      const row = await updateRoleRow(transaction, { roleId: role.id, ...changes });
+      if (row === undefined) throw notFoundError("The role");
+      await insertRolePermissions(transaction, { roleId: role.id, permissionIds: changes.added });
+      await deleteRolePermissions(transaction, { roleId: role.id, permissionIds: changes.removed });
+      await enqueueRelationshipWrite(transaction, {
+        updates: [
+          ...toRolePermissionUpdates({ roleId: role.id, permissionIds: changes.added, operation: "touch" }),
+          ...toRolePermissionUpdates({
+            roleId: role.id,
+            permissionIds: changes.removed,
+            operation: "delete",
+          }),
+        ],
+      });
+      await emitEvent(transaction, {
+        type: "role.updated",
+        actor: principalActorOf(context),
+        data: { roleId: role.id, changed },
+      });
+      const permissionIds = [
+        ...role.permissionIds.filter((id) => !changes.removed.includes(id)),
+        ...changes.added,
+      ].toSorted();
+      return { role: toRole(context, { row, permissionIds }), changed: true };
+    },
+  });
+  if (updated.changed) await applyQueuedRelationships(context, { tenantId });
+  return updated.role;
+}

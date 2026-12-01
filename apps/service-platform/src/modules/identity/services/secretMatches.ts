@@ -1,0 +1,14 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import type { SecretComparison } from "../interfaces/SecretComparison.ts";
+
+/**
+ * Compares a presented secret with the configured one in constant time.
+ */
+export function secretMatches(input: SecretComparison): boolean {
+  return timingSafeEqual(digestOf(input.presented), digestOf(input.expected));
+}
+
+/** SHA-256 of a secret, so both sides have the same length. */
+function digestOf(value: string): Buffer {
+  return createHash("sha256").update(value, "utf8").digest();
+}

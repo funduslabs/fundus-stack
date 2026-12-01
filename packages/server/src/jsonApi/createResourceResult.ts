@@ -1,0 +1,33 @@
+import type { OperationResult } from "../dispatcher/interfaces/OperationResult.ts";
+import { applySparseFieldsets } from "./applySparseFieldsets.ts";
+import { computeEtag } from "./computeEtag.ts";
+import { createResourceDocument } from "./createResourceDocument.ts";
+import type { ResourceResultInput } from "./interfaces/ResourceResultInput.ts";
+
+/**
+ * The handler result of one resource: the document with the requested
+ * sparse fieldsets, and the strong `ETag` of the whole resource, so the tag
+ * of a `GET` with `fields[…]` still matches `If-Match` of a later `PATCH`.
+ */
+export function createResourceResult(input: ResourceResultInput): OperationResult {
+  const shown =
+    input.includedRelationships === undefined
+      ? input.resource
+      : {
+          ...input.resource,
+          relationships: { ...input.resource.relationships, ...input.includedRelationships },
+        };
+  const resource =
+    input.fieldsets === undefined
+      ? shown
+      : applySparseFieldsets({ resource: shown, fieldsets: input.fieldsets });
+  return {
+    status: input.status,
+    document: createResourceDocument({
+      resource,
+      ...(input.included === undefined ? {} : { included: input.included }),
+      ...(input.meta === undefined ? {} : { meta: input.meta }),
+    }),
+    headers: { etag: computeEtag(input.resource) },
+  };
+}

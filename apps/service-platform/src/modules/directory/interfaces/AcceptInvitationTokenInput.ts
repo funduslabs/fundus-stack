@@ -1,0 +1,13 @@
+import type { TenantTransaction } from "../../../shared/database/index.ts";
+
+/**
+ * The acceptance of an invitation inside the caller's tenant transaction.
+ */
+export interface AcceptInvitationTokenInput {
+  /** The open transaction of the invitation's tenant. */
+  readonly transaction: TenantTransaction;
+  /** The token from the invitation link. */
+  readonly token: string;
+  /** Name the new user chose. */
+  readonly displayName: string;
+}

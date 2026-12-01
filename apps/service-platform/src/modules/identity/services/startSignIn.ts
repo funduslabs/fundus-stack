@@ -1,0 +1,57 @@
+import { createId } from "@fundusstack/core";
+import { createEmailCode, createOpaqueToken, hashCode, hashToken } from "../../../shared/crypto/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { enforceRateLimit } from "../../../shared/rateLimits/index.ts";
+import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
+import type { StartSignInInput } from "../interfaces/StartSignInInput.ts";
+import { insertSignIn } from "../repositories/insertSignIn.ts";
+import { findSignInSubject } from "./findSignInSubject.ts";
+import { partitionOf } from "./partitionOf.ts";
+import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
+import { signInIdPrefixes } from "./signInIdPrefixes.ts";
+import { signInRealmFor } from "./signInRealmFor.ts";
+import { withRealmTransaction } from "./withRealmTransaction.ts";
+
+/**
+ * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per
+ * address, stores the sign-in bound to a new interaction cookie and mails
+ * a 6-digit code when the address can sign in. The answer is the same
+ * when it cannot, so accounts cannot be enumerated.
+ */
+export async function startSignIn(context: RequestContext, input: StartSignInInput): Promise<SignInOutcome> {
+  const { config } = context;
+  const realm = signInRealmFor(context, input.principalType);
+  const email = input.email.toLowerCase();
+  await enforceRateLimit(context, {
+    policy: "sign-in-address",
+    key: `sign-in:${partitionOf(realm)}:${email}`,
+    limit: config.rateLimits.signInsPerAddress,
+    windowMs: config.durations.signInAddressWindow,
+  });
+  const interactionSecret = createOpaqueToken();
+  const code = createEmailCode();
+  const codeHash = await hashCode(code);
+  const now = Date.now();
+  const signIn = await withRealmTransaction(context, {
+    realm,
+    work: async (transaction) => {
+      const subjectId = await findSignInSubject(context, { transaction, realm, email });
+      return insertSignIn(transaction, {
+        id: createId(signInIdPrefixes[realm.kind]),
+        principalType: realm.kind,
+        email,
+        subjectId,
+        status: "code_sent",
+        codeHash: subjectId === null ? null : codeHash,
+        attemptsRemaining: config.signIn.maxAttempts,
+        resendsRemaining: config.signIn.maxResends,
+        resendAvailableAt:
+          config.signIn.maxResends > 0 ? new Date(now + config.durations.signInCodeResend) : null,
+        expiresAt: new Date(now + config.durations.signInCode),
+        interactionHash: hashToken(interactionSecret),
+      });
+    },
+  });
+  if (signIn.subjectId !== null) sendSignInCodeMail(context, { to: email, code });
+  return { signIn, realm, interactionSecret };
+}

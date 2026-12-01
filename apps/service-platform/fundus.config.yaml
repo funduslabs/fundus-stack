@@ -1,0 +1,35 @@
+# Configuration for running service-platform locally (`pnpm start`).
+# Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
+# Secrets come from the environment: PLATFORM_DATABASE_URL (application
+# role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
+# PLATFORM_MFA_ENCRYPTION_KEY, PLATFORM_WEBHOOK_ENCRYPTION_KEY and
+# PLATFORM_SIGNING_KEY_ENCRYPTION_KEY (each `openssl rand -base64 32`).
+# Products are listed under `products` (slug, origin, plans); none locally.
+platform:
+  logLevel: debug
+  tenancy:
+    mode: multi
+  baseDomain: platform.localhost
+  database:
+    url: ${env:PLATFORM_DATABASE_URL}
+    ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
+  spiceDb:
+    url: http://localhost:8443
+    presharedKey: ${env:SPICEDB_PRESHARED_KEY}
+  http:
+    validateResponses: true
+  operators:
+    - operator@platform.localhost
+  mail:
+    smtp:
+      host: 127.0.0.1
+      port: 1025
+  mfa:
+    encryptionKey: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
+  valkey:
+    url: redis://localhost:6379
+  webhooks:
+    encryptionKey: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
+    allowHttp: true
+  signingKeys:
+    encryptionKey: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}

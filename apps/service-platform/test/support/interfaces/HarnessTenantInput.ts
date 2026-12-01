@@ -1,0 +1,13 @@
+/**
+ * A tenant the harness creates through `POST /tenants`.
+ */
+export interface HarnessTenantInput {
+  /** The alias in the feature; also the tenant's name. */
+  readonly alias: string;
+  /** The slug, unique per scenario. */
+  readonly slug: string;
+  /** Address of the invited owner. */
+  readonly ownerEmail: string;
+  /** Whether the tenant requires MFA. */
+  readonly mfaRequired: boolean;
+}

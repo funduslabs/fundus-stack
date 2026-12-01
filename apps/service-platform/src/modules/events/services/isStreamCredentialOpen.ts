@@ -1,0 +1,23 @@
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { isCredentialOpen } from "../../identity/index.ts";
+import { isOAuthAccessTokenOpen } from "../../oauth/index.ts";
+
+/**
+ * Whether the credential an event stream was opened with is still open:
+ * its browser session, personal access token, API token or OAuth access
+ * token was not signed out, revoked or expired since. A stream without a
+ * principal has none.
+ */
+export async function isStreamCredentialOpen(context: RequestContext): Promise<boolean> {
+  const { principal } = context;
+  if (principal === undefined) return false;
+  const at = new Date();
+  if (principal.type === "user" && principal.credential.type === "oauthAccessToken") {
+    return isOAuthAccessTokenOpen(context, {
+      tenantId: principal.tenantId,
+      tokenId: principal.credential.tokenId,
+      at,
+    });
+  }
+  return isCredentialOpen(context, { principal, at });
+}

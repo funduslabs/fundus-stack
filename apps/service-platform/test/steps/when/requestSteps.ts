@@ -1,0 +1,81 @@
+/**
+ * @file `When` steps that send a request to the service: anonymously or as
+ * a principal, to the base host or a tenant host. Paths are full paths
+ * (`/api/platform/v1/...`, `/.well-known/...`); `{name}` is replaced by a
+ * remembered value. Also: requests started without waiting for the answer,
+ * a GET repeated until a value is reached, and waiting for time-based
+ * behaviour (durations are short in tests).
+ */
+import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { setTimeout as sleep } from "node:timers/promises";
+import { When } from "@cucumber/cucumber";
+import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
+import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+
+When("I send {word} {string}", async function (this: PlatformWorld, method: string, path: string) {
+  await sendScenarioRequest(this, { method, path });
+});
+
+When(
+  "I send {word} {string} to tenant {string}",
+  async function (this: PlatformWorld, method: string, path: string, tenant: string) {
+    await sendScenarioRequest(this, { method, path, tenant });
+  },
+);
+
+When(
+  "{string} sends {word} {string}",
+  async function (this: PlatformWorld, principal: string, method: string, path: string) {
+    await sendScenarioRequest(this, { method, path, principal });
+  },
+);
+
+When(
+  "{string} sends {word} {string} to tenant {string}",
+  async function (this: PlatformWorld, principal: string, method: string, path: string, tenant: string) {
+    await sendScenarioRequest(this, { method, path, tenant, principal });
+  },
+);
+
+When("I start sending {word} {string}", function (this: PlatformWorld, method: string, path: string) {
+  this.backgroundRequests.push(sendScenarioRequest(this, { method, path }));
+});
+
+When("{int} second(s) pass(es)", { timeout: 60_000 }, async function (this: PlatformWorld, seconds: number) {
+  await sleep(seconds * 1000);
+});
+
+When("{int} milliseconds pass", async function (this: PlatformWorld, milliseconds: number) {
+  await sleep(milliseconds);
+});
+
+When(
+  "{string} starts sending {word} {string} to tenant {string}",
+  function (this: PlatformWorld, principal: string, method: string, path: string, tenant: string) {
+    this.backgroundRequests.push(sendScenarioRequest(this, { method, path, tenant, principal }));
+  },
+);
+
+When(
+  "{string} sends GET {string} to tenant {string} until the response value {string} is {string}",
+  { timeout: 30_000 },
+  async function (
+    this: PlatformWorld,
+    principal: string,
+    path: string,
+    tenant: string,
+    pointer: string,
+    expected: string,
+  ) {
+    const wanted = interpolate(expected, this.values);
+    await waitUntil(
+      async () => {
+        const exchange = await sendScenarioRequest(this, { method: "GET", path, tenant, principal });
+        const value = readJsonPointer(exchange.response.json, pointer);
+        return (typeof value === "string" ? value : JSON.stringify(value)) === wanted ? exchange : undefined;
+      },
+      // Every poll counts against the principal's rate limit (20 per minute in tests).
+      { timeoutMs: 20_000, intervalMs: 1_000, description: `${pointer} of GET ${path} to be ${wanted}` },
+    );
+  },
+);

@@ -1,4 +1,5 @@
 packages:
+  - apps/*
   - packages/*
   - tooling/*
 
@@ -6,6 +7,7 @@ packages:
 # Packages reference these with "catalog:".
 catalog:
   "@changesets/cli": ^3.0.3
+  "@cucumber/cucumber": ^13.3.0
   "@commitlint/cli": ^21.2.4
   "@commitlint/config-conventional": ^21.2.4
   "@fontsource-variable/geist": ^5.3.0
@@ -24,19 +26,28 @@ catalog:
   "@testing-library/dom": ^10.4.0
   "@testing-library/react": ^16.3.3
   "@types/node": ^26.6.11
+  "@types/nodemailer": ^8.0.2
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
   axe-core: ^4.14.1
+  c8: ^12.0.0
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   cmdk: ^1.1.1
+  drizzle-kit: ^0.31.11
+  drizzle-orm: ^0.45.4
   husky: ^9.1.7
+  iovalkey: ^0.4.0
+  jose: ^6.2.18
   jsdom: ^31.0.1
   knip: ^6.48.0
   lint-staged: ^17.6.2
   lucide-react: ^1.82.0
+  nodemailer: ^10.5.0
+  nitro: 3.0.261103-rc
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
+  postgres: ^4.1.1
   publint: ^0.3.25
   radix-ui: ^1.8.1
   react: ^19.3.1
@@ -46,9 +57,11 @@ catalog:
   storybook: ^10.6.9
   tailwind-merge: ^3.7.1
   tailwindcss: ^4.3.5
+  testcontainers: ^12.2.2
   tsdown: ^0.23.7
   turbo: ^2.11.13
   typescript: ^7.0.2
   vite: ^8.4.0
   vitest: ^5.1.2
+  yaml: ^2.9.1
   zod: ^4.6.7

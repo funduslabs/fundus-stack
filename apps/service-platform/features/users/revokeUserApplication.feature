@@ -1,0 +1,41 @@
+Feature: Revoke an application's access and its tokens
+  Revokes the user's consents for the application in every product and
+  for sign-in, and its access and refresh tokens, at once. The
+  application must ask for consent again.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the application "Claude" is registered in "acme"
+    And "alice" signed in to the application "Claude" with the scope "openid" in "acme"
+
+  Scenario: A user revokes an application
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "authorized_application.revoked"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "authorized_application.revoked" whose "/data/applicationId" is "{Claude.clientId}"
+    When "Claude" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
+    Then the response status is 401
+    Given I remember a PKCE verifier as "v"
+    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
+    Then the response redirects to "http://{acme.slug}.platform.test/consent"
+
+  Scenario: An admin revokes a member's application; a member cannot
+    Given the organization "acme" has the member "bob"
+    And "bob" signed in to the application "Claude" with the scope "openid" in "acme"
+    When "bob" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 404
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 204
+
+  Scenario: An application never authorised is not found
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/app_unknown" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: Without a credential
+    When I send DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 429

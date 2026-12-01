@@ -4,7 +4,13 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", ".output/**"]
+    },
+    "generate": {
+      "cache": false
+    },
+    "generate:check": {
+      "cache": false
     },
     "typecheck": {
       "outputs": []

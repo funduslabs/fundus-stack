@@ -46,20 +46,20 @@ All repositories share the same tooling, `pnpm check`, Snyk and Renovate
 
 ## Technology
 
-| Area          | Choice                                                                                         |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| Language      | TypeScript (strict), Node.js LTS                                                               |
-| Backend       | [Nitro](https://nitro.build), zod at every boundary                                            |
-| Database      | PostgreSQL, Drizzle ORM and migrations                                                         |
-| API           | REST under `/api/<slug>/v1/…`, OpenAPI generated from zod, `<slug>-sdk` generated from OpenAPI |
-| Frontend      | React 19, `@fundusstack/ui`, TanStack Router, TanStack Query                                   |
-| Federation    | Module Federation 2.0 on Rsbuild (`@fundusstack/build` presets)                                |
-| Authorisation | SpiceDB                                                                                        |
-| Realtime      | Server-sent events, fanned out with Valkey pub/sub                                             |
-| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies               |
-| Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                          |
-| i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                       |
-| Testing       | Vitest and the contract test suite of `@fundusstack/testing`                                   |
+| Area          | Choice                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Language      | TypeScript (strict), Node.js LTS                                                           |
+| Backend       | [Nitro](https://nitro.build), zod at every boundary                                        |
+| Database      | PostgreSQL, Drizzle ORM and migrations                                                     |
+| API           | REST under `/api/<slug>/v1/…`, hand-written OpenAPI, zod generated from it (ADR G-0013)    |
+| Frontend      | React 19, `@fundusstack/ui`, TanStack Router, TanStack Query                               |
+| Federation    | Module Federation 2.0 on Rsbuild (`@fundusstack/build` presets)                            |
+| Authorisation | SpiceDB                                                                                    |
+| Realtime      | Server-sent events, fanned out with Valkey pub/sub                                         |
+| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies           |
+| Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                      |
+| i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                   |
+| Testing       | Services: Cucumber and Testcontainers (ADR G-0013); libraries: Vitest; contract test suite |
 
 A product part with hard performance needs (for example a gateway data plane)
 MAY use another language through a local ADR, and MUST still implement the
@@ -75,9 +75,9 @@ contracts below.
  │ module-platform (MF host)                        │
  │ identity · tenants · tokens · registry · proxy   │──── SpiceDB
  │ authorisation API · settings · notifications     │──── PostgreSQL
- │ webhook intake and forwarding · realtime (SSE)   │──── Valkey
+ │ event intake · webhook forwarding · realtime     │──── Valkey
  └───────────┬──────────────────────────▲───────────┘
-   JWT, /api/<slug>/…                   │ FundusEvent webhooks
+   JWT, /api/<slug>/…                   │ POST /events (product credential)
              ▼                          │
  ┌──────── fundus-<slug> ────────┐      │
  │ MF remote + API (one image)   │──────┘
@@ -147,9 +147,10 @@ from `@fundusstack/config` and reads only its own section.
 
 ## Identity and requests
 
-- Login lives only in the platform: a minimal OIDC provider with email and
-  password, password reset, invitations and break-glass admins. Users belong to
-  a tenant; email addresses are unique per tenant. Further login methods are
+- Login lives only in the platform: a minimal OIDC provider with passwordless
+  sign-in by a one-time email code, authenticator-app MFA, invitations and
+  break-glass admins (ADR G-0012). No passwords are stored. Users belong to a
+  tenant; email addresses are unique per tenant. Further login methods are
   connectors that register as OIDC issuers through `AuthProvider`.
 - Browsers hold only an httpOnly session cookie. Machines use personal access
   tokens or service-account API tokens. Tokens MUST NOT be stored where scripts
@@ -182,9 +183,10 @@ Every product MUST:
 6. give every SpiceDB definition `relation tenant: tenant` and end every
    permission with `& tenant->member`;
 7. answer a missing or denied resource with 404;
-8. filter lists with `lookupResources` (few visible) or a tenant-filtered page
-   plus `checkBulk` (many visible);
-9. store ZedTokens from writes and use full consistency for membership changes;
+8. filter lists with `GET /authz/resources` (few visible) or a tenant-filtered
+   page plus one `POST /authz/evaluations` (many visible);
+9. store the `Fundus-ZedToken` of writes, send it as `Fundus-Consistency`, and
+   use full consistency for membership changes;
 10. write relationships through the outbox together with the data change;
 11. pass the two-tenant contract test.
 
@@ -228,27 +230,28 @@ Every product MUST:
 
 ## Shared building blocks
 
-| Package                         | Status    | What it gives every product                                                             |
-| ------------------------------- | --------- | --------------------------------------------------------------------------------------- |
-| `@fundusstack/tsconfig`         | available | Strict TypeScript configs (development package in `tooling/`)                           |
-| `@fundusstack/core`             | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`        |
-| `@fundusstack/auth`             | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)       |
-| `@fundusstack/ui`               | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                 |
-| `@fundusstack/config`           | planned   | `fundus.config.yaml` schema and loading                                                 |
-| `@fundusstack/server`           | planned   | Nitro kit: JWT verification, errors, OpenAPI, OpenTelemetry, health, metrics            |
-| `@fundusstack/authz`            | planned   | Client for the platform's authorisation API, schema fragment helpers                    |
-| `@fundusstack/identity`         | planned   | Identity contract of the platform; engine chosen by a spike                             |
-| `@fundusstack/events-server`    | planned   | Outbox and Standard Webhooks dispatcher and receiver                                    |
-| `@fundusstack/approvals`        | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                       |
-| `@fundusstack/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange |
-| `@fundusstack/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval          |
-| `@fundusstack/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                     |
-| `@fundusstack/manifest`         | planned   | Product manifest schema and validation                                                  |
-| `@fundusstack/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                  |
-| `@fundusstack/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                     |
-| `@fundusstack/build`            | planned   | Development: Rsbuild and Module Federation presets                                      |
-| `@fundusstack/testing`          | planned   | Development: fake platform, test principals and tenants, contract test suite            |
-| `create-fundus`                 | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                         |
+| Package                         | Status    | What it gives every product                                                                                                                         |
+| ------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fundusstack/tsconfig`         | available | Strict TypeScript configs (development package in `tooling/`)                                                                                       |
+| `@fundusstack/core`             | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`                                                                    |
+| `@fundusstack/auth`             | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                   |
+| `@fundusstack/ui`               | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                             |
+| `@fundusstack/config`           | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                             |
+| `@fundusstack/server`           | available | Contract generator, dispatcher, middlewares, JSON:API, errors, health, JWT via JWKS; OpenTelemetry and metrics planned                              |
+| `@fundusstack/authz`            | available | SpiceDB HTTP API client; client of the platform's authorisation API and schema fragment helpers planned                                             |
+| `@fundusstack/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                        |
+| `@fundusstack/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned |
+| `@fundusstack/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                        |
+| `@fundusstack/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                         |
+| `@fundusstack/approvals`        | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                                                                                   |
+| `@fundusstack/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                             |
+| `@fundusstack/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                      |
+| `@fundusstack/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                 |
+| `@fundusstack/manifest`         | planned   | Product manifest schema and validation                                                                                                              |
+| `@fundusstack/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                              |
+| `@fundusstack/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                 |
+| `@fundusstack/build`            | planned   | Development: Rsbuild and Module Federation presets                                                                                                  |
+| `create-fundus`                 | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                                                                     |
 
 The platform itself is not a package: `apps/module-platform` and
 `apps/service-platform` in this repository, published as the image
@@ -260,7 +263,7 @@ Changing one is a breaking change for every product and needs an ADR. Each of
 the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@fundusstack/core`): `id`, `type`
-  (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
+  (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
   `actor`, `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,

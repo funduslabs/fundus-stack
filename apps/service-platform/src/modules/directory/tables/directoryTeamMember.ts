@@ -1,0 +1,33 @@
+import { foreignKey, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { directoryTeam } from "./directoryTeam.ts";
+
+/**
+ * The direct members of a team: users and service accounts. SpiceDB holds
+ * the same memberships (`team#member`) for permission checks.
+ */
+export const directoryTeamMember = platformSchema
+  .table(
+    "directory_team_member",
+    {
+      /** The tenant. */
+      tenantId: text("tenant_id").notNull(),
+      /** The team. */
+      teamId: text("team_id").notNull(),
+      /** `user` or `service_account`. */
+      memberType: text("member_type", { enum: ["user", "service_account"] }).notNull(),
+      /** Id of the user (`usr_…`) or service account. */
+      memberId: text("member_id").notNull(),
+      /** When the member joined the team. */
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+      primaryKey({ columns: [table.tenantId, table.teamId, table.memberType, table.memberId] }),
+      foreignKey({
+        columns: [table.tenantId, table.teamId],
+        foreignColumns: [directoryTeam.tenantId, directoryTeam.id],
+      }).onDelete("cascade"),
+      tenantIsolationPolicy(),
+    ],
+  )
+  .enableRLS();

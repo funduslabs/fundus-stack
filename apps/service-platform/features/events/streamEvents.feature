@@ -1,0 +1,157 @@
+Feature: Stream realtime events
+  Signed-in principals open a server-sent event stream of their
+  organization. Events with an `audience` reach the streams whose
+  principal matches an entry: anyone of the organization (`tenant`), the
+  user itself (`user`), members of a team (`team`) or whoever holds a
+  permission on a resource (`permission`, checked in SpiceDB). Replicas
+  share the events through Valkey; the channel may lose events. Platform
+  events reach whoever administers what they are about (the permission
+  that manages it) and the users, service accounts and teams they are
+  about. With
+  every heartbeat the stream checks its session or token again and ends
+  once it was signed out, revoked or expired.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" acquired "notes" in "acme"
+    And the product "notes" holds a credential for "acme"
+
+  Scenario: An event for the whole organization reaches every stream of it
+    When "alice" opens the event stream of tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/event-stream"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 201
+    And "alice" receives the event "notes.notebook.created"
+    And the streamed event value "/id" is "evt_{scenario}"
+    And the streamed event value "/tenantId" is "{acme.id}"
+    And the streamed event value "/source" is "fundus-notes"
+    And the streamed event value "/data/notebookId" is "nbk_1"
+
+  Scenario: An event for one user reaches only that user
+    When "alice" opens the event stream of tenant "acme"
+    And "bob" opens the event stream of tenant "acme"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "bob" receives the event "notes.notebook.created"
+    And "alice" receives no event "notes.notebook.created"
+
+  Scenario: An event for a team reaches its members
+    Given "alice" created the team "devs" in "acme"
+    And "alice" added "bob" to the team "devs" in "acme"
+    When "alice" opens the event stream of tenant "acme"
+    And "bob" opens the event stream of tenant "acme"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "bob" receives the event "notes.notebook.created"
+    And "alice" receives no event "notes.notebook.created"
+
+  Scenario: An event for a permission reaches those who hold it
+    Given the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "user:{alice.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "user:{bob.id}" } }
+      ] }
+      """
+    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    When "alice" opens the event stream of tenant "acme"
+    And "bob" opens the event stream of tenant "acme"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "alice" receives the event "notes.notebook.archived"
+    And "bob" receives no event "notes.notebook.archived"
+
+  Scenario: A stream asks for some event types only
+    When "alice" opens the event stream "/api/platform/v1/events?types=notes.notebook.archived" of tenant "acme"
+    Then the response status is 200
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      """
+    And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "alice" receives the event "notes.notebook.archived"
+    And "alice" receives no event "notes.notebook.created"
+
+  Scenario: Events without an audience and events of other organizations do not reach a stream
+    Given an organization "globex" with the owner "gary"
+    When "gary" opens the event stream of tenant "globex"
+    And "alice" opens the event stream of tenant "acme"
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      """
+    And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" } } } }
+      """
+    And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then "alice" receives the event "notes.notebook.created"
+    And "gary" receives no event "notes.notebook.created"
+    And "alice" receives no event "notes.notebook.archived"
+
+  Scenario: A platform event reaches those who administer what it is about
+    When "alice" opens the event stream of tenant "acme"
+    And "bob" opens the event stream of tenant "acme"
+    And "alice" created the team "quiet" in "acme"
+    Then "alice" receives the event "team.created"
+    And the streamed event value "/source" is "fundus-platform"
+    And the streamed event value "/audience/0/permission" is "platform_manage_teams"
+    And "bob" receives no event "team.created"
+
+  Scenario: A platform event reaches the members of its team
+    Given "alice" created the team "devs" in "acme"
+    When "bob" opens the event stream of tenant "acme"
+    And "alice" added "bob" to the team "devs" in "acme"
+    Then "bob" receives the event "team.member_added"
+    And the streamed event value "/data/memberId" is "{bob.id}"
+
+  Scenario: A stream ends when its session is signed out
+    When "alice" opens the event stream of tenant "acme"
+    And "bob" opens the event stream of tenant "acme"
+    And "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    Then the event stream of "alice" ends
+    And the event stream of "bob" is open
+
+  Scenario: Without a session nobody streams
+    When I send GET "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the response matches the documented schema
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"
+    And the response matches the documented schema

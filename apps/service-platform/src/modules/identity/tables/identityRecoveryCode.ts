@@ -1,0 +1,37 @@
+import { foreignKey, index, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { identityMfaFactor } from "./identityMfaFactor.ts";
+
+/**
+ * Single-use recovery codes of an authenticator app, stored as hashes.
+ */
+export const identityRecoveryCode = platformSchema
+  .table(
+    "identity_recovery_code",
+    {
+      /** Tenant of the user, or the operator partition. */
+      tenantId: text("tenant_id").notNull(),
+      /** Id of the code, `rcv_…`. */
+      id: text("id").notNull(),
+      /** The authenticator app the code belongs to. */
+      factorId: text("factor_id").notNull(),
+      /** The user or operator, for lookup at sign-in. */
+      subjectId: text("subject_id").notNull(),
+      /** SHA-256 of the normalized code. */
+      codeHash: text("code_hash").notNull(),
+      /** When the code was spent. */
+      usedAt: timestamp("used_at", { withTimezone: true }),
+      /** When the code was generated. */
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+      primaryKey({ columns: [table.tenantId, table.id] }),
+      foreignKey({
+        columns: [table.tenantId, table.factorId],
+        foreignColumns: [identityMfaFactor.tenantId, identityMfaFactor.id],
+      }).onDelete("cascade"),
+      index("identity_recovery_code_lookup").on(table.tenantId, table.subjectId, table.codeHash),
+      tenantIsolationPolicy(),
+    ],
+  )
+  .enableRLS();

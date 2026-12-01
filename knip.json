@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/service-platform": {
+      "entry": [
+        "src/server.ts",
+        "src/plugin.ts",
+        "src/generated/**/*.ts",
+        "src/shared/authorization/index.ts",
+        "src/shared/database/index.ts",
+        "src/shared/outbox/index.ts",
+        "test/steps/**/*.ts"
+      ]
+    }
+  }
+}

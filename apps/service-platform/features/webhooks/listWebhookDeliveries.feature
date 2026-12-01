@@ -1,0 +1,69 @@
+Feature: List webhook deliveries
+  Admins with `platform.manage_webhooks` read the delivery log of every
+  subscription, newest first by default, filtered by subscription, status
+  and event type. Deliveries are kept for `durations.webhookRetention`
+  (8 s in tests). Without the permission the list is empty.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And "alice" subscribed "{webhookReceiver}/first" of tenant "acme" to "webhook_subscription.*, team.created" as "first"
+    And "alice" subscribed "{webhookReceiver}/second" of tenant "acme" to "team.created" as "second"
+    And "alice" created the team "devs" in "acme"
+    And the webhook receiver receives a delivery of "team.created" at "/first"
+    And the webhook receiver receives a delivery of "team.created" at "/second"
+
+  Scenario: An owner lists the deliveries, newest first, with their subscriptions
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={first}&include=subscription" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
+    Then the response status is 200
+    And the response lists 3 resources
+    And the response value "/data/0/attributes/eventType" is "team.created"
+    And the response value "/data/0/attributes/attempts" is "1"
+    And the response value "/data/0/attributes/responseStatus" is "204"
+    And the response value "/data/0/attributes/nextAttemptAt" is "null"
+    And the response value "/data/0/relationships/subscription/data/id" is "{first}"
+    And the response value "/data/0/relationships/redeliveryOf/data" is "null"
+    And the response value "/data/2/attributes/eventType" is "webhook_subscription.created"
+    And the response value "/included/0/id" is "{first}"
+    And the response has no value "/included/1"
+    And the response matches the documented schema
+
+  Scenario: Filters by event type and status, oldest first
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[eventType]=team.created&sort=createdAt" to tenant "acme"
+    Then the response status is 200
+    And the response lists 2 resources
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[status]=dead" to tenant "acme"
+    Then the response lists 0 resources
+
+  Scenario: Deliveries past the retention are gone
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response lists 4 resources
+    And I remember the response value "/data/0/id" as "delivery"
+    When 9 seconds pass
+    And "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response status is 200
+    And the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"
+    Then the response status is 404
+
+  Scenario: A member without the permission sees none
+    Given the organization "acme" has the member "bob"
+    When "bob" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response status is 200
+    And the response lists 0 resources
+
+  Scenario: An unknown include is a bad request
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?include=event" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+  Scenario: Without a session nobody lists
+    When I send GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response status is 429
+    And the response is the error "rate_limited"

@@ -1,0 +1,7 @@
+{
+  "tempDirectory": "coverage/v8",
+  "reportsDirectory": "coverage/lines",
+  "reporter": ["text-summary", "html"],
+  "excludeAfterRemap": true,
+  "exclude": ["src/generated/**", "**/node_modules/**", "**/.output/**", "package.json"]
+}

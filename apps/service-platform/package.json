@@ -1,0 +1,44 @@
+{
+  "name": "@fundusstack/service-platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The platform monolith of the Fundus Stack: identity, tenants, authorisation API, registry, webhooks and realtime events.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "start": "node .output/server/index.mjs",
+    "generate": "node scripts/generateContract.ts && oxfmt src/generated",
+    "generate:check": "pnpm generate && git diff --exit-code -- src/generated && test -z \"$(git ls-files --others --exclude-standard -- src/generated)\"",
+    "db:generate": "drizzle-kit generate && oxfmt migrations",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/coverage/resetCoverage.ts && cucumber-js && c8 report && node test/coverage/checkApiCoverage.ts"
+  },
+  "dependencies": {
+    "@fundusstack/authz": "workspace:^",
+    "@fundusstack/config": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/events-server": "workspace:^",
+    "@fundusstack/server": "workspace:^",
+    "drizzle-orm": "catalog:",
+    "iovalkey": "catalog:",
+    "jose": "catalog:",
+    "nitro": "catalog:",
+    "nodemailer": "catalog:",
+    "postgres": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "catalog:",
+    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
+    "c8": "catalog:",
+    "drizzle-kit": "catalog:",
+    "oxfmt": "catalog:",
+    "testcontainers": "catalog:",
+    "typescript": "catalog:",
+    "yaml": "catalog:"
+  }
+}

@@ -1,0 +1,39 @@
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ReauthenticationFailureInput } from "../interfaces/ReauthenticationFailureInput.ts";
+import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";
+import { updateSession } from "../repositories/updateSession.ts";
+import { eventTypeOf } from "./eventTypeOf.ts";
+
+/**
+ * Counts a wrong code at `reauthenticate` and emits
+ * `session.reauthentication_failed`; after
+ * `sessions.maxReauthenticationFailures` the session is revoked
+ * (`session.revoked`).
+ */
+export async function recordReauthenticationFailure(
+  context: RequestContext,
+  input: ReauthenticationFailureInput,
+): Promise<ReauthenticationOutcome> {
+  const { transaction, realm, session } = input;
+  const failures = session.reauthenticationFailures + 1;
+  const revoke = failures >= context.config.sessions.maxReauthenticationFailures;
+  await updateSession(transaction, {
+    sessionId: session.id,
+    changes: { reauthenticationFailures: failures, ...(revoke ? { revokedAt: new Date() } : {}) },
+  });
+  const actor = { type: "user" as const, id: session.subjectId };
+  await emitEvent(transaction, {
+    type: eventTypeOf(realm, "session.reauthentication_failed"),
+    actor,
+    data: { sessionId: session.id, failures },
+  });
+  if (revoke) {
+    await emitEvent(transaction, {
+      type: eventTypeOf(realm, "session.revoked"),
+      actor,
+      data: { sessionId: session.id, reason: "reauthentication_failed" },
+    });
+  }
+  return { kind: "wrong_code", pointer: input.pointer };
+}

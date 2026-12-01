@@ -1,0 +1,35 @@
+Feature: Get an application a user has authorised
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the application "Claude" is registered in "acme"
+    And "alice" signed in to the application "Claude" with the scope "openid" in "acme"
+
+  Scenario: A user reads one of their authorised applications
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/id" is "{Claude.clientId}"
+    And the response value "/data/attributes/access" is "[]"
+    And the response value "/data/relationships/user/data/id" is "{alice.id}"
+    And the response matches the documented schema
+
+  Scenario Outline: Not found (<case>)
+    Given the organization "acme" has the member "bob"
+    And the application "Cursor" is registered in "acme"
+    When "<principal>" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/<application>" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+    Examples:
+      | case                         | principal | application       |
+      | an application not authorised | alice    | {Cursor.clientId} |
+      | another user's               | bob       | {Claude.clientId} |
+
+  Scenario: Without a credential
+    When I send GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "alice" has used up the rate limit
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 429

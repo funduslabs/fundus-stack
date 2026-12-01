@@ -1,0 +1,43 @@
+import type { SpiceDbConnection } from "@fundusstack/authz";
+import type { ServerApplication } from "@fundusstack/server";
+import type { Valkey } from "iovalkey";
+import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
+import type { MailTransport } from "../clients/mailer/index.ts";
+import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
+import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
+import type { ProductRegistry } from "../products/index.ts";
+import type { SigningKeyCache } from "../signing/index.ts";
+import type { RateLimitStore } from "../rateLimits/index.ts";
+import type { RealtimeHub } from "../realtime/index.ts";
+import type { StartState } from "../startup/interfaces/StartState.ts";
+
+/**
+ * Everything the service creates once at start and shares between requests:
+ * what the HTTP layer of `@fundusstack/server` needs (logger, build, route
+ * table, readiness checks, idempotency store, server settings) and the
+ * platform's own dependencies. Created by the Nitro plugin.
+ */
+export interface ApplicationContext extends ServerApplication {
+  /** The `platform` section of `fundus.config.yaml`. */
+  readonly config: PlatformConfig;
+  /** The connection pool of the application role; used through `withTenantTransaction`. */
+  readonly database: PlatformDatabase;
+  /** Where SpiceDB is; used through `@fundusstack/authz`. */
+  readonly spiceDb: SpiceDbConnection;
+  /** The SMTP transport for sign-in codes and invitations. */
+  readonly mailer: MailTransport;
+  /** The Valkey connection for state every replica shares: rate limits and `Idempotency-Key` records. */
+  readonly valkey: Valkey;
+  /** Request counts for rate limits, in Valkey. */
+  readonly rateLimitStore: RateLimitStore;
+  /** Progress of the start steps readiness waits for. */
+  readonly start: StartState;
+  /** What the modules do with events and tasks of the outbox. */
+  readonly outboxConsumers: OutboxConsumers;
+  /** The products of the installation, kept current by the registry. */
+  readonly registry: ProductRegistry;
+  /** This replica's copy of the signing keys. */
+  readonly signingKeyCache: SigningKeyCache;
+  /** Realtime fan-out between replicas (Valkey pub/sub). */
+  readonly realtime: RealtimeHub;
+}

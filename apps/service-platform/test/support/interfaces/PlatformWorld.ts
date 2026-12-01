@@ -1,0 +1,52 @@
+import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
+import type { IWorld } from "@cucumber/cucumber";
+import type { StartedTestContainer } from "testcontainers";
+import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
+import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
+import type { EventStream } from "./EventStream.ts";
+import type { PendingRequest } from "./PendingRequest.ts";
+import type { Principal } from "./Principal.ts";
+import type { TenantFixture } from "./TenantFixture.ts";
+import type { TestClient } from "./TestClient.ts";
+import type { TestEnvironment } from "./TestEnvironment.ts";
+
+/**
+ * The Cucumber world of one scenario (`this` in every step). Created fresh
+ * for each scenario by the `Before` hook; only `environment` is shared.
+ */
+export interface PlatformWorld extends IWorld {
+  /** Containers, stubs and the service of the run. */
+  environment: TestEnvironment;
+  /** Random id of the scenario, part of every slug and mail address. */
+  scenarioId: string;
+  /** Tenants of the scenario by alias. */
+  tenants: Map<string, TenantFixture>;
+  /** Principals of the scenario by alias. */
+  principals: Map<string, Principal>;
+  /** Values remembered by steps (ids, tokens, codes), used as `{name}` in paths and bodies. */
+  values: Map<string, string>;
+  /** The scenario's own client ("I" in the steps): address and cookies. */
+  client: TestClient;
+  /** Requests started without waiting for their answer (`I start sending …`), oldest first. */
+  backgroundRequests: Promise<HttpExchange>[];
+  /** Headers and body for the next request. */
+  pendingRequest: PendingRequest;
+  /** Every exchange of the scenario, oldest first. */
+  exchanges: HttpExchange[];
+  /** The mail the last mail step found. */
+  lastMail?: MailMessage;
+  /** The stub product request the last stub step found. */
+  lastProductRequest?: ProductRequest;
+  /** The webhook delivery the last receiver step found. */
+  lastDelivery?: WebhookDelivery;
+  /** Open event streams by the alias of the principal that opened them, closed after the scenario. */
+  eventStreams: Map<string, EventStream>;
+  /** The streamed event the last stream step found. */
+  lastStreamedEvent?: Readonly<Record<string, unknown>>;
+  /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
+  database?: string;
+  /** Extra service processes the scenario started, stopped after it. */
+  replicas: ServiceProcess[];
+  /** Containers the scenario paused, resumed after it. */
+  pausedContainers: StartedTestContainer[];
+}

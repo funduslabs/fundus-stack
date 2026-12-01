@@ -29,7 +29,9 @@ login experience. Building this per product would be slow and inconsistent.
 - `definePolicy` (RBAC) is replaced by SpiceDB behind the platform's
   authorisation API (`@fundusstack/authz`).
 - The identity engine (Better Auth or panva `node-oidc-provider`) is chosen by
-  a spike and recorded in its own ADR. The options below are superseded.
+  a spike and recorded in its own ADR: [0011](./0011-oauth-and-oidc-on-own-code.md)
+  chose neither and builds OAuth 2.1 and OIDC on our own code. The options
+  below are superseded.
 
 ## Open (superseded)
 

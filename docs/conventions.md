@@ -26,7 +26,7 @@ packages/               production → @fundusstack/<name>
 tooling/                development → @fundusstack/<name>
   tsconfig/             strict TypeScript configs
   build/                Rsbuild and Module Federation presets
-  testing/              fake platform, test principal, test tenant
+  testing/              service test setup, generic steps, API coverage gate; fake platform planned
   create-fundus/        `pnpm create fundus`, with templates/product and templates/plugin
 deploy/
   compose/              platform for local product development
@@ -95,10 +95,10 @@ product's `<slug>-contracts`, never on its apps.
 | Private package           | same scope; `"private": true`, or restricted access for private products                                                                                                          | `@fundusstack/audit-contracts`                    |
 | Extension                 | `extensions/<target>-<name>` → `@fundusstack/ext-<target>-<name>`                                                                                                                 | `@fundusstack/ext-mcp-gateway-audit-tab`          |
 | Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`                                                                                                                    | `fundus_mcp_gateway`                              |
-| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/…`                                                                                                                                         | `/api/mcp-gateway/servers`                        |
+| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/v1/…`                                                                                                                                      | `/api/mcp-gateway/v1/servers`                     |
 | Plugin slot               | `<slug>.<view>.<place>`                                                                                                                                                           | `mcp-gateway.server_detail.tabs`                  |
 | Database                  | one per bundle, a schema `<slug_snake>` and roles per product ([G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §2.5)  | `mcp_gateway`                                     |
-| Event type                | `<event_prefix>.<snake_resource>_<past_tense>`, prefix unique per product ([G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-event-type-names.md)) | `access_review.campaign_completed`                |
+| Event type                | `<event_prefix>.<snake_resource>_<past_tense>`, prefix unique per product ([G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)) | `access_review.campaign_completed`                |
 | Permission                | SpiceDB, namespaced `<slug>/<definition>#<permission>`                                                                                                                            | `audit/audit_log#export`                          |
 | ID prefix                 | short, lowercase                                                                                                                                                                  | `evt_…`, `usr_…`, `rev_…`                         |
 
@@ -108,7 +108,9 @@ product's `<slug>-contracts`, never on its apps.
 - Inside a repo, `exports` point at `src/*.ts`, so apps and tests use the
   source directly with no build step. `publishConfig.exports` points at `dist/`
   for npm; pnpm swaps them on publish.
-- Libraries build with `tsdown`, test with `vitest`, typecheck with `tsc --noEmit`.
+- Libraries build with `tsdown`, test with `vitest` through their public
+  exports, typecheck with `tsc --noEmit`. Services test with Cucumber
+  instead (see [Services](#services)).
 - Shared dependency versions live in the `catalog:` of `pnpm-workspace.yaml`.
   Reference them as `"react": "catalog:"`, packages of the same repository as
   `"workspace:^"`, shared packages from another repository by their published
@@ -140,6 +142,76 @@ product's `<slug>-contracts`, never on its apps.
   `@fundusstack/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
 - Git hooks (husky): `pre-commit` formats and lints staged files,
   `pre-push` runs `pnpm check`. Do not bypass them with `--no-verify`.
+
+## HTTP APIs
+
+([ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md);
+the platform's resources are in [ADR 0010](./decisions/0010-service-platform-api-v1.md).)
+
+Every resource API follows [JSON:API 1.1](https://jsonapi.org/format/1.1/).
+The hand-written OpenAPI document is the source; zod schemas, types and the
+route table are generated from it ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md)).
+
+| Topic          | Rule                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                 |
+| Media type     | `application/vnd.api+json`                                                                                 |
+| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                               |
+| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                             |
+| IDs            | `createId` with a prefix (`usr_…`); never sequences                                                        |
+| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next` |
+| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                         |
+| Sorting        | `sort=name,-createdAt` on declared fields                                                                  |
+| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                           |
+| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`user.deactivated`)               |
+| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                |
+| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)            |
+| Retries        | `Idempotency-Key` on every `POST` that creates something                                                   |
+| Secrets        | returned once, in `meta.secret` of the `201` response                                                      |
+| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`      |
+| Not found      | a missing resource and a denied one are both `404`                                                         |
+| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                       |
+| OpenAPI        | 3.1, written by hand in `openapi/v1.yaml`; served at `/api/<slug>/v1/openapi.json`                         |
+| SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`   |
+
+Exceptions are documented in the OpenAPI document: the platform's
+authorisation API (`/authz/*`, plain JSON), protocol endpoints with their own
+standards (OIDC, OAuth, SSE, health, version) and product
+protocols such as MCP.
+
+## Services
+
+([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md).) Every `apps/service-<slug>` follows these rules; packages
+should follow them too.
+
+- **Spec first.** `openapi/v1.yaml` is the source of truth.
+  `scripts/generateContract.ts` generates `src/generated/` (zod `schemas/`,
+  `interfaces/`, the `operations.ts` route table); generated files are
+  committed and CI fails when they are out of date.
+- **Nitro without file routing.** One catch-all handler and one plugin; a
+  dispatcher matches the route table, validates with the generated schemas
+  and calls the handler registered for the `operationId`.
+- **Layers.** `handler → service → repository / client → mapper`; every
+  function takes `(context, input)`. Only repositories touch tables.
+- **Testing.** No unit tests. Black-box Cucumber features through the public
+  API (`features/<tag>/<operationId>.feature`), infrastructure in
+  Testcontainers (`GenericContainer`), the service as a real process.
+  Gate: every operation × every documented status hit by a scenario. Line
+  coverage (`NODE_V8_COVERAGE` + `c8`) is reported, not a gate. Time-based
+  behaviour uses durations from `fundus.config.yaml`, never a test clock.
+- **Code.**
+  - One export per file, named like the file; re-export-only `index.ts`
+    files are the exception.
+  - Types and interfaces in `interfaces/` folders.
+  - Functions only; classes only where a library requires one.
+  - More than three parameters become one typed input object; no boolean
+    parameters (split the function).
+  - camelCase functions, variables and folders; PascalCase types. Folder
+    names: `handlers`, `services`, `repositories`, `mappers`, `interfaces`,
+    `tables`, `clients`, `middlewares`.
+  - JSDoc on every function, type, interface member and constant.
+  - Small functions, readable over clever; no runtime dependency unless it
+    is really needed.
 
 ## Releases
 

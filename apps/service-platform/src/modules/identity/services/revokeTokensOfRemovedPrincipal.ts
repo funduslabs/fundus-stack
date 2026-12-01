@@ -1,0 +1,42 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { emitEvent, type EventConsumer } from "../../../shared/outbox/index.ts";
+import { lockOpenTokensOfSubject } from "../repositories/lockOpenTokensOfSubject.ts";
+import { updateToken } from "../repositories/updateToken.ts";
+
+/** The events whose principal loses its tokens, the data member naming it, and the reason. */
+const REMOVALS: Readonly<Record<string, { readonly member: string; readonly reason: string }>> = {
+  "user.deactivated": { member: "userId", reason: "user_deactivated" },
+  "user.deleted": { member: "userId", reason: "user_deleted" },
+  "service_account.deleted": { member: "serviceAccountId", reason: "service_account_deleted" },
+};
+
+/**
+ * Outbox consumer of `user.deactivated`, `user.deleted` and `service_account.deleted`:
+ * revokes every token the user or service account had at that moment and
+ * emits `token.revoked` for each. Authentication refuses them already, so
+ * this makes the end permanent and visible; tokens of a later reactivation
+ * stay.
+ */
+export const revokeTokensOfRemovedPrincipal: EventConsumer = async (context, event) => {
+  const removal = REMOVALS[event.type];
+  if (removal === undefined) return;
+  const subjectId = (event.data as Readonly<Record<string, unknown>>)[removal.member];
+  if (typeof subjectId !== "string") return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: async (transaction) => {
+      const tokens = await lockOpenTokensOfSubject(transaction, {
+        subjectId,
+        createdUntil: new Date(event.occurredAt),
+      });
+      for (const token of tokens) {
+        await updateToken(transaction, { tokenId: token.id, changes: { revokedAt: new Date() } });
+        await emitEvent(transaction, {
+          type: "token.revoked",
+          actor: event.actor,
+          data: { tokenId: token.id, reason: removal.reason },
+        });
+      }
+    },
+  });
+};

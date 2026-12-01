@@ -35,13 +35,13 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 
 ## Layout
 
-| Path              | Contents                                                                  |
-| ----------------- | ------------------------------------------------------------------------- |
-| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008) |
-| `packages/`       | Production building blocks: `core` → `auth` → `ui`                        |
-| `tooling/`        | Development packages: `tsconfig`; build presets and testing planned       |
-| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                 |
-| `.agents/skills/` | Step-by-step workflows (see below)                                        |
+| Path              | Contents                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008)                        |
+| `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server` |
+| `tooling/`        | Development packages: `tsconfig`, `testing`; build presets planned                               |
+| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                        |
+| `.agents/skills/` | Step-by-step workflows (see below)                                                               |
 
 ## Reusable code becomes a module
 
@@ -108,6 +108,9 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - Build product UIs from `@fundusstack/ui` (ADR 0007). Missing a component? Add it there
   (presentational only, with a story), do not style one-offs in a product.
 - Naming, permissions, events and package rules: `docs/conventions.md`.
+- Services are spec-first, tested only with Cucumber features through their
+  public API, and follow the code rules of
+  [ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) (summary in `docs/conventions.md`).
 - Code, comments, docs and commit messages in English.
 - Commit messages and PR titles follow Conventional Commits
   (`feat(auth): …`, `fix(core): …`); hooks and CI check them.

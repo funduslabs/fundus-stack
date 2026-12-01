@@ -1,0 +1,199 @@
+import { once } from "node:events";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { createLogger, type LogEntry } from "@fundusstack/core";
+import { describe, expect, it } from "vitest";
+import {
+  createWebhookSecret,
+  dispatchOutboxMessage,
+  exponentialBackoff,
+  isForbiddenAddress,
+  postWebhook,
+  signWebhook,
+  startPollingWorker,
+  verifyWebhookSignature,
+} from "./index.ts";
+
+/** A logger that keeps its entries. */
+function recordingLogger(): {
+  readonly logger: ReturnType<typeof createLogger>;
+  readonly entries: LogEntry[];
+} {
+  const entries: LogEntry[] = [];
+  return { logger: createLogger({ level: "debug", sink: (entry) => entries.push(entry) }), entries };
+}
+
+describe("Standard Webhooks", () => {
+  it("creates secrets in the whsec_ format", () => {
+    const secret = createWebhookSecret();
+    expect(secret).toMatch(/^whsec_[A-Za-z0-9+/]+=*$/u);
+    expect(Buffer.from(secret.slice(6), "base64")).toHaveLength(32);
+  });
+
+  it("signs a delivery so that the receiver verifies it", () => {
+    const secret = createWebhookSecret();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const body = JSON.stringify({ type: "user.created" });
+    const signature = signWebhook({ secret, id: "evt_1", timestamp, body });
+    expect(signature).toMatch(/^v1,/u);
+    const headers = {
+      "webhook-id": "evt_1",
+      "webhook-timestamp": String(timestamp),
+      "webhook-signature": signature,
+    };
+    expect(verifyWebhookSignature({ secret, headers, body })).toBe(true);
+    expect(verifyWebhookSignature({ secret: createWebhookSecret(), headers, body })).toBe(false);
+    expect(verifyWebhookSignature({ secret, headers, body: `${body} ` })).toBe(false);
+  });
+
+  it("refuses a timestamp outside the tolerance", () => {
+    const secret = createWebhookSecret();
+    const timestamp = Math.floor(Date.now() / 1000) - 600;
+    const signature = signWebhook({ secret, id: "evt_1", timestamp, body: "{}" });
+    const headers = {
+      "webhook-id": "evt_1",
+      "webhook-timestamp": String(timestamp),
+      "webhook-signature": signature,
+    };
+    expect(verifyWebhookSignature({ secret, headers, body: "{}" })).toBe(false);
+    expect(verifyWebhookSignature({ secret, headers, body: "{}", toleranceSeconds: 900 })).toBe(true);
+  });
+});
+
+describe("isForbiddenAddress", () => {
+  it("forbids private, loopback and link-local addresses unless allowed", () => {
+    expect(isForbiddenAddress({ address: "10.0.0.1", allowed: [] })).toBe(true);
+    expect(isForbiddenAddress({ address: "169.254.169.254", allowed: [] })).toBe(true);
+    expect(isForbiddenAddress({ address: "::1", allowed: [] })).toBe(true);
+    expect(isForbiddenAddress({ address: "::ffff:127.0.0.1", allowed: [] })).toBe(true);
+    expect(isForbiddenAddress({ address: "127.0.0.1", allowed: ["127.0.0.1"] })).toBe(false);
+    expect(isForbiddenAddress({ address: "93.184.215.14", allowed: [] })).toBe(false);
+  });
+});
+
+describe("postWebhook", () => {
+  it("posts the delivery and returns the status", async () => {
+    const received: { headers: IncomingMessage["headers"]; body: string }[] = [];
+    const server = createServer((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on("data", (chunk: Buffer) => chunks.push(chunk));
+      request.on("end", () => {
+        received.push({ headers: request.headers, body: Buffer.concat(chunks).toString("utf8") });
+        response.writeHead(204).end();
+      });
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    try {
+      const status = await postWebhook({
+        url: `http://127.0.0.1:${port}/hook`,
+        headers: { "content-type": "application/json", "webhook-id": "evt_1" },
+        body: '{"a":1}',
+        allowedPrivateAddresses: ["127.0.0.1"],
+        timeoutMs: 2000,
+      });
+      expect(status).toBe(204);
+      expect(received[0]?.body).toBe('{"a":1}');
+      expect(received[0]?.headers["webhook-id"]).toBe("evt_1");
+    } finally {
+      server.close();
+    }
+  });
+
+  it("refuses an endpoint at a forbidden address", async () => {
+    await expect(
+      postWebhook({
+        url: "http://10.1.2.3/hook",
+        headers: {},
+        body: "{}",
+        allowedPrivateAddresses: [],
+        timeoutMs: 100,
+      }),
+    ).rejects.toThrow("The endpoint address 10.1.2.3 is not allowed.");
+  });
+});
+
+describe("exponentialBackoff", () => {
+  it("doubles the base delay with every further attempt", () => {
+    expect(exponentialBackoff({ baseMs: 100, attempts: 0 })).toBe(100);
+    expect(exponentialBackoff({ baseMs: 100, attempts: 1 })).toBe(100);
+    expect(exponentialBackoff({ baseMs: 100, attempts: 4 })).toBe(800);
+  });
+});
+
+describe("startPollingWorker", () => {
+  it("runs rounds while there is more, waits when idle and stops", async () => {
+    const { logger, entries } = recordingLogger();
+    const outcomes: ("more" | "idle" | "fail")[] = ["more", "fail", "idle"];
+    let rounds = 0;
+    let idle = 0;
+    const worker = startPollingWorker({
+      runRound: async () => {
+        rounds += 1;
+        const outcome = outcomes.shift() ?? "idle";
+        if (outcome === "fail") throw new Error("broken");
+        return outcome;
+      },
+      whenIdle: async () => {
+        idle += 1;
+      },
+      intervalMs: 5,
+      logger,
+      failureMessage: "round failed",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await worker.stop();
+    expect(rounds).toBeGreaterThanOrEqual(3);
+    expect(idle).toBeGreaterThanOrEqual(2);
+    expect(entries.find((entry) => entry.msg === "round failed")?.["reason"]).toBe("broken");
+    const after = rounds;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(rounds).toBe(after);
+  });
+});
+
+describe("dispatchOutboxMessage", () => {
+  it("marks a processed message", async () => {
+    const { logger } = recordingLogger();
+    const marked: string[] = [];
+    await dispatchOutboxMessage(
+      {
+        process: async () => {},
+        markProcessed: async (message) => {
+          marked.push(`processed:${message.id}`);
+        },
+        markFailed: async (failure) => {
+          marked.push(`failed:${failure.message.id}`);
+        },
+        logger,
+      },
+      { id: "obx_1", attempts: 1 },
+    );
+    expect(marked).toEqual(["processed:obx_1"]);
+  });
+
+  it("records a failure and never throws", async () => {
+    const { logger, entries } = recordingLogger();
+    const failures: string[] = [];
+    await dispatchOutboxMessage(
+      {
+        process: async () => {
+          throw new Error("consumer down");
+        },
+        markProcessed: async () => {},
+        markFailed: async (failure) => {
+          failures.push(failure.error);
+          throw new Error("database down");
+        },
+        logger,
+      },
+      { id: "obx_2", attempts: 3 },
+    );
+    expect(failures).toEqual(["consumer down"]);
+    expect(entries.map((entry) => entry.msg)).toEqual([
+      "outbox message failed",
+      "outbox failure not recorded",
+    ]);
+  });
+});

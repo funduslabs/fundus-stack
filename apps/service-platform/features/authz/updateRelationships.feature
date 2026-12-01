@@ -1,0 +1,181 @@
+Feature: Change relationships in a product's namespace
+  Only product principals write raw relationships: a product with its
+  credential, or with the JWT of its caller it forwards. They write only
+  in their own namespace (`<namespace>/…`) and their token's
+  organization: a `tenant` relation names it, subjects belong to it, and
+  every other resource belongs to it or joins it in the same batch.
+  Platform relationships change only through resource endpoints, so each
+  change emits its event. A batch is atomic and answered with a ZedToken.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the organization "acme" has the member "bob"
+    And "alice" acquired "notes" in "acme"
+    And the product "notes" holds a credential for "acme"
+    And the request header "Content-Type" is "application/json"
+
+  Scenario: A product writes the relationships of a new resource
+    Given the request body is:
+      """
+      { "updates": [
+        { "operation": "create", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "owner", "subject": "user:{bob.id}" } }
+      ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 204
+    And the response has the header "Fundus-ZedToken"
+    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
+    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+
+  Scenario: A product writes on behalf of its caller with the forwarded JWT
+    Given "alice" gave the permission "notes.use" to "bob" in "acme"
+    And "bob" sends GET "/api/notes/notebooks/new" to tenant "acme"
+    And the stub product received GET "/notes/notebooks/new" with a valid platform JWT
+    And I remember the platform JWT as "forwarded"
+    And "notes-for-bob" uses the bearer token "{forwarded}"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "team:tea_none#member" } }
+      ] }
+      """
+    When "notes-for-bob" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    Given the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "owner", "subject": "user:{bob.id}" } }
+      ] }
+      """
+    When "notes-for-bob" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 204
+    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
+
+  Scenario: Creating a relationship that exists fails the whole batch
+    Given the request body is:
+      """
+      { "updates": [ { "operation": "create", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] }
+      """
+    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "owner", "subject": "user:{bob.id}" } },
+        { "operation": "create", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } }
+      ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 409
+    And the response content type is "application/json"
+    And the response is the error "conflict"
+    And the response matches the documented schema
+    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#owner@user:{bob.id}"
+
+  Scenario Outline: A product stays in its namespace and organization
+    Given an organization "globex" with the owner "gina"
+    And the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "<resource>", "relation": "<relation>", "subject": "<subject>" } } ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+
+    Examples:
+      | resource                         | relation | subject             |
+      | team:tea_{scenario}              | member   | user:{bob.id}       |
+      | wiki/page:pag_{scenario}         | tenant   | tenant:{acme.id}    |
+      | notes/notebook:nbk_{scenario}    | tenant   | tenant:{globex.id}  |
+      | notes/notebook:nbk_{scenario}    | owner    | user:{bob.id}       |
+      | notes/notebook:nbk_{scenario}    | tenant   | user:{bob.id}       |
+
+  Scenario: A resource or subject of another organization is refused
+    Given an organization "globex" with the owner "gina"
+    And "gina" acquired "notes" in "globex"
+    And the product "notes" holds a credential for "globex"
+    And the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] }
+      """
+    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "globex"
+    And the product "notes" holds a credential for "acme"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "owner", "subject": "user:{bob.id}" } }
+      ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 403
+    Given the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "owner", "subject": "user:{gina.id}" } }
+      ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 403
+    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+
+  Scenario: An unknown relation of the namespace is a bad request
+    Given the request body is:
+      """
+      { "updates": [
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "editor", "subject": "user:{bob.id}" } }
+      ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+
+  Scenario: A user never writes raw relationships
+    Given the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:{alice.id}" } } ] }
+      """
+    When "alice" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 403
+    And the response content type is "application/json"
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+    And SpiceDB has no relationship "team:tea_1#member@user:{alice.id}"
+
+  Scenario: A malformed batch is a bad request
+    Given the request body is:
+      """
+      { "updates": [ { "operation": "upsert", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:{alice.id}" } } ] }
+      """
+    When "alice" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+  Scenario: Without a credential nothing is written
+    Given the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:usr_1" } } ] }
+      """
+    When I send PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 401
+
+  Scenario: Too many requests are limited
+    Given "notes" has used up the rate limit
+    And the request body is:
+      """
+      { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_1", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] }
+      """
+    When "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    Then the response status is 429

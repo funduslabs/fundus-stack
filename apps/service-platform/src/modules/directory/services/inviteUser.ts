@@ -1,0 +1,25 @@
+import { createId } from "@fundusstack/core";
+import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { InvitedUser } from "../interfaces/InvitedUser.ts";
+import type { InviteUserInput } from "../interfaces/InviteUserInput.ts";
+import { insertInvitation } from "../repositories/insertInvitation.ts";
+
+/**
+ * Creates an invitation inside the caller's tenant transaction, valid for
+ * `durations.invitation`, and returns it with the token for its link. The
+ * caller sends the mail (`sendInvitationMail`) after the commit.
+ */
+export async function inviteUser(context: RequestContext, input: InviteUserInput): Promise<InvitedUser> {
+  const token = createOpaqueToken();
+  const invitation = await insertInvitation(input.transaction, {
+    id: createId("inv"),
+    email: input.email.toLowerCase(),
+    tokenHash: hashToken(token),
+    roles: input.roles,
+    teams: input.teams,
+    invitedBy: input.invitedBy,
+    expiresAt: new Date(Date.now() + context.config.durations.invitation),
+  });
+  return { invitation, token };
+}

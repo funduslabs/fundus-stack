@@ -1,0 +1,104 @@
+Feature: Create a tenant
+  `POST /tenants` creates a tenant on the base host with an operator
+  session and mails the owner invitation. The slug is the subdomain of the
+  tenant's origin and unique.
+
+  Background:
+    Given "olga" is signed in as an operator
+
+  Scenario: An operator creates a tenant and its owner is invited
+    Given the request body is:
+      """
+      {
+        "data": {
+          "type": "tenants",
+          "attributes": {
+            "name": "Initech",
+            "slug": "initech-{scenario}",
+            "ownerEmail": "peter.{scenario}@mail.test",
+            "defaultLocale": "de"
+          }
+        }
+      }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 201
+    And the response matches the documented schema
+    And the response has the header "ETag"
+    And the response body contains:
+      """
+      {
+        "data": {
+          "type": "tenants",
+          "attributes": {
+            "name": "Initech",
+            "slug": "initech-{scenario}",
+            "host": "initech-{scenario}.platform.test",
+            "status": "active",
+            "defaultLocale": "de",
+            "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "mfaRequired": false } }
+          }
+        }
+      }
+      """
+    And "peter" receives a mail with the subject "You are invited to Initech"
+    And the mail contains "https://initech-{scenario}.platform.test/invitations/accept#token="
+
+  Scenario: A slug that is taken is a conflict
+    Given a tenant "acme"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Acme 2", "slug": "{acme.slug}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "slug_taken"
+    And the error source pointer is "/data/attributes/slug"
+    And the response matches the documented schema
+
+  Scenario: A slug that is no subdomain label is rejected
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Bad", "slug": "Not A Slug", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+  Scenario: An Idempotency-Key used for another tenant is refused
+    Given the request header "Idempotency-Key" is "tenant-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "One", "slug": "one-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    And "olga" sends POST "/api/platform/v1/tenants"
+    And the request header "Idempotency-Key" is "tenant-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Two", "slug": "two-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 422
+    And the response is the error "idempotency_key_reused"
+    And the response matches the documented schema
+
+  Scenario: Creating a tenant needs an operator session
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Nope", "slug": "nope-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When I send POST "/api/platform/v1/tenants"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the response matches the documented schema
+
+  Scenario: Requests per client are limited
+    Given "olga" has used up the rate limit
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Nope", "slug": "nope-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 429
+    And the response matches the documented schema
