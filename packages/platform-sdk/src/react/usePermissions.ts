@@ -12,6 +12,6 @@ export function usePermissions(
   return usePlatformList({
     key: ["permissions", "list"],
     input,
-    readPage: (client, input) => client.permissions.page(input),
+    readPage: (client, pageInput) => client.permissions.page(pageInput),
   });
 }

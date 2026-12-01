@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
@@ -44,7 +44,10 @@ function answerTo(url: URL): unknown {
 }
 
 /** Renders the hooks under a fresh query client and a client whose `fetch` is the in-memory platform. */
-function setup(principalId = "usr_1"): {
+function setup(
+  principalId = "usr_1",
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+): {
   wrapper: (props: { children: ReactNode }) => ReactNode;
   requests: URL[];
   queryClient: QueryClient;
@@ -61,7 +64,6 @@ function setup(principalId = "usr_1"): {
         : new Response(JSON.stringify(body), { headers: { "content-type": "application/vnd.api+json" } });
     }),
   });
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
     createElement(
       QueryClientProvider,
@@ -155,20 +157,21 @@ describe("@funduslabs/platform-sdk/react", () => {
     expect(result.current.error).toMatchObject({ code: "not_found", status: 404 });
   });
 
-  it("never shows another principal's cached answers", async () => {
-    const admin = setup("usr_1");
+  it("never shows another principal's cached answers, not even as placeholder", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, placeholderData: keepPreviousData } },
+    });
+    const admin = setup("usr_1", queryClient);
     const { result: adminResult } = renderHook(() => useApplication("app_1"), { wrapper: admin.wrapper });
     await waitFor(() => expect(adminResult.current.isSuccess).toBe(true));
+    let principalId = "usr_1";
+    const switching = (props: { children: ReactNode }): ReactNode =>
+      setup(principalId, queryClient).wrapper(props);
+    const { result, rerender } = renderHook(() => useApplication("app_1"), { wrapper: switching });
+    await waitFor(() => expect(result.current.data?.clientName).toBe("Claude"));
 
-    const member = setup("usr_2");
-    const { result } = renderHook(() => useApplication("app_1"), {
-      wrapper: ({ children }) =>
-        createElement(
-          QueryClientProvider,
-          { client: admin.queryClient },
-          createElement(member.wrapper, null, children),
-        ),
-    });
+    principalId = "usr_2";
+    rerender();
 
     expect(result.current.data).toBeUndefined();
   });

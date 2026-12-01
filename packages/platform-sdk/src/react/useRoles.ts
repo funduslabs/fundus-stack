@@ -12,6 +12,6 @@ export function useRoles(
   return usePlatformList({
     key: ["roles", "list"],
     input,
-    readPage: (client, input) => client.roles.page(input),
+    readPage: (client, pageInput) => client.roles.page(pageInput),
   });
 }

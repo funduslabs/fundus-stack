@@ -12,6 +12,6 @@ export function useTeams(
   return usePlatformList({
     key: ["teams", "list"],
     input,
-    readPage: (client, input) => client.teams.page(input),
+    readPage: (client, pageInput) => client.teams.page(pageInput),
   });
 }

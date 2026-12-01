@@ -12,6 +12,6 @@ export function useUsers(
   return usePlatformList({
     key: ["users", "list"],
     input,
-    readPage: (client, input) => client.users.page(input),
+    readPage: (client, pageInput) => client.users.page(pageInput),
   });
 }

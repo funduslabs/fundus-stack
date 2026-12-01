@@ -20,8 +20,11 @@ export async function readResourcePage<TItem>(
   if (typeof data !== "object" || data === null || !("data" in data) || !Array.isArray(data.data)) {
     throw malformedAnswer(operation);
   }
-  const links = "links" in data && typeof data.links === "object" && data.links !== null ? data.links : {};
-  const next = "next" in links ? links.next : undefined;
+  const links = "links" in data ? data.links : undefined;
+  if (links !== undefined && (typeof links !== "object" || links === null || Array.isArray(links))) {
+    throw malformedAnswer(operation);
+  }
+  const next = links !== undefined && "next" in links ? links.next : undefined;
   if (next !== undefined && next !== null && typeof next !== "string") throw malformedAnswer(operation);
   return { items: data.data.map(toItem), after: nextCursor(next, operation) };
 }

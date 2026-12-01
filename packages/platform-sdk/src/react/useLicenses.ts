@@ -12,6 +12,6 @@ export function useLicenses(
   return usePlatformList({
     key: ["licenses", "list"],
     input,
-    readPage: (client, input) => client.licenses.page(input),
+    readPage: (client, pageInput) => client.licenses.page(pageInput),
   });
 }

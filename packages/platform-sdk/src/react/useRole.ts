@@ -7,6 +7,6 @@ export function useRole(id: string | undefined): UseQueryResult<Role> {
   return usePlatformItem({
     key: ["roles", "get"],
     id,
-    read: (client, id, options) => client.roles.get(id, options),
+    read: (client, itemId, options) => client.roles.get(itemId, options),
   });
 }

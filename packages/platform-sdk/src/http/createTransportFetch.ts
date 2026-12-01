@@ -22,7 +22,7 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
   if ("tenantId" in input && (typeof input.tenantId !== "string" || input.tenantId === "")) {
     throw new FundusError("bad_request", "The request names no tenant.");
   }
-  if ("fetch" in transport) {
+  if (!("credential" in transport)) {
     if ("tenantId" in input) {
       throw new FundusError(
         "forbidden",

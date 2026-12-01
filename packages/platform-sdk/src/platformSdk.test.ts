@@ -903,6 +903,10 @@ describe("organization answers and inputs", () => {
     }
     expect((await rejectionOf(client.permissions.get("../x"))).code).toBe("bad_request");
     expect((await rejectionOf(client.teams.page({ filter: { id: [" "] } }))).code).toBe("bad_request");
+    expect((await rejectionOf(client.users.page({ filter: { search: "  " } }))).code).toBe("bad_request");
+    const withHole: string[] = ["usr_1"];
+    withHole[2] = "usr_2";
+    expect((await rejectionOf(client.users.page({ filter: { id: withHole } }))).code).toBe("bad_request");
     expect(
       (await rejectionOf(client.users.page({ filter: { "id]=x&filter[status": ["a"] } as never }))).code,
     ).toBe("bad_request");
@@ -919,7 +923,10 @@ describe("organization answers and inputs", () => {
       body: {
         data: [],
         links: {
-          next: request.url.searchParams.get("filter[search]") === "no" ? "http://[" : "/teams?page[size]=5",
+          next:
+            { no: "http://[", twice: "?page[after]=a&page[after]=b" }[
+              request.url.searchParams.get("filter[search]") ?? ""
+            ] ?? "/teams?page[size]=5",
         },
       },
     }));
@@ -928,6 +935,12 @@ describe("organization answers and inputs", () => {
     expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
     expect(await rejectionOf(client.teams.page({ filter: { search: "no" } }))).toMatchObject({ status: 502 });
     expect(await rejectionOf(client.teams.page())).toMatchObject({ status: 502 });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "twice" } }))).toMatchObject({
+      status: 502,
+    });
+    expect(await rejectionOf(client.teams.page({ filter: { search: "twice" } }))).toMatchObject({
+      status: 502,
+    });
   });
 
   it("stops a list whose cursors go round in a cycle", async () => {
@@ -946,23 +959,23 @@ describe("organization answers and inputs", () => {
   });
 });
 
-describe("module fetch", () => {
-  /** A client of a module whose `fetch` adds the session and records the requests. */
-  function moduleClient(): { client: ReturnType<typeof createPlatformClient>; sent: Request[] } {
-    const sent: Request[] = [];
-    const client = createPlatformClient({
-      platformUrl: platform.url,
-      transport: moduleFetch((request) => {
-        sent.push(request);
-        const withSession = new Request(request, {
-          headers: { ...Object.fromEntries(request.headers), cookie: "session=s" },
-        });
-        return fetch(withSession);
-      }),
-    });
-    return { client, sent };
-  }
+/** A client of a module whose `fetch` adds the session and records the requests. */
+function moduleClient(): { client: ReturnType<typeof createPlatformClient>; sent: Request[] } {
+  const sent: Request[] = [];
+  const client = createPlatformClient({
+    platformUrl: platform.url,
+    transport: moduleFetch((request) => {
+      sent.push(request);
+      const withSession = new Request(request, {
+        headers: { ...Object.fromEntries(request.headers), cookie: "session=s" },
+      });
+      return fetch(withSession);
+    }),
+  });
+  return { client, sent };
+}
 
+describe("module fetch", () => {
   it("sends requests through the module's fetch without a bearer token", async () => {
     platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
       status: 200,

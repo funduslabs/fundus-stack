@@ -7,6 +7,6 @@ export function useApplication(id: string | undefined): UseQueryResult<Applicati
   return usePlatformItem({
     key: ["applications", "get"],
     id,
-    read: (client, id, options) => client.applications.get(id, options),
+    read: (client, itemId, options) => client.applications.get(itemId, options),
   });
 }

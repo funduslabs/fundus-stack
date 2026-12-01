@@ -7,6 +7,6 @@ export function useLicense(id: string | undefined): UseQueryResult<License> {
   return usePlatformItem({
     key: ["licenses", "get"],
     id,
-    read: (client, id, options) => client.licenses.get(id, options),
+    read: (client, itemId, options) => client.licenses.get(itemId, options),
   });
 }

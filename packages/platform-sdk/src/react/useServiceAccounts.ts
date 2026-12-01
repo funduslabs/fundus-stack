@@ -12,6 +12,6 @@ export function useServiceAccounts(
   return usePlatformList({
     key: ["serviceAccounts", "list"],
     input,
-    readPage: (client, input) => client.serviceAccounts.page(input),
+    readPage: (client, pageInput) => client.serviceAccounts.page(pageInput),
   });
 }

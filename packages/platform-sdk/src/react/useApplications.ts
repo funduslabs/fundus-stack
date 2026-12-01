@@ -12,6 +12,6 @@ export function useApplications(
   return usePlatformList({
     key: ["applications", "list"],
     input,
-    readPage: (client, input) => client.applications.page(input),
+    readPage: (client, pageInput) => client.applications.page(pageInput),
   });
 }

@@ -7,6 +7,6 @@ export function useTeam(id: string | undefined): UseQueryResult<Team> {
   return usePlatformItem({
     key: ["teams", "get"],
     id,
-    read: (client, id, options) => client.teams.get(id, options),
+    read: (client, itemId, options) => client.teams.get(itemId, options),
   });
 }

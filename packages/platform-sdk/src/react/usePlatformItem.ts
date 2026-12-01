@@ -10,5 +10,7 @@ export function usePlatformItem<TItem>(query: PlatformItemQuery<TItem>): UseQuer
   return useQuery({
     queryKey: platformQueryKey(scope, ...query.key, id),
     queryFn: id === undefined ? skipToken : ({ signal }) => read(client, id, { signal }),
+    // Never the data of another key, which may belong to another principal.
+    placeholderData: () => undefined,
   });
 }

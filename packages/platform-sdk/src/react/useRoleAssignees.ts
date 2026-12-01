@@ -30,5 +30,7 @@ export function useRoleAssignees(
             }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextPageParam,
+    // Never the data of another key, which may belong to another principal.
+    placeholderData: () => undefined,
   });
 }

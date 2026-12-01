@@ -7,6 +7,6 @@ export function useUser(id: string | undefined): UseQueryResult<User> {
   return usePlatformItem({
     key: ["users", "get"],
     id,
-    read: (client, id, options) => client.users.get(id, options),
+    read: (client, itemId, options) => client.users.get(itemId, options),
   });
 }
