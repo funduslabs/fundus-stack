@@ -244,12 +244,12 @@ should follow them too.
   (`https://npm.pkg.github.com`, owner `funduslabs`) for now; every published
   package sets `publishConfig.registry` to it. Public npm comes later.
 - `.github/workflows/release.yml` runs on every push to `main`: it runs the CI
-  checks (`ci.yml`, including the Cucumber features), then `changesets/action`
-  either opens or updates the "chore(release): version packages" PR
-  (`pnpm changeset:version`) or, once that PR is merged, publishes every package
-  whose version is not on the registry yet (`pnpm release`). It publishes only
-  when `main` has no pending changesets: if one is merged while the version PR
-  is open, the PR is refreshed and the next merge of it publishes.
+  checks (`ci.yml`, including the Cucumber features), publishes every public
+  package whose version is not on the registry yet (`pnpm release`, which
+  skips packages still at `0.0.0`), then `changesets/action` opens or updates
+  the "chore(release): version packages" PR from the pending changesets
+  (`pnpm changeset:version`). Merging that PR publishes its versions, even if
+  new changesets have landed on `main` in the meantime.
 - The workflow dispatches CI on the version PR (pushes made with `GITHUB_TOKEN`
   start no `pull_request` runs; the one GitHub shows as "approval required"
   can be ignored). Merge it once CI is green; the checks run again on `main`

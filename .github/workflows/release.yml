@@ -36,17 +36,20 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@funduslabs"
       - run: pnpm install --frozen-lockfile
-      - name: Open the version PR or publish
+      # Runs on every push, so a merged version PR publishes even when new
+      # changesets have landed on main since it was last updated.
+      - name: Publish new versions
+        run: pnpm release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Open or update the version PR
         id: changesets
-        # v2 for Changesets CLI 3; it pushes commits and tags through the GitHub API.
+        # v2 for Changesets CLI 3; it pushes commits through the GitHub API.
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm changeset:version
-          publish-script: pnpm release
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Pushes made with GITHUB_TOKEN start no pull_request workflows, so the
       # version PR gets its CI run through a dispatch on its branch.
       - name: Run CI on the version PR
