@@ -247,9 +247,13 @@ should follow them too.
   checks (`ci.yml`, including the Cucumber features), then `changesets/action`
   either opens or updates the "chore(release): version packages" PR
   (`pnpm changeset:version`) or, once that PR is merged, publishes every package
-  whose version is not on the registry yet (`pnpm release`). Pull requests
-  opened by the workflow get no CI run of their own; the checks run again on
-  `main` before anything is published.
+  whose version is not on the registry yet (`pnpm release`). It publishes only
+  when `main` has no pending changesets: if one is merged while the version PR
+  is open, the PR is refreshed and the next merge of it publishes.
+- The workflow dispatches CI on the version PR (pushes made with `GITHUB_TOKEN`
+  start no `pull_request` runs; the one GitHub shows as "approval required"
+  can be ignored). Merge it once CI is green; the checks run again on `main`
+  before anything is published.
 - The workflow authenticates with `GITHUB_TOKEN` (`packages: write`). Packages
   are linked to this repository through their `repository` field; other
   repositories of the organisation need read access to each package

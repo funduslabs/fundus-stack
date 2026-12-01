@@ -22,6 +22,7 @@ jobs:
       contents: write
       pull-requests: write
       packages: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +37,7 @@ jobs:
           scope: "@funduslabs"
       - run: pnpm install --frozen-lockfile
       - name: Open the version PR or publish
+        id: changesets
         # v2 for Changesets CLI 3; it pushes commits and tags through the GitHub API.
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
@@ -45,3 +47,10 @@ jobs:
           pr-title: "chore(release): version packages"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Pushes made with GITHUB_TOKEN start no pull_request workflows, so the
+      # version PR gets its CI run through a dispatch on its branch.
+      - name: Run CI on the version PR
+        if: steps.changesets.outputs.pr-number != ''
+        run: gh workflow run ci.yml --ref changeset-release/main
+        env:
+          GH_TOKEN: ${{ github.token }}
