@@ -131,7 +131,8 @@ from `@funduslabs/config` and reads only its own section.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
   `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)). Today it has id, version,
   routes, permissions, SpiceDB schema fragment, event types, OAuth resources
-  and `requiredPlatformVersion`. G-0016 adds `manifestVersion`, localized
+  (paths, optionally with `{parameter}` segments such as
+  `/mcp/{virtualServer}`, ADR 0011) and `requiredPlatformVersion`. G-0016 adds `manifestVersion`, localized
   texts, `eventPrefix`, the module entry, navigation, notification templates
   and plugin slots, renames `routes` to `apiRoutes` and rejects unknown
   members. The platform's registry fetches and validates it; the browser never

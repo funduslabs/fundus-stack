@@ -62,29 +62,29 @@ Feature: An MCP client acts as a user in a product
     When "Claude" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 401
 
-  Scenario Outline: A 401 points to the resource the path is at or below (<path>)
+  Scenario Outline: A 401 on a resource points to its metadata (<path>)
     When I send GET "<path>" to tenant "acme"
     Then the response status is 401
-    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource<resource>\""
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource<path>\""
 
     Examples:
-      | path                         | resource             |
-      | /api/notes/mcp               | /api/notes/mcp       |
-      | /api/notes/mcp/              | /api/notes/mcp       |
-      | /api/notes/mcp/sales         | /api/notes/mcp/sales |
-      | /api/notes/mcp/sales/message | /api/notes/mcp/sales |
-      | /api/notes/mcp/.hidden       | /api/notes/mcp       |
+      | path                 |
+      | /api/notes/mcp       |
+      | /api/notes/mcp/sales |
 
-  Scenario Outline: A 401 elsewhere has no resource metadata (<path>)
+  Scenario Outline: A 401 elsewhere, below a resource too, has no resource metadata (<path>)
     When I send GET "<path>" to tenant "acme"
     Then the response status is 401
     And the response has no header "WWW-Authenticate"
 
     Examples:
-      | path            |
-      | /api/notes/mcpx |
-      | /api/notes/docs |
-      | /api/wiki/mcp   |
+      | path                         |
+      | /api/notes/mcp/              |
+      | /api/notes/mcp/sales/message |
+      | /api/notes/mcp/.hidden       |
+      | /api/notes/mcpx              |
+      | /api/notes/docs              |
+      | /api/wiki/mcp                |
 
   Scenario: The product re-checks notes.use on every call
     Given the application "Claude" is registered in "acme"

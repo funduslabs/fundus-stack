@@ -84,21 +84,28 @@ describe("validateManifest", () => {
   });
 
   it("accepts OAuth resources with {parameter} segments", () => {
-    const resources = ["/mcp", "/mcp/{virtualServer}", "/servers/{server}/mcp", "/v1.2/a_b~c-d"];
+    const resources = [
+      "/mcp",
+      "/mcp/{virtualServer}",
+      "/servers/{server}/mcp",
+      "/v1.2/a_b~c-d",
+      "/mcp/v1:read",
+      "/.well-known-ish",
+    ];
     expect(validateManifest({ ...minimal, oauthResources: resources }).ok).toBe(true);
   });
 
-  it("rejects OAuth resources that are not whole, plain segments", () => {
+  it("rejects OAuth resources with empty, dot or malformed segments", () => {
     for (const resource of [
       "/",
       "/mcp/",
       "//mcp",
+      "/mcp/.",
       "/mcp/..",
-      "/mcp/.hidden",
       "/mcp/{}",
       "/mcp/{1st}",
       "/mcp/x{name}",
-      "/mcp/a%20b",
+      "/mcp/a b",
     ]) {
       expect(problemsOf({ ...minimal, oauthResources: [resource] })).toHaveLength(1);
     }

@@ -208,14 +208,14 @@ cannot name.
   e.g. `/mcp/{virtualServer}`. A parameter matches one path segment of
   unreserved characters (RFC 3986 §2.3) that does not start with a dot,
   so no `.`, `..`, empty or percent-encoded segment is a resource. A
-  literal segment follows the same rule.
-- One matcher (`matchOAuthResource`) serves the Protected Resource
-  Metadata, the `resource` of `authorize` (and through the grant of
-  `token`) and the `401` challenge of the proxy. Metadata and `resource`
-  need an exact match; the challenge takes the resource at or above the
-  called path, the longest one when several match, so its
-  `resource_metadata` always names a document that exists, whose
-  `resource` is exactly the resource URL (RFC 9728 §3.3).
+  literal segment is any non-empty `pchar` sequence but `.` and `..`.
+- One matcher (`findOAuthResource`, exact match) serves the Protected
+  Resource Metadata, the `resource` of `authorize` (and through the grant
+  of `token`) and the `401` challenge of the proxy. `resource` must be the
+  canonical URL: no query, fragment (not even an empty one) or dot
+  segments. The challenge names `resource_metadata` only on the resource
+  itself, not on paths below it, because the metadata's `resource` must
+  equal the URL the client called (RFC 9728 §3.3).
 - **Tokens stay bound to the product, not to the one path** (G-0012
   §7.6): a token issued for `/mcp/sales` is accepted on every path of the
   product, as before. Consent stays per user, client and product. Which
@@ -223,6 +223,8 @@ cannot name.
   checks it with SpiceDB on every call); binding tokens to a path would
   need consent and grants per path and a second check in the proxy. This
   can be revisited if a product needs path-bound tokens.
+- Removing a resource from a manifest does not end grants issued for it:
+  they stay bound to the product, like every grant, until revoked.
 
 ## Alternatives considered
 

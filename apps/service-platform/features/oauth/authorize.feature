@@ -91,6 +91,9 @@ Feature: Start an authorization (code flow with PKCE)
       | resource=http://{acme.slug}.platform.test/api/notes/other                  | invalid_target   |
       | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales/tools        | invalid_target   |
       | resource=http://{acme.slug}.platform.test/api/notes/mcp/..hidden           | invalid_target   |
+      | resource=http://{acme.slug}.platform.test/api/notes/x/../mcp/sales         | invalid_target   |
+      | resource=http://{acme.slug}.platform.test/api/notes/mcp/%2573ales          | invalid_target   |
+      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales%23           | invalid_target   |
       | resource=http://{acme.slug}.platform.test/api/notes/mcp                    | access_denied    |
       | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales              | access_denied    |
       | scope=openid&nonce=n&prompt=none                                           | consent_required |

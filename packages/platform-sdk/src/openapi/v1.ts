@@ -46,8 +46,8 @@ export interface paths {
      *
      *     A 401 from such a path carries
      *     `WWW-Authenticate: Bearer resource_metadata="https://<tenant-host>/.well-known/oauth-protected-resource/<path>"`,
-     *     set by the proxy for the resource at or above the path, so clients
-     *     find this document (MCP authorization).
+     *     set by the proxy on the resource itself (not on paths below it), so
+     *     clients find this document (MCP authorization).
      *     The document is the same for every tenant except the host; it does
      *     not reveal whether the organization holds a license for the product.
      */
