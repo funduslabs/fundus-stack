@@ -1,4 +1,4 @@
-import { createLogger } from "@fundusstack/core";
+import { createLogger } from "@funduslabs/core";
 import { type CryptoKey, exportJWK, generateKeyPair, type JWK, type JWTPayload, SignJWT } from "jose";
 import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

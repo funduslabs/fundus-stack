@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { Middleware } from "h3";
 import type { PlatformCaller } from "../interfaces/PlatformCaller.ts";
 import type { PlatformJwtClaims } from "../platformJwt/interfaces/PlatformJwtClaims.ts";

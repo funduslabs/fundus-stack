@@ -1,5 +1,5 @@
 ---
-"@fundusstack/server": minor
+"@funduslabs/server": minor
 ---
 
 Add the product side of the platform JWT (ADR G-0011 §6.7, ADR G-0012 §4) and the shared `Idempotency-Key` store:
