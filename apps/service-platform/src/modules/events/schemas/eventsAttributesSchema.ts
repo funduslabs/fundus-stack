@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { actorSchema } from "./actorSchema.ts";
 import { audienceSchema } from "./audienceSchema.ts";
 import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
@@ -25,17 +26,7 @@ export const eventsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   tenantId: idSchema.optional(),
-  actor: z
-    .object({
-      type: z.enum(["user", "service_account", "product", "operator", "system"]).optional(),
-      id: z.string().optional(),
-      act: z.string().optional(),
-      /**
-       * `true`: the user in `id` (or `act`) is a pseudonym, not a user id (ADR 0013).
-       */
-      pseudonymous: z.boolean().optional(),
-    })
-    .optional(),
+  actor: actorSchema.optional(),
   occurredAt: timestampSchema.optional(),
   /**
    * Ids and a short summary; no email addresses or names.

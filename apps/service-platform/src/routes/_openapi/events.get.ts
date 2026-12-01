@@ -53,10 +53,20 @@ defineRouteMeta({
                   act: { type: "string" },
                   pseudonymous: {
                     type: "boolean",
-                    description:
-                      "`true`: the user in `id` (or `act`) is a pseudonym, not a user id (ADR 0013).",
+                    description: "`true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0013).",
                   },
                 },
+                // Marked `pseudonymous`: a user with a pseudonym as id.
+                anyOf: [
+                  { not: { required: ["pseudonymous"], properties: { pseudonymous: { const: true } } } },
+                  {
+                    required: ["type", "id"],
+                    properties: {
+                      type: { const: "user" },
+                      id: { type: "string", pattern: "^psn_[0-9a-hjkmnp-tv-z]{26}$" },
+                    },
+                  },
+                ],
               },
               occurredAt: { $ref: "#/components/schemas/Timestamp" },
               data: { type: "object", description: "Ids and a short summary; no email addresses or names." },

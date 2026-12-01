@@ -44,6 +44,22 @@ Feature: Deliver an event of a product
     And the delivery value "/actor/id" is "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p"
     And the delivery value "/actor/pseudonymous" is "true"
 
+  Scenario Outline: A pseudonymous actor must be a user with a pseudonym as id
+    Given the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": <actor>, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the response matches the documented schema
+
+    Examples:
+      | actor                                                                         |
+      | { "type": "user", "id": "{alice.id}", "pseudonymous": true }                  |
+      | { "type": "service_account", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "pseudonymous": true } |
+      | { "type": "user", "pseudonymous": true }                                      |
+
   Scenario: Events of a product whose license gives no access reach no webhook
     Given "olga" is signed in as an operator
     And "alice" subscribed the webhook receiver of tenant "acme" to "*"

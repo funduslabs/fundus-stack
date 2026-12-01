@@ -196,7 +196,7 @@ Every product MUST:
 
 - `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
   `actor`, `occurredAt`, `data` and an optional `audience`.
-- Usage by people is pseudonymised (ADR 0013): the actor is
+- Usage by people is pseudonymised ([ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)): the actor is
   `{ type: "user", id: "psn_…", pseudonymous: true }`, and neither `data`
   nor `audience` names the person. Each product keeps the encrypted mapping
   per tenant; re-identification needs a four-eyes approval, and
@@ -273,7 +273,7 @@ the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@funduslabs/core`): `id`, `type`
   (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
-  `actor` (optionally `pseudonymous`, ADR 0013), `occurredAt`, `data`, `audience` (planned).
+  `actor` (optionally `pseudonymous`, [ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)), `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** (planned): `./routes`, `defineRoutes`, `usePlatform`,
   shared singletons and the version policy.

@@ -9,4 +9,4 @@ runs in Node and the browser.
 - `loadConfig(schema)`: validates environment config with zod, fails fast
 - `createLogger()`: structured JSON logging with child loggers
 - `createEvent()` / `FundusEvent`: the shared event envelope that products use to integrate;
-  `Actor.pseudonymous` marks a pseudonymised person (ADR 0013)
+  `Actor.pseudonymous` marks a pseudonymised person ([ADR 0013](../../docs/decisions/0013-pseudonymization-and-the-pseudonymous-actor.md))
