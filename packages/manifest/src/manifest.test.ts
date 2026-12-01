@@ -83,6 +83,27 @@ describe("validateManifest", () => {
     expect(problemsOf({ ...minimal, permissions: [{ name: "Edit", label: "Edit" }] })).toHaveLength(1);
   });
 
+  it("accepts OAuth resources with {parameter} segments", () => {
+    const resources = ["/mcp", "/mcp/{virtualServer}", "/servers/{server}/mcp", "/v1.2/a_b~c-d"];
+    expect(validateManifest({ ...minimal, oauthResources: resources }).ok).toBe(true);
+  });
+
+  it("rejects OAuth resources that are not whole, plain segments", () => {
+    for (const resource of [
+      "/",
+      "/mcp/",
+      "//mcp",
+      "/mcp/..",
+      "/mcp/.hidden",
+      "/mcp/{}",
+      "/mcp/{1st}",
+      "/mcp/x{name}",
+      "/mcp/a%20b",
+    ]) {
+      expect(problemsOf({ ...minimal, oauthResources: [resource] })).toHaveLength(1);
+    }
+  });
+
   it("rejects values that are not objects", () => {
     expect(problemsOf(null)).toHaveLength(1);
     expect(problemsOf("notes")).toHaveLength(1);
