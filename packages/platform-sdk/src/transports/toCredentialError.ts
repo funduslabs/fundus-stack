@@ -1,4 +1,4 @@
-import { FundusError, type FundusErrorCode } from "@fundusstack/core";
+import { FundusError, type FundusErrorCode } from "@funduslabs/core";
 import { readRetryAfter } from "../http/readRetryAfter.ts";
 import { toPlatformError } from "../http/toPlatformError.ts";
 

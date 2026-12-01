@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import type { RelationshipsWritten } from "../interfaces/RelationshipsWritten.ts";
 
 /** The `Fundus-ZedToken` of a relationship write; a write without one is an `internal` error. */

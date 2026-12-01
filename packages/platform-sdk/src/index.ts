@@ -1,5 +1,5 @@
 /**
- * @file Public API of `@fundusstack/platform-sdk`: the hand-written client
+ * @file Public API of `@funduslabs/platform-sdk`: the hand-written client
  * of the platform API (ADR G-0012 §11) on types generated from
  * `service-platform/openapi/v1.json`, with the server transports (forwarded
  * JWT, product credential), the authorisation API and event delivery.

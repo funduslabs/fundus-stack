@@ -19,4 +19,4 @@ Every function takes a context with `spiceDb: { url, presharedKey }`.
 with a ZedToken. A service's relationship writes of a state change go
 through its outbox, not straight through this client. Products do not use
 this package: they reach SpiceDB only through the platform's authorisation
-API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
+API (`/authz/*`), with `platform.authz` of `@funduslabs/platform-sdk`.

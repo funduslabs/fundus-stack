@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createEvent, FundusError } from "@fundusstack/core";
+import { createEvent, FundusError } from "@funduslabs/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient,

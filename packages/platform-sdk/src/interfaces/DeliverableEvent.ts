@@ -1,4 +1,4 @@
-import type { Actor, FundusEvent } from "@fundusstack/core";
+import type { Actor, FundusEvent } from "@funduslabs/core";
 
 /**
  * An outbox event the platform accepts (`POST /events`): object `data`

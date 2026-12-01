@@ -1,4 +1,4 @@
-# @fundusstack/platform-sdk
+# @funduslabs/platform-sdk
 
 The client of the Fundus platform API for products ([ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §5, §6, §11):
 hand-written and domain-shaped, on types generated with `openapi-typescript`
@@ -18,7 +18,7 @@ requests made with `openapi-fetch`. Errors are `FundusError`s.
 The transport is chosen when the client is created (G-0012 §11.3).
 
 ```ts
-import { createPlatformClient, createProductCredentials, forwardedJwt } from "@fundusstack/platform-sdk";
+import { createPlatformClient, createProductCredentials, forwardedJwt } from "@funduslabs/platform-sdk";
 
 // On behalf of the caller: the JWT the product received and verified.
 const platform = createPlatformClient({ platformUrl, transport: forwardedJwt(requestJwt) });
@@ -74,7 +74,7 @@ The platform sets `source` and `tenantId` from the token. Only `201` and
 
 A JSON:API error document becomes `FundusError` with the `code` and `detail`
 of its first error and the HTTP status; `details.errors` holds every error in
-the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
+the shape `@funduslabs/server` writes, `details.retryAfter` the seconds of
 `Retry-After`. OAuth errors of the token endpoint map `invalid_client` to
 `unauthenticated` and `invalid_target` (no license for the tenant) to
 `forbidden`, and keep `Retry-After` too. A platform that cannot be reached
@@ -84,8 +84,8 @@ not the documented body is `internal` (`502`).
 ## Types
 
 `src/openapi/v1.ts` is generated, never edited:
-`pnpm --filter @fundusstack/platform-sdk openapi:export` regenerates it from
+`pnpm --filter @funduslabs/platform-sdk openapi:export` regenerates it from
 the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
 Planned: the directory, licenses and applications resources and the React
-hooks (`@fundusstack/platform-sdk/react`).
+hooks (`@funduslabs/platform-sdk/react`).

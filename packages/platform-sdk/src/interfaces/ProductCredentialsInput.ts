@@ -12,7 +12,7 @@ export interface ProductCredentialsInput {
   readonly productSlug: string;
   /**
    * The product's client secret, referenced in `fundus.config.yaml`
-   * (`${env:…}` or `${file:…}`) and resolved by `@fundusstack/config`.
+   * (`${env:…}` or `${file:…}`) and resolved by `@funduslabs/config`.
    */
   readonly clientSecret: string;
   /**

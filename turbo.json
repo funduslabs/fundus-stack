@@ -12,12 +12,12 @@
     "openapi:check": {
       "cache": false
     },
-    "@fundusstack/platform-sdk#openapi:export": {
-      "dependsOn": ["@fundusstack/service-platform#openapi:export"],
+    "@funduslabs/platform-sdk#openapi:export": {
+      "dependsOn": ["@funduslabs/service-platform#openapi:export"],
       "cache": false
     },
-    "@fundusstack/platform-sdk#openapi:check": {
-      "dependsOn": ["@fundusstack/service-platform#openapi:check"],
+    "@funduslabs/platform-sdk#openapi:check": {
+      "dependsOn": ["@funduslabs/service-platform#openapi:check"],
       "cache": false
     },
     "typecheck": {

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { answerOf } from "../http/answerOf.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
 import { malformedAnswer } from "../http/malformedAnswer.ts";

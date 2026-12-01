@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@funduslabs/core";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
 import type { IssuedCredential } from "../interfaces/IssuedCredential.ts";

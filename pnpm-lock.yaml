@@ -438,14 +438,14 @@ importers:
 
   packages/platform-sdk:
     dependencies:
-      '@fundusstack/core':
+      '@funduslabs/core':
         specifier: workspace:^
         version: link:../core
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
     devDependencies:
-      '@fundusstack/tsconfig':
+      '@funduslabs/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
