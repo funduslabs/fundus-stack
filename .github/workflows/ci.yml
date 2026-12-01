@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # The release workflow dispatches CI on the version PR it opens.
+  workflow_dispatch:
   # The release workflow runs these checks on every push to main before it
   # versions or publishes anything.
   workflow_call:
