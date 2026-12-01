@@ -1,7 +1,7 @@
 import { createWebhookSecret } from "@funduslabs/events-server";
 import { createId } from "@funduslabs/core";
+import { encryptSecret } from "@funduslabs/secrets";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
-import { encryptSecret } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -12,6 +12,7 @@ import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhook
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
 import { assertLicensedEventTypes } from "./assertLicensedEventTypes.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
+import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
  * Subscribes an endpoint of the organization to event types with a new
@@ -32,14 +33,19 @@ export async function createWebhookSubscription(
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
+      const id = createId("whs");
       const created = await insertWebhookSubscription(transaction, {
-        id: createId("whs"),
+        id,
         url: input.url,
         description: input.description ?? null,
         eventTypes: input.eventTypes,
         status,
         disabledReason: status === "disabled" ? "manual" : null,
-        secret: encryptSecret({ key: context.config.webhooks.encryptionKey, value: secret }),
+        secret: encryptSecret({
+          keyRing: context.config.webhooks.encryptionKeys,
+          plaintext: secret,
+          associatedData: webhookSecretBindingOf(tenantId, id),
+        }),
       });
       await emitEvent(transaction, {
         type: "webhook_subscription.created",

@@ -19,12 +19,13 @@ a central audit trail, compliance features, additional login methods and SLAs.
 
 ## Packages
 
-| Package                                      | What it gives every product                                                      |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`@funduslabs/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent` |
-| [`@funduslabs/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                             |
-| [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)  |
-| [`@funduslabs/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                        |
+| Package                                      | What it gives every product                                                               |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`@funduslabs/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`          |
+| [`@funduslabs/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                                      |
+| [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)           |
+| [`@funduslabs/secrets`](./packages/secrets)  | Key ring encryption of stored secrets, secret references, `SecretProvider`, log redaction |
+| [`@funduslabs/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                                 |
 
 More are planned, see [docs/architecture.md](./docs/architecture.md).
 

@@ -14,7 +14,7 @@ export const signingKey = platformSchema.table("signing_key", {
   id: text("id").primaryKey(),
   /** The public key as a JWK, published in the JWKS. */
   publicJwk: jsonb("public_jwk").$type<PublicSigningJwk>().notNull(),
-  /** The private key as a JWK, encrypted with `platform.signingKeys.encryptionKey`. */
+  /** The private key as a JWK, encrypted with `platform.signingKeys.encryptionKeys`. */
   privateJwk: text("private_jwk").notNull(),
   /** When the key was created; it signs from twice `durations.jwksMaxAge` later (the first key at once). */
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -14,6 +14,11 @@ const TEST_WEBHOOK_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
 /** Key of the private signing keys in tests (base64 of 32 bytes); test data only. */
 const TEST_SIGNING_KEY_ENCRYPTION_KEY = Buffer.alloc(32, 11).toString("base64");
 
+/** A key ring with one key, as configured in `fundus.config.yaml`. */
+function testKeyRingOf(key: string): Record<string, unknown> {
+  return { active: "test", keys: { test: key } };
+}
+
 /**
  * The test `fundus.config.yaml` of the service, as an object: `multi`
  * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
@@ -47,16 +52,16 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
           port: input.mailpit.smtpPort,
         },
       },
-      mfa: { issuer: "Fundus Test", encryptionKey: TEST_MFA_ENCRYPTION_KEY },
+      mfa: { issuer: "Fundus Test", encryptionKeys: testKeyRingOf(TEST_MFA_ENCRYPTION_KEY) },
       valkey: { url: input.valkey.url },
       webhooks: {
-        encryptionKey: TEST_WEBHOOK_ENCRYPTION_KEY,
+        encryptionKeys: testKeyRingOf(TEST_WEBHOOK_ENCRYPTION_KEY),
         maxAttempts: 3,
         disableAfterFailures: 5,
         allowHttp: true,
         allowedPrivateAddresses: ["127.0.0.1"],
       },
-      signingKeys: { encryptionKey: TEST_SIGNING_KEY_ENCRYPTION_KEY },
+      signingKeys: { encryptionKeys: testKeyRingOf(TEST_SIGNING_KEY_ENCRYPTION_KEY) },
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       tokens: { maxLifetime: "400d" },

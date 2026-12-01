@@ -4,7 +4,7 @@ import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/
 /**
  * The webhook subscriptions of a tenant (ADR G-0012 §9.4): an endpoint, the
  * event types it receives and the secret its deliveries are signed with,
- * encrypted with `platform.webhooks.encryptionKey`. After a rotation the
+ * encrypted with `platform.webhooks.encryptionKeys`, bound to tenant and row. After a rotation the
  * previous secret keeps signing until `previous_secret_expires_at`.
  */
 export const webhooksSubscription = platformSchema

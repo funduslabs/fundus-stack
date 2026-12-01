@@ -1,6 +1,6 @@
 import { createWebhookSecret } from "@funduslabs/events-server";
+import { encryptSecret } from "@funduslabs/secrets";
 import { notFoundError } from "../../../shared/authorization/index.ts";
-import { encryptSecret } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -11,6 +11,7 @@ import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
+import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
  * Gives a subscription a new signing secret and emits
@@ -34,7 +35,11 @@ export async function rotateWebhookSecret(
       const rotated = await updateWebhookSubscriptionRow(transaction, {
         subscriptionId: current.id,
         changes: {
-          secret: encryptSecret({ key: context.config.webhooks.encryptionKey, value: secret }),
+          secret: encryptSecret({
+            keyRing: context.config.webhooks.encryptionKeys,
+            plaintext: secret,
+            associatedData: webhookSecretBindingOf(tenantId, current.id),
+          }),
           previousSecret: current.secret,
           previousSecretExpiresAt: new Date(Date.now() + context.config.durations.webhookSecretOverlap),
         },
