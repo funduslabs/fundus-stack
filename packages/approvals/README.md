@@ -16,10 +16,12 @@ made before it calls this package.
 | `approvalStatusAt`        | Status to show at a time: a pending request past its expiry shows as `expired`                                          |
 | Types                     | `ApprovalRequest`, `ApprovalPolicy`, `ApprovalDecision`, `ApprovalChange`, `ApprovalFailure`, inputs and unions         |
 
-Every function takes one input object, never changes the request it is
-given and returns a `Result` from `@funduslabs/core`: an `ApprovalChange`
+Every state-changing function takes one input object, never changes the
+request it is given and returns a `Result` from `@funduslabs/core`: an `ApprovalChange`
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
-`decision`), or an `ApprovalFailure` with a stable `code`.
+`decision`), or an `ApprovalFailure` with a stable `code`. Actors are copied
+into the record, so later changes to the caller's objects do not change it.
+`approvalStatusAt(request, now?)` is a query and returns the status directly.
 
 ## Policy
 
@@ -33,32 +35,47 @@ Each request stores the `ApprovalPolicy` it was created with:
 
 ## Rules and failures
 
-| Code                    | When                                                                       |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `invalid_request`       | Blank tenant, subject or reason; bad `requiredApprovals`; past `expiresAt` |
-| `tenant_mismatch`       | The acting principal's `tenantId` is not the request's                     |
-| `request_closed`        | The request is no longer `pending`                                         |
-| `request_expired`       | The request is pending but at or past `expiresAt`; expire it instead       |
-| `not_expired`           | `expireApprovalRequest` before `expiresAt`, or for a request without one   |
-| `approver_is_requester` | `four_eyes` and the requester approves or rejects                          |
-| `already_decided`       | The principal has already approved or rejected this request                |
-| `reason_required`       | The policy requires a reason for this decision                             |
+| Code                    | When                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `invalid_request`       | Blank tenant, subject or reason; unknown policy value or bad `requiredApprovals`; past `expiresAt`; invalid `now` |
+| `tenant_mismatch`       | The acting principal's (or expiry worker's) `tenantId` is not the request's                                       |
+| `request_closed`        | The request is no longer `pending`                                                                                |
+| `request_expired`       | The request is pending but at or past `expiresAt`; expire it instead                                              |
+| `not_expired`           | `expireApprovalRequest` before `expiresAt`, or for a request without one                                          |
+| `approver_is_requester` | `four_eyes` and the requester approves or rejects                                                                 |
+| `already_decided`       | The principal has already approved or rejected this request                                                       |
+| `reason_required`       | The policy requires a reason for this decision                                                                    |
 
 Principals are compared by `Actor.type` and `Actor.id`. Pass the
 `tenantId` from the verified request JWT; the package refuses principals of
 another tenant as a second line of defence behind the product's
 repository filter.
 
+Policy values this package does not know (from configuration, or stored by
+a newer version) fail closed: `createApprovalRequest` refuses them, and a
+stored one is treated as four eyes with a reason required. A malformed
+stored `expiresAt` counts as expired.
+
 ## Usage
+
+Load the request **with a row lock** (`SELECT … FOR UPDATE`, or an
+optimistic version check with reload and retry), apply the change, and save
+it with its outbox event in the same transaction. Without the lock, two
+concurrent decisions on the same snapshot can lose a vote or emit both an
+approval and a rejection.
 
 ```ts
 import { createEvent } from "@funduslabs/core";
 import { approveApprovalRequest } from "@funduslabs/approvals";
 
-const result = approveApprovalRequest({ request, approver: actor, tenantId, reason });
-if (!result.ok) return conflict(result.error); // e.g. 409 with result.error.code
-const change = result.value;
 await db.transaction(async (tx) => {
+  // The repository filters by the JWT's tenant and locks the row.
+  const request = await approvals.findForUpdate(tx, { tenantId, id });
+  if (!request) throw notFound();
+  const result = approveApprovalRequest({ request, approver: actor, tenantId, reason });
+  // tenant_mismatch → 404, input errors → 400, everything else → 409.
+  if (!result.ok) throw toHttpError(result.error);
+  const change = result.value;
   await approvals.save(tx, change.request);
   await outbox.add(
     tx,

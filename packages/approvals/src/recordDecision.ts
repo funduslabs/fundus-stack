@@ -3,6 +3,8 @@ import { checkActionable } from "./checkActionable.ts";
 import { failure } from "./failure.ts";
 import { isSameActor } from "./isSameActor.ts";
 import { normalizeReason } from "./normalizeReason.ts";
+import { requiresReason } from "./requiresReason.ts";
+import { snapshotActor } from "./snapshotActor.ts";
 import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
 import type { ApprovalChangeKind } from "./interfaces/ApprovalChangeKind.ts";
 import type { ApprovalDecision } from "./interfaces/ApprovalDecision.ts";
@@ -22,7 +24,8 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
   if (notActionable) return notActionable;
 
   const byRequester = isSameActor(approver, request.requester);
-  if (byRequester && request.policy.separation === "four_eyes") {
+  // Fails closed: only an explicit `none` lets the requester decide.
+  if (byRequester && request.policy.separation !== "none") {
     return failure(
       "approver_is_requester",
       "Four eyes: the requester cannot decide their own approval request.",
@@ -32,11 +35,7 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
     return failure("already_decided", "This principal has already decided the approval request.");
   }
   const reason = normalizeReason(input.reason);
-  const { decisionReason } = request.policy;
-  if (
-    !reason &&
-    (decisionReason === "always" || (decisionReason === "rejection" && outcome === "rejected"))
-  ) {
+  if (!reason && requiresReason({ policy: request.policy, outcome })) {
     return failure(
       "reason_required",
       `A reason is required to ${outcome === "approved" ? "approve" : "reject"} this request.`,
@@ -44,8 +43,9 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
   }
 
   const occurredAt = now.toISOString();
+  const actor = snapshotActor(approver);
   const decision: ApprovalDecision = {
-    approver,
+    approver: actor,
     outcome,
     ...(reason === undefined ? {} : { reason }),
     decidedAt: occurredAt,
@@ -62,6 +62,6 @@ export function recordDecision(input: RecordDecisionInput): Result<ApprovalChang
   const updated: ApprovalRequest =
     kind === "approval_recorded"
       ? { ...request, decisions }
-      : { ...request, decisions, status: outcome, closedAt: occurredAt, closedBy: approver };
-  return ok({ kind, request: updated, actor: approver, occurredAt, decision });
+      : { ...request, decisions, status: outcome, closedAt: occurredAt, closedBy: actor };
+  return ok({ kind, request: updated, actor, occurredAt, decision });
 }

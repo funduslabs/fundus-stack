@@ -1,7 +1,8 @@
 /**
  * Why an approval function refused.
  *
- * - `invalid_request`: the input to create a request is incomplete or inconsistent.
+ * - `invalid_request`: the input is incomplete or inconsistent, e.g. a blank reason, an
+ *   unknown policy value or an invalid `now`.
  * - `tenant_mismatch`: the acting principal belongs to another tenant than the request.
  * - `request_closed`: the request is no longer pending.
  * - `request_expired`: the request is pending but past `expiresAt`; expire it instead.

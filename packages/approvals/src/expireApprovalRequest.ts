@@ -1,19 +1,26 @@
 import { ok, type Result } from "@funduslabs/core";
 import { failure } from "./failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
+import { isValidDate } from "./isValidDate.ts";
+import { snapshotActor } from "./snapshotActor.ts";
 import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
 import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
 import type { ExpireApprovalRequestInput } from "./interfaces/ExpireApprovalRequestInput.ts";
 
 /**
  * Marks a pending request past its `expiresAt` as expired, e.g. from the
- * product's worker. Fails with `request_closed` or `not_expired`.
+ * product's worker. Fails with `invalid_request` (invalid `now`),
+ * `tenant_mismatch`, `request_closed` or `not_expired`.
  */
 export function expireApprovalRequest(
   input: ExpireApprovalRequestInput,
 ): Result<ApprovalChange, ApprovalFailure> {
-  const { request, actor } = input;
+  const { request, tenantId } = input;
   const now = input.now ?? new Date();
+  if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");
+  if (tenantId !== request.tenantId) {
+    return failure("tenant_mismatch", "The worker's tenant is not the approval request's tenant.");
+  }
   if (request.status !== "pending") {
     return failure("request_closed", `The approval request is already ${request.status}.`);
   }
@@ -21,6 +28,7 @@ export function expireApprovalRequest(
     return failure("not_expired", "The approval request has not expired yet.");
   }
   const occurredAt = now.toISOString();
+  const actor = snapshotActor(input.actor);
   return ok({
     kind: "expired",
     request: { ...request, status: "expired", closedAt: occurredAt, closedBy: actor },

@@ -7,7 +7,7 @@ import type { DecideApprovalRequestInput } from "./interfaces/DecideApprovalRequ
 /**
  * Records an approval. The change is `approved` once the policy's number of
  * different approvers is reached, `approval_recorded` before that. Fails
- * with `tenant_mismatch`, `request_closed`, `request_expired`,
+ * with `invalid_request` (invalid `now`), `tenant_mismatch`, `request_closed`, `request_expired`,
  * `approver_is_requester` (four eyes), `already_decided` or `reason_required`.
  */
 export function approveApprovalRequest(
