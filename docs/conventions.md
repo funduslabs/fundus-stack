@@ -23,7 +23,7 @@ packages/               production → @funduslabs/<name>
   approvals/            approval requests with four-eyes decisions
   manifest/             product manifest schema and validation
   platform-sdk/         client of the platform API: transports, authz, events
-  module-sdk/           what a product module uses: defineModule(), usePlatform()
+  module-sdk/           what a product module uses: defineRoutes(), usePlatform()
   plugin-sdk/           what a UI plugin uses: defineUiPlugin()
 tooling/                development → @funduslabs/<name>
   tsconfig/             strict TypeScript configs
@@ -40,7 +40,7 @@ docs/decisions/
 
 ```
 apps/
-  module-<slug>/            product frontend: Module Federation remote fundus_<slug>
+  module-<slug>/            product frontend: Module Federation remote fundus_<slug_snake>
   service-<slug>/           product backend; its image also serves the module (one image per product)
 packages/
   <slug>-contracts/         published: manifest, events, SpiceDB schema fragment, slots, API schema
@@ -102,7 +102,7 @@ product's `<slug>-contracts`, never on its apps.
 | Database                  | one per bundle, a schema `<slug_snake>` and roles per product ([G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §2.5)                                                 | `mcp_gateway`                                          |
 | Event type                | `<event_prefix>.<snake_resource>_<past_tense>`, prefix unique per product ([G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md))                                                | `access_review.campaign_completed`                     |
 | Permission, tenant-wide   | `<namespace>.<verb>_<noun>`, namespace in snake_case, declared in the manifest and given through roles ([G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §6.6) | `platform.manage_users`, `mcp_gateway.approve_servers` |
-| Permission, per object    | SpiceDB schema fragment, namespaced `<slug>/<definition>#<permission>`                                                                                                                                                           | `audit/audit_log#export`                               |
+| Permission, per object    | SpiceDB schema fragment, namespaced `<namespace>/<definition>#<permission>`                                                                                                                                                      | `audit/audit_log#export`                               |
 | ID prefix                 | short, lowercase                                                                                                                                                                                                                 | `evt_…`, `usr_…`, `rev_…`                              |
 
 ## Packages
