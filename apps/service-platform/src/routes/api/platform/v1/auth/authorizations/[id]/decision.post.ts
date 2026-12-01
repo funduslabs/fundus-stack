@@ -1,0 +1,93 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import {
+  authorizationDecisionsCreateDocumentSchema,
+  decideAuthorizationHandler,
+  decideAuthorizationPathSchema,
+  decideAuthorizationResponse200Schema,
+} from "../../../../../../../modules/oauth/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "decideAuthorization",
+    tags: ["auth"],
+    summary: "Approve or deny a pending authorization",
+    description:
+      "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the license and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/AuthorizationDecisionsCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description:
+          "Decided. `meta.redirectUri` is where the consent screen sends the browser: the application's `redirect_uri` with `code`, `state` and `iss` after an approval, or with `error=access_denied`, `state` and `iss` after a denial.",
+        content: {
+          "application/vnd.api+json": {
+            schema: {
+              allOf: [
+                { $ref: "#/components/schemas/AuthorizationsDocument" },
+                {
+                  type: "object",
+                  required: ["meta"],
+                  properties: {
+                    meta: {
+                      type: "object",
+                      required: ["redirectUri"],
+                      properties: { redirectUri: { type: "string", format: "uri" } },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "self",
+    "x-fundus-events": ["authorized_application.created", "authorized_application.updated"],
+  },
+});
+
+/** `POST /auth/authorizations/{id}/decision`: Approve or deny a pending authorization. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "decideAuthorization",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: decideAuthorizationResponse200Schema },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, decideAuthorizationPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: authorizationDecisionsCreateDocumentSchema,
+    });
+    return decideAuthorizationHandler(readRequestContext(event), { path, body });
+  },
+});

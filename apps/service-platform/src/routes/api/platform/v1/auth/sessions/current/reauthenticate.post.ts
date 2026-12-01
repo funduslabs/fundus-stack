@@ -1,0 +1,101 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import {
+  reauthenticateCurrentSessionHandler,
+  reauthenticateCurrentSessionHeadersSchema,
+  reauthenticateCurrentSessionRequestBodySchema,
+  sessionsDocumentSchema,
+} from "../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "reauthenticateCurrentSession",
+    tags: ["auth", "mfa"],
+    summary: "Confirm the current session with an authenticator or recovery code",
+    description:
+      "Step-up before sensitive MFA changes (`403 reauthentication_required`). A code of any of the caller's active authenticator apps, or one of their recovery codes, which is then spent, sets `authenticatedAt` of the session to now. Sensitive operations accept a session whose `authenticatedAt` is at most 10 minutes old, so a sign-in with MFA in the last 10 minutes counts as well. A user without an active factor gets 409 `no_active_factor` and signs in again instead (`DELETE /auth/sessions/current`, then `POST /auth/sign-ins`). A wrong code returns 422; after 5 wrong codes the session is revoked. Browser session only, like every MFA operation.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "mfa-codes" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      code: { type: "string", pattern: "^[0-9]{6}$" },
+                      recoveryCode: { type: "string" },
+                    },
+                    minProperties: 1,
+                    maxProperties: 1,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SessionsDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "self (session only)",
+    "x-fundus-events": ["session.reauthenticated", "session.reauthentication_failed", "session.revoked"],
+  },
+});
+
+/** `POST /auth/sessions/current/reauthenticate`: Confirm the current session with an authenticator or recovery code. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "reauthenticateCurrentSession",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: sessionsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, reauthenticateCurrentSessionHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: reauthenticateCurrentSessionRequestBodySchema,
+    });
+    return reauthenticateCurrentSessionHandler(readRequestContext(event), { headers, body });
+  },
+});

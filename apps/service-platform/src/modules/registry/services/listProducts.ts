@@ -1,6 +1,6 @@
 import { pageRowsInMemory, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListProductsQueryParameters } from "../../../generated/interfaces/ListProductsQueryParameters.ts";
+import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
 import { hasTenantPermission, holdsPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
@@ -18,7 +18,7 @@ import { productViewsOf } from "./productViewsOf.ts";
  */
 export async function listProducts(
   context: RequestContext,
-  query: ListProductsQueryParameters,
+  query: ListProductsQuery,
 ): Promise<ListPage<ProductView>> {
   const member = await hasTenantPermission(context, { permission: "member" });
   const now = new Date();

@@ -1,6 +1,6 @@
 import { pageRowsInMemory, parseFilters, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListLicensesQueryParameters } from "../../../generated/interfaces/ListLicensesQueryParameters.ts";
+import type { ListLicensesQuery } from "../interfaces/ListLicensesQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -19,7 +19,7 @@ import { licenseReaderOf } from "./licenseReaderOf.ts";
  */
 export async function listLicenses(
   context: RequestContext,
-  query: ListLicensesQueryParameters,
+  query: ListLicensesQuery,
 ): Promise<ListPage<License>> {
   const tenantId = requestTenantOf(context).id;
   const reader = await licenseReaderOf(context);

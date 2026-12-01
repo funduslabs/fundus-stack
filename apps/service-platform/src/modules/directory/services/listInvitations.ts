@@ -1,6 +1,6 @@
 import { parseFilters, parseInclude, readListPage } from "@fundusstack/server";
 import type { ListPage } from "@fundusstack/server";
-import type { ListInvitationsQueryParameters } from "../../../generated/interfaces/ListInvitationsQueryParameters.ts";
+import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
 import { hasTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -16,7 +16,7 @@ import { listInvitationRows } from "../repositories/listInvitationRows.ts";
  */
 export async function listInvitations(
   context: RequestContext,
-  query: ListInvitationsQueryParameters,
+  query: ListInvitationsQuery,
 ): Promise<ListPage<Invitation>> {
   const tenantId = requestTenantOf(context).id;
   parseInclude({ value: query.include, allowed: ["invitedBy"] });

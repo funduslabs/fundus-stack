@@ -1,4 +1,4 @@
-import type { UserTokenResponse } from "../../../generated/interfaces/UserTokenResponse.ts";
+import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { TokenResponseInput } from "../interfaces/TokenResponseInput.ts";
 import { signIdToken } from "./signIdToken.ts";

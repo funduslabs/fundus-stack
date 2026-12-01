@@ -1,0 +1,43 @@
+import { z } from "zod";
+import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+
+/**
+ * The customer's view of its tenant: same id, without the operator
+ * fields. The OpenAPI component `OrganizationsAttributes`; server-set
+ * members are read-only there and ignored in requests.
+ */
+export const organizationsAttributesSchema = z.object({
+  /** Display name of the organization. */
+  name: z.string().min(1).max(120).optional(),
+  /** Subdomain label of the organization's host. */
+  slug: z.string().optional(),
+  /** Host of the organization's origin. */
+  host: z.string().optional(),
+  /** Changed by operators only. */
+  status: z.enum(["active", "suspended"]).optional(),
+  /** Locale of mails and screens unless a user chooses another one. */
+  defaultLocale: z.enum(["en", "de"]).optional(),
+  /** Settings of the organization. */
+  settings: z
+    .object({
+      /** What happens to service accounts. */
+      serviceAccounts: z
+        .object({
+          /** What happens to a service account when its owner is deactivated; default `suspend`. */
+          onOwnerDeactivated: z.enum(["suspend", "keep"]).optional(),
+        })
+        .optional(),
+      /** Sign-in security. */
+      security: z
+        .object({
+          /** Every user who signs in with an email code needs an authenticator app; default `false`. */
+          mfaRequired: z.boolean().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  /** When the organization was created. */
+  createdAt: timestampSchema.optional(),
+  /** When the organization was last changed. */
+  updatedAt: timestampSchema.optional(),
+});

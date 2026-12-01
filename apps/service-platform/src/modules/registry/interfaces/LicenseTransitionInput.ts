@@ -1,4 +1,4 @@
-import type { LicensesUpdateDocument } from "../../../generated/interfaces/LicensesUpdateDocument.ts";
+import type { LicensesUpdateDocument } from "../../../shared/interfaces/LicensesUpdateDocument.ts";
 import type { ProductConfig } from "../../../shared/products/index.ts";
 import type { License } from "./License.ts";
 

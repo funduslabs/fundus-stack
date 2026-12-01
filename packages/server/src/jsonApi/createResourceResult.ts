@@ -1,4 +1,4 @@
-import type { OperationResult } from "../dispatcher/interfaces/OperationResult.ts";
+import type { OperationResult } from "../responses/interfaces/OperationResult.ts";
 import { applySparseFieldsets } from "./applySparseFieldsets.ts";
 import { computeEtag } from "./computeEtag.ts";
 import { createResourceDocument } from "./createResourceDocument.ts";

@@ -7,6 +7,7 @@ import {
   strictEqual,
 } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
+import { documentedSchemaOf } from "../apiCoverage/documentedSchemaOf.ts";
 import { formatExchange } from "../formatExchange.ts";
 import { interpolate } from "../http/interpolate.ts";
 import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
@@ -74,11 +75,12 @@ export function defineResponseSteps(): void {
     ok(operation, "The request matched no operation of the API document.");
     const documented = operation.responses[String(response.status)];
     ok(documented, `${operation.operationId} does not document the status ${response.status}.`);
-    if (documented.schema === undefined) {
+    const schema = documentedSchemaOf(documented, response.headers["content-type"]);
+    if (schema === undefined) {
       strictEqual(response.text, "", `${operation.operationId} ${response.status} has no documented body.`);
       return;
     }
-    const result = documented.schema.safeParse(response.json === undefined ? response.text : response.json);
+    const result = schema.safeParse(response.json === undefined ? response.text : response.json);
     ok(result.success, `The body does not match the documented schema: ${result.error?.message}`);
   });
 

@@ -1,6 +1,6 @@
-import type { ProductCredentialResponse } from "../../../generated/interfaces/ProductCredentialResponse.ts";
-import type { TokenRequestBody } from "../../../generated/interfaces/TokenRequestBody.ts";
-import type { UserTokenResponse } from "../../../generated/interfaces/UserTokenResponse.ts";
+import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
+import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
+import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { issueProductCredential, oauthError, readClientAuthentication } from "../../identity/index.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";

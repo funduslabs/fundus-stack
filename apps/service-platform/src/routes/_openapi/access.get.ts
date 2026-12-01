@@ -1,0 +1,357 @@
+import { defineHandler, defineRouteMeta } from "nitro";
+import { answerNotFound } from "../../http/answerNotFound.ts";
+
+// The OpenAPI components only the operations of the module `access` use
+// (see `components.get.ts`); zod twins in `src/modules/access/schemas/`.
+defineRouteMeta({
+  openAPI: {
+    tags: ["internal"],
+    summary: "Carrier of the OpenAPI components of the module access; always 404",
+    $global: {
+      components: {
+        schemas: {
+          AssigneeIdentifier: {
+            type: "object",
+            required: ["type", "id"],
+            properties: {
+              type: { type: "string", enum: ["users", "teams", "service-accounts"] },
+              id: { $ref: "#/components/schemas/Id" },
+              meta: { $ref: "#/components/schemas/AssignmentMeta" },
+            },
+          },
+          AssigneeLinkageDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/AssigneeIdentifier" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
+          RolesAttributes: {
+            type: "object",
+            properties: {
+              name: { type: "string", minLength: 1, maxLength: 120 },
+              description: { type: "string", maxLength: 500 },
+              builtIn: {
+                type: ["string", "null"],
+                enum: ["owner", "admin", "member", null],
+                description:
+                  "`owner` holds every permission and cannot be changed. `admin` and `member` can change their permissions but not their name. `member` is held by every active user. Null: a custom role.",
+                readOnly: true,
+              },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          Roles: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "roles" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/RolesAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+              relationships: {
+                type: "object",
+                properties: {
+                  permissions: {
+                    $ref: "#/components/schemas/ToMany",
+                    description: "Links to `permissions`.",
+                  },
+                  assignees: {
+                    $ref: "#/components/schemas/ToMany",
+                    description:
+                      "Links to `users`, `teams`, `service-accounts`; read-only, only `links.related`.",
+                    readOnly: true,
+                  },
+                },
+              },
+            },
+          },
+          RolesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Roles" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          RolesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Roles" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          RolesCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "roles" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 120 },
+                      description: { type: "string", maxLength: 500 },
+                    },
+                    required: ["name"],
+                  },
+                  relationships: {
+                    type: "object",
+                    properties: { permissions: { $ref: "#/components/schemas/PermissionLinkageDocument" } },
+                  },
+                },
+              },
+            },
+          },
+          RolesUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id"],
+                properties: {
+                  type: { const: "roles" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 120 },
+                      description: { type: "string", maxLength: 500 },
+                    },
+                  },
+                  relationships: {
+                    type: "object",
+                    properties: {
+                      permissions: {
+                        $ref: "#/components/schemas/PermissionLinkageDocument",
+                        description: "Replaces the role's whole set of permissions.",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          PermissionsAttributes: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "Label in the caller's locale.", readOnly: true },
+              description: { type: "string", readOnly: true },
+              namespace: {
+                type: "string",
+                description: "`platform` or the product's namespace.",
+                examples: ["platform", "mcp_gateway"],
+                readOnly: true,
+              },
+            },
+          },
+          Permissions: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "permissions" },
+              id: { $ref: "#/components/schemas/PermissionId" },
+              attributes: { $ref: "#/components/schemas/PermissionsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+              relationships: {
+                type: "object",
+                properties: {
+                  product: {
+                    $ref: "#/components/schemas/ToOne",
+                    description: "Links to `products`; null for platform permissions.",
+                  },
+                  assignees: {
+                    $ref: "#/components/schemas/ToMany",
+                    description:
+                      "Links to `users`, `teams`, `service-accounts` holding it directly; read-only, only `links.related`.",
+                    readOnly: true,
+                  },
+                },
+              },
+            },
+          },
+          PermissionsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Permissions" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          PermissionsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Permissions" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          SubjectRef: {
+            type: "string",
+            pattern: "^[a-z0-9_/]+:[A-Za-z0-9_|=+-]+(#[a-z0-9_]+)?$",
+            description: "`<type>:<id>` or `<type>:<id>#<relation>`.",
+            examples: ["user:usr_1", "team:tea_1#member"],
+          },
+          EvaluationItem: {
+            type: "object",
+            required: ["resource", "permission"],
+            properties: {
+              resource: { $ref: "#/components/schemas/ObjectRef" },
+              permission: { type: "string", pattern: "^[a-z0-9_]+$" },
+              subject: { $ref: "#/components/schemas/SubjectRef", description: "Defaults to the caller." },
+            },
+          },
+          EvaluationRequest: {
+            type: "object",
+            required: ["items"],
+            properties: {
+              items: {
+                type: "array",
+                minItems: 1,
+                maxItems: 500,
+                items: { $ref: "#/components/schemas/EvaluationItem" },
+              },
+            },
+          },
+          EvaluationResult: {
+            type: "object",
+            required: ["results"],
+            properties: {
+              results: {
+                type: "array",
+                description: "One per item, in the order of `items`.",
+                items: {
+                  type: "object",
+                  required: ["allowed"],
+                  properties: { allowed: { type: "boolean" } },
+                },
+              },
+            },
+          },
+          AuthorizedResourcesList: {
+            type: "object",
+            required: ["resourceIds", "links"],
+            properties: {
+              resourceIds: { type: "array", items: { type: "string" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
+          Relationship: {
+            type: "object",
+            required: ["resource", "relation", "subject"],
+            properties: {
+              resource: { $ref: "#/components/schemas/ObjectRef" },
+              relation: { type: "string", pattern: "^[a-z0-9_]+$" },
+              subject: { $ref: "#/components/schemas/SubjectRef" },
+              expiresAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description: "Optional expiring relationship.",
+              },
+            },
+          },
+          RelationshipsList: {
+            type: "object",
+            required: ["relationships", "links"],
+            properties: {
+              relationships: { type: "array", items: { $ref: "#/components/schemas/Relationship" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
+          RelationshipUpdate: {
+            type: "object",
+            required: ["operation", "relationship"],
+            properties: {
+              operation: { type: "string", enum: ["touch", "create", "delete"] },
+              relationship: { $ref: "#/components/schemas/Relationship" },
+            },
+          },
+          RelationshipsPatch: {
+            type: "object",
+            required: ["updates"],
+            properties: {
+              updates: {
+                type: "array",
+                minItems: 1,
+                maxItems: 1000,
+                items: { $ref: "#/components/schemas/RelationshipUpdate" },
+              },
+            },
+          },
+        },
+        responses: {
+          AuthzBadRequest: {
+            description: "Invalid query parameters or body (`code`: `invalid_request`).",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+          },
+          AuthzForbidden: {
+            description:
+              "Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`).",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+          },
+          AuthzConflict: {
+            description:
+              "A `create` update names a relationship that exists; nothing was written (`code`: `conflict`).",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+          },
+          RelationshipsWritten: {
+            description: "Written.",
+            headers: { "Fundus-ZedToken": { $ref: "#/components/headers/FundusZedToken" } },
+          },
+        },
+        parameters: {
+          AuthzPageSize: {
+            name: "page[size]",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
+          },
+          Consistency: {
+            name: "Fundus-Consistency",
+            in: "header",
+            schema: { type: "string", pattern: "^(full|at-least-as-fresh=.+)$" },
+            description:
+              "Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`.",
+          },
+          RelationshipResourceType: {
+            name: "filter[resourceType]",
+            in: "query",
+            schema: { type: "string", pattern: "^[a-z0-9_/]+$" },
+          },
+          RelationshipResourceTypeRequired: {
+            name: "filter[resourceType]",
+            in: "query",
+            required: true,
+            schema: { type: "string", pattern: "^[a-z0-9_/]+$" },
+          },
+          RelationshipResourceId: { name: "filter[resourceId]", in: "query", schema: { type: "string" } },
+          RelationshipRelation: { name: "filter[relation]", in: "query", schema: { type: "string" } },
+          RelationshipSubject: {
+            name: "filter[subject]",
+            in: "query",
+            schema: { $ref: "#/components/schemas/SubjectRef" },
+          },
+        },
+        headers: {
+          FundusZedToken: {
+            schema: { type: "string" },
+            description:
+              "ZedToken of the write. Store it with the resource and send it as `Fundus-Consistency: at-least-as-fresh=<ZedToken>` on later checks.",
+          },
+        },
+      },
+    },
+  },
+});
+
+/** Answers like an unknown path: this route only carries the components above. */
+export default defineHandler(answerNotFound);

@@ -1,0 +1,52 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  listTeamMembersHandler,
+  listTeamMembersPathSchema,
+  listTeamMembersQuerySchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listTeamMembers",
+    tags: ["teams"],
+    summary: "List team members (linkage)",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ToMany" } } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.view_directory",
+  },
+});
+
+/** `GET /organization/teams/{id}/relationships/members`: List team members (linkage). */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listTeamMembers",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: toManySchema } }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, listTeamMembersPathSchema);
+    const query = await readValidatedQuery(event, { schema: listTeamMembersQuerySchema });
+    return listTeamMembersHandler(readRequestContext(event), { path, query });
+  },
+});

@@ -1,5 +1,9 @@
-import { applySparseFieldsets, createResourceDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createResourceDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import {
   requestedIncludes,
   singleUserIncludes,
@@ -7,12 +11,14 @@ import {
   userIncludesOf,
 } from "../../directory/index.ts";
 import { readMe } from "../services/readMe.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetMeRequest } from "../interfaces/GetMeRequest.ts";
 
 /**
  * `GET /auth/me`: the calling user, with its teams, roles, permissions and
  * effective permissions as `include` asks.
  */
-export const getMeHandler: OperationHandler<"getMe"> = async (context, input) => {
+export async function getMeHandler(context: RequestContext, input: GetMeRequest): Promise<OperationResult> {
   const user = await readMe(context);
   const includes = await userIncludesOf(context, {
     users: [user],
@@ -33,4 +39,4 @@ export const getMeHandler: OperationHandler<"getMe"> = async (context, input) =>
       included: includes.included,
     }),
   };
-};
+}

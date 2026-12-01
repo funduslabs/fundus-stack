@@ -1,0 +1,61 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  removeTeamMembersHandler,
+  removeTeamMembersPathSchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "removeTeamMembers",
+    tags: ["teams"],
+    summary: "Remove members from a team",
+    description:
+      "Members not in the team are ignored. Emits one `team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ToMany" } } },
+    },
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_teams",
+    "x-fundus-events": ["team.member_removed"],
+  },
+});
+
+/** `DELETE /organization/teams/{id}/relationships/members`: Remove members from a team. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "removeTeamMembers",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, removeTeamMembersPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: toManySchema,
+    });
+    return removeTeamMembersHandler(readRequestContext(event), { path, body });
+  },
+});

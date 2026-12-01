@@ -1,12 +1,16 @@
-import { createResourceResult } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toInvitationResource } from "../mappers/toInvitationResource.ts";
 import { createInvitation } from "../services/createInvitation.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { CreateInvitationRequest } from "../interfaces/CreateInvitationRequest.ts";
 
 /**
  * `POST /organization/invitations`: invites someone by email.
  */
-export const createInvitationHandler: OperationHandler<"createInvitation"> = async (context, input) => {
+export async function createInvitationHandler(
+  context: RequestContext,
+  input: CreateInvitationRequest,
+): Promise<OperationResult> {
   const invitation = await createInvitation(context, { document: input.body });
   return createResourceResult({ status: 201, resource: toInvitationResource(context, invitation) });
-};
+}

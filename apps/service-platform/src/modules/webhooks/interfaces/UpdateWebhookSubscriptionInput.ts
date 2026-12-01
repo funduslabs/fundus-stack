@@ -1,4 +1,4 @@
-import type { WebhookSubscriptionsUpdateDocument } from "../../../generated/interfaces/WebhookSubscriptionsUpdateDocument.ts";
+import type { WebhookSubscriptionsUpdateDocument } from "./WebhookSubscriptionsUpdateDocument.ts";
 
 /**
  * What `PATCH /webhook/subscriptions/{id}` asks for.

@@ -1,14 +1,19 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { acceptInvitation } from "../services/acceptInvitation.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { AcceptInvitationRequest } from "../interfaces/AcceptInvitationRequest.ts";
 
 /**
  * `POST /auth/invitations/accept`: accepts an invitation and signs the new user in.
  */
-export const acceptInvitationHandler: OperationHandler<"acceptInvitation"> = async (context, input) => {
+export async function acceptInvitationHandler(
+  context: RequestContext,
+  input: AcceptInvitationRequest,
+): Promise<OperationResult> {
   const outcome = await acceptInvitation(context, {
     token: input.body.token,
     displayName: input.body.displayName,
   });
   return toSignInResult(context, { outcome, status: 201 });
-};
+}

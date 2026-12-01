@@ -1,0 +1,89 @@
+import { jsonApiMediaType, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  listWebhookDeliveriesHandler,
+  listWebhookDeliveriesQuerySchema,
+  webhookDeliveriesListDocumentSchema,
+} from "../../../../../../modules/webhooks/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listWebhookDeliveries",
+    tags: ["webhooks"],
+    summary: "List deliveries of the last 30 days",
+    description:
+      "The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Without `platform.manage_webhooks` the list is empty. Default order: newest first.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "filter[subscription]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      {
+        name: "filter[status]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      {
+        name: "filter[eventType]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `createdAt`.",
+      },
+      {
+        name: "include",
+        in: "query",
+        schema: { type: "string" },
+        description: "Relationships: `subscription`.",
+      },
+      { name: "fields[webhook-deliveries]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/WebhookDeliveriesListDocument" },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_webhooks",
+  },
+});
+
+/** `GET /webhook/deliveries`: List deliveries of the last 30 days. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listWebhookDeliveries",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: webhookDeliveriesListDocumentSchema },
+    }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: listWebhookDeliveriesQuerySchema });
+    return listWebhookDeliveriesHandler(readRequestContext(event), { query });
+  },
+});

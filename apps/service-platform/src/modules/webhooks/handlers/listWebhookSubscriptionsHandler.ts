@@ -1,15 +1,21 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createCollectionDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
 import { listWebhookSubscriptions } from "../services/listWebhookSubscriptions.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookSubscriptionsRequest.ts";
 
 /**
  * `GET /webhook/subscriptions`: a page of the organization's subscriptions.
  */
-export const listWebhookSubscriptionsHandler: OperationHandler<"listWebhookSubscriptions"> = async (
-  context,
-  input,
-) => {
+export async function listWebhookSubscriptionsHandler(
+  context: RequestContext,
+  input: ListWebhookSubscriptionsRequest,
+): Promise<OperationResult> {
   const page = await listWebhookSubscriptions(context, input.query);
   const fieldsets = parseFieldsets(input.query);
   return {
@@ -23,4 +29,4 @@ export const listWebhookSubscriptionsHandler: OperationHandler<"listWebhookSubsc
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

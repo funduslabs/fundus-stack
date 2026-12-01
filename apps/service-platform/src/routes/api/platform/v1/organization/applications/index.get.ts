@@ -1,0 +1,67 @@
+import { jsonApiMediaType, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  applicationsListDocumentSchema,
+  listApplicationsHandler,
+  listApplicationsQuerySchema,
+} from "../../../../../../modules/oauth/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listApplications",
+    tags: ["applications"],
+    summary: "List the applications registered in the organization",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "filter[status]",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated values match any.",
+      },
+      { name: "filter[search]", in: "query", schema: { type: "string", minLength: 2 } },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description:
+          "Comma-separated, `-` for descending. Fields: `clientName`, `registeredAt`, `lastUsedAt`.",
+      },
+      { name: "fields[applications]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ApplicationsListDocument" } },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_applications",
+  },
+});
+
+/** `GET /organization/applications`: List the applications registered in the organization. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listApplications",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: applicationsListDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: listApplicationsQuerySchema });
+    return listApplicationsHandler(readRequestContext(event), { query });
+  },
+});

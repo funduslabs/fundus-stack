@@ -2,6 +2,14 @@
   "$schema": "https://turborepo.com/schema.json",
   "extends": ["//"],
   "tasks": {
+    "openapi:export": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "openapi:check": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "test": {
       "dependsOn": ["build"],
       "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*"],

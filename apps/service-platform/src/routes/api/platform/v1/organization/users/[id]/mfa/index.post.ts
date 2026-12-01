@@ -1,0 +1,99 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  createUserMfaFactorHandler,
+  createUserMfaFactorHeadersSchema,
+  createUserMfaFactorPathSchema,
+  createUserMfaFactorResponse201Schema,
+  mfaFactorsCreateDocumentSchema,
+} from "../../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createUserMfaFactor",
+    tags: ["mfa"],
+    summary: "Add an authenticator app for yourself",
+    description:
+      "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/MfaFactorsCreateDocument" } },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: {
+          "application/vnd.api+json": {
+            schema: {
+              allOf: [
+                { $ref: "#/components/schemas/MfaFactorsDocument" },
+                {
+                  type: "object",
+                  required: ["meta"],
+                  properties: { meta: { $ref: "#/components/schemas/SecretMeta" } },
+                },
+              ],
+            },
+          },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/ReauthenticationRequired" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "self (session only)",
+    "x-fundus-events": ["mfa_factor.created"],
+  },
+});
+
+/** `POST /organization/users/{id}/mfa`: Add an authenticator app for yourself. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createUserMfaFactor",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": {
+        contentType: jsonApiMediaType,
+        schema: createUserMfaFactorResponse201Schema,
+        headers: ["ETag"],
+      },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, createUserMfaFactorPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createUserMfaFactorHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: mfaFactorsCreateDocumentSchema,
+    });
+    return createUserMfaFactorHandler(readRequestContext(event), { path, headers, body });
+  },
+});

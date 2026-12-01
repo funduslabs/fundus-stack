@@ -1,7 +1,7 @@
 Feature: Content negotiation
-  The dispatcher checks `Accept` against the media type of the operation's
-  success response (406) and `Content-Type` against the documented request
-  body (415) before it validates anything else.
+  Every operation checks `Accept` against the media type of its success
+  response (406) and `Content-Type` against the documented request body
+  (415) before it validates anything else.
 
   Background:
     Given a tenant "acme"

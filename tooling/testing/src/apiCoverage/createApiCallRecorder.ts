@@ -5,18 +5,22 @@ import { compileOperationPatterns } from "./compileOperationPatterns.ts";
 import type { ApiCall } from "./interfaces/ApiCall.ts";
 import type { ApiCallRecorder } from "./interfaces/ApiCallRecorder.ts";
 import type { ApiCoverageInput } from "./interfaces/ApiCoverageInput.ts";
+import type { OperationPattern } from "./interfaces/OperationPattern.ts";
+import { readApiOperations } from "./readApiOperations.ts";
 
 /**
  * Creates the recorder the step layer calls for every response (ADR
- * G-0013 §3.4): it finds the operation of the route table the request
- * addressed (same method, path matching the template under one of its
- * servers; none for system endpoints and unknown routes) and appends the
- * operation and status to this process's file in `api/`.
+ * G-0013 §3.4): it finds the operation of the service's OpenAPI document
+ * the request addressed (same method, path matching the template; none for
+ * system endpoints and unknown routes) and appends the operation and status
+ * to this process's file in `api/`. The document is the one the run saved
+ * with `saveOpenApiDocument`, read at the first call.
  */
 export function createApiCallRecorder(input: ApiCoverageInput): ApiCallRecorder {
-  const patterns = compileOperationPatterns(input.operations);
   const directory = apiCallsDirectoryOf(input.coverageDirectory);
+  let patterns: readonly OperationPattern[] | undefined;
   return (call) => {
+    patterns ??= compileOperationPatterns(readApiOperations(input.coverageDirectory));
     const pathname = call.path.split("?")[0] ?? call.path;
     const operation = patterns.find(
       (candidate) =>

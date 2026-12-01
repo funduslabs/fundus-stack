@@ -1,11 +1,11 @@
 import type { ReadRelationshipsFilter } from "@fundusstack/authz";
-import type { ListRelationshipsQueryParameters } from "../../../generated/interfaces/ListRelationshipsQueryParameters.ts";
+import type { ListRelationshipsQuery } from "../interfaces/ListRelationshipsQuery.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 
 /**
  * The SpiceDB filter of the `filter[…]` parameters of the relationship list.
  */
-export function relationshipFilterOf(query: ListRelationshipsQueryParameters): ReadRelationshipsFilter {
+export function relationshipFilterOf(query: ListRelationshipsQuery): ReadRelationshipsFilter {
   const subject =
     query["filter[subject]"] === undefined ? undefined : toSubjectReference(query["filter[subject]"]);
   return {

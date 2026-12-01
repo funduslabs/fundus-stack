@@ -1,6 +1,6 @@
-import type { OperationDefinition } from "@fundusstack/server";
 import type { ApiCall } from "./interfaces/ApiCall.ts";
 import type { ApiCoverage } from "./interfaces/ApiCoverage.ts";
+import type { ApiOperation } from "./interfaces/ApiOperation.ts";
 import type { OperationCoverage } from "./interfaces/OperationCoverage.ts";
 
 /** A status code the gate counts; `default` and ranges like `4XX` are not counted. */
@@ -10,12 +10,12 @@ const COUNTED_STATUS = /^\d{3}$/;
 const NOT_IMPLEMENTED = "501";
 
 /**
- * Compares the recorded calls with the route table: per operation the
+ * Compares the recorded calls with the operations of the OpenAPI document: per operation the
  * documented statuses that were hit and missed, the statuses received that
  * the document does not list, and whether the operation is built yet.
  */
 export function computeApiCoverage(
-  operations: Readonly<Record<string, OperationDefinition>>,
+  operations: readonly ApiOperation[],
   calls: readonly ApiCall[],
 ): ApiCoverage {
   const received = new Map<string, Set<string>>();
@@ -25,7 +25,7 @@ export function computeApiCoverage(
     statuses.add(String(call.status));
     received.set(call.operationId, statuses);
   }
-  const coverage = Object.values(operations).map((operation): OperationCoverage => {
+  const coverage = operations.map((operation): OperationCoverage => {
     const statuses = received.get(operation.operationId) ?? new Set<string>();
     const documented = Object.keys(operation.responses).filter((status) => COUNTED_STATUS.test(status));
     const hit = documented.filter((status) => statuses.has(status));

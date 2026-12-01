@@ -1,31 +1,55 @@
 # @fundusstack/service-platform
 
 The platform monolith: identity, tenants, the authorisation API, the registry,
-webhooks and realtime events. Its API is the hand-written OpenAPI document
-[`openapi/v1.yaml`](./openapi/v1.yaml) (ADR 0010); the service is built from
-it, spec first ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md)).
+webhooks and realtime events. It is built code first on Nitro file routing
+([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md)):
+zod schemas in the modules validate every input and give the types, each
+operation is one route file, and Nitro produces the OpenAPI document from
+the routes' metadata. The exported snapshot
+[`openapi/v1.json`](./openapi/v1.json) is the contract (ADR 0010).
 
-## Generated contract
+## Contract
 
-`scripts/generateContract.ts` runs the contract generator of
-`@fundusstack/server/contract`, which reads the document and writes
-`src/generated/`:
+Every route in `src/routes/` declares its part of the contract with
+`defineRouteMeta({ openAPI: { operationId, tags, parameters, requestBody,
+responses, security, "x-fundus-permission", "x-fundus-events" } })`. Nitro
+reads it statically, so it holds literals only: a reference to a zod schema
+or a `z.toJSONSchema()` call becomes `undefined`. The OpenAPI schemas are
+therefore written by hand next to the zod schemas of the module; keep both
+in step.
 
-| Path            | Contents                                                                                                  |
-| --------------- | --------------------------------------------------------------------------------------------------------- |
-| `schemas/`      | One zod schema per component schema, parameter set (path, query, header) and inline body or response      |
-| `interfaces/`   | One `z.infer` type per schema, plus `OperationId`; `OperationDefinition` comes from `@fundusstack/server` |
-| `operations.ts` | The route table: per `operationId` method, path, servers, permission, events, security, schemas, statuses |
+| Check               | What it catches                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Response validation | On in the test configuration: every successful response is validated against the operation's zod schema   |
+| OpenAPI snapshot    | `pnpm openapi:check` (CI) exports `/_openapi.json` to `openapi/v1.json` and fails on a diff               |
+| Route metadata      | The export fails when an operation has no `operationId` or tag, or an `operationId` is used twice         |
+| API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario |
+
+The document is served at `/_openapi.json` (`experimental.openAPI`,
+`openAPI.production: "runtime"`); statuses every operation can answer are
+described once in `openAPI.meta.description` in `nitro.config.ts`. Nitro
+sets the document's `servers` to one local server, but keeps the
+`servers` of each operation: every route lists the hosts that serve it
+(`https://{tenantHost}`, `https://{baseHost}`), and its path in the
+document is the full path (`/api/platform/v1/…`, `/.well-known/…`).
+Operations without parameters get `parameters: []` from Nitro.
 
 ```bash
-pnpm generate          # regenerate after changing openapi/v1.yaml
-pnpm generate:check    # regenerate and fail if src/generated differs from what is committed (runs in CI)
+pnpm openapi:export    # after `pnpm build`: writes openapi/v1.json
+pnpm openapi:check     # export, then fail on a diff (turbo builds first)
 ```
 
-The generated files are committed and never edited by hand. The generator
-supports only the OpenAPI and JSON Schema constructs the documents use and
-fails with the location of anything else; extend it in `@fundusstack/server`
-when the document needs more.
+`scripts/exportOpenApi.ts` starts the built service with a configuration
+whose PostgreSQL, SpiceDB and Valkey cannot be reached (the document needs
+none of them), fetches `/_openapi.json` and stops it again. The snapshot
+leaves out every path starting with `/_` (Nitro's `/_openapi.json` and the
+component carriers); every other path is a route and must have an
+`operationId` and a tag. It replaces Nitro's local server with
+`https://{tenantHost}`, and sorts paths and component names; the file is
+then formatted with `oxfmt`. Commit `openapi/v1.json` with every change to
+route metadata: the diff is the contract change reviewers see. Nitro does
+not carry the document-level `security`, `tags` (with their descriptions)
+or `info.license`; every operation states its own security.
 
 ## Running the service
 
@@ -47,13 +71,21 @@ becomes ready once it has migrated the database, read the products'
 manifests and written the composed SpiceDB schema (retried every
 `durations.startRetry`).
 
-| Endpoint                               | Answer                                                   |
-| -------------------------------------- | -------------------------------------------------------- |
-| `GET /health/live`                     | `200 {"status":"pass"}` while the process runs           |
-| `GET /health/ready`                    | `200` when every readiness check passes, `503` otherwise |
-| `GET /version`                         | name, version and API versions                           |
-| `/api/platform/v1/…`, `/.well-known/…` | the operations of `openapi/v1.yaml`                      |
-| `/api/<slug>/…`                        | the proxy to the product `<slug>` of `platform.products` |
+| Endpoint                               | Answer                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /health/live`                     | `200 {"status":"pass"}` while the process runs (`getLiveness`)            |
+| `GET /health/ready`                    | `200` when every readiness check passes, `503` otherwise (`getReadiness`) |
+| `GET /version`                         | name, version and API versions (`getVersion`)                             |
+| `/api/platform/v1/…`, `/.well-known/…` | the operations of the route files in `src/routes/`                        |
+| `GET /_openapi.json`                   | the OpenAPI document Nitro builds from the route metadata                 |
+| `/api/<slug>/…`                        | the proxy to the product `<slug>` of `platform.products`, any method      |
+
+Health and version are routes like the API operations (tag `system`), but
+without tenant, authentication or rate limit, on every host. The proxy is
+a Nitro middleware (`src/middleware/04.proxy.ts`), not a route, so it is
+not in the API document: it forwards to the products' own APIs. An unknown
+path is `404` `not_found`; another method of a known path is `405`
+`method_not_allowed` with `Allow` (Nitro's router), both as JSON:API.
 
 ## Data and isolation
 
@@ -67,7 +99,7 @@ ADR G-0011 §5, §7 and §8, built in `src/shared/` and used by every module.
 | Tenant work       | A service runs every state change in `withTenantTransaction(context, { tenantId, work })` (`src/shared/database/`), which sets `app.tenant_id` for the transaction. Repositories get the `TenantTransaction` and still filter by `tenantId`.                                                                                                                                                                                             |
 | Outbox            | Inside the same transaction: `emitEvent(transaction, { type, actor, data })`, `enqueueRelationshipWrite(transaction, { updates })`, `enqueueRelationshipDelete(transaction, { filter })` (`src/shared/outbox/`). The dispatcher of every replica claims due messages (`FOR UPDATE SKIP LOCKED`, lease `durations.outboxLease`), retries with backoff (`durations.outboxRetry`, doubled) and sets them `dead` after `outbox.maxAttempts`. |
 | SpiceDB           | `@fundusstack/authz`: `checkPermission`, `checkBulkPermissions`, `lookupResources`, `writeRelationships`, `deleteRelationships` with ZedTokens and `Consistency`. The schema (`src/shared/authorization/composeSchema.ts`: base schema plus product fragments) is written at start and when manifests change.                                                                                                                            |
-| Tenant resolution | `resolveTenantMiddleware`: `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                             |
+| Tenant resolution | `servesServers` (route middleware): `<slug>.<baseDomain>` is a tenant host (`context.tenant`), `baseDomain` the base host (`tenancy.mode: multi`); in `single` mode the host of `baseUrl` is both. An operation answers only on the hosts its `servers` list; anything else is `404`.                                                                                                                                                    |
 
 ## Authorisation, events and webhooks
 
@@ -95,7 +127,7 @@ ADR G-0011 §3.4, §6.6, §7.2 and ADR G-0012 §4, §5, §12, built in
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Registration      | `platform.products[]`: `slug`, `origin`, `secret` (client credentials), `plans` (`id`, `name`, `trialDays`, `limits`), `defaultPlan`, `rateLimits.{perTenant, perCredential}`. At start and every `durations.manifestRefresh` the registry reads `<origin>/fundus-manifest.json` (`durations.manifestTimeout`): `available`, `incompatible` (invalid, other platform major, definitions outside `<namespace>/` or without `relation tenant`) or `unreachable`. The last fitting manifest is kept in `registry_product`.                                                                                                                                                                                                                                                                                                                                             |
 | Licenses          | `registry_license`, one per tenant and product. Self-service `POST /organization/licenses` (`platform.manage_licenses`): `trial` with trial days, else `active`; access (`trial`, `active`, `cancelled` before `endsAt`) is `tenant#licensed_<namespace>@product:<slug>`. Cancelling without `endsAt` expires at once (`dataRetainedUntil` = `licensing.dataRetentionDays`). Operators (`/tenants/{id}/licenses`, `src/modules/operator/`) give licenses (`source: operator`, `trialEndsAt`, `endsAt`, `limits`), suspend them and lift suspensions. The license sweeper (`startLicenseSweeper`, one per replica, every `durations.licenseSweep`) finds licenses of every tenant whose trial or term ended under the `license_sweeper` policy, expires them (`license.expired`, access removed) and emits `license.data_purge_due` once `dataRetainedUntil` passed. |
-| Proxy             | `proxyMiddleware` for `/api/<slug>/…`: tenant host, session or bearer token (`401`), known product (`404`), rate limits per tenant and credential (`429`), `available` (`503`), license (`403 product_not_licensed`), `<namespace>.use` and manifest route permission (`403 permission_missing`), product JWT, `traceparent`, `X-Request-Id`, forward within `durations.proxyTimeout` (`502`, `504`).                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Proxy             | `proxyMiddleware` (Nitro middleware) for `/api/<slug>/…` with any method: tenant host, session or bearer token (`401`), known product (`404`), rate limits per tenant and credential (`429`), `available` (`503`), license (`403 product_not_licensed`), `<namespace>.use` and manifest route permission (`403 permission_missing`), product JWT, `traceparent`, `X-Request-Id`, forward within `durations.proxyTimeout` (`502`, `504`).                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Product JWT       | RS256, `iss` tenant issuer, `aud` slug, `sub`, `principalType`, `tenantId`, `jti`, 60 s. Keys in `signing_key` (private part encrypted with `platform.signingKeys.encryptionKey`), rotated every `durations.signingKeyRotation`, published twice `durations.jwksMaxAge` before signing and after (plus 5 min); `GET /auth/oauth/jwks`, found through `/.well-known/oauth-authorization-server`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Product principal | `productJwt` bearer: a product credential (`POST /auth/oauth/token`, client credentials, `aud: platform`, `sub: product:<slug>`, 5 min, needs a license in any status) or the product JWT forwarded by its product (acts as the caller). Products write and delete relationships of their namespace and tenant (`PATCH`/`DELETE /authz/relationships`), read their licenses and deliver events (`POST /events`, credential only, recorded in `events_received_event`, forwarded through the outbox).                                                                                                                                                                                                                                                                                                                                                                |
 
@@ -112,9 +144,9 @@ authenticator apps), `src/modules/directory/` (users, invitations) and
 | Sign-in        | Passwordless: a 6-digit code by mail (`scrypt`-hashed), valid `durations.signInCode`, `signIn.maxAttempts` wrong codes, `signIn.maxResends` resends every `durations.signInCodeResend`, `rateLimits.signInsPerAddress` per `durations.signInAddressWindow`. A sign-in is bound to its browser by `fundus_sign_in`; another client gets `404`. An address that cannot sign in gets the same answers.                                                                                                                                                                                                                                                                         |
 | MFA            | TOTP (RFC 6238, 30 s, one step of drift, no step twice) on `node:crypto`; secrets encrypted with `platform.mfa.encryptionKey` (AES-256-GCM); 10 recovery codes per app, SHA-256-hashed. Required for operators, break-glass users and tenants with `settings.security.mfaRequired`.                                                                                                                                                                                                                                                                                                                                                                                         |
 | Sessions       | Opaque token in `fundus_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, host-only), SHA-256-hashed in `identity_session`, valid `durations.session`. A session is looked up in the tenant of the host, so a cookie of another tenant is `401`. `reauthenticate` revokes the session after `sessions.maxReauthenticationFailures` wrong codes.                                                                                                                                                                                                                                                                                                                               |
-| Authentication | `authenticationMiddleware` reads the `security` of the operation: public operations run without a principal; otherwise the user session or a bearer token (tenant host) or the operator session (base host) sets `context.principal`, else `401`.                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Authentication | `requireAuthentication` (route middleware) takes the `security` of the operation: public operations run without a principal; otherwise the user session or a bearer token (tenant host) or the operator session (base host) sets `context.principal`, else `401`.                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Tokens         | Personal access tokens (`fpat_…`, users, for themselves only) and API tokens (`fsat_…`, service accounts): 32 random bytes, SHA-256-hashed in `identity_token`, the secret only in `meta.secret` of the `201`. Optional expiry, at most `tokens.maxLifetime` when set; `lastUsedAt` every `durations.tokenActivity`. A token stops working at once when revoked or expired, or when its user is deactivated or its service account suspended, expired or deleted; the outbox then revokes it for good (`token.revoked`).                                                                                                                                                    |
-| Rate limits    | `rateLimitMiddleware`: `rateLimits.requestsPerClient` per client address and `durations.rateLimitWindow` (`429` with `Retry-After`, `RateLimit`, `RateLimit-Policy`). The client address is the socket, or `X-Forwarded-For` behind `http.trustedProxies`. Counted in memory per replica.                                                                                                                                                                                                                                                                                                                                                                                   |
+| Rate limits    | `rateLimit` (route middleware): `rateLimits.requestsPerClient` per client address and `durations.rateLimitWindow` (`429` with `Retry-After`, `RateLimit`, `RateLimit-Policy`). The client address is the socket, or `X-Forwarded-For` behind `http.trustedProxies`. Counted in memory per replica.                                                                                                                                                                                                                                                                                                                                                                          |
 
 ## Testing
 
@@ -134,7 +166,7 @@ images, later runs start in a few seconds.
 | ------------------------------- | --------------------------------------------------------------------------------------- |
 | `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                |
 | `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)  |
-| `features/system/`              | Health and version, outside the API document                                            |
+| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                |
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers  |
 | `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package |
 | `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS) and webhook receiver             |
@@ -167,32 +199,118 @@ replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
 **API coverage gate** (`test/coverage/checkApiCoverage.ts`, with
-`checkApiCoverage` of `@fundusstack/testing`): every response of a scenario
-is recorded as operation, path template and status, and compared with
-`src/generated/operations.ts`. Every documented status of every operation
+`checkApiCoverage` of `@fundusstack/testing`): once the service runs,
+`startEnvironment` saves its `/_openapi.json` to `coverage/openapi.json`
+(`saveOpenApiDocument`). Every response of a scenario is recorded as
+method, path and status and mapped to an operation with the path
+templates of that document (`test/coverage/recordApiCall.ts`); after the
+run the gate compares the recorded statuses with the documented responses
+of the same document (`$ref` responses resolved; paths starting with `/_`
+left out). So the gate checks the build under test, not
+the committed snapshot, which `pnpm openapi:check` keeps in step. Tests
+import nothing from `src/`. Every documented status of every operation
 must be hit, or the run fails (ADR G-0013 §3.4; `default` and ranges are not
 counted, there is no exception list). The report also lists statuses
 received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
 
+## Adding an operation
+
+The template for a new operation is
+`src/routes/api/platform/v1/organization.get.ts` (`getOrganization`):
+
+1. **Route file** at the full URL with Nitro's names:
+   `src/routes/api/platform/v1/<path>.<method>.ts`, `[id]` for `{id}`,
+   `index.get.ts` for a collection (`/.well-known/…` at the root). Another
+   method of the path answers `405` with `Allow` on its own.
+2. **zod schemas** in `src/modules/<module>/schemas/` (shared ones such as
+   `idSchema` in `src/shared/schemas/`), one per file, named after the
+   OpenAPI component (`OrganizationsDocument` → `organizationsDocumentSchema`)
+   or the operation (`listTeamsQuerySchema`, `updateTeamPathSchema`), and
+   exported from the module's `index.ts`. Query, path and header strings
+   are coerced by the schema (`z.coerce.number().int()`, `z.stringbool()`).
+   Types are inferred in `interfaces/` (`z.output<typeof teamsUpdateDocumentSchema>`),
+   such as the handler's input `<Operation>Request`.
+3. **`defineRouteMeta`**: `operationId`, `tags`, `summary`, `description`,
+   `servers` (hosts only: the path is in the route), `parameters` (path
+   parameters too: they replace Nitro's own), `requestBody`, `responses`,
+   `security`, `x-fundus-permission`, `x-fundus-events`. Literals only: no
+   identifiers, spreads, template strings, calls or negative numbers; Nitro
+   drops them silently. Check the result in `/_openapi.json` of a build.
+4. **Components** (`$ref: "#/components/..."`) live in the
+   `$global.components` of routes in `src/routes/_openapi/` that only
+   carry them and answer `404`; Nitro merges them all. Components of one
+   module's operations go into `_openapi/<module>.get.ts` (zod twin in
+   `src/modules/<module>/schemas/`), those of several modules and the
+   security schemes into `_openapi/components.get.ts` (zod twin in
+   `src/shared/schemas/`).
+5. **Middleware:** `...operationMiddleware({ operationId, servers, security,
+   errorFormat? })` (`servers` and `security` as in the metadata), then
+   `idempotency()` for a creating `POST` with `Idempotency-Key`, and last
+   `operationResponses({ "<status>": { contentType, schema, headers } })`
+   with the successful responses (`406`, writing, `ETag` when `headers`
+   lists it, validation in tests).
+6. **Handler:** read the input with `readValidatedPath`,
+   `readValidatedQuery` (`unknownParameters: "ignore"` for `oauth`/`oidc`;
+   `emptyQuerySchema` for an operation without query parameters, so any
+   parameter is a `400`; a repeated parameter counts with its last value),
+   `readValidatedHeaders` and `readValidatedRequestBody` (`contentType`;
+   `validationError: oauthValidationError` for OAuth bodies) of
+   `@fundusstack/server`, take `readRequestContext(event)`, call the
+   module's handler function (`(context, input: <Operation>Request)`, the
+   input type in the module's `interfaces/`) and return its
+   `OperationResult`.
+
+Then write the operation's feature (`features/<tag>/<operationId>.feature`)
+with a scenario for every documented status, run the whole suite, and
+`pnpm openapi:export` to update the snapshot.
+
 ## Structure
 
-Nitro is used thinly (ADR G-0013 §2): `nitro.config.ts` registers one
-catch-all handler (`src/server.ts`) and one plugin (`src/plugin.ts`) that
-creates the application context. The HTTP layer (request context,
-pipeline, dispatcher, generic middlewares, JSON:API, errors, health and
-version) is `@fundusstack/server`, the SpiceDB client
-`@fundusstack/authz`, the outbox dispatch step, polling workers and
-Standard Webhooks `@fundusstack/events-server`; the service composes them.
+Nitro file routing (ADR G-0013 §2): `nitro.config.ts` sets `serverDir`
+to `src/`, so Nitro scans `src/routes/` and `src/middleware/`. The JSON:API
+layer, errors, generic middlewares (request id, access log,
+`Idempotency-Key`), health and version are `@fundusstack/server`, the
+SpiceDB client `@fundusstack/authz`, the outbox dispatch step, polling
+workers and Standard Webhooks `@fundusstack/events-server`; the service
+composes them.
 
-| Path                        | Contents                                                                                                                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/http/handleRequest.ts` | Request context, then the middlewares in order (the generic ones of `@fundusstack/server` and the platform's), then the dispatcher                                                                                  |
-| `src/http/middlewares/`     | The platform's middlewares: product proxy, tenant from the host, authentication, rate limits                                                                                                                        |
-| `src/http/dispatcher/`      | Handler and input types of the platform's operations, the OAuth error codes for bodies that do not match the document                                                                                               |
-| `src/operationHandlers.ts`  | The handler of every `operationId`                                                                                                                                                                                  |
-| `src/config/`               | Schema and loading of the `platform` section                                                                                                                                                                        |
-| `src/modules/`              | Internal modules (`identity`, `directory`, `tenancy`, `access`, `registry`, `events`, `webhooks`, `operator`, `oauth`): `handlers/`, `services/`, `repositories/`, `mappers/`, `tables/`, `interfaces/`, `index.ts` |
-| `src/outboxConsumers.ts`    | What the modules do with outbox events and tasks (session revocation, webhook deliveries)                                                                                                                           |
-| `src/shared/`               | Application and request context, stores, `authorization/`, `database/`, `outbox/`, `clients/` (mailer, valkey), `crypto/`, `rateLimits/`, `startup/`                                                                |
-| `migrations/`               | Drizzle migrations                                                                                                                                                                                                  |
+Only steps that need nothing of the operation are Nitro middleware.
+Tenant resolution depends on the hosts that serve the operation,
+authentication on the schemes it accepts, and rate limits count API
+operations only, after authentication; so they are route middleware,
+which every route gets in that order from `operationMiddleware`, stated
+next to its `defineRouteMeta`:
+
+```ts
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createTeam",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": { contentType: jsonApiMediaType, schema: teamsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const context = readRequestContext(event); // application, request fields, tenant, principal
+    // …
+  },
+});
+```
+
+| Path                     | Contents                                                                                                                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/`            | One file per operation (`[id].patch.ts` style names only here): `defineRouteMeta` and a `defineHandler` that reads the input with the readers of `@fundusstack/server` and calls one service                                           |
+| `src/middleware/`        | Nitro middleware for every request, ordered by file name: `01.requestId` (request id, trace context, logger, client address), `02.accessLog`, `03.errors` (errors to the `errorHandler`), `04.proxy` (`/api/<slug>/…` of the products) |
+| `src/http/middlewares/`  | Route middleware passed to the handlers: `operationMiddleware` (operationId and error format, `servesServers` host and tenant, `requireAuthentication`, `rateLimit`), `idempotency()` and `operationResponses`; `proxyMiddleware`      |
+| `src/errorHandler.ts`    | Nitro `errorHandler`: errors as JSON:API error documents, OAuth errors in their RFC format, with `X-Request-Id`                                                                                                                        |
+| `src/plugin.ts`          | Creates the application context (configuration, database pool, clients, shutdown)                                                                                                                                                      |
+| `src/config/`            | Schema and loading of the `platform` section                                                                                                                                                                                           |
+| `src/modules/`           | Internal modules (`identity`, `directory`, `tenancy`, `access`, `registry`, `events`, `webhooks`, `operator`, `oauth`): `services/`, `repositories/`, `mappers/`, `schemas/`, `tables/`, `interfaces/`, `index.ts`                     |
+| `src/outboxConsumers.ts` | What the modules do with outbox events and tasks (session revocation, webhook deliveries)                                                                                                                                              |
+| `src/shared/`            | Application and request context, stores, `authorization/`, `database/`, `outbox/`, `clients/` (mailer, valkey), `crypto/`, `rateLimits/`, `startup/`                                                                                   |
+| `migrations/`            | Drizzle migrations                                                                                                                                                                                                                     |

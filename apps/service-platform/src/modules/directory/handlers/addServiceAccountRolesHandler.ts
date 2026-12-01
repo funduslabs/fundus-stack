@@ -1,13 +1,15 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { AddServiceAccountRolesRequest } from "../interfaces/AddServiceAccountRolesRequest.ts";
 
 /**
  * `POST /organization/service-accounts/{id}/relationships/roles`: gives roles to a service account, additively.
  */
-export const addServiceAccountRolesHandler: OperationHandler<"addServiceAccountRoles"> = async (
-  context,
-  input,
-) => {
+export async function addServiceAccountRolesHandler(
+  context: RequestContext,
+  input: AddServiceAccountRolesRequest,
+): Promise<OperationResult> {
   await changeHolderAssignments(context, {
     holder: { type: "service_account", id: input.path.id },
     kind: "role",
@@ -15,4 +17,4 @@ export const addServiceAccountRolesHandler: OperationHandler<"addServiceAccountR
     entries: input.body.data,
   });
   return { status: 204 };
-};
+}

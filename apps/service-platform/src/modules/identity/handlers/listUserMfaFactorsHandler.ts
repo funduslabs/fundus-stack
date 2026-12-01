@@ -1,12 +1,21 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createCollectionDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { listUserMfaFactors } from "../services/listUserMfaFactors.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
 
 /**
  * `GET /organization/users/{id}/mfa`: a page of the user's authenticator apps.
  */
-export const listUserMfaFactorsHandler: OperationHandler<"listUserMfaFactors"> = async (context, input) => {
+export async function listUserMfaFactorsHandler(
+  context: RequestContext,
+  input: ListUserMfaFactorsRequest,
+): Promise<OperationResult> {
   const page = await listUserMfaFactors(context, { userId: input.path.id, query: input.query });
   const fieldsets = parseFieldsets(input.query);
   return {
@@ -20,4 +29,4 @@ export const listUserMfaFactorsHandler: OperationHandler<"listUserMfaFactors"> =
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

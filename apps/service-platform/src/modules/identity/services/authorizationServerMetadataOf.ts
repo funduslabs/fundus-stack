@@ -1,4 +1,4 @@
-import type { AuthorizationServerMetadata } from "../../../generated/interfaces/AuthorizationServerMetadata.ts";
+import type { AuthorizationServerMetadata } from "../../../shared/interfaces/AuthorizationServerMetadata.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";

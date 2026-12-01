@@ -1,4 +1,4 @@
-import type { LicensesUpdateDocument } from "../../../generated/interfaces/LicensesUpdateDocument.ts";
+import type { LicensesUpdateDocument } from "../../../shared/interfaces/LicensesUpdateDocument.ts";
 
 /**
  * What `updateLicense` changes.

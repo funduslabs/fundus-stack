@@ -3,5 +3,5 @@
   "reportsDirectory": "coverage/lines",
   "reporter": ["text-summary", "html"],
   "excludeAfterRemap": true,
-  "exclude": ["src/generated/**", "**/node_modules/**", "**/.output/**", "package.json"]
+  "exclude": ["**/node_modules/**", "**/.output/**", "package.json"]
 }

@@ -1,4 +1,4 @@
-import type { TenantsUpdateDocument } from "../../../generated/interfaces/TenantsUpdateDocument.ts";
+import type { TenantsUpdateDocument } from "./TenantsUpdateDocument.ts";
 
 /**
  * What `PATCH /tenants/{id}` asks for.

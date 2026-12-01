@@ -1,4 +1,4 @@
-import type { LicensesCreateDocument } from "../../../generated/interfaces/LicensesCreateDocument.ts";
+import type { LicensesCreateDocument } from "../../../shared/interfaces/LicensesCreateDocument.ts";
 
 /**
  * What `POST /tenants/{id}/licenses` asks for.

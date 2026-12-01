@@ -1,0 +1,19 @@
+import type { Middleware } from "h3";
+import type { OperationDescription } from "./interfaces/OperationDescription.ts";
+import { readRequestState } from "./readRequestState.ts";
+
+/**
+ * Creates the first route middleware of an operation: it records the
+ * `operationId` (access log, error log, `Idempotency-Key` scope) and the
+ * error format, so that every later error of the request, including those
+ * of the other route middleware, is written the way the operation
+ * documents it.
+ */
+export function describeOperation(input: OperationDescription): Middleware {
+  return (event, next) => {
+    const state = readRequestState(event);
+    state.operationId = input.operationId;
+    if (input.errorFormat !== undefined) state.errorFormat = input.errorFormat;
+    return next();
+  };
+}

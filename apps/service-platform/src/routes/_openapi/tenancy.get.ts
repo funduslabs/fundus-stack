@@ -1,0 +1,258 @@
+import { defineHandler, defineRouteMeta } from "nitro";
+import { answerNotFound } from "../../http/answerNotFound.ts";
+
+// The OpenAPI components only the operations of the module `tenancy` use
+// (see `components.get.ts`); zod twins in `src/modules/tenancy/schemas/`.
+defineRouteMeta({
+  openAPI: {
+    tags: ["internal"],
+    summary: "Carrier of the OpenAPI components of the module tenancy; always 404",
+    $global: {
+      components: {
+        schemas: {
+          OrganizationsAttributes: {
+            type: "object",
+            description: "The customer's view of its tenant: same id, without the operator fields.",
+            properties: {
+              name: { type: "string", minLength: 1, maxLength: 120 },
+              slug: {
+                type: "string",
+                description: "Subdomain label of the organization's host.",
+                readOnly: true,
+              },
+              host: { type: "string", readOnly: true },
+              status: {
+                type: "string",
+                enum: ["active", "suspended"],
+                description: "Changed by operators only.",
+                readOnly: true,
+              },
+              defaultLocale: { type: "string", enum: ["en", "de"] },
+              settings: {
+                type: "object",
+                properties: {
+                  serviceAccounts: {
+                    type: "object",
+                    properties: {
+                      onOwnerDeactivated: { type: "string", enum: ["suspend", "keep"], default: "suspend" },
+                    },
+                  },
+                  security: {
+                    type: "object",
+                    properties: {
+                      mfaRequired: {
+                        type: "boolean",
+                        default: false,
+                        description:
+                          "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider.",
+                      },
+                    },
+                  },
+                },
+              },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          Organizations: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "organizations" },
+              id: {
+                $ref: "#/components/schemas/Id",
+                description: "The tenant id (`tenantId` in tokens and events).",
+              },
+              attributes: { $ref: "#/components/schemas/OrganizationsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          OrganizationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Organizations" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          OrganizationsUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "organizations" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 120 },
+                      defaultLocale: { type: "string", enum: ["en", "de"] },
+                      settings: {
+                        type: "object",
+                        properties: {
+                          serviceAccounts: {
+                            type: "object",
+                            properties: {
+                              onOwnerDeactivated: {
+                                type: "string",
+                                enum: ["suspend", "keep"],
+                                default: "suspend",
+                              },
+                            },
+                          },
+                          security: {
+                            type: "object",
+                            properties: {
+                              mfaRequired: {
+                                type: "boolean",
+                                default: false,
+                                description:
+                                  "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider.",
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          TenantsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Tenants" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          TenantsCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "tenants" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 120 },
+                      slug: {
+                        type: "string",
+                        pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+                        description: "Subdomain label of the tenant origin.",
+                      },
+                      status: {
+                        type: "string",
+                        enum: ["active", "suspended"],
+                        description: "Changed by operators only.",
+                      },
+                      ownerEmail: {
+                        type: "string",
+                        format: "email",
+                        writeOnly: true,
+                        description: "Operators, on create: receives the owner invitation.",
+                      },
+                      defaultLocale: { type: "string", enum: ["en", "de"] },
+                      settings: {
+                        type: "object",
+                        properties: {
+                          serviceAccounts: {
+                            type: "object",
+                            properties: {
+                              onOwnerDeactivated: {
+                                type: "string",
+                                enum: ["suspend", "keep"],
+                                default: "suspend",
+                              },
+                            },
+                          },
+                          security: {
+                            type: "object",
+                            properties: {
+                              mfaRequired: {
+                                type: "boolean",
+                                default: false,
+                                description:
+                                  "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider.",
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                    required: ["name", "slug", "ownerEmail"],
+                  },
+                },
+              },
+            },
+          },
+          TenantsUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "tenants" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 120 },
+                      status: {
+                        type: "string",
+                        enum: ["active", "suspended"],
+                        description: "Changed by operators only.",
+                      },
+                      defaultLocale: { type: "string", enum: ["en", "de"] },
+                      settings: {
+                        type: "object",
+                        properties: {
+                          serviceAccounts: {
+                            type: "object",
+                            properties: {
+                              onOwnerDeactivated: {
+                                type: "string",
+                                enum: ["suspend", "keep"],
+                                default: "suspend",
+                              },
+                            },
+                          },
+                          security: {
+                            type: "object",
+                            properties: {
+                              mfaRequired: {
+                                type: "boolean",
+                                default: false,
+                                description:
+                                  "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider.",
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+});
+
+/** Answers like an unknown path: this route only carries the components above. */
+export default defineHandler(answerNotFound);

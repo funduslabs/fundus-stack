@@ -1,4 +1,4 @@
-import type { InvitationsCreateDocument } from "../../../generated/interfaces/InvitationsCreateDocument.ts";
+import type { InvitationsCreateDocument } from "./InvitationsCreateDocument.ts";
 
 /**
  * An invitation to create from the request document.

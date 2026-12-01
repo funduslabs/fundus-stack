@@ -1,4 +1,4 @@
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort, saveOpenApiDocument } from "@fundusstack/testing";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,8 +16,9 @@ import { writeTestConfig } from "./service/writeTestConfig.ts";
  * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
  * Mailpit containers (empty), the stub product and the webhook receiver,
  * then the service as a real process with a generated test
- * `fundus.config.yaml`, and waits until it has migrated the database and
- * written the SpiceDB schema.
+ * `fundus.config.yaml`, waits until it has migrated the database and
+ * written the SpiceDB schema, and saves its `/_openapi.json` for the API
+ * coverage gate.
  */
 export async function startEnvironment(): Promise<TestEnvironment> {
   const runDirectory = mkdtempSync(join(tmpdir(), "fundus-service-platform-test-"));
@@ -32,6 +33,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const configFile = writeTestConfig({ ...containers, stubProduct, directory: runDirectory });
   const service = await startService({ port: servicePort, configFile, runDirectory, v8CoverageDirectory });
   await waitForReadiness(service.port);
+  await saveOpenApiDocument({ port: service.port, coverageDirectory });
   const identity = {
     harnessOperator: { client: createTestClient(), sessionExpiresAt: 0 },
     claimedOperators: 0,

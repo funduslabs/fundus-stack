@@ -1,0 +1,51 @@
+import { readValidatedHeaders, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  deleteServiceAccountHandler,
+  deleteServiceAccountHeadersSchema,
+  deleteServiceAccountPathSchema,
+} from "../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "deleteServiceAccount",
+    tags: ["service-accounts"],
+    summary: "Delete a service account and revoke its tokens",
+    description:
+      "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`).",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
+      "428": { $ref: "#/components/responses/PreconditionRequired" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_service_accounts",
+    "x-fundus-events": ["service_account.deleted"],
+  },
+});
+
+/** `DELETE /organization/service-accounts/{id}`: Delete a service account and revoke its tokens. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "deleteServiceAccount",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, deleteServiceAccountPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, deleteServiceAccountHeadersSchema);
+    return deleteServiceAccountHandler(readRequestContext(event), { path, headers });
+  },
+});

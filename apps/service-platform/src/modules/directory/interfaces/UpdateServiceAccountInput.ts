@@ -1,4 +1,4 @@
-import type { ServiceAccountsUpdateDocument } from "../../../generated/interfaces/ServiceAccountsUpdateDocument.ts";
+import type { ServiceAccountsUpdateDocument } from "./ServiceAccountsUpdateDocument.ts";
 
 /**
  * A change of a service account from the request document.

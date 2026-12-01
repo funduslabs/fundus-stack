@@ -1,0 +1,61 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  getUserHandler,
+  getUserPathSchema,
+  getUserQuerySchema,
+} from "../../../../../../modules/directory/index.ts";
+import { usersDocumentSchema } from "../../../../../../shared/schemas/usersDocumentSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getUser",
+    tags: ["users"],
+    summary: "Get a user",
+    description: "To get yourself, use `GET /auth/me`, or this operation with your own id.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      {
+        name: "include",
+        in: "query",
+        schema: { type: "string" },
+        description: "Relationships: `teams`, `roles`, `permissions`, `effectivePermissions`.",
+      },
+      { name: "fields[users]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/UsersDocument" } } },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.view_directory",
+  },
+});
+
+/** `GET /organization/users/{id}`: Get a user. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getUser",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: usersDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, getUserPathSchema);
+    const query = await readValidatedQuery(event, { schema: getUserQuerySchema });
+    return getUserHandler(readRequestContext(event), { path, query });
+  },
+});

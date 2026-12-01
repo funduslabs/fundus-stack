@@ -2,12 +2,14 @@
 
 - Status: accepted
 - Date: 2026-11-29
-- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) (the committed OpenAPI documents stay the source; code is generated from them)
+- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) (`openapi/v1.yaml` is replaced by the snapshot `openapi/v1.json` that Nitro produces from the route metadata)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md)
 
-Contract: [`apps/service-platform/openapi/v1.yaml`](../../apps/service-platform/openapi/v1.yaml),
+Contract: [`apps/service-platform/openapi/v1.json`](../../apps/service-platform/openapi/v1.json),
 one document for tenant origins and the base host, the OAuth 2.1 and OIDC
-endpoints included. Diagrams: [G-0012 board](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0012-platform-access-model.html).
+endpoints included. It is the snapshot of the service's `/_openapi.json`,
+which Nitro builds from the route metadata (G-0013); it replaced the
+hand-written `openapi/v1.yaml` once every operation was a Nitro route. Diagrams: [G-0012 board](https://github.com/funduslabs/workspace/blob/main/docs/decisions/assets/G-0012-platform-access-model.html).
 
 ## Context
 
@@ -297,9 +299,12 @@ domains.
 - `@fundusstack/platform-sdk` and `module-platform` are built against the
   OpenAPI documents before `service-platform` exists; the documents are the
   review surface for this API.
-- Once `service-platform` generates its OpenAPI from zod, CI fails when the
-  generated documents differ from the committed ones; from then on they are
-  generated.
+- Once every operation is a Nitro route of `service-platform`, its
+  `/_openapi.json` is exported to `openapi/v1.json`, the first export is
+  reviewed against `v1.yaml`, and `v1.yaml` is removed. From then on CI
+  fails when the export differs from the committed snapshot (G-0013 §1).
+- Nitro cannot express per-operation `servers`, so the tenant origin and
+  the base host are told apart in the descriptions, not in `servers`.
 - New resources in v1.x are additions; renaming or removing a resource or
   attribute needs `/v2`.
 

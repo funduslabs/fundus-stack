@@ -1,8 +1,7 @@
 Feature: Request validation
-  The dispatcher validates path, query, headers and body with the schemas
-  generated from the API document before any handler runs (after the
-  tenant, authentication and rate limits). Every problem is a JSON:API
-  error that names its source.
+  Every route validates path, query, headers and body with its zod schemas
+  before it does any work (after the tenant, authentication and rate
+  limits). Every problem is a JSON:API error that names its source.
 
   Background:
     Given an organization "acme" with the owner "alice"

@@ -1,4 +1,4 @@
-import type { ServerRequestContext } from "../interfaces/ServerRequestContext.ts";
+import type { ServerApplication } from "../interfaces/ServerApplication.ts";
 import { createJsonResponse } from "../createJsonResponse.ts";
 import { healthMediaType } from "./healthMediaType.ts";
 import { runReadinessCheck } from "./runReadinessCheck.ts";
@@ -8,7 +8,9 @@ import { runReadinessCheck } from "./runReadinessCheck.ts";
  * context. `200` with `pass` when all pass, `503` with `fail` and the
  * failing checks otherwise.
  */
-export async function handleReadiness(context: ServerRequestContext): Promise<Response> {
+export async function handleReadiness(
+  context: Pick<ServerApplication, "readinessChecks">,
+): Promise<Response> {
   const outcomes = await Promise.all(context.readinessChecks.map(runReadinessCheck));
   const passed = outcomes.every((outcome) => outcome.status === "pass");
   const checks = Object.fromEntries(

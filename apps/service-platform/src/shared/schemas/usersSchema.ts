@@ -1,0 +1,40 @@
+import { z } from "zod";
+import { idSchema } from "./idSchema.ts";
+import { toManySchema } from "./toManySchema.ts";
+import { usersAttributesSchema } from "./usersAttributesSchema.ts";
+
+/**
+ * The OpenAPI component `Users`.
+ */
+export const usersSchema = z.object({
+  type: z.literal("users"),
+  id: idSchema,
+  attributes: usersAttributesSchema,
+  links: z
+    .object({
+      self: z.string().optional(),
+    })
+    .optional(),
+  relationships: z
+    .object({
+      /**
+       * Links to `teams`.
+       */
+      teams: toManySchema.optional(),
+      /**
+       * Links to `roles` assigned directly; manage with `relationships/roles`.
+       */
+      roles: toManySchema.optional(),
+      /**
+       * Links to `permissions` given directly; manage with `relationships/permissions`.
+       */
+      permissions: toManySchema.optional(),
+      /**
+       * Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access.
+       *
+       * Read-only: set by the server, ignored in requests.
+       */
+      effectivePermissions: toManySchema.optional(),
+    })
+    .optional(),
+});

@@ -1,0 +1,49 @@
+import { z } from "zod";
+import { timestampSchema } from "./timestampSchema.ts";
+
+/**
+ * The OpenAPI component `UsersAttributes`.
+ */
+export const usersAttributesSchema = z.object({
+  email: z.email().optional(),
+  displayName: z.string().min(1).max(120).optional(),
+  locale: z.enum(["en", "de"]).optional(),
+  /**
+   * `invited` users exist only as invitations.
+   */
+  status: z.enum(["active", "deactivated"]).optional(),
+  /**
+   * May sign in with an email code even where SSO is enforced; always needs MFA.
+   */
+  breakGlass: z.boolean().optional(),
+  /**
+   * Id of the user in an identity provider (SCIM `externalId`), unique within the organization. Set by the connector, or by admins while `managedBy` is null.
+   */
+  externalId: z.string().max(255).nullable().optional(),
+  /**
+   * `null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this user. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the user.
+   *
+   * Read-only: set by the server, ignored in requests.
+   *
+   * @example null, "con_8sKd2Lw1"
+   */
+  managedBy: z.string().nullable().optional(),
+  /**
+   * Has at least one active authenticator app.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  mfaEnabled: z.boolean().optional(),
+  /**
+   * Read-only: set by the server, ignored in requests.
+   */
+  lastSignInAt: timestampSchema.nullable().optional(),
+  /**
+   * Read-only: set by the server, ignored in requests.
+   */
+  createdAt: timestampSchema.optional(),
+  /**
+   * Read-only: set by the server, ignored in requests.
+   */
+  updatedAt: timestampSchema.optional(),
+});

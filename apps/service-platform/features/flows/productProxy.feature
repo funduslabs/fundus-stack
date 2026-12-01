@@ -48,6 +48,11 @@ Feature: The proxy to products
       { "body": "{ \"title\": \"Ideas\" }" }
       """
 
+  Scenario: Methods no platform route uses pass through too
+    When "alice" sends PUT "/api/notes/pages/1" to tenant "acme"
+    Then the response status is 200
+    And the stub product received PUT "/notes/pages/1" with a valid platform JWT
+
   Scenario: Service accounts call products with their API token
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
     When "robot" sends GET "/api/notes/sync" to tenant "acme"

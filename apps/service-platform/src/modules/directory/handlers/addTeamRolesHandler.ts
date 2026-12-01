@@ -1,10 +1,15 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { changeHolderAssignments } from "../services/changeHolderAssignments.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { AddTeamRolesRequest } from "../interfaces/AddTeamRolesRequest.ts";
 
 /**
  * `POST /organization/teams/{id}/relationships/roles`: gives roles to a team, additively.
  */
-export const addTeamRolesHandler: OperationHandler<"addTeamRoles"> = async (context, input) => {
+export async function addTeamRolesHandler(
+  context: RequestContext,
+  input: AddTeamRolesRequest,
+): Promise<OperationResult> {
   await changeHolderAssignments(context, {
     holder: { type: "team", id: input.path.id },
     kind: "role",
@@ -12,4 +17,4 @@ export const addTeamRolesHandler: OperationHandler<"addTeamRoles"> = async (cont
     entries: input.body.data,
   });
   return { status: 204 };
-};
+}

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { ProtectedResourceMetadata } from "../../../generated/interfaces/ProtectedResourceMetadata.ts";
+import type { ProtectedResourceMetadata } from "../interfaces/ProtectedResourceMetadata.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";

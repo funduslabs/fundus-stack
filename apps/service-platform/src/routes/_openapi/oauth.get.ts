@@ -1,0 +1,575 @@
+import { defineHandler, defineRouteMeta } from "nitro";
+import { answerNotFound } from "../../http/answerNotFound.ts";
+
+// The OpenAPI components only the operations of the module `oauth` use
+// (see `components.get.ts`); zod twins in `src/modules/oauth/schemas/`.
+defineRouteMeta({
+  openAPI: {
+    tags: ["internal"],
+    summary: "Carrier of the OpenAPI components of the module oauth; always 404",
+    $global: {
+      components: {
+        schemas: {
+          AuthorizationsAttributes: {
+            type: "object",
+            properties: {
+              status: { type: "string", enum: ["pending", "approved", "denied"], readOnly: true },
+              clientName: { type: "string", description: "`clientName` of the application.", readOnly: true },
+              clientUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              logoUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              redirectUri: {
+                type: "string",
+                format: "uri",
+                description:
+                  "Where the browser goes afterwards; the consent screen shows its host so users can tell look-alike names apart.",
+                readOnly: true,
+              },
+              product: {
+                type: ["string", "null"],
+                description:
+                  "Slug of the product the application wants to act in as the user (`resource`); `null` for sign-in only.",
+                readOnly: true,
+              },
+              productName: { type: ["string", "null"], readOnly: true },
+              claims: {
+                type: "array",
+                description: "Identity claims the application asks for (`openid` for sign-in with Fundus).",
+                items: { type: "string", enum: ["openid", "profile", "email"] },
+                readOnly: true,
+              },
+              expiresAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          Authorizations: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "authorizations" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/AuthorizationsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+              relationships: {
+                type: "object",
+                properties: {
+                  application: {
+                    $ref: "#/components/schemas/ToOne",
+                    description: "Links to `applications`.",
+                  },
+                },
+              },
+            },
+          },
+          AuthorizationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Authorizations" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          AuthorizationDecisionsCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "authorization-decisions" },
+                  attributes: {
+                    type: "object",
+                    required: ["approved"],
+                    properties: { approved: { type: "boolean" } },
+                  },
+                },
+              },
+            },
+          },
+          AuthorizedApplicationAccess: {
+            type: "object",
+            required: ["product", "authorizedAt"],
+            properties: {
+              product: {
+                type: "string",
+                description: "Product slug the application may act in as the user.",
+                examples: ["mcp-gateway"],
+              },
+              authorizedAt: { $ref: "#/components/schemas/Timestamp" },
+              lastUsedAt: { oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }] },
+            },
+          },
+          AuthorizedApplicationsAttributes: {
+            type: "object",
+            properties: {
+              name: {
+                type: "string",
+                description: "`clientName` of the application, as shown on the consent screen.",
+                readOnly: true,
+              },
+              clientUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              logoUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              applicationStatus: {
+                type: "string",
+                enum: ["active", "blocked"],
+                description:
+                  "`blocked` when an admin blocked the application for the organization; its access is revoked then.",
+                readOnly: true,
+              },
+              signIn: {
+                oneOf: [
+                  {
+                    type: "object",
+                    required: ["claims", "authorizedAt"],
+                    properties: {
+                      claims: {
+                        type: "array",
+                        description: "Identity scopes the user agreed to share (`openid` always).",
+                        items: { type: "string", enum: ["openid", "profile", "email"] },
+                      },
+                      authorizedAt: { $ref: "#/components/schemas/Timestamp" },
+                      lastUsedAt: { oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }] },
+                    },
+                  },
+                  { type: "null" },
+                ],
+                description:
+                  "Sign-in with Fundus (OIDC): the user agreed that the application may sign them in and receive these claims. Independent of products; `null` if never consented.",
+                readOnly: true,
+              },
+              access: {
+                type: "array",
+                description:
+                  "What the application may do: act as the user in these products. There are no scopes (ADR G-0012 §3.2); the user's own permissions apply.",
+                items: { $ref: "#/components/schemas/AuthorizedApplicationAccess" },
+                readOnly: true,
+              },
+              authorizedAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description: "First consent of the user to this client.",
+                readOnly: true,
+              },
+              lastUsedAt: {
+                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
+                readOnly: true,
+              },
+            },
+          },
+          AuthorizedApplications: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "authorized-applications" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/AuthorizedApplicationsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+              relationships: {
+                type: "object",
+                properties: {
+                  user: { $ref: "#/components/schemas/ToOne", description: "Links to `users`." },
+                  application: {
+                    $ref: "#/components/schemas/ToOne",
+                    description: "Links to `applications`.",
+                  },
+                  products: { $ref: "#/components/schemas/ToMany", description: "Links to `products`." },
+                },
+              },
+            },
+          },
+          AuthorizedApplicationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/AuthorizedApplications" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          AuthorizedApplicationsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/AuthorizedApplications" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          ApplicationsAttributes: {
+            type: "object",
+            properties: {
+              clientName: { type: "string", readOnly: true },
+              clientUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              logoUri: { type: ["string", "null"], format: "uri", readOnly: true },
+              redirectUris: { type: "array", items: { type: "string", format: "uri" }, readOnly: true },
+              softwareId: { type: ["string", "null"], readOnly: true },
+              status: { type: "string", enum: ["active", "blocked"] },
+              registeredAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              lastUsedAt: {
+                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
+                readOnly: true,
+              },
+            },
+          },
+          Applications: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "applications" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/ApplicationsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          ApplicationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/Applications" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          ApplicationsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Applications" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          ApplicationsUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "applications" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: { status: { type: "string", enum: ["active", "blocked"] } },
+                  },
+                },
+              },
+            },
+          },
+          OAuthError: {
+            type: "object",
+            required: ["error"],
+            properties: {
+              error: {
+                type: "string",
+                enum: [
+                  "invalid_request",
+                  "invalid_client",
+                  "invalid_grant",
+                  "unauthorized_client",
+                  "unsupported_grant_type",
+                  "unsupported_token_type",
+                  "invalid_scope",
+                  "invalid_target",
+                  "invalid_redirect_uri",
+                  "invalid_client_metadata",
+                  "invalid_token",
+                  "rate_limited",
+                ],
+              },
+              error_description: {
+                type: "string",
+                description: "Human-readable, English; not for display to end users.",
+              },
+            },
+          },
+          AuthorizationCodeRequest: {
+            type: "object",
+            required: ["grant_type", "code", "redirect_uri", "code_verifier"],
+            properties: {
+              grant_type: { const: "authorization_code" },
+              code: { type: "string" },
+              redirect_uri: { type: "string", format: "uri" },
+              code_verifier: { type: "string", minLength: 43, maxLength: 128 },
+              client_id: {
+                type: "string",
+                description: "Public clients, and confidential ones with `client_secret_post`.",
+              },
+              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              resource: {
+                type: "string",
+                format: "uri",
+                description: "Optional; must equal the `resource` of the authorization.",
+              },
+            },
+          },
+          RefreshTokenRequest: {
+            type: "object",
+            required: ["grant_type", "refresh_token"],
+            properties: {
+              grant_type: { const: "refresh_token" },
+              refresh_token: { type: "string" },
+              client_id: {
+                type: "string",
+                description: "Public clients, and confidential ones with `client_secret_post`.",
+              },
+              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              resource: {
+                type: "string",
+                format: "uri",
+                description: "Optional; must equal the `resource` of the grant.",
+              },
+            },
+          },
+          ClientCredentialsRequest: {
+            type: "object",
+            description:
+              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the base host and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
+            required: ["grant_type"],
+            properties: {
+              grant_type: { const: "client_credentials" },
+              resource: {
+                type: "string",
+                pattern: "^urn:fundus:tenant:[a-z]{3}_[A-Za-z0-9]+$",
+                examples: ["urn:fundus:tenant:ten_7Hq2mWc9"],
+              },
+              client_id: {
+                type: "string",
+                description: "The product slug, only with `client_secret_post`.",
+                examples: ["mcp-gateway"],
+              },
+              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+            },
+          },
+          UserTokenResponse: {
+            type: "object",
+            description: "Response to `authorization_code` and `refresh_token`.",
+            required: ["access_token", "token_type", "expires_in", "refresh_token"],
+            properties: {
+              access_token: {
+                type: "string",
+                description:
+                  "Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act` (ADR G-0012 §7.6). Without `resource`, valid only at `/auth/oauth/userinfo`.",
+              },
+              token_type: { const: "Bearer" },
+              expires_in: { type: "integer", description: "Seconds; one hour.", examples: [3600] },
+              refresh_token: {
+                type: "string",
+                description:
+                  "Opaque, single use, rotated on every refresh. Expires after 30 days without use and with the consent.",
+              },
+              id_token: {
+                type: "string",
+                description:
+                  "Only when `scope` contains `openid`; see `IdTokenClaims`. Refreshing re-issues it with the current claims.",
+              },
+              scope: {
+                type: "string",
+                description: "Granted identity scopes, space-separated; absent without `openid`.",
+                examples: ["openid email profile"],
+              },
+            },
+          },
+          ProductCredentialResponse: {
+            type: "object",
+            description: "Response to `client_credentials`; no refresh token.",
+            required: ["access_token", "token_type", "expires_in"],
+            properties: {
+              access_token: {
+                type: "string",
+                description:
+                  "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. Products send it as `Authorization: Bearer` to this API (security scheme `productJwt`).",
+              },
+              token_type: { const: "Bearer" },
+              expires_in: { type: "integer", description: "Seconds; five minutes.", examples: [300] },
+            },
+          },
+          ProductCredentialClaims: {
+            type: "object",
+            description:
+              "Payload of a product credential. Header: `alg: RS256`, `typ: at+jwt`\n(RFC 9068), `kid`. Like the product JWT it carries no scopes, roles or\npermissions; what the product may do is evaluated in SpiceDB.\n",
+            required: ["iss", "aud", "sub", "principalType", "tenantId", "client_id", "jti", "iat", "exp"],
+            properties: {
+              iss: {
+                type: "string",
+                description:
+                  "The tenant issuer `https://<tenant-host>/`, also when requested on the base host.",
+                examples: ["https://acme.example.com/"],
+              },
+              aud: { const: "platform" },
+              sub: { type: "string", pattern: "^product:[a-z0-9-]+$", examples: ["product:mcp-gateway"] },
+              principalType: { const: "product" },
+              tenantId: { type: "string", examples: ["ten_7Hq2mWc9"] },
+              client_id: {
+                type: "string",
+                description: "The product slug (RFC 9068).",
+                examples: ["mcp-gateway"],
+              },
+              jti: { type: "string" },
+              iat: { type: "integer" },
+              exp: { type: "integer", description: "`iat` + 300." },
+            },
+            examples: [
+              {
+                iss: "https://acme.example.com/",
+                aud: "platform",
+                sub: "product:mcp-gateway",
+                principalType: "product",
+                tenantId: "ten_7Hq2mWc9",
+                client_id: "mcp-gateway",
+                jti: "jti_9fK2pQ",
+                iat: 1796112000,
+                exp: 1796112300,
+              },
+            ],
+          },
+          IdTokenClaims: {
+            type: "object",
+            description:
+              "Payload of an ID token (OIDC Core §2). Header: `alg: RS256`, `kid`.\nIndependent of products: the same claims with or without `resource`.\n`sub` is the user id, stable within the organization; together with\n`tenantId` (or `iss`) it identifies a person across applications.\nValid for five minutes; applications start their own session.\n",
+            required: ["iss", "sub", "aud", "exp", "iat", "auth_time", "tenantId"],
+            properties: {
+              iss: { type: "string", examples: ["https://acme.example.com/"] },
+              sub: { type: "string", examples: ["usr_4Tg8sLp1"] },
+              aud: { type: "string", description: "The `client_id` of the application." },
+              azp: { type: "string" },
+              exp: { type: "integer" },
+              iat: { type: "integer" },
+              auth_time: { type: "integer" },
+              nonce: { type: "string" },
+              amr: {
+                type: "array",
+                description:
+                  "`otp` (email code), `mfa` and `otp` together after an authenticator code, `fed` for sign-ins through a login connector (RFC 8176).",
+                items: { type: "string", enum: ["otp", "mfa", "fed"] },
+              },
+              tenantId: { type: "string" },
+              email: { type: "string", format: "email", description: "`email` scope." },
+              email_verified: {
+                type: "boolean",
+                description:
+                  "`email` scope; always true, since every sign-in proves the address or comes from the identity provider.",
+              },
+              name: { type: "string", description: "`profile` scope: the display name." },
+              locale: { type: "string", enum: ["en", "de"], description: "`profile` scope." },
+            },
+          },
+          UserinfoClaims: {
+            type: "object",
+            required: ["sub", "tenantId"],
+            properties: {
+              sub: { type: "string" },
+              tenantId: { type: "string" },
+              email: { type: "string", format: "email" },
+              email_verified: { type: "boolean" },
+              name: { type: "string" },
+              locale: { type: "string", enum: ["en", "de"] },
+            },
+          },
+          ClientRegistrationRequest: {
+            type: "object",
+            required: ["redirect_uris", "client_name"],
+            properties: {
+              redirect_uris: {
+                type: "array",
+                minItems: 1,
+                maxItems: 10,
+                items: { type: "string", format: "uri" },
+              },
+              client_name: { type: "string", minLength: 1, maxLength: 120 },
+              client_uri: { type: "string", format: "uri" },
+              logo_uri: { type: "string", format: "uri", description: "`https` only." },
+              grant_types: {
+                type: "array",
+                items: { type: "string", enum: ["authorization_code", "refresh_token"] },
+                default: ["authorization_code", "refresh_token"],
+              },
+              response_types: { type: "array", items: { const: "code" }, default: ["code"] },
+              token_endpoint_auth_method: {
+                type: "string",
+                enum: ["none", "client_secret_basic", "client_secret_post"],
+                default: "none",
+              },
+              scope: {
+                type: "string",
+                description: "Only `openid`, `profile`, `email`, `offline_access`; informational.",
+              },
+              software_id: { type: "string", maxLength: 255 },
+              software_version: { type: "string", maxLength: 64 },
+            },
+          },
+          ClientRegistrationResponse: {
+            allOf: [
+              { $ref: "#/components/schemas/ClientRegistrationRequest" },
+              {
+                type: "object",
+                required: ["client_id", "client_id_issued_at"],
+                properties: {
+                  client_id: {
+                    type: "string",
+                    description: "The id of the `applications` resource in `/organization/applications`.",
+                    examples: ["app_2Lq8aRk0vY"],
+                  },
+                  client_id_issued_at: { type: "integer" },
+                  client_secret: {
+                    type: "string",
+                    description: "Confidential clients only; shown exactly once.",
+                  },
+                  client_secret_expires_at: {
+                    const: 0,
+                    description: "Confidential clients only; secrets do not expire.",
+                  },
+                },
+              },
+            ],
+          },
+          OpenIdConfiguration: {
+            allOf: [
+              { $ref: "#/components/schemas/AuthorizationServerMetadata" },
+              {
+                type: "object",
+                required: [
+                  "userinfo_endpoint",
+                  "subject_types_supported",
+                  "id_token_signing_alg_values_supported",
+                ],
+                properties: {
+                  subject_types_supported: { type: "array", items: { const: "public" } },
+                  id_token_signing_alg_values_supported: { type: "array", items: { const: "RS256" } },
+                  claims_supported: { type: "array", items: { type: "string" } },
+                  prompt_values_supported: { type: "array", items: { type: "string" } },
+                },
+              },
+            ],
+          },
+          ProtectedResourceMetadata: {
+            type: "object",
+            required: ["resource", "authorization_servers"],
+            properties: {
+              resource: { type: "string", examples: ["https://acme.example.com/api/mcp-gateway/mcp/sales"] },
+              authorization_servers: {
+                type: "array",
+                items: { type: "string" },
+                description: "The tenant issuer.",
+                examples: [["https://acme.example.com/"]],
+              },
+              bearer_methods_supported: { type: "array", items: { const: "header" } },
+              resource_name: { type: "string", description: "The product's name from its manifest." },
+              resource_documentation: { type: "string" },
+            },
+          },
+        },
+        responses: {
+          OAuthTooManyRequests: {
+            description: "Rate limit exceeded.",
+            headers: { "Retry-After": { schema: { type: "integer" } } },
+            content: { "application/json": { schema: { $ref: "#/components/schemas/OAuthError" } } },
+          },
+        },
+        headers: { NoStore: { schema: { const: "no-store" } } },
+      },
+    },
+  },
+});
+
+/** Answers like an unknown path: this route only carries the components above. */
+export default defineHandler(answerNotFound);

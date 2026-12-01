@@ -1,6 +1,6 @@
-import type { AuthorizeQueryParameters } from "../../../generated/interfaces/AuthorizeQueryParameters.ts";
+import type { AuthorizeQuery } from "./AuthorizeQuery.ts";
 
 /**
  * A validated `GET /auth/oauth/authorize`.
  */
-export type AuthorizationRequest = AuthorizeQueryParameters;
+export type AuthorizationRequest = AuthorizeQuery;

@@ -3,18 +3,23 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { toUserResource } from "../mappers/toUserResource.ts";
 import { listUsers } from "../services/listUsers.ts";
 import { userIncludes } from "../services/userIncludes.ts";
 import { userIncludesOf } from "../services/userIncludesOf.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListUsersRequest } from "../interfaces/ListUsersRequest.ts";
 
 /**
  * `GET /organization/users`: a page of the users the principal may see,
  * with their teams, roles and permissions as `include` asks.
  */
-export const listUsersHandler: OperationHandler<"listUsers"> = async (context, input) => {
+export async function listUsersHandler(
+  context: RequestContext,
+  input: ListUsersRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: userIncludes });
   const page = await listUsers(context, input.query);
   const includes = await userIncludesOf(context, { users: page.rows, include });
@@ -39,4 +44,4 @@ export const listUsersHandler: OperationHandler<"listUsers"> = async (context, i
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

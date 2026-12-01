@@ -1,12 +1,21 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createCollectionDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toApplicationResource } from "../mappers/toApplicationResource.ts";
 import { listApplications } from "../services/listApplications.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListApplicationsRequest } from "../interfaces/ListApplicationsRequest.ts";
 
 /**
  * `GET /organization/applications`: a page of the organization's applications.
  */
-export const listApplicationsHandler: OperationHandler<"listApplications"> = async (context, input) => {
+export async function listApplicationsHandler(
+  context: RequestContext,
+  input: ListApplicationsRequest,
+): Promise<OperationResult> {
   const page = await listApplications(context, input.query);
   const fieldsets = parseFieldsets(input.query);
   return {
@@ -20,4 +29,4 @@ export const listApplicationsHandler: OperationHandler<"listApplications"> = asy
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

@@ -3,17 +3,22 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { toPermissionResource } from "../mappers/toPermissionResource.ts";
 import { listPermissions } from "../services/listPermissions.ts";
 import { permissionIncludes } from "../services/permissionIncludes.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListPermissionsRequest } from "../interfaces/ListPermissionsRequest.ts";
 
 /**
  * `GET /organization/permissions`: a page of the permission catalogue.
  * `include=product` is accepted; platform permissions have no product.
  */
-export const listPermissionsHandler: OperationHandler<"listPermissions"> = async (context, input) => {
+export async function listPermissionsHandler(
+  context: RequestContext,
+  input: ListPermissionsRequest,
+): Promise<OperationResult> {
   parseInclude({ value: input.query.include, allowed: permissionIncludes });
   const page = await listPermissions(context, input.query);
   const fieldsets = parseFieldsets(input.query);
@@ -28,4 +33,4 @@ export const listPermissionsHandler: OperationHandler<"listPermissions"> = async
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

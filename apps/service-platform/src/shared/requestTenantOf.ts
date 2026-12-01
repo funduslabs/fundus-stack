@@ -4,7 +4,7 @@ import type { RequestContext } from "./interfaces/RequestContext.ts";
 
 /**
  * The tenant of the request's host. Operations of the tenant host always
- * have one (`resolveTenantMiddleware`); without it the answer is `404`.
+ * have one (`servesServers`); without it the answer is `404`.
  */
 export function requestTenantOf(context: RequestContext): Tenant {
   const tenant = context.tenant;

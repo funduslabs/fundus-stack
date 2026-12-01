@@ -2,7 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-30
-- Settles: the identity spike of [G-0011 §6.3](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) and the OIDC row of [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-spec-first-services.md) §5
+- Settles: the identity spike of [G-0011 §6.3](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) and the OIDC row of [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §5
+- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) (the OAuth and OIDC operations are Nitro route files, not dispatcher operations)
 - Builds on: [0010](./0010-service-platform-api-v1.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §7
 
 ## Context
@@ -16,10 +17,12 @@ existed (G-0013, `apps/service-platform`):
 - The passwordless sign-in API (`/auth/sign-ins`, email code, MFA,
   operator realm), sessions in `identity_session` with the `fundus_session`
   cookie, opaque hashed tokens, invitations.
-- One Nitro catch-all and our dispatcher: operations come from
-  `openapi/v1.yaml`, inputs are validated by generated zod, handlers are
-  looked up by `operationId`, responses are validated in tests, and the
-  coverage gate counts every operation × status.
+- One Nitro catch-all and our dispatcher (the first version of G-0013):
+  operations come from `openapi/v1.yaml`, inputs are validated by generated
+  zod, handlers are looked up by `operationId`, responses are validated in
+  tests, and the coverage gate counts every operation × status. G-0013 now
+  replaces the catch-all and the dispatcher with Nitro file routing; the
+  outcome below does not depend on it.
 - Tenant tables with `FORCE` row-level security, written only inside
   `withTenantTransaction`; every state change emits a `FundusEvent` through
   the outbox in the same transaction.
@@ -51,7 +54,7 @@ against two tenant hosts.
 | PKCE, DCR, revocation, userinfo | All present (`/oauth2/*`), PKCE required by default, DCR behind `allowDynamicClientRegistration`; loopback redirect URIs are refused for the default `web` application type.                                                                                    | All present and certified; PKCE can be required for every client; reused codes and refresh tokens revoke the grant, as the spec demands.                                                                                                                       |
 | Protected Resource Metadata     | A helper for resource servers; the manifest-driven document is ours either way.                                                                                                                                                                                 | Not part of it (RFC 9728 is the resource side); ours either way.                                                                                                                                                                                               |
 | Signing keys                    | Its `jwt` plugin keeps keys in its own `jwks` table; with `disableJwtPlugin` ID tokens are HS256 with the client secret, which the spec (RS256, our JWKS) rules out.                                                                                            | Keys only as a static `jwks` option; our rotation in `signing_key` means rebuilding the tenant's `Provider` whenever the key set changes.                                                                                                                      |
-| Dispatcher fit                  | Fixed paths (`/oauth2/authorize`, `/.well-known/…` under `basePath`) and its own router (`better-call`); the spec's `/auth/oauth/*` paths need rewriting.                                                                                                       | `Provider extends Koa` and takes Node `req`/`res`; it owns routing, parsing, errors and responses.                                                                                                                                                             |
+| Router fit                      | Fixed paths (`/oauth2/authorize`, `/.well-known/…` under `basePath`) and its own router (`better-call`); the spec's `/auth/oauth/*` paths need rewriting.                                                                                                       | `Provider extends Koa` and takes Node `req`/`res`; it owns routing, parsing, errors and responses.                                                                                                                                                             |
 | Events and transactions         | Its own hooks, outside our transactions.                                                                                                                                                                                                                        | Provider events (`grant.success`, `registration_create.success`) are fire-and-forget after the adapter wrote; an event in the same transaction as the change is not possible.                                                                                  |
 | Weight                          | 23 packages, 21 MB installed (zod, kysely, jose, nanostores, `better-call`, telemetry, five database adapters); many optional peers.                                                                                                                            | 41 packages, 2.9 MB (koa and its tree, jose, debug).                                                                                                                                                                                                           |
 | Code rules                      | Plugin objects and configuration callbacks; tables are named and shaped by the library.                                                                                                                                                                         | Classes (`Provider`, models, adapter) where the library needs them; acceptable, but a second programming model next to ours.                                                                                                                                   |
@@ -59,7 +62,7 @@ against two tenant hosts.
 ## Decision
 
 **No engine.** `service-platform` implements the OAuth 2.1 and OIDC
-operations of `v1.yaml` as ordinary operations of its own dispatcher, on
+operations of `v1.yaml` as ordinary routes of the service, on
 `jose` (already used for the product JWT and JWKS) and `node:crypto`. No
 new runtime dependency.
 
@@ -75,7 +78,7 @@ Reasons:
    `authorized_application.*` or `token.revoked` with the change, nor store
    tenant data under `FORCE` row-level security without an adapter that
    reimplements their storage contract. Both bring a second router, error
-   format and validation in front of the dispatcher, the response
+   format and validation in front of our route handlers, the response
    validation and the coverage gate.
 3. **Better Auth would replace finished work and the tenancy model.** It
    wants its own users, sessions, accounts and keys; tenant-owned users
@@ -114,18 +117,17 @@ decision is revisited, with `node-oidc-provider` as the first candidate.
 
 ## Consequences for FUN-29
 
-**Plugging in.** No catch-all and no second router: each of
-`authorize`, `token`, `registerClient`, `revokeToken`, `getUserinfo`,
-`getOpenIdConfiguration`, `getProtectedResourceMetadata`,
-`list/get/updateApplication` and `list/get/revokeUserApplication` gets a
-handler in the `operationHandlers` map like every other operation. The
-dispatcher needs three additions: a `text/html` result body for the
-`authorize` 400 page (today `writeOperationResult` JSON-encodes), a
-`302` with `Location` and no body (already possible), and the
-`oauthAccessToken` security scheme in `authenticateCredential` (opaque
-bearer, own prefix, `401` with `WWW-Authenticate: Bearer
-error="invalid_token"` for UserInfo). Unknown `grant_type` must answer
-`unsupported_grant_type` instead of today's zod `invalid_request`.
+**Plugging in.** No second router: each of `authorize`, `token`,
+`registerClient`, `revokeToken`, `getUserinfo`, `getOpenIdConfiguration`,
+`getProtectedResourceMetadata`, `list/get/updateApplication` and
+`list/get/revokeUserApplication` gets a Nitro route file with its
+`defineRouteMeta` like every other operation (G-0013 §2). The `authorize`
+route answers its 400 page as `text/html` and redirects with `302` and
+`Location`; the `oauthAccessToken` security scheme joins
+`authenticateCredential` (opaque bearer, own prefix, `401` with
+`WWW-Authenticate: Bearer error="invalid_token"` for UserInfo). Unknown
+`grant_type` must answer `unsupported_grant_type` instead of the generic
+`invalid_request` of a failed validation.
 
 **Module and storage.** A new module `oauth` (handlers, services,
 repositories, mappers, tables), all tables with `tenant_id`, composite
@@ -151,9 +153,10 @@ the authentication middleware ignores cookies there; its service reads the
 session it redirects to the sign-in screen with the authorize URL as the
 return target; after sign-in the browser repeats the request.
 
-**Consent: spec addition needed first.** `v1.yaml` has no operation the
+**Consent: API addition needed first.** `v1.yaml` has no operation the
 `/consent` screen can call to read a pending authorization or record the
-decision. FUN-29 adds one spec-first before building `authorize`, for
+decision. FUN-29 adds one, with its route metadata and feature, before
+building `authorize`, for
 example a pending authorization created by `authorize`
 (`GET /auth/authorizations/{id}`) and its decision
 (`POST /auth/authorizations/{id}/decision`, answering the redirect URL),
@@ -186,8 +189,8 @@ are opaque secrets from `shared/crypto` (`hashToken`), not JWTs.
 - `revokeTokensOfRemovedPrincipal` (user deactivated) also revokes the
   user's OAuth grants and consents; refresh and proxy calls re-check
   license, `<namespace>.use`, application status and consent.
-- `notImplemented.feature` moves to another unbuilt operation, or is
-  removed once every operation is built.
+- `notImplemented.feature` is removed: with Nitro file routing an
+  operation that is not built has no route.
 
 **Elsewhere.** G-0013's stack row and G-0011 §6.3 name the two engines;
 the workspace repository records this outcome there (separate change).
@@ -202,7 +205,7 @@ planned in FUN-14's last sub-issue.
   it. Rejected.
 - **`node-oidc-provider`, one `Provider` per tenant:** certified and
   complete, and the spike showed per-tenant issuers work. Rejected for now
-  because it sits outside the dispatcher, transactions and outbox, needs a
+  because it sits outside our routes, transactions and outbox, needs a
   tenant-bound adapter and provider rebuilds on key rotation, and brings
   Koa and its own session cookie; first choice if the profile grows.
 - **`node-oidc-provider` for `authorize` and `token` only, our code for

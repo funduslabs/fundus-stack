@@ -10,6 +10,6 @@ export interface ResponseDefinition {
   readonly schema?: z.ZodType;
   /** For `text/event-stream`: the zod schema of the `data` of each event (`x-event-schema`). */
   readonly eventSchema?: z.ZodType;
-  /** Names of the response headers the document lists, as written there. */
-  readonly headers: readonly string[];
+  /** Names of the response headers the document lists, as written there; `ETag` makes the writer compute one. */
+  readonly headers?: readonly string[];
 }

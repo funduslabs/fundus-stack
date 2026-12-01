@@ -21,7 +21,7 @@ export default definePlugin((nitroApp) => {
   });
   application.logger.info("service started", { version: application.build.version });
   nitroApp.hooks.hook("request", (event) => {
-    // The catch-all handler is an h3 handler, so its events are H3Events.
+    // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
     (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;
   });
   nitroApp.hooks.hook("close", async () => {

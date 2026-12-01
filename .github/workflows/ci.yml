@@ -26,8 +26,8 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: echo "$TITLE" | pnpm commitlint --verbose
-      - name: Check generated code is up to date
-        run: pnpm generate:check
+      - name: Check the OpenAPI snapshot is up to date
+        run: pnpm openapi:check
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm sherif

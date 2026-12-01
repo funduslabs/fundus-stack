@@ -3,16 +3,21 @@ import {
   createResourceDocument,
   parseFieldsets,
   readCookie,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResource } from "../mappers/toSignInResource.ts";
 import { readSignIn } from "../services/readSignIn.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
 
 /**
  * `GET /auth/sign-ins/{id}`: the state of a sign-in, for the browser that started it.
  */
-export const getSignInHandler: OperationHandler<"getSignIn"> = async (context, input) => {
+export async function getSignInHandler(
+  context: RequestContext,
+  input: GetSignInRequest,
+): Promise<OperationResult> {
   const outcome = await readSignIn(context, {
     signInId: input.path.id,
     interactionSecret: readCookie(context.request, interactionCookieName),
@@ -24,4 +29,4 @@ export const getSignInHandler: OperationHandler<"getSignIn"> = async (context, i
       resource: applySparseFieldsets({ resource, fieldsets: parseFieldsets(input.query) }),
     }),
   };
-};
+}

@@ -1,7 +1,7 @@
 {
   "name": "@fundusstack/server",
   "version": "0.0.0",
-  "description": "The HTTP layer of a Fundus service: contract generator, dispatcher, middlewares, JSON:API, errors, health and version, JWT verification against JWKS.",
+  "description": "The HTTP layer of a Fundus service on Nitro file routing: request fields, access log, error handler, route middleware for operations and Idempotency-Key, input readers, JSON:API, health and version, JWT verification against JWKS.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -14,18 +14,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./contract": "./src/contract/index.ts"
+    ".": "./src/index.ts"
   },
   "publishConfig": {
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
-      },
-      "./contract": {
-        "types": "./dist/contract/index.d.ts",
-        "default": "./dist/contract/index.js"
       }
     },
     "access": "public"
@@ -38,8 +33,8 @@
   },
   "dependencies": {
     "@fundusstack/core": "workspace:^",
+    "h3": "catalog:",
     "jose": "catalog:",
-    "yaml": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

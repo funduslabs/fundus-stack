@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { ToOne } from "../../../generated/interfaces/ToOne.ts";
+import type { ToOne } from "../../../shared/interfaces/ToOne.ts";
 
 /**
  * The parent a team document names in `relationships.parent`: a team id,

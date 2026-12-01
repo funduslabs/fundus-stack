@@ -1,4 +1,4 @@
-import type { TeamsCreateDocument } from "../../../generated/interfaces/TeamsCreateDocument.ts";
+import type { TeamsCreateDocument } from "./TeamsCreateDocument.ts";
 
 /**
  * A team to create from the request document.

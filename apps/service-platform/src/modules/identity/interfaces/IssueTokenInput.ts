@@ -1,4 +1,4 @@
-import type { ClientCredentialsRequest } from "../../../generated/interfaces/ClientCredentialsRequest.ts";
+import type { ClientCredentialsRequest } from "./ClientCredentialsRequest.ts";
 
 /**
  * A client credentials request of the token endpoint.

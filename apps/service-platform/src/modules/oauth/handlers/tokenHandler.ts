@@ -1,12 +1,16 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { issueTokens } from "../services/issueTokens.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { TokenRequest } from "../interfaces/TokenRequest.ts";
 
 /**
  * `POST /auth/oauth/token`: exchanges a code, refreshes tokens, or issues
  * a product credential.
  */
-export const tokenHandler: OperationHandler<"token"> = async (context, input) => ({
-  status: 200,
-  document: await issueTokens(context, input.body),
-  headers: { "cache-control": "no-store" },
-});
+export async function tokenHandler(context: RequestContext, input: TokenRequest): Promise<OperationResult> {
+  return {
+    status: 200,
+    document: await issueTokens(context, input.body),
+    headers: { "cache-control": "no-store" },
+  };
+}

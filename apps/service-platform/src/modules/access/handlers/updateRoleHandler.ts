@@ -1,16 +1,20 @@
-import { createResourceResult } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toRoleResource } from "../mappers/toRoleResource.ts";
 import { updateRole } from "../services/updateRole.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { UpdateRoleRequest } from "../interfaces/UpdateRoleRequest.ts";
 
 /**
  * `PATCH /organization/roles/{id}`: renames a role or replaces its permissions.
  */
-export const updateRoleHandler: OperationHandler<"updateRole"> = async (context, input) => {
+export async function updateRoleHandler(
+  context: RequestContext,
+  input: UpdateRoleRequest,
+): Promise<OperationResult> {
   const role = await updateRole(context, {
     roleId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
   return createResourceResult({ status: 200, resource: toRoleResource(context, role) });
-};
+}

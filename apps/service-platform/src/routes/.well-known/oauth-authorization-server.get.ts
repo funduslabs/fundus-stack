@@ -1,0 +1,56 @@
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../http/middlewares/index.ts";
+import { readRequestContext } from "../../http/readRequestContext.ts";
+import { getAuthorizationServerMetadataHandler } from "../../modules/identity/index.ts";
+import { authorizationServerMetadataSchema } from "../../shared/schemas/authorizationServerMetadataSchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getAuthorizationServerMetadata",
+    tags: ["oauth"],
+    summary: "Authorization Server Metadata (RFC 8414)",
+    servers: [
+      {
+        url: "https://{tenantHost}",
+        description:
+          "Host root: discovery documents are not under `/api` (RFC 8414, RFC 9728, OpenID Connect Discovery).",
+        variables: { tenantHost: { default: "acme.example.com" } },
+      },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        headers: { "Cache-Control": { $ref: "#/components/headers/CachePublic" } },
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/AuthorizationServerMetadata" },
+            examples: { tenant: { $ref: "#/components/examples/AuthorizationServerMetadata" } },
+          },
+        },
+      },
+    },
+    security: [],
+    "x-fundus-permission": "public",
+  },
+});
+
+/** `GET /.well-known/oauth-authorization-server`: Authorization Server Metadata (RFC 8414). */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getAuthorizationServerMetadata",
+      servers: ["tenantHost"],
+      security: [],
+    }),
+    operationResponses({
+      "200": {
+        contentType: "application/json",
+        schema: authorizationServerMetadataSchema,
+        headers: ["Cache-Control"],
+      },
+    }),
+  ],
+  handler: async (event) => {
+    return getAuthorizationServerMetadataHandler(readRequestContext(event));
+  },
+});

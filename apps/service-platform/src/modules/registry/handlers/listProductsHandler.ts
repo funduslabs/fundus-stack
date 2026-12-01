@@ -3,17 +3,22 @@ import {
   createCollectionDocument,
   parseFieldsets,
   parseInclude,
+  type OperationResult,
 } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { includedLicensesOf } from "../services/includedLicensesOf.ts";
 import { listProducts } from "../services/listProducts.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
 
 /**
  * `GET /organization/products`: a page of the products offered to the
  * organization, with their licenses as `include` asks.
  */
-export const listProductsHandler: OperationHandler<"listProducts"> = async (context, input) => {
+export async function listProductsHandler(
+  context: RequestContext,
+  input: ListProductsRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: ["license"] });
   const page = await listProducts(context, input.query);
   const fieldsets = parseFieldsets(input.query);
@@ -29,4 +34,4 @@ export const listProductsHandler: OperationHandler<"listProducts"> = async (cont
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

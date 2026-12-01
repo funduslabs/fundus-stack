@@ -6,10 +6,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".output/**"]
     },
-    "generate": {
+    "openapi:export": {
       "cache": false
     },
-    "generate:check": {
+    "openapi:check": {
       "cache": false
     },
     "typecheck": {

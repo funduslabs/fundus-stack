@@ -1,4 +1,4 @@
-import type { EvaluationRequest } from "../../../generated/interfaces/EvaluationRequest.ts";
+import type { EvaluationRequest } from "./EvaluationRequest.ts";
 
 /**
  * Permission checks of `POST /authz/evaluations`.

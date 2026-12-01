@@ -1,0 +1,75 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../http/readRequestContext.ts";
+import {
+  organizationsDocumentSchema,
+  organizationsUpdateDocumentSchema,
+  updateOrganizationHandler,
+  updateOrganizationHeadersSchema,
+} from "../../../../modules/tenancy/index.ts";
+import { emptyQuerySchema } from "../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "updateOrganization",
+    tags: ["organization"],
+    summary: "Update your organization's name, locale or settings",
+    description:
+      "Without `platform.manage_organization` the answer is 404, like a denied resource. `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IfMatch" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/OrganizationsUpdateDocument" } },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/OrganizationsDocument" } },
+        },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "428": { $ref: "#/components/responses/PreconditionRequired" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_organization",
+    "x-fundus-events": ["organization.updated"],
+  },
+});
+
+/** `PATCH /organization`: Update your organization's name, locale or settings. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "updateOrganization",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: organizationsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, updateOrganizationHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: organizationsUpdateDocumentSchema,
+    });
+    return updateOrganizationHandler(readRequestContext(event), { headers, body });
+  },
+});

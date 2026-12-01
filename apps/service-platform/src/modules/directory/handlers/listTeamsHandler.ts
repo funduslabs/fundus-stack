@@ -1,12 +1,21 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  applySparseFieldsets,
+  createCollectionDocument,
+  parseFieldsets,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toTeamResource } from "../mappers/toTeamResource.ts";
 import { listTeams } from "../services/listTeams.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListTeamsRequest } from "../interfaces/ListTeamsRequest.ts";
 
 /**
  * `GET /organization/teams`: a page of the teams the principal may see.
  */
-export const listTeamsHandler: OperationHandler<"listTeams"> = async (context, input) => {
+export async function listTeamsHandler(
+  context: RequestContext,
+  input: ListTeamsRequest,
+): Promise<OperationResult> {
   const page = await listTeams(context, input.query);
   const fieldsets = parseFieldsets(input.query);
   return {
@@ -20,4 +29,4 @@ export const listTeamsHandler: OperationHandler<"listTeams"> = async (context, i
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

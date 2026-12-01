@@ -4,7 +4,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
-import type { UserTokenResponse } from "../../../generated/interfaces/UserTokenResponse.ts";
+import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import { isSessionOpen, oauthError } from "../../identity/index.ts";
 import type { CodeExchangeInput } from "../interfaces/CodeExchangeInput.ts";
 import type { Grant } from "../interfaces/Grant.ts";

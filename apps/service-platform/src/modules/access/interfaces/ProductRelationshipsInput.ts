@@ -1,4 +1,4 @@
-import type { RelationshipsPatch } from "../../../generated/interfaces/RelationshipsPatch.ts";
+import type { RelationshipsPatch } from "./RelationshipsPatch.ts";
 
 /**
  * A product's batch of relationship updates.

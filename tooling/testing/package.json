@@ -32,8 +32,8 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/server": "workspace:^",
-    "testcontainers": "catalog:"
+    "testcontainers": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",

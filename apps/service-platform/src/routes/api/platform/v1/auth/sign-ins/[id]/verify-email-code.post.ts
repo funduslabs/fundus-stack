@@ -1,0 +1,106 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import {
+  signInsDocumentSchema,
+  verifySignInEmailCodeHandler,
+  verifySignInEmailCodeHeadersSchema,
+  verifySignInEmailCodePathSchema,
+  verifySignInEmailCodeRequestBodySchema,
+} from "../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "verifySignInEmailCode",
+    tags: ["auth"],
+    summary: "Verify the code from the email",
+    description:
+      "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+    servers: [
+      { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "sign-in-codes" },
+                  attributes: {
+                    type: "object",
+                    properties: { code: { type: "string", pattern: "^[0-9]{6}$" } },
+                    required: ["code"],
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SignInsDocument" } } },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [],
+    "x-fundus-permission": "public",
+    "x-fundus-events": ["session.created", "sign_in.failed"],
+  },
+});
+
+/** `POST /auth/sign-ins/{id}/verify-email-code`: Verify the code from the email. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "verifySignInEmailCode",
+      servers: ["tenantHost", "baseHost"],
+      security: [],
+    }),
+    idempotency(),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: signInsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, verifySignInEmailCodePathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, verifySignInEmailCodeHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: verifySignInEmailCodeRequestBodySchema,
+    });
+    return verifySignInEmailCodeHandler(readRequestContext(event), { path, headers, body });
+  },
+});

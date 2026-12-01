@@ -1,5 +1,5 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
-import type { ServerApplication } from "@fundusstack/server";
+import type { HttpApplication, ServerApplication } from "@fundusstack/server";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
@@ -13,11 +13,13 @@ import type { StartState } from "../startup/interfaces/StartState.ts";
 
 /**
  * Everything the service creates once at start and shares between requests:
- * what the HTTP layer of `@fundusstack/server` needs (logger, build, route
- * table, readiness checks, idempotency store, server settings) and the
- * platform's own dependencies. Created by the Nitro plugin.
+ * what the HTTP layer of `@fundusstack/server` needs (logger, idempotency
+ * store, server settings), what health and version report (readiness
+ * checks, build) and the platform's own dependencies. Created by the Nitro
+ * plugin.
  */
-export interface ApplicationContext extends ServerApplication {
+export interface ApplicationContext
+  extends HttpApplication, Pick<ServerApplication, "build" | "readinessChecks"> {
   /** The `platform` section of `fundus.config.yaml`. */
   readonly config: PlatformConfig;
   /** The connection pool of the application role; used through `withTenantTransaction`. */

@@ -1,0 +1,59 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  getSignInHandler,
+  getSignInPathSchema,
+  getSignInQuerySchema,
+  signInsDocumentSchema,
+} from "../../../../../../modules/identity/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getSignIn",
+    tags: ["auth"],
+    summary: "Get the state of a sign-in",
+    description:
+      "Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the base host.",
+    servers: [
+      { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { name: "fields[sign-ins]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SignInsDocument" } } },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [],
+    "x-fundus-permission": "public",
+  },
+});
+
+/** `GET /auth/sign-ins/{id}`: Get the state of a sign-in. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({ operationId: "getSignIn", servers: ["tenantHost", "baseHost"], security: [] }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: signInsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, getSignInPathSchema);
+    const query = await readValidatedQuery(event, { schema: getSignInQuerySchema });
+    return getSignInHandler(readRequestContext(event), { path, query });
+  },
+});

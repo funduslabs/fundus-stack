@@ -1,4 +1,4 @@
-import type { tenantsCreateDocumentSchema } from "../../../generated/schemas/tenantsCreateDocumentSchema.ts";
+import type { tenantsCreateDocumentSchema } from "../schemas/tenantsCreateDocumentSchema.ts";
 import type { z } from "zod";
 
 /**

@@ -1,0 +1,124 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
+import {
+  verifySignInMfaHandler,
+  verifySignInMfaHeadersSchema,
+  verifySignInMfaPathSchema,
+  verifySignInMfaRequestBodySchema,
+  verifySignInMfaResponse200Schema,
+} from "../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "verifySignInMfa",
+    tags: ["auth"],
+    summary: "Verify an authenticator code or a recovery code",
+    description:
+      "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+    servers: [
+      { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
+      {
+        url: "https://{baseHost}",
+        description:
+          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+        variables: { baseHost: { default: "example.com" } },
+      },
+    ],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "mfa-codes" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      code: { type: "string", pattern: "^[0-9]{6}$" },
+                      recoveryCode: { type: "string" },
+                    },
+                    minProperties: 1,
+                    maxProperties: 1,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": {
+            schema: {
+              allOf: [
+                { $ref: "#/components/schemas/SignInsDocument" },
+                { type: "object", properties: { meta: { $ref: "#/components/schemas/RecoveryCodesMeta" } } },
+              ],
+            },
+          },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [],
+    "x-fundus-permission": "public",
+    "x-fundus-events": [
+      "session.created",
+      "sign_in.failed",
+      "mfa_factor.activated",
+      "recovery_codes.generated",
+    ],
+  },
+});
+
+/** `POST /auth/sign-ins/{id}/verify-mfa`: Verify an authenticator code or a recovery code. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "verifySignInMfa",
+      servers: ["tenantHost", "baseHost"],
+      security: [],
+    }),
+    idempotency(),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: verifySignInMfaResponse200Schema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, verifySignInMfaPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, verifySignInMfaHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: verifySignInMfaRequestBodySchema,
+    });
+    return verifySignInMfaHandler(readRequestContext(event), { path, headers, body });
+  },
+});

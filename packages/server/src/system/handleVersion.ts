@@ -1,11 +1,11 @@
-import type { ServerRequestContext } from "../interfaces/ServerRequestContext.ts";
+import type { ServerApplication } from "../interfaces/ServerApplication.ts";
 import { createJsonResponse } from "../createJsonResponse.ts";
 
 /**
  * `GET /version`: name and version of the running build and the API
  * versions it serves.
  */
-export async function handleVersion(context: ServerRequestContext): Promise<Response> {
+export async function handleVersion(context: Pick<ServerApplication, "build">): Promise<Response> {
   return createJsonResponse({
     status: 200,
     body: context.build,

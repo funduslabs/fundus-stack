@@ -1,15 +1,24 @@
-import { createResourceResult, parseFieldsets, parseInclude } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import {
+  createResourceResult,
+  parseFieldsets,
+  parseInclude,
+  type OperationResult,
+} from "@fundusstack/server";
 import { toIncludedPermissions } from "../mappers/toIncludedPermissions.ts";
 import { toRoleResource } from "../mappers/toRoleResource.ts";
 import { readRole } from "../services/readRole.ts";
 import { roleIncludes } from "../services/roleIncludes.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
 
 /**
  * `GET /organization/roles/{id}`: one role, with its permissions when
  * `include=permissions`.
  */
-export const getRoleHandler: OperationHandler<"getRole"> = async (context, input) => {
+export async function getRoleHandler(
+  context: RequestContext,
+  input: GetRoleRequest,
+): Promise<OperationResult> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   const role = await readRole(context, { roleId: input.path.id });
   return createResourceResult({
@@ -20,4 +29,4 @@ export const getRoleHandler: OperationHandler<"getRole"> = async (context, input
       ? { included: toIncludedPermissions(context, role.permissionIds) }
       : {}),
   });
-};
+}

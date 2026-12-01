@@ -1,13 +1,17 @@
-import { createCollectionDocument } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createCollectionDocument, type OperationResult } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "../mappers/toAssigneeIdentifier.ts";
 import { listRoleAssignees } from "../services/listRoleAssignees.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListRoleAssigneesRequest } from "../interfaces/ListRoleAssigneesRequest.ts";
 
 /**
  * `GET /organization/roles/{id}/relationships/assignees`: who holds the
  * role directly (linkage).
  */
-export const listRoleAssigneesHandler: OperationHandler<"listRoleAssignees"> = async (context, input) => {
+export async function listRoleAssigneesHandler(
+  context: RequestContext,
+  input: ListRoleAssigneesRequest,
+): Promise<OperationResult> {
   const page = await listRoleAssignees(context, { targetId: input.path.id, query: input.query });
   return {
     status: 200,
@@ -18,4 +22,4 @@ export const listRoleAssigneesHandler: OperationHandler<"listRoleAssignees"> = a
       ...(page.previousCursor === undefined ? {} : { previousCursor: page.previousCursor }),
     }),
   };
-};
+}

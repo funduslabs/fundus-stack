@@ -1,4 +1,4 @@
-import type { UsersCreateDocument } from "../../../generated/interfaces/UsersCreateDocument.ts";
+import type { UsersCreateDocument } from "./UsersCreateDocument.ts";
 
 /**
  * What `POST /organization/users` asks for.

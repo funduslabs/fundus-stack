@@ -1,13 +1,17 @@
-import { createResourceResult } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { createUserMfaFactor } from "../services/createUserMfaFactor.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { CreateUserMfaFactorRequest } from "../interfaces/CreateUserMfaFactorRequest.ts";
 
 /**
  * `POST /organization/users/{id}/mfa`: adds a pending authenticator app;
  * its `otpauth://` URI is in `meta.secret`, once.
  */
-export const createUserMfaFactorHandler: OperationHandler<"createUserMfaFactor"> = async (context, input) => {
+export async function createUserMfaFactorHandler(
+  context: RequestContext,
+  input: CreateUserMfaFactorRequest,
+): Promise<OperationResult> {
   const created = await createUserMfaFactor(context, {
     userId: input.path.id,
     name: input.body.data.attributes.name,
@@ -17,4 +21,4 @@ export const createUserMfaFactorHandler: OperationHandler<"createUserMfaFactor">
     resource: toMfaFactorResource(context, created.factor),
     meta: { secret: created.otpauthUri },
   });
-};
+}

@@ -1,11 +1,14 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { userinfoOf } from "../services/userinfoOf.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 
 /**
  * `GET /auth/oauth/userinfo`: the claims about the user of the access token.
  */
-export const getUserinfoHandler: OperationHandler<"getUserinfo"> = async (context) => ({
-  status: 200,
-  document: await userinfoOf(context),
-  headers: { "cache-control": "no-store" },
-});
+export async function getUserinfoHandler(context: RequestContext): Promise<OperationResult> {
+  return {
+    status: 200,
+    document: await userinfoOf(context),
+    headers: { "cache-control": "no-store" },
+  };
+}

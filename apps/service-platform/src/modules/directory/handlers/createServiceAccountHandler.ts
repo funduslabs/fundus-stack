@@ -1,15 +1,16 @@
-import { createResourceResult } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { createServiceAccount } from "../services/createServiceAccount.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { CreateServiceAccountRequest } from "../interfaces/CreateServiceAccountRequest.ts";
 
 /**
  * `POST /organization/service-accounts`: creates a service account.
  */
-export const createServiceAccountHandler: OperationHandler<"createServiceAccount"> = async (
-  context,
-  input,
-) => {
+export async function createServiceAccountHandler(
+  context: RequestContext,
+  input: CreateServiceAccountRequest,
+): Promise<OperationResult> {
   const serviceAccount = await createServiceAccount(context, { document: input.body });
   return createResourceResult({ status: 201, resource: toServiceAccountResource(context, serviceAccount) });
-};
+}

@@ -1,4 +1,4 @@
-import type { ToMany } from "../../../generated/interfaces/ToMany.ts";
+import type { ToMany } from "../../../shared/interfaces/ToMany.ts";
 
 /**
  * Members to add to or remove from a team, as the linkage document names them.

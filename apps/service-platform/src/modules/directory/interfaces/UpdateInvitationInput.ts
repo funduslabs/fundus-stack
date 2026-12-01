@@ -1,4 +1,4 @@
-import type { InvitationsUpdateDocument } from "../../../generated/interfaces/InvitationsUpdateDocument.ts";
+import type { InvitationsUpdateDocument } from "./InvitationsUpdateDocument.ts";
 
 /**
  * A change of an invitation from the request document; only revoking it.

@@ -1,0 +1,62 @@
+import {
+  jsonApiMediaType,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  addTeamMembersHandler,
+  addTeamMembersPathSchema,
+} from "../../../../../../../../modules/directory/index.ts";
+import { emptyQuerySchema } from "../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+import { toManySchema } from "../../../../../../../../shared/schemas/toManySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "addTeamMembers",
+    tags: ["teams"],
+    summary: "Add users or service accounts to a team",
+    description:
+      "Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
+    requestBody: {
+      required: true,
+      content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ToMany" } } },
+    },
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_teams",
+    "x-fundus-events": ["team.member_added"],
+  },
+});
+
+/** `POST /organization/teams/{id}/relationships/members`: Add users or service accounts to a team. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "addTeamMembers",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, addTeamMembersPathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: toManySchema,
+    });
+    return addTeamMembersHandler(readRequestContext(event), { path, body });
+  },
+});

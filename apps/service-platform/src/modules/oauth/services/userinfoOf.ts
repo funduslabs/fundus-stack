@@ -1,4 +1,4 @@
-import type { UserinfoClaims } from "../../../generated/interfaces/UserinfoClaims.ts";
+import type { UserinfoClaims } from "../interfaces/UserinfoClaims.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findUserById } from "../../directory/index.ts";

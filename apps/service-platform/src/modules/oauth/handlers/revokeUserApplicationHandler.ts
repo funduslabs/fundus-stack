@@ -1,14 +1,16 @@
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import type { OperationResult } from "@fundusstack/server";
 import { revokeUserApplication } from "../services/revokeUserApplication.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { RevokeUserApplicationRequest } from "../interfaces/RevokeUserApplicationRequest.ts";
 
 /**
  * `DELETE /organization/users/{id}/applications/{applicationId}`: revokes
  * the user's authorisation of the application and its tokens.
  */
-export const revokeUserApplicationHandler: OperationHandler<"revokeUserApplication"> = async (
-  context,
-  input,
-) => {
+export async function revokeUserApplicationHandler(
+  context: RequestContext,
+  input: RevokeUserApplicationRequest,
+): Promise<OperationResult> {
   await revokeUserApplication(context, { userId: input.path.id, applicationId: input.path.applicationId });
   return { status: 204 };
-};
+}

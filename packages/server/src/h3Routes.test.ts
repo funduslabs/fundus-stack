@@ -1,0 +1,292 @@
+import { createLogger, FundusError } from "@fundusstack/core";
+import { defineHandler, H3 } from "h3";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import {
+  createErrorHandler,
+  createIdempotencyRouteMiddleware,
+  createMemoryIdempotencyStore,
+  createRequestFieldsMiddleware,
+  createResponseMiddleware,
+  describeOperation,
+  handOverErrors,
+  type HttpApplication,
+  jsonApiMediaType,
+  readRequestFields,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "./index.ts";
+
+/** The body of a `things` document. */
+const thingsDocumentSchema = z.object({
+  data: z.object({ type: z.literal("things"), id: z.string(), attributes: z.object({ name: z.string() }) }),
+});
+
+/** The successful response of the routes below. */
+const THING_RESPONSE = { contentType: jsonApiMediaType, schema: thingsDocumentSchema, headers: ["ETag"] };
+
+/** An h3 app wired like a Nitro service, with routes that use the input readers and the response middleware. */
+function createApp(): H3 {
+  const application: HttpApplication = {
+    logger: createLogger({ level: "error", sink: () => undefined }),
+    idempotencyStore: createMemoryIdempotencyStore(),
+    server: { validateResponses: true, trustedProxies: [] },
+  };
+  const applicationOf = (): HttpApplication => application;
+  const app = new H3({ onError: createErrorHandler({ applicationOf }) });
+  app.use(createRequestFieldsMiddleware({ applicationOf }));
+  app.use(handOverErrors);
+  app.get(
+    "/things/:id",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "getThing" }),
+        createResponseMiddleware({ responses: { "200": THING_RESPONSE }, applicationOf }),
+      ],
+      handler: async (event) => {
+        const path = await readValidatedPath(event, z.object({ id: z.string().startsWith("thg_") }));
+        const query = await readValidatedQuery(event, {
+          schema: z.object({
+            "page[size]": z.coerce.number().int().max(200).optional(),
+            broken: z.string().optional(),
+          }),
+        });
+        const name = query.broken === undefined ? `size ${query["page[size]"] ?? 50}` : 42;
+        return { status: 200, document: { data: { type: "things", id: path.id, attributes: { name } } } };
+      },
+    }),
+  );
+  app.get(
+    "/things",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "listThings" }),
+        createResponseMiddleware({ responses: { "200": { contentType: jsonApiMediaType } }, applicationOf }),
+      ],
+      handler: async (event) => {
+        const query = await readValidatedQuery(event, {
+          schema: z.object({
+            "page[size]": z.coerce.number().int().optional(),
+            "filter[tag]": z.array(z.string()).optional(),
+          }),
+        });
+        return { status: 200, document: { meta: query } };
+      },
+    }),
+  );
+  app.delete(
+    "/things/:id",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "deleteThing" }),
+        createResponseMiddleware({ responses: { "204": {} }, applicationOf }),
+      ],
+      handler: () => ({ status: 202 }),
+    }),
+  );
+  app.patch(
+    "/things/:id",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "updateThing" }),
+        createResponseMiddleware({ responses: { "200": THING_RESPONSE }, applicationOf }),
+      ],
+      handler: async (event) => {
+        const headers = readValidatedHeaders(event, z.object({ "if-match": z.string() }));
+        const body = await readValidatedRequestBody(event, {
+          schema: z.object({ data: z.object({ attributes: z.object({ name: z.string().min(1) }) }) }),
+          contentType: jsonApiMediaType,
+        });
+        return {
+          status: 200,
+          document: { data: { type: "things", id: "thg_1", attributes: body.data.attributes } },
+          headers: { "x-if-match": headers["if-match"] },
+        };
+      },
+    }),
+  );
+  let created = 0;
+  app.post(
+    "/oauth/token",
+    defineHandler({
+      middleware: [
+        describeOperation({
+          operationId: "token",
+          errorFormat: { kind: "oauth", contentType: "application/json" },
+        }),
+        createIdempotencyRouteMiddleware({
+          scopeOf: (event) => readRequestFields(event).clientAddress,
+          retentionOf: () => 60_000,
+          storeOf: () => application.idempotencyStore,
+        }),
+        createResponseMiddleware({
+          responses: {
+            "200": { contentType: "application/json", schema: z.object({ access_token: z.string() }) },
+          },
+          applicationOf,
+        }),
+      ],
+      handler: async (event) => {
+        await readValidatedRequestBody(event, {
+          schema: z.object({ grant_type: z.literal("client_credentials") }),
+          contentType: "application/x-www-form-urlencoded",
+          validationError: ({ operationId }) =>
+            new FundusError("unsupported_grant_type", `Not supported by ${operationId}.`, { status: 400 }),
+        });
+        created += 1;
+        return {
+          status: 200,
+          document: { access_token: `token-${created}` },
+          headers: { "cache-control": "no-store" },
+        };
+      },
+    }),
+  );
+  return app;
+}
+
+/** The error objects of a JSON:API error response. */
+async function errorsOf(response: Response): Promise<readonly Record<string, unknown>[]> {
+  return ((await response.json()) as { readonly errors: readonly Record<string, unknown>[] }).errors;
+}
+
+/** A `PATCH /things/thg_1` with the given headers and body. */
+function patch(headers: Readonly<Record<string, string>>, body: string): Request {
+  return new Request("http://localhost/things/thg_1", { method: "PATCH", headers, body });
+}
+
+/** A token request with the `Idempotency-Key` `key-1`. */
+function tokenRequest(): Request {
+  return new Request("http://localhost/oauth/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", "idempotency-key": "key-1" },
+    body: "grant_type=client_credentials",
+  });
+}
+
+describe("input readers of file routes", () => {
+  it("coerces query parameters and validates path parameters", async () => {
+    const response = await createApp().fetch(new Request("http://localhost/things/thg_1?page[size]=20"));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ data: { id: "thg_1", attributes: { name: "size 20" } } });
+  });
+
+  it("answers an undeclared or invalid query parameter with one error per problem", async () => {
+    const unknown = await createApp().fetch(new Request("http://localhost/things/thg_1?sort=name"));
+    expect(unknown.status).toBe(400);
+    expect(await errorsOf(unknown)).toMatchObject([
+      {
+        code: "invalid_request",
+        detail: "The query parameter sort is not supported.",
+        source: { parameter: "sort" },
+      },
+    ]);
+    const invalid = await createApp().fetch(new Request("http://localhost/things/thg_1?page[size]=500"));
+    expect(invalid.status).toBe(400);
+    expect(await errorsOf(invalid)).toMatchObject([
+      { code: "invalid_request", source: { parameter: "page[size]" } },
+    ]);
+  });
+
+  it("takes the last value of a repeated parameter unless the schema declares an array", async () => {
+    const response = await createApp().fetch(
+      new Request("http://localhost/things?page[size]=10&page[size]=20&filter[tag]=a&filter[tag]=b"),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ meta: { "page[size]": 20, "filter[tag]": ["a", "b"] } });
+  });
+
+  it("answers a malformed path parameter with 404", async () => {
+    const response = await createApp().fetch(new Request("http://localhost/things/other"));
+    expect(response.status).toBe(404);
+    expect(await errorsOf(response)).toMatchObject([{ code: "not_found" }]);
+  });
+
+  it("requires If-Match and checks the media type and the body", async () => {
+    const app = createApp();
+    const document = JSON.stringify({ data: { attributes: { name: "A" } } });
+    const missing = await app.fetch(patch({ "content-type": jsonApiMediaType }, document));
+    expect(missing.status).toBe(428);
+    expect(await errorsOf(missing)).toMatchObject([
+      { code: "precondition_required", source: { header: "If-Match" } },
+    ]);
+    const wrongType = await app.fetch(
+      patch({ "if-match": '"x"', "content-type": "application/json" }, document),
+    );
+    expect(wrongType.status).toBe(415);
+    const malformed = await app.fetch(patch({ "if-match": '"x"', "content-type": jsonApiMediaType }, "{"));
+    expect(malformed.status).toBe(400);
+    expect(await errorsOf(malformed)).toMatchObject([{ detail: "The request body is not valid JSON." }]);
+    const invalid = await app.fetch(
+      patch(
+        { "if-match": '"x"', "content-type": jsonApiMediaType },
+        JSON.stringify({ data: { attributes: { name: "" } } }),
+      ),
+    );
+    expect(await errorsOf(invalid)).toMatchObject([{ source: { pointer: "/data/attributes/name" } }]);
+    const valid = await app.fetch(patch({ "if-match": '"x"', "content-type": jsonApiMediaType }, document));
+    expect(valid.status).toBe(200);
+    expect(valid.headers.get("x-if-match")).toBe('"x"');
+  });
+
+  it("lets a route choose the error of a body that does not match", async () => {
+    const response = await createApp().fetch(
+      new Request("http://localhost/oauth/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: "grant_type=password",
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      error: "invalid_request",
+      error_description: "Not supported by token.",
+    });
+  });
+});
+
+describe("response middleware", () => {
+  it("writes the result with the documented media type and a computed ETag", async () => {
+    const response = await createApp().fetch(new Request("http://localhost/things/thg_1"));
+    expect(response.headers.get("content-type")).toBe(jsonApiMediaType);
+    expect(response.headers.get("etag")).toMatch(/^"[\w-]+"$/u);
+    expect(response.headers.get("x-request-id")).toMatch(/^req_/u);
+  });
+
+  it("answers 406 when Accept rules out the response", async () => {
+    const response = await createApp().fetch(
+      new Request("http://localhost/things/thg_1", { headers: { accept: "text/html" } }),
+    );
+    expect(response.status).toBe(406);
+    expect(await errorsOf(response)).toMatchObject([
+      { code: "not_acceptable", source: { header: "Accept" } },
+    ]);
+  });
+
+  it("fails a result that does not match the documented schema when validation is on", async () => {
+    const response = await createApp().fetch(new Request("http://localhost/things/thg_1?broken=yes"));
+    expect(response.status).toBe(500);
+    expect(await errorsOf(response)).toMatchObject([{ code: "invalid_response" }]);
+  });
+
+  it("fails an undocumented status when validation is on", async () => {
+    const response = await createApp().fetch(
+      new Request("http://localhost/things/thg_1", { method: "DELETE" }),
+    );
+    expect(response.status).toBe(500);
+    expect(await errorsOf(response)).toMatchObject([
+      { code: "invalid_response", detail: "The service produced an undocumented response." },
+    ]);
+  });
+
+  it("stores the written response for Idempotency-Key", async () => {
+    const app = createApp();
+    const first = await app.fetch(tokenRequest());
+    const second = await app.fetch(tokenRequest());
+    expect(first.headers.get("content-type")).toBe("application/json");
+    expect(second.headers.get("cache-control")).toBe("no-store");
+    expect(await second.json()).toEqual(await first.json());
+  });
+});

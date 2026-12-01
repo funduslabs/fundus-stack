@@ -1,13 +1,17 @@
-import { createResourceResult, parseFieldsets } from "@fundusstack/server";
-import type { OperationHandler } from "../../../http/dispatcher/interfaces/OperationHandler.ts";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toApplicationResource } from "../mappers/toApplicationResource.ts";
 import { readApplication } from "../services/readApplication.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { GetApplicationRequest } from "../interfaces/GetApplicationRequest.ts";
 
 /**
  * `GET /organization/applications/{id}`: one application.
  */
-export const getApplicationHandler: OperationHandler<"getApplication"> = async (context, input) =>
-  createResourceResult({
+export async function getApplicationHandler(
+  context: RequestContext,
+  input: GetApplicationRequest,
+): Promise<OperationResult> {
+  return createResourceResult({
     status: 200,
     resource: toApplicationResource(
       context,
@@ -15,3 +19,4 @@ export const getApplicationHandler: OperationHandler<"getApplication"> = async (
     ),
     fieldsets: parseFieldsets(input.query),
   });
+}

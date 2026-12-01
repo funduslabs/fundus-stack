@@ -1,0 +1,15 @@
+import { z } from "zod";
+
+/**
+ * Query parameters of `listRoleAssignees` (GET /organization/roles/{id}/relationships/assignees).
+ */
+export const listRoleAssigneesQuerySchema = z.object({
+  /**
+   * @default 50
+   */
+  "page[size]": z.coerce.number().int().min(1).max(200).default(50),
+  /**
+   * Cursor from `links.next`.
+   */
+  "page[after]": z.string().optional(),
+});
