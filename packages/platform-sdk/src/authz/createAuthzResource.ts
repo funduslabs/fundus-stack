@@ -1,5 +1,7 @@
 import { FundusError } from "@fundusstack/core";
+import { answerOf } from "../http/answerOf.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
 import { readPages } from "../http/readPages.ts";
 import { readZedToken } from "../http/readZedToken.ts";
 import { toPlatformError } from "../http/toPlatformError.ts";
@@ -23,24 +25,27 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         `An evaluation takes 1 to ${MAX_CHECKS} checks, not ${checks.length}.`,
       );
     }
-    const { data, error, response } = await api.POST("/api/platform/v1/authz/evaluations", {
-      params: { header: consistencyHeader(consistency) },
-      body: {
-        items: checks.map((check) => ({
-          resource: check.resource,
-          permission: check.permission,
-          ...(check.subject === undefined ? {} : { subject: check.subject }),
-        })),
-      },
-    });
+    const { data, error, response } = await answerOf(
+      api.POST("/api/platform/v1/authz/evaluations", {
+        params: { header: consistencyHeader(consistency) },
+        body: {
+          items: checks.map((check) => ({
+            resource: check.resource,
+            permission: check.permission,
+            ...(check.subject === undefined ? {} : { subject: check.subject }),
+          })),
+        },
+      }),
+    );
     if (data === undefined) throw toPlatformError(response, error);
+    if (!Array.isArray(data.results)) throw malformedAnswer("POST /authz/evaluations");
     if (data.results.length !== checks.length) {
       throw new FundusError(
         "internal",
         `The platform answered ${data.results.length} results to ${checks.length} checks.`,
       );
     }
-    return data.results.map((result) => result.allowed);
+    return data.results.map((result) => result.allowed === true);
   };
 
   return {
@@ -54,48 +59,60 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
     },
     listResources: (input) =>
       readPages(async (after) => {
-        const { data, error, response } = await api.GET("/api/platform/v1/authz/resources", {
-          params: {
-            header: consistencyHeader(input.consistency),
-            query: {
-              "filter[type]": input.type,
-              "filter[permission]": input.permission,
-              ...(input.subject === undefined ? {} : { "filter[subject]": input.subject }),
-              ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
-              ...(after === undefined ? {} : { "page[after]": after }),
+        const { data, error, response } = await answerOf(
+          api.GET("/api/platform/v1/authz/resources", {
+            params: {
+              header: consistencyHeader(input.consistency),
+              query: {
+                "filter[type]": input.type,
+                "filter[permission]": input.permission,
+                ...(input.subject === undefined ? {} : { "filter[subject]": input.subject }),
+                ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
+                ...(after === undefined ? {} : { "page[after]": after }),
+              },
             },
-          },
-        });
+          }),
+        );
         if (data === undefined) throw toPlatformError(response, error);
-        return { items: data.resourceIds, next: data.links.next };
+        if (!Array.isArray(data.resourceIds)) throw malformedAnswer("GET /authz/resources");
+        return { items: data.resourceIds, next: data.links?.next };
       }),
     listRelationships: (input = {}) =>
       readPages(async (after) => {
-        const { data, error, response } = await api.GET("/api/platform/v1/authz/relationships", {
-          params: {
-            header: consistencyHeader(input.consistency),
-            query: {
-              ...relationshipFilterQuery(input),
-              ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
-              ...(after === undefined ? {} : { "page[after]": after }),
+        const { data, error, response } = await answerOf(
+          api.GET("/api/platform/v1/authz/relationships", {
+            params: {
+              header: consistencyHeader(input.consistency),
+              query: {
+                ...relationshipFilterQuery(input),
+                ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
+                ...(after === undefined ? {} : { "page[after]": after }),
+              },
             },
-          },
-        });
+          }),
+        );
         if (data === undefined) throw toPlatformError(response, error);
-        return { items: data.relationships, next: data.links.next };
+        if (!Array.isArray(data.relationships)) throw malformedAnswer("GET /authz/relationships");
+        return { items: data.relationships, next: data.links?.next };
       }),
     updateRelationships: async ({ updates, idempotencyKey }) => {
-      const { error, response } = await api.PATCH("/api/platform/v1/authz/relationships", {
-        params: { header: idempotencyKey === undefined ? {} : { "Idempotency-Key": idempotencyKey } },
-        body: { updates: [...updates] },
-      });
+      const { error, response } = await answerOf(
+        api.PATCH("/api/platform/v1/authz/relationships", {
+          params: { header: idempotencyKey === undefined ? {} : { "Idempotency-Key": idempotencyKey } },
+          body: { updates: [...updates] },
+        }),
+      );
       if (!response.ok) throw toPlatformError(response, error);
       return readZedToken(response);
     },
     deleteRelationships: async (input) => {
-      const { error, response } = await api.DELETE("/api/platform/v1/authz/relationships", {
-        params: { query: { ...relationshipFilterQuery(input), "filter[resourceType]": input.resourceType } },
-      });
+      const { error, response } = await answerOf(
+        api.DELETE("/api/platform/v1/authz/relationships", {
+          params: {
+            query: { ...relationshipFilterQuery(input), "filter[resourceType]": input.resourceType },
+          },
+        }),
+      );
       if (!response.ok) throw toPlatformError(response, error);
       return readZedToken(response);
     },

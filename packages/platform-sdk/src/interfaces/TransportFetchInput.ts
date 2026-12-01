@@ -9,4 +9,6 @@ export interface TransportFetchInput {
   readonly transport: PlatformTransport;
   /** `fetch` to use instead of the global one. */
   readonly fetch?: FetchFunction;
+  /** When given, every credential used, the retry's included, must belong to this tenant. */
+  readonly tenantId?: string;
 }

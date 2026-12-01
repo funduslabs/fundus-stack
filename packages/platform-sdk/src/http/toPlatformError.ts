@@ -1,5 +1,6 @@
 import { FundusError, type FundusErrorCode } from "@fundusstack/core";
 import type { ErrorObject } from "../interfaces/ErrorObject.ts";
+import { readRetryAfter } from "./readRetryAfter.ts";
 
 /** Error codes for answers without a JSON:API error document, by HTTP status. */
 const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
@@ -20,7 +21,6 @@ const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
 export function toPlatformError(response: Response, body: unknown): FundusError {
   const errors = readErrorObjects(body);
   const first = errors[0];
-  const retryAfter = Number(response.headers.get("retry-after") ?? Number.NaN);
   const code = typeof first?.code === "string" ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
   const message =
     textOf(first?.detail) ??
@@ -34,7 +34,7 @@ export function toPlatformError(response: Response, body: unknown): FundusError 
         ...(textOf(error.detail) === undefined ? {} : { detail: error.detail }),
         ...(typeof error.source === "object" && error.source !== null ? { source: error.source } : {}),
       })),
-      ...(Number.isFinite(retryAfter) ? { retryAfter } : {}),
+      ...readRetryAfter(response),
     },
   });
 }

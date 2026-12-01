@@ -4,6 +4,8 @@ import { createEvent, FundusError } from "@fundusstack/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient,
+  type DeliverableEvent,
+  type PlatformCredential,
   createProductCredentials,
   forwardedJwt,
   type ProductCredentials,
@@ -60,7 +62,11 @@ beforeEach(async () => {
       requests.push(request);
       const answer = handlers.get(request.url.pathname)?.(request) ?? { status: 404 };
       outgoing.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
-      outgoing.end(answer.body === undefined ? undefined : JSON.stringify(answer.body));
+      outgoing.end(
+        typeof answer.body === "string" || answer.body === undefined
+          ? answer.body
+          : JSON.stringify(answer.body),
+      );
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -288,6 +294,36 @@ describe("product credential", () => {
     expect(error.code).toBe("bad_request");
     expect(platform.requests).toHaveLength(0);
   });
+  it("drops a credential rejected twice and requests a new one for the next call", async () => {
+    issueCredentials();
+    platform.answer(EVALUATIONS, () => ({ status: 401 }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+
+    expect((await rejectionOf(client.authz.check(check))).code).toBe("unauthenticated");
+    await rejectionOf(client.authz.check(check));
+
+    expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps Retry-After of a rate-limited grant", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 429,
+      headers: { "retry-after": "30" },
+      body: { error: "rate_limited" },
+    }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: productCredentials().forTenant("ten_A1"),
+    });
+
+    const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 30 } });
+  });
 });
 
 describe("forwarded JWT", () => {
@@ -314,6 +350,35 @@ describe("forwarded JWT", () => {
 
   it("refuses a token that is not a platform JWT", () => {
     expect(() => forwardedJwt("not-a-jwt")).toThrow(FundusError);
+  });
+
+  it("sends the request to the tenant origin even when the path starts with two slashes", async () => {
+    allowEverything();
+    const sentTo: string[] = [];
+    const client = createPlatformClient({
+      platformUrl: `${platform.url}//`,
+      transport: forwardedJwt(jwt({ iss: `${platform.url}/`, tenantId: "ten_A1" })),
+      fetch: (request) => {
+        sentTo.push(request.url);
+        return fetch(request);
+      },
+    });
+
+    await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(sentTo.map((url) => new URL(url).origin)).toEqual([platform.url]);
+  });
+
+  it("does not follow redirects", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 307,
+      headers: { location: "http://example.invalid/collect" },
+    }));
+
+    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "unavailable", status: 503 });
+    expect(platform.requests).toHaveLength(1);
   });
 });
 
@@ -484,6 +549,18 @@ describe("authz", () => {
     expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 7 } });
   });
 
+  it("maps a success answer that is not JSON to FundusError", async () => {
+    platform.answer(EVALUATIONS, () => ({
+      status: 200,
+      body: "<html>proxy</html>",
+      headers: { "content-type": "text/html" },
+    }));
+
+    const error = await rejectionOf(forwardingClient().authz.check({ resource: "a:b", permission: "c" }));
+
+    expect(error).toMatchObject({ code: "internal", status: 502 });
+  });
+
   it("fails with unavailable when the platform cannot be reached", async () => {
     const unreachable = `http://127.0.0.1:1`;
     const offline = createPlatformClient({
@@ -499,13 +576,16 @@ describe("authz", () => {
 
 describe("events", () => {
   /** An outbox event of tenant `ten_A1`. */
-  const event = createEvent({
-    type: "mcp_gateway.virtual_server.created",
-    source: "fundus-mcp-gateway",
-    tenantId: "ten_A1",
+  const event: DeliverableEvent = {
+    ...createEvent({
+      type: "mcp_gateway.virtual_server.created",
+      source: "fundus-mcp-gateway",
+      tenantId: "ten_A1",
+      actor: { type: "user", id: "usr_1" },
+      data: { virtualServerId: "vsv_1" },
+    }),
     actor: { type: "user", id: "usr_1", displayName: "Ada" },
-    data: { virtualServerId: "vsv_1" },
-  });
+  };
 
   it("delivers an event as a JSON:API document", async () => {
     platform.answer(EVENTS, () => ({
@@ -542,6 +622,31 @@ describe("events", () => {
     }));
 
     expect(await productClient().events.publish(event)).toEqual({ status: "alreadyAccepted" });
+  });
+
+  it("does not count an answer without the event as delivered", async () => {
+    platform.answer(EVENTS, () => ({ status: 204 }));
+
+    expect(await rejectionOf(productClient().events.publish(event))).toMatchObject({
+      code: "internal",
+      status: 502,
+    });
+  });
+
+  it("never delivers with a credential of another tenant, also on the retry", async () => {
+    platform.answer(EVENTS, () => ({ status: 401 }));
+    const credentials: PlatformCredential[] = ["ten_A1", "ten_B2"].map((tenantId) => ({
+      token: jwt({ iss: `${platform.url}/`, tenantId }),
+      issuer: `${platform.url}/`,
+      tenantId,
+    }));
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: { credential: async () => credentials.shift() ?? credentials[0]!, renew: () => {} },
+    });
+
+    expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
+    expect(requestsTo(EVENTS).map((request) => bearerClaims(request).tenantId)).toEqual(["ten_A1"]);
   });
 
   it("refuses an event of another tenant before sending it", async () => {

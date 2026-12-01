@@ -1,5 +1,9 @@
-import { type FundusEvent, FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/core";
+import { answerOf } from "../http/answerOf.ts";
+import { createTransportFetch } from "../http/createTransportFetch.ts";
+import { malformedAnswer } from "../http/malformedAnswer.ts";
 import { toPlatformError } from "../http/toPlatformError.ts";
+import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";
 import type { EventsResource } from "../interfaces/EventsResource.ts";
 import type { EventsResourceInput } from "../interfaces/EventsResourceInput.ts";
 import type { components } from "../openapi/v1.ts";
@@ -9,41 +13,43 @@ const ACTOR_TYPES = new Set(["user", "service_account", "product", "operator", "
 
 /**
  * Event delivery of a platform client (ADR G-0012 §5.3): `POST /events`
- * with the outbox event as a JSON:API document. The event must belong to
- * the tenant of the client's credential; the platform sets `source` and
- * `tenantId` from the token. The actor goes without `displayName`, since
- * event data carries ids, never names (ADR G-0012 §9.1).
+ * with the outbox event as a JSON:API document. Every credential used for
+ * a delivery, the retry's included, must belong to the event's tenant,
+ * since the platform takes `tenantId` and `source` from the token. Only
+ * `201` (accepted) and `200` (accepted earlier) with the event's id count
+ * as delivered. The actor goes without `displayName`, since event data
+ * carries ids, never names (ADR G-0012 §9.1).
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {
     publish: async (event) => {
-      const credential = await input.transport.credential();
-      if (event.tenantId !== credential.tenantId) {
-        throw new FundusError(
-          "forbidden",
-          `Event ${event.id} belongs to tenant ${event.tenantId}, the credential to ${credential.tenantId}.`,
-        );
-      }
-      const { error, response } = await input.api.POST("/api/platform/v1/events", {
-        body: toEventsCreateDocument(event),
-        headers: { accept: "application/vnd.api+json", "content-type": "application/vnd.api+json" },
-      });
+      const { data, error, response } = await answerOf(
+        input.api.POST("/api/platform/v1/events", {
+          body: toEventsCreateDocument(event),
+          headers: { accept: "application/vnd.api+json", "content-type": "application/vnd.api+json" },
+          fetch: createTransportFetch({ ...input.transport, tenantId: event.tenantId }),
+        }),
+      );
       if (!response.ok) throw toPlatformError(response, error);
+      if ((response.status !== 200 && response.status !== 201) || data?.data.id !== event.id) {
+        throw malformedAnswer("POST /events");
+      }
       return { status: response.status === 201 ? "created" : "alreadyAccepted" };
     },
   };
 }
 
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */
-function toEventsCreateDocument(event: FundusEvent): components["schemas"]["EventsCreateDocument"] {
-  const actorType = event.actor.type;
+function toEventsCreateDocument(event: DeliverableEvent): components["schemas"]["EventsCreateDocument"] {
+  const actorType: string = event.actor.type;
   if (!isActorType(actorType)) {
     throw new FundusError(
       "bad_request",
       `Event ${event.id} has the actor type ${actorType}, which the platform does not accept.`,
     );
   }
-  if (!isRecord(event.data)) {
+  const data: unknown = event.data;
+  if (!isRecord(data)) {
     throw new FundusError("bad_request", `The data of event ${event.id} is not an object.`);
   }
   return {
@@ -54,7 +60,7 @@ function toEventsCreateDocument(event: FundusEvent): components["schemas"]["Even
         type: event.type,
         actor: { type: actorType, id: event.actor.id },
         occurredAt: event.occurredAt,
-        data: event.data,
+        data,
         ...(event.audience === undefined ? {} : { audience: [...event.audience] }),
       },
     },

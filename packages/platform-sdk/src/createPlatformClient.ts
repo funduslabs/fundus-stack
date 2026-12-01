@@ -13,9 +13,14 @@ import type { paths } from "./openapi/v1.ts";
  * go to the credential's tenant; errors are `FundusError`s.
  */
 export function createPlatformClient(input: PlatformClientInput): PlatformClient {
-  const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: createTransportFetch(input) });
+  const transport = {
+    platformUrl: input.platformUrl,
+    transport: input.transport,
+    ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+  };
+  const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: createTransportFetch(transport) });
   return {
     authz: createAuthzResource(api),
-    events: createEventsResource({ api, transport: input.transport }),
+    events: createEventsResource({ api, transport }),
   };
 }

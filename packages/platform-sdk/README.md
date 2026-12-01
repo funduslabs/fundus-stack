@@ -37,11 +37,13 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
   **One cached token per tenant**, shared by concurrent calls, renewed
   `renewBeforeExpiry` (default one minute, at most half the lifetime) before
   it expires. Failed requests are not cached; when the platform answers `401`
-  the token is dropped and the request sent once more with a new one. A
-  token issued for another tenant than requested is refused.
+  the token is dropped and the request sent once more with a new one (a
+  token rejected twice is dropped too). A token issued for another tenant
+  than requested is refused.
 - **Tenant routing:** requests go to the origin of the token's `iss` (the
   tenant issuer). It must be the host of `platformUrl` or a direct subdomain
   of it with the same scheme, so a token never leaves the platform.
+  Redirects are not followed, so a request body never leaves it either.
 
 ## Resources
 
@@ -61,9 +63,12 @@ Resources and subjects are written as the API does: `mcp_gateway/server:srv_1`,
 `team:tea_1#member`. Relationship writes of a state change belong in the
 product's outbox, together with the data change.
 
-`events.publish` refuses, before sending, an event of another tenant than the
-credential's, and sends the actor without `displayName` (events carry ids,
-not names). The platform sets `source` and `tenantId` from the token.
+`events.publish` takes a `DeliverableEvent`: a `FundusEvent` with object
+`data` and an actor type the platform accepts. Every credential used for a
+delivery, a retry's included, must belong to the event's tenant, or nothing
+is sent; the actor goes without `displayName` (events carry ids, not names).
+The platform sets `source` and `tenantId` from the token. Only `201` and
+`200` with the event's id count as delivered.
 
 ## Errors
 
@@ -72,7 +77,9 @@ of its first error and the HTTP status; `details.errors` holds every error in
 the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
 `Retry-After`. OAuth errors of the token endpoint map `invalid_client` to
 `unauthenticated` and `invalid_target` (no license for the tenant) to
-`forbidden`. A platform that cannot be reached is `unavailable` (`503`).
+`forbidden`, and keep `Retry-After` too. A platform that cannot be reached
+or answers with a redirect is `unavailable` (`503`); a success answer that is
+not the documented body is `internal` (`502`).
 
 ## Types
 

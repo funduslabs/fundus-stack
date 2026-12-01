@@ -9,6 +9,7 @@ export type { AuthzResource } from "./interfaces/AuthzResource.ts";
 export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
+export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
 export type { EventsResource } from "./interfaces/EventsResource.ts";
 export type { FetchFunction } from "./interfaces/FetchFunction.ts";

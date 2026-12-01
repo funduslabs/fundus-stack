@@ -1,10 +1,10 @@
 import type { PlatformApi } from "./PlatformApi.ts";
-import type { PlatformTransport } from "./PlatformTransport.ts";
+import type { TransportFetchInput } from "./TransportFetchInput.ts";
 
 /** Input of `createEventsResource`. */
 export interface EventsResourceInput {
   /** The client the requests go through. */
   readonly api: PlatformApi;
-  /** The client's transport, whose tenant an event must belong to. */
-  readonly transport: PlatformTransport;
+  /** How the client sends requests; each delivery pins it to the event's tenant. */
+  readonly transport: TransportFetchInput;
 }
