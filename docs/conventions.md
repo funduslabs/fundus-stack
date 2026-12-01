@@ -20,6 +20,7 @@ apps/
 packages/               production → @funduslabs/<name>
   core/ auth/ events/ ui/                          foundation
   server/ db/ authz/ config/ identity/ events-server/   service building blocks
+  approvals/            approval requests with four-eyes decisions
   manifest/             product manifest schema and validation
   platform-sdk/         client of the platform API: transports, authz, events
   module-sdk/           what a product module uses: defineModule(), usePlatform()

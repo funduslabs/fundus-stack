@@ -1,0 +1,20 @@
+import type { Actor } from "@funduslabs/core";
+import type { ApprovalRequest } from "./ApprovalRequest.ts";
+
+/**
+ * What {@link approveApprovalRequest} and {@link rejectApprovalRequest} need.
+ * The product has already checked that `approver` holds its approve
+ * permission for the subject.
+ */
+export interface DecideApprovalRequestInput {
+  /** The request as stored. */
+  readonly request: ApprovalRequest;
+  /** Who decides. */
+  readonly approver: Actor;
+  /** Tenant of the approver, taken from the verified request JWT. */
+  readonly tenantId: string;
+  /** Why; required as the request's policy says. */
+  readonly reason?: string;
+  /** The current time; defaults to now. */
+  readonly now?: Date;
+}

@@ -216,7 +216,7 @@ Every product MUST:
       │
  fundus-<slug>/packages/*  product libraries and SDKs (e.g. @funduslabs/mcp-gateway-sdk)
       │
- packages/server, db, authz, events-server, platform-sdk, module-sdk   building blocks
+ packages/server, db, authz, events-server, platform-sdk, approvals, module-sdk   building blocks
       │
  packages/ui               design system: components, layouts, LoginScreen
       │
@@ -244,10 +244,10 @@ Every product MUST:
 | `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                                                                                  |
 | `@funduslabs/manifest`         | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                      |
 | `@funduslabs/platform-sdk`     | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`; directory, licenses, applications and React hooks planned |
+| `@funduslabs/approvals`        | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                          |
 | `@funduslabs/testing`          | available | Development: containers, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                                                                                           |
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                  |
 | `@funduslabs/policy`           | planned   | Attribute-based decisions (Cedar), simulation, observe mode                                                                                                                                                                                   |
-| `@funduslabs/approvals`        | planned   | Four-eyes approvals, approval requests via Teams/Slack/ServiceNow                                                                                                                                                                             |
 | `@funduslabs/secrets`          | planned   | Encrypted token store, OAuth per person, Vault and Key Vault references, token exchange                                                                                                                                                       |
 | `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval                                                                                                                                                                |
 | `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                           |
