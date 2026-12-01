@@ -4,7 +4,8 @@
  * `notes` (a trial plan, a declared permission, a route permission, a
  * SpiceDB fragment and events), `wiki` (no trial, a small rate limit per
  * credential), `legacy` (its manifest needs another platform version),
- * `wonky` (its manifest is invalid).
+ * `wonky` (its manifest is invalid), `ungated` (its SpiceDB fragment has a
+ * permission without `& tenant->member`).
  * The secrets are test values only.
  */
 export function testProducts(stubProductUrl: string): Record<string, unknown>[] {
@@ -28,6 +29,7 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
     },
     { slug: "legacy", origin: `${stubProductUrl}/legacy`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "wonky", origin: `${stubProductUrl}/wonky`, plans: [{ id: "basic", name: "Basic" }] },
+    { slug: "ungated", origin: `${stubProductUrl}/ungated`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "offline", origin: "http://127.0.0.1:9/offline", plans: [{ id: "basic", name: "Basic" }] },
   ];
 }

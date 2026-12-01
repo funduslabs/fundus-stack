@@ -1,9 +1,10 @@
 Feature: List the products offered to the organization
   Every product configured in fundus.config.yaml is offered to every
   organization. The registry reads each product's manifest: `available`
-  when it fits, `incompatible` when it is invalid or needs another
-  platform version, `unreachable` when it cannot be read. Members see the
-  products, with their licenses on request.
+  when it fits, `incompatible` when it is invalid, needs another platform
+  version or its SpiceDB fragment breaks the isolation rules (every
+  permission ends with `& tenant->member`), `unreachable` when it cannot
+  be read. Members see the products, with their licenses on request.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -12,7 +13,7 @@ Feature: List the products offered to the organization
   Scenario: A member lists every configured product by name
     When "bob" sends GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response status is 200
-    And the response lists the resources "legacy,notes,offline,wiki,wonky" in this order
+    And the response lists the resources "legacy,notes,offline,ungated,wiki,wonky" in this order
     And the response value "/data/1/attributes/name" is "Notes"
     And the response value "/data/1/attributes/version" is "1.4.0"
     And the response value "/data/1/attributes/status" is "available"
@@ -23,7 +24,8 @@ Feature: List the products offered to the organization
     And the response value "/data/0/attributes/status" is "incompatible"
     And the response value "/data/2/attributes/name" is "offline"
     And the response value "/data/2/attributes/status" is "unreachable"
-    And the response value "/data/4/attributes/status" is "incompatible"
+    And the response value "/data/3/attributes/status" is "incompatible"
+    And the response value "/data/5/attributes/status" is "incompatible"
     And the response matches the documented schema
 
   Scenario: Licensed and usable products are filtered, with their licenses
@@ -36,21 +38,21 @@ Feature: List the products offered to the organization
     And the response value "/included/0/id" is "{notes.license}"
     And the response matches the documented schema
     When "bob" sends GET "/api/platform/v1/organization/products?filter[licensed]=false" to tenant "acme"
-    Then the response lists the resources "legacy,offline,wonky" in this order
+    Then the response lists the resources "legacy,offline,ungated,wonky" in this order
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resources "wiki" in this order
     When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resources "notes,wiki" in this order
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=false" to tenant "acme"
-    Then the response lists the resources "legacy,notes,offline,wonky" in this order
+    Then the response lists the resources "legacy,notes,offline,ungated,wonky" in this order
 
   Scenario: The products are paged with cursors and sorted
     When "bob" sends GET "/api/platform/v1/organization/products?page[size]=3&sort=-name&fields[products]=name" to tenant "acme"
-    Then the response lists the resources "wonky,wiki,offline" in this order
+    Then the response lists the resources "wonky,wiki,ungated" in this order
     And the response has no value "/data/0/attributes/status"
     And I remember the response value "/links/next" as "next"
     When "bob" sends GET "{next}" to tenant "acme"
-    Then the response lists the resources "notes,legacy" in this order
+    Then the response lists the resources "offline,notes,legacy" in this order
 
   Scenario: Only declared relationships can be included
     When "bob" sends GET "/api/platform/v1/organization/products?include=plans" to tenant "acme"

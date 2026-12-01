@@ -1,5 +1,5 @@
-import type { PermissionDefinition } from "./interfaces/PermissionDefinition.ts";
 import type { SchemaInput } from "./interfaces/SchemaInput.ts";
+import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
 
 /** Who can be given a role or permission: users, service accounts and the members of a team, with or without its subteams. */
 const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members";
@@ -10,7 +10,8 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * the base schema with one permission of the `tenant` per permission of
  * the catalogue, then the products' fragments (`<namespace>/…`). Every
  * resource definition has `relation tenant: tenant`, and every permission
- * of a resource ends with `& tenant->member` (§7.4.6).
+ * of a resource ends with `& tenant->member` (§7.4.6). The fragments are
+ * taken as they are; check each with `schemaFragmentProblemOf` first.
  *
  * Roles and permissions are additive: a permission of a tenant is held by
  * its owners (the built-in role `owner`), by whoever was given it directly
@@ -102,12 +103,12 @@ definition product {
 }
 
 /** SpiceDB name of a permission: `platform.manage_users` is `platform_manage_users`. */
-function spiceDbNameOf(permission: PermissionDefinition): string {
+function spiceDbNameOf(permission: SchemaPermission): string {
   return permission.id.replaceAll(".", "_");
 }
 
 /** The `tenant` permission of a catalogue permission, gated by the license for product permissions. */
-function tenantPermissionOf(permission: PermissionDefinition): string {
+function tenantPermissionOf(permission: SchemaPermission): string {
   const name = spiceDbNameOf(permission);
   const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
   return permission.namespace === "platform"

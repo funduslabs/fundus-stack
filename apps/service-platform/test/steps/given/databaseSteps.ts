@@ -3,11 +3,11 @@
  * scenario, and many outbox messages at once, written the way the
  * service writes them, for the replica scenario.
  */
+import { useDatabase } from "@funduslabs/testing";
 import { randomBytes } from "node:crypto";
 import { Given } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { insertOutboxRelationship } from "../../support/database/insertOutboxRelationship.ts";
-import { useDatabase } from "../../support/database/useDatabase.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 

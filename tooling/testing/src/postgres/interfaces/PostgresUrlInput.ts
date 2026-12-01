@@ -1,5 +1,5 @@
-import type { PostgresEndpoint } from "./PostgresEndpoint.ts";
-import type { PostgresRole } from "./PostgresRole.ts";
+import type { PostgresEndpoint } from "../../interfaces/PostgresEndpoint.ts";
+import type { PostgresRole } from "../../interfaces/PostgresRole.ts";
 
 /**
  * Input of `postgresUrl`.

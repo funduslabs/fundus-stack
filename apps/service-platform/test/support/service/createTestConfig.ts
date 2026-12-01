@@ -1,7 +1,7 @@
+import { postgresUrl } from "@funduslabs/testing";
 import type { TestConfigInput } from "../interfaces/TestConfigInput.ts";
 import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";
 import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
-import { postgresUrl } from "../postgresUrl.ts";
 import { testBaseHost } from "../testBaseHost.ts";
 import { testProducts } from "./testProducts.ts";
 

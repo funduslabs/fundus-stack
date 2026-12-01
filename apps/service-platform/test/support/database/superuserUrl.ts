@@ -1,5 +1,5 @@
+import { postgresUrl } from "@funduslabs/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
-import { postgresUrl } from "../postgresUrl.ts";
 
 /**
  * Superuser connection URL, in the scenario's own database when it created

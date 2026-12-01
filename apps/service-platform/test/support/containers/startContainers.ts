@@ -1,13 +1,12 @@
-import { startMailpit, startSpiceDb, startValkey } from "@funduslabs/testing";
+import { startMailpit, startPostgres, startSpiceDb, startValkey } from "@funduslabs/testing";
 import type { StartedContainers } from "../interfaces/StartedContainers.ts";
-import { startPostgres } from "./startPostgres.ts";
 
 /**
  * Starts PostgreSQL, SpiceDB, Valkey and Mailpit in parallel.
  */
 export async function startContainers(): Promise<StartedContainers> {
   const [postgres, spiceDb, valkey, mailpit] = await Promise.all([
-    startPostgres(),
+    startPostgres({ database: "platform" }),
     startSpiceDb(),
     startValkey(),
     startMailpit(),

@@ -8,6 +8,7 @@ Feature: Start against empty infrastructure
     Then the schema "platform" has the tables "outbox_message, tenancy_tenant"
     And every migration was applied once
     And the SpiceDB schema defines "tenant, user, service_account, team, product"
+    And the SpiceDB schema does not define "ungated/page"
 
   Scenario: Replicas that start together on an empty database migrate it once
     Given an empty database

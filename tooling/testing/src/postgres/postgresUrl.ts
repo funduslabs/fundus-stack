@@ -5,5 +5,6 @@ import type { PostgresUrlInput } from "./interfaces/PostgresUrlInput.ts";
  */
 export function postgresUrl(input: PostgresUrlInput): string {
   const { endpoint, role } = input;
-  return `postgres://${role.user}:${role.password}@${endpoint.host}:${endpoint.port}/${input.database ?? endpoint.database}`;
+  const credentials = `${encodeURIComponent(role.user)}:${encodeURIComponent(role.password)}`;
+  return `postgres://${credentials}@${endpoint.host}:${endpoint.port}/${encodeURIComponent(input.database ?? endpoint.database)}`;
 }

@@ -1,12 +1,15 @@
 /**
  * @file Public API of `@funduslabs/authz`: a `fetch` client for SpiceDB's
  * HTTP API (ADR G-0013 §5): permission checks, lookups, relationship
- * reads, writes and deletes, and the schema. A service's relationship
+ * reads, writes and deletes, and the schema; the composition of the
+ * platform's schema with the products' fragments and the check of a
+ * fragment (ADR G-0011 §7.2, §7.4.6). A service's relationship
  * writes of a state change go through its outbox, not straight through
  * this client.
  */
 export { checkBulkPermissions } from "./checkBulkPermissions.ts";
 export { checkPermission } from "./checkPermission.ts";
+export { composeSchema } from "./composeSchema.ts";
 export { deleteRelationships } from "./deleteRelationships.ts";
 export type { CheckBulkPermissionsInput } from "./interfaces/CheckBulkPermissionsInput.ts";
 export type { CheckBulkPermissionsResult } from "./interfaces/CheckBulkPermissionsResult.ts";
@@ -27,6 +30,9 @@ export type { WriteRelationshipsInput } from "./interfaces/WriteRelationshipsInp
 export type { SubjectReference } from "./interfaces/SubjectReference.ts";
 export type { ReadRelationshipsInput } from "./interfaces/ReadRelationshipsInput.ts";
 export type { ReadRelationshipsFilter } from "./interfaces/ReadRelationshipsFilter.ts";
+export type { SchemaFragment } from "./interfaces/SchemaFragment.ts";
+export type { SchemaInput } from "./interfaces/SchemaInput.ts";
+export type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
 export type { SpiceDbError } from "./interfaces/SpiceDbError.ts";
 export type { StoredRelationship } from "./interfaces/StoredRelationship.ts";
 export { isSpiceDbInvalidArgument } from "./isSpiceDbInvalidArgument.ts";
@@ -34,5 +40,6 @@ export { lookupResources } from "./lookupResources.ts";
 export { lookupSubjects } from "./lookupSubjects.ts";
 export { readRelationships } from "./readRelationships.ts";
 export { readSchema } from "./readSchema.ts";
+export { schemaFragmentProblemOf } from "./schemaFragmentProblemOf.ts";
 export { writeRelationships } from "./writeRelationships.ts";
 export { writeSchema } from "./writeSchema.ts";

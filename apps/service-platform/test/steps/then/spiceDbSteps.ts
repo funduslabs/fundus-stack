@@ -20,6 +20,12 @@ Then("the SpiceDB schema defines {string}", async function (this: PlatformWorld,
   }
 });
 
+Then("the SpiceDB schema does not define {string}", async function (this: PlatformWorld, name: string) {
+  const answer = await callTestSpiceDb(this.environment.spiceDb, { path: "/v1/schema/read", body: {} });
+  const schema = String(answer["schemaText"]);
+  ok(!schema.includes(`definition ${name} {`), `The schema defines ${name}:\n${schema}`);
+});
+
 Then("SpiceDB has the relationship {string}", async function (this: PlatformWorld, text: string) {
   const relationship = interpolate(text, this.values);
   await waitUntil(

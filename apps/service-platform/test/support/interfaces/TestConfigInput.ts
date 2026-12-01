@@ -1,5 +1,4 @@
-import type { MailpitEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@funduslabs/testing";
-import type { PostgresEndpoint } from "./PostgresEndpoint.ts";
+import type { MailpitEndpoint, PostgresEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@funduslabs/testing";
 
 /**
  * What the test `fundus.config.yaml` points the service to.

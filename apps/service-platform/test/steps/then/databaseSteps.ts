@@ -3,15 +3,13 @@
  * the service migrated, its roles, row-level security, composite keys and
  * the outbox, and that tokens are stored hashed.
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@funduslabs/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { countMigrations } from "../../support/database/countMigrations.ts";
-import { queryAsTenant } from "../../support/database/queryAsTenant.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
-import { useDatabase } from "../../support/database/useDatabase.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 
