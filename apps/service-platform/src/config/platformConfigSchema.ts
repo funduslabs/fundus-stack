@@ -3,11 +3,13 @@ import { z } from "zod";
 import { productConfigSchema } from "./productConfigSchema.ts";
 
 /**
- * A proxy duration in milliseconds: at most 4 minutes, so it always ends
- * before the 5-minute header and body timeouts of Node's `fetch` would
- * turn it into a `502`.
+ * A proxy duration in milliseconds: at least 1 ms and at most 4 minutes,
+ * so it fires before the 5-minute header timeout of Node's `fetch`. That
+ * transport also ends a body after 5 minutes without data reaching the
+ * proxy, even while a slow client holds the next read back; streams that
+ * pause longer than that are closed regardless of these settings.
  */
-const proxyDurationSchema = z.number().max(240_000, "Must be at most 4m.");
+const proxyDurationSchema = z.number().min(1, "Must be at least 1ms.").max(240_000, "Must be at most 4m.");
 
 /**
  * zod schema of the `platform` section of `fundus.config.yaml`. Every key

@@ -22,11 +22,11 @@ export function limitIdleTime(
     throw new RangeError(`idleTimeoutMs must be between 1 and ${MAX_TIMEOUT_MS}.`);
   }
   const reader = source.getReader();
-  const release = (reason?: unknown): Promise<void> =>
-    reader
-      .cancel(reason)
-      .catch(() => {})
-      .finally(() => reader.releaseLock());
+  const release = (reason?: unknown): Promise<void> => {
+    const cancelled = reader.cancel(reason).catch(() => {});
+    reader.releaseLock();
+    return cancelled;
+  };
   return new ReadableStream<Uint8Array>(
     {
       async pull(controller) {
@@ -45,7 +45,7 @@ export function limitIdleTime(
           } else controller.enqueue(chunk.value);
         } catch (error) {
           controller.error(error);
-          await release(error);
+          void release(error);
         } finally {
           clearTimeout(timer);
         }

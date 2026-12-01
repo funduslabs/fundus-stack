@@ -116,6 +116,7 @@ export async function forwardToProduct(context: RequestContext, input: ForwardIn
 function sendHeadersAtOnce(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
   const reader = body.getReader();
   let started = false;
+  let flushed = false;
   return new ReadableStream<Uint8Array>(
     {
       async pull(controller) {
@@ -123,6 +124,12 @@ function sendHeadersAtOnce(body: ReadableStream<Uint8Array>): ReadableStream<Uin
           started = true;
           controller.enqueue(new Uint8Array(0));
           return;
+        }
+        if (!flushed) {
+          // The server sends the headers it queued on the next tick; a body
+          // that fails at once must not reset the connection before that.
+          flushed = true;
+          await new Promise((resolve) => setImmediate(resolve));
         }
         const chunk = await reader.read();
         if (chunk.done) controller.close();
