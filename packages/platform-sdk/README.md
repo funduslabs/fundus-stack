@@ -5,13 +5,18 @@ hand-written and domain-shaped, on types generated with `openapi-typescript`
 from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Errors are `FundusError`s.
 
-| Export                                | Purpose                                                                          |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch? })` → `{ authz, events }` |
-| `forwardedJwt`                        | Transport on behalf of the caller: the verified JWT of the current request       |
-| `createProductCredentials`            | Product credentials for background work; `.forTenant(tenantId)` is the transport |
-| `paths`, `components`, `operations`   | The generated OpenAPI types                                                      |
-| `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                          |
+| Export                                | Purpose                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch? })` → `{ authz, events, users, … }` |
+| `forwardedJwt`                        | Transport on behalf of the caller: the verified JWT of the current request                 |
+| `createProductCredentials`            | Product credentials for background work; `.forTenant(tenantId)` is the transport           |
+| `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`           |
+| `paths`, `components`, `operations`   | The generated OpenAPI types                                                                |
+| `User`, `Team`, `License`, ...        | Domain types of the resources: the `id` and the attributes, flat                           |
+| `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                    |
+
+The sub-path `@funduslabs/platform-sdk/react` holds the TanStack Query hooks
+(see [React hooks](#react-hooks)).
 
 ## Transports
 
@@ -40,6 +45,11 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
   the token is dropped and the request sent once more with a new one (a
   token rejected twice is dropped too). A token issued for another tenant
   than requested is refused.
+- **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
+  requests as they are through the platform's `fetch`, which carries the
+  session; the module never sees a token (ADR G-0011). `platformUrl` is the
+  origin the module runs on. Redirects are refused here too. Event delivery
+  needs a server transport, so `events.publish` is refused (`forbidden`).
 - **Tenant routing:** requests go to the origin of the token's `iss` (the
   tenant issuer). It must be the host of `platformUrl` or a direct subdomain
   of it with the same scheme, so a token never leaves the platform.
@@ -62,6 +72,48 @@ Reads take `consistency`: `{ kind: "full" }` or
 Resources and subjects are written as the API does: `mcp_gateway/server:srv_1`,
 `team:tea_1#member`. Relationship writes of a state change belong in the
 product's outbox, together with the data change.
+
+### Organisation
+
+Read-only for now; writes follow when a product module needs them.
+
+| Call                                                          | Operation                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `users.list(input?)`, `.page(input?)`, `.get(id)`             | `GET /organization/users`, `/users/{id}`                                        |
+| `teams.list`, `.page`, `.get`                                 | `GET /organization/teams`, `/teams/{id}`                                        |
+| `teams.members(id)`, `.membersPage(id, input?)`               | `GET /organization/teams/{id}/relationships/members`: direct members            |
+| `serviceAccounts.list`, `.page`, `.get`                       | `GET /organization/service-accounts`, `/service-accounts/{id}`                  |
+| `applications.list`, `.page`, `.get`                          | `GET /organization/applications`, `/applications/{id}` (OAuth clients)          |
+| `licenses.list`, `.page`, `.get`                              | `GET /organization/licenses`, `/licenses/{id}` (ADR G-0012 §12.8)               |
+| `permissions.list`, `.page`, `.get`                           | `GET /organization/permissions`, `/permissions/{id}`                            |
+| `permissions.assignees(id)`, `.assigneesPage(id, input?)`     | `GET /organization/permissions/{id}/relationships/assignees`                    |
+| `roles.list`, `.page`, `.get`, `.assignees`, `.assigneesPage` | `GET /organization/roles`, `/roles/{id}`, `/roles/{id}/relationships/assignees` |
+
+Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
+`filter[…]` parameters by name, list values match any of them
+(`status: ["active"]`, `managedBy: [null]` for platform-managed records),
+`search` is a string. `list` is an async iterable over every page; `page`
+reads one page and returns `{ items, after }`, the `after` to pass for the
+next one. Resources come back flat, `{ id, ...attributes }`; members and
+assignees as `{ type, id }` (assignees with `includeSubteams` and
+`assignedAt`). An empty id, an empty filter list or a value with a comma is
+refused (`bad_request`) before anything is sent.
+
+```ts
+// A product reads its own license (plan, limits, usage) with its credential.
+for await (const license of platform.licenses.list({ filter: { product: ["mcp-gateway"] } })) {
+  console.log(license.status, license.plan, license.usage?.seats);
+}
+```
+
+**Applications need `platform.manage_applications`.** Reading an OAuth
+application (`applications.get`), for example to show the MCP client of a
+call by name, needs that permission in the caller's session. Whoever views
+such a screen must hold it, or the product resolves the names at read time
+with the viewer's own session and shows only the id when the platform
+refuses. Do not copy application names into product data to work around it.
+
+### Events
 
 `events.publish` takes a `DeliverableEvent`: a `FundusEvent` with object
 `data` and an actor type the platform accepts. Every credential used for a
@@ -87,5 +139,40 @@ not the documented body is `internal` (`502`).
 `pnpm --filter @funduslabs/platform-sdk openapi:export` regenerates it from
 the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
-Planned: the directory, licenses and applications resources and the React
-hooks (`@funduslabs/platform-sdk/react`).
+## React hooks
+
+`@funduslabs/platform-sdk/react` wraps the organisation resources in
+TanStack Query hooks. `react` and `@tanstack/react-query` are optional peer
+dependencies, shared singletons of the platform (ADR G-0011).
+
+```tsx
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider, useUsers } from "@funduslabs/platform-sdk/react";
+
+const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(platform.fetch) });
+
+<PlatformClientProvider client={client} tenantId={platform.tenant.id}>
+  <UserPicker />
+</PlatformClientProvider>;
+
+function UserPicker() {
+  const users = useUsers({ filter: { search: "ad" } });
+  const items = users.data?.pages.flatMap((page) => page.items) ?? [];
+  // users.hasNextPage, users.fetchNextPage() …
+}
+```
+
+| Hook                                                              | Reads                                         |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch |
+| `useLicenses`, `usePermissions`, `useRoles`                       | The same                                      |
+| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
+| `useLicense`, `usePermission`, `useRole`                          | The same                                      |
+| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |
+| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys   |
+
+Hooks with an id wait while it is `undefined`. Every query key starts with
+`["fundus-platform", tenantId]`, so cached answers never mix tenants;
+`queryClient.invalidateQueries({ queryKey: platformQueryKey(tenantId, "users") })`
+refetches one resource after a change. Errors are the `FundusError`s of the
+client.

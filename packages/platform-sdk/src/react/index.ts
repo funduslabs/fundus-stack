@@ -1,0 +1,28 @@
+/**
+ * @file `@funduslabs/platform-sdk/react`: TanStack Query hooks for the
+ * resources of the platform client (ADR G-0012 §11.3). Lists are infinite
+ * queries, one page per request; single resources wait while their id is
+ * `undefined`. Every query key starts with `["fundus-platform", tenantId]`.
+ */
+export type { PlatformClientProviderProps } from "./interfaces/PlatformClientProviderProps.ts";
+export type { PlatformClientScope } from "./interfaces/PlatformClientScope.ts";
+export { PlatformClientProvider } from "./PlatformClientProvider.ts";
+export { platformQueryKey } from "./platformQueryKey.ts";
+export { useApplication } from "./useApplication.ts";
+export { useApplications } from "./useApplications.ts";
+export { useLicense } from "./useLicense.ts";
+export { useLicenses } from "./useLicenses.ts";
+export { usePermission } from "./usePermission.ts";
+export { usePermissionAssignees } from "./usePermissionAssignees.ts";
+export { usePermissions } from "./usePermissions.ts";
+export { usePlatformClient } from "./usePlatformClient.ts";
+export { useRole } from "./useRole.ts";
+export { useRoleAssignees } from "./useRoleAssignees.ts";
+export { useRoles } from "./useRoles.ts";
+export { useServiceAccount } from "./useServiceAccount.ts";
+export { useServiceAccounts } from "./useServiceAccounts.ts";
+export { useTeam } from "./useTeam.ts";
+export { useTeamMembers } from "./useTeamMembers.ts";
+export { useTeams } from "./useTeams.ts";
+export { useUser } from "./useUser.ts";
+export { useUsers } from "./useUsers.ts";

@@ -1,0 +1,12 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { Application } from "../interfaces/Application.ts";
+import { usePlatformItem } from "./usePlatformItem.ts";
+
+/** One OAuth application, e.g. the MCP client of a call (`GET /organization/applications/{id}`); needs `platform.manage_applications`. Waits while the id is `undefined`. */
+export function useApplication(id: string | undefined): UseQueryResult<Application> {
+  return usePlatformItem({
+    key: ["applications", "get"],
+    id,
+    read: (client, id) => client.applications.get(id),
+  });
+}
