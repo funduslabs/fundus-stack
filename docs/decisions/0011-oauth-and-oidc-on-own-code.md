@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-30
 - Settles: the identity spike of [G-0011 §6.3](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) and the OIDC row of [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §5
-- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) (the OAuth and OIDC operations are Nitro route files, not dispatcher operations)
+- Amended by: [G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) (the OAuth and OIDC operations are Nitro route files, not dispatcher operations); [templated OAuth resources](#amendment-templated-oauth-resources) (2026-12-01)
 - Builds on: [0010](./0010-service-platform-api-v1.md), [G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §7
 
 ## Context
@@ -196,6 +196,36 @@ are opaque secrets from `shared/crypto` (`hashToken`), not JWTs.
 the workspace repository records this outcome there (separate change).
 `@funduslabs/identity` stays a contract package to extract later, as
 planned in FUN-14's last sub-issue.
+
+## Amendment: templated OAuth resources
+
+2026-12-01, FUN-35. MCP clients call the gateway at
+`/api/mcp-gateway/mcp/{virtualServer}` (G-0012 §7.2), one URL and so one
+OAuth resource per virtual server, which fixed paths in the manifest
+cannot name.
+
+- A manifest's `oauthResources` entry may hold `{parameter}` segments,
+  e.g. `/mcp/{virtualServer}`. A parameter matches one path segment of
+  unreserved characters (RFC 3986 §2.3) that does not start with a dot,
+  so no `.`, `..`, empty or percent-encoded segment is a resource.
+  Literal segments stay as free as before; `{` and `}` may only form a
+  whole parameter segment.
+- One matcher (`findOAuthResource`, exact match) serves the Protected
+  Resource Metadata, the `resource` of `authorize` (and through the grant
+  of `token`) and the `401` challenge of the proxy. `resource` must be the
+  canonical URL: no query, fragment (not even an empty one) or dot
+  segments. The challenge names `resource_metadata` only on the resource
+  itself, not on paths below it, because the metadata's `resource` must
+  equal the URL the client called (RFC 9728 §3.3).
+- **Tokens stay bound to the product, not to the one path** (G-0012
+  §7.6): a token issued for `/mcp/sales` is accepted on every path of the
+  product, as before. Consent stays per user, client and product. Which
+  virtual servers a user may reach is the product's decision (the gateway
+  checks it with SpiceDB on every call); binding tokens to a path would
+  need consent and grants per path and a second check in the proxy. This
+  can be revisited if a product needs path-bound tokens.
+- Removing a resource from a manifest does not end grants issued for it:
+  they stay bound to the product, like every grant, until revoked.
 
 ## Alternatives considered
 
