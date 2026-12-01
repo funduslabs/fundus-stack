@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
-    "storybook": "pnpm --filter @fundusstack/ui storybook",
+    "storybook": "pnpm --filter @funduslabs/ui storybook",
     "build": "turbo run build",
     "openapi:export": "turbo run openapi:export",
     "openapi:check": "turbo run openapi:check",
@@ -18,6 +18,7 @@
     "check": "pnpm check:push && pnpm test:features",
     "check:push": "pnpm openapi:check && pnpm format:check && pnpm lint && pnpm sherif && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm publint",
     "changeset": "changeset",
+    "changeset:version": "changeset version && pnpm format",
     "release": "pnpm build && changeset publish",
     "format:check": "oxfmt --check",
     "knip": "knip",

@@ -17,13 +17,13 @@ Every repository uses the same top-level folders: `apps/` for deployables,
 apps/
   module-platform/      platform frontend: Module Federation host, login, admin, plugin slots
   service-platform/     platform monolith: identity, tenants, proxy, authorisation API, registry, webhooks, realtime
-packages/               production → @fundusstack/<name>
+packages/               production → @funduslabs/<name>
   core/ auth/ events/ ui/                          foundation
   server/ db/ authz/ config/ identity/ events-server/   service building blocks
   manifest/             product manifest schema and validation
   module-sdk/           what a product module uses: defineModule(), usePlatform()
   plugin-sdk/           what a UI plugin uses: defineUiPlugin()
-tooling/                development → @fundusstack/<name>
+tooling/                development → @funduslabs/<name>
   tsconfig/             strict TypeScript configs
   build/                Rsbuild and Module Federation presets
   testing/              service test setup, generic steps, API coverage gate; fake platform planned
@@ -65,7 +65,7 @@ extensions/
   <target>-<name>/          plugin for one product, e.g. mcp-gateway-audit-tab
     module/                 UI plugin (Module Federation remote)
     service/                optional webhook consumer
-packages/                   private production libraries → @fundusstack/<name>
+packages/                   private production libraries → @funduslabs/<name>
 tooling/                    private development helpers
 deploy/
   environments/<env>/cloud.yaml   pinned versions of platform, products, extensions, services
@@ -87,13 +87,13 @@ product's `<slug>-contracts`, never on its apps.
 | Product id / event source | `fundus-<slug>`                                                                                                                                                                                                                  | `fundus-access-reviews`                                |
 | Frontend app              | `apps/module-<slug>`                                                                                                                                                                                                             | `apps/module-platform`, `apps/module-mcp-gateway`      |
 | Backend app               | `apps/service-<slug>`                                                                                                                                                                                                            | `apps/service-mcp-gateway`                             |
-| App package name          | `@fundusstack/<app folder>`, `"private": true`                                                                                                                                                                                   | `@fundusstack/module-mcp-gateway`                      |
+| App package name          | `@funduslabs/<app folder>`, `"private": true`                                                                                                                                                                                    | `@funduslabs/module-mcp-gateway`                       |
 | Container image           | `fundus-<slug>`, one per product                                                                                                                                                                                                 | `fundus-mcp-gateway`, `fundus-platform`                |
-| Shared package            | `packages/<name>` (fundusstack)                                                                                                                                                                                                  | `packages/auth` → `@fundusstack/auth`                  |
-| Development package       | `tooling/<name>`                                                                                                                                                                                                                 | `tooling/tsconfig` → `@fundusstack/tsconfig`           |
-| Product package / SDK     | `packages/<slug>-<part>`                                                                                                                                                                                                         | `packages/audit-sdk` → `@fundusstack/audit-sdk`        |
-| Private package           | same scope; `"private": true`, or restricted access for private products                                                                                                                                                         | `@fundusstack/audit-contracts`                         |
-| Extension                 | `extensions/<target>-<name>` → `@fundusstack/ext-<target>-<name>`                                                                                                                                                                | `@fundusstack/ext-mcp-gateway-audit-tab`               |
+| Shared package            | `packages/<name>` (fundusstack)                                                                                                                                                                                                  | `packages/auth` → `@funduslabs/auth`                   |
+| Development package       | `tooling/<name>`                                                                                                                                                                                                                 | `tooling/tsconfig` → `@funduslabs/tsconfig`            |
+| Product package / SDK     | `packages/<slug>-<part>`                                                                                                                                                                                                         | `packages/audit-sdk` → `@funduslabs/audit-sdk`         |
+| Private package           | same scope; `"private": true`, or restricted access for private products                                                                                                                                                         | `@funduslabs/audit-contracts`                          |
+| Extension                 | `extensions/<target>-<name>` → `@funduslabs/ext-<target>-<name>`                                                                                                                                                                 | `@funduslabs/ext-mcp-gateway-audit-tab`                |
 | Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`                                                                                                                                                                   | `fundus_mcp_gateway`                                   |
 | Routes                    | frontend `/<slug>/…`, API `/api/<slug>/v1/…`                                                                                                                                                                                     | `/api/mcp-gateway/v1/servers`                          |
 | Plugin slot               | `<slug>.<view>.<place>`                                                                                                                                                                                                          | `mcp-gateway.server_detail.tabs`                       |
@@ -108,7 +108,7 @@ product's `<slug>-contracts`, never on its apps.
 - ESM only, `"type": "module"`, TypeScript source in `src/`.
 - Inside a repo, `exports` point at `src/*.ts`, so apps and tests use the
   source directly with no build step. `publishConfig.exports` points at `dist/`
-  for npm; pnpm swaps them on publish.
+  for the published package; pnpm swaps them on publish.
 - Libraries build with `tsdown`, test with `vitest` through their public
   exports, typecheck with `tsc --noEmit`. Services test with Cucumber
   instead (see [Services](#services)).
@@ -116,8 +116,11 @@ product's `<slug>-contracts`, never on its apps.
   Reference them as `"react": "catalog:"`, packages of the same repository as
   `"workspace:^"`, shared packages from another repository by their published
   npm version (ADR G-0005).
-- Every package of the organisation uses the npm scope `@fundusstack`,
-  public or private; no other scope (ADR G-0008).
+- Every package of the organisation uses one npm scope, public or private; no
+  other scope (ADR G-0008). For now that scope is `@funduslabs`, because the
+  packages are published to GitHub Packages, which only accepts the scope of
+  the owning organisation (see [Releases](#releases)). The planned scope
+  `@fundusstack` comes back with the move to the public npm registry.
 - Every repository uses the same tooling (pnpm, Turborepo, TypeScript, oxlint,
   oxfmt, Vitest, Changesets, knip, sherif, publint, commitlint, husky, Snyk,
   Renovate) and the same `pnpm check` (ADR G-0001, ADR G-0006). Private
@@ -140,7 +143,7 @@ product's `<slug>-contracts`, never on its apps.
   [Conventional Commits](https://www.conventionalcommits.org/), e.g.
   `feat(auth): add SAML login method`. commitlint checks them in the
   `commit-msg` hook and in CI. The scope is the package name without
-  `@fundusstack/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
+  `@funduslabs/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
 - Git hooks (husky): `pre-commit` formats and lints staged files,
   `pre-push` runs `pnpm check:push` (`pnpm check` without the Cucumber
   features, which CI runs). Do not bypass them with `--no-verify`.
@@ -192,7 +195,7 @@ should follow them too.
   contract generator, no `src/generated/`.
 - **Nitro file routing.** One file per operation in `src/routes/`
   (URL-shaped names such as `[id].patch.ts` only there), with
-  `defineHandler` and the input readers of `@fundusstack/server`
+  `defineHandler` and the input readers of `@funduslabs/server`
   (`readValidatedPath`, `readValidatedQuery`, `readValidatedHeaders`,
   `readValidatedRequestBody`) on the zod schemas.
   Operation-independent steps (request id, access log, error hand-over) are
@@ -236,3 +239,25 @@ should follow them too.
 
 - Every change to a published package needs a changeset (`pnpm changeset`).
 - Semantic versioning. Changes to integration contracts (see architecture) are major.
+- Packages are published to the private GitHub Packages npm registry
+  (`https://npm.pkg.github.com`, owner `funduslabs`) for now; every published
+  package sets `publishConfig.registry` to it. Public npm comes later.
+- `.github/workflows/release.yml` runs on every push to `main`: it runs the CI
+  checks (`ci.yml`, including the Cucumber features), then `changesets/action`
+  either opens or updates the "chore(release): version packages" PR
+  (`pnpm changeset:version`) or, once that PR is merged, publishes every package
+  whose version is not on the registry yet (`pnpm release`). Pull requests
+  opened by the workflow get no CI run of their own; the checks run again on
+  `main` before anything is published.
+- The workflow authenticates with `GITHUB_TOKEN` (`packages: write`). Packages
+  are linked to this repository through their `repository` field; other
+  repositories of the organisation need read access to each package
+  ("Manage Actions access" in the package settings) to install it from Actions.
+- Consumers add an `.npmrc` and pass a token with `read:packages`
+  (`GITHUB_TOKEN` with `packages: read` in Actions, a personal access token
+  locally):
+
+  ```ini
+  @funduslabs:registry=https://npm.pkg.github.com
+  //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+  ```
