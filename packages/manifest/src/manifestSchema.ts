@@ -4,6 +4,13 @@ import { z } from "zod";
 const NAME_PATTERN = /^[a-z][a-z0-9_]*$/u;
 
 /**
+ * A declared OAuth resource: segments of unreserved characters (RFC 3986
+ * §2.3) without a leading dot, or a `{parameter}` that stands for one
+ * such segment, e.g. `/mcp` or `/mcp/{virtualServer}`.
+ */
+const OAUTH_RESOURCE_PATTERN = /^(?:\/(?:\{[A-Za-z][A-Za-z0-9_]*\}|[A-Za-z0-9_~-][A-Za-z0-9._~-]*))+$/u;
+
+/**
  * zod schema of `<origin>/fundus-manifest.json`, the part the platform
  * reads (ADR G-0011 §4.3): identity and version, the permissions besides
  * `<namespace>.use`, the SpiceDB schema fragment, the event types the
@@ -57,6 +64,9 @@ export const manifestSchema = z.object({
       }),
     )
     .default([]),
-  /** Paths below the product served as OAuth protected resources (ADR G-0012 §7.3). */
-  oauthResources: z.array(z.string().startsWith("/")).default([]),
+  /**
+   * Paths below the product served as OAuth protected resources (ADR
+   * G-0012 §7.3); a `{parameter}` segment makes one resource per value.
+   */
+  oauthResources: z.array(z.string().regex(OAUTH_RESOURCE_PATTERN)).default([]),
 });

@@ -27,7 +27,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     ].join("\n"),
     events: ["notes.notebook.created", "notes.notebook.archived"],
     routes: [{ pathPrefix: "/admin", permission: "manage" }],
-    oauthResources: ["/mcp"],
+    oauthResources: ["/mcp", "/mcp/{virtualServer}"],
   },
   wiki: { id: "wiki", name: "Wiki", version: "2.0.0", events: ["wiki.page.published"] },
   ungated: {

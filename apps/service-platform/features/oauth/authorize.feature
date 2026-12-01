@@ -89,7 +89,10 @@ Feature: Start an authorization (code flow with PKCE)
       | scope=email                                                                | invalid_scope    |
       | scope=openid                                                               | invalid_request  |
       | resource=http://{acme.slug}.platform.test/api/notes/other                  | invalid_target   |
+      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales/tools        | invalid_target   |
+      | resource=http://{acme.slug}.platform.test/api/notes/mcp/..hidden           | invalid_target   |
       | resource=http://{acme.slug}.platform.test/api/notes/mcp                    | access_denied    |
+      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales              | access_denied    |
       | scope=openid&nonce=n&prompt=none                                           | consent_required |
 
   Scenario: prompt=none without a session is login_required
@@ -97,11 +100,16 @@ Feature: Start an authorization (code flow with PKCE)
     Then the response status is 302
     And the redirect parameter "error" is "login_required"
 
-  Scenario: A product resource needs the license and notes.use
+  Scenario Outline: A product resource needs the license and notes.use (<resource>)
     Given "alice" acquired "notes" in "acme"
-    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/api/notes/mcp" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/<resource>" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.slug}.platform.test/consent"
+
+    Examples:
+      | resource            |
+      | api/notes/mcp       |
+      | api/notes/mcp/sales |
 
   Scenario Outline: The client check fails with an error page, never a redirect (<case>)
     Given the application "blocked" is registered in "acme"

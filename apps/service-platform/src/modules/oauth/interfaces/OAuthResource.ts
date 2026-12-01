@@ -6,6 +6,6 @@ import type { RegisteredProduct } from "../../../shared/products/index.ts";
 export interface OAuthResource {
   /** The product. */
   readonly product: RegisteredProduct;
-  /** The path on the tenant origin, `/api/<slug>/<declared path>`. */
+  /** The path on the tenant origin, `/api/<slug><declared path>` with its parameters filled in. */
   readonly path: string;
 }

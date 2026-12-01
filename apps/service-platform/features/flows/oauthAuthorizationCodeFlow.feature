@@ -4,7 +4,10 @@ Feature: An MCP client acts as a user in a product
   authorization server from the product's 401, registers itself, sends
   the user through authorize and consent, exchanges the code, and calls
   the product through the proxy, which mints the product JWT with the
-  client in `act`. The token is bound to that product.
+  client in `act`. The resource is one value of the stub's templated
+  `/mcp/{virtualServer}`, like a virtual server of the MCP gateway. The
+  token is bound to that product, not to the one path: which virtual
+  servers the user may reach is the product's decision.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -14,16 +17,17 @@ Feature: An MCP client acts as a user in a product
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
   Scenario: Discovery, registration, consent, code exchange and a call through the proxy
-    When I send GET "/api/notes/mcp" to tenant "acme"
+    When I send GET "/api/notes/mcp/sales" to tenant "acme"
     Then the response status is 401
-    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource/api/notes/mcp\""
-    When I send GET "/.well-known/oauth-protected-resource/api/notes/mcp" to tenant "acme"
-    Then the response value "/authorization_servers/0" is "http://{acme.slug}.platform.test/"
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource/api/notes/mcp/sales\""
+    When I send GET "/.well-known/oauth-protected-resource/api/notes/mcp/sales" to tenant "acme"
+    Then the response value "/resource" is "http://{acme.slug}.platform.test/api/notes/mcp/sales"
+    And the response value "/authorization_servers/0" is "http://{acme.slug}.platform.test/"
     When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
     Then the response value "/registration_endpoint" is "http://{acme.slug}.platform.test/api/platform/v1/auth/oauth/register"
     Given the application "Claude" is registered in "acme"
     And I remember a PKCE verifier as "v"
-    When "bob" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=st&resource=http://{acme.slug}.platform.test/api/notes/mcp" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=st&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales" to tenant "acme"
     Then the response redirects to "http://{acme.slug}.platform.test/consent"
     And I remember the redirect parameter "authorization" as "authorization"
     When "bob" sends GET "/api/platform/v1/auth/authorizations/{authorization}" to tenant "acme"
@@ -38,22 +42,49 @@ Feature: An MCP client acts as a user in a product
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """
-      grant_type=authorization_code&client_id={Claude.clientId}&code={code}&redirect_uri={Claude.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp
+      grant_type=authorization_code&client_id={Claude.clientId}&code={code}&redirect_uri={Claude.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
     And the response has no value "/id_token"
     And I remember the response value "/access_token" as "access"
     Given "Claude" uses the bearer token "{access}"
-    When "Claude" sends GET "/api/notes/mcp" to tenant "acme"
+    When "Claude" sends GET "/api/notes/mcp/sales" to tenant "acme"
     Then the response status is 200
-    And the stub product received GET "/notes/mcp" with a valid platform JWT
+    And the stub product received GET "/notes/mcp/sales" with a valid platform JWT
     And the platform JWT claim "sub" is "{bob.id}"
     And the platform JWT claim "act" is "{\"sub\":\"{Claude.clientId}\"}"
+    When "Claude" sends GET "/api/notes/mcp/support" to tenant "acme"
+    Then the response status is 200
+    And the stub product received GET "/notes/mcp/support" with a valid platform JWT
     When "Claude" sends GET "/api/wiki/pages" to tenant "acme"
     Then the response status is 401
     When "Claude" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 401
+
+  Scenario Outline: A 401 points to the resource the path is at or below (<path>)
+    When I send GET "<path>" to tenant "acme"
+    Then the response status is 401
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource<resource>\""
+
+    Examples:
+      | path                         | resource             |
+      | /api/notes/mcp               | /api/notes/mcp       |
+      | /api/notes/mcp/              | /api/notes/mcp       |
+      | /api/notes/mcp/sales         | /api/notes/mcp/sales |
+      | /api/notes/mcp/sales/message | /api/notes/mcp/sales |
+      | /api/notes/mcp/.hidden       | /api/notes/mcp       |
+
+  Scenario Outline: A 401 elsewhere has no resource metadata (<path>)
+    When I send GET "<path>" to tenant "acme"
+    Then the response status is 401
+    And the response has no header "WWW-Authenticate"
+
+    Examples:
+      | path            |
+      | /api/notes/mcpx |
+      | /api/notes/docs |
+      | /api/wiki/mcp   |
 
   Scenario: The product re-checks notes.use on every call
     Given the application "Claude" is registered in "acme"

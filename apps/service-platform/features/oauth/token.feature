@@ -263,6 +263,37 @@ Feature: Tokens from the token endpoint
       | a missing verifier       | grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}                                           | invalid_request |
       | a short verifier         | grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier=short                       | invalid_request |
 
+  Scenario: A code for a templated resource is exchanged only for that resource
+    Given the application "mcp" is registered in "acme"
+    And I remember a PKCE verifier as "v"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales" to tenant "acme"
+    And I remember the redirect parameter "authorization" as "authorization"
+    And the request body is:
+      """
+      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      """
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And I remember the redirect parameter "code" as "code"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/support
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_target"
+    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the response value "/access_token" matches "^foat_"
+    And the response has no value "/id_token"
+    And the response matches the documented schema
+
   Scenario: A code expires after its lifetime
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
