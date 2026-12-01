@@ -40,7 +40,7 @@ Constraints:
 
 1. A **subject** is a user of a tenant. Each subject gets a **random
    pseudonym** the first time a product records pseudonymised usage of it:
-   `psn_` followed by 26 characters of Crockford base32 from a
+   `psn_` followed by 26 characters of lowercase Crockford base32 from a
    cryptographically secure random source (130 bits). It is not
    `createId`: a time-sortable id would reveal when the person was first
    seen. The pseudonym is not derived from the user id: whoever sees events
@@ -53,7 +53,7 @@ Constraints:
    | ------------- | ---------------------------------------------------------------------------------------------------- |
    | `tenant_id`   | The tenant                                                                                           |
    | `pseudonym`   | `psn_…`, primary key with `tenant_id`                                                                |
-   | `subject`     | The user id, encrypted with AES-256-GCM under the tenant key (format below)                          |
+   | `subject`     | The user id, encrypted with AES-256-GCM under a row key (format below)                               |
    | `lookup`      | HMAC-SHA-256 of the user id under a lookup key derived (HKDF) from the tenant key; unique per tenant |
    | `key_version` | Version of the tenant key that encrypted `subject` and computed `lookup`                             |
    | `created_at`  | When the pseudonym was assigned                                                                      |
@@ -62,16 +62,27 @@ Constraints:
    random 96-bit nonce per encryption, the 128-bit tag, and as AAD the
    length-prefixed fields `fundus-psn-v1`, `tenant_id`, `pseudonym` and
    `key_version`, so a row cannot be moved to another tenant or pseudonym.
-   A random nonce stays far below the GCM limit of 2^32 encryptions per
-   key: a tenant has at most one row per user, rewritten once per rotation.
+   The row key is derived with HKDF from the tenant key version and the
+   (random, unique) pseudonym. Each row key therefore encrypts once, plus
+   retries of the same row, so the GCM limits on encryptions per key and
+   on random nonces are never approached, however many replicas, inserts
+   or retries there are.
 
    `lookup` is a blind index: it lets the product find the existing
    pseudonym of a user when it records the next tool call, and the row to
    delete on erasure. It never leaves the mapping table, is not an
-   identifier anywhere else and is deleted with the row. Assigning a
-   pseudonym inserts with a conflict on `(tenant_id, lookup)`, so
-   concurrent first uses end with one pseudonym (see section 6 for how
-   this holds while keys rotate).
+   identifier anywhere else and is deleted with the row.
+
+   **Assignment** runs in one transaction: it reads the tenant's active
+   key versions (section 6) with `FOR SHARE`, takes a transaction-scoped
+   advisory lock derived from the subject's `lookup` under the current
+   version (the **subject lock**), refuses when the erasure journal
+   (section 5) lists the subject, then finds an existing row with one
+   query over the `lookup` values of every active version, and else
+   inserts a new row under the current version. Erasure and the rotation
+   job take the same subject lock, so these three never interleave for one
+   subject, and the unique `(tenant_id, lookup)` stops a second pseudonym
+   if anything slips through.
 
    Holding the tenant key and the mapping table is enough to re-identify
    (decrypt `subject`, or recompute `lookup` for a candidate). So only the
@@ -156,9 +167,11 @@ A pseudonymised event has `actor: { type: "user", id: "psn_…", pseudonymous: t
 and no `displayName`. The marker always refers to `actor.id`, and only a
 `user` actor carries it. When a user works through an OAuth application
 (the product JWT has `sub` = the user, `act.sub` = the application,
-G-0012 §7), the actor is the user under the pseudonym; the application id
-(the platform envelope's `act`) is no person and may stay. Service accounts
-are never marked; their owner's id is not put into a pseudonymised event.
+G-0012 §7), the actor is the user under the pseudonym and the event has
+no `act`: platform consent events name the application and the user
+together, so an application id could identify a person who is its only
+user. A marked actor therefore never carries `act`. Service accounts are
+never marked; their owner's id is not put into a pseudonymised event.
 
 Consumers that do not know the field keep working: they see a `user` actor
 with an id they cannot resolve. Consumers that know it can show
@@ -169,7 +182,7 @@ changes are major by default (`docs/conventions.md`); this one is released
 as a minor version of `@funduslabs/core` because nothing existing changes
 meaning. The platform's event intake (`POST /api/platform/v1/events`)
 accepts the field, rejects a marked actor that is not a `user` with a
-`psn_…` id (`400`), and forwards it unchanged to tenant webhooks. It cannot
+`psn_…` id and no `act` (`400`), and forwards it unchanged to tenant webhooks. It cannot
 check that the pseudonym exists; that stays the product's duty.
 
 ### 5. Erasure: delete the mapping row
@@ -180,22 +193,31 @@ check that the pseudonym exists; that stays the product's duty.
    `source: fundus-platform`, scopes the work by the event's `tenantId`,
    takes the user from `data.userId`, and acts on `license.data_purge_due`
    only when `data.productId` is its own. Delivery is at least once;
-   erasure is idempotent.
-2. **Delete.** On `user.deleted` the product deletes the subject's mapping
-   row (by `lookup` under every active key version). Recorded usage and
-   past events keep the pseudonym and need no rewrite. The product deletes
-   again once the longest lifetime of a product JWT has passed, so that a
-   request already in flight when the user was deleted cannot leave a
-   fresh mapping behind (the platform revokes the user's sessions and
-   tokens at once, G-0012 §8).
-3. **Backups.** The live link is gone at once. A backup taken before the
+   erasure is idempotent. The platform does not deliver its events to
+   products configured as subscribers yet (it serves tenant webhook
+   subscriptions only); that delivery is a prerequisite of this section
+   and follows with `@funduslabs/pseudonymization`.
+2. **Delete and fence.** On `user.deleted` the product, in one transaction
+   under the subject lock (section 1), appends the subject to the erasure
+   journal and deletes its mapping row. Assignment checks the journal under
+   the same lock, so a request that was already in flight, with a product
+   JWT still valid, cannot create a new mapping afterwards; it fails
+   instead. Recorded usage and past events keep the pseudonym and need no
+   rewrite.
+3. **Erasure journal.** An entry is the subject's `lookup` under the key
+   version current at erasure, that version and the time: no user id, no
+   pseudonym. Entries are never re-keyed (that would need the user id).
+   The journal lives outside the product database's backups (its own
+   store, given by reference in the product configuration) and is kept as
+   long as the longest backup retention plus a margin.
+4. **Backups.** The live link is gone at once. A backup taken before the
    erasure still holds the row, and with the tenant key it can link again
    until it expires; the product's backup retention bounds that and is
-   documented with the product. The product keeps an erasure journal (the
-   `lookup` values of erased subjects with their key version, no user id,
-   no pseudonym) for that retention period; after a restore it replays the
-   newest copy of the journal before it serves any request.
-4. **Tenant purge.** On `license.data_purge_due` (G-0012 §12) the product
+   documented with the product. After a restore the product replays the
+   current journal before it serves any request: it decrypts each restored
+   row, computes its `lookup` under every key version the journal names,
+   and deletes the rows that match.
+5. **Tenant purge.** On `license.data_purge_due` (G-0012 §12) the product
    deletes the whole mapping and journal and destroys the tenant key.
 
 So "permanently unlinkable" holds for the live system at once and for
@@ -209,16 +231,17 @@ backups once they age out.
   derived from it with HKDF and distinct labels.
 - **Rotation** adds a new key version. The product records the active
   versions per tenant in one row (`current`, and `previous` while a
-  rotation runs). Starting a rotation updates that row; assignment and
-  erasure read it with `FOR SHARE` in their transaction, so no writer works
-  with an outdated view of the versions. Assignment computes `lookup` under
-  every active version, reuses a row found under any of them, and else
-  inserts under `current`, where the unique `(tenant_id, lookup)` stops a
-  second pseudonym. The rotation job re-encrypts `subject` and recomputes
-  `lookup` row by row (each row atomically), then clears `previous` and
-  retires the old version. Pseudonyms do not change. The journal of
-  section 5 is migrated the same way. `@funduslabs/pseudonymization`
-  tests mixed-version writers and erasure during a rotation.
+  rotation runs). Starting a rotation updates that row; assignment,
+  erasure and the rotation job read it with `FOR SHARE` in their
+  transaction, so no writer works with an outdated view of the versions.
+  The rotation job takes the subject lock of each row, re-encrypts
+  `subject` and recomputes `lookup` under the current version in one
+  statement, then clears `previous`. Pseudonyms do not change.
+- A retired version encrypts and indexes nothing new, but the key store
+  keeps it until no backup within retention and no journal entry needs
+  it; then it is destroyed. `@funduslabs/pseudonymization` tests
+  mixed-version writers, erasure during a rotation and journal replay
+  after a restore.
 - Losing the key makes the mapping unreadable: every pseudonym of the
   tenant becomes unlinkable. Key backup is the key store's job.
 
@@ -230,6 +253,9 @@ backups once they age out.
 - The works council gets a simple story: who did what is only visible after
   two people agreed, every re-identification is an event, and deleting a
   user makes their usage unlinkable, for good once backups age out.
+- Platform events must reach products that subscribe to them (section 5);
+  until that delivery exists, products cannot honour `user.deleted`
+  automatically.
 - Each product carries a mapping table and a key reference per tenant;
   `@funduslabs/pseudonymization` provides the table definition, `assign`,
   `reidentify`, `forget` and the rotation job, so products do not build it.

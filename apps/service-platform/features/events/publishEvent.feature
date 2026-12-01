@@ -44,7 +44,7 @@ Feature: Deliver an event of a product
     And the delivery value "/actor/id" is "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p"
     And the delivery value "/actor/pseudonymous" is "true"
 
-  Scenario Outline: A pseudonymous actor must be a user with a pseudonym as id
+  Scenario Outline: A pseudonymous actor must be a user with a pseudonym as id and no act
     Given the request body is:
       """
       { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": <actor>, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
@@ -59,6 +59,7 @@ Feature: Deliver an event of a product
       | { "type": "user", "id": "{alice.id}", "pseudonymous": true }                  |
       | { "type": "service_account", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "pseudonymous": true } |
       | { "type": "user", "pseudonymous": true }                                      |
+      | { "type": "user", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "act": "app_1", "pseudonymous": true } |
 
   Scenario: Events of a product whose license gives no access reach no webhook
     Given "olga" is signed in as an operator
