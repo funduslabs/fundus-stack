@@ -7,35 +7,29 @@ const EVENT_INTERVAL_MS = 400;
 /** Events of `…/stream/long`: together longer than the test's `durations.proxyTimeout`. */
 const LONG_STREAM_EVENTS = 8;
 
-/** Silence of `…/stream/idle` after its first event, longer than the test's `durations.proxyIdleTimeout`. */
+/** Silence of `…/stream/idle` after its first event and of `…/stream/silent` from the start, longer than the test's `durations.proxyIdleTimeout`. */
 const IDLE_MS = 3000;
 
 /**
  * Answers `…/stream/<kind>` of the stub product with server-sent events,
  * the way an MCP server streams a long tool call: `long` sends 8 events
  * 400 ms apart and ends (longer than `proxyTimeout`, never idle), `idle`
- * sends one event and then nothing for 3 s, `endless` sends an event every
- * 400 ms until the connection closes. The headers go out at once. Calls
- * `onClosedEarly` when the platform closes the connection before the
- * stream ended.
+ * sends one event and then nothing for 3 s, `silent` sends nothing for
+ * 3 s, `endless` sends an event every
+ * 400 ms until the connection closes. The headers go out at once. The
+ * platform may close the connection before the
+ * stream ended (recorded by the caller).
  */
-export async function answerWithEventStream(
-  kind: string,
-  response: ServerResponse,
-  onClosedEarly: () => void,
-): Promise<void> {
+export async function answerWithEventStream(kind: string, response: ServerResponse): Promise<void> {
   response.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
   response.flushHeaders();
-  response.once("close", () => {
-    if (!response.writableEnded) onClosedEarly();
-  });
   const send = (n: number): boolean => {
     if (response.destroyed) return false;
     response.write(`data: {"n":${n}}\n\n`);
     return true;
   };
-  if (kind === "idle") {
-    send(1);
+  if (kind === "idle" || kind === "silent") {
+    if (kind === "idle") send(1);
     await sleep(IDLE_MS);
     if (send(2)) response.end();
     return;

@@ -3,6 +3,13 @@ import { z } from "zod";
 import { productConfigSchema } from "./productConfigSchema.ts";
 
 /**
+ * A proxy duration in milliseconds: at most 4 minutes, so it always ends
+ * before the 5-minute header and body timeouts of Node's `fetch` would
+ * turn it into a `502`.
+ */
+const proxyDurationSchema = z.number().max(240_000, "Must be at most 4m.");
+
+/**
  * zod schema of the `platform` section of `fundus.config.yaml`. Every key
  * except the connections to PostgreSQL and SpiceDB has a default. Durations
  * are written like `10m` and parsed to milliseconds. Secrets (passwords in
@@ -254,9 +261,9 @@ export const platformConfigSchema = z
         /** How long fetching one product manifest may take. */
         manifestTimeout: durationSchema.prefault("5s"),
         /** How long a product may take to send the status and headers of its answer to a proxied request. */
-        proxyTimeout: durationSchema.prefault("30s"),
+        proxyTimeout: durationSchema.pipe(proxyDurationSchema).prefault("30s"),
         /** How long a streamed answer of a product may stay silent before the proxy closes it; the whole stream has no limit. */
-        proxyIdleTimeout: durationSchema.prefault("1m"),
+        proxyIdleTimeout: durationSchema.pipe(proxyDurationSchema).prefault("1m"),
       })
       .prefault({}),
   })

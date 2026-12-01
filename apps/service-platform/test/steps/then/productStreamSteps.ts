@@ -12,22 +12,22 @@ import { countStreamedEvents } from "../../support/proxy/countStreamedEvents.ts"
 Then("the stream ended after {int} event(s)", function (this: PlatformWorld, events: number) {
   const stream = requireStream(this);
   ok(stream.complete, "The stream broke off before its end.");
-  strictEqual(countStreamedEvents(stream.response.text), events);
+  strictEqual(countStreamedEvents(stream.response?.text ?? ""), events);
 });
 
 Then("the stream broke off after {int} event(s)", function (this: PlatformWorld, events: number) {
   const stream = requireStream(this);
   ok(!stream.complete, "The stream ended properly.");
-  strictEqual(countStreamedEvents(stream.response.text), events);
+  strictEqual(countStreamedEvents(stream.response?.text ?? ""), events);
 });
 
 Then(
-  "the stub product saw the stream {string} closed before its end",
-  async function (this: PlatformWorld, path: string) {
+  "the stub product saw its answer to {string} closed within {int} ms",
+  async function (this: PlatformWorld, path: string, ms: number) {
     const expectedPath = interpolate(path, this.values);
-    await waitUntil(() => this.environment.stubProduct.closedStreams().includes(expectedPath) || undefined, {
-      timeoutMs: 3_000,
-      description: `the platform to close the stream ${expectedPath}`,
+    await waitUntil(() => this.environment.stubProduct.closedEarly().includes(expectedPath) || undefined, {
+      timeoutMs: ms,
+      description: `the platform to close its request for ${expectedPath}`,
     });
   },
 );

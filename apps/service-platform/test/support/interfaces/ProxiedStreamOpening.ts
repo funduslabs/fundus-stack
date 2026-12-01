@@ -10,4 +10,6 @@ export interface ProxiedStreamOpening {
   readonly path: string;
   /** Closes the connection once this many events arrived; absent, the stream is read to its end. */
   readonly closeAfterEvents?: number;
+  /** Closes the connection after this many milliseconds, answered or not. */
+  readonly closeAfterMs?: number;
 }

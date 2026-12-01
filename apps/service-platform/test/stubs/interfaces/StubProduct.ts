@@ -9,9 +9,9 @@ export interface StubProduct {
   readonly url: string;
   /** The requests received since the last `clear`, oldest first. */
   readonly requests: () => readonly ProductRequest[];
-  /** Paths of the event streams the platform closed before they ended, since the last `clear`. */
-  readonly closedStreams: () => readonly string[];
-  /** Forgets the recorded requests and closed streams (before each scenario). */
+  /** Paths of the answers the platform closed before they ended, since the last `clear`. */
+  readonly closedEarly: () => readonly string[];
+  /** Forgets the recorded requests and closed answers (before each scenario). */
   readonly clear: () => void;
   /** Stops the server. */
   readonly stop: () => Promise<void>;

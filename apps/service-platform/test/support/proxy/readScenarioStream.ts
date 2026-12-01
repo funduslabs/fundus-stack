@@ -34,8 +34,9 @@ export async function readScenarioStream(
     port: world.environment.service.port,
     request,
     ...(input.closeAfterEvents === undefined ? {} : { closeAfterEvents: input.closeAfterEvents }),
+    ...(input.closeAfterMs === undefined ? {} : { closeAfterMs: input.closeAfterMs }),
   });
-  world.exchanges.push({ request, response: stream.response });
+  if (stream.response !== undefined) world.exchanges.push({ request, response: stream.response });
   world.lastStream = stream;
   return stream;
 }

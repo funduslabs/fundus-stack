@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   applySparseFieldsets,
   assertIfMatch,
@@ -133,6 +133,7 @@ describe("limitIdleTime", () => {
     ]);
     const text = await new Response(limitIdleTime(stream, { idleTimeoutMs: 60 })).text();
     expect(text).toBe("abcd");
+    expect(stream.locked).toBe(false);
   });
 
   it("fails with a TimeoutError and cancels the source when it stays silent", async () => {
@@ -144,6 +145,7 @@ describe("limitIdleTime", () => {
     expect(new TextDecoder().decode((await reader.read()).value)).toBe("a");
     await expect(reader.read()).rejects.toMatchObject({ name: "TimeoutError" });
     expect(state.cancelled).toBe(true);
+    await vi.waitFor(() => expect(stream.locked).toBe(false));
   });
 
   it("reads only when asked and cancels the source when cancelled", async () => {
@@ -158,5 +160,17 @@ describe("limitIdleTime", () => {
     expect(state.pulled).toBe(1);
     await reader.cancel();
     expect(state.cancelled).toBe(true);
+    expect(stream.locked).toBe(false);
+  });
+
+  it("unlocks the source when cancelled during a pending read, and refuses an idle timeout setTimeout cannot keep", async () => {
+    const { stream, state } = sourceOf([[500, "a"]]);
+    const reader = limitIdleTime(stream, { idleTimeoutMs: 1000 }).getReader();
+    const pending = reader.read();
+    await reader.cancel();
+    expect(await pending).toEqual({ done: true, value: undefined });
+    expect(state.cancelled).toBe(true);
+    expect(stream.locked).toBe(false);
+    expect(() => limitIdleTime(sourceOf([]).stream, { idleTimeoutMs: 2 ** 31 })).toThrow(RangeError);
   });
 });

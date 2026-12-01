@@ -160,9 +160,19 @@ Feature: The proxy to products
     When "alice" reads the stream "/api/notes/stream/idle" of tenant "acme"
     Then the response status is 200
     And the stream broke off after 1 event
-    And the stub product saw the stream "/notes/stream/idle" closed before its end
+    And the stub product saw its answer to "/notes/stream/idle" closed within 3000 ms
+
+  Scenario: The status of a stream that is silent from the start still reaches the client
+    When "alice" reads the stream "/api/notes/stream/silent" of tenant "acme"
+    Then the response status is 200
+    And the stream broke off after 0 events
+    And the stub product saw its answer to "/notes/stream/silent" closed within 3000 ms
 
   Scenario: A client that goes away cancels the request to the product
     When "alice" reads the stream "/api/notes/stream/endless" of tenant "acme" and closes it after 2 events
     Then the stream broke off after 2 events
-    And the stub product saw the stream "/notes/stream/endless" closed before its end
+    And the stub product saw its answer to "/notes/stream/endless" closed within 1000 ms
+
+  Scenario: A client that goes away before the product answers cancels the request too
+    When "alice" reads the stream "/api/notes/slow" of tenant "acme" and closes it after 300 ms
+    Then the stub product saw its answer to "/notes/slow" closed within 1000 ms

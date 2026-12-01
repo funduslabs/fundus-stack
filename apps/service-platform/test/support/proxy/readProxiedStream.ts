@@ -6,12 +6,19 @@ import { countStreamedEvents } from "./countStreamedEvents.ts";
 
 /**
  * Sends a request and reads its streamed answer until the stream ends, the
- * connection breaks off, or `closeAfterEvents` events arrived and the
- * client closes it. Unlike `sendHttpRequest`, a broken-off stream is an
- * answer (`complete: false`), not an error.
+ * connection breaks off, or the client closes it (after `closeAfterEvents`
+ * events or `closeAfterMs`). Unlike `sendHttpRequest`, a broken-off stream
+ * is an answer (`complete: false`), not an error; a connection that fails
+ * before any answer without the client closing it is.
  */
 export function readProxiedStream(input: ProxiedStreamRequest): Promise<ProxiedStream> {
   return new Promise((resolve, reject) => {
+    let closedByClient = false;
+    let timer: NodeJS.Timeout | undefined;
+    const closeConnection = (): void => {
+      closedByClient = true;
+      outgoing.destroy();
+    };
     const outgoing = httpRequest(
       {
         host: "127.0.0.1",
@@ -26,18 +33,21 @@ export function readProxiedStream(input: ProxiedStreamRequest): Promise<ProxiedS
         incoming.on("data", (chunk: string) => {
           body += chunk;
           const limit = input.closeAfterEvents;
-          if (limit !== undefined && countStreamedEvents(body) >= limit) outgoing.destroy();
+          if (limit !== undefined && countStreamedEvents(body) >= limit) closeConnection();
         });
         incoming.on("error", () => {});
-        incoming.on("close", () =>
-          resolve({ response: toReceivedResponse({ incoming, body }), complete: incoming.complete }),
-        );
+        incoming.on("close", () => {
+          clearTimeout(timer);
+          resolve({ response: toReceivedResponse({ incoming, body }), complete: incoming.complete });
+        });
       },
     );
     outgoing.on("error", (error) => {
-      if (outgoing.destroyed && input.closeAfterEvents !== undefined) return;
-      reject(error);
+      clearTimeout(timer);
+      if (closedByClient) resolve({ complete: false });
+      else reject(error);
     });
+    if (input.closeAfterMs !== undefined) timer = setTimeout(closeConnection, input.closeAfterMs);
     outgoing.end();
   });
 }

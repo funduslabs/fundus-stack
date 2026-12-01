@@ -96,10 +96,42 @@ export async function forwardToProduct(context: RequestContext, input: ForwardIn
     if (!DROPPED_RESPONSE_HEADERS.has(name)) answer.append(name, value);
   });
   const body =
-    upstream.body === null ? null : limitIdleTime(upstream.body, { idleTimeoutMs: proxyIdleTimeout });
+    upstream.body === null
+      ? null
+      : sendHeadersAtOnce(limitIdleTime(upstream.body, { idleTimeoutMs: proxyIdleTimeout }));
   return new Response(body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: answer,
   });
+}
+
+/**
+ * Puts an empty chunk before the body: the server writes status and
+ * headers with the first chunk, so without it a client would not see the
+ * product's answer begin until the product sent data, and a stream idle
+ * from the start would end without any status. Reads only when asked;
+ * cancelling it cancels the body.
+ */
+function sendHeadersAtOnce(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  let started = false;
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        if (!started) {
+          started = true;
+          controller.enqueue(new Uint8Array(0));
+          return;
+        }
+        const chunk = await reader.read();
+        if (chunk.done) controller.close();
+        else controller.enqueue(chunk.value);
+      },
+      cancel(reason) {
+        return reader.cancel(reason);
+      },
+    },
+    { highWaterMark: 0 },
+  );
 }

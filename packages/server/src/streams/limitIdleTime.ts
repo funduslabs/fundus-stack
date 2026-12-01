@@ -1,5 +1,8 @@
 import type { IdleLimitInput } from "./interfaces/IdleLimitInput.ts";
 
+/** The longest delay `setTimeout` keeps; longer ones fire at once. */
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
 /**
  * Relays a byte stream chunk by chunk, for a proxy that streams a long-lived
  * answer such as server-sent events. There is no limit on the whole
@@ -8,13 +11,22 @@ import type { IdleLimitInput } from "./interfaces/IdleLimitInput.ts";
  * cancels the source. Only the wait for the source counts; a slow reader
  * does not. The relay reads a chunk only when its reader asks for one
  * (backpressure, nothing buffered), and cancelling it cancels the source,
- * so a client that goes away ends the upstream request.
+ * so a client that goes away ends the upstream request. The source is
+ * unlocked once the relay ended, failed or was cancelled.
  */
 export function limitIdleTime(
   source: ReadableStream<Uint8Array>,
   input: IdleLimitInput,
 ): ReadableStream<Uint8Array> {
+  if (!(input.idleTimeoutMs > 0 && input.idleTimeoutMs <= MAX_TIMEOUT_MS)) {
+    throw new RangeError(`idleTimeoutMs must be between 1 and ${MAX_TIMEOUT_MS}.`);
+  }
   const reader = source.getReader();
+  const release = (reason?: unknown): Promise<void> =>
+    reader
+      .cancel(reason)
+      .catch(() => {})
+      .finally(() => reader.releaseLock());
   return new ReadableStream<Uint8Array>(
     {
       async pull(controller) {
@@ -27,17 +39,19 @@ export function limitIdleTime(
         });
         try {
           const chunk = await Promise.race([reader.read(), idle]);
-          if (chunk.done) controller.close();
-          else controller.enqueue(chunk.value);
+          if (chunk.done) {
+            reader.releaseLock();
+            controller.close();
+          } else controller.enqueue(chunk.value);
         } catch (error) {
-          reader.cancel(error).catch(() => {});
           controller.error(error);
+          await release(error);
         } finally {
           clearTimeout(timer);
         }
       },
       cancel(reason) {
-        return reader.cancel(reason);
+        return release(reason);
       },
     },
     { highWaterMark: 0 },

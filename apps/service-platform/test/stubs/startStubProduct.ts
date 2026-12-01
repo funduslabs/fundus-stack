@@ -17,7 +17,7 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 const MANIFEST_PATTERN = /^\/([a-z-]+)\/fundus-manifest\.json$/;
 
 /** `/…/stream/<kind>`: an answer of server-sent events. */
-const STREAM_PATTERN = /\/stream\/(long|idle|endless)$/;
+const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
 
 /** How long `/…/slow` takes, longer than the test's `durations.proxyTimeout`. */
 const SLOW_MS = 3000;
@@ -30,7 +30,7 @@ const SLOW_MS = 3000;
  * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
  * with server-sent events, see `answerWithEventStream`), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
- * the service's JWKS. It also records the streams the platform closed
+ * the service's JWKS. It also records the answers the platform closed
  * before they ended.
  */
 export async function startStubProduct(input: StubProductInput): Promise<StubProduct> {
@@ -61,16 +61,20 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
           }),
     });
     const path = received.path.split("?")[0] ?? "";
+    response.once("close", () => {
+      if (!response.writableEnded) closedEarly.push(path);
+    });
     if (path.endsWith("/broken")) {
       request.socket.destroy();
       return;
     }
     const stream = STREAM_PATTERN.exec(path)?.[1];
     if (stream !== undefined) {
-      await answerWithEventStream(stream, response, () => closedEarly.push(path));
+      await answerWithEventStream(stream, response);
       return;
     }
     if (path.endsWith("/slow")) await sleep(SLOW_MS);
+    if (response.destroyed) return;
     response
       .writeHead(path.endsWith("/teapot") ? 418 : 200, {
         "content-type": "application/json",
@@ -82,7 +86,7 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   return {
     url,
     requests: () => recorded,
-    closedStreams: () => closedEarly,
+    closedEarly: () => closedEarly,
     clear: () => {
       recorded = [];
       closedEarly = [];
