@@ -34,5 +34,7 @@ jobs:
       - run: pnpm knip
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Cucumber features
+        run: pnpm test:features
       - run: pnpm build
       - run: pnpm publint

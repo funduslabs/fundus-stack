@@ -122,7 +122,9 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 
 ```bash
 pnpm install
-pnpm check                         # format, lint, sherif, knip, typecheck, test, build, publint
+pnpm check                         # format, lint, sherif, knip, typecheck, test, build, publint, features
+pnpm check:push                    # the same without Cucumber features (pre-push hook)
+pnpm test:features                 # Cucumber features of the services (needs Docker)
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
 pnpm knip                          # unused files, exports, dependencies

@@ -34,7 +34,8 @@ Requires Node.js 22.18+ (see `.nvmrc`) and pnpm 10.
 
 ```bash
 pnpm install
-pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint
+pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint, features
+pnpm check:push   # the same without Cucumber features (pre-push hook; CI runs them)
 ```
 
 | Command                             | What it does                                |

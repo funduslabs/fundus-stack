@@ -18,6 +18,9 @@
     "test": {
       "outputs": []
     },
+    "test:features": {
+      "outputs": []
+    },
     "dev": {
       "cache": false,
       "persistent": true

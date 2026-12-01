@@ -10,7 +10,7 @@
       "dependsOn": ["build"],
       "cache": false
     },
-    "test": {
+    "test:features": {
       "dependsOn": ["build"],
       "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*"],
       "outputs": ["coverage/**"]

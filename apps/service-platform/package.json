@@ -12,7 +12,7 @@
     "openapi:check": "pnpm openapi:export && git diff --exit-code -- openapi/v1.json && test -z \"$(git ls-files --others --exclude-standard -- openapi/v1.json)\"",
     "db:generate": "drizzle-kit generate && oxfmt migrations",
     "typecheck": "tsc --noEmit",
-    "test": "node test/coverage/resetCoverage.ts && cucumber-js && c8 report && node test/coverage/checkApiCoverage.ts"
+    "test:features": "node test/coverage/resetCoverage.ts && cucumber-js && c8 report && node test/coverage/checkApiCoverage.ts"
   },
   "dependencies": {
     "@fundusstack/authz": "workspace:^",

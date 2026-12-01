@@ -141,7 +141,8 @@ product's `<slug>-contracts`, never on its apps.
   `commit-msg` hook and in CI. The scope is the package name without
   `@fundusstack/` (`core`, `auth`, `ui`, `tsconfig`) or the area (`ci`, `deps`, `docs`).
 - Git hooks (husky): `pre-commit` formats and lints staged files,
-  `pre-push` runs `pnpm check`. Do not bypass them with `--no-verify`.
+  `pre-push` runs `pnpm check:push` (`pnpm check` without the Cucumber
+  features, which CI runs). Do not bypass them with `--no-verify`.
 
 ## HTTP APIs
 
