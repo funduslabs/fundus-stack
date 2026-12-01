@@ -12,7 +12,7 @@
     },
     "test:features": {
       "dependsOn": ["build"],
-      "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*"],
+      "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*", "CUCUMBER_PARALLEL"],
       "outputs": ["coverage/**"]
     }
   }
