@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
+import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
 import type { ProductRequest } from "./interfaces/ProductRequest.ts";
 import type { StubProduct } from "./interfaces/StubProduct.ts";
@@ -15,6 +16,9 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 /** `/<product>/fundus-manifest.json`. */
 const MANIFEST_PATTERN = /^\/([a-z-]+)\/fundus-manifest\.json$/;
 
+/** `/…/stream/<kind>`: an answer of server-sent events. */
+const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
+
 /** How long `/…/slow` takes, longer than the test's `durations.proxyTimeout`. */
 const SLOW_MS = 3000;
 
@@ -23,12 +27,15 @@ const SLOW_MS = 3000;
  * test product under its slug. It serves their manifests
  * (`/<product>/fundus-manifest.json`, not recorded) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
- * after 3 s, `…/broken` by closing the connection), records it and, when
- * it carries a bearer token, verifies it as a platform JWT against the
- * service's JWKS.
+ * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
+ * with server-sent events, see `answerWithEventStream`), records it and,
+ * when it carries a bearer token, verifies it as a platform JWT against
+ * the service's JWKS. It also records the answers the platform closed
+ * before they ended.
  */
 export async function startStubProduct(input: StubProductInput): Promise<StubProduct> {
   let recorded: ProductRequest[] = [];
+  let closedEarly: string[] = [];
   const server = createServer(async (request, response) => {
     const manifest = stubManifests[MANIFEST_PATTERN.exec(request.url ?? "")?.[1] ?? ""];
     if (manifest !== undefined) {
@@ -54,11 +61,20 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
           }),
     });
     const path = received.path.split("?")[0] ?? "";
+    response.once("close", () => {
+      if (!response.writableEnded) closedEarly.push(path);
+    });
     if (path.endsWith("/broken")) {
       request.socket.destroy();
       return;
     }
+    const stream = STREAM_PATTERN.exec(path)?.[1];
+    if (stream !== undefined) {
+      await answerWithEventStream(stream, response);
+      return;
+    }
     if (path.endsWith("/slow")) await sleep(SLOW_MS);
+    if (response.destroyed) return;
     response
       .writeHead(path.endsWith("/teapot") ? 418 : 200, {
         "content-type": "application/json",
@@ -70,8 +86,10 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   return {
     url,
     requests: () => recorded,
+    closedEarly: () => closedEarly,
     clear: () => {
       recorded = [];
+      closedEarly = [];
     },
     stop: () => closeServer(server),
   };

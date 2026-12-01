@@ -28,6 +28,8 @@ export { createRequestFields } from "./createRequestFields.ts";
 export { createJsonResponse } from "./createJsonResponse.ts";
 export { formatTraceparent } from "./requests/formatTraceparent.ts";
 export { readBearerToken } from "./requests/readBearerToken.ts";
+export { limitIdleTime } from "./streams/limitIdleTime.ts";
+export type { IdleLimitInput } from "./streams/interfaces/IdleLimitInput.ts";
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
 export type { HttpApplication } from "./interfaces/HttpApplication.ts";
 export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";

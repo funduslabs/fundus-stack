@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   applySparseFieldsets,
   assertIfMatch,
@@ -11,6 +11,7 @@ import {
   handleLiveness,
   handleReadiness,
   handleVersion,
+  limitIdleTime,
   parseSort,
   readBearerToken,
   readCookie,
@@ -97,5 +98,79 @@ describe("HTTP helpers", () => {
     expect(formatTraceparent({ traceId: "t".repeat(32), spanId: "s".repeat(16), flags: "01" })).toBe(
       `00-${"t".repeat(32)}-${"s".repeat(16)}-01`,
     );
+  });
+});
+
+/** A source that sends `chunks`, each after its delay in ms, and records whether it was cancelled. */
+function sourceOf(chunks: readonly (readonly [number, string])[]) {
+  const state = { cancelled: false, pulled: 0 };
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        const next = chunks[state.pulled];
+        state.pulled += 1;
+        if (next === undefined) return controller.close();
+        await new Promise((resolve) => setTimeout(resolve, next[0]));
+        controller.enqueue(encoder.encode(next[1]));
+      },
+      cancel() {
+        state.cancelled = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  return { stream, state };
+}
+
+describe("limitIdleTime", () => {
+  it("relays a stream longer than the idle timeout while chunks keep coming", async () => {
+    const { stream } = sourceOf([
+      [30, "a"],
+      [30, "b"],
+      [30, "c"],
+      [30, "d"],
+    ]);
+    const text = await new Response(limitIdleTime(stream, { idleTimeoutMs: 60 })).text();
+    expect(text).toBe("abcd");
+    expect(stream.locked).toBe(false);
+  });
+
+  it("fails with a TimeoutError and cancels the source when it stays silent", async () => {
+    const { stream, state } = sourceOf([
+      [0, "a"],
+      [500, "b"],
+    ]);
+    const reader = limitIdleTime(stream, { idleTimeoutMs: 50 }).getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe("a");
+    await expect(reader.read()).rejects.toMatchObject({ name: "TimeoutError" });
+    expect(state.cancelled).toBe(true);
+    await vi.waitFor(() => expect(stream.locked).toBe(false));
+  });
+
+  it("reads only when asked and cancels the source when cancelled", async () => {
+    const { stream, state } = sourceOf([
+      [0, "a"],
+      [0, "b"],
+      [0, "c"],
+    ]);
+    const reader = limitIdleTime(stream, { idleTimeoutMs: 50 }).getReader();
+    await reader.read();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(state.pulled).toBe(1);
+    await reader.cancel();
+    expect(state.cancelled).toBe(true);
+    expect(stream.locked).toBe(false);
+  });
+
+  it("unlocks the source when cancelled during a pending read, and refuses an idle timeout setTimeout cannot keep", async () => {
+    const { stream, state } = sourceOf([[500, "a"]]);
+    const reader = limitIdleTime(stream, { idleTimeoutMs: 1000 }).getReader();
+    const pending = reader.read();
+    await reader.cancel();
+    expect(await pending).toEqual({ done: true, value: undefined });
+    expect(state.cancelled).toBe(true);
+    expect(stream.locked).toBe(false);
+    expect(() => limitIdleTime(sourceOf([]).stream, { idleTimeoutMs: 2 ** 31 })).toThrow(RangeError);
   });
 });
