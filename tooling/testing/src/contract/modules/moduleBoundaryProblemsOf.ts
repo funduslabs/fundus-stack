@@ -3,9 +3,9 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import type { ModuleBoundaryInput } from "./interfaces/ModuleBoundaryInput.ts";
 import { listSourceFiles } from "./listSourceFiles.ts";
 
-/** Relative imports and re-exports of a source file. */
+/** Relative static, side-effect and dynamic imports and re-exports of a source file. */
 const IMPORT_PATTERN =
-  /(?:import|export)\s[^;]*?from\s+["'](\.[^"']+)["']|import\(\s*["'](\.[^"']+)["']\s*\)/gu;
+  /(?:import|export)\b[^;'"`]*?from\s*["'](\.[^"']+)["']|\bimport\s*["'](\.[^"']+)["']|\bimport\s*\(\s*["'](\.[^"']+)["']\s*\)/gu;
 
 /** Block and line comments, which may name any table. */
 const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/[^\n]*/gu;
@@ -36,7 +36,7 @@ export function moduleBoundaryProblemsOf(input: ModuleBoundaryInput): string[] {
       const code = readFileSync(file, "utf8").replaceAll(COMMENT_PATTERN, " ");
       const name = relative(root, file);
       for (const match of code.matchAll(IMPORT_PATTERN)) {
-        const target = resolve(dirname(file), match[1] ?? match[2] ?? "");
+        const target = resolve(dirname(file), match[1] ?? match[2] ?? match[3] ?? "");
         const [targetModule, ...rest] = relative(root, target).split(sep);
         if (targetModule === undefined || targetModule === module || targetModule.startsWith("..")) continue;
         if (!modules.includes(targetModule) || rest.join("/") === "index.ts") continue;

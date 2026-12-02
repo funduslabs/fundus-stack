@@ -1,5 +1,5 @@
 /**
- * Whether one operation that answered `2xx` in a scenario wrote one of its
+ * Whether one operation a step called wrote one of its
  * declared events to the outbox, as the scenario hook records it.
  */
 export interface OutboxEventCheck {

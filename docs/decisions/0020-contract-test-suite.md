@@ -42,12 +42,13 @@ and which events they write.
    operation changes no state of a tenant. It lists every event the
    operation may write. With the `outbox` option a hook reads, after each
    step, the event types the outbox received while the step ran, and
-   credits them only to the operations that step called; the gate fails
-   when an operation that declares events answered `2xx` (in the outbox
-   checks or in the calls recorded for the API coverage gate) but never
-   wrote a declared event in its step. "May write" is checked per run, not
-   per call, because some operations write an event only in some cases (a
-   token refresh writes `token.revoked` only on reuse). That the event is
+   credits them only to the operations that step called, whatever their
+   status; the gate fails when an operation that declares events answered
+   `2xx` (in the outbox checks or in the calls recorded for the API
+   coverage gate) but no step that called it saw a declared event. "May
+   write" is checked per run, not per call, because some operations write
+   an event only in some cases (the token endpoint writes `token.revoked`
+   only when it refuses a reused refresh token). That the event is
    written in the transaction of the change is not observable from outside
    and stays with the outbox of `@funduslabs/events-server` and review.
 4. **Authentication without credentials is checked on every secured

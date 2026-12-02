@@ -245,10 +245,12 @@ or what `isTenantResourceOperation` says.
 
 **Outbox events** (ADR G-0011 §8.2). With the `outbox` option, a hook
 reads after every step which events the outbox received while the step
-ran and credits them to the operations that step called;
+ran and credits them to the operations that step called, whatever their
+status;
 `checkContractCoverage` fails when an operation that declares
 `x-fundus-events` answered `2xx` (in those checks or in the calls recorded
-for the API coverage gate) but never wrote one of its declared events.
+for the API coverage gate) but no step that called it saw one of its
+declared events.
 
 The package's own features run the suite against the sample product
 (`test/sampleProduct/`, a product with its schema `notes` under forced

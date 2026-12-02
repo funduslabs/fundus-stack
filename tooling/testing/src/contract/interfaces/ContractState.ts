@@ -8,8 +8,8 @@ export interface ContractState {
   sweep: HttpExchange[];
   /** The manifest the service serves, once read. */
   manifest?: unknown;
-  /** When the current step started, by the clock of the outbox's database. */
-  stepStartedAt?: Date;
+  /** When the current step started (epoch milliseconds). */
+  stepStartedAt?: number;
   /** How many exchanges the scenario had when the current step started. */
   stepExchangeCount?: number;
 }

@@ -37,7 +37,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
           sql<{ name: string; superuser: boolean; bypassRls: boolean; ownedTables: number }[]>`
             select r.rolname as name, r.rolsuper as superuser, r.rolbypassrls as "bypassRls",
               (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                where n.nspname = ${database.schema} and c.relowner = r.oid) as "ownedTables"
+                where n.nspname = ${database.schema} and c.relkind in ('r', 'p') and c.relowner = r.oid) as "ownedTables"
             from pg_roles r
             where r.rolname = ${role} or pg_has_role(${role}, r.oid, 'MEMBER')`,
       );
@@ -76,7 +76,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
   });
 
   Then(
-    "every policy of a tenant table binds reads and writes to a transaction setting",
+    "every policy of a tenant table binds reads and writes to the tenant of the transaction",
     async function (this: ExchangeWorld) {
       const database = databaseOf(this);
       const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
@@ -95,6 +95,8 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
       const keys = (await readTableKeys(database.url, database.schema, "unique")).filter((key) =>
         tenantTables.has(key.table),
       );
+      const keyless = [...tenantTables].filter((table) => !keys.some((key) => key.table === table));
+      ok(keyless.length === 0, `Tenant tables without a primary or unique key: ${keyless.join(", ")}`);
       const wrong = keys
         .filter((key) => key.columns[0] !== "tenant_id" || key.columns.length < 2)
         .map((key) => `${key.table}.${key.name}`);

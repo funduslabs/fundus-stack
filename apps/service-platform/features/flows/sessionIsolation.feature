@@ -47,6 +47,17 @@ Feature: Sessions stay with their tenant
     When "olga" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
 
+  Scenario Outline: The base host answers nothing about a session without one
+    Given the request header "Host" is "platform.test"
+    When I send <method> "/api/platform/v1/auth/sessions/current"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
+    Examples:
+      | method |
+      | GET    |
+      | DELETE |
+
   Scenario: A user session does not reach the operator operations
     Given the request header "Host" is "platform.test"
     When "alice" sends GET "/api/platform/v1/tenants"

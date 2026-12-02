@@ -34,9 +34,10 @@ export interface ContractStepsInput {
   /** The service's PostgreSQL schema and roles, for the data isolation and module features. */
   readonly database?: (world: ExchangeWorld) => ContractDatabase;
   /**
-   * The service's outbox. With it, every scenario checks that each
-   * operation that answered `2xx` and declares `x-fundus-events` wrote one
-   * of those events, for `checkContractCoverage`.
+   * The service's outbox. With it, every step that called an operation
+   * which declares `x-fundus-events` records whether one of those events
+   * reached the outbox while the step ran, for
+   * `checkContractCoverage`.
    */
   readonly outbox?: (world: ExchangeWorld) => ContractOutbox;
   /** The service's endpoint that receives Standard Webhooks, for the webhook feature. */

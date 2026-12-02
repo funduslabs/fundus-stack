@@ -1,23 +1,33 @@
 import type { TablePolicy } from "./interfaces/TablePolicy.ts";
 
-/** An expression that depends on a setting of the transaction, such as `app.tenant_id`. */
-const SETTING_PATTERN = /current_setting\(/u;
+/** The row's tenant compared with the transaction's: `tenant_id = current_setting('app.tenant_id', true)`. */
+const TENANT_BINDING_PATTERN = /\btenant_id\s*=\s*current_setting\(/u;
+
+/** A worker's own switch: `current_setting('app.outbox_dispatcher', true) = 'on'`. */
+const WORKER_SWITCH_PATTERN = /^\(*current_setting\('[a-z_.]+'(?:::text)?, true\) = '[^']+'(?:::text)?\)*$/u;
+
+/** Whether an expression binds rows to the transaction's tenant, or is a worker's own switch. */
+const isBound = (expression: string | null): boolean =>
+  expression !== null &&
+  (TENANT_BINDING_PATTERN.test(expression) || WORKER_SWITCH_PATTERN.test(expression.trim()));
 
 /**
- * Why a permissive policy lets rows through that no transaction setting
- * chose, or `undefined` when its reads and writes both depend on one
- * (`tenant_id = current_setting('app.tenant_id', true)`, or a worker's
- * own setting). A policy without `WITH CHECK` checks writes with `USING`.
+ * Why a permissive policy lets rows through that are not bound to the
+ * transaction's tenant, or `undefined` when its reads and its writes each
+ * compare the row's `tenant_id` with a transaction setting, or are a
+ * worker's own switch (a setting compared with a literal, as the outbox
+ * dispatcher's policy is). A policy without `WITH CHECK` checks writes
+ * with `USING`.
  */
 export function policyProblemOf(policy: TablePolicy): string | undefined {
   const reads = ["ALL", "SELECT", "UPDATE", "DELETE"].includes(policy.command);
   const writes = ["ALL", "INSERT", "UPDATE"].includes(policy.command);
-  if (reads && !SETTING_PATTERN.test(policy.using ?? "")) {
-    return `${policy.table}.${policy.name} reads rows without a transaction setting (USING ${policy.using})`;
+  if (reads && !isBound(policy.using)) {
+    return `${policy.table}.${policy.name} reads rows not bound to the tenant (USING ${policy.using})`;
   }
   const check = policy.withCheck ?? policy.using;
-  if (writes && !SETTING_PATTERN.test(check ?? "")) {
-    return `${policy.table}.${policy.name} writes rows without a transaction setting (WITH CHECK ${check})`;
+  if (writes && !isBound(check)) {
+    return `${policy.table}.${policy.name} writes rows not bound to the tenant (WITH CHECK ${check})`;
   }
   return undefined;
 }
