@@ -7,10 +7,20 @@ import type { FundusManifestInput } from "@funduslabs/manifest";
  * and two event types.
  */
 export const sampleManifest = {
+  manifestVersion: 1,
   id: "notes",
-  name: "Notes",
+  name: { en: "Notes", de: "Notizen" },
   version: "1.0.0",
-  permissions: [{ name: "manage", label: "Manage notes" }],
+  requiredPlatformVersion: "^0.1",
+  eventPrefix: "notes",
+  module: { entry: "/mf-manifest.json" },
+  permissions: [
+    {
+      name: "manage",
+      label: { en: "Manage notes", de: "Notizen verwalten" },
+      description: { en: "Change the settings of notes.", de: "Einstellungen von Notizen ändern." },
+    },
+  ],
   schema: `
 // The platform's definition tenant and user are not part of this fragment.
 definition notes/notebook {
@@ -21,6 +31,6 @@ definition notes/notebook {
   permission view = (owner + reader) & tenant->member
 }
 `,
-  events: ["notes.notebook.created", "notes.notebook.deleted"],
-  routes: [{ pathPrefix: "/admin", permission: "manage" }],
+  events: ["notes.notebook_created", "notes.notebook_deleted"],
+  apiRoutes: [{ pathPrefix: "/admin", permission: "manage" }],
 } satisfies FundusManifestInput;

@@ -1,19 +1,41 @@
+/** A localized text with the same words in English and German. */
+function text(words: string): { en: string; de: string } {
+  return { en: words, de: words };
+}
+
+/** What every valid test manifest has: manifest version, platform range and remote. */
+const base = {
+  manifestVersion: 1,
+  requiredPlatformVersion: "^0.0",
+  module: { entry: "/mf-manifest.json" },
+};
+
 /**
  * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
+ * `wiki` emits events under the prefix `encyclopedia`, not its namespace;
  * `legacy` needs a platform major version that does not exist; `wonky`
- * is invalid (no version, and it declares the implicit `use`); `ungated`
- * has a permission that does not end with `& tenant->member`.
+ * is invalid (no version, a misspelled `apiRoute`, and it declares the
+ * implicit `use`); `ungated` has a permission that does not end with
+ * `& tenant->member`; `copycat` claims the event prefix `notes` that
+ * `notes`, listed before it, holds; `bulky` is larger than 256 KiB.
+ * `moved` is served as a redirect (see `startStubProduct`).
  */
 export const stubManifests: Readonly<Record<string, unknown>> = {
   notes: {
+    ...base,
     id: "notes",
-    name: "Notes",
-    description: "Shared notebooks.",
+    name: { en: "Notes", de: "Notizen" },
+    description: { en: "Shared notebooks.", de: "Geteilte Notizbücher." },
     version: "1.4.0",
-    requiredPlatformVersion: "0.x",
+    eventPrefix: "notes",
+    navigation: [{ id: "notebooks", label: text("Notebooks"), path: "/notebooks", icon: "book" }],
     permissions: [
-      { name: "edit", label: "Edit notebooks", description: "Write in the notebooks one owns." },
-      { name: "manage", label: "Manage notes", description: "Change the settings of notes." },
+      {
+        name: "edit",
+        label: { en: "Edit notebooks", de: "Notizbücher bearbeiten" },
+        description: text("Write in the notebooks one owns."),
+      },
+      { name: "manage", label: text("Manage notes"), description: text("Change the settings of notes.") },
     ],
     schema: [
       "/** A notebook of the notes product. */",
@@ -25,15 +47,27 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       "  permission edit = owner & tenant->notes_edit & tenant->member",
       "}",
     ].join("\n"),
-    events: ["notes.notebook.created", "notes.notebook.archived"],
-    routes: [{ pathPrefix: "/admin", permission: "manage" }],
+    events: ["notes.notebook_created", "notes.notebook_archived"],
+    apiRoutes: [
+      { pathPrefix: "/admin", permission: "manage" },
+      { pathPrefix: "/admin/help", methods: ["GET"], permission: "use" },
+    ],
     oauthResources: ["/mcp", "/mcp/{virtualServer}"],
   },
-  wiki: { id: "wiki", name: "Wiki", version: "2.0.0", events: ["wiki.page.published"] },
+  wiki: {
+    ...base,
+    id: "wiki",
+    name: text("Wiki"),
+    version: "2.0.0",
+    eventPrefix: "encyclopedia",
+    events: ["encyclopedia.page_published"],
+  },
   ungated: {
+    ...base,
     id: "ungated",
-    name: "Ungated",
+    name: text("Ungated"),
     version: "1.0.0",
+    eventPrefix: "ungated",
     schema: [
       "definition ungated/page {",
       "  relation tenant: tenant",
@@ -42,6 +76,36 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       "}",
     ].join("\n"),
   },
-  legacy: { id: "legacy", name: "Legacy", version: "0.1.0", requiredPlatformVersion: "9.x" },
-  wonky: { id: "wonky", name: "Wonky", permissions: [{ name: "use", label: "Use" }] },
+  legacy: {
+    ...base,
+    id: "legacy",
+    name: text("Legacy"),
+    version: "0.1.0",
+    eventPrefix: "legacy",
+    requiredPlatformVersion: "9.x",
+  },
+  wonky: {
+    ...base,
+    id: "wonky",
+    name: text("Wonky"),
+    eventPrefix: "wonky",
+    permissions: [{ name: "use", label: text("Use"), description: text("Use") }],
+    apiRoute: [{ pathPrefix: "/admin", permission: "use" }],
+  },
+  copycat: {
+    ...base,
+    id: "copycat",
+    name: text("Copycat"),
+    version: "1.0.0",
+    eventPrefix: "notes",
+    events: ["notes.notebook_copied"],
+  },
+  bulky: {
+    ...base,
+    id: "bulky",
+    name: text("Bulky"),
+    version: "1.0.0",
+    eventPrefix: "bulky",
+    schema: `/* ${"x".repeat(256 * 1024)} */`,
+  },
 };

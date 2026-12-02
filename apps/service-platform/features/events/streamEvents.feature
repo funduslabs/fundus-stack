@@ -24,11 +24,11 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201
-    And "alice" receives the event "notes.notebook.created"
+    And "alice" receives the event "notes.notebook_created"
     And the streamed event value "/id" is "evt_{scenario}"
     And the streamed event value "/tenantId" is "{acme.id}"
     And the streamed event value "/source" is "fundus-notes"
@@ -40,11 +40,11 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then "bob" receives the event "notes.notebook.created"
-    And "alice" receives no event "notes.notebook.created"
+    Then "bob" receives the event "notes.notebook_created"
+    And "alice" receives no event "notes.notebook_created"
 
   Scenario: An event for a team reaches its members
     Given "alice" created the team "devs" in "acme"
@@ -54,11 +54,11 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then "bob" receives the event "notes.notebook.created"
-    And "alice" receives no event "notes.notebook.created"
+    Then "bob" receives the event "notes.notebook_created"
+    And "alice" receives no event "notes.notebook_created"
 
   Scenario: An event for a permission reaches those who hold it
     Given the request header "Content-Type" is "application/json"
@@ -76,29 +76,29 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook_archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then "alice" receives the event "notes.notebook.archived"
-    And "bob" receives no event "notes.notebook.archived"
+    Then "alice" receives the event "notes.notebook_archived"
+    And "bob" receives no event "notes.notebook_archived"
 
   Scenario: A stream asks for some event types only
-    When "alice" opens the event stream "/api/platform/v1/events?types=notes.notebook.archived" of tenant "acme"
+    When "alice" opens the event stream "/api/platform/v1/events?types=notes.notebook_archived" of tenant "acme"
     Then the response status is 200
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook_archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then "alice" receives the event "notes.notebook.archived"
-    And "alice" receives no event "notes.notebook.created"
+    Then "alice" receives the event "notes.notebook_archived"
+    And "alice" receives no event "notes.notebook_created"
 
   Scenario: Events without an audience and events of other organizations do not reach a stream
     Given an organization "globex" with the owner "gary"
@@ -107,18 +107,18 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" } } } }
+      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook_archived", "actor": { "type": "product", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" } } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then "alice" receives the event "notes.notebook.created"
-    And "gary" receives no event "notes.notebook.created"
-    And "alice" receives no event "notes.notebook.archived"
+    Then "alice" receives the event "notes.notebook_created"
+    And "gary" receives no event "notes.notebook_created"
+    And "alice" receives no event "notes.notebook_archived"
 
   Scenario: A platform event reaches those who administer what it is about
     When "alice" opens the event stream of tenant "acme"

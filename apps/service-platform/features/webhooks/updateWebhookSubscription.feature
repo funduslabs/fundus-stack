@@ -94,7 +94,7 @@ Feature: Update, disable or enable a webhook subscription
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook.created"] } } }
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook_created"] } } }
       """
     When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 422

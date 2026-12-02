@@ -21,7 +21,7 @@ export function toAuthorizationResource(context: RequestContext, view: Authoriza
       logoUri: application.logoUri,
       redirectUri: authorization.redirectUri,
       product: authorization.product,
-      productName: product === undefined ? null : (product.manifest?.name ?? product.slug),
+      productName: product === undefined ? null : (product.manifest?.name.en ?? product.slug),
       claims: authorization.claims,
       expiresAt: authorization.expiresAt.toISOString(),
     },

@@ -76,7 +76,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       });
       await platform.events.publish({
         id: createId("evt"),
-        type: "notes.notebook.created",
+        type: "notes.notebook_created",
         source: "fundus-notes",
         tenantId: claims.tenantId,
         actor: { type: claims.principalType, id: claims.sub },

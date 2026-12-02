@@ -20,10 +20,6 @@ export const productsAttributesSchema = z.object({
   /**
    * Read-only: set by the server, ignored in requests.
    */
-  manifestUrl: z.url().optional(),
-  /**
-   * Read-only: set by the server, ignored in requests.
-   */
   status: z.enum(["available", "incompatible", "unreachable"]).optional(),
   /**
    * Declares OAuth protected resource paths in its manifest.

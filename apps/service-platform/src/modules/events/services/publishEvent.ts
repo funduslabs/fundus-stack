@@ -14,8 +14,8 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 
 /**
  * Accepts an event a product delivers from its outbox (ADR G-0012 §5.3):
- * only with a product credential (`403` `forbidden`), of a type in the
- * product's namespace that its manifest declares (`422`). Tenant and
+ * only with a product credential (`403` `forbidden`), of a type the
+ * product's accepted manifest declares (`422`; ADR G-0016 §6.3.4). Tenant and
  * source come from the credential. The id is the product's: the first
  * delivery is recorded and put into the outbox, which forwards it to the
  * tenant's webhooks (`accepted`); the same id with the same content again
@@ -32,10 +32,7 @@ export async function publishEvent(
     throw new FundusError("forbidden", "Only product credentials deliver events.", { status: 403 });
   const tenantId = requestTenantOf(context).id;
   const { id, attributes } = input.document.data;
-  if (
-    !attributes.type.startsWith(`${product.namespace}.`) ||
-    !(product.manifest?.events ?? []).includes(attributes.type)
-  ) {
+  if (!(product.manifest?.events ?? []).includes(attributes.type)) {
     throw new FundusError("validation_failed", `${product.slug} declares no event type ${attributes.type}.`, {
       status: 422,
       details: { source: { pointer: "/data/attributes/type" } },

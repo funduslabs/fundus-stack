@@ -3,7 +3,9 @@ Feature: The proxy to products
   (ADR G-0011 §6.6): the tenant comes from the host, the caller
   authenticates with a session, personal access token or API token, the
   organization's license must give access and the caller must hold
-  `<namespace>.use` and the permission of a matching route rule. The
+  `<namespace>.use` and the permission of the matching API route rule
+  with the longest prefix (on segment boundaries); a path that is not in
+  normalized form is refused with `400` first (ADR G-0016 §6.1.7). The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
   context and request id, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
@@ -77,9 +79,36 @@ Feature: The proxy to products
     When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_missing"
+    When "bob" sends GET "/api/notes/admin" to tenant "acme"
+    Then the response status is 403
+    When "bob" sends POST "/api/notes/admin/help" to tenant "acme"
+    Then the response status is 403
+    And the stub product received no request for "/notes/admin/settings"
     Given "alice" gave the permission "notes.manage" to "bob" in "acme"
     When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
     Then the response status is 200
+
+  Scenario: A rule matches on segment boundaries and the longest prefix wins
+    Given "alice" gave the permission "notes.use" to "bob" in "acme"
+    When "bob" sends GET "/api/notes/administrators" to tenant "acme"
+    Then the response status is 200
+    When "bob" sends GET "/api/notes/admin/help/topics" to tenant "acme"
+    Then the response status is 200
+    And the stub product received GET "/notes/admin/help/topics" with a valid platform JWT
+
+  Scenario Outline: A path that is not in normalized form is refused before it is matched
+    When "alice" sends GET "<path>" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+
+    Examples:
+      | path                           |
+      | /api/notes//admin/settings     |
+      | /api/notes/%2e%2e/admin        |
+      | /api/notes/x/%2E/admin         |
+      | /api/notes/admin%2Fsettings    |
+      | /api/notes/admin%5csettings    |
+      | /api/notes/%61dmin/settings    |
 
   Scenario: A product the organization holds no license of is refused
     When "alice" sends GET "/api/wiki/pages" to tenant "acme"
@@ -113,6 +142,12 @@ Feature: The proxy to products
     When "alice" sends GET "/api/legacy/anything" to tenant "acme"
     Then the response status is 503
     When "alice" sends GET "/api/ungated/anything" to tenant "acme"
+    Then the response status is 503
+    When "alice" sends GET "/api/copycat/anything" to tenant "acme"
+    Then the response status is 503
+    When "alice" sends GET "/api/moved/anything" to tenant "acme"
+    Then the response status is 503
+    When "alice" sends GET "/api/garbled/anything" to tenant "acme"
     Then the response status is 503
 
   Scenario: A product that fails or is too slow is a gateway error

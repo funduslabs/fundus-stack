@@ -131,14 +131,14 @@ from `@funduslabs/config` and reads only its own section.
   credentials forwarded). Remotes are trusted code: the module rules are
   enforced by the build preset, lint and review.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
-  `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)). Today it has id, version,
-  routes, permissions, SpiceDB schema fragment, event types, OAuth resources
-  (paths, optionally with `{parameter}` segments such as
-  `/mcp/{virtualServer}`, ADR 0011) and `requiredPlatformVersion`. G-0016 adds `manifestVersion`, localized
-  texts, `eventPrefix`, the module entry, navigation, notification templates
-  and plugin slots, renames `routes` to `apiRoutes` and rejects unknown
-  members. The platform's registry fetches and validates it; the browser never
-  does.
+  `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)): `manifestVersion`, id,
+  localized name and description, version, `requiredPlatformVersion`,
+  `eventPrefix`, the module entry, navigation, permissions, SpiceDB schema
+  fragment, event types, notification templates, `apiRoutes`, OAuth
+  resources (paths, optionally with `{parameter}` segments such as
+  `/mcp/{virtualServer}`, ADR 0011) and plugin slots; unknown members are
+  rejected. The platform's registry fetches and validates it (an event
+  prefix stays with the product listed first); the browser never does.
 - After login the host loads only the products whose license gives the tenant
   access and whose `<namespace>.use` the user holds, registers their remotes,
   loads their `./routes`, builds the route tree and starts the router.
@@ -323,7 +323,8 @@ the planned ones gets its own ADR before it is implemented.
   version policy.
 - **Manifest** (`manifestSchema` in `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)):
   `fundus-manifest.json`, its fields, validation rules and how the platform
-  reads it; the G-0016 fields are planned.
+  reads it. The registry and proxy check it; module assets, navigation,
+  slot fills and notifications in the platform API are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
 - **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): claims, lifetime and key rotation of ADR G-0012 §4.
 - **Authorisation schema** (planned): base schema and product fragments.

@@ -1,0 +1,167 @@
+import type { ManifestIssue } from "./interfaces/ManifestIssue.ts";
+import type { ParsedManifest } from "./interfaces/ParsedManifest.ts";
+import { linkProblemOf } from "./linkProblemOf.ts";
+import { placeholdersOf } from "./placeholdersOf.ts";
+
+/** At most this many navigation entries, children included (ADR G-0016 §6). */
+const MAX_NAVIGATION_ENTRIES = 20;
+
+/**
+ * The rules of ADR G-0016 §6.1 that span several members of a manifest
+ * whose members are each valid: event types under `eventPrefix`, every
+ * referenced permission declared, unique names and ids, at most 20
+ * navigation entries, no two API routes for the same prefix and method,
+ * offered slots under the product's slug, `targetVersion` on fills of
+ * other products' slots, and notification templates that only use listed
+ * events and fields.
+ */
+export function manifestIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  return [
+    ...eventIssuesOf(manifest),
+    ...permissionIssuesOf(manifest),
+    ...navigationIssuesOf(manifest),
+    ...apiRouteIssuesOf(manifest),
+    ...slotIssuesOf(manifest),
+    ...notificationIssuesOf(manifest),
+  ];
+}
+
+/** Event types outside the prefix, and repeated ones. */
+function eventIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  return manifest.events.flatMap((type, index) => [
+    ...(type.startsWith(`${manifest.eventPrefix}.`)
+      ? []
+      : [{ path: ["events", index], message: `must start with ${manifest.eventPrefix}.` }]),
+    ...repeated(manifest.events, index, ["events", index]),
+  ]);
+}
+
+/** Repeated permission names, and references to undeclared permissions. */
+function permissionIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  const names = manifest.permissions.map((permission) => permission.name);
+  const declared = new Set(["use", ...names]);
+  /** An issue when a referenced permission is neither `use` nor declared. */
+  function undeclared(permission: string | undefined, path: (string | number)[]): ManifestIssue[] {
+    return permission === undefined || declared.has(permission)
+      ? []
+      : [{ path, message: `${permission} is not a declared permission.` }];
+  }
+  return [
+    ...names.flatMap((_name, index) => repeated(names, index, ["permissions", index, "name"])),
+    ...manifest.navigation.flatMap((entry, index) => [
+      ...undeclared(entry.permission, ["navigation", index, "permission"]),
+      ...(entry.children ?? []).flatMap((child, childIndex) =>
+        undeclared(child.permission, ["navigation", index, "children", childIndex, "permission"]),
+      ),
+    ]),
+    ...manifest.apiRoutes.flatMap((route, index) =>
+      undeclared(route.permission, ["apiRoutes", index, "permission"]),
+    ),
+    ...manifest.slots.fills.flatMap((fill, index) =>
+      undeclared(fill.permission, ["slots", "fills", index, "permission"]),
+    ),
+  ];
+}
+
+/** Too many navigation entries, and repeated ids. */
+function navigationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  const entries = manifest.navigation.flatMap((entry, index) => [
+    { id: entry.id, path: ["navigation", index, "id"] },
+    ...(entry.children ?? []).map((child, childIndex) => ({
+      id: child.id,
+      path: ["navigation", index, "children", childIndex, "id"],
+    })),
+  ]);
+  const ids = entries.map((entry) => entry.id);
+  return [
+    ...(entries.length > MAX_NAVIGATION_ENTRIES
+      ? [{ path: ["navigation"], message: `must have at most ${MAX_NAVIGATION_ENTRIES} entries.` }]
+      : []),
+    ...entries.flatMap((entry, index) => repeated(ids, index, entry.path)),
+  ];
+}
+
+/** Two rules for the same path prefix whose methods overlap. */
+function apiRouteIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  return manifest.apiRoutes.flatMap((route, index) => {
+    const overlapping = manifest.apiRoutes
+      .slice(0, index)
+      .some(
+        (earlier) =>
+          earlier.pathPrefix === route.pathPrefix &&
+          (earlier.methods === undefined ||
+            route.methods === undefined ||
+            earlier.methods.some((method) => route.methods?.includes(method))),
+      );
+    return overlapping
+      ? [
+          {
+            path: ["apiRoutes", index],
+            message: `another rule covers ${route.pathPrefix} for these methods.`,
+          },
+        ]
+      : [];
+  });
+}
+
+/** Offers outside the product's slug or repeated, and fills of others' slots without `targetVersion`. */
+function slotIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  const ids = manifest.slots.offers.map((offer) => offer.id);
+  return [
+    ...manifest.slots.offers.flatMap((offer, index) => [
+      ...(offer.id.startsWith(`${manifest.id}.`)
+        ? []
+        : [{ path: ["slots", "offers", index, "id"], message: `must start with ${manifest.id}.` }]),
+      ...repeated(ids, index, ["slots", "offers", index, "id"]),
+    ]),
+    ...manifest.slots.fills.flatMap((fill, index) =>
+      fill.slot.startsWith(`${manifest.id}.`) || fill.targetVersion !== undefined
+        ? []
+        : [
+            {
+              path: ["slots", "fills", index, "targetVersion"],
+              message: "is required for a slot of another product or the platform.",
+            },
+          ],
+    ),
+  ];
+}
+
+/** Templates of unlisted events, repeated fields and placeholders that break ADR G-0016 §6.2. */
+function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  return manifest.notifications.flatMap((notification, index) => {
+    const at = (...path: (string | number)[]): (string | number)[] => ["notifications", index, ...path];
+    const texts = (["title", "body"] as const).flatMap((member) =>
+      Object.entries(notification[member]).flatMap(([language, text]): ManifestIssue[] => {
+        const names = placeholdersOf(text);
+        if (names === undefined) {
+          return [{ path: at(member, language), message: "{ and } may only form {field} placeholders." }];
+        }
+        const unlisted = names.find((name) => !notification.fields.includes(name));
+        return unlisted === undefined
+          ? []
+          : [{ path: at(member, language), message: `{${unlisted}} is not a listed field.` }];
+      }),
+    );
+    const linkProblem =
+      notification.link === undefined ? undefined : linkProblemOf(notification.link, notification.fields);
+    return [
+      ...(manifest.events.includes(notification.event)
+        ? []
+        : [{ path: at("event"), message: "must be one of the listed events." }]),
+      ...notification.fields.flatMap((_field, fieldIndex) =>
+        repeated(notification.fields, fieldIndex, at("fields", fieldIndex)),
+      ),
+      ...texts,
+      ...(linkProblem === undefined ? [] : [{ path: at("link"), message: linkProblem }]),
+    ];
+  });
+}
+
+/** An issue when the value at `index` already occurred before it. */
+function repeated(values: readonly string[], index: number, path: (string | number)[]): ManifestIssue[] {
+  const value = values[index];
+  return value !== undefined && values.indexOf(value) < index
+    ? [{ path, message: `${value} is repeated.` }]
+    : [];
+}
