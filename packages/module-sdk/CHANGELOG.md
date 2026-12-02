@@ -1,5 +1,11 @@
 # @funduslabs/module-sdk
 
+## 0.2.0
+
+### Minor Changes
+
+- 0512a3a: `PLATFORM_SLOTS` and `PlatformSlot`: the slots `module-platform` offers itself (`platform.home.widgets`), which a product fills with a `targetVersion` of the platform version (ADR G-0016 §7.1).
+
 ## 0.1.0
 
 ### Minor Changes

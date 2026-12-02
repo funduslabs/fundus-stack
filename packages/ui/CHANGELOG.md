@@ -1,5 +1,11 @@
 # @funduslabs/ui
 
+## 1.1.0
+
+### Minor Changes
+
+- 0512a3a: `NavigationIcon` and `navigationIcons`: the icon set whose names a product manifest gives its navigation entries (`server`, `book`, `shield`, …), with `isNavigationIconName`; an unknown name shows a neutral icon.
+
 ## 1.0.0
 
 ### Major Changes
