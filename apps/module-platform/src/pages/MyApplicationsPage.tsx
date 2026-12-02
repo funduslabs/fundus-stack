@@ -1,4 +1,4 @@
-import { createPlatformFetch, isOwnOriginPath, type PlatformFetch } from "@funduslabs/module-sdk";
+import { isOwnOriginPath, type PlatformFetch } from "@funduslabs/module-sdk";
 import {
   Alert,
   AlertDialog,
@@ -21,7 +21,6 @@ import {
 } from "@funduslabs/ui";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppWindow } from "lucide-react";
-import { useMemo } from "react";
 import { useHost } from "../host/HostContext.tsx";
 
 /** An application the user authorised, as `GET /organization/users/{id}/applications` lists it. */
@@ -52,8 +51,7 @@ const JSON_API = "application/vnd.api+json";
  * application must ask again.
  */
 export function MyApplicationsPage() {
-  const { i18n, session, loaded, unavailable } = useHost();
-  const fetch = useMemo(() => createPlatformFetch({ language: i18n.language }), [i18n.language]);
+  const { i18n, session, loaded, unavailable, fetch } = useHost();
   const queryClient = useQueryClient();
   const userId = session.principal.id;
   const queryKey = ["platform", "users", userId, "applications"] as const;

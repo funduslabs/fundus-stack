@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { createEventStream } from "@funduslabs/module-sdk";
+import { createEventStream, createPlatformFetch } from "@funduslabs/module-sdk";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -673,7 +673,9 @@ describe("my applications", () => {
     });
     await act(async () => {
       render(
-        <HostProvider value={{ session, loaded, unavailable, i18n: en, signOut: () => {} }}>
+        <HostProvider
+          value={{ session, loaded, unavailable, i18n: en, signOut: () => {}, fetch: createPlatformFetch() }}
+        >
           <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />
           </QueryClientProvider>
