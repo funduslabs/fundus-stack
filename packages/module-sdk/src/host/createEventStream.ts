@@ -60,10 +60,10 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   const dispatch = (message: MessageEvent) => {
     // Only the tenant origin speaks on this channel, also after a redirect.
     if (message.origin !== origin) {
-      reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
       source?.close();
       source = undefined;
       connectedTypes = "";
+      reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
       return;
     }
     let event: FundusEvent;

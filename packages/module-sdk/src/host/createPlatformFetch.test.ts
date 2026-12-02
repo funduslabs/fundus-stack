@@ -44,14 +44,19 @@ describe("createPlatformFetch", () => {
     expect(await sent[0]?.text()).toBe("{}");
   });
 
-  it.each(["https://evil.example/api", "//evil.example/api", "api/relative", "/\\evil.example"])(
-    "refuses %s",
-    async (input) => {
-      const { fetch, sent } = recorder();
-      await expect(fetch(input)).rejects.toMatchObject({ code: "forbidden" });
-      expect(sent).toEqual([]);
-    },
-  );
+  it.each([
+    "https://evil.example/api",
+    "//evil.example/api",
+    "api/relative",
+    "/\\evil.example",
+    // The URL parser drops tabs and newlines: these would become //evil.example.
+    "/\t/evil.example/api",
+    "/\n/evil.example/api",
+  ])("refuses %s", async (input) => {
+    const { fetch, sent } = recorder();
+    await expect(fetch(input)).rejects.toMatchObject({ code: "forbidden" });
+    expect(sent).toEqual([]);
+  });
 
   it("refuses URLs and requests of another origin", async () => {
     const { fetch } = recorder();
