@@ -1021,7 +1021,7 @@
           }
         ],
         "x-fundus-permission": "self",
-        "x-fundus-events": ["session.revoked"]
+        "x-fundus-events": ["session.revoked", "operator_session.revoked"]
       },
       "get": {
         "tags": ["auth"],
@@ -1257,6 +1257,7 @@
           }
         },
         "security": [],
+        "x-fundus-events": [],
         "x-fundus-permission": "public"
       }
     },
@@ -1434,7 +1435,12 @@
         },
         "security": [],
         "x-fundus-permission": "public",
-        "x-fundus-events": ["mfa_factor.created", "mfa_factor.deleted"]
+        "x-fundus-events": [
+          "mfa_factor.created",
+          "mfa_factor.deleted",
+          "operator_mfa_factor.created",
+          "operator_mfa_factor.deleted"
+        ]
       }
     },
     "/api/platform/v1/auth/sign-ins/{id}/resend-code": {
@@ -1497,6 +1503,7 @@
           }
         ],
         "security": [],
+        "x-fundus-events": [],
         "x-fundus-permission": "public"
       }
     },
@@ -1596,7 +1603,12 @@
         },
         "security": [],
         "x-fundus-permission": "public",
-        "x-fundus-events": ["session.created", "sign_in.failed"]
+        "x-fundus-events": [
+          "session.created",
+          "sign_in.failed",
+          "operator_session.created",
+          "operator_sign_in.failed"
+        ]
       }
     },
     "/api/platform/v1/auth/sign-ins/{id}/verify-mfa": {
@@ -1715,7 +1727,11 @@
           "session.created",
           "sign_in.failed",
           "mfa_factor.activated",
-          "recovery_codes.generated"
+          "recovery_codes.generated",
+          "operator_session.created",
+          "operator_sign_in.failed",
+          "operator_mfa_factor.activated",
+          "operator_recovery_codes.generated"
         ]
       }
     },
@@ -1785,6 +1801,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-events": [],
         "x-fundus-permission": "self; another subject needs platform.view_access or a product principal"
       }
     },
@@ -1846,6 +1863,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own namespace and tenant only"
       },
       "get": {
@@ -1984,6 +2002,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own namespace and tenant only"
       }
     },
@@ -2217,6 +2236,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own event types, tenant of the token"
       }
     },
@@ -9288,6 +9308,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-events": [],
         "x-fundus-permission": "platform.manage_webhooks"
       }
     },
