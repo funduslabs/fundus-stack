@@ -110,7 +110,8 @@ from `@funduslabs/config` and reads only its own section.
   proxy targets from the list; nothing else can be loaded. Browsers never
   reach a product origin: the platform serves module assets itself, so the
   Content Security Policy is `script-src 'self'`.
-- Webhook subscribers are listed per deployable.
+- Webhook subscribers are listed per deployable; the platform's are listed
+  per product (`webhooks` of a product).
 - `tenancy.mode` is `single` or `multi`.
 - Secrets are never in the file, only referenced (`${env:NAME}` or a file path).
   Stored secrets are encrypted with a key ring of `@funduslabs/secrets`.
@@ -229,6 +230,27 @@ Every product MUST:
 - The platform subscribes to every product. It forwards a tenant's events to
   the webhooks that tenant's admins registered; products never have tenant
   subscribers.
+- Products subscribe to the platform in `fundus.config.yaml`
+  (`platform.products[].webhooks`: URL, event types with wildcards, secret by
+  reference), for example to `user.deleted` (pseudonymise the user),
+  `license.expired` (stop background work) and `license.data_purge_due`
+  (delete the tenant's data). A product receives the events of tenants that
+  hold its license, while it may still keep their data, and the `license.*`
+  events of its own license only.
+- **How the platform reaches a product's receiver** (the exception to "only
+  reachable through the platform", decided for FUN-37): the platform posts
+  directly to the receiver URL on the product's origin from
+  `fundus.config.yaml`, service to service, not through the proxy; the URL
+  MUST be on that origin. The delivery carries no platform JWT: the receiver
+  MUST verify the Standard Webhooks signature with
+  `verifyWebhookSignature` (`@funduslabs/events-server`) before it reads the
+  body (so a request through the proxy is refused like any unsigned one),
+  MUST be idempotent by `webhook-id`, and MUST NOT rely on the order of
+  deliveries: before deleting data on `license.data_purge_due` it checks
+  the current license.
+- Platform event types keep their resource names without a prefix
+  (`user.deleted`, `license.expired`); these namespaces are reserved and no
+  product slug may use one ([ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md), amended).
 - Events with an `audience` reach matching browser sessions over SSE through
   Valkey. This channel may lose events; the UI refetches through the API.
 

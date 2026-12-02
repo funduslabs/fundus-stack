@@ -22,6 +22,7 @@ export { authorizeProductCall } from "./services/authorizeProductCall.ts";
 export { forwardToProduct } from "./services/forwardToProduct.ts";
 export { mintProductJwt } from "./services/mintProductJwt.ts";
 export { hasLicensedAccess } from "./services/hasLicensedAccess.ts";
+export { keepsLicensedData } from "./services/keepsLicensedData.ts";
 export { readTenantLicense } from "./services/readTenantLicense.ts";
 export { refreshProducts } from "./services/refreshProducts.ts";
 export { startLicenseSweeper } from "./services/startLicenseSweeper.ts";

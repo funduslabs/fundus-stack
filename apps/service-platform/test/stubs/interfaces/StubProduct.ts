@@ -11,7 +11,9 @@ export interface StubProduct {
   readonly requests: () => readonly ProductRequest[];
   /** Paths of the answers the platform closed before they ended, since the last `clear`. */
   readonly closedEarly: () => readonly string[];
-  /** Forgets the recorded requests and closed answers (before each scenario). */
+  /** Answers the next `count` requests to a path (without query) with `503`. */
+  readonly failNext: (path: string, count: number) => void;
+  /** Forgets the recorded requests, closed answers and failures to come (before each scenario). */
   readonly clear: () => void;
   /** Stops the server. */
   readonly stop: () => Promise<void>;

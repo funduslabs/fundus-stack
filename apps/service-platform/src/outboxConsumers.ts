@@ -2,7 +2,7 @@ import { revokeSessionsOfDeactivatedUser, revokeTokensOfRemovedPrincipal } from 
 import { suspendServiceAccountsOfDeactivatedOwner } from "./modules/tenancy/index.ts";
 import { publishRealtimeEvent } from "./modules/events/index.ts";
 import { endAuthorizationsOfRemovedUser } from "./modules/oauth/index.ts";
-import { scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
+import { scheduleProductDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
@@ -11,7 +11,8 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
  * reactions that emit events of their own (revoked sessions, tokens and
  * OAuth authorisations,
  * suspended service accounts) come before
- * the webhook deliveries and the realtime fan-out of the event itself.
+ * the webhook deliveries (tenant subscriptions, then the webhook
+ * subscribers of products) and the realtime fan-out of the event itself.
  */
 export const outboxConsumers: OutboxConsumers = {
   events: [
@@ -20,6 +21,7 @@ export const outboxConsumers: OutboxConsumers = {
     endAuthorizationsOfRemovedUser,
     suspendServiceAccountsOfDeactivatedOwner,
     scheduleWebhookDeliveries,
+    scheduleProductDeliveries,
     publishRealtimeEvent,
   ],
   tasks: {},
