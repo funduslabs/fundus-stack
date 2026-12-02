@@ -10,7 +10,7 @@ import {
   type Relationship,
 } from "@funduslabs/authz";
 import { createId } from "@funduslabs/core";
-import { validateManifest } from "@funduslabs/manifest";
+import { namespaceOf, validateManifest } from "@funduslabs/manifest";
 import { startSpiceDb } from "../containers/startSpiceDb.ts";
 import type { FakeLicenseStatus } from "./interfaces/FakeLicenseStatus.ts";
 import type { FakePlatform } from "./interfaces/FakePlatform.ts";
@@ -20,7 +20,6 @@ import type { FakePrincipal } from "./interfaces/FakePrincipal.ts";
 import type { IssuedToken } from "./interfaces/IssuedToken.ts";
 import { definitionsOf } from "./mappers/definitionsOf.ts";
 import { hasLicensedAccess } from "./mappers/hasLicensedAccess.ts";
-import { namespaceOf } from "./mappers/namespaceOf.ts";
 import { spiceDbPermissionOf } from "./mappers/spiceDbPermissionOf.ts";
 import { createFakeSigner } from "./services/createFakeSigner.ts";
 import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";

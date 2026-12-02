@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import { checkPermission } from "@funduslabs/authz";
 import { createId, FundusError } from "@funduslabs/core";
+import { isNormalizedPath } from "@funduslabs/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasLicensedAccess } from "../mappers/hasLicensedAccess.ts";
 import { spiceDbPermissionOf } from "../mappers/spiceDbPermissionOf.ts";
@@ -32,10 +33,11 @@ const DROPPED_REQUEST_HEADERS = new Set([
 ]);
 
 /**
- * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): the
+ * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): a path
+ * not in normalized form as sent (`400`, ADR G-0016 §6.1.7), the
  * caller's proxy token (`401` without a known one), the organisation's
  * license (`403` `product_not_licensed`), `<namespace>.use` and the
- * permission of a matching route rule (`403` `permission_missing`), then
+ * permission of the matching `apiRoutes` rule with the longest prefix (`403` `permission_missing`), then
  * the request goes to the product below the slug with a fresh product JWT
  * as bearer token and its own trace context, request id and forwarding
  * headers, and the answer comes back as it is. A client that goes away
@@ -44,6 +46,9 @@ const DROPPED_REQUEST_HEADERS = new Set([
  */
 export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   const { state } = input;
+  if (!isNormalizedPath((input.request.url ?? "/").split("?")[0] ?? "")) {
+    throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
+  }
   const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
   const issued = token === undefined ? undefined : state.tokens.get(token);
   const principal = issued === undefined ? undefined : state.principals.get(issued.principalId);

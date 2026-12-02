@@ -31,7 +31,7 @@ export async function postEvents(input: FakeRequest): Promise<void> {
   }
   const { id, attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;
-  if (!type.startsWith(`${state.namespace}.`) || !state.manifest.events.includes(type)) {
+  if (!state.manifest.events.includes(type)) {
     throw new FundusError("validation_failed", `${state.manifest.id} declares no event type ${type}.`, {
       status: 422,
       details: { source: { pointer: "/data/attributes/type" } },

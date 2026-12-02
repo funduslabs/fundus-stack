@@ -68,7 +68,7 @@ Feature: A product runs against the fake platform
     And I remember the response value "/data/id" as "notebook"
     And SpiceDB has the relationship "notes/notebook:{notebook}#tenant@tenant:{acme}"
     And SpiceDB has the relationship "notes/notebook:{notebook}#owner@user:{alice}"
-    And the platform received the event "notes.notebook.created" with:
+    And the platform received the event "notes.notebook_created" with:
       """
       {"tenantId": "{acme}", "source": "fundus-notes", "actor": {"type": "user", "id": "{alice}"}, "data": {"notebookId": "{notebook}"}}
       """
@@ -92,4 +92,4 @@ Feature: A product runs against the fake platform
     When "alice" calls GET "/license" on "notes"
     Then the response status is 200
     And the response value "/data/0/attributes/status" is "trial"
-    And the platform received no event "notes.notebook.created"
+    And the platform received no event "notes.notebook_created"
