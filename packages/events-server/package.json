@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/events-server",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Event delivery for Fundus services: outbox dispatch, polling workers and Standard Webhooks.",
   "license": "Apache-2.0",
   "repository": {
