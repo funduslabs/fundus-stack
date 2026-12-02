@@ -43,6 +43,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ productJwt: [] }],
+    "x-fundus-events": [],
     "x-fundus-permission": "product principal; own event types, tenant of the token",
   },
 });

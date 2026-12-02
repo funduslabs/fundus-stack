@@ -195,20 +195,21 @@ pnpm test              # turbo builds first; needs Docker (Testcontainers)
 
 `pnpm test` resets `coverage/`, runs `cucumber-js`, prints the line coverage
 of the service process (`c8 report`, not a gate) and runs the API coverage
-gate. It is part of `pnpm check` and CI; the first run pulls the container
+gate and the contract coverage. It is part of `pnpm check` and CI; the first run pulls the container
 images, later runs start in a few seconds.
 
-| Path                            | Contents                                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------------------------- |
-| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                 |
-| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)   |
-| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                 |
-| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers   |
-| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package  |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector |
-| `test/fixtures/sample-remote/`  | The remote of `notes`, built with `@funduslabs/build` when the run starts                |
-| `test/support/browser/`         | Opens the host `module-platform` in jsdom on a tenant origin, with a principal's session |
-| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate                  |
+| Path                            | Contents                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                      |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)        |
+| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                      |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers        |
+| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package       |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector      |
+| `test/fixtures/sample-remote/`  | The remote of `notes`, built with `@funduslabs/build` when the run starts                     |
+| `test/support/browser/`         | Opens the host `module-platform` in jsdom on a tenant origin, with a principal's session      |
+| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate and contract coverage |
+| `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                         |
 
 Containers (SpiceDB, Valkey, Mailpit, pinned images), the service process,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
@@ -257,6 +258,24 @@ must be hit, or the run fails (ADR G-0013 §3.4; `default` and ranges are not
 counted, there is no exception list). The report also lists statuses
 received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
+
+**Contract tests** (ADR G-0011 §12): `cucumber.json` adds the contract
+features of `@funduslabs/testing` that apply to the platform
+(`authentication`, `dataIsolation`, `events`, `moduleBoundaries`,
+`system`; the manifest, webhook-receiving and localization features are
+for products), and `test/steps/contractSteps.ts` registers their steps
+with `test/support/contract/platformContractOptions.ts`: tenant operations
+are called on the host of a tenant the features create, the global tables
+of the schema are `tenancy_tenant`, `signing_key`, `registry_product` and
+the migration records. The two-tenant features in `features/flows/` end
+their probes with `Then the resource of the other organization is not
+found` or `Then the response lists nothing of the other organization`;
+`test/coverage/checkContractCoverage.ts` fails when an operation served on
+a tenant host with a path parameter (except the permission and product
+catalogues and the OAuth metadata) was never probed, or when an operation
+that declares `x-fundus-events` answered `2xx` but never wrote one of them
+to the outbox. A new operation that changes state declares its events,
+`[]` when it changes no tenant state.
 
 ## Adding an operation
 

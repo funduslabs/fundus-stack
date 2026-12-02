@@ -15,7 +15,7 @@ Feature: OAuth stays inside its organization
 
   Scenario Outline: Reading another organization's OAuth resources is not found
     When "alice" sends GET "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -31,7 +31,7 @@ Feature: OAuth stays inside its organization
       <body>
       """
     When "alice" sends <method> "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -41,13 +41,13 @@ Feature: OAuth stays inside its organization
 
   Scenario: Revoking another organization's authorisation is not found
     When "alice" sends DELETE "/api/platform/v1/organization/users/{gary.id}/applications/{garyApp.clientId}" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
 
   Scenario: Lists leave out the other organization
     When "alice" sends GET "/api/platform/v1/organization/applications" to tenant "acme"
     Then the response does not list the resource "{garyApp.clientId}"
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/applications" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response lists nothing of the other organization
 
   Scenario: Tokens and applications of another organization are unknown on this host
     When "garyApp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"

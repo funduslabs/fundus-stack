@@ -1,0 +1,4 @@
+{
+  "notebooks": { "title": "Notizbücher", "create": "Neues Notizbuch", "empty": "Noch keine Notizbücher." },
+  "errors": { "notFound": "Dieses Notizbuch gibt es nicht." }
+}

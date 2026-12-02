@@ -19,13 +19,44 @@ Feature: Sessions stay with their tenant
   Scenario: A sign-in started on one tenant is not found on another
     Given I started a sign-in of "alice" to tenant "acme"
     When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "globex"
-    Then the response status is 404
+    Then the resource of the other organization is not found
+
+  Scenario Outline: A sign-in started on one tenant cannot be continued on another
+    Given I started a sign-in of "alice" to tenant "acme"
+    And the request body is:
+      """
+      <body>
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/<action>" to tenant "globex"
+    Then the resource of the other organization is not found
+
+    Examples:
+      | action            | body                                                                   |
+      | verify-email-code | { "data": { "type": "sign-in-codes", "attributes": { "code": "123456" } } } |
+      | enroll-mfa        | { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }    |
+      | verify-mfa        | { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }     |
+
+  Scenario: A sign-in started on one tenant sends no code on another
+    Given I started a sign-in of "alice" to tenant "acme"
+    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/resend-code" to tenant "globex"
+    Then the resource of the other organization is not found
 
   Scenario: An operator session does not authenticate on a tenant host
     Given "olga" is signed in as an operator
     And "olga" takes the cookies of the base host to tenant "acme"
     When "olga" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
+
+  Scenario Outline: The base host answers nothing about a session without one
+    Given the request header "Host" is "platform.test"
+    When I send <method> "/api/platform/v1/auth/sessions/current"
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+
+    Examples:
+      | method |
+      | GET    |
+      | DELETE |
 
   Scenario: A user session does not reach the operator operations
     Given the request header "Host" is "platform.test"

@@ -3,6 +3,7 @@ dist/
 .turbo/
 coverage/
 !apps/*/test/coverage/
+!tooling/*/test/coverage/
 *.tsbuildinfo
 .env
 .env.*

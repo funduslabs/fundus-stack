@@ -303,7 +303,7 @@ Every product MUST:
 | `@funduslabs/api-client`              | available | JSON:API client core of every SDK ([ADR 0018](./decisions/0018-jsonapi-client-core.md)): error answers as `FundusError` with `details.errors` and `retryAfter`, reading resources and pages, filter and list queries, page iteration, redirect-refusing `fetch`, module transport `moduleFetch`                                                |
 | `@funduslabs/platform-sdk`            | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`, browser transport `moduleFetch`, read-only users, teams, service accounts, applications, licenses, permissions and roles, TanStack Query hooks in `/react` |
 | `@funduslabs/approvals`               | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                                                                                                                           |
-| `@funduslabs/testing`                 | available | Development: containers, PostgreSQL roles and tenant queries, service process, HTTP and Mailpit helpers, generic steps, API coverage gate, fake platform for product features; contract test suite planned                                                                                                                                     |
+| `@funduslabs/testing`                 | available | Development: containers, PostgreSQL roles and tenant queries, service process, HTTP and Mailpit helpers, generic steps, API coverage gate, fake platform for product features, contract test suite                                                                                                                                             |
 | `@funduslabs/identity`                | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                                                                                                                   |
 | `@funduslabs/secrets`                 | available | Key ring and AES-256-GCM encryption bound to tenant and row, rotation, `vault://`/`azkv://` references, `SecretProvider`, log redaction, OAuth per person to target systems (discovery, DCR, PKCE, refresh rotation, revocation)                                                                                                               |
 | `@funduslabs/secrets-vault`           | available | HashiCorp Vault `SecretProvider`: KV v2 (pinned versions, short cache), dynamic secrets with lease renew and revoke, token, AppRole and Kubernetes auth, tenant and mount allowlist                                                                                                                                                            |
@@ -362,12 +362,21 @@ for a product's end-to-end and benchmark runs.
 
 ## Contract tests
 
-`@funduslabs/testing` ships a suite every product runs in CI. It checks the
-manifest, JWT-only access, `tenant_id` columns, composite keys and forced
-row-level security, the two-tenant test, SpiceDB definitions, an outbox event
-for every state change, webhook signatures and deduplication, OpenTelemetry,
-health and version endpoints, English and German strings, and that no
-internal module reads another module's tables.
+`@funduslabs/testing` ships the suite every service runs in CI (ADR G-0011
+§12, ADR G-0013 §3.8, [ADR 0020](./decisions/0020-contract-test-suite.md)): Cucumber features in its `contract/` folder that a
+service adds to its Cucumber paths, the steps behind them
+(`defineContractSteps`), and `checkContractCoverage`, a gate run after
+Cucumber. The features check the manifest and its SpiceDB fragment
+(`relation tenant` and `& tenant->member`), that every operation that
+requires credentials answers `401` without a valid JWT, `tenant_id`
+columns, composite keys and forced row-level security on the database
+schema, that every state-changing operation declares `x-fundus-events`,
+signed webhooks received once, health, version and trace context, English
+and German messages, and that no internal module reaches into another's
+files or tables. The gate fails when an operation that addresses a
+tenant's resource by path was never probed from another tenant (the
+two-tenant steps of the service's own isolation features) or when an
+operation that declares events never wrote one to the outbox.
 
 ## Requirements every open-source product meets
 

@@ -1,6 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createId } from "@funduslabs/core";
+import { createId, type FundusEvent } from "@funduslabs/core";
 import {
   createPlatformClient,
   createProductCredentials,
@@ -8,25 +9,52 @@ import {
   type PlatformClient,
 } from "@funduslabs/platform-sdk";
 import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@funduslabs/server";
+import postgres, { type TransactionSql } from "postgres";
+import { enqueueSampleEvent } from "./enqueueSampleEvent.ts";
+import { isSignedDelivery } from "./isSignedDelivery.ts";
 import type { SampleAnswer } from "./interfaces/SampleAnswer.ts";
 import type { SampleProduct } from "./interfaces/SampleProduct.ts";
 import type { SampleProductInput } from "./interfaces/SampleProductInput.ts";
+import type { SampleRequest } from "./interfaces/SampleRequest.ts";
 import { sampleManifest } from "./sampleManifest.ts";
+import { sampleOpenApiDocument } from "./sampleOpenApiDocument.ts";
+import { sampleWebhookSecret } from "./sampleWebhookSecret.ts";
 
 /** Matches `Authorization: Bearer <token>`. */
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
+
+/** A W3C `traceparent`; the first group is the trace id. */
+const TRACEPARENT_PATTERN = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/u;
+
+/** Matches the route of one notebook. */
+const NOTEBOOK_PATTERN = /^(GET|DELETE) \/notebooks\/([^/]+)$/u;
+
+/** The answer to a missing resource. */
+const NOT_FOUND: SampleAnswer = { status: 404, body: { errors: [{ status: "404", code: "not_found" }] } };
+
+/** The answer to a request without valid credentials. */
+const UNAUTHENTICATED: SampleAnswer = {
+  status: 401,
+  body: { errors: [{ status: "401", code: "unauthenticated" }] },
+};
 
 /**
  * Starts the sample product `notes` on 127.0.0.1, written the way a
  * product uses the platform: it verifies the product JWT with
  * `createPlatformJwtVerifier` (`single` mode on the platform URL), calls
  * the platform with `@funduslabs/platform-sdk` on behalf of the caller
- * (`forwardedJwt`) or with its product credential, writes relationships
- * and delivers an event when a notebook is created. Operations:
- * `GET /me` (the verified claims), `POST /notebooks`, `GET /notebooks`
- * (those the caller may view), `GET /license` and `GET /admin/stats`.
+ * (`forwardedJwt`) or with its product credential, keeps its notebooks in
+ * PostgreSQL under row-level security as the application role, and writes
+ * an event to its outbox with every change. It delivers the event to the
+ * platform right away, where a product's outbox dispatcher would, so the
+ * features see it. Public: `/_openapi.json`, `/fundus-manifest.json`,
+ * health, version and the Standard Webhooks endpoint `POST
+ * /webhooks/platform`; with a product JWT: `GET /me`, `POST /notebooks`,
+ * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`, `GET /license`
+ * and `GET /admin/stats`.
  */
 export async function startSampleProduct(input: SampleProductInput): Promise<SampleProduct> {
+  const sql = postgres(input.databaseUrl, { max: 4, onnotice: () => {} });
   const verify = createPlatformJwtVerifier({
     issuers: { mode: "single", baseUrl: input.platformUrl },
     audience: sampleManifest.id,
@@ -41,18 +69,73 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   const asProduct = (tenantId: string): PlatformClient =>
     createPlatformClient({ platformUrl: input.platformUrl, transport: credentials.forTenant(tenantId) });
 
+  /** Runs work in a transaction of one tenant, under row-level security. */
+  const inTenant = <T>(tenantId: string, work: (transaction: TransactionSql) => Promise<T>): Promise<T> =>
+    sql.begin(async (transaction) => {
+      await transaction`select set_config('app.tenant_id', ${tenantId}, true)`;
+      return work(transaction);
+    }) as Promise<T>;
+
+  /** Answers a request that needs no credentials, or `undefined` when it needs them. */
+  const answerPublic = async (request: SampleRequest): Promise<SampleAnswer | undefined> => {
+    if (request.route === "GET /_openapi.json") return { status: 200, body: sampleOpenApiDocument };
+    if (request.route === "GET /fundus-manifest.json") return { status: 200, body: sampleManifest };
+    if (request.route === "GET /health/live") return { status: 200, body: { status: "pass" } };
+    if (request.route === "GET /health/ready") {
+      const ready = await sql`select 1`.then(
+        () => true,
+        () => false,
+      );
+      return { status: ready ? 200 : 503, body: { status: ready ? "pass" : "fail" } };
+    }
+    if (request.route === "GET /version")
+      return { status: 200, body: { name: "notes", version: sampleManifest.version } };
+    if (request.route === "POST /webhooks/platform") return receiveWebhook(request);
+    return undefined;
+  };
+
+  /** Records a signed platform event once per `webhook-id`; refuses anything unsigned. */
+  const receiveWebhook = async (request: SampleRequest): Promise<SampleAnswer> => {
+    const headers = Object.fromEntries(
+      Object.entries(request.headers).map(([name, value]) => [name, Array.isArray(value) ? value[0] : value]),
+    );
+    if (!isSignedDelivery({ secret: sampleWebhookSecret, headers, body: request.body })) {
+      return UNAUTHENTICATED;
+    }
+    const event = JSON.parse(request.body) as FundusEvent;
+    await inTenant(
+      event.tenantId,
+      (transaction) =>
+        transaction`
+        insert into notes.notes_received_webhook (tenant_id, id)
+        values (${event.tenantId}, ${headers["webhook-id"] ?? event.id}) on conflict do nothing`,
+    );
+    return { status: 204, body: undefined };
+  };
+
   /** Answers one request of a verified caller. */
   const answer = async (
-    request: IncomingMessage,
+    request: SampleRequest,
     jwt: string,
     claims: PlatformJwtClaims,
   ): Promise<SampleAnswer> => {
-    const route = `${request.method} ${request.url?.split("?")[0]}`;
+    const { route } = request;
+    const actor = { type: claims.principalType, id: claims.sub };
     if (route === "GET /me") {
       return { status: 200, body: { data: { type: "principals", id: claims.sub, attributes: claims } } };
     }
     if (route === "POST /notebooks") {
       const id = createId("nbk");
+      const event = await inTenant(claims.tenantId, async (transaction) => {
+        await transaction`
+          insert into notes.notes_notebook (tenant_id, id, owner_id) values (${claims.tenantId}, ${id}, ${claims.sub})`;
+        return enqueueSampleEvent(transaction, {
+          type: "notes.notebook_created",
+          tenantId: claims.tenantId,
+          actor,
+          data: { notebookId: id },
+        });
+      });
       const platform = asProduct(claims.tenantId);
       await platform.authz.updateRelationships({
         updates: [
@@ -74,15 +157,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
           },
         ],
       });
-      await platform.events.publish({
-        id: createId("evt"),
-        type: "notes.notebook_created",
-        source: "fundus-notes",
-        tenantId: claims.tenantId,
-        actor: { type: claims.principalType, id: claims.sub },
-        occurredAt: new Date().toISOString(),
-        data: { notebookId: id },
-      });
+      await platform.events.publish({ ...event, actor });
       return { status: 201, body: { data: { type: "notebooks", id } } };
     }
     if (route === "GET /notebooks") {
@@ -91,6 +166,11 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       for await (const id of caller.authz.listResources({ type: "notes/notebook", permission: "view" }))
         ids.push(id);
       return { status: 200, body: { data: ids.map((id) => ({ type: "notebooks", id })) } };
+    }
+    const notebook = NOTEBOOK_PATTERN.exec(route);
+    if (notebook !== null) {
+      const [, method, id = ""] = notebook;
+      return method === "GET" ? readNotebook(claims, id) : deleteNotebook(claims, id);
     }
     if (route === "GET /license") {
       const licenses = [];
@@ -103,7 +183,35 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     }
     if (route === "GET /admin/stats")
       return { status: 200, body: { data: { type: "stats", id: claims.tenantId } } };
-    return { status: 404, body: { errors: [{ status: "404", code: "not_found" }] } };
+    return NOT_FOUND;
+  };
+
+  /** One notebook of the caller's tenant, loaded with the tenant filter (ADR G-0011 §7.4.7). */
+  const readNotebook = async (claims: PlatformJwtClaims, id: string): Promise<SampleAnswer> => {
+    const [row] = await inTenant(
+      claims.tenantId,
+      (transaction) =>
+        transaction<{ id: string }[]>`
+          select id from notes.notes_notebook where tenant_id = ${claims.tenantId} and id = ${id}`,
+    );
+    return row === undefined ? NOT_FOUND : { status: 200, body: { data: { type: "notebooks", id } } };
+  };
+
+  /** Deletes a notebook of the caller's tenant and writes `notes.notebook_deleted` with it. */
+  const deleteNotebook = async (claims: PlatformJwtClaims, id: string): Promise<SampleAnswer> => {
+    const deleted = await inTenant(claims.tenantId, async (transaction) => {
+      const rows = await transaction`
+        delete from notes.notes_notebook where tenant_id = ${claims.tenantId} and id = ${id} returning id`;
+      if (rows.length === 0) return false;
+      await enqueueSampleEvent(transaction, {
+        type: "notes.notebook_deleted",
+        tenantId: claims.tenantId,
+        actor: { type: claims.principalType, id: claims.sub },
+        data: { notebookId: id },
+      });
+      return true;
+    });
+    return deleted ? { status: 204, body: undefined } : NOT_FOUND;
   };
 
   const server = createServer((request, response) => {
@@ -115,13 +223,31 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     });
   });
 
-  /** Verifies the caller's product JWT, then answers. */
-  const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
-    await new Promise((resolve) => request.resume().once("end", resolve));
-    const jwt = BEARER_PATTERN.exec(request.headers.authorization ?? "")?.[1];
+  /**
+   * Continues the caller's trace in `traceresponse`, answers public routes,
+   * else verifies the caller's product JWT, then answers.
+   */
+  const handle = async (incoming: IncomingMessage, response: ServerResponse): Promise<void> => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of incoming) chunks.push(chunk as Buffer);
+    const request: SampleRequest = {
+      route: `${incoming.method} ${incoming.url?.split("?")[0]}`,
+      headers: incoming.headers,
+      body: Buffer.concat(chunks).toString("utf8"),
+    };
+    const traceId =
+      TRACEPARENT_PATTERN.exec(String(incoming.headers.traceparent ?? ""))?.[1] ??
+      randomBytes(16).toString("hex");
+    response.setHeader("traceresponse", `00-${traceId}-${randomBytes(8).toString("hex")}-01`);
+    const publicAnswer = await answerPublic(request);
+    if (publicAnswer !== undefined) {
+      send(response, publicAnswer);
+      return;
+    }
+    const jwt = BEARER_PATTERN.exec(incoming.headers.authorization ?? "")?.[1];
     const verification = jwt === undefined ? undefined : await verify(jwt);
     if (jwt === undefined || verification?.status !== "valid") {
-      send(response, { status: 401, body: { errors: [{ status: "401", code: "unauthenticated" }] } });
+      send(response, UNAUTHENTICATED);
       return;
     }
     send(response, await answer(request, jwt, verification.claims));
@@ -131,18 +257,33 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}`,
+    port,
     stop: async () => {
       server.closeAllConnections();
       await new Promise<void>((resolve, reject) =>
         server.close((error) => (error ? reject(error) : resolve())),
       );
+      await sql.end();
     },
   };
 }
 
-/** Writes an answer as JSON:API. */
+/** Writes an answer: JSON:API, JSON for version and the document, health JSON for health. */
 function send(response: ServerResponse, answer: SampleAnswer): void {
-  response
-    .writeHead(answer.status, { "content-type": "application/vnd.api+json" })
-    .end(JSON.stringify(answer.body));
+  if (answer.body === undefined) {
+    response.writeHead(answer.status).end();
+    return;
+  }
+  const body = answer.body as {
+    readonly status?: unknown;
+    readonly data?: unknown;
+    readonly errors?: unknown;
+  };
+  const contentType =
+    body.data !== undefined || body.errors !== undefined
+      ? "application/vnd.api+json"
+      : typeof body.status === "string"
+        ? "application/health+json"
+        : "application/json";
+  response.writeHead(answer.status, { "content-type": contentType }).end(JSON.stringify(answer.body));
 }

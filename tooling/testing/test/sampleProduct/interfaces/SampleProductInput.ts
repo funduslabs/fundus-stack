@@ -6,4 +6,6 @@ export interface SampleProductInput {
   readonly platformUrl: string;
   /** The product's client secret. */
   readonly clientSecret: string;
+  /** Connection URL of the application role; the schema is migrated already. */
+  readonly databaseUrl: string;
 }

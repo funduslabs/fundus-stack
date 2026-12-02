@@ -1,0 +1,22 @@
+import type { Sql, TransactionSql } from "postgres";
+
+/**
+ * How many rows of each given table the connection's role sees, by table;
+ * tables it may not read are left out (it sees none of them).
+ */
+export async function countVisibleRows(
+  sql: Sql | TransactionSql,
+  schema: string,
+  tables: readonly string[],
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  for (const table of tables) {
+    const qualified = `${schema}.${table}`;
+    const [readable] = await sql<{ allowed: boolean }[]>`
+      select has_table_privilege(current_user, ${qualified}, 'SELECT') as allowed`;
+    if (readable?.allowed !== true) continue;
+    const [row] = await sql<{ count: number }[]>`select count(*)::int as count from ${sql(qualified)}`;
+    counts.set(table, row?.count ?? 0);
+  }
+  return counts;
+}

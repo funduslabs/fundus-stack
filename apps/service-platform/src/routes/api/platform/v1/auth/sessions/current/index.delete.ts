@@ -26,7 +26,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { operatorSession: [] }],
     "x-fundus-permission": "self",
-    "x-fundus-events": ["session.revoked"],
+    "x-fundus-events": ["session.revoked", "operator_session.revoked"],
   },
 });
 
