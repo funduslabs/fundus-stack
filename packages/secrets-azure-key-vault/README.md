@@ -61,8 +61,11 @@ after 80 % of its lifetime, and once more when Key Vault answers `401`.
 - **Managed identity** calls the instance metadata service
   (`http://169.254.169.254/metadata/identity/oauth2/token`) by default. On
   App Service and Container Apps set `endpoint: ${env:IDENTITY_ENDPOINT}`
-  and `identityHeader: ${env:IDENTITY_HEADER}`.
-- **Client certificate** signs a client assertion (RS256, `x5t` and
+  and `identityHeader: ${env:IDENTITY_HEADER}`. Plain HTTP is allowed to
+  loopback and link-local (`169.254.0.0/16`) endpoints only. A token's
+  absolute `expires_on` wins over `expires_in`, because the endpoint may
+  hand out a cached token.
+- **Client certificate** signs a client assertion (PS256 with
   `x5t#S256`); give the PEM by reference (`${file:/run/secrets/kv-client.pem}`).
   An unreadable PEM or a key that does not match the certificate is
   `invalid_config` when the provider is created.
@@ -85,8 +88,8 @@ after 80 % of its lifetime, and once more when Key Vault answers `401`.
   letters, digits and single `_` (every Fundus id) can fill `{tenantId}`;
   other tenants are refused.
 - All of this is checked before Entra ID or Key Vault is called.
-- **Transport.** HTTPS, or plain HTTP to `localhost` only (and to the
-  instance metadata service for managed identity). Redirects are refused,
+- **Transport.** HTTPS, or plain HTTP to `localhost` only (and to
+  link-local addresses for managed identity). Redirects are refused,
   so a token never goes to another host.
 
 ## Resolving
@@ -99,13 +102,15 @@ await resolver.resolve("azkv://example-kv/fundus-ten-a--github/0123456789abcdef0
 });
 ```
 
-- Without a version the current version is read; a version pins it.
+- Without a version the current version is read; a version pins it. The
+  `id` in Key Vault's answer must name the same vault, secret and version.
 - `expiresAt` is the secret's `exp` attribute. A secret that is disabled,
-  expired or not yet valid (`nbf`) is refused with `secret_inactive`, even
-  if Key Vault returned it.
+  expired or not yet valid (`nbf`) is refused with `secret_inactive`, also
+  when Key Vault itself refuses it as `SecretDisabled`.
 - Values are kept in memory for `cacheTtl` per tenant, vault, secret and
   version, never past `expiresAt`, so a rotated secret shows up after at
-  most that long.
+  most that long. A timer drops each entry when it ends, so values do not
+  stay in memory.
 - A secret that backs a Key Vault certificate (`managed`) is refused: its
   value is the certificate's private key.
 
@@ -124,7 +129,8 @@ await resolver.resolve("azkv://example-kv/fundus-ten-a--github/0123456789abcdef0
 
 Messages name the reference. Key Vault's error text, Entra's error
 description, secret values and credentials never appear; a refused login
-carries only Entra's `error` code and `error_codes` in `details`. The
+carries only Entra's `error` (if it is a known OAuth error name) and
+numeric `error_codes` in `details`. The
 provider logs nothing.
 
 ## Tests
@@ -156,8 +162,7 @@ and `vaults: { <vault>: { tenants: [ten_a], secretPrefix: "fundus-{tenantId}--" 
 2. the first version's id (`az keyvault secret list-versions`) pinned returns `first`;
 3. the same reference for `ten_b` is `secret_forbidden` without a request;
 4. `azkv://<vault>/fundus-ten-a--missing` is `secret_not_found`;
-5. after `az keyvault secret set-attributes --enabled false` on the current version it is `secret_forbidden`
-   (Key Vault refuses disabled secrets itself);
+5. after `az keyvault secret set-attributes --enabled false` on the current version it is `secret_inactive`;
 6. a wrong `clientSecret` is `secret_provider_auth_failed` with `entraError: invalid_client`.
 
 Then `az group delete -n fundus-kv-check` (and purge the vault).

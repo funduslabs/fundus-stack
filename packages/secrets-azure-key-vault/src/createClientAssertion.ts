@@ -1,4 +1,4 @@
-import { randomUUID, sign } from "node:crypto";
+import { constants, randomUUID, sign } from "node:crypto";
 import type { ClientAssertionInput } from "./interfaces/ClientAssertionInput.ts";
 
 /** How long a client assertion is valid, in seconds. */
@@ -6,14 +6,14 @@ const LIFETIME = 600;
 
 /**
  * A client assertion for the Entra token endpoint: a JWT signed with the
- * client certificate (RS256), naming the certificate by its thumbprints.
+ * client certificate (PS256), naming the certificate by its SHA-256
+ * thumbprint (`x5t#S256`), as Microsoft Entra ID documents it.
  */
 export function createClientAssertion(input: ClientAssertionInput): string {
   const now = Math.floor(Date.now() / 1000);
   const header = {
-    alg: "RS256",
+    alg: "PS256",
     typ: "JWT",
-    x5t: input.certificate.thumbprint,
     "x5t#S256": input.certificate.thumbprintSha256,
   };
   const claims = {
@@ -26,7 +26,11 @@ export function createClientAssertion(input: ClientAssertionInput): string {
     exp: now + LIFETIME,
   };
   const signingInput = `${encode(header)}.${encode(claims)}`;
-  const signature = sign("sha256", Buffer.from(signingInput), input.certificate.privateKey);
+  const signature = sign("sha256", Buffer.from(signingInput), {
+    key: input.certificate.privateKey,
+    padding: constants.RSA_PKCS1_PSS_PADDING,
+    saltLength: constants.RSA_PSS_SALTLEN_DIGEST,
+  });
   return `${signingInput}.${signature.toString("base64url")}`;
 }
 

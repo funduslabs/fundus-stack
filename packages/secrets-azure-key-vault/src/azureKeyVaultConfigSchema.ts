@@ -6,11 +6,14 @@ import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
 /** Hosts plain HTTP is allowed to: a local identity endpoint or a test stub on the same machine. */
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/** The instance metadata service, reached over plain HTTP from inside the VM or pod. */
-const IMDS_HOST = "169.254.169.254";
+/**
+ * Link-local IPv4 addresses: the instance metadata service (169.254.169.254)
+ * and the App Service identity endpoint are reached over plain HTTP there.
+ */
+const LINK_LOCAL_PATTERN = /^169\.254\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
 
 /** The managed identity token endpoint of the instance metadata service. */
-const IMDS_ENDPOINT = `http://${IMDS_HOST}/metadata/identity/oauth2/token`;
+const IMDS_ENDPOINT = "http://169.254.169.254/metadata/identity/oauth2/token";
 
 /** Where the AKS workload identity webhook mounts the federated token. */
 const FEDERATED_TOKEN_FILE = "/var/run/secrets/azure/tokens/azure-identity-token";
@@ -36,13 +39,20 @@ const entraTenantSchema = z.string().regex(ENTRA_TENANT_PATTERN, "A tenant id (G
 /** A client id: a GUID. */
 const clientIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/, "A client id (GUID)");
 
-/** An HTTPS URL, or plain HTTP to one of `plainHosts`, without credentials, query or fragment. */
-function urlSchema(plainHosts: ReadonlySet<string>) {
+/** Whether plain HTTP may go to a host: loopback only. */
+const isLoopback = (hostname: string): boolean => LOOPBACK_HOSTS.has(hostname);
+
+/** Whether plain HTTP may go to a managed identity endpoint: loopback or link-local. */
+const isLocalIdentityHost = (hostname: string): boolean =>
+  LOOPBACK_HOSTS.has(hostname) || LINK_LOCAL_PATTERN.test(hostname);
+
+/** An HTTPS URL, or plain HTTP to a host `plainAllowed` accepts, without credentials, query or fragment. */
+function urlSchema(plainAllowed: (hostname: string) => boolean, plainHosts: string) {
   return z
     .url()
     .refine(
-      (address) => isAllowedUrl(address, plainHosts),
-      "Use https://, or http:// only to localhost, without credentials, query or fragment",
+      (address) => isAllowedUrl(address, plainAllowed),
+      `Use https://, or http:// only to ${plainHosts}, without credentials, query or fragment`,
     )
     .transform((address) => address.replace(/\/+$/, ""));
 }
@@ -50,8 +60,8 @@ function urlSchema(plainHosts: ReadonlySet<string>) {
 /**
  * zod schema for the Azure Key Vault provider in `fundus.config.yaml`.
  * Credentials are references (`${env:…}`, `${file:…}`), only the listed
- * vaults are read, and plain HTTP is accepted only to loopback (and to the
- * instance metadata service for managed identity). The parsed value is an
+ * vaults are read, and plain HTTP is accepted only to loopback (and to
+ * link-local addresses for managed identity). The parsed value is an
  * `AzureKeyVaultConfig`.
  *
  * ```yaml
@@ -69,7 +79,7 @@ function urlSchema(plainHosts: ReadonlySet<string>) {
 export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> = z
   .object({
     cloud: z.enum(["public", "usgov", "china"]).default("public"),
-    authorityHost: urlSchema(LOOPBACK_HOSTS).optional(),
+    authorityHost: urlSchema(isLoopback, "localhost").optional(),
     auth: z.discriminatedUnion("method", [
       z.object({
         method: z.literal("workloadIdentity"),
@@ -80,7 +90,7 @@ export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> 
       z.object({
         method: z.literal("managedIdentity"),
         clientId: clientIdSchema.optional(),
-        endpoint: urlSchema(new Set([...LOOPBACK_HOSTS, IMDS_HOST])).default(IMDS_ENDPOINT),
+        endpoint: urlSchema(isLocalIdentityHost, "localhost or 169.254.0.0/16").default(IMDS_ENDPOINT),
         identityHeader: valueSchema.optional(),
       }),
       z.object({
@@ -103,7 +113,7 @@ export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> 
           .regex(VAULT_NAME_PATTERN, "A vault name: 3-24 letters, digits and -")
           .refine((name) => !name.includes("--"), "No --"),
         z.object({
-          url: urlSchema(LOOPBACK_HOSTS).optional(),
+          url: urlSchema(isLoopback, "localhost").optional(),
           tenants: z.union([z.literal("*"), z.array(valueSchema).min(1)]),
           secretPrefix: z
             .string()
@@ -140,8 +150,9 @@ export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> 
   }));
 
 /** Whether the provider may send a token or credential to this URL. */
-function isAllowedUrl(address: string, plainHosts: ReadonlySet<string>): boolean {
+function isAllowedUrl(address: string, plainAllowed: (hostname: string) => boolean): boolean {
   const url = new URL(address);
-  if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") return false;
-  return url.protocol === "https:" || (url.protocol === "http:" && plainHosts.has(url.hostname));
+  if (url.username !== "" || url.password !== "" || address.includes("?") || address.includes("#"))
+    return false;
+  return url.protocol === "https:" || (url.protocol === "http:" && plainAllowed(url.hostname));
 }

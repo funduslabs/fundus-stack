@@ -22,13 +22,24 @@ const tokenResponseSchema = z.object({
   expires_on: z.coerce.number().positive().optional(),
 });
 
+/** OAuth and Entra error names a refused login may report; anything else is left out. */
+const OAUTH_ERRORS = [
+  "invalid_request",
+  "invalid_client",
+  "invalid_grant",
+  "invalid_scope",
+  "invalid_resource",
+  "unauthorized_client",
+  "unsupported_grant_type",
+  "access_denied",
+  "interaction_required",
+  "temporarily_unavailable",
+  "server_error",
+] as const;
+
 /** The OAuth error fields of a refused login, safe to report. */
 const tokenErrorSchema = z.object({
-  error: z
-    .string()
-    .regex(/^[a-z_]{1,64}$/)
-    .optional()
-    .catch(undefined),
+  error: z.enum(OAUTH_ERRORS).optional().catch(undefined),
   error_codes: z.array(z.number().int()).max(10).optional().catch(undefined),
 });
 
@@ -99,11 +110,7 @@ export async function requestEntraToken(
     });
   }
   const parsed = response.status === 200 ? tokenResponseSchema.safeParse(response.body) : undefined;
-  const seconds =
-    parsed?.success === true
-      ? (parsed.data.expires_in ??
-        (parsed.data.expires_on === undefined ? undefined : parsed.data.expires_on - startedAt / 1000))
-      : undefined;
+  const seconds = parsed?.success === true ? lifetimeOf(parsed.data, startedAt) : undefined;
   if (parsed?.success !== true || seconds === undefined || seconds <= 0) {
     const error = tokenErrorSchema.safeParse(response.body ?? {});
     throw new FundusError("secret_provider_auth_failed", `Entra ID refused the ${auth.method} login.`, {
@@ -119,6 +126,22 @@ export async function requestEntraToken(
     });
   }
   return { token: parsed.data.access_token, renewAt: startedAt + seconds * 1000 * RENEW_AT_SHARE };
+}
+
+/**
+ * Seconds the token stays valid from `startedAt`. The absolute `expires_on`
+ * wins: a managed identity endpoint may hand out a cached token whose
+ * `expires_in` counts from when it was issued.
+ */
+function lifetimeOf(
+  data: { readonly expires_in?: number | undefined; readonly expires_on?: number | undefined },
+  startedAt: number,
+): number | undefined {
+  if (data.expires_on !== undefined) {
+    const untilEnd = data.expires_on - startedAt / 1000;
+    return data.expires_in === undefined ? untilEnd : Math.min(untilEnd, data.expires_in);
+  }
+  return data.expires_in;
 }
 
 /** The workload identity's federated token, read anew at every login because it is rotated. */

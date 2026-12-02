@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { createHash, verify, X509Certificate } from "node:crypto";
+import { constants, createHash, verify, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -198,6 +198,9 @@ describe("azureKeyVaultConfigSchema", () => {
       { ...base, vaults: { kv1: { tenants: "*", secretPrefix: "a_b-" } } },
       { ...base, auth: { ...base.auth, entraTenantId: "../x" } },
       { ...base, auth: { method: "managedIdentity", endpoint: "http://identity.example.com/token" } },
+      { ...base, auth: { method: "managedIdentity", endpoint: "http://10.0.0.1/token" } },
+      { ...base, authorityHost: "https://login.example.com/?" },
+      { ...base, vaults: { kv1: { tenants: "*", url: "https://kv1.example.com/#" } } },
       { ...base, timeout: "0s" },
       { ...base, timeout: "50d" },
     ]) {
@@ -211,6 +214,16 @@ describe("azureKeyVaultConfigSchema", () => {
         auth: {
           method: "managedIdentity",
           endpoint: "http://localhost:42356/msi/token",
+          identityHeader: "h",
+        },
+      }).success,
+    ).toBe(true);
+    expect(
+      azureKeyVaultConfigSchema.safeParse({
+        ...base,
+        auth: {
+          method: "managedIdentity",
+          endpoint: "http://169.254.129.2:8081/msi/token",
           identityHeader: "h",
         },
       }).success,
@@ -285,6 +298,25 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     ).rejects.toMatchObject({ code: "secret_provider_rejected" });
   });
 
+  it("refuses a secret id of another vault with the same name and version", async () => {
+    const azure = await fakeAzure(
+      entraAnd(() => ({
+        status: 200,
+        body: {
+          value: "foreign",
+          id: `https://other-kv.vault.azure.net/secrets/fundus-ten-a--x/${VERSION_1}`,
+          attributes: { enabled: true },
+        },
+      })),
+    );
+    await expect(
+      createAzureKeyVaultSecretProvider(configFor(azure.address)).resolve(
+        { scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" },
+        { tenantId: "ten_a" },
+      ),
+    ).rejects.toMatchObject({ code: "secret_provider_rejected" });
+  });
+
   it("signs a client assertion with the certificate", async () => {
     const pem = await selfSignedPem();
     const certificate = new X509Certificate(pem);
@@ -312,14 +344,17 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       verify(
         "sha256",
         Buffer.from(`${header}.${claims}`),
-        certificate.publicKey,
+        {
+          key: certificate.publicKey,
+          padding: constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: constants.RSA_PSS_SALTLEN_DIGEST,
+        },
         Buffer.from(signature, "base64url"),
       ),
     ).toBe(true);
     expect(JSON.parse(Buffer.from(header, "base64url").toString())).toEqual({
-      alg: "RS256",
+      alg: "PS256",
       typ: "JWT",
-      x5t: createHash("sha1").update(certificate.raw).digest("base64url"),
       "x5t#S256": createHash("sha256").update(certificate.raw).digest("base64url"),
     });
     expect(JSON.parse(Buffer.from(claims, "base64url").toString())).toMatchObject({
@@ -430,6 +465,40 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       },
     });
     expect(JSON.stringify(failure) + String(failure)).not.toContain("cs-value");
+
+    const echoing = await fakeAzure(() => ({ status: 400, body: { error: "cs_value_echoed" } }));
+    const echoed = await createAzureKeyVaultSecretProvider(configFor(echoing.address))
+      .resolve({ scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" }, { tenantId: "ten_a" })
+      .catch((error: unknown) => error);
+    expect(echoed).toMatchObject({ code: "secret_provider_auth_failed" });
+    expect(JSON.stringify(echoed) + String(echoed)).not.toContain("cs_value_echoed");
+  });
+
+  it("counts a managed identity token's life from its absolute expiry", async () => {
+    let logins = 0;
+    const azure = await fakeAzure((request) => {
+      if (request.url.startsWith("/token")) {
+        logins += 1;
+        const expiresOn = Math.floor(Date.now() / 1000) + 1;
+        return {
+          status: 200,
+          body: { access_token: `mi-${logins}`, expires_in: "86399", expires_on: String(expiresOn) },
+        };
+      }
+      return secretAnswer("fundus-ten-a--x", "v");
+    });
+    const provider = createAzureKeyVaultSecretProvider(
+      configFor(azure.address, {
+        auth: { method: "managedIdentity", endpoint: `${azure.address}/token` },
+        cacheTtl: "0s",
+      }),
+    );
+    const reference = { scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" } as const;
+    await provider.resolve(reference, { tenantId: "ten_a" });
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await provider.resolve(reference, { tenantId: "ten_a" });
+    expect(logins).toBe(2);
+    expect(azure.received.at(-1)?.headers.authorization).toBe("Bearer mi-2");
   });
 
   it("gets a token from the instance metadata service or an App Service identity endpoint", async () => {
@@ -485,6 +554,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const expiry = Math.floor(Date.now() / 1000) + 2;
     const azure = await fakeAzure(
       entraAnd((request) => {
+        if (!request.url.startsWith("/secrets/")) return { status: 404 };
         reads += 1;
         const expiring = request.url.includes("expiring");
         return secretAnswer(
@@ -498,7 +568,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const provider = createAzureKeyVaultSecretProvider(
       configFor(azure.address, {
         vaults: { "example-kv": { url: azure.address, tenants: "*" } },
-        cacheTtl: "2s",
+        cacheTtl: "10s",
       }),
     );
     const shared = { scheme: "azkv", vault: "example-kv", secret: "shared" } as const;
@@ -510,11 +580,22 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const expiring = { scheme: "azkv", vault: "example-kv", secret: "expiring" } as const;
     await expect(provider.resolve(expiring, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v3" });
     await new Promise((resolve) => setTimeout(resolve, 2100));
-    await expect(provider.resolve(shared, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v4" });
+    await expect(provider.resolve(shared, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v1" });
     await expect(provider.resolve(expiring, { tenantId: "ten_a" })).rejects.toMatchObject({
       code: "secret_inactive",
     });
-    expect(reads).toBe(5);
+    expect(reads).toBe(4);
+
+    const shortLived = createAzureKeyVaultSecretProvider(
+      configFor(azure.address, {
+        vaults: { "example-kv": { url: azure.address, tenants: "*" } },
+        cacheTtl: "100ms",
+      }),
+    );
+    await expect(shortLived.resolve(shared, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v5" });
+    await expect(shortLived.resolve(shared, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v5" });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await expect(shortLived.resolve(shared, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v6" });
   });
 
   it("checks vaults, tenants and secret prefixes before calling Entra ID or Key Vault", async () => {
@@ -564,6 +645,10 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       disabled: secretAnswer("disabled", "v", VERSION_1, { enabled: false }),
       expired: secretAnswer("expired", "v", VERSION_1, { exp: now - 10 }),
       future: secretAnswer("future", "v", VERSION_1, { nbf: now + 3600 }),
+      refused: {
+        status: 403,
+        body: { error: { code: "Forbidden", message: "denied", innererror: { code: "SecretDisabled" } } },
+      },
       cert: {
         status: 200,
         body: {
@@ -583,6 +668,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       ["disabled", "secret_inactive"],
       ["expired", "secret_inactive"],
       ["future", "secret_inactive"],
+      ["refused", "secret_inactive"],
       ["cert", "secret_forbidden"],
       ["missing", "secret_not_found"],
     ] as const) {

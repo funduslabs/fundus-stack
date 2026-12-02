@@ -156,11 +156,13 @@ of `azkv://` references. It follows the Vault provider's rules and adds:
   configured by reference. The token is renewed after 80 % of its lifetime
   and once more on a `401`.
 - **Only active secrets.** A secret that is disabled, expired (`exp`) or
-  not yet valid (`nbf`) is refused with `secret_inactive`, and its expiry is
+  not yet valid (`nbf`), or that Key Vault refuses as `SecretDisabled`, is
+  refused with `secret_inactive`, and its expiry is
   returned as `expiresAt` and bounds the cache. Secrets that back a Key
   Vault certificate (`managed`) are refused, because their value is a
   private key; keys and certificates are out of scope. These are the
   restrictive choices and can be revisited.
 - **Errors carry no secrets.** Key Vault's error text and Entra's error
-  description are never included; a refused login reports only Entra's
-  OAuth `error` code and numeric `error_codes`.
+  description are never included; a refused login reports only a known
+  OAuth `error` name and numeric `error_codes`. Key Vault's answer must
+  name the requested vault, secret and version.

@@ -8,6 +8,7 @@ import {
 } from "@funduslabs/secrets";
 import { z } from "zod";
 import { authorizeSecret } from "./authorizeSecret.ts";
+import { azureClouds } from "./azureClouds.ts";
 import { createSecretCache } from "./createSecretCache.ts";
 import { createTokenSource } from "./createTokenSource.ts";
 import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
@@ -21,8 +22,8 @@ import { sendHttpRequest } from "./sendHttpRequest.ts";
 /** The Key Vault REST API version the provider speaks. */
 const API_VERSION = "7.5";
 
-/** The secret id Key Vault returns: `<vault url>/secrets/<name>/<version>`. */
-const SECRET_ID_PATTERN = /\/secrets\/([A-Za-z0-9-]{1,127})\/([0-9A-Fa-f]{32})$/;
+/** The path of the secret id Key Vault returns: `/secrets/<name>/<version>`. */
+const SECRET_ID_PATH_PATTERN = /^\/secrets\/([A-Za-z0-9-]{1,127})\/([0-9A-Fa-f]{32})$/;
 
 /** The part of a secret read the provider uses. */
 const secretResponseSchema = z.object({
@@ -91,9 +92,11 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
       `${vault.url}/secrets/${reference.secret}/${reference.version ?? ""}?api-version=${API_VERSION}`,
       context.signal,
     );
-    if (response.status !== 200) throw keyVaultErrorOf(response.status, subject);
+    if (response.status !== 200) throw keyVaultErrorOf(response.status, response.body, subject);
     const parsed = secretResponseSchema.safeParse(response.body);
-    const id = parsed.success ? SECRET_ID_PATTERN.exec(parsed.data.id) : null;
+    const id = parsed.success
+      ? secretIdOf(parsed.data.id, `${reference.vault}.${azureClouds[config.cloud].vaultSuffix}`)
+      : null;
     if (
       !parsed.success ||
       id === null ||
@@ -159,4 +162,15 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
       };
     },
   };
+}
+
+/**
+ * The name and version in a secret id, when it is an id of the expected
+ * vault (`https://<vault>.<suffix>/secrets/<name>/<version>`); `null` for
+ * anything else, such as a secret of another vault.
+ */
+function secretIdOf(id: string, vaultHost: string): RegExpExecArray | null {
+  const url = URL.canParse(id) ? new URL(id) : undefined;
+  if (url?.protocol !== "https:" || url.host !== vaultHost.toLowerCase() || url.search !== "") return null;
+  return SECRET_ID_PATH_PATTERN.exec(url.pathname);
 }

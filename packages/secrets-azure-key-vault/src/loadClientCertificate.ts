@@ -11,7 +11,7 @@ const PRIVATE_KEY_PATTERN = /-----BEGIN (?:RSA )?PRIVATE KEY-----[\s\S]+?-----EN
 /**
  * Reads the certificate and RSA private key of `clientCertificate` auth
  * from one PEM text, checks that they belong together and computes the
- * thumbprints Entra ID matches the certificate by. Any problem is
+ * thumbprint Entra ID matches the certificate by. Any problem is
  * `invalid_config` without the PEM or the parser's message.
  */
 export function loadClientCertificate(pem: string): ClientCertificate {
@@ -35,7 +35,6 @@ export function loadClientCertificate(pem: string): ClientCertificate {
   }
   return {
     privateKey,
-    thumbprint: createHash("sha1").update(certificate.raw).digest("base64url"),
     thumbprintSha256: createHash("sha256").update(certificate.raw).digest("base64url"),
   };
 }
