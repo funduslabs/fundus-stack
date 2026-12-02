@@ -78,9 +78,12 @@ and refers to external ones.
   database login) is read with `readDynamicSecret`, so all fields share one
   lease. Only the tenant a lease was issued to may renew or revoke it: the
   provider remembers issued leases, and accepts an unknown lease only on a
-  path that is the tenant's own through a `{tenantId}` prefix. A lease's
-  reported expiry is capped at the expiry of the login token that issued
-  it.
+  path that is the tenant's own through a `{tenantId}` prefix. Live leases
+  are never dropped from that memory (issuing fails at `maxLeases`
+  instead), and a lease id Vault returns twice is refused, so a caching
+  proxy cannot hand one secret to two tenants. The reported expiry of a
+  lease the provider issued is capped at the expiry of the login token
+  that issued it.
 - **Errors carry no secrets.** Failures are `FundusError`s naming the
   reference (`secret_not_found`, `secret_field_missing`,
   `secret_forbidden`, `secret_provider_auth_failed`,

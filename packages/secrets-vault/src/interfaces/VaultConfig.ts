@@ -19,4 +19,6 @@ export interface VaultConfig {
   readonly cacheTtl: number;
   /** How long one request to Vault may take, in milliseconds. */
   readonly timeout: number;
+  /** Most live leases the provider tracks; issuing more fails until leases are revoked or end. */
+  readonly maxLeases: number;
 }

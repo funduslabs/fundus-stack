@@ -9,6 +9,9 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 /** A path prefix: segments ending in `/`, where `{tenantId}` stands for the tenant. */
 const PATH_PREFIX_PATTERN = /^(?:(?:[A-Za-z0-9_.~@+=-]|\{tenantId\})+\/)+$/;
 
+/** The longest timer Node.js accepts, in milliseconds (about 24.8 days). */
+const MAX_TIMER = 2_147_483_647;
+
 /** Where Kubernetes mounts the pod's service account token. */
 const SERVICE_ACCOUNT_TOKEN_FILE = "/var/run/secrets/kubernetes.io/serviceaccount/token";
 
@@ -38,6 +41,8 @@ const valueSchema = z.string().min(1);
  *     secret: { kind: kv, pathPrefix: "fundus/{tenantId}/" }
  *     database: { kind: dynamic }
  *   cacheTtl: 30s
+ *   timeout: 10s
+ *   maxLeases: 10000
  * ```
  */
 export const vaultConfigSchema: z.ZodType<VaultConfig, unknown> = z.object({
@@ -81,8 +86,9 @@ export const vaultConfigSchema: z.ZodType<VaultConfig, unknown> = z.object({
       }),
     )
     .refine((mounts) => Object.keys(mounts).length > 0, "At least one mount"),
-  cacheTtl: durationSchema.default(30_000),
-  timeout: durationSchema.default(10_000),
+  cacheTtl: durationSchema.refine((ms) => ms <= MAX_TIMER, "At most 24d").default(30_000),
+  timeout: durationSchema.refine((ms) => ms > 0 && ms <= MAX_TIMER, "Between 1ms and 24d").default(10_000),
+  maxLeases: z.number().int().positive().default(10_000),
 });
 
 /** Whether Vault may be reached at this address. */

@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createVaultSecretProvider, type VaultConfig, vaultConfigSchema } from "./index.ts";
 import type { FakeVaultAnswer } from "./interfaces/FakeVaultAnswer.ts";
 import type { FakeVaultRequest } from "./interfaces/FakeVaultRequest.ts";
@@ -114,6 +114,10 @@ describe("vaultConfigSchema", () => {
       expect(JSON.stringify(result.error)).not.toContain("s.secret-token");
     }
     expect(vaultConfigSchema.safeParse({ ...base, address: "http://localhost:8200" }).success).toBe(true);
+    expect(vaultConfigSchema.safeParse({ ...base, address: "https://v", timeout: "50d" }).success).toBe(
+      false,
+    );
+    expect(vaultConfigSchema.safeParse({ ...base, address: "https://v", timeout: "0s" }).success).toBe(false);
   });
 });
 
@@ -202,13 +206,13 @@ describe("createVaultSecretProvider against a fake Vault", () => {
       return kvAnswer({ a: `v${reads}` }, reads);
     });
     const provider = createVaultSecretProvider(
-      configFor(vault.address, { mounts: { secret: { kind: "kv" } }, cacheTtl: "200ms" }),
+      configFor(vault.address, { mounts: { secret: { kind: "kv" } }, cacheTtl: "2s" }),
     );
     const reference = { scheme: "vault", mount: "secret", path: "shared", field: "a" } as const;
     await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v1" });
     await expect(provider.resolve(reference, { tenantId: "ten_b" })).resolves.toMatchObject({ value: "v2" });
     await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v1" });
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 2100));
     await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v3" });
     expect(reads).toBe(3);
   });
@@ -401,5 +405,73 @@ describe("createVaultSecretProvider against a fake Vault", () => {
     expect((failure as Error).cause).toBeUndefined();
     expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.leaked");
     expect(vault.received).toHaveLength(0);
+  });
+
+  it("never hands out a lease Vault returned twice, e.g. from a caching proxy", async () => {
+    const vault = await fakeVault(() => ({
+      status: 200,
+      body: {
+        lease_id: "aws/creds/role/same",
+        lease_duration: 60,
+        renewable: true,
+        data: { access_key: "k" },
+      },
+    }));
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, { mounts: { aws: { kind: "dynamic" } } }),
+    );
+    const path = { mount: "aws", path: "creds/role" };
+    await expect(provider.readDynamicSecret(path, { tenantId: "ten_a" })).resolves.toMatchObject({
+      lease: { id: "aws/creds/role/same" },
+    });
+    await expect(provider.readDynamicSecret(path, { tenantId: "ten_b" })).rejects.toMatchObject({
+      code: "secret_provider_rejected",
+    });
+    await expect(
+      provider.revokeLease({ leaseId: "aws/creds/role/same" }, { tenantId: "ten_b" }),
+    ).rejects.toMatchObject({ code: "secret_forbidden" });
+  });
+
+  it("refuses to issue more leases than it can track, keeping the live ones manageable", async () => {
+    let issued = 0;
+    const vault = await fakeVault((request) => {
+      if (request.url === "/v1/sys/leases/revoke") return { status: 204 };
+      issued += 1;
+      return {
+        status: 200,
+        body: { lease_id: `aws/creds/role/${issued}`, lease_duration: 60, renewable: true, data: { k: "v" } },
+      };
+    });
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, { mounts: { aws: { kind: "dynamic" } }, maxLeases: 1 }),
+    );
+    const path = { mount: "aws", path: "creds/role" };
+    const { lease } = await provider.readDynamicSecret(path, { tenantId: "ten_a" });
+    await expect(provider.readDynamicSecret(path, { tenantId: "ten_b" })).rejects.toMatchObject({
+      code: "secret_provider_unavailable",
+    });
+    expect(issued).toBe(1);
+    await provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_a" });
+    await expect(provider.readDynamicSecret(path, { tenantId: "ten_b" })).resolves.toMatchObject({
+      lease: { id: "aws/creds/role/2" },
+    });
+  });
+
+  it("drops the transport error, which may quote a header", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("bad header X-Vault-Token: s.marker")));
+    try {
+      const provider = createVaultSecretProvider(configFor("http://127.0.0.1:1"));
+      const failure = await provider
+        .resolve(
+          { scheme: "vault", mount: "secret", path: "fundus/ten_a/x", field: "a" },
+          { tenantId: "ten_a" },
+        )
+        .catch((error: unknown) => error);
+      expect(failure).toMatchObject({ code: "secret_provider_unavailable" });
+      expect((failure as Error).cause).toBeUndefined();
+      expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.marker");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

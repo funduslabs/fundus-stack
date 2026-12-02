@@ -35,7 +35,8 @@ gateway:
       secret: { kind: kv, pathPrefix: "fundus/{tenantId}/" }
       database: { kind: dynamic }
     cacheTtl: 30s # KV values; 0s turns the cache off
-    timeout: 10s
+    timeout: 10s # per request, at most 24d
+    maxLeases: 10000 # live leases tracked; more fail until some end
 ```
 
 ```ts
@@ -101,9 +102,15 @@ revoke it. The provider remembers the leases it issued in memory; a lease
 it does not know (issued by another replica or before a restart) can be
 renewed or revoked only on a path that is the tenant's own through a
 `{tenantId}` prefix. On a path several tenants share, such leases simply
-end at their TTL. A lease's `expiresAt` is never later than the expiry of
-the login token that issued it, because Vault revokes a token's leases
-with the token.
+end at their TTL. For leases this provider issued, `expiresAt` is never
+later than the expiry of the login token that issued it, because Vault
+revokes a token's leases with the token; a renewal of an unknown lease
+reports Vault's lease duration only. Live leases are never dropped from
+memory: at `maxLeases` live leases, issuing fails with
+`secret_provider_unavailable` until leases are revoked or end. A lease id
+Vault returns twice (a caching Vault Agent or proxy in front of a dynamic
+mount) is refused, so one secret never reaches two tenants; do not cache
+dynamic secrets in an agent.
 
 The Vault policy needs `read` on the paths and `update` on
 `sys/leases/renew` and `sys/leases/revoke`.

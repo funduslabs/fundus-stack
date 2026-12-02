@@ -56,7 +56,7 @@ const leaseResponseSchema = z.object({
 export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvider {
   const client = createVaultClient(config);
   const cache = createKvCache(config.cacheTtl);
-  const leases = createLeaseBook();
+  const leases = createLeaseBook(config.maxLeases);
 
   /** Reads a KV v2 secret, from the cache when it is fresh. */
   async function readKv(reference: VaultSecretReference, context: SecretResolveContext): Promise<KvSecret> {
@@ -84,6 +84,16 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
   /** Issues a dynamic secret at an authorised path. */
   async function issue(input: DynamicSecretPath, context: SecretResolveContext): Promise<DynamicSecret> {
     const subject = `vault://${input.mount}/${input.path}`;
+    if (!leases.hasRoom()) {
+      throw new FundusError(
+        "secret_provider_unavailable",
+        "Too many live Vault leases; revoke unused ones.",
+        {
+          status: 503,
+          details: { subject, maxLeases: config.maxLeases },
+        },
+      );
+    }
     const response = await client.request({
       method: "GET",
       path: `${input.mount}/${encodeVaultPath(input.path)}`,
@@ -95,7 +105,16 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
     const { lease_id: id, lease_duration: seconds, renewable, data } = parsed.data;
     const { tokenExpiresAt } = response;
     const expiresAt = leaseEnd(seconds, tokenExpiresAt);
-    leases.remember(id, { tenantId: context.tenantId, expiresAt, tokenExpiresAt });
+    if (!leases.add(id, { tenantId: context.tenantId, expiresAt, tokenExpiresAt })) {
+      throw new FundusError(
+        "secret_provider_rejected",
+        `Vault returned a lease already issued for "${subject}".`,
+        {
+          status: 502,
+          details: { subject },
+        },
+      );
+    }
     return { data: stringFieldsOf(data ?? {}), lease: { id, renewable, expiresAt: new Date(expiresAt) } };
   }
 
@@ -182,7 +201,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
       const { lease_id: id, lease_duration: seconds, renewable } = parsed.data;
       const tokenExpiresAt = issued?.tokenExpiresAt;
       const expiresAt = leaseEnd(seconds, tokenExpiresAt);
-      if (issued !== undefined) leases.remember(id, { ...issued, expiresAt });
+      if (issued !== undefined) leases.update(id, { ...issued, expiresAt });
       return { id, renewable, expiresAt: new Date(expiresAt) };
     },
 

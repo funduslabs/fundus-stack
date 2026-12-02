@@ -1,26 +1,34 @@
 import type { IssuedLease } from "./interfaces/IssuedLease.ts";
 import type { LeaseBook } from "./interfaces/LeaseBook.ts";
 
-/** Most leases the book holds; the oldest entry goes first. */
-const MAX_ENTRIES = 10_000;
-
 /**
- * An in-memory book of issued leases. Ended leases are dropped as new ones
- * are added.
+ * An in-memory book of issued leases holding at most `maxLeases` live
+ * leases. A live lease is never dropped, so its tenant can always renew
+ * and revoke it; ended leases are dropped when room is needed.
  */
-export function createLeaseBook(): LeaseBook {
+export function createLeaseBook(maxLeases: number): LeaseBook {
   const leases = new Map<string, IssuedLease>();
+
+  /** Drops the leases that have ended. */
+  function dropEnded(): void {
+    const now = Date.now();
+    for (const [id, lease] of leases) {
+      if (lease.expiresAt <= now) leases.delete(id);
+    }
+  }
+
   return {
-    remember: (leaseId, lease) => {
-      const now = Date.now();
-      for (const [id, entry] of leases) {
-        if (entry.expiresAt <= now) leases.delete(id);
-      }
-      leases.delete(leaseId);
-      if (leases.size >= MAX_ENTRIES) {
-        const oldest = leases.keys().next();
-        if (oldest.done !== true) leases.delete(oldest.value);
-      }
+    hasRoom: () => {
+      if (leases.size >= maxLeases) dropEnded();
+      return leases.size < maxLeases;
+    },
+    add: (leaseId, lease) => {
+      const known = leases.get(leaseId);
+      if (known !== undefined && known.expiresAt > Date.now()) return false;
+      leases.set(leaseId, lease);
+      return true;
+    },
+    update: (leaseId, lease) => {
       leases.set(leaseId, lease);
     },
     find: (leaseId) => {
