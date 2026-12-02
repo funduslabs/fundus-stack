@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/manifest",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Schema and validation of fundus-manifest.json, the manifest every Fundus product serves.",
   "license": "Apache-2.0",
   "repository": {

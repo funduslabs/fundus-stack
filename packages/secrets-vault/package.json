@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/secrets-vault",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "HashiCorp Vault provider for @funduslabs/secrets: vault:// references to KV v2 secrets and dynamic secrets with leases, token, AppRole and Kubernetes auth.",
   "license": "Apache-2.0",
   "repository": {

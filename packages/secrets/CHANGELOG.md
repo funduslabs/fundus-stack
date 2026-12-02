@@ -1,5 +1,11 @@
 # @funduslabs/secrets
 
+## 0.2.0
+
+### Minor Changes
+
+- 13d6446: Vault references may pin a KV v2 version: `vault://<mount>/<path>?version=<n>#<field>` (`VaultSecretReference.version`). References without a version are unchanged.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/build",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Rsbuild and Module Federation presets for the Fundus host module-platform and the product remotes module-<slug>.",
   "license": "Apache-2.0",
   "repository": {
