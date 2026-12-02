@@ -95,16 +95,24 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
       | POST   | /api/platform/v1/webhook/deliveries/{garyDelivery}/redeliver          |
 
+  Scenario: New recovery codes for a user of another organization are not found
+    When "alice" sends POST "/api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/codes" to tenant "acme"
+    Then the resource of the other organization is not found
+    And the response is the error "not_found"
+
   Scenario Outline: The MFA apps of a user of another organization are not found
+    Given the request body is:
+      """
+      <body>
+      """
     When "alice" sends POST "<path>" to tenant "acme"
     Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
-      | path                                                                  |
-      | /api/platform/v1/organization/users/{gary.id}/mfa                     |
-      | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/codes   |
-      | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/verify  |
+      | path                                                                 | body                                                                                     |
+      | /api/platform/v1/organization/users/{gary.id}/mfa                    | { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Stolen" } } } |
+      | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/verify | { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }                   |
 
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:
