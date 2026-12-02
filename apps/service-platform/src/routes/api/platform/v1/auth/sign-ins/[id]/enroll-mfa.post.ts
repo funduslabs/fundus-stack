@@ -27,7 +27,7 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Enrol an authenticator app during sign-in",
     description:
-      "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+      "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -89,7 +89,12 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "public",
-    "x-fundus-events": ["mfa_factor.created", "operator_mfa_factor.created"],
+    "x-fundus-events": [
+      "mfa_factor.created",
+      "mfa_factor.deleted",
+      "operator_mfa_factor.created",
+      "operator_mfa_factor.deleted",
+    ],
   },
 });
 
@@ -101,7 +106,7 @@ export default defineHandler({
       servers: ["tenantHost", "baseHost"],
       security: [],
     }),
-    idempotency(),
+    idempotency({ replay: "conflict" }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: enrollSignInMfaResponse200Schema, headers: ["ETag"] },
     }),

@@ -65,6 +65,6 @@ Feature: The host loads the products a user may use
     Then the page shows "No products yet"
     And the stub product received no request below "/notes/module/"
 
-  Scenario: Without a session the host says so
+  Scenario: Without a session the host shows the sign-in
     When I open "/" of tenant "acme" in the browser
-    Then the page shows the heading "You are signed out"
+    Then the page shows the heading "Sign in to Fundus"

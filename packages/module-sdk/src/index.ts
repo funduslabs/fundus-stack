@@ -41,4 +41,5 @@ export { type CreateModuleRouteInput, createModuleRoute } from "./host/createMod
 export { type CreatePlatformInput, createPlatform } from "./host/createPlatform.ts";
 export { type CreatePlatformFetchOptions, createPlatformFetch } from "./host/createPlatformFetch.ts";
 export { isModuleRoutes } from "./defineRoutes.ts";
+export { isOwnOriginPath } from "./isOwnOriginPath.ts";
 export { PlatformProvider, type PlatformProviderProps } from "./PlatformContext.tsx";

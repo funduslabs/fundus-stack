@@ -16,6 +16,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
+    "@funduslabs/auth": "workspace:^",
     "@funduslabs/core": "workspace:^",
     "@funduslabs/module-sdk": "workspace:^",
     "@funduslabs/platform-sdk": "workspace:^",

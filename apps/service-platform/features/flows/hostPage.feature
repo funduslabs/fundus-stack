@@ -17,6 +17,14 @@ Feature: The host page on the tenant origin
     And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     And the response header "x-content-type-options" is "nosniff"
 
+  Scenario: The page binds the browser before its first sign-in request
+    When I send GET "/sign-in" to tenant "acme"
+    Then the response status is 200
+    And the response sets the cookie "fundus_browser" with "Path=/api/platform/v1/auth; HttpOnly; Secure; SameSite=Lax"
+    Given the request header "cookie" is "fundus_browser=known"
+    When I send GET "/sign-in" to tenant "acme"
+    Then the response sets no cookie "fundus_browser"
+
   Scenario: The page itself is served with its policy, also by name
     When I send GET "/index.html" to tenant "acme"
     Then the response status is 200

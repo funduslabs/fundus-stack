@@ -176,7 +176,10 @@ from `@funduslabs/config` and reads only its own section.
   sign-in by a one-time email code, authenticator-app MFA, invitations and
   break-glass admins (ADR G-0012). No passwords are stored. `AuthMethod`,
   `Session` and the `LoginScreen` steps follow it
-  ([ADR 0014](decisions/0014-passwordless-authmethod-and-loginscreen.md)). Users belong to a
+  ([ADR 0014](decisions/0014-passwordless-authmethod-and-loginscreen.md)). The screens are
+  pages of `module-platform`: `/sign-in` (back to `returnTo`, a same-origin
+  path), `/consent` of the OAuth authorization endpoint, `/invitations/accept`
+  and "My applications" (`/account/applications`). Users belong to a
   tenant; email addresses are unique per tenant. Further login methods are
   connectors that register as OIDC issuers through `AuthProvider`.
 - Browsers hold only an httpOnly session cookie. Machines use personal access

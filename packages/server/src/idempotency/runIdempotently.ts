@@ -9,7 +9,9 @@ import { replayResponse } from "./replayResponse.ts";
  * gets the stored response. The same key with a different request is `422`
  * `idempotency_key_reused`; a retry while the first still runs is `409`
  * `idempotency_key_in_use`. Failed requests are not stored, so they can be
- * retried.
+ * retried. With `replay: "conflict"` no response is kept, only that the
+ * request was answered: a retry is `409` `conflict` (for answers with
+ * credentials or secrets shown once).
  */
 export async function runIdempotently(input: IdempotentRunInput): Promise<Response> {
   const { store, storeKey, fingerprint } = input;
@@ -22,6 +24,10 @@ export async function runIdempotently(input: IdempotentRunInput): Promise<Respon
   });
   if (response.status < 200 || response.status >= 300) {
     await store.remove(storeKey);
+    return response;
+  }
+  if (input.replay === "conflict") {
+    await store.save(storeKey, { fingerprint, state: "completed", withheld: true, expiresAt });
     return response;
   }
   await store.save(storeKey, {
@@ -52,6 +58,13 @@ function answerFromStore(stored: IdempotencyRecord, fingerprint: string): Respon
       status: 409,
       details: { source: { header: "Idempotency-Key" } },
     });
+  }
+  if (stored.withheld === true) {
+    throw new FundusError(
+      "conflict",
+      "This request was already answered, and its answer is not kept. Read the current state.",
+      { status: 409, details: { source: { header: "Idempotency-Key" } } },
+    );
   }
   return replayResponse(stored);
 }

@@ -98,7 +98,21 @@ the same image `fundus-platform`.
    click may ask. When the answer to an acquisition is lost, its dialog
    stays open and sends the same request with the same key again.
 
-Sign-in and consent screens are separate pages of this app (planned).
+## Screens before the console
+
+Some addresses start without the console (`src/auth/`): they load no
+product and need no session to start, and leave with a full navigation, so
+the console starts afresh with the new session.
+
+| Path                          | Screen                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sign-in?returnTo=…`         | The `LoginScreen` of `@funduslabs/ui` on `/auth/sign-ins` (ADR 0014): email, 6-digit code, authenticator code or its first enrolment with recovery codes, then `returnTo` (a path of the own origin, else `/`). It never says whether an address exists. With a session it continues at once, unless `prompt=login`. A reload resumes the sign-in from `history.state`. |
+| `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint (ADR G-0012 §7.5): application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                |
+| `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                           |
+
+Any other address without a session shows the sign-in, which returns to it.
+"My applications" (`/account/applications`, from the user menu) lists the
+applications the user allowed to act as them and revokes them.
 
 ## Adding a screen of the platform
 
@@ -111,19 +125,20 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 
 ## Layout
 
-| Path                | Contents                                                                |
-| ------------------- | ----------------------------------------------------------------------- |
-| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events |
-| `src/bootstrap/`    | Reading the platform API and loading the products' remotes              |
-| `src/router/`       | Root and layout routes, the route tree, the host's own pages            |
-| `src/layout/`       | Shell, sidebar, product switcher, user menu                             |
-| `src/pages/`        | Home, organisation screens, product unavailable, not found, errors      |
-| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys        |
-| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                 |
-| `src/access/`       | Assigning roles and permissions                                         |
-| `src/organization/` | Organisation screens: products and licenses, applications               |
-| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page              |
-| `src/i18n/`         | The host's English and German texts                                     |
+| Path                | Contents                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                      |
+| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
+| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
+| `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
+| `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                     |
+| `src/pages/`        | Home, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
+| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |
+| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                      |
+| `src/access/`       | Assigning roles and permissions                                                              |
+| `src/organization/` | Organisation screens: products and licenses, applications                                    |
+| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
+| `src/i18n/`         | The host's English and German texts                                                          |
 
 ## Development
 
@@ -139,4 +154,5 @@ compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers o
 preset of `@funduslabs/build` strips cookies and credentials, as the
 platform does). The end-to-end features in `apps/service-platform`
 (`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
-the real service and a sample remote.
+the real service and a sample remote; `features/flows/signInScreens.feature`
+drives the sign-in, consent and invitation screens in Chromium (Playwright).

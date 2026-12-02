@@ -24,6 +24,29 @@ Feature: Verify the emailed code
     Then the response status is 200
     And the response value "/data/attributes/email" is "{alice.email}"
 
+  Scenario: A retried verification is not replayed with its session cookie
+    Given an organization "acme" with the owner "alice"
+    And I started a sign-in of "alice" to tenant "acme"
+    And "alice" receives a mail with the subject "Your sign-in code"
+    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And the request header "Idempotency-Key" is "verify-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
+    And the response status is 200
+    And the response header "cache-control" is "no-store"
+    Given the request header "Idempotency-Key" is "verify-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the response sets no cookie "fundus_session"
+
   Scenario: A user with an authenticator app needs its code next
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"

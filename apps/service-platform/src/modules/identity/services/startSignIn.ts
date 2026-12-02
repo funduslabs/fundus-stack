@@ -42,7 +42,8 @@ export async function startSignIn(context: RequestContext, input: StartSignInInp
         email,
         subjectId,
         status: "code_sent",
-        codeHash: subjectId === null ? null : codeHash,
+        // Also for an address that cannot sign in (never mailed), so verifying takes as long (ADR 0014 §6.2).
+        codeHash,
         attemptsRemaining: config.signIn.maxAttempts,
         resendsRemaining: config.signIn.maxResends,
         resendAvailableAt:

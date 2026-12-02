@@ -12,6 +12,8 @@ export interface IdempotencyRecord {
   readonly headers?: readonly (readonly [string, string])[];
   /** Body of the stored response. */
   readonly body?: string;
+  /** The response was not kept (it carried secrets); a retry is `409`. */
+  readonly withheld?: boolean;
   /** When the record is forgotten, in milliseconds since the epoch. */
   readonly expiresAt: number;
 }

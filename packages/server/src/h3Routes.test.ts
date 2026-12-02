@@ -144,6 +144,25 @@ function createApp(): H3 {
       },
     }),
   );
+  app.post(
+    "/secrets",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "createSecret" }),
+        createIdempotencyRouteMiddleware({
+          scopeOf: (event) => readRequestFields(event).clientAddress,
+          retentionOf: () => 60_000,
+          storeOf: () => application.idempotencyStore,
+          replay: "conflict",
+        }),
+        createResponseMiddleware({
+          responses: { "201": { contentType: "application/json", schema: z.object({ secret: z.string() }) } },
+          applicationOf,
+        }),
+      ],
+      handler: () => ({ status: 201, document: { secret: "shown-once" } }),
+    }),
+  );
   return app;
 }
 
@@ -288,5 +307,18 @@ describe("response middleware", () => {
     expect(first.headers.get("content-type")).toBe("application/json");
     expect(second.headers.get("cache-control")).toBe("no-store");
     expect(await second.json()).toEqual(await first.json());
+  });
+
+  it("never replays a response with secrets and answers the retry with 409", async () => {
+    const app = createApp();
+    const secretRequest = () =>
+      new Request("http://localhost/secrets", { method: "POST", headers: { "idempotency-key": "key-2" } });
+    const first = await app.fetch(secretRequest());
+    expect(first.status).toBe(201);
+    const second = await app.fetch(secretRequest());
+    expect(second.status).toBe(409);
+    const errors = await errorsOf(second);
+    expect(JSON.stringify(errors)).not.toContain("shown-once");
+    expect(errors).toMatchObject([{ code: "conflict" }]);
   });
 });

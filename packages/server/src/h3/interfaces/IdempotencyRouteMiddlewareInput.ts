@@ -11,4 +11,10 @@ export interface IdempotencyRouteMiddlewareInput {
   readonly retentionOf: (event: H3Event) => number;
   /** Where the responses are kept; every replica must share it. */
   readonly storeOf: (event: H3Event) => IdempotencyStore;
+  /**
+   * `response` (default) replays the stored response. `conflict` stores
+   * no response, for answers that carry credentials or secrets shown once:
+   * a retry is `409` `conflict`, and the client reads the current state.
+   */
+  readonly replay?: "response" | "conflict";
 }

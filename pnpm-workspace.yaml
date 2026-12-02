@@ -66,6 +66,7 @@ catalog:
   openapi-typescript: ^7.13.0
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
+  playwright: ^1.65.1
   postgres: ^4.1.1
   publint: ^0.3.25
   radix-ui: ^1.8.1

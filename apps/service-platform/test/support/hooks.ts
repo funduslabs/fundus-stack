@@ -8,6 +8,7 @@
 import { formatExchange } from "@funduslabs/testing";
 import { readFileSync } from "node:fs";
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
+import { closeRealBrowser } from "./browser/realBrowser.ts";
 import { cleanUpScenario } from "./cleanUpScenario.ts";
 import { initializeWorld } from "./initializeWorld.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
@@ -59,5 +60,6 @@ After({ timeout: 30_000 }, async function (this: PlatformWorld) {
 });
 
 AfterAll({ timeout: 60_000 }, async () => {
+  await closeRealBrowser();
   if (environment !== undefined) await stopEnvironment(environment);
 });

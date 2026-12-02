@@ -13,7 +13,8 @@
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "productsAndLicenses": "Products and licenses",
-    "applications": "Applications"
+    "applications": "Applications",
+    "myApplications": "My applications"
   },
   "home": {
     "title": "Welcome, {{name}}",
@@ -33,8 +34,6 @@
     "description": "There is nothing at this address, or you may not see it."
   },
   "startup": {
-    "signedOutTitle": "You are signed out",
-    "signedOutDescription": "Sign in again to continue.",
     "failedTitle": "The console could not start",
     "failedDescription": "The platform could not be reached. Try again in a moment.",
     "retry": "Try again"
@@ -426,5 +425,87 @@
     "clientId": "Client ID: {{id}}",
     "redirectsTo": "Redirects to {{hosts}}",
     "loadMoreFailed": "More applications could not be read."
+  },
+  "signIn": {
+    "productName": "Fundus",
+    "loading": "Signing in…",
+    "wrongCode": "That code is not correct. Check it and try again.",
+    "failed": "Too many wrong codes. Start again with your email address.",
+    "expired": "The code has expired. Start again with your email address.",
+    "gone": "This sign-in is no longer valid. Start again with your email address.",
+    "rateLimited": "Too many attempts. Wait a moment, then try again.",
+    "invalid": "Check your entry and try again.",
+    "unavailable": "The platform could not be reached. Try again in a moment.",
+    "recoveryCodesLostTitle": "Your authenticator app is set up",
+    "recoveryCodesLostDescription": "Its recovery codes could not be shown again. If you lose the app, an administrator of your organization can reset it.",
+    "continue": "Continue",
+    "retry": "Try again",
+    "titles": {
+      "signIn": "Sign in · Fundus",
+      "consent": "Allow access · Fundus",
+      "acceptInvitation": "Accept invitation · Fundus"
+    },
+    "signInAgain": "Sign in again to continue."
+  },
+  "consent": {
+    "loading": "Loading the request…",
+    "loadFailed": "The request could not be loaded. Reload the page to try again.",
+    "titleProduct": "Allow {{client}} to act as you in {{product}}?",
+    "descriptionProduct": "{{client}} can then do everything in {{product}} that you may do there, in your name.",
+    "titleSignIn": "Sign in to {{client}} with your account?",
+    "descriptionSignIn": "{{client}} learns who you are. It gets no access to your products.",
+    "application": "Application",
+    "product": "Product",
+    "returnsTo": "Returns to",
+    "website": "Website",
+    "shares": "{{client}} receives",
+    "claims": {
+      "openid": "Your user ID",
+      "profile": "Your name",
+      "email": "Your email address"
+    },
+    "trust": "Only allow applications you just connected yourself and trust.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "revokeHint": "You can withdraw this at any time under My applications.",
+    "leaving": "Returning to {{client}}…",
+    "decideFailed": "Your answer could not be saved. Try again.",
+    "goneTitle": "This request is no longer valid",
+    "decidedTitle": "This request was already answered",
+    "startAgain": "Start the connection again from the application."
+  },
+  "invitation": {
+    "title": "Join your organization",
+    "description": "You were invited to the platform of your organization. Tell us your name to accept.",
+    "displayName": "Your name",
+    "displayNameDescription": "Others in your organization see this name.",
+    "accept": "Accept invitation",
+    "invalid": "This invitation is invalid, has expired or was already used. Ask for a new invitation.",
+    "incompleteTitle": "This invitation link is incomplete",
+    "incompleteDescription": "Open the link from your invitation email again."
+  },
+  "myApplications": {
+    "title": "My applications",
+    "description": "Applications you allowed to act as you, such as AI assistants and code editors. Revoke any you no longer use.",
+    "application": "Application",
+    "access": "Access",
+    "actsIn": "Acts as you in {{product}}",
+    "signIn": "Signs you in",
+    "authorizedAt": "Allowed on",
+    "lastUsedAt": "Last used",
+    "never": "Never",
+    "actions": "Actions",
+    "blocked": "Blocked",
+    "revoke": "Revoke",
+    "revokeOne": "Revoke {{application}}",
+    "confirmTitle": "Revoke {{application}}?",
+    "confirmDescription": "{{application}} loses its access to every product at once. To use it again, you have to allow it again.",
+    "cancel": "Cancel",
+    "revoked": "{{application}} was revoked.",
+    "revokeFailed": "Revoking failed. Try again.",
+    "loadFailed": "Your applications could not be loaded. Reload the page to try again.",
+    "empty": "No applications yet",
+    "emptyDescription": "When you connect an application to a product, for example an AI assistant, it appears here.",
+    "more": "Show more"
   }
 }

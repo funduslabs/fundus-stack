@@ -10,7 +10,7 @@ import { toSignInResource } from "./toSignInResource.ts";
  * The response of a sign-in operation: the `sign-ins` document, the
  * enrolment secret or recovery codes in `meta` (shown once), the
  * interaction cookie of a new sign-in and the session cookie of a
- * completed one.
+ * completed one. Never cached (`Cache-Control: no-store`, ADR 0014 §6.3).
  */
 export function toSignInResult(context: RequestContext, input: SignInResultInput): OperationResult {
   const { outcome } = input;
@@ -22,6 +22,7 @@ export function toSignInResult(context: RequestContext, input: SignInResultInput
   const issued = outcome.issuedSession;
   return {
     status: input.status,
+    headers: { "cache-control": "no-store" },
     document: createResourceDocument({ resource, ...(Object.keys(meta).length > 0 ? { meta } : {}) }),
     cookies: [
       ...(outcome.interactionSecret === undefined

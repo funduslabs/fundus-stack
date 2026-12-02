@@ -25,6 +25,7 @@ export async function getSignInHandler(
   const resource = toSignInResource(context, { signIn: outcome.signIn, at: new Date() });
   return {
     status: 200,
+    headers: { "cache-control": "no-store" },
     document: createResourceDocument({
       resource: applySparseFieldsets({ resource, fieldsets: parseFieldsets(input.query) }),
     }),

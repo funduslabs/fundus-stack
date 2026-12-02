@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import type { Middleware } from "nitro/h3";
 import { isNormalizedPath } from "@funduslabs/manifest";
+import { readCookie, serializeCookie } from "@funduslabs/server";
+import { browserCookieName } from "../../modules/identity/index.ts";
+import { createOpaqueToken } from "../../shared/crypto/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { rawPathOf } from "../rawPathOf.ts";
 import { classifyHost } from "./classifyHost.ts";
@@ -100,8 +103,26 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
     "content-type": CONTENT_TYPES["html"] ?? "text/html",
     "cache-control": "no-store",
     "content-security-policy": CONTENT_SECURITY_POLICY,
+    ...browserCookieFor(context.request),
   });
 };
+
+/**
+ * A `fundus_browser` cookie for a browser that has none, sent only to the
+ * sign-in API: it binds the browser before its first sign-in request, so a
+ * retried answer is replayed to it alone (ADR 0014 §6.3).
+ */
+function browserCookieFor(request: Request): Record<string, string> {
+  if (readCookie(request, browserCookieName) !== undefined) return {};
+  return {
+    "set-cookie": serializeCookie({
+      name: browserCookieName,
+      value: createOpaqueToken(),
+      path: "/api/platform/v1/auth",
+      sameSite: "Lax",
+    }),
+  };
+}
 
 /** Whether a path names a regular file. */
 function isFile(path: string): boolean {

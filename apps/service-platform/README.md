@@ -190,6 +190,7 @@ No unit tests (ADR G-0013 §3): Cucumber features drive the built service
 through its public API.
 
 ```bash
+pnpm exec playwright install chromium   # once: the browser of the sign-in features
 pnpm test              # turbo builds first; needs Docker (Testcontainers)
 ```
 
@@ -237,7 +238,11 @@ the host (`features/flows/moduleHost.feature`) open the build of
 `module-platform` (turbo builds it before the features) in jsdom on the
 tenant origin, with `*.platform.test` resolved to 127.0.0.1 in the test
 process; the stub product serves the sample remote below
-`/notes/module/1.4.0/`. Checks the API cannot show (row-level security, keys, roles,
+`/notes/module/1.4.0/`. The sign-in, consent and invitation screens
+(`features/flows/signInScreens.feature`) run in Chromium (Playwright) on
+`https://<tenant>.platform.test:<port>`, because the session cookies are
+`Secure`; the test answers those requests from the service over HTTP, like
+a TLS-terminating proxy, and reads the codes from Mailpit. Checks the API cannot show (row-level security, keys, roles,
 outbox rows, the SpiceDB schema) inspect PostgreSQL and SpiceDB from `Then`
 steps (ADR G-0013 §3.8); scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
