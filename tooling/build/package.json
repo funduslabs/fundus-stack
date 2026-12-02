@@ -23,6 +23,7 @@
         "default": "./dist/index.js"
       }
     },
+    "access": "restricted",
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {

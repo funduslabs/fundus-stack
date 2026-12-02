@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
-import type { RsbuildConfig, RsbuildPlugin } from "@rsbuild/core";
+import { type ModuleFederationOptions, pluginModuleFederation } from "@module-federation/rsbuild-plugin";
+import type { RsbuildConfig, RsbuildPlugin, Rspack } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 
+import { checkFederationOptionsBeforeBuild } from "./federation.ts";
 import {
   REMOTE_MANIFEST_FILE,
   ROUTES_EXPOSE,
@@ -12,8 +13,8 @@ import {
   modulePublicPath,
   remoteName,
 } from "./names.ts";
+import { createPackageNameLookup } from "./packages.ts";
 import { remoteShared } from "./shared.ts";
-import { buildModuleResources } from "./stats.ts";
 import { bundledSingletons, remoteManifestViolations } from "./verify.ts";
 
 export interface RemotePresetOptions {
@@ -42,16 +43,21 @@ export function defineRemoteConfig(options: RemotePresetOptions, config: Rsbuild
     throw new Error(`Set the ${ROUTES_EXPOSE} module with the "routes" option.`);
   }
   const root = config.root ?? process.cwd();
-  const name = remoteName(slug);
   const publicPath = modulePublicPath(slug, version);
-  const allExposes = { [ROUTES_EXPOSE]: routes, ...exposes };
+  const federation = {
+    name: remoteName(slug),
+    exposes: { [ROUTES_EXPOSE]: routes, ...exposes },
+    shared: remoteShared(root),
+    manifest: { fileName: REMOTE_MANIFEST_FILE },
+    dts: false,
+  } satisfies ModuleFederationOptions;
 
   const fixed: RsbuildConfig = {
-    source: { entry: { index: { import: [], html: false } } },
     output: { target: "web", assetPrefix: publicPath },
-    dev: { assetPrefix: publicPath },
     // The platform proxies `/_modules/<slug>/<version>/` to the remote in
-    // development as in production, so the browser stays on one origin.
+    // development as in production, so the browser stays on one origin. That
+    // proxy carries no WebSocket, so the remote has no HMR or live reload.
+    dev: { assetPrefix: publicPath, hmr: false, liveReload: false },
     server: { base: publicPath.slice(0, -1), port, strictPort: true, cors: false },
   };
 
@@ -62,48 +68,83 @@ export function defineRemoteConfig(options: RemotePresetOptions, config: Rsbuild
     plugins: [
       pluginReact(),
       ...(config.plugins ?? []),
-      pluginModuleFederation({
-        name,
-        exposes: allExposes,
-        shared: remoteShared(root),
-        manifest: { fileName: REMOTE_MANIFEST_FILE },
-        dts: false,
-      }),
-      pluginFundusRemote(fixed, { name, publicPath, exposes: Object.keys(allExposes) }),
+      pluginModuleFederation(structuredClone(federation)),
+      pluginFundusRemote(fixed, federation, publicPath),
     ],
   };
 }
 
-interface ExpectedRemote {
+interface FixedFederation {
   name: string;
-  publicPath: string;
-  exposes: string[];
+  exposes: Record<string, string>;
+  shared: Record<string, { requiredVersion: string }>;
 }
 
-function pluginFundusRemote(fixed: RsbuildConfig, expected: ExpectedRemote): RsbuildPlugin {
+function pluginFundusRemote(
+  fixed: RsbuildConfig,
+  federation: ModuleFederationOptions & FixedFederation,
+  publicPath: string,
+): RsbuildPlugin {
+  const resources = new Set<string>();
+
   return {
     name: "fundus:remote",
     setup(api) {
       api.modifyRsbuildConfig({
         order: "post",
-        handler: (config, { mergeRsbuildConfig }) => mergeRsbuildConfig(config, fixed),
+        handler: (config, { mergeRsbuildConfig }) => {
+          const merged = mergeRsbuildConfig(config, fixed);
+          // Only the remote entry: no page or entry of its own.
+          merged.source = { ...merged.source, entry: { index: { import: [], html: false } } };
+          // The Module Federation plugin allows every origin on a remote's dev
+          // server and points the HMR client at it; the platform's proxy makes
+          // both unnecessary.
+          if (merged.server?.headers) delete merged.server.headers["Access-Control-Allow-Origin"];
+          if (merged.dev?.client) delete merged.dev.client.port;
+          return merged;
+        },
       });
 
-      api.onAfterBuild(({ stats }) => {
-        if (stats === undefined) return;
-        const bundled = bundledSingletons(buildModuleResources(stats));
+      checkFederationOptionsBeforeBuild(api, federation);
+
+      // Every module that enters the build, before concatenation merges them.
+      api.modifyRspackConfig((rspackConfig) => {
+        rspackConfig.plugins ??= [];
+        const collectResources: Rspack.RspackPluginInstance = {
+          apply(compiler) {
+            compiler.hooks.thisCompilation.tap("fundus:remote", (compilation) => {
+              compilation.hooks.finishModules.tap("fundus:remote", (modules) => {
+                for (const module of modules) {
+                  const resource = (module as { resource?: unknown }).resource;
+                  if (typeof resource === "string") resources.add(resource.split("?")[0] ?? resource);
+                }
+              });
+            });
+          },
+        };
+        rspackConfig.plugins.push(collectResources);
+      });
+
+      api.onAfterBuild(() => {
+        const bundled = bundledSingletons(resources, createPackageNameLookup());
+        resources.clear();
         if (bundled.length > 0) {
           throw new Error(
-            `The remote ${expected.name} bundles shared singletons it must take from the host: ${bundled.join(", ")}.`,
+            `The remote ${federation.name} bundles shared singletons it must take from the host: ${bundled.join(", ")}.`,
           );
         }
         const manifest: unknown = JSON.parse(
           readFileSync(join(api.context.distPath, REMOTE_MANIFEST_FILE), "utf8"),
         );
-        const violations = remoteManifestViolations(manifest, expected);
+        const violations = remoteManifestViolations(manifest, {
+          name: federation.name,
+          publicPath,
+          exposes: Object.keys(federation.exposes),
+          shared: federation.shared,
+        });
         if (violations.length > 0) {
           throw new Error(
-            `${REMOTE_MANIFEST_FILE} of ${expected.name} breaks the module contract: ${violations.join("; ")}.`,
+            `${REMOTE_MANIFEST_FILE} of ${federation.name} breaks the module contract: ${violations.join("; ")}.`,
           );
         }
       });

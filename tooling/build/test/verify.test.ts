@@ -1,28 +1,37 @@
 import { describe, expect, it } from "vitest";
 
-import { bundledSingletons, remoteManifestViolations } from "../src/verify.ts";
+import { bundledSingletons, federationOptionViolations, remoteManifestViolations } from "../src/verify.ts";
 
 describe("bundledSingletons", () => {
-  it("finds copies of singletons in the modules of a build", () => {
-    expect(
-      bundledSingletons([
-        "/repo/node_modules/.pnpm/react@19.3.1/node_modules/react/index.js",
-        String.raw`C:\repo\node_modules\@tanstack\react-query\build\index.js`,
-        "/repo/node_modules/.pnpm/react-dom@19.3.1/node_modules/react-dom/client.js",
-        "/repo/node_modules/@funduslabs/ui/dist/index.js",
-      ]),
-    ).toEqual(["@funduslabs/ui", "@tanstack/react-query", "react", "react-dom"]);
+  const packages: Record<string, string> = {
+    "/repo/node_modules/.pnpm/react@19.3.1/node_modules/react/index.js": "react",
+    "/repo/packages/ui/src/index.ts": "@funduslabs/ui",
+    "/repo/node_modules/react-is/index.js": "react-is",
+    "/repo/node_modules/@tanstack/router-core/dist/esm/index.js": "@tanstack/router-core",
+  };
+
+  it("names the singleton packages among the modules of a build", () => {
+    expect(bundledSingletons(Object.keys(packages), (file) => packages[file])).toEqual([
+      "@funduslabs/ui",
+      "react",
+    ]);
   });
 
-  it("ignores packages that are not shared, also those named like one", () => {
+  it("ignores modules outside any package", () => {
+    expect(bundledSingletons(["/repo/src/routes.tsx"], () => undefined)).toEqual([]);
+  });
+});
+
+describe("federationOptionViolations", () => {
+  it("reports every option that differs from the fixed one", () => {
     expect(
-      bundledSingletons([
-        "/repo/src/routes.tsx",
-        "/repo/node_modules/react-is/index.js",
-        "/repo/node_modules/@tanstack/router-core/dist/index.js",
-        "/repo/node_modules/@funduslabs/ui-extra/index.js",
-      ]),
-    ).toEqual([]);
+      federationOptionViolations(
+        { name: "fundus_sample", shared: { react: { requiredVersion: "^99.0.0" } }, dts: false },
+        { name: "fundus_sample", shared: { react: { requiredVersion: "^19.3.1" } }, dts: false },
+      ),
+    ).toEqual([
+      'shared is {"react":{"requiredVersion":"^99.0.0"}}, expected {"react":{"requiredVersion":"^19.3.1"}}',
+    ]);
   });
 });
 
@@ -31,6 +40,7 @@ describe("remoteManifestViolations", () => {
     name: "fundus_sample",
     publicPath: "/_modules/sample/1.0.0/",
     exposes: ["./routes", "./Tab"],
+    shared: { react: { requiredVersion: "^19.3.1" } },
   };
 
   it("accepts the manifest the preset emits", () => {
@@ -40,22 +50,33 @@ describe("remoteManifestViolations", () => {
           name: "fundus_sample",
           metaData: { publicPath: "/_modules/sample/1.0.0/" },
           exposes: [{ path: "./routes" }, { path: "./Tab" }],
+          shared: [{ name: "react", singleton: true, requiredVersion: "^19.3.1" }],
         },
         expected,
       ),
     ).toEqual([]);
   });
 
-  it("reports a changed name, public path or missing expose", () => {
+  it("reports a changed name, public path, missing expose or changed sharing", () => {
     expect(
       remoteManifestViolations(
-        { name: "sample", metaData: { publicPath: "auto" }, exposes: [{ path: "./Tab" }] },
+        {
+          name: "sample",
+          metaData: { publicPath: "auto" },
+          exposes: [{ path: "./Tab" }],
+          shared: [
+            { name: "react", singleton: false, requiredVersion: "^19.3.1" },
+            { name: "lodash", singleton: true, requiredVersion: "^4.0.0" },
+          ],
+        },
         expected,
       ),
     ).toEqual([
       "name is sample, expected fundus_sample",
       "publicPath is auto, expected /_modules/sample/1.0.0/",
       "./routes is not exposed",
+      "react is shared as singleton false with ^19.3.1, expected ^19.3.1",
+      "lodash is shared but is not a singleton of the module contract",
     ]);
   });
 });

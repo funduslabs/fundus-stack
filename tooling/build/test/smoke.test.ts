@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { cp, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { type Server, createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -64,6 +64,13 @@ async function createRemoteWithNewerReact(): Promise<string> {
 }
 
 const sampleRemote = { slug: "sample", version: "1.0.0", routes: "./src/routes.tsx" };
+/** The sample host only installs React. */
+const SAMPLE_HOST_LACKS = [
+  "@tanstack/react-router",
+  "@tanstack/react-query",
+  "@funduslabs/ui",
+  "@funduslabs/module-sdk",
+] as const;
 
 beforeAll(async () => {
   output = await mkdtemp(join(tmpdir(), "fundus-build-"));
@@ -71,7 +78,9 @@ beforeAll(async () => {
   await build("remote-newer-react", await createRemoteWithNewerReact(), (config) =>
     defineRemoteConfig(sampleRemote, config),
   );
-  await build("host", join(fixtures, "host"), (config) => defineHostConfig({}, config));
+  await build("host", join(fixtures, "host"), (config) =>
+    defineHostConfig({ optionalSingletons: SAMPLE_HOST_LACKS }, config),
+  );
 
   // The platform serves the host and, below /_modules/<slug>/<version>/, the remote's build.
   server = createServer(async (request, response) => {
@@ -99,6 +108,12 @@ afterAll(async () => {
 });
 
 describe("a sample remote in a sample host", () => {
+  it("emits the remote as mf-manifest.json and chunks only, without a page", async () => {
+    const files = await readdir(join(output, "remote"), { recursive: true });
+    expect(files).toContain("mf-manifest.json");
+    expect(files.filter((file) => file.endsWith(".html"))).toEqual([]);
+  });
+
   it("loads ./routes through the remote's mf-manifest.json and renders with the host's React", async () => {
     servedRemote = "remote";
     await withHost(async (dom, errors) => {

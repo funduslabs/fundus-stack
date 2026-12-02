@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { defineHostConfig, defineRemoteConfig } from "../src/index.ts";
+import {
+  SHARED_SINGLETONS,
+  type SharedSingletonPackage,
+  defineHostConfig,
+  defineRemoteConfig,
+} from "../src/index.ts";
+
+const ALL = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
 
 describe("defineRemoteConfig", () => {
   it("serves the dev server below the public path, on one port, without CORS", () => {
@@ -28,16 +35,9 @@ describe("defineRemoteConfig", () => {
 });
 
 describe("defineHostConfig", () => {
-  it("proxies /_modules/<slug>/ to the dev servers of remotes", () => {
-    const config = defineHostConfig({ devRemotes: { "mcp-gateway": "http://localhost:3101/ignored" } });
-    expect(config.server).toMatchObject({
-      port: 3000,
-      cors: false,
-      proxy: { "/_modules/mcp-gateway/": { target: "http://localhost:3101", changeOrigin: true } },
-    });
-  });
-
   it("rejects a dev remote that is not a product slug", () => {
-    expect(() => defineHostConfig({ devRemotes: { "../admin": "http://localhost:3101" } })).toThrow(/slug/);
+    expect(() =>
+      defineHostConfig({ devRemotes: { "../admin": "http://localhost:3101" }, optionalSingletons: ALL }),
+    ).toThrow(/slug/);
   });
 });

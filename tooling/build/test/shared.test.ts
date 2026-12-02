@@ -61,10 +61,22 @@ describe("shared singletons", () => {
   });
 
   it("lets the host provide the exact versions it is built with", () => {
-    expect(hostShared(project)).toMatchObject({
+    const shared = hostShared(project, [
+      "react-dom",
+      "@tanstack/react-query",
+      "@funduslabs/ui",
+      "@funduslabs/module-sdk",
+    ]);
+    expect(shared).toMatchObject({
       react: { singleton: true, strictVersion: true, version: "19.3.1", requiredVersion: "19.3.1" },
       "@tanstack/react-router": { version: "1.170.0", requiredVersion: "1.170.0" },
     });
-    expect(hostShared(project)).not.toHaveProperty("lodash");
+    expect(shared).not.toHaveProperty("lodash");
+  });
+
+  it("refuses a host that lacks a singleton not marked optional", () => {
+    expect(() => hostShared(project, ["@funduslabs/module-sdk"])).toThrow(
+      "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @funduslabs/ui.",
+    );
   });
 });

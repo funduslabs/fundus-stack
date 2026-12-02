@@ -62,9 +62,20 @@ export function remoteShared(root: string): Record<string, SharedEntry> {
 
 /**
  * Shared configuration of the host: it provides the exact versions it is built
- * with (a platform release pins them, ADR G-0016 §5.2).
+ * with (a platform release pins them, ADR G-0016 §5.2). Every singleton must be
+ * installed, except those listed in `optional`, so no remote fails later for
+ * a singleton the host forgot to provide.
  */
-export function hostShared(root: string): Record<string, SharedEntry> {
+export function hostShared(
+  root: string,
+  optional: readonly SharedSingletonPackage[] = [],
+): Record<string, SharedEntry> {
+  const missing = SHARED_SINGLETON_PACKAGES.filter(
+    (packageName) => !optional.includes(packageName) && installedVersion(root, packageName) === undefined,
+  );
+  if (missing.length > 0) {
+    throw new Error(`The host must provide every shared singleton; not installed: ${missing.join(", ")}.`);
+  }
   return sharedEntries(root, (version) => ({ version, requiredVersion: version }));
 }
 

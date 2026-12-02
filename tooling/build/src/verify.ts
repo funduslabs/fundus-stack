@@ -1,41 +1,63 @@
+import { isDeepStrictEqual } from "node:util";
+
 import { SHARED_SINGLETON_PACKAGES } from "./shared.ts";
 
-const escape = (value: string) => value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-
-const SINGLETON_PATH = new RegExp(
-  String.raw`/node_modules/(${SHARED_SINGLETON_PACKAGES.map(escape).join("|")})/`,
-);
+const singletonPackages = new Set<string>(SHARED_SINGLETON_PACKAGES);
 
 /**
  * Returns the shared singletons whose code was bundled into a remote, given
- * the resource paths of the modules in its build. A remote must contain no
- * copy of a singleton (ADR G-0016 §5.1, §8).
+ * the resource paths of the modules in its build and a lookup of the package
+ * a file belongs to. A remote must contain no copy of a singleton
+ * (ADR G-0016 §5.1, §8).
  */
-export function bundledSingletons(resources: Iterable<string>): string[] {
+export function bundledSingletons(
+  resources: Iterable<string>,
+  packageNameOf: (file: string) => string | undefined,
+): string[] {
   const found = new Set<string>();
   for (const resource of resources) {
-    const match = SINGLETON_PATH.exec(resource.replaceAll("\\", "/"));
-    if (match?.[1] !== undefined) found.add(match[1]);
+    const name = packageNameOf(resource);
+    if (name !== undefined && singletonPackages.has(name)) found.add(name);
   }
   return [...found].toSorted();
+}
+
+/**
+ * Compares the Module Federation options the build will run with against the
+ * ones the preset fixes, so a plugin cannot change them unnoticed (for example
+ * with `registerOptionsTransformer`). Returns the violations.
+ */
+export function federationOptionViolations(
+  actual: Record<string, unknown>,
+  expected: Record<string, unknown>,
+): string[] {
+  const violations: string[] = [];
+  for (const [option, value] of Object.entries(expected)) {
+    if (!isDeepStrictEqual(actual[option], value)) {
+      violations.push(`${option} is ${JSON.stringify(actual[option])}, expected ${JSON.stringify(value)}`);
+    }
+  }
+  return violations;
 }
 
 interface RemoteManifestExpectation {
   name: string;
   publicPath: string;
   exposes: string[];
+  shared: Record<string, { requiredVersion: string }>;
 }
 
 /**
- * Checks the emitted `mf-manifest.json` against what the preset fixes, so a
- * later plugin or config cannot change the remote name, the public path or
- * the `./routes` expose unnoticed (ADR G-0016 §3.1). Returns the violations.
+ * Checks the emitted `mf-manifest.json` against what the preset fixes: the
+ * remote name, the public path, the exposes and the shared singletons with
+ * their required versions (ADR G-0016 §3.1, §5). Returns the violations.
  */
 export function remoteManifestViolations(manifest: unknown, expected: RemoteManifestExpectation): string[] {
   const document = manifest as {
     name?: unknown;
     metaData?: { publicPath?: unknown };
     exposes?: { path?: unknown }[];
+    shared?: { name?: unknown; singleton?: unknown; requiredVersion?: unknown }[];
   };
   const violations: string[] = [];
   if (document.name !== expected.name) {
@@ -49,6 +71,17 @@ export function remoteManifestViolations(manifest: unknown, expected: RemoteMani
   const exposed = new Set((document.exposes ?? []).map((expose) => expose.path));
   for (const path of expected.exposes) {
     if (!exposed.has(path)) violations.push(`${path} is not exposed`);
+  }
+  for (const entry of document.shared ?? []) {
+    const name = String(entry.name);
+    const fixed = expected.shared[name];
+    if (fixed === undefined) {
+      violations.push(`${name} is shared but is not a singleton of the module contract`);
+    } else if (entry.singleton !== true || entry.requiredVersion !== fixed.requiredVersion) {
+      violations.push(
+        `${name} is shared as singleton ${String(entry.singleton)} with ${String(entry.requiredVersion)}, expected ${fixed.requiredVersion}`,
+      );
+    }
   }
   return violations;
 }

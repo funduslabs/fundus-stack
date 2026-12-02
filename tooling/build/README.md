@@ -35,20 +35,26 @@ override it (G-0016 §3.1):
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | Remote name  | `fundus_<namespace>` (`fundus_mcp_gateway`), from the slug; `platform` is reserved                                              |
 | Exposes      | `./routes` (`./src/routes.ts`, or the `routes` option) and the `exposes` for slot fills                                         |
-| Remote entry | `mf-manifest.json` at the root of `dist/`; no HTML page, no own entry                                                           |
+| Remote entry | `mf-manifest.json` at the root of `dist/`; no HTML page, entries of `config` are replaced                                       |
 | Public path  | `/_modules/<slug>/<version>/`, where the platform serves the build; the product image serves `dist/` below `/module/<version>/` |
 | Shared       | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version    |
 | Types        | No federated type generation: types stop at the module boundary (G-0011 §4.7)                                                   |
-| Dev server   | `server.base` is the public path, `strictPort`, CORS off; port 3001 or `port`                                                   |
+| Dev server   | `server.base` is the public path, `strictPort`, no CORS headers, no HMR or live reload; port 3001 or `port`                     |
 
 `config` is merged into the result (aliases, `source.define`, further
 plugins). The preset applies its fixed settings again in a late config hook
-(`order: "post"`), and `rsbuild build` fails when
+(`order: "post"`), and the build fails when
 
-- the build contains a copy of a shared singleton (for example a dependency
-  that imports `react` from its own `node_modules`), or
-- the emitted `mf-manifest.json` has another name or public path, or lacks an
-  expose.
+- the Module Federation options differ from the fixed ones when the compiler
+  is created (for example after a plugin's `registerOptionsTransformer`),
+- a module of a shared singleton entered the build, identified by the `name`
+  of the nearest `package.json` above its real path (a dependency with its own
+  copy of `react`, a linked workspace package), or
+- the emitted `mf-manifest.json` has another name or public path, lacks an
+  expose, or shares something else or in another version.
+
+The remote's dev server has no HMR or live reload: the host's proxy forwards
+plain HTTP only, so reload the page after a change.
 
 ## The host
 
@@ -58,6 +64,7 @@ import { defineHostConfig } from "@funduslabs/build";
 
 export default defineHostConfig({
   devRemotes: { "mcp-gateway": "http://localhost:3001" },
+  optionalSingletons: ["@funduslabs/module-sdk"], // until the package exists
 });
 ```
 
@@ -74,9 +81,15 @@ const routes = await loadRemote("fundus_mcp_gateway/routes");
 It provides every singleton in the exact version it is built with
 (`version` and `requiredVersion`), so a remote that needs a newer one fails to
 load instead of running against the wrong React. Its entry may import the
-singletons directly (`experiments.asyncStartup`). In development it proxies
-`/_modules/<slug>/` to each dev server in `devRemotes`, so the browser stays
-on one origin as in production. Port 3000 or `port`.
+singletons directly (`experiments.asyncStartup`). The configuration fails
+when a singleton is not installed, except those in `optionalSingletons`.
+
+In development it proxies `/_modules/<slug>/` to each dev server in
+`devRemotes`, so the browser stays on one origin as in production. Like the
+platform, the proxy forwards only `GET` and `HEAD` of normalized paths (no
+`.` or `..` segments, `//`, `\` or encoded `/`, `\`, `.`), drops `Cookie` and
+`Authorization`, follows no redirects and drops `Set-Cookie` of the remote.
+Port 3000 or `port`.
 
 ## Shared singletons
 
@@ -93,3 +106,6 @@ above the project root.
 serves them as the platform does and loads the page in jsdom: the remote's
 `./routes` renders with the host's React, and a remote built against a newer
 React than the host provides is refused by the Module Federation runtime.
+Further tests build remotes that bundle a singleton (nested and linked) or
+change the shared options and expect the build to fail, and start both dev
+servers to check CORS and what the host's proxy forwards.
