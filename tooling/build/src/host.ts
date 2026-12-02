@@ -1,8 +1,8 @@
 import { type ModuleFederationOptions, pluginModuleFederation } from "@module-federation/rsbuild-plugin";
-import type { ProxyOptions, RsbuildConfig, RsbuildPlugin } from "@rsbuild/core";
+import type { ProxyConfig, ProxyOptions, RsbuildConfig, RsbuildPlugin, ServerConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 
-import { checkFederationOptionsBeforeBuild } from "./federation.ts";
+import { checkFederationBeforeBuild } from "./federation.ts";
 import { HOST_NAME, assertProductSlug } from "./names.ts";
 import { type SharedSingletonPackage, hostShared } from "./shared.ts";
 
@@ -31,14 +31,14 @@ export interface HostPresetOptions {
 export function defineHostConfig(options: HostPresetOptions = {}, config: RsbuildConfig = {}): RsbuildConfig {
   const { port = 3000, devRemotes = {}, optionalSingletons = [] } = options;
   const root = config.root ?? process.cwd();
-  const proxy: ProxyOptions[] = Object.entries(devRemotes).map(([slug, target]) => {
+  const remotes = Object.entries(devRemotes).map(([slug, target]) => {
     assertProductSlug(slug);
-    return devRemoteProxy(slug, new URL(target).origin);
+    return { prefix: `/_modules/${slug}/`, target: new URL(target).origin };
   });
-  const fixed: RsbuildConfig = {
+  const fixed = {
     output: { target: "web", assetPrefix: "/" },
-    server: { port, strictPort: true, cors: false, proxy },
-  };
+    server: { port, strictPort: true, cors: false },
+  } satisfies RsbuildConfig;
   const federation = {
     name: HOST_NAME,
     remotes: {},
@@ -59,7 +59,7 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
       pluginReact(),
       ...(config.plugins ?? []),
       pluginModuleFederation(structuredClone(federation)),
-      pluginFundusHost(fixed, federation),
+      pluginFundusHost(fixed, federation, remotes),
     ],
   };
 }
@@ -67,29 +67,50 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
 /** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */
 const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
 
+interface DevRemote {
+  prefix: string;
+  target: string;
+}
+
 /**
- * Forwards module assets to a remote's dev server like the platform does:
- * `GET` and `HEAD` of normalized paths only, without cookies or
- * authorisation headers, and without letting the remote set cookies.
+ * Checks module asset requests before any built-in middleware (the proxy
+ * among them) sees them, like the platform does: only `GET` and `HEAD` of
+ * normalized paths, and without cookies or authorisation headers.
  */
-function devRemoteProxy(slug: string, target: string): ProxyOptions {
-  const prefix = `/_modules/${slug}/`;
+type ServerSetup = Extract<NonNullable<ServerConfig["setup"]>, (...args: never[]) => unknown>;
+
+function devRemoteGuard(remotes: DevRemote[]): ServerSetup {
+  return ({ server }) => {
+    server.middlewares.use((request, response, next) => {
+      const path = (request.url ?? "").split("?")[0] ?? "";
+      if (!remotes.some(({ prefix }) => path.startsWith(prefix))) {
+        next();
+        return;
+      }
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        response.writeHead(405, { allow: "GET, HEAD" }).end();
+        return;
+      }
+      if (NON_NORMALIZED_PATH.test(path)) {
+        response.writeHead(400).end();
+        return;
+      }
+      delete request.headers.cookie;
+      delete request.headers.authorization;
+      delete request.headers["proxy-authorization"];
+      next();
+    });
+  };
+}
+
+/** Forwards `/_modules/<slug>/` to a remote's dev server, which may not set cookies. */
+function devRemoteProxy({ prefix, target }: DevRemote): ProxyOptions {
   return {
     pathFilter: (path) => path.startsWith(prefix),
     target,
     changeOrigin: true,
     followRedirects: false,
-    bypass: (request) => {
-      const path = (request.url ?? "").split("?")[0] ?? "";
-      const allowed =
-        (request.method === "GET" || request.method === "HEAD") && !NON_NORMALIZED_PATH.test(path);
-      return allowed ? null : false;
-    },
     on: {
-      proxyReq: (proxyRequest) => {
-        proxyRequest.removeHeader("cookie");
-        proxyRequest.removeHeader("authorization");
-      },
       proxyRes: (proxyResponse) => {
         delete proxyResponse.headers["set-cookie"];
       },
@@ -97,18 +118,38 @@ function devRemoteProxy(slug: string, target: string): ProxyOptions {
   };
 }
 
+/** The proxy rules of `config` as a list, so the preset's rules can be appended once. */
+function proxyList(proxy: ProxyConfig | undefined): ProxyOptions[] {
+  if (proxy === undefined) return [];
+  if (Array.isArray(proxy)) return proxy;
+  return Object.entries(proxy).map(([context, value]) =>
+    typeof value === "string" ? { pathFilter: context, target: value } : { pathFilter: context, ...value },
+  );
+}
+
 function pluginFundusHost(
   fixed: RsbuildConfig,
   federation: ModuleFederationOptions & { name: string },
+  remotes: DevRemote[],
 ): RsbuildPlugin {
   return {
     name: "fundus:host",
     setup(api) {
       api.modifyRsbuildConfig({
         order: "post",
-        handler: (config, { mergeRsbuildConfig }) => mergeRsbuildConfig(config, fixed),
+        handler: (config, { mergeRsbuildConfig }) => {
+          const merged = mergeRsbuildConfig(config, fixed);
+          if (remotes.length > 0) {
+            merged.server = {
+              ...merged.server,
+              proxy: [...proxyList(merged.server?.proxy), ...remotes.map(devRemoteProxy)],
+              setup: [devRemoteGuard(remotes), ...[merged.server?.setup ?? []].flat()],
+            };
+          }
+          return merged;
+        },
       });
-      checkFederationOptionsBeforeBuild(api, federation);
+      checkFederationBeforeBuild(api, federation);
     },
   };
 }

@@ -42,14 +42,17 @@ override it (G-0016 §3.1):
 | Dev server   | `server.base` is the public path, `strictPort`, no CORS headers, no HMR or live reload; port 3001 or `port`                     |
 
 `config` is merged into the result (aliases, `source.define`, further
-plugins). The preset applies its fixed settings again in a late config hook
-(`order: "post"`), and the build fails when
+plugins). The preset applies its fixed settings again in late config hooks
+(`order: "post"`, globally and per environment, so `environments.<name>`
+cannot override them either), and the build fails when
 
-- the Module Federation options differ from the fixed ones when the compiler
-  is created (for example after a plugin's `registerOptionsTransformer`),
-- a module of a shared singleton entered the build, identified by the `name`
-  of the nearest `package.json` above its real path (a dependency with its own
-  copy of `react`, a linked workspace package), or
+- the final Rspack config has another federation, container or sharing
+  plugin than the preset's, or the preset's plugin runs with other options
+  (for example after a plugin's `registerOptionsTransformer`),
+- an emitted chunk contains a module of a shared singleton, also inside a
+  concatenated module, identified by the `name` of the nearest `package.json`
+  above its real path (a dependency with its own copy of `react`, a linked
+  workspace package); a copy that tree shaking removed does not count, or
 - the emitted `mf-manifest.json` has another name or public path, lacks an
   expose, or shares something else or in another version.
 
@@ -86,9 +89,11 @@ when a singleton is not installed, except those in `optionalSingletons`.
 
 In development it proxies `/_modules/<slug>/` to each dev server in
 `devRemotes`, so the browser stays on one origin as in production. Like the
-platform, the proxy forwards only `GET` and `HEAD` of normalized paths (no
-`.` or `..` segments, `//`, `\` or encoded `/`, `\`, `.`), drops `Cookie` and
-`Authorization`, follows no redirects and drops `Set-Cookie` of the remote.
+platform, it forwards only `GET` and `HEAD` (others get `405`) of normalized
+paths (no `.` or `..` segments, `//`, `\` or encoded `/`, `\`, `.`; others get
+`400`). A middleware that runs before the proxy removes `Cookie`,
+`Authorization` and `Proxy-Authorization`; the proxy follows no redirects and
+drops `Set-Cookie` of the remote. Proxy rules of `config` are kept.
 Port 3000 or `port`.
 
 ## Shared singletons
@@ -107,5 +112,6 @@ serves them as the platform does and loads the page in jsdom: the remote's
 `./routes` renders with the host's React, and a remote built against a newer
 React than the host provides is refused by the Module Federation runtime.
 Further tests build remotes that bundle a singleton (nested and linked) or
-change the shared options and expect the build to fail, and start both dev
-servers to check CORS and what the host's proxy forwards.
+change the shared options and expect the build to fail, one whose copy is
+tree-shaken and expect it to pass, check environment overrides, and start
+both dev servers to check CORS and what the host's proxy forwards.

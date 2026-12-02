@@ -23,9 +23,10 @@ export function bundledSingletons(
 }
 
 /**
- * Compares the Module Federation options the build will run with against the
+ * Compares the options a Module Federation plugin will run with against the
  * ones the preset fixes, so a plugin cannot change them unnoticed (for example
- * with `registerOptionsTransformer`). Returns the violations.
+ * with `registerOptionsTransformer`). Exposes are compared by their import,
+ * because the plugin normalizes them in place. Returns the violations.
  */
 export function federationOptionViolations(
   actual: Record<string, unknown>,
@@ -33,11 +34,27 @@ export function federationOptionViolations(
 ): string[] {
   const violations: string[] = [];
   for (const [option, value] of Object.entries(expected)) {
-    if (!isDeepStrictEqual(actual[option], value)) {
+    const [left, right] =
+      option === "exposes"
+        ? [canonicalExposes(actual[option]), canonicalExposes(value)]
+        : [actual[option], value];
+    if (!isDeepStrictEqual(left, right)) {
       violations.push(`${option} is ${JSON.stringify(actual[option])}, expected ${JSON.stringify(value)}`);
     }
   }
   return violations;
+}
+
+function canonicalExposes(exposes: unknown): unknown {
+  if (exposes === null || typeof exposes !== "object" || Array.isArray(exposes)) return exposes;
+  return Object.fromEntries(
+    Object.entries(exposes).map(([key, value]) => [
+      key,
+      typeof value === "object" && value !== null && "import" in value
+        ? [value.import].flat()
+        : [value].flat(),
+    ]),
+  );
 }
 
 interface RemoteManifestExpectation {

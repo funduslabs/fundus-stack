@@ -5,7 +5,7 @@ import { type ModuleFederationOptions, pluginModuleFederation } from "@module-fe
 import type { RsbuildConfig, RsbuildPlugin, Rspack } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 
-import { checkFederationOptionsBeforeBuild } from "./federation.ts";
+import { checkFederationBeforeBuild } from "./federation.ts";
 import {
   REMOTE_MANIFEST_FILE,
   ROUTES_EXPOSE,
@@ -52,19 +52,21 @@ export function defineRemoteConfig(options: RemotePresetOptions, config: Rsbuild
     dts: false,
   } satisfies ModuleFederationOptions;
 
-  const fixed: RsbuildConfig = {
+  const fixed = {
+    source: { entry: { index: { import: [], html: false } } },
     output: { target: "web", assetPrefix: publicPath },
     // The platform proxies `/_modules/<slug>/<version>/` to the remote in
     // development as in production, so the browser stays on one origin. That
     // proxy carries no WebSocket, so the remote has no HMR or live reload.
     dev: { assetPrefix: publicPath, hmr: false, liveReload: false },
     server: { base: publicPath.slice(0, -1), port, strictPort: true, cors: false },
-  };
+  } satisfies RsbuildConfig;
 
   return {
     ...config,
     root,
     server: { ...config.server, ...fixed.server },
+    dev: { ...config.dev, ...fixed.dev },
     plugins: [
       pluginReact(),
       ...(config.plugins ?? []),
@@ -81,7 +83,7 @@ interface FixedFederation {
 }
 
 function pluginFundusRemote(
-  fixed: RsbuildConfig,
+  fixed: RsbuildConfig & Required<Pick<RsbuildConfig, "source" | "output" | "dev" | "server">>,
   federation: ModuleFederationOptions & FixedFederation,
   publicPath: string,
 ): RsbuildPlugin {
@@ -93,32 +95,49 @@ function pluginFundusRemote(
       api.modifyRsbuildConfig({
         order: "post",
         handler: (config, { mergeRsbuildConfig }) => {
-          const merged = mergeRsbuildConfig(config, fixed);
-          // Only the remote entry: no page or entry of its own.
-          merged.source = { ...merged.source, entry: { index: { import: [], html: false } } };
+          const merged = mergeRsbuildConfig(config, { server: fixed.server });
           // The Module Federation plugin allows every origin on a remote's dev
-          // server and points the HMR client at it; the platform's proxy makes
-          // both unnecessary.
-          if (merged.server?.headers) delete merged.server.headers["Access-Control-Allow-Origin"];
-          if (merged.dev?.client) delete merged.dev.client.port;
+          // server; the platform's proxy makes that unnecessary.
+          const headers = merged.server?.headers;
+          for (const name of Object.keys(headers ?? {})) {
+            if (name.toLowerCase().startsWith("access-control-")) delete headers?.[name];
+          }
           return merged;
         },
       });
 
-      checkFederationOptionsBeforeBuild(api, federation);
+      // Per environment, after `environments.<name>` overrides are merged.
+      api.modifyEnvironmentConfig({
+        order: "post",
+        handler: (config, { mergeEnvironmentConfig }) => {
+          const merged = mergeEnvironmentConfig(config, {
+            output: fixed.output,
+            dev: fixed.dev,
+          });
+          // Only the remote entry: no page or entry of its own.
+          merged.source.entry = { index: { import: [], html: false } };
+          // No HMR client pointing at the remote's own port.
+          merged.dev.client = { ...merged.dev.client, port: "" };
+          return merged;
+        },
+      });
 
-      // Every module that enters the build, before concatenation merges them.
+      checkFederationBeforeBuild(api, federation);
+
+      // The modules in the emitted chunks, also those inside concatenated modules.
       api.modifyRspackConfig((rspackConfig) => {
         rspackConfig.plugins ??= [];
         const collectResources: Rspack.RspackPluginInstance = {
           apply(compiler) {
-            compiler.hooks.thisCompilation.tap("fundus:remote", (compilation) => {
-              compilation.hooks.finishModules.tap("fundus:remote", (modules) => {
-                for (const module of modules) {
-                  const resource = (module as { resource?: unknown }).resource;
-                  if (typeof resource === "string") resources.add(resource.split("?")[0] ?? resource);
-                }
-              });
+            compiler.hooks.afterEmit.tap("fundus:remote", (compilation) => {
+              const collect = (module: unknown) => {
+                const { resource, modules } = module as { resource?: unknown; modules?: unknown };
+                if (typeof resource === "string") resources.add(resource.split("?")[0] ?? resource);
+                if (Array.isArray(modules)) modules.forEach(collect);
+              };
+              for (const chunk of compilation.chunks) {
+                compilation.chunkGraph.getChunkModules(chunk).forEach(collect);
+              }
             });
           },
         };

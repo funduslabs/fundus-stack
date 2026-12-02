@@ -22,20 +22,36 @@ async function writeFiles(root: string, files: Record<string, string>) {
 }
 
 const uiPackage = {
-  "package.json": JSON.stringify({ name: "@funduslabs/ui", version: "0.1.0", main: "index.js" }),
-  "index.js": "export const button = 'ui';\n",
+  "package.json": JSON.stringify({
+    name: "@funduslabs/ui",
+    version: "0.1.0",
+    main: "index.js",
+    sideEffects: false,
+  }),
+  "index.js":
+    "export function button(label) {\n  return globalThis.document?.createElement('button') ?? label;\n}\n",
 };
 
 /**
  * A remote whose own dependency `lib` imports `@funduslabs/ui`, which the
  * remote does not install itself, so the preset cannot share it.
  */
-async function remoteWithTransitiveUi(name: string, linkUi: boolean): Promise<string> {
+async function remoteWithTransitiveUi(
+  name: string,
+  linkUi: boolean,
+  routes = "import { button } from 'lib';\nexport default { button: () => button('ok') };\n",
+): Promise<string> {
   const root = join(scratch, name);
   await writeFiles(root, {
-    "src/routes.ts": "import { button } from 'lib';\nexport default { button };\n",
-    "node_modules/lib/package.json": JSON.stringify({ name: "lib", version: "1.0.0", main: "index.js" }),
-    "node_modules/lib/index.js": "export { button } from '@funduslabs/ui';\n",
+    "src/routes.ts": routes,
+    "node_modules/lib/package.json": JSON.stringify({
+      name: "lib",
+      version: "1.0.0",
+      main: "index.js",
+      sideEffects: false,
+    }),
+    "node_modules/lib/index.js":
+      "export { button } from '@funduslabs/ui';\nexport const version = '1.0.0';\n",
   });
   const nested = join(root, "node_modules/lib/node_modules/@funduslabs/ui");
   if (linkUi) {
@@ -81,6 +97,41 @@ describe("the remote build", () => {
     );
   });
 
+  it("passes when the only import of the copy is removed by tree shaking", async () => {
+    const root = await remoteWithTransitiveUi(
+      "tree-shaken",
+      false,
+      "import { version } from 'lib';\nexport default { version };\n",
+    );
+    await expect(buildRemote(root)).resolves.toBeUndefined();
+  });
+
+  it("replaces entries and dev reloading set for an environment", async () => {
+    const root = join(scratch, "environment");
+    await writeFiles(root, { "src/routes.ts": "export default {};\n", "src/page.ts": "export {};\n" });
+    const rsbuild = await createRsbuild({
+      cwd: root,
+      rsbuildConfig: defineRemoteConfig(
+        { slug: "sample", version: "1.0.0", routes: "./src/routes.ts" },
+        {
+          root,
+          environments: {
+            web: {
+              source: { entry: { page: "./src/page.ts" } },
+              dev: { hmr: true, liveReload: true },
+              output: { assetPrefix: "/elsewhere/" },
+            },
+          },
+        },
+      ),
+    });
+    await rsbuild.initConfigs();
+    const { web } = rsbuild.getNormalizedConfig().environments;
+    expect(Object.keys(web?.source.entry ?? {})).toEqual(["index"]);
+    expect(web?.dev).toMatchObject({ hmr: false, liveReload: false, assetPrefix: "/_modules/sample/1.0.0/" });
+    expect(web?.output.assetPrefix).toBe("/_modules/sample/1.0.0/");
+  });
+
   it("fails when a plugin changes the shared singletons", async () => {
     const root = join(scratch, "tampered");
     await writeFiles(root, {
@@ -100,7 +151,7 @@ describe("the remote build", () => {
       },
     };
     await expect(buildRemote(root, [tamper])).rejects.toThrow(
-      /Module Federation options of fundus_sample break the module contract: shared is/,
+      /Module Federation of fundus_sample breaks the module contract: shared is/,
     );
   });
 });

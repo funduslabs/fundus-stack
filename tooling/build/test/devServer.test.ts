@@ -32,18 +32,7 @@ function sendRaw(method: string, path: string): Promise<number | undefined> {
   });
 }
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address();
-  await new Promise((resolve) => server.close(resolve));
-  if (address === null || typeof address === "string") throw new Error("No port.");
-  return address.port;
-}
-
 beforeAll(async () => {
-  [remotePort, hostPort] = [await freePort(), await freePort()];
-
   // Stands in for a remote's dev server and records what the host forwards.
   const upstream: Server = createServer((request, response) => {
     received.push({ method: request.method, url: request.url, headers: request.headers });
@@ -59,11 +48,12 @@ beforeAll(async () => {
   const remote = await createRsbuild({
     cwd: remoteRoot,
     rsbuildConfig: defineRemoteConfig(
-      { slug: "sample", version: "1.0.0", routes: "./src/routes.tsx", port: remotePort },
+      { slug: "sample", version: "1.0.0", routes: "./src/routes.tsx", port: 0 },
       { root: remoteRoot, mode: "development", server: { host: "127.0.0.1" } },
     ),
   });
   const remoteServer = await remote.startDevServer();
+  remotePort = remoteServer.port;
   closers.push(() => remoteServer.server.close());
 
   const hostRoot = `${fixtures}host`;
@@ -71,7 +61,7 @@ beforeAll(async () => {
     cwd: hostRoot,
     rsbuildConfig: defineHostConfig(
       {
-        port: hostPort,
+        port: 0,
         devRemotes: { sample: `http://127.0.0.1:${upstreamPort}` },
         optionalSingletons: [
           "@tanstack/react-router",
@@ -84,6 +74,7 @@ beforeAll(async () => {
     ),
   });
   const hostServer = await host.startDevServer();
+  hostPort = hostServer.port;
   closers.push(() => hostServer.server.close());
 }, 120_000);
 
@@ -118,14 +109,21 @@ describe("the host's dev server", () => {
   });
 
   it.each([
-    ["POST", "/_modules/sample/1.0.0/mf-manifest.json"],
-    ["GET", "/_modules/sample/1.0.0/%2e%2e/secret.json"],
-    ["GET", "/_modules/sample/1.0.0//mf-manifest.json"],
-    ["GET", "/_modules/sample/1.0.0/../../other/1.0.0/mf-manifest.json"],
-    ["GET", String.raw`/_modules/sample/1.0.0/..\secret.json`],
-  ])("does not forward %s %s", async (method, path) => {
+    ["POST", "/_modules/sample/1.0.0/mf-manifest.json", 405],
+    ["GET", "/_modules/sample/1.0.0/%2e%2e/secret.json", 400],
+    ["GET", "/_modules/sample/1.0.0//mf-manifest.json", 400],
+    ["GET", "/_modules/sample/1.0.0/../../other/1.0.0/mf-manifest.json", 400],
+    ["GET", String.raw`/_modules/sample/1.0.0/..\secret.json`, 400],
+  ])("refuses %s %s with %i without forwarding it", async (method, path, status) => {
     received.length = 0;
-    await sendRaw(method, path);
+    expect(await sendRaw(method, path)).toBe(status);
     expect(received).toEqual([]);
+  });
+
+  it("leaves other routes to the host", async () => {
+    await sendRaw("POST", "/_modules/sample/1.0.0/mf-manifest.json");
+    const response = await fetch(`http://127.0.0.1:${hostPort}/`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
   });
 });
