@@ -1,0 +1,19 @@
+import { FundusError } from "@funduslabs/core";
+
+/** `<prefix>.<name>` or `<prefix>.*`, the names of ADR G-0014. */
+const EVENT_TYPE_PATTERN = /^[a-z][a-z0-9_]*\.(?:\*|[a-z][a-z0-9_]*)$/u;
+
+/** Refuses anything but one event type or a `<prefix>.*` wildcard. */
+export function assertEventTypePattern(pattern: string): void {
+  if (typeof pattern !== "string" || !EVENT_TYPE_PATTERN.test(pattern)) {
+    throw new FundusError(
+      "bad_request",
+      `useEvents takes one event type or a "<prefix>.*" wildcard, not ${JSON.stringify(pattern)}.`,
+    );
+  }
+}
+
+/** Whether `type` is the event type `pattern` names or lies below its wildcard. */
+export function matchesEventType(pattern: string, type: string): boolean {
+  return pattern.endsWith(".*") ? type.startsWith(pattern.slice(0, -1)) : type === pattern;
+}

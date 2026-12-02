@@ -64,13 +64,8 @@ async function createRemoteWithNewerReact(): Promise<string> {
 }
 
 const sampleRemote = { slug: "sample", version: "1.0.0", routes: "./src/routes.tsx" };
-/** The sample host only installs React. */
-const SAMPLE_HOST_LACKS = [
-  "@tanstack/react-router",
-  "@tanstack/react-query",
-  "@funduslabs/ui",
-  "@funduslabs/module-sdk",
-] as const;
+/** The sample host installs every singleton but the design system. */
+const SAMPLE_HOST_LACKS = ["@funduslabs/ui"] as const;
 
 beforeAll(async () => {
   output = await mkdtemp(join(tmpdir(), "fundus-build-"));
@@ -114,15 +109,16 @@ describe("a sample remote in a sample host", () => {
     expect(files.filter((file) => file.endsWith(".html"))).toEqual([]);
   });
 
-  it("loads ./routes through the remote's mf-manifest.json and renders with the host's React", async () => {
+  it("loads ./routes through the remote's mf-manifest.json and renders it with the host's singletons", async () => {
     servedRemote = "remote";
     await withHost(async (dom, errors) => {
       const page = await waitFor(
         () => dom.window.document.querySelector("[data-testid=remote-page]"),
         () => JSON.stringify({ smoke: dom.window.fundusSmoke, errors }),
       );
-      expect(page.textContent).toBe("Hello from fundus_sample");
-      expect(dom.window.fundusSmoke).toEqual({ sameReact: true });
+      // usePlatform() and the lazily loaded German resources of the remote, through the host's module-sdk.
+      expect(page.textContent).toBe("Hallo Ada von fundus_sample");
+      expect(dom.window.fundusSmoke).toEqual({ mounted: true });
       expect(errors).toEqual([]);
     });
   }, 30_000);
@@ -136,7 +132,7 @@ describe("a sample remote in a sample host", () => {
       );
       expect(smoke).toMatchObject({
         error: expect.stringMatching(
-          /Version 19\.\d+\.\d+ .* shared singleton module react does not satisfy .* \^99\.0\.0/,
+          /Version 19\.\d+\.\d+ .* shared singleton module react(?:\/jsx-runtime)? does not satisfy .* \^99\.0\.0/,
         ),
       });
       expect(dom.window.document.querySelector("[data-testid=remote-page]")).toBeNull();
@@ -154,9 +150,11 @@ async function withHost(check: (dom: JSDOM, errors: string[]) => Promise<void>):
     resources: "usable",
     pretendToBeVisual: true,
     virtualConsole,
-    // jsdom has no fetch; the Module Federation runtime fetches mf-manifest.json with it.
+    // jsdom has no fetch; the Module Federation runtime fetches mf-manifest.json with it,
+    // and TanStack Router checks for Response objects and restores the scroll position.
     beforeParse(window) {
       window.fetch = (input, init) => fetch(new URL(String(input), window.location.href), init);
+      Object.assign(window, { Response, Request, Headers, scrollTo: () => {} });
     },
   });
   try {

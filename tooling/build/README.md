@@ -67,7 +67,6 @@ import { defineHostConfig } from "@funduslabs/build";
 
 export default defineHostConfig({
   devRemotes: { "mcp-gateway": "http://localhost:3001" },
-  optionalSingletons: ["@funduslabs/module-sdk"], // until the package exists
 });
 ```
 
@@ -86,6 +85,9 @@ It provides every singleton in the exact version it is built with
 load instead of running against the wrong React. Its entry may import the
 singletons directly (`experiments.asyncStartup`). The configuration fails
 when a singleton is not installed, except those in `optionalSingletons`.
+Module Federation provides only the singletons the host's build imports, so
+the host imports `@funduslabs/module-sdk` itself (its host helpers
+`createPlatform` and `createModuleRoute` are in the root entry for that).
 
 In development it proxies `/_modules/<slug>/` to each dev server in
 `devRemotes`, so the browser stays on one origin as in production. Like the
@@ -109,8 +111,10 @@ above the project root.
 
 `pnpm test` builds a sample remote and a sample host from `test/fixtures/`,
 serves them as the platform does and loads the page in jsdom: the remote's
-`./routes` renders with the host's React, and a remote built against a newer
-React than the host provides is refused by the Module Federation runtime.
+`./routes` is a `defineRoutes` result of the host's `@funduslabs/module-sdk`,
+its page renders through the host's router with `usePlatform()` and its
+German resources, and a remote built against a newer React than the host
+provides is refused by the Module Federation runtime.
 Further tests build remotes that bundle a singleton (nested and linked) or
 change the shared options and expect the build to fail, one whose copy is
 tree-shaken and expect it to pass, check environment overrides, and start

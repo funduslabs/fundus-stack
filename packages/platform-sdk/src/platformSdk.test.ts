@@ -996,6 +996,49 @@ describe("module fetch", () => {
     ]);
   });
 
+  it("passes a FundusError of the module's fetch through unchanged", async () => {
+    const thrown = new FundusError("server_exists", "A server with this name exists.", { status: 409 });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: moduleFetch(() => Promise.reject(thrown)),
+    });
+
+    const error = await rejectionOf(client.users.get("usr_1"));
+
+    expect(error).toBe(thrown);
+  });
+
+  it("keeps a FundusError of another copy of @funduslabs/core, as a federated host throws it", async () => {
+    class HostFundusError extends Error {
+      override readonly name = "FundusError";
+      constructor(
+        readonly code: string,
+        message: string,
+        readonly status: number,
+        readonly details: Record<string, unknown>,
+      ) {
+        super(message);
+      }
+    }
+    const thrown = new HostFundusError("server_exists", "A server with this name exists.", 409, {
+      errors: [{ code: "server_exists" }],
+    });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: moduleFetch(() => Promise.reject(thrown)),
+    });
+
+    const error = await rejectionOf(client.users.get("usr_1"));
+
+    expect(error).toMatchObject({
+      code: "server_exists",
+      message: "A server with this name exists.",
+      status: 409,
+      details: { errors: [{ code: "server_exists" }] },
+      cause: thrown,
+    });
+  });
+
   it("does not deliver events from the browser", async () => {
     const { client } = moduleClient();
     const event: DeliverableEvent = {

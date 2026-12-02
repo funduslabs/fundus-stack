@@ -1,18 +1,28 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError, isFundusError } from "@funduslabs/core";
 import type { FetchFunction } from "../interfaces/FetchFunction.ts";
 
 /**
  * Wraps `fetch` so that redirects are refused (a redirect would carry the
  * request body to another origin) and a platform that cannot be reached
  * fails with `FundusError` `unavailable` (`503`) instead of a bare
- * `TypeError`.
+ * `TypeError`. A `FundusError` of the `fetch` itself (the module's
+ * `usePlatform().fetch` throws error answers as one) keeps its code,
+ * status and details, also when it comes from another copy of
+ * `@funduslabs/core` (the host's, in a federated remote).
  */
 export function reachPlatform(fetchFunction: FetchFunction = (request) => fetch(request)): FetchFunction {
   return async (request) => {
     try {
       return await fetchFunction(new Request(request, { redirect: "error" }));
     } catch (error) {
-      if (request.signal.aborted) throw error;
+      if (request.signal.aborted || isFundusError(error)) throw error;
+      if (isForeignFundusError(error)) {
+        throw new FundusError(error.code, error.message, {
+          status: error.status,
+          ...(error.details === undefined ? {} : { details: error.details }),
+          cause: error,
+        });
+      }
       throw new FundusError(
         "unavailable",
         `The platform could not be reached at ${new URL(request.url).origin} without a redirect.`,
@@ -20,4 +30,18 @@ export function reachPlatform(fetchFunction: FetchFunction = (request) => fetch(
       );
     }
   };
+}
+
+/** A `FundusError` of another copy of `@funduslabs/core`, recognised by its shape. */
+function isForeignFundusError(
+  error: unknown,
+): error is Error & { code: string; status: number; details?: Record<string, unknown> } {
+  if (!(error instanceof Error) || error.name !== "FundusError") return false;
+  const { code, status, details } = error as Error & Record<string, unknown>;
+  return (
+    typeof code === "string" &&
+    typeof status === "number" &&
+    Number.isInteger(status) &&
+    (details === undefined || (typeof details === "object" && details !== null))
+  );
 }

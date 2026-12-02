@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { usePlatform } from "@funduslabs/module-sdk";
 
 export default function Page() {
-  const [greeting] = useState("Hello from fundus_sample");
-  return <p data-testid="remote-page">{greeting}</p>;
+  const { i18n, principal } = usePlatform();
+  return (
+    <p data-testid="remote-page">
+      {i18n.t("greeting", { name: principal.displayName, remote: "fundus_sample" })}
+    </p>
+  );
 }
