@@ -84,9 +84,11 @@ A product's features run against `startFakePlatform`, not the real
 platform: for a product the platform is another party, and the fake keeps
 the suite fast and independent of platform changes (the real
 `fundus-platform` image is for end-to-end and benchmark runs). It is an
-HTTP server on 127.0.0.1 in `single` tenancy mode: its URL is the
-product's `platformUrl` and the `baseUrl` of `createPlatformJwtVerifier`,
-and every token's issuer is `<url>/`. It serves what a product uses
+HTTP server on 127.0.0.1 with one issuer, `<url>/`, shared by all the
+organisations of a run (unlike `single` mode, which has one tenant): its URL
+is the product's `platformUrl`, and the product verifies with
+`createPlatformJwtVerifier` in mode `single` on it. Products must keep
+organisations apart by `tenantId`, as in `multi` mode. It serves what a product uses
 (ADR G-0012):
 
 | Endpoint                                     | Behaviour                                                                                                                                                                                                      |
@@ -144,10 +146,21 @@ Then SpiceDB has no relationship "notes/notebook:{notebook}#owner@user:{erin}"
 Pass `recordApiCall` (`createApiCallRecorder`) to feed the product's API
 coverage gate; calls are recorded with the path the product receives.
 
-Deliberate simplifications, each more restrictive than the platform:
-principals hold permissions only when granted directly (no roles or
-teams), `platform.view_access` does not exist (a user asks only about
-itself and never reads raw relationships), licenses have one plan and no
-limits, and there is one product. The package's own feature
+As on the platform, a product JWT the product forwards to `/authz/*`
+acts as the product, with its principal as the default subject; events
+need the product credential. A check whose resource or subject is outside
+the token's tenant is never allowed, and listed resources are those of the
+tenant. Relationship writes honour `Idempotency-Key`. Reads without
+`Fundus-Consistency` are fully consistent (the platform minimizes latency),
+so a scenario sees what it just wrote. Errors the fake
+platform answers itself carry the header `x-fundus-fake-platform-error`,
+and the steps leave them out of the product's API coverage. Credentials of
+an organisation removed by `reset` no longer work.
+
+Deliberate simplifications: principals hold permissions only when granted
+directly (no roles or teams), licenses have one plan and no limits (a
+cancelled one keeps access until `endsAt`, 30 days later), there is one
+product, and the proxy has no rate limits or timeouts. `spiceDb`, when
+given, must belong to the fake platform alone. The package's own feature
 (`features/fakePlatform.feature`) runs a sample product, written with
 `@funduslabs/platform-sdk` and `createPlatformJwtVerifier`, against it.

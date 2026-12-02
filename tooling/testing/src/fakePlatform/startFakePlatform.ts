@@ -64,6 +64,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     tenants: new Map(),
     principals: new Map(),
     tokens: new Map(),
+    idempotentWrites: new Map(),
     events: [],
   };
   await writeSchema(
@@ -196,13 +197,14 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     mintProductJwt: (jwt) => mintProductJwt(state, jwt),
     receivedEvents: () => [...state.events],
     reset: async () => {
-      for (const resourceType of [...BASE_DEFINITIONS, ...definitionsOf(manifest.schema)]) {
+      for (const resourceType of [...BASE_DEFINITIONS, ...definitionsOf(manifest.schema, namespace)]) {
         await deleteRelationships(state, { filter: { resourceType } });
       }
       await touch(productPrincipals);
       state.tenants.clear();
       state.principals.clear();
       state.tokens.clear();
+      state.idempotentWrites.clear();
       state.events.length = 0;
     },
     stop: async () => {

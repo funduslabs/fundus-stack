@@ -21,8 +21,11 @@ export interface FakePlatformInput {
    */
   readonly productUrl?: string;
   /**
-   * A running SpiceDB to use; without it the fake platform starts its own
-   * container and stops it with `stop`.
+   * A running SpiceDB of its own to use, e.g. one container for several
+   * runs; without it the fake platform starts its own container and stops
+   * it with `stop`. The fake platform owns it: it writes the schema at
+   * start and `reset` deletes every relationship, so never pass one that
+   * anything else uses.
    */
   readonly spiceDb?: SpiceDbEndpoint;
   /** Port on 127.0.0.1; a free one when absent. */

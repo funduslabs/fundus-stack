@@ -1,0 +1,141 @@
+Feature: The fake platform's API keeps a product inside its namespace and tenant
+  The product calls the platform API directly, with its credential or a
+  forwarded product JWT, as the real platform allows it.
+
+  Background:
+    Given the organization "acme" holds a license of "notes"
+    And the organization "globex" holds a license of "notes"
+    And "alice" is a user of "acme"
+    And "bob" is a user of "acme"
+
+  Scenario: A forwarded JWT acts as the product, with its principal as default subject
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the JWT of "alice" and:
+      """
+      {"updates": [
+        {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "tenant", "subject": "tenant:{acme}"}},
+        {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "owner", "subject": "user:{bob}"}}
+      ]}
+      """
+    Then the response status is 204
+    And the response has the header "Fundus-ZedToken"
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
+      """
+      {"items": [
+        {"resource": "notes/notebook:nbk_fwd", "permission": "view"},
+        {"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}
+      ]}
+      """
+    Then the response status is 200
+    And the response value "/results/0/allowed" is "false"
+    And the response value "/results/1/allowed" is "true"
+
+  Scenario: A forwarded JWT does not deliver events
+    When the product calls POST "/api/platform/v1/events" on the platform with the JWT of "alice" and:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
+      """
+    Then the response status is 403
+    And the response value "/errors/0/code" is "forbidden"
+
+  Scenario: Asking for a relation on a resource of another tenant reveals nothing
+    Given the relationship "notes/notebook:nbk_globex#tenant@tenant:{globex}" exists
+    And the relationship "notes/notebook:nbk_globex#reader@user:*" exists
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+      """
+      {"items": [
+        {"resource": "notes/notebook:nbk_globex", "permission": "reader", "subject": "user:{alice}"},
+        {"resource": "notes/notebook:nbk_globex", "permission": "view", "subject": "user:{alice}"}
+      ]}
+      """
+    Then the response status is 200
+    And the response value "/results/0/allowed" is "false"
+    And the response value "/results/1/allowed" is "false"
+    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=reader&filter[subject]=user:{alice}" on the platform for "acme"
+    Then the response status is 200
+    And the response has no value "/resourceIds/0"
+
+  Scenario: An unknown permission is the caller's mistake
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+      """
+      {"items": [{"resource": "tenant:{acme}", "permission": "fly", "subject": "user:{alice}"}]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/code" is "invalid_request"
+
+  Scenario: The product reads only relationships of its namespace and tenant
+    Given the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists
+    When the product calls GET "/api/platform/v1/authz/relationships" on the platform for "acme"
+    Then the response status is 200
+    And the response value "/relationships/0/resource" is "notes/notebook:nbk_a"
+    And the response has no value "/relationships/1"
+
+  Scenario: A product cannot claim a resource of another tenant
+    Given the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_g", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 403
+    And the response value "/errors/0/code" is "permission_not_held"
+    And SpiceDB has no relationship "notes/notebook:nbk_g#tenant@tenant:{acme}"
+
+  Scenario: A retried write with the same Idempotency-Key is answered once more
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+      """
+      {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 204
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+      """
+      {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 204
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_j", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 422
+    And the response value "/errors/0/code" is "idempotency_key_reused"
+
+  Scenario: Events are validated, recorded once and refused with other content
+    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.created", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "yesterday", "data": {}}}}
+      """
+    Then the response status is 400
+    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.archived", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {}}}}
+      """
+    Then the response status is 422
+    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
+      """
+    Then the response status is 201
+    And the response value "/data/attributes/source" is "fundus-notes"
+    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_1"}}}}
+      """
+    Then the response status is 200
+    When the product calls POST "/api/platform/v1/events" on the platform for "acme" with:
+      """
+      {"data": {"type": "events", "id": "evt_1", "attributes": {"type": "notes.notebook.deleted", "actor": {"type": "user", "id": "{alice}"}, "occurredAt": "2026-12-01T10:00:00Z", "data": {"notebookId": "nbk_2"}}}}
+      """
+    Then the response status is 409
+    And the platform received the event "notes.notebook.deleted" with:
+      """
+      {"tenantId": "{acme}", "data": {"notebookId": "nbk_1"}}
+      """
+
+  Scenario: A cancelled license keeps access until its end and is filtered by status
+    Given the license of "acme" is now cancelled
+    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=active" on the platform for "acme"
+    Then the response status is 200
+    And the response lists 0 resources
+    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=cancelled" on the platform for "acme"
+    Then the response status is 200
+    And the response lists 1 resource
+    And the response has the value "/data/0/attributes/endsAt"

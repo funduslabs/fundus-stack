@@ -7,6 +7,7 @@ import { createId } from "@funduslabs/core";
 import type { FakeLicenseStatus } from "../fakePlatform/interfaces/FakeLicenseStatus.ts";
 import type { FakePrincipal } from "../fakePlatform/interfaces/FakePrincipal.ts";
 import type { ReceivedPlatformEvent } from "../fakePlatform/interfaces/ReceivedPlatformEvent.ts";
+import { fakePlatformErrorHeader } from "../fakePlatform/services/fakePlatformErrorHeader.ts";
 import { parseRelationship } from "../fakePlatform/mappers/parseRelationship.ts";
 import { interpolate } from "../http/interpolate.ts";
 import { sendHttpRequest } from "../http/sendHttpRequest.ts";
@@ -192,7 +193,9 @@ async function addPrincipal(world: FakePlatformWorld, input: PrincipalStepInput)
  * Calls the product through the fake platform's proxy as a named
  * principal: `/api/<slug><path>` with its token (or a token of an
  * application acting for it, remembered as the application's name),
- * a JSON:API body when given; records the exchange.
+ * a JSON:API body when given; records the exchange, and the call for the
+ * API coverage gate when the product answered it (not a refusal of the
+ * fake platform).
  */
 async function callProduct(world: FakePlatformWorld, input: ProductCallStepInput): Promise<void> {
   requireProduct(world, input.product);
@@ -217,11 +220,14 @@ async function callProduct(world: FakePlatformWorld, input: ProductCallStepInput
     ...(body === undefined ? {} : { body }),
   };
   const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  const operation = input.recordApiCall?.({
-    method: input.method,
-    path: world.fakePlatform.productPathOf(path),
-    status: response.status,
-  });
+  const fromProduct = response.headers[fakePlatformErrorHeader] === undefined;
+  const operation = fromProduct
+    ? input.recordApiCall?.({
+        method: input.method,
+        path: world.fakePlatform.productPathOf(path),
+        status: response.status,
+      })
+    : undefined;
   world.exchanges.push({ request, response, ...(operation === undefined ? {} : { operation }) });
 }
 

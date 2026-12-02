@@ -1,6 +1,6 @@
 import { request as httpRequest } from "node:http";
 import { checkPermission } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { createId, FundusError } from "@funduslabs/core";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasLicensedAccess } from "../mappers/hasLicensedAccess.ts";
 import { spiceDbPermissionOf } from "../mappers/spiceDbPermissionOf.ts";
@@ -22,6 +22,12 @@ const DROPPED_REQUEST_HEADERS = new Set([
   "trailer",
   "transfer-encoding",
   "upgrade",
+  "content-length",
+  "traceparent",
+  "x-request-id",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-forwarded-proto",
 ]);
 
 /**
@@ -30,7 +36,9 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * license (`403` `product_not_licensed`), `<namespace>.use` and the
  * permission of a matching route rule (`403` `permission_missing`), then
  * the request goes to the product below the slug with a fresh product JWT
- * as bearer token, and the answer comes back as it is.
+ * as bearer token and its own request id and forwarding headers, and the
+ * answer comes back as it is. A client that goes away cancels the request
+ * to the product.
  */
 export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   const { state } = input;
@@ -81,6 +89,8 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     if (value !== undefined && !DROPPED_REQUEST_HEADERS.has(name)) headers[name] = value;
   }
   headers["authorization"] = `Bearer ${jwt}`;
+  headers["x-request-id"] = createId("req");
+  headers["x-forwarded-for"] = input.request.socket.remoteAddress ?? "127.0.0.1";
   headers["x-forwarded-host"] = input.request.headers.host ?? "";
   headers["x-forwarded-proto"] = "http";
   await new Promise<void>((resolve, reject) => {
@@ -92,6 +102,12 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     });
     outgoing.on("error", () => {
       reject(new FundusError("bad_gateway", `${state.manifest.id} cannot be reached.`, { status: 502 }));
+    });
+    input.response.once("close", () => {
+      if (!input.response.writableFinished) {
+        outgoing.destroy();
+        resolve();
+      }
     });
     input.request.pipe(outgoing);
   });

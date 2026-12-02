@@ -1,11 +1,13 @@
 import type { ServerResponse } from "node:http";
 import { FundusError } from "@funduslabs/core";
+import { fakePlatformErrorHeader } from "./fakePlatformErrorHeader.ts";
 import { sendJson } from "./sendJson.ts";
 
 /**
  * Writes an error as a JSON:API `errors` document (ADR G-0012 §1.2):
  * `status`, `code`, `title`, `detail` and `source` of a `FundusError`;
- * anything else is `500` `internal`.
+ * anything else is `500` `internal`. The header `fakePlatformErrorHeader`
+ * marks the answer as the fake platform's own, not the product's.
  */
 export function sendError(response: ServerResponse, error: unknown): void {
   const fundusError =
@@ -15,6 +17,7 @@ export function sendError(response: ServerResponse, error: unknown): void {
   const source = fundusError.details?.["source"];
   sendJson(response, {
     status: fundusError.status,
+    headers: { [fakePlatformErrorHeader]: fundusError.code },
     body: {
       errors: [
         {

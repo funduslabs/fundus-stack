@@ -5,16 +5,19 @@ import { sendJson } from "../services/sendJson.ts";
 
 /**
  * `GET /api/platform/v1/organization/licenses` (ADR G-0012 §12.8): the
- * license of the product in the caller's organisation, if it has one;
- * `filter[product]` naming another product lists nothing.
+ * license of the product in the caller's organisation, if it has one and
+ * matches `filter[product]` and `filter[status]` (comma-separated).
  */
 export async function getLicenses(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const { state } = input;
   const product = input.url.searchParams.get("filter[product]");
+  const status = input.url.searchParams.get("filter[status]");
   const license = state.tenants.get(caller.tenantId)?.license;
   const listed =
-    license === undefined || (product !== null && !product.split(",").includes(state.manifest.id))
+    license === undefined ||
+    (product !== null && !product.split(",").includes(state.manifest.id)) ||
+    (status !== null && !status.split(",").includes(license.status))
       ? []
       : [license];
   sendJson(input.response, {

@@ -34,6 +34,7 @@ Feature: A product runs against the fake platform
     When "bob" calls GET "/me" on "notes"
     Then the response status is 403
     And the response value "/errors/0/code" is "permission_missing"
+    And the response has the header "x-fundus-fake-platform-error"
 
   Scenario: Without a license that gives access the proxy refuses the call
     Given the organization "globex" holds an expired license of "notes"

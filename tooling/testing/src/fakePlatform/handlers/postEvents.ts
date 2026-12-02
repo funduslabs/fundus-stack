@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
+import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readJsonBody } from "../services/readJsonBody.ts";
 import { sendJson } from "../services/sendJson.ts";
@@ -16,35 +17,20 @@ import { sendJson } from "../services/sendJson.ts";
  */
 export async function postEvents(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
-  if (caller.kind !== "product") {
+  if (caller.credential !== "productCredential") {
     throw new FundusError("forbidden", "Only product credentials deliver events.", { status: 403 });
   }
   const { state } = input;
-  const data = asRecord((await readJsonBody(input.request))["data"]);
-  const attributes = asRecord(data["attributes"]);
-  const id = data["id"];
-  const type = attributes["type"];
-  const occurredAt = attributes["occurredAt"];
-  const eventData = attributes["data"];
-  const audience = attributes["audience"];
-  if (
-    data["type"] !== "events" ||
-    typeof id !== "string" ||
-    id === "" ||
-    typeof type !== "string" ||
-    typeof occurredAt !== "string" ||
-    typeof attributes["actor"] !== "object" ||
-    attributes["actor"] === null ||
-    typeof eventData !== "object" ||
-    eventData === null ||
-    Array.isArray(eventData) ||
-    (audience !== undefined && !Array.isArray(audience))
-  ) {
-    throw new FundusError("bad_request", "The body is not an EventsCreateDocument.", {
+  const parsed = eventsCreateDocumentSchema.safeParse(await readJsonBody(input.request));
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new FundusError("bad_request", `The body is not an EventsCreateDocument: ${issue?.message ?? ""}`, {
       status: 400,
-      details: { source: { pointer: "/data" } },
+      details: { source: { pointer: `/${issue?.path.join("/") ?? ""}` } },
     });
   }
+  const { id, attributes } = parsed.data.data;
+  const { type, occurredAt, audience } = attributes;
   if (!type.startsWith(`${state.namespace}.`) || !state.manifest.events.includes(type)) {
     throw new FundusError("validation_failed", `${state.manifest.id} declares no event type ${type}.`, {
       status: 422,
@@ -56,9 +42,9 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     type,
     source: `fundus-${state.manifest.id}`,
     tenantId: caller.tenantId,
-    actor: attributes["actor"],
+    actor: attributes.actor,
     occurredAt,
-    data: eventData as Record<string, unknown>,
+    data: attributes.data,
     ...(audience === undefined ? {} : { audience }),
     receivedAt: new Date().toISOString(),
   };
@@ -74,13 +60,6 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     status: earlier === undefined ? 201 : 200,
     body: { data: { type: "events", id: eventId, attributes: shown } },
   });
-}
-
-/** A JSON object, or an empty one. */
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
 }
 
 /** Whether two deliveries carry the same event. */

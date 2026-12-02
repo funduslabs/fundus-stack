@@ -2,6 +2,7 @@ import type { FundusManifest } from "@funduslabs/manifest";
 import type { SpiceDbContext } from "@funduslabs/authz";
 import type { FakePrincipal } from "./FakePrincipal.ts";
 import type { FakeSigner } from "./FakeSigner.ts";
+import type { IdempotentWrite } from "./IdempotentWrite.ts";
 import type { FakeTenant } from "./FakeTenant.ts";
 import type { IssuedToken } from "./IssuedToken.ts";
 import type { ReceivedPlatformEvent } from "./ReceivedPlatformEvent.ts";
@@ -28,6 +29,8 @@ export interface FakePlatformState extends SpiceDbContext {
   readonly principals: Map<string, FakePrincipal>;
   /** Proxy tokens. */
   readonly tokens: Map<string, IssuedToken>;
+  /** Relationship writes by `Idempotency-Key`, scoped to tenant and caller. */
+  readonly idempotentWrites: Map<string, IdempotentWrite>;
   /** Delivered events, oldest first. */
   readonly events: ReceivedPlatformEvent[];
 }
