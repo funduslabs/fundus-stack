@@ -3,7 +3,8 @@
  * code-first Fundus service (ADR G-0013 §3): containers and the service
  * process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
- * Cucumber steps on responses, and the API coverage gate.
+ * Cucumber steps on responses, the API coverage gate, and the fake
+ * platform a product's features run against, with its steps.
  */
 export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
 export { createApiCallRecorder } from "./apiCoverage/createApiCallRecorder.ts";
@@ -33,6 +34,19 @@ export type { SpiceDbEndpoint } from "./interfaces/SpiceDbEndpoint.ts";
 export type { StartedContainer } from "./interfaces/StartedContainer.ts";
 export type { ValkeyEndpoint } from "./interfaces/ValkeyEndpoint.ts";
 export type { VaultEndpoint } from "./interfaces/VaultEndpoint.ts";
+
+export { startFakePlatform } from "./fakePlatform/startFakePlatform.ts";
+export type { AccessTokenInput } from "./fakePlatform/interfaces/AccessTokenInput.ts";
+export type { FakeLicenseStatus } from "./fakePlatform/interfaces/FakeLicenseStatus.ts";
+export type { FakeOrganization } from "./fakePlatform/interfaces/FakeOrganization.ts";
+export type { FakePermissionGrant } from "./fakePlatform/interfaces/FakePermissionGrant.ts";
+export type { FakePlatform } from "./fakePlatform/interfaces/FakePlatform.ts";
+export type { FakePlatformInput } from "./fakePlatform/interfaces/FakePlatformInput.ts";
+export type { FakePrincipal } from "./fakePlatform/interfaces/FakePrincipal.ts";
+export type { FakePrincipalInput } from "./fakePlatform/interfaces/FakePrincipalInput.ts";
+export type { FakePrincipalType } from "./fakePlatform/interfaces/FakePrincipalType.ts";
+export type { ProductJwtInput } from "./fakePlatform/interfaces/ProductJwtInput.ts";
+export type { ReceivedPlatformEvent } from "./fakePlatform/interfaces/ReceivedPlatformEvent.ts";
 
 export { createServiceDatabase } from "./postgres/createServiceDatabase.ts";
 export { postgresUrl } from "./postgres/postgresUrl.ts";
@@ -73,4 +87,7 @@ export type { MailMessage } from "./interfaces/MailMessage.ts";
 export type { MailSearchInput } from "./mailpit/interfaces/MailSearchInput.ts";
 export type { MailpitSummary } from "./mailpit/interfaces/MailpitSummary.ts";
 
+export { defineFakePlatformSteps } from "./steps/defineFakePlatformSteps.ts";
 export { defineResponseSteps } from "./steps/defineResponseSteps.ts";
+export type { FakePlatformStepsInput } from "./interfaces/FakePlatformStepsInput.ts";
+export type { FakePlatformWorld } from "./interfaces/FakePlatformWorld.ts";

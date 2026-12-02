@@ -1,0 +1,53 @@
+import { writeRelationships } from "@funduslabs/authz";
+import { FundusError } from "@funduslabs/core";
+import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { askSpiceDb } from "../services/askSpiceDb.ts";
+import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDroppedLast.ts";
+import { authenticateCaller } from "../services/authenticateCaller.ts";
+import { readTenantRelationships } from "../services/readTenantRelationships.ts";
+import { serializeWrite } from "../services/serializeWrite.ts";
+
+/** Most updates of one SpiceDB write. */
+const BATCH_SIZE = 1000;
+
+/**
+ * `DELETE /api/platform/v1/authz/relationships` (ADR G-0012 §6.1, §6.3):
+ * the product deletes every relationship of its namespace that matches
+ * the filters and whose resource belongs to its token's tenant;
+ * `filter[resourceType]` is required, in batches of 1000. Deleting a
+ * `tenant` link while other relationships of the resource remain is `409`.
+ * `204` with the `Fundus-ZedToken` of the last batch (an empty write when
+ * nothing matched).
+ */
+export async function deleteRelationships(input: FakeRequest): Promise<void> {
+  const caller = await authenticateCaller(input);
+  if (input.url.searchParams.get("filter[resourceType]") === null) {
+    throw new FundusError("bad_request", "filter[resourceType] is required.", {
+      status: 400,
+      details: { source: { parameter: "filter[resourceType]" } },
+    });
+  }
+  const zedToken = await serializeWrite(input.state, () =>
+    askSpiceDb(async () => {
+      const doomed = (
+        await readTenantRelationships({
+          state: input.state,
+          tenantId: caller.tenantId,
+          query: input.url.searchParams,
+          consistency: { kind: "full" },
+        })
+      ).map(({ resource, relation, subject }) => ({ resource, relation, subject }));
+      await assertTenantLinksDroppedLast(input.state, doomed);
+      let written = "";
+      for (let start = 0; start === 0 || start < doomed.length; start += BATCH_SIZE) {
+        written = await writeRelationships(input.state, {
+          updates: doomed
+            .slice(start, start + BATCH_SIZE)
+            .map((relationship) => ({ operation: "delete" as const, relationship })),
+        });
+      }
+      return written;
+    }),
+  );
+  input.response.writeHead(204, { "fundus-zedtoken": zedToken }).end();
+}

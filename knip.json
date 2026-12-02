@@ -19,6 +19,9 @@
     },
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/remote/src/routes.tsx"]
+    },
+    "tooling/testing": {
+      "entry": ["test/steps/**/*.ts"]
     }
   }
 }

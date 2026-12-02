@@ -878,6 +878,18 @@ importers:
 
   tooling/testing:
     dependencies:
+      '@funduslabs/authz':
+        specifier: workspace:^
+        version: link:../../packages/authz
+      '@funduslabs/core':
+        specifier: workspace:^
+        version: link:../../packages/core
+      '@funduslabs/manifest':
+        specifier: workspace:^
+        version: link:../../packages/manifest
+      jose:
+        specifier: 'catalog:'
+        version: 6.2.18
       postgres:
         specifier: 'catalog:'
         version: 4.1.1
@@ -891,6 +903,12 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
+      '@funduslabs/platform-sdk':
+        specifier: workspace:*
+        version: link:../../packages/platform-sdk
+      '@funduslabs/server':
+        specifier: workspace:*
+        version: link:../../packages/server
       '@funduslabs/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
