@@ -17,9 +17,9 @@ const SIGNATURES: Readonly<Record<string, WebhookDeliveryInput["signature"]>> = 
 /**
  * Registers the steps of the webhook feature (ADR G-0011 §8.3): the
  * service's endpoint for Standard Webhooks refuses deliveries that are
- * unsigned, signed with another secret or too old, and a delivery it
- * receives again with the same `webhook-id` is accepted and not processed
- * twice.
+ * unsigned, signed with another secret or too old without processing
+ * them, and a delivery it receives again with the same `webhook-id`
+ * (signed anew) is accepted and not processed twice.
  */
 export function defineWebhookSteps(options: ContractStepsInput): void {
   When(
@@ -48,7 +48,12 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
       body: JSON.stringify(event),
       signature: "valid",
     } as const;
-    contractStateOf(this).sweep = [await postWebhookDelivery(delivery), await postWebhookDelivery(delivery)];
+    const now = Math.floor(Date.now() / 1000);
+    // The retry is signed anew, as a sender signs every attempt: only webhook-id stays the same.
+    contractStateOf(this).sweep = [
+      await postWebhookDelivery({ ...delivery, timestamp: now - 1 }),
+      await postWebhookDelivery({ ...delivery, timestamp: now }),
+    ];
   });
 
   Then("the service accepted every delivery", function (this: ExchangeWorld) {
@@ -59,11 +64,14 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
     }
   });
 
-  Then("the service processed the delivery once", async function (this: ExchangeWorld) {
-    const [first] = contractStateOf(this).sweep;
-    ok(first, "No delivery was posted; a When step must come first.");
-    const id = first.request.headers["webhook-id"] ?? "";
-    const count = await requireOption(options.webhookEndpoint, "webhookEndpoint")(this).processedCount(id);
-    strictEqual(count, 1, `The delivery ${id} was processed ${count} times.`);
-  });
+  Then(
+    "the service processed the delivery {int} time(s)",
+    async function (this: ExchangeWorld, expected: number) {
+      const [first] = contractStateOf(this).sweep;
+      ok(first, "No delivery was posted; a When step must come first.");
+      const id = first.request.headers["webhook-id"] ?? "";
+      const count = await requireOption(options.webhookEndpoint, "webhookEndpoint")(this).processedCount(id);
+      strictEqual(count, expected, `The delivery ${id} was processed ${count} times.`);
+    },
+  );
 }

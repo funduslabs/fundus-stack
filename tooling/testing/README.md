@@ -208,16 +208,16 @@ defineContractSteps({
 if (!checkContractCoverage({ coverageDirectory })) process.exitCode = 1;
 ```
 
-| Feature            | Checks                                                                                                                                                                                                                               | Option                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| `manifest`         | `/fundus-manifest.json` validates with `@funduslabs/manifest`, names `requiredPlatformVersion`; its fragment passes `schemaFragmentProblemOf`                                                                                        | `manifest` (optional) |
-| `authentication`   | Every operation with a security requirement answers `401` without credentials, with a malformed token and with a JWT of an unknown key                                                                                               | `service`             |
-| `dataIsolation`    | Application role: no superuser, no `BYPASSRLS`, owns no table; every non-global table: `tenant_id`, forced RLS with a policy, keys and foreign keys on `tenant_id`; no row visible to another tenant or outside a tenant transaction | `database`            |
-| `events`           | Every operation that changes state declares `x-fundus-events` (`[]` when it changes no tenant state)                                                                                                                                 | —                     |
-| `webhooks`         | The service's Standard Webhooks endpoint refuses unsigned, wrongly signed and stale deliveries (`401`) and processes a replay once                                                                                                   | `webhookEndpoint`     |
-| `system`           | `/health/live`, `/health/ready` and `/version` answer as documented; `traceresponse` continues the request's trace                                                                                                                   | `service`             |
-| `localization`     | Every message of the catalogs (`en.json`/`de.json` or `en/`/`de/`) exists in English and German                                                                                                                                      | `messageCatalogs`     |
-| `moduleBoundaries` | No module imports another module's files but its `index.ts` or names another module's tables (prefix `<module>_`)                                                                                                                    | `modules`, `database` |
+| Feature            | Checks                                                                                                                                                                                                                                                                                                                                             | Option                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `manifest`         | `/fundus-manifest.json` validates with `@funduslabs/manifest`, names `requiredPlatformVersion`; its fragment passes `schemaFragmentProblemOf`                                                                                                                                                                                                      | `manifest` (optional) |
+| `authentication`   | Every operation with a security requirement answers `401` without credentials, with a malformed token and with a JWT of an unknown key                                                                                                                                                                                                             | `service`             |
+| `dataIsolation`    | Application role and roles granted to it: no superuser, no `BYPASSRLS`, own no table; every non-global table: `tenant_id`, forced RLS with policies that read and write only through a transaction setting, composite keys starting with and foreign keys joining on `tenant_id`; no row visible to another tenant or outside a tenant transaction | `database`            |
+| `events`           | Every operation that changes state declares `x-fundus-events` (`[]` when it changes no tenant state)                                                                                                                                                                                                                                               | —                     |
+| `webhooks`         | The service's Standard Webhooks endpoint refuses unsigned, wrongly signed and stale deliveries (`401`, nothing processed) and processes a re-signed replay once                                                                                                                                                                                    | `webhookEndpoint`     |
+| `system`           | `/health/live`, `/health/ready` and `/version` answer as documented; `traceresponse` continues the request's trace                                                                                                                                                                                                                                 | `service`             |
+| `localization`     | Every message of the catalogs (`en.json`/`de.json` or `en/`/`de/`) exists in English and German                                                                                                                                                                                                                                                    | `messageCatalogs`     |
+| `moduleBoundaries` | No module imports another module's files but its `index.ts` or names another module's tables (prefix `<module>_`)                                                                                                                                                                                                                                  | `modules`, `database` |
 
 Every scenario starts with `Given the service is ready for the contract
 tests`, which runs the `prepare` option (e.g. creating the tenant whose
@@ -244,10 +244,11 @@ default every operation with a path parameter that requires credentials,
 or what `isTenantResourceOperation` says.
 
 **Outbox events** (ADR G-0011 §8.2). With the `outbox` option, a hook
-reads after every scenario which events the outbox received since the
-scenario started; `checkContractCoverage` fails when an operation that
-declares `x-fundus-events` answered `2xx` in some scenario but never wrote
-one of its declared events in any.
+reads after every step which events the outbox received while the step
+ran and credits them to the operations that step called;
+`checkContractCoverage` fails when an operation that declares
+`x-fundus-events` answered `2xx` (in those checks or in the calls recorded
+for the API coverage gate) but never wrote one of its declared events.
 
 The package's own features run the suite against the sample product
 (`test/sampleProduct/`, a product with its schema `notes` under forced

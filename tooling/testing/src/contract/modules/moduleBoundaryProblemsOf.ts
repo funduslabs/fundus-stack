@@ -14,8 +14,8 @@ const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/[^\n]*/gu;
  * Where a service's internal modules reach into each other (ADR G-0011:
  * modules own their tables and use each other only through their
  * exported API): a relative import of another module's file other than
- * its `index.ts`, or the name of another module's table in a module's
- * source outside comments. A table belongs to the module whose name, with `_`, prefixes it.
+ * its `index.ts`, or the name of another module's table (in SQL or a
+ * Drizzle definition) in a module's source, comments left out. A table belongs to the module whose name, with `_`, prefixes it.
  */
 export function moduleBoundaryProblemsOf(input: ModuleBoundaryInput): string[] {
   const root = resolve(input.directory);
@@ -33,16 +33,15 @@ export function moduleBoundaryProblemsOf(input: ModuleBoundaryInput): string[] {
       return owner !== undefined && owner !== module;
     });
     for (const file of listSourceFiles(join(root, module))) {
-      const text = readFileSync(file, "utf8");
+      const code = readFileSync(file, "utf8").replaceAll(COMMENT_PATTERN, " ");
       const name = relative(root, file);
-      for (const match of text.matchAll(IMPORT_PATTERN)) {
+      for (const match of code.matchAll(IMPORT_PATTERN)) {
         const target = resolve(dirname(file), match[1] ?? match[2] ?? "");
         const [targetModule, ...rest] = relative(root, target).split(sep);
         if (targetModule === undefined || targetModule === module || targetModule.startsWith("..")) continue;
         if (!modules.includes(targetModule) || rest.join("/") === "index.ts") continue;
         problems.push(`${name} imports ${relative(root, target)}; use ${targetModule}/index.ts`);
       }
-      const code = text.replaceAll(COMMENT_PATTERN, " ");
       for (const table of foreignTables) {
         if (new RegExp(`\\b${table}\\b`, "u").test(code)) {
           problems.push(`${name} names the table ${table} of the module ${ownerOf(table)}`);

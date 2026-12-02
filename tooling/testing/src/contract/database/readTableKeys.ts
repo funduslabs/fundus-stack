@@ -4,7 +4,9 @@ import type { TableKey } from "./interfaces/TableKey.ts";
 /**
  * The primary keys, unique constraints and unique indexes (kind `unique`)
  * or the foreign keys (kind `foreign`) of every table of a schema, with
- * their columns in order.
+ * their key columns in order: an expression is `(expression)`, `INCLUDE`
+ * columns are left out, and a referenced table of another schema is
+ * schema-qualified.
  */
 export function readTableKeys(url: string, schema: string, kind: "unique" | "foreign"): Promise<TableKey[]> {
   return useDatabase(url, (sql) =>
@@ -12,8 +14,10 @@ export function readTableKeys(url: string, schema: string, kind: "unique" | "for
       ? sql<TableKey[]>`
           select c.relname as table, i.relname as name,
             array(
-              select a.attname::text from unnest(x.indkey) with ordinality as k(attnum, position)
-              join pg_attribute a on a.attrelid = c.oid and a.attnum = k.attnum
+              select coalesce(a.attname::text, '(expression)')
+              from unnest(x.indkey) with ordinality as k(attnum, position)
+              left join pg_attribute a on a.attrelid = c.oid and a.attnum = k.attnum and k.attnum <> 0
+              where k.position <= x.indnkeyatts
               order by k.position
             ) as columns
           from pg_index x
@@ -22,7 +26,8 @@ export function readTableKeys(url: string, schema: string, kind: "unique" | "for
           join pg_namespace n on n.oid = c.relnamespace
           where n.nspname = ${schema} and (x.indisprimary or x.indisunique)`
       : sql<TableKey[]>`
-          select c.relname as table, k.conname as name, r.relname as "referencedTable",
+          select c.relname as table, k.conname as name,
+            case when rn.nspname = n.nspname then r.relname else rn.nspname || '.' || r.relname end as "referencedTable",
             array(
               select a.attname::text from unnest(k.conkey) with ordinality as u(attnum, position)
               join pg_attribute a on a.attrelid = k.conrelid and a.attnum = u.attnum
@@ -36,6 +41,7 @@ export function readTableKeys(url: string, schema: string, kind: "unique" | "for
           from pg_constraint k
           join pg_class c on c.oid = k.conrelid
           join pg_class r on r.oid = k.confrelid
+          join pg_namespace rn on rn.oid = r.relnamespace
           join pg_namespace n on n.oid = c.relnamespace
           where n.nspname = ${schema} and k.contype = 'f'`,
   );

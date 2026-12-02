@@ -77,7 +77,23 @@ describe("the contract coverage", () => {
     });
     expect(checkContractCoverage({ coverageDirectory: directory })).toBe(false);
     expect(log.mock.calls.flat().join("\n")).toMatch(/not probed from another tenant: deleteNotebook/u);
-    expect(log.mock.calls.flat().join("\n")).toMatch(/never wrote a declared event: deleteNotebook/u);
+    expect(log.mock.calls.flat().join("\n")).toMatch(/no outbox check saw a declared event: deleteNotebook/u);
+  });
+
+  it("fails when an operation that declares events answered 2xx but no outbox check was recorded", () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const directory = coverageWith({
+      probes: [
+        { operationId: "getNotebook", outcome: "not_found" },
+        { operationId: "deleteNotebook", outcome: "not_found" },
+      ],
+    });
+    mkdirSync(join(directory, "api"));
+    writeFileSync(
+      join(directory, "api", "calls-1.ndjson"),
+      `${JSON.stringify({ operationId: "deleteNotebook", method: "DELETE", path: "/notebooks/{id}", status: 204 })}\n`,
+    );
+    expect(checkContractCoverage({ coverageDirectory: directory })).toBe(false);
   });
 
   it("takes the service's choice of tenant resource operations", () => {

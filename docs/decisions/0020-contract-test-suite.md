@@ -41,18 +41,27 @@ and which events they write.
    state** (any method but `GET`, `HEAD`, `OPTIONS`); `[]` states that the
    operation changes no state of a tenant. It lists every event the
    operation may write. With the `outbox` option a hook reads, after each
-   scenario, the event types the outbox received since it started; the gate
-   fails when an operation that declares events answered `2xx` in some
-   scenario but never wrote a declared event in any. "May write" is checked
-   per run, not per call, because some operations write an event only in
-   some cases (a token refresh writes `token.revoked` only on reuse).
+   step, the event types the outbox received while the step ran, and
+   credits them only to the operations that step called; the gate fails
+   when an operation that declares events answered `2xx` (in the outbox
+   checks or in the calls recorded for the API coverage gate) but never
+   wrote a declared event in its step. "May write" is checked per run, not
+   per call, because some operations write an event only in some cases (a
+   token refresh writes `token.revoked` only on reuse). That the event is
+   written in the transaction of the change is not observable from outside
+   and stays with the outbox of `@funduslabs/events-server` and review.
 4. **Authentication without credentials is checked on every secured
    operation,** before any resource is read: no credentials, a malformed
    bearer token and a JWT signed by a key the service never trusted (with
    the claims of a valid token when the service offers one) all answer
    `401`. Path parameters are ids no tenant has.
 5. **Where a check needs a choice, the stricter one.** Keys of tenant
-   tables start with `tenant_id`; foreign keys between tenant tables join
+   tables are composite and start with `tenant_id`; every permissive policy
+   of a tenant table reads and writes only through a transaction setting
+   (`app.tenant_id` or a worker's own); neither the application role nor a
+   role granted to it is a superuser, has `BYPASSRLS` or owns a table;
+   credentials count as required only when no `security` alternative is
+   empty; foreign keys between tenant tables join
    on it; every table that is not declared global is a tenant table, and a
    declared global table must exist; a refused webhook delivery is `401`.
 

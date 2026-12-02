@@ -5,6 +5,8 @@
 export interface OpenApiDocument {
   /** Path items by path template. */
   readonly paths?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /** Security requirements of every operation that states none. */
+  readonly security?: readonly Readonly<Record<string, unknown>>[];
   /** Shared components by kind (`responses`, `schemas`, …) and name. */
   readonly components?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }

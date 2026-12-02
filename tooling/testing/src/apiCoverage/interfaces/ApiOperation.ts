@@ -13,7 +13,7 @@ export interface ApiOperation {
   readonly path: string;
   /** The documented responses by status as the document lists them (`200`, `4XX`, `default`), `$ref`s resolved. */
   readonly responses: Readonly<Record<string, ApiResponse>>;
-  /** The names of the security schemes of each alternative of `security`; empty for a public operation. */
+  /** The scheme names of each alternative of the effective `security`; empty when credentials are not required. */
   readonly security: readonly (readonly string[])[];
   /** The URLs of the operation's own `servers`, e.g. `https://{tenantHost}`; empty when it names none. */
   readonly servers: readonly string[];

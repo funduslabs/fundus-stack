@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { apiCallsDirectoryOf } from "../apiCoverage/apiCallsDirectoryOf.ts";
 import type { ApiOperation } from "../apiCoverage/interfaces/ApiOperation.ts";
+import { readApiCalls } from "../apiCoverage/readApiCalls.ts";
 import { readApiOperations } from "../apiCoverage/readApiOperations.ts";
 import { computeContractCoverage } from "./computeContractCoverage.ts";
 import type { ContractCoverageInput } from "./interfaces/ContractCoverageInput.ts";
@@ -27,6 +29,7 @@ export function checkContractCoverage(input: ContractCoverageInput): boolean {
   }
   const coverage = computeContractCoverage(input, {
     operations,
+    calls: readApiCalls(apiCallsDirectoryOf(input.coverageDirectory)),
     probes: readContractRecords<IsolationProbe>(input.coverageDirectory, "probes"),
     events: readContractRecords<OutboxEventCheck>(input.coverageDirectory, "events"),
   });
@@ -40,7 +43,7 @@ export function checkContractCoverage(input: ContractCoverageInput): boolean {
       ),
       `  Outbox events: ${coverage.operationsWithEvents.length} of ${coverage.operationsWithEvents.length + coverage.operationsWithoutEvents.length} operations seen writing a declared event.`,
       ...coverage.operationsWithoutEvents.map(
-        (operationId) => `    answered 2xx but never wrote a declared event: ${operationId}`,
+        (operationId) => `    answered 2xx but no outbox check saw a declared event: ${operationId}`,
       ),
     ].join("\n"),
   );

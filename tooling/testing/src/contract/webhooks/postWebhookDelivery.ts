@@ -16,7 +16,7 @@ export function postWebhookDelivery(input: WebhookDeliveryInput): Promise<HttpEx
   const { world, options } = input;
   const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint")(world);
   const now = Math.floor(Date.now() / 1000);
-  const timestamp = input.signature === "stale" ? now - STALE_SECONDS : now;
+  const timestamp = input.timestamp ?? (input.signature === "stale" ? now - STALE_SECONDS : now);
   const secret =
     input.signature === "other_secret" ? `whsec_${randomBytes(24).toString("base64")}` : endpoint.secret;
   const signature = signWebhook({ secret, id: input.id, timestamp, body: input.body });

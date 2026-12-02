@@ -1,11 +1,11 @@
-import { useDatabase } from "../../postgres/useDatabase.ts";
+import type { Sql } from "postgres";
 
 /**
  * The current time by the clock of a database, so rows it timestamps can
  * be compared with it.
  */
-export async function databaseNow(url: string): Promise<Date> {
-  const [row] = await useDatabase(url, (sql) => sql<{ now: Date }[]>`select clock_timestamp() as now`);
+export async function databaseNow(sql: Sql): Promise<Date> {
+  const [row] = await sql<{ now: Date }[]>`select clock_timestamp() as now`;
   if (row === undefined) throw new Error("The database did not tell its time.");
   return row.now;
 }

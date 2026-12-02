@@ -1,11 +1,13 @@
-import { deepStrictEqual, ok } from "node:assert/strict";
+import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { createId } from "@funduslabs/core";
 import type { ExchangeWorld } from "../../interfaces/ExchangeWorld.ts";
 import { queryAsTenant } from "../../postgres/queryAsTenant.ts";
 import { useDatabase } from "../../postgres/useDatabase.ts";
 import { countVisibleRows } from "../database/countVisibleRows.ts";
+import { policyProblemOf } from "../database/policyProblemOf.ts";
 import { readTableKeys } from "../database/readTableKeys.ts";
+import { readTablePolicies } from "../database/readTablePolicies.ts";
 import { tenantTablesOf } from "../database/tenantTablesOf.ts";
 import type { ContractDatabase } from "../interfaces/ContractDatabase.ts";
 import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
@@ -29,17 +31,30 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
     async function (this: ExchangeWorld) {
       const database = databaseOf(this);
       const role = decodeURIComponent(new URL(database.applicationUrl).username);
-      const [found] = await useDatabase(
+      const roles = await useDatabase(
         database.url,
         (sql) =>
-          sql<{ superuser: boolean; bypassRls: boolean; ownedTables: number }[]>`
-            select r.rolsuper as superuser, r.rolbypassrls as "bypassRls",
+          sql<{ name: string; superuser: boolean; bypassRls: boolean; ownedTables: number }[]>`
+            select r.rolname as name, r.rolsuper as superuser, r.rolbypassrls as "bypassRls",
               (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
                 where n.nspname = ${database.schema} and c.relowner = r.oid) as "ownedTables"
-            from pg_roles r where r.rolname = ${role}`,
+            from pg_roles r
+            where r.rolname = ${role} or pg_has_role(${role}, r.oid, 'MEMBER')`,
       );
-      ok(found, `The application role ${role} does not exist.`);
-      deepStrictEqual(found, { superuser: false, bypassRls: false, ownedTables: 0 });
+      ok(
+        roles.some((found) => found.name === role),
+        `The application role ${role} does not exist.`,
+      );
+      const wrong = roles
+        .filter((found) => found.superuser || found.bypassRls || found.ownedTables > 0)
+        .map(
+          (found) =>
+            `${found.name}${found.name === role ? "" : ` (granted to ${role})`}: superuser ${found.superuser}, BYPASSRLS ${found.bypassRls}, owns ${found.ownedTables} tables`,
+        );
+      ok(
+        wrong.length === 0,
+        `The application role can get around row-level security:\n  ${wrong.join("\n  ")}`,
+      );
     },
   );
 
@@ -61,7 +76,19 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
   });
 
   Then(
-    "every primary and unique key of a tenant table starts with tenant_id",
+    "every policy of a tenant table binds reads and writes to a transaction setting",
+    async function (this: ExchangeWorld) {
+      const database = databaseOf(this);
+      const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
+      const problems = (await readTablePolicies(database.url, database.schema))
+        .filter((policy) => tenantTables.has(policy.table))
+        .flatMap((policy) => policyProblemOf(policy) ?? []);
+      ok(problems.length === 0, `Policies that let rows through:\n  ${problems.join("\n  ")}`);
+    },
+  );
+
+  Then(
+    "every primary and unique key of a tenant table is composite and starts with tenant_id",
     async function (this: ExchangeWorld) {
       const database = databaseOf(this);
       const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
@@ -69,9 +96,9 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
         tenantTables.has(key.table),
       );
       const wrong = keys
-        .filter((key) => key.columns[0] !== "tenant_id")
+        .filter((key) => key.columns[0] !== "tenant_id" || key.columns.length < 2)
         .map((key) => `${key.table}.${key.name}`);
-      ok(wrong.length === 0, `Keys that do not start with tenant_id: ${wrong.join(", ")}`);
+      ok(wrong.length === 0, `Keys that are not composite keys starting with tenant_id: ${wrong.join(", ")}`);
     },
   );
 
