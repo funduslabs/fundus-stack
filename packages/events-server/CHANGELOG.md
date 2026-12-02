@@ -1,5 +1,15 @@
 # @funduslabs/events-server
 
+## 0.2.1
+
+### Patch Changes
+
+- 3538908: The README lists every export of the package, its types included.
+- Updated dependencies [d272382]
+- Updated dependencies [3538908]
+  - @funduslabs/platform-sdk@0.2.1
+  - @funduslabs/core@0.1.1
+
 ## 0.2.0
 
 ### Minor Changes

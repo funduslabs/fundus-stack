@@ -1,5 +1,18 @@
 # @funduslabs/server
 
+## 0.3.0
+
+### Minor Changes
+
+- ac1d784: Add `createAddressGuard`, `alwaysForbiddenNetworks` and `resolveHostAddresses`: outbound connections checked against server-side request forgery on the exact address dialled (a checked DNS lookup and checked `http`/`https` agents), refusing link-local with the cloud metadata endpoints, loopback and the unspecified addresses always, and the product's own forbidden addresses or networks. Private networks are not refused.
+
+### Patch Changes
+
+- 3538908: The README lists every export of the package, its types included.
+- Updated dependencies [3538908]
+  - @funduslabs/config@0.1.1
+  - @funduslabs/core@0.1.1
+
 ## 0.2.0
 
 ### Minor Changes

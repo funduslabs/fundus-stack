@@ -1,5 +1,11 @@
 # @funduslabs/authz
 
+## 0.1.1
+
+### Patch Changes
+
+- 3538908: The README lists every export of the package, its types included.
+
 ## 0.1.0
 
 ### Minor Changes

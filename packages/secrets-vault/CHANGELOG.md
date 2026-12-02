@@ -1,5 +1,15 @@
 # @funduslabs/secrets-vault
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [3538908]
+- Updated dependencies [db9e013]
+  - @funduslabs/config@0.1.1
+  - @funduslabs/core@0.1.1
+  - @funduslabs/secrets@0.3.0
+
 ## 0.1.0
 
 ### Minor Changes

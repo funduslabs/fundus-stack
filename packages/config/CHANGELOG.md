@@ -1,5 +1,13 @@
 # @funduslabs/config
 
+## 0.1.1
+
+### Patch Changes
+
+- 3538908: The README lists every export of the package, its types included.
+- Updated dependencies [3538908]
+  - @funduslabs/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
