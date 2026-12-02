@@ -11,3 +11,5 @@ coverage/
 *.log
 storybook-static/
 .output/
+# The build presets package, also where a global gitignore ignores build/
+!tooling/build/

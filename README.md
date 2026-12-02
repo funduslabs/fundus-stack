@@ -26,6 +26,7 @@ a central audit trail, compliance features, additional login methods and SLAs.
 | [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)           |
 | [`@funduslabs/secrets`](./packages/secrets)  | Key ring encryption of stored secrets, secret references, `SecretProvider`, log redaction |
 | [`@funduslabs/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                                 |
+| [`@funduslabs/build`](./tooling/build)       | Rsbuild and Module Federation presets for the host and product remotes                    |
 
 More are planned, see [docs/architecture.md](./docs/architecture.md).
 
