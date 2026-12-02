@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-01
-- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02)
+- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02), [OAuth per person](#amendment-oauth-per-person) (2026-12-02)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §3.3 (secrets by reference)
 
 ## Context
@@ -92,3 +92,47 @@ and refers to external ones.
   never included, and the provider logs nothing. Redirects are refused so
   the token never reaches another host; plain HTTP is allowed only to
   loopback.
+
+## Amendment: OAuth per person
+
+2026-12-02, FUN-54. `@funduslabs/secrets` runs the OAuth flow a person
+uses to connect to a target system (`createOAuthConnectionClient`), so
+refresh tokens are stored like every other secret.
+
+- **Stateless.** The module returns the target, the client and the grant
+  as plain data with every secret encrypted; persistence, locking and
+  events stay in the product. The pending authorization lives in the
+  `state` itself: a random id, the PKCE verifier, issuer, client,
+  redirect URI, token endpoint, whether `iss` is required, and expiry, encrypted with associated data `{ tenantId,
+  principalId, session, use: "oauth_state" }`, so a callback completes
+  only in the browser session of the person who started it. The product
+  makes it single use: `completeAuthorization` calls its `consumeState`
+  with the id before the code is exchanged.
+- **Mix-up.** The callback must arrive at the redirect URI it started
+  with, and `iss` (RFC 9207) must name the issuer, required when the
+  server announced it at the start or announces it now. Targets without
+  `iss` need a redirect URI unique to the target; redirect URIs carry no
+  query.
+- **Token binding.** Tokens are bound to the product's row (`record` and
+  `id` required) plus tenant, principal, issuer, client and token kind
+  (`oauth_access_token`, `oauth_refresh_token`). A client carries the
+  issuer it is registered at and is never used with another. A
+  registered client's secret is bound to tenant, issuer and client id; a
+  pre-registered client's secret is a secret reference resolved for the
+  tenant.
+- **Restrictive profile.** Authorization code with `S256` PKCE only;
+  servers that do not announce `S256` are refused. Protected Resource
+  Metadata must name exactly the requested resource and server metadata
+  the issuer it was fetched for. Only `Bearer` tokens. HTTPS only, no
+  redirects, bodies up to 1 MiB. Internal addresses are refused as IP
+  literals, `localhost` names and resolved addresses of host names;
+  loopback only with `allowLoopback` (development). `isAllowedUrl`, the
+  product's egress policy, is required; against DNS rebinding only an
+  allowlist or an egress proxy is complete. A target without resource
+  metadata needs a configured issuer and gets no resource indicator.
+- **Errors.** `invalid_grant` is `oauth_grant_invalid` (the product marks
+  the connection broken); errors carry only known OAuth error codes,
+  never the target's `error_description`, a token, or more of a URL
+  than its origin.
+- Out of scope: token exchange (RFC 8693) and ID-JAG (Fundus Cloud,
+  G-0011 §9), refresh tokens kept in the customer's vault.

@@ -2,25 +2,27 @@
 
 Secrets and credentials of every Fundus deployable (ADR G-0011 §3.3): stored
 secrets are encrypted with a key ring, external secrets are kept only as
-references and resolved at runtime, and logs never show a secret
+references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth
 ([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md)).
 
-| Export                  | Purpose                                                                                                                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyRingSchema`         | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                                                                                                                |
-| `createKeyRing`         | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                                                                                                    |
-| `generateDataKey`       | A new data key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                |
-| `encryptSecret`         | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                            |
-| `decryptSecret`         | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                            |
-| `needsReEncryption`     | Whether a ciphertext uses a key other than the active one                                                                                                                                                 |
-| `reEncryptSecret`       | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                |
-| `parseSecretReference`  | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else                                                                                   |
-| `formatSecretReference` | A `SecretReference` back to its text                                                                                                                                                                      |
-| `secretReferenceSchema` | zod schema for a reference in configuration or API input                                                                                                                                                  |
-| `SecretProvider`        | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                             |
-| `createSecretResolver`  | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                       |
-| `redactSecrets`         | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                 |
-| Types                   | `KeyRing`, `KeyRingConfig`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs |
+| Export                        | Purpose                                                                                                                                                                                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                                                                                                                                                            |
+| `createKeyRing`               | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                                                                                                                                                |
+| `generateDataKey`             | A new data key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                            |
+| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                        |
+| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                        |
+| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                             |
+| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                            |
+| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else                                                                                                                               |
+| `formatSecretReference`       | A `SecretReference` back to its text                                                                                                                                                                                                                  |
+| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                              |
+| `SecretProvider`              | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                                                                         |
+| `createSecretResolver`        | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                                                                   |
+| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                             |
+| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted                                                                                                                        |
+| Types                         | `KeyRing`, `KeyRingConfig`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs                                             |
+| OAuth types                   | `OAuthConnectionClient`, `OAuthConnectionClientConfig`, `OAuthTarget`, `OAuthClientCredentials`, `OAuthClientAuthMethod`, `OAuthGrant`, `OAuthGrantOwner`, `ConnectionRow`, `AuthorizationRequest`, `AuthorizationState`, `RevokeGrantResult`, inputs |
 
 ## Key ring and encryption
 
@@ -93,3 +95,116 @@ Fields whose names end in `password`, `passphrase`, `secret`, `token`,
 `encryptionKey(s)` or `presharedKey` are hidden, at any depth. Errors and
 other objects come back as plain data, binary data as `[REDACTED]`. References
 (`secretReference`) stay readable.
+
+## OAuth per person to a target system
+
+`createOAuthConnectionClient` runs the OAuth flow to a target system, such
+as a vendor's MCP server, once per person, so nobody keeps a personal
+token on their laptop. It is stateless: it returns plain data (the
+target, the client, the grant) with every secret encrypted by the key
+ring, and the product stores it.
+
+```ts
+const oauth = createOAuthConnectionClient({
+  keyRing: config.connections.encryptionKeys,
+  secretResolver,
+  isAllowedUrl: (url) => allowedTargetHosts.has(url.host), // the product's egress policy
+});
+
+// 1. Discovery (RFC 9728, RFC 8414), e.g. after the target answered 401.
+const target = await oauth.discoverOAuthTarget({
+  resource: "https://mcp.vendor.example/mcp",
+  wwwAuthenticate,
+});
+
+// 2. A client: pre-registered (secret by reference) or registered now (RFC 7591).
+const client =
+  preRegistered ?? (await oauth.registerClient({ target, tenantId, redirectUris, clientName: "Fundus" }));
+
+// 3. Send the person to the target (code flow, PKCE S256, resource indicator).
+//    The redirect URI carries the connection id, so it is unique per target.
+const owner = { tenantId, principalId };
+const sessionBinding = sha256(sessionId); // only this browser session holds it
+const redirectUri = `https://gateway.example.com/connections/${connectionId}/callback`;
+const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, sessionBinding });
+
+// 4. Callback: exchange the code; the state is used once.
+const grant = await oauth.completeAuthorization({
+  target,
+  client,
+  owner,
+  sessionBinding,
+  redirectUri: callbackUrlWithoutQuery,
+  parameters: query,
+  associatedData: { record: "connection", id: connectionId },
+  consumeState: (id, expiresAt) => usedStates.insertIfAbsent(id, expiresAt),
+});
+
+// 5. Use, refresh (store the result: it may hold a rotated refresh token), revoke.
+const token = oauth.accessTokenOf({ grant, owner, associatedData });
+const renewed = await oauth.refreshGrant({ target, client, grant, owner, associatedData });
+await oauth.revokeGrant({ target, client, grant, owner, associatedData });
+```
+
+- **Discovery.** Protected Resource Metadata comes from the
+  `resource_metadata` of the `401` challenge or the well-known URL (with
+  the path and query, then at the root); its `resource` must be exactly
+  the requested one. The authorization server's metadata (RFC 8414,
+  OpenID Connect Discovery as fallback) must name exactly the issuer it
+  was fetched for and offer the code flow with `S256`. A target without
+  resource metadata needs a configured `issuer`; no resource indicator
+  is sent to it then.
+- **Requests.** HTTPS only, no redirects, a timeout (`timeout`, default
+  10 s), bodies up to 1 MiB. Internal addresses are refused: as IP
+  literals, `localhost` names, and the resolved addresses of a host name
+  right before the call. Loopback (plain HTTP included) only with
+  `allowLoopback`, for development. `isAllowedUrl` is required: the
+  product's egress policy, e.g. an allowlist of target hosts. As the
+  request resolves the name again, DNS rebinding is only fully stopped by
+  an allowlist or an egress proxy.
+- **Clients.** A client carries the `issuer` it is registered at and is
+  never used with another, so a target whose metadata changes does not
+  receive the client secret.
+- **`state`.** Holds a random id, the PKCE verifier, issuer, client and
+  redirect URI, encrypted and bound to the person's tenant, principal and
+  browser session (`sessionBinding`). It completes only in that session,
+  for that target and client, within `authorizationTtl` (default 10
+  minutes), and only once: `consumeState` must record the id atomically.
+- **Mix-up.** The callback must arrive at the redirect URI the
+  authorization started with, and `iss` (RFC 9207) must name the issuer;
+  it is required when the server announces it. For targets without
+  `iss`, use a redirect URI unique to the target (e.g. with the
+  connection id), from the product's trusted callback route. Redirect
+  URIs carry no query. The state also keeps whether `iss` was required
+  and the token endpoint, so a target changed in the meantime does not
+  relax the checks. The callback's shape (`state`, exactly one of `code`
+  and `error`, each once) is checked before the state is used up.
+- **Tokens.** Access and refresh tokens are encrypted and bound to the
+  product's row (`associatedData`, a `ConnectionRow` with `record` and
+  `id`) plus tenant, principal, issuer, client
+  and which token it is. A token copied to another person, row or client
+  does not decrypt. A registered client's secret is bound to its tenant,
+  issuer and client id. A secret reference is resolved for the tenant.
+- **Refresh.** Serialize refreshes per connection (row lock): with
+  rotation the old refresh token stops working, so a second concurrent
+  refresh fails. Store the returned grant every time.
+
+| Error code                   | Meaning                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `oauth_grant_invalid`        | `invalid_grant` or no refresh token: revoked or expired; mark the connection broken (409) |
+| `oauth_client_invalid`       | The target refused the client (`invalid_client`); register again or fix the secret        |
+| `oauth_state_invalid`        | The `state` was changed, expired, or belongs to another person, target or client          |
+| `oauth_callback_invalid`     | No `state` or `code`, or the response names another issuer                                |
+| `oauth_authorization_denied` | The person or the target declined; `details.error` holds the OAuth error code             |
+| `oauth_discovery_failed`     | No metadata, malformed metadata, or metadata for another resource or issuer               |
+| `oauth_target_unsupported`   | No `S256` PKCE, no code flow, or no registration endpoint for `registerClient`            |
+| `oauth_url_forbidden`        | A URL is not HTTPS, holds user info or a fragment, or `isAllowedUrl` refused it           |
+| `oauth_target_rejected`      | Another OAuth error, or a malformed response                                              |
+| `oauth_target_unavailable`   | Network failure, timeout, redirect or `5xx` (503)                                         |
+
+Errors carry known OAuth error codes only and URLs as their origin, never
+`error_description`, a token, or a URL's path, query or user info.
+Revocation authenticates the way the server announces for its revocation
+endpoint, `client_secret_basic` when it says nothing (RFC 8414).
+Token exchange (RFC 8693), ID-JAG and refresh tokens kept in the
+customer's vault are not part of this module.
