@@ -1,12 +1,13 @@
 /**
  * @file `Then` steps on the page of the host the scenario opened last:
- * headings, text, links and script errors. Steps that look for something
+ * headings, text, links, controls, fields and script errors. Steps that look for something
  * wait for it, since products and their pages load lazily.
  */
 import { interpolate, waitUntil } from "@funduslabs/testing";
 import { deepStrictEqual, ok } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
+import { fieldsOf, pressablesOf } from "../../support/browser/pageControls.ts";
 import type { HostPage } from "../../support/interfaces/HostPage.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
@@ -78,4 +79,25 @@ Then("the page has no link to {string}", async function (this: PlatformWorld, hr
 Then("the page has no script errors", function (this: PlatformWorld) {
   const { errors } = currentPage(this);
   ok(errors.length === 0, `The page reported errors:\n${errors.join("\n")}`);
+});
+
+Then("the page does not show {string}", async function (this: PlatformWorld, text: string) {
+  const expected = interpolate(text, this.values);
+  await sleep(300);
+  ok(
+    currentPage(this).window.document.body?.textContent?.includes(expected) !== true,
+    `The page shows "${expected}".`,
+  );
+});
+
+Then("the page has no control {string}", async function (this: PlatformWorld, name: string) {
+  const expected = interpolate(name, this.values);
+  await sleep(300);
+  deepStrictEqual(pressablesOf(currentPage(this), expected).length, 0, `The page has "${expected}".`);
+});
+
+Then("the field {string} on the page is read-only", async function (this: PlatformWorld, label: string) {
+  const expected = interpolate(label, this.values);
+  const input = await waitForPage(this, `the field "${expected}"`, (page) => fieldsOf(page, expected)[0]);
+  ok(input.disabled || input.readOnly, `The field "${expected}" can be changed.`);
 });

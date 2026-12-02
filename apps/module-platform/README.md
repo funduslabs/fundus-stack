@@ -51,8 +51,24 @@ the same image `fundus-platform`.
    affected user. Module assets are revalidated by the platform on each
    load, so revoked access is not served from the browser cache.
 
-Sign-in and consent screens and the organisation's admin screens are
-separate pages of this app (planned).
+7. **Organisation screens** (ADR G-0011 §9), pages of the host itself:
+   - `/organization/users` (`platform.view_directory`): the users with
+     search, status filter and sorting (hooks of
+     `@funduslabs/platform-sdk/react`); with `platform.manage_users` also
+     inviting by email and the pending invitations (resend, revoke).
+   - `/organization/users/<id>`: the profile; with `platform.manage_users`
+     deactivating, reactivating and deleting (GDPR erasure). The user and
+     admins also see the authenticator apps (admins reset one), browser
+     sessions and personal access tokens, and end them.
+   - `/organization/settings` (`platform.manage_organization` in the
+     sidebar): name, default language and whether an authenticator app is
+     required; read-only for everyone else.
+
+   Permissions only hide controls; the platform decides (a denied resource
+   is a 404, shown as not found). Writes send the `ETag` of the answer shown
+   in `If-Match`, `POST`s an `Idempotency-Key`.
+
+Sign-in and consent screens are separate pages of this app (planned).
 
 ## Adding a screen of the platform
 
@@ -71,7 +87,9 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/bootstrap/`    | Reading the platform API and loading the products' remotes              |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages            |
 | `src/layout/`       | Shell, sidebar, product switcher, user menu                             |
-| `src/pages/`        | Home, product unavailable, not found, startup errors                    |
+| `src/pages/`        | Home, organisation screens, product unavailable, not found, errors      |
+| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys        |
+| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                 |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page              |
 | `src/i18n/`         | The host's English and German texts                                     |
 
@@ -79,7 +97,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 
 ```bash
 pnpm build                                   # dist/, served by service-platform
-pnpm test                                    # loading rules, layout, i18n, slots, axe
+pnpm test                                    # loading rules, layout, i18n, slots, screens, axe
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 ```
 
@@ -88,5 +106,5 @@ running platform (`FUNDUS_PLATFORM_URL`, default `http://localhost:3000`, the
 compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of product remotes (the
 preset of `@funduslabs/build` strips cookies and credentials, as the
 platform does). The end-to-end features in `apps/service-platform`
-(`features/flows/moduleHost.feature`) open the built host in jsdom against
+(`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
 the real service and a sample remote.

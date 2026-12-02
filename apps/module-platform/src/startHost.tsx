@@ -5,6 +5,8 @@ import {
   type PlatformFetch,
   type PlatformToast,
 } from "@funduslabs/module-sdk";
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { Toaster, toast, TooltipProvider } from "@funduslabs/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -108,15 +110,26 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
       },
     );
   };
+  // The client of the hooks of `@funduslabs/platform-sdk/react` in the host's own pages.
+  const platformClient = createPlatformClient({
+    platformUrl: location.origin,
+    transport: moduleFetch(fetch),
+  });
   root.render(
     <StrictMode>
-      <HostProvider value={{ session, loaded, unavailable, i18n, signOut }}>
+      <HostProvider value={{ session, loaded, unavailable, i18n, fetch, signOut }}>
         <FederationProvider runtime={federation}>
           <QueryClientProvider client={queryClient}>
-            <TooltipProvider>
-              <RouterProvider router={router} />
-              <Toaster />
-            </TooltipProvider>
+            <PlatformClientProvider
+              client={platformClient}
+              tenantId={session.tenant.id}
+              principalId={session.principal.id}
+            >
+              <TooltipProvider>
+                <RouterProvider router={router} />
+                <Toaster />
+              </TooltipProvider>
+            </PlatformClientProvider>
           </QueryClientProvider>
         </FederationProvider>
       </HostProvider>

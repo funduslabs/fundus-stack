@@ -55,8 +55,17 @@ export async function openHostPage(
         headers.set("x-forwarded-for", client.clientAddress);
         return fetch(new Request(request, { headers }));
       };
-      Object.assign(window, { Response, Request, Headers, scrollTo: () => {} });
+      // Node's fetch classes, and its abort signals, which Node's Request accepts (jsdom's it refuses).
+      Object.assign(window, { Response, Request, Headers, AbortController, AbortSignal, scrollTo: () => {} });
       window.Element.prototype.scrollIntoView = () => {};
+      // Radix measures controls (switches, radio buttons) with ResizeObserver, which jsdom lacks.
+      Object.assign(window, {
+        ResizeObserver: class {
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      });
     },
   });
   const opened: HostPage = { window: page.window, errors };

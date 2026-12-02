@@ -1,4 +1,10 @@
-import { createEventStream, defineRoutes, PLATFORM_SLOTS, usePlatform } from "@funduslabs/module-sdk";
+import {
+  createEventStream,
+  defineRoutes,
+  PLATFORM_SLOTS,
+  type PlatformFetch,
+  usePlatform,
+} from "@funduslabs/module-sdk";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRoute, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
@@ -133,6 +139,7 @@ async function renderHost(input: {
           loaded,
           unavailable,
           i18n: createHostI18n(hostSession.language),
+          fetch: vi.fn<PlatformFetch>(),
           signOut: vi.fn<() => void>(),
         }}
       >
