@@ -72,7 +72,8 @@ Rotate a key long before it has encrypted 2³² values (random IVs).
 
 Configuration and records hold references, never values. A `SecretProvider`
 per scheme resolves them at runtime (Vault and Azure Key Vault providers are
-separate modules, e.g. [`@funduslabs/secrets-vault`](../secrets-vault/README.md)).
+separate modules: [`@funduslabs/secrets-vault`](../secrets-vault/README.md) and
+[`@funduslabs/secrets-azure-key-vault`](../secrets-azure-key-vault/README.md)).
 A Vault reference may pin a KV v2 version: `vault://secret/mcp/github?version=3#token`.
 
 ```ts

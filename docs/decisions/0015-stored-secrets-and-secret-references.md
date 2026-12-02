@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-01
-- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02), [OAuth per person](#amendment-oauth-per-person) (2026-12-02)
+- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02), [OAuth per person](#amendment-oauth-per-person) (2026-12-02), [the Azure Key Vault provider](#amendment-the-azure-key-vault-provider) (2026-12-02)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §3.3 (secrets by reference)
 
 ## Context
@@ -136,3 +136,33 @@ refresh tokens are stored like every other secret.
   than its origin.
 - Out of scope: token exchange (RFC 8693) and ID-JAG (Fundus Cloud,
   G-0011 §9), refresh tokens kept in the customer's vault.
+
+## Amendment: the Azure Key Vault provider
+
+2026-12-02, FUN-56. `@funduslabs/secrets-azure-key-vault` is the provider
+of `azkv://` references. It follows the Vault provider's rules and adds:
+
+- **Vaults are allowlisted.** Only vaults listed in the configuration are
+  read, each with the tenants that may use it. Key Vault RBAC is the second
+  line.
+- **Tenant prefixes in shared vaults.** Key Vault names allow only letters,
+  digits and `-` and are case-insensitive. A vault's `secretPrefix` may
+  hold `{tenantId}`, always followed by `--`; it stands for the tenant id
+  with `_` written as `-`, and only tenant ids of lower-case letters, digits
+  and single `_` can fill it. Such an id never contains `--`, so no tenant's
+  prefix is the start of another's. Names are compared in lower case.
+- **Auth through Microsoft Entra ID** with workload identity, managed
+  identity, a client secret or a client certificate (signed assertion), all
+  configured by reference. The token is renewed after 80 % of its lifetime
+  and once more on a `401`.
+- **Only active secrets.** A secret that is disabled, expired (`exp`) or
+  not yet valid (`nbf`), or that Key Vault refuses as `SecretDisabled`, is
+  refused with `secret_inactive`, and its expiry is
+  returned as `expiresAt` and bounds the cache. Secrets that back a Key
+  Vault certificate (`managed`) are refused, because their value is a
+  private key; keys and certificates are out of scope. These are the
+  restrictive choices and can be revisited.
+- **Errors carry no secrets.** Key Vault's error text and Entra's error
+  description are never included; a refused login reports only a known
+  OAuth `error` name and numeric `error_codes`. Key Vault's answer must
+  name the requested vault, secret and version.
