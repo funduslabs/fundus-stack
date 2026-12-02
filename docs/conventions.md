@@ -255,8 +255,8 @@ should follow them too.
   new changesets have landed on `main` in the meantime.
 - The workflow dispatches CI on the version PR (pushes made with `GITHUB_TOKEN`
   start no `pull_request` runs; the one GitHub shows as "approval required"
-  can be ignored). Merge it once CI is green; the checks run again on `main`
-  before anything is published.
+  can be ignored). CI skips the Cucumber features on version PRs; merge once it
+  is green. The full checks run again on `main` before anything is published.
 - The workflow authenticates with `GITHUB_TOKEN` (`packages: write`). Packages
   are linked to this repository through their `repository` field; other
   repositories of the organisation need read access to each package
