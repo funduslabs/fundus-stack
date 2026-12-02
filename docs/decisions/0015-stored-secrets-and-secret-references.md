@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-01
+- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §3.3 (secrets by reference)
 
 ## Context
@@ -53,3 +54,41 @@ and refers to external ones.
   writing cryptography. A bug fix in the package reaches every product.
 - Changing the format or the binding rules needs a new ADR. The `v1` tag
   leaves room for a later format next to this one.
+
+## Amendment: the Vault provider
+
+2026-12-02, FUN-55. `@funduslabs/secrets-vault` is the provider of
+`vault://` references.
+
+- **Pinned KV versions.** A Vault reference may name a KV v2 version:
+  `vault://<mount>/<path>?version=<n>#<field>`, `n` from 1. No other query
+  is allowed; a reference without a version reads the current one. Adding
+  the optional part is a minor change of `@funduslabs/secrets`.
+- **Mounts are allowlisted.** The provider reads only mounts listed in its
+  configuration, each `kv` (KV v2) or `dynamic` (an engine that issues
+  leased secrets). Vault's policy is the second line, not the only one.
+- **Tenants.** A Vault connection names the tenants that may use it (`*`
+  for all), and each mount may restrict paths with a prefix such as
+  `fundus/{tenantId}/`. The provider checks tenant, mount and prefix before
+  it calls Vault, for reads and for lease renewals and revocations alike.
+- **Dynamic secrets belong to the caller.** Every read of a dynamic mount
+  issues a new secret with its own lease; nothing is cached or renewed in
+  the background. The caller decides the lifetime (per call, per session)
+  and renews or revokes the lease. A secret with several fields (a
+  database login) is read with `readDynamicSecret`, so all fields share one
+  lease. Only the tenant a lease was issued to may renew or revoke it: the
+  provider remembers issued leases, and accepts an unknown lease only on a
+  path that is the tenant's own through a `{tenantId}` prefix. Live leases
+  are never dropped from that memory (issuing fails at `maxLeases`
+  instead), and a lease id Vault returns twice is refused, so a caching
+  proxy cannot hand one secret to two tenants. The reported expiry of a
+  lease the provider issued is capped at the expiry of the login token
+  that issued it.
+- **Errors carry no secrets.** Failures are `FundusError`s naming the
+  reference (`secret_not_found`, `secret_field_missing`,
+  `secret_forbidden`, `secret_provider_auth_failed`,
+  `secret_provider_unavailable`, `secret_provider_rejected`,
+  `secret_lease_invalid`); Vault's error text, values and credentials are
+  never included, and the provider logs nothing. Redirects are refused so
+  the token never reaches another host; plain HTTP is allowed only to
+  loopback.

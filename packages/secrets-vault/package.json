@@ -1,0 +1,50 @@
+{
+  "name": "@funduslabs/secrets-vault",
+  "version": "0.0.0",
+  "description": "HashiCorp Vault provider for @funduslabs/secrets: vault:// references to KV v2 secrets and dynamic secrets with leases, token, AppRole and Kubernetes auth.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "packages/secrets-vault"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude \"**/*.containers.test.ts\"",
+    "publint": "publint --pack pnpm --strict",
+    "test:features": "vitest run containers.test"
+  },
+  "dependencies": {
+    "@funduslabs/config": "workspace:^",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/secrets": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@funduslabs/testing": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

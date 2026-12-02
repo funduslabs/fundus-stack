@@ -7,4 +7,5 @@ export const containerImages = {
   spiceDb: "authzed/spicedb:v1.57.1",
   valkey: "valkey/valkey:9.2.1-alpine",
   mailpit: "axllent/mailpit:v1.34.0",
+  vault: "hashicorp/vault:1.20.4",
 } as const;

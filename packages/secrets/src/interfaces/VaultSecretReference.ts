@@ -1,6 +1,6 @@
 /**
  * A field of a HashiCorp Vault secret, written
- * `vault://<mount>/<path>#<field>`.
+ * `vault://<mount>/<path>[?version=<n>]#<field>`.
  */
 export interface VaultSecretReference {
   readonly scheme: "vault";
@@ -10,4 +10,6 @@ export interface VaultSecretReference {
   readonly path: string;
   /** The field of the secret's data. */
   readonly field: string;
+  /** A fixed version of a KV v2 secret (1 or more); without one the current version. */
+  readonly version?: number;
 }

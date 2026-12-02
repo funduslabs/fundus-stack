@@ -12,7 +12,7 @@ export const secretReferenceSchema = z.string().transform((text, context) => {
     context.addIssue({
       code: "custom",
       message:
-        "Not a secret reference; use vault://<mount>/<path>#<field> or azkv://<vault>/<secret>[/<version>]",
+        "Not a secret reference; use vault://<mount>/<path>[?version=<n>]#<field> or azkv://<vault>/<secret>[/<version>]",
     });
     return z.NEVER;
   }

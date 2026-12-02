@@ -1,0 +1,4 @@
+{
+  "extends": "@funduslabs/tsconfig/library.json",
+  "include": ["src", "*.config.ts"]
+}

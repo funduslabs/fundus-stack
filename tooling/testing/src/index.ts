@@ -23,6 +23,7 @@ export { startMailpit } from "./containers/startMailpit.ts";
 export { startPostgres } from "./containers/startPostgres.ts";
 export { startSpiceDb } from "./containers/startSpiceDb.ts";
 export { startValkey } from "./containers/startValkey.ts";
+export { startVault } from "./containers/startVault.ts";
 export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
 export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
 export type { PostgresEndpoint } from "./interfaces/PostgresEndpoint.ts";
@@ -31,6 +32,7 @@ export type { PostgresRole } from "./interfaces/PostgresRole.ts";
 export type { SpiceDbEndpoint } from "./interfaces/SpiceDbEndpoint.ts";
 export type { StartedContainer } from "./interfaces/StartedContainer.ts";
 export type { ValkeyEndpoint } from "./interfaces/ValkeyEndpoint.ts";
+export type { VaultEndpoint } from "./interfaces/VaultEndpoint.ts";
 
 export { createServiceDatabase } from "./postgres/createServiceDatabase.ts";
 export { postgresUrl } from "./postgres/postgresUrl.ts";
