@@ -22,12 +22,14 @@ services:
       - postgres-data:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "--username=postgres", "--dbname=fundus"]
+      # Over TCP: during postgres/init/ the image runs a temporary server on
+      # its socket only, which must not count as ready.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=postgres", "--dbname=fundus"]
       interval: 5s
       timeout: 3s
       retries: 20
     restart: unless-stopped
-    networks: [fundus]
+    networks: [platform, database]
 
   spicedb-migrate:
     image: authzed/spicedb:v1.57.1
@@ -39,7 +41,7 @@ services:
       postgres:
         condition: service_healthy
     restart: on-failure
-    networks: [fundus]
+    networks: [platform]
 
   # Relationships are stored in PostgreSQL, so they survive a restart along
   # with the platform's tables. The platform writes its schema at start.
@@ -54,7 +56,7 @@ services:
       spicedb-migrate:
         condition: service_completed_successfully
     restart: unless-stopped
-    networks: [fundus]
+    networks: [platform]
 
   # Realtime fan-out between the replicas (pub/sub only, nothing to keep).
   valkey:
@@ -66,7 +68,7 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
-    networks: [fundus]
+    networks: [platform]
 
   # Catches every mail (sign-in codes, invitations): http://localhost:8025.
   mailpit:
@@ -74,12 +76,13 @@ services:
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
-    networks: [fundus]
+    networks: [platform]
 
   # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
   # the migrations once under an advisory lock when they start together.
-  # `docker compose up --build` builds the image from this checkout; set
-  # FUNDUS_PLATFORM_IMAGE to run a published one instead.
+  # `docker compose up --build` builds the image from this checkout. To run
+  # a published one, set FUNDUS_PLATFORM_IMAGE, then `docker compose pull
+  # platform` and `docker compose up -d --no-build` (README: Start).
   platform:
     image: ${FUNDUS_PLATFORM_IMAGE:-fundus-platform:dev}
     build:
@@ -110,11 +113,10 @@ services:
       mailpit:
         condition: service_started
     restart: unless-stopped
-    networks: [fundus]
+    networks: [platform, fundus]
 
   # The one entry point, http://localhost:3000: spreads requests over the
-  # replicas (round robin over the addresses of `platform`) and streams
-  # server-sent events and proxied answers through unbuffered. Its fixed
+  # replicas (round robin over the addresses of `platform`). Its fixed
   # address is the trusted proxy in fundus.config.yaml.
   proxy:
     image: caddy:2.11.9-alpine
@@ -129,11 +131,21 @@ services:
       fundus:
         ipv4_address: 10.89.250.10
 
+# Three networks, so that a product container sees only what it needs:
+# `fundus` (the proxy and the platform; products join it), `database`
+# (PostgreSQL; products with their own schema join it) and `platform`
+# (everything the platform uses, products never join it: Mailpit holds
+# sign-in codes, Valkey has no password).
 networks:
   fundus:
     ipam:
       config:
         - subnet: 10.89.250.0/24
+          # Containers get addresses from the upper half only, so the
+          # proxy's fixed address stays free.
+          ip_range: 10.89.250.128/25
+  database:
+  platform:
 
 volumes:
   postgres-data:

@@ -17,7 +17,8 @@
 		# never reached a replica are retried.
 		lb_try_duration 10s
 		fail_duration 10s
-		# Event streams and proxied product answers pass unbuffered.
-		flush_interval -1
+		# No flush_interval: Caddy flushes event streams and answers of unknown
+		# length at once by itself, and still cancels the request upstream when
+		# the client goes away.
 	}
 }

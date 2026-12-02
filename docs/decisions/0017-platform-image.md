@@ -38,17 +38,29 @@ names the npm registry.
    public registry together with the packages (G-0015 §5).
 4. **Versions come from Changesets.** `.changeset/config.json` sets
    `privatePackages.version: true`, so `service-platform` gets versions
-   and a changelog like the published packages (without git tags), also
-   when only a package it depends on changed. The release workflow builds
-   the image for `linux/amd64` and `linux/arm64` when the version in
-   `apps/service-platform/package.json` is not yet in the registry, and
-   tags it `<version>`, `<major>.<minor>` and `latest`. A version is never
-   pushed twice; `0.0.0` is never pushed.
+   and a changelog like the published packages (without git tags).
+   Changesets bumps a dependent only when a new version leaves its range,
+   so `pnpm changeset:version` first runs `scripts/addPlatformChangeset.ts`:
+   when a pending changeset bumps a workspace package in the runtime
+   dependencies of `service-platform` (transitively) and none bumps
+   `service-platform`, it adds a patch changeset for it. The release
+   workflow builds the image for `linux/amd64` and `linux/arm64` when the
+   version in `apps/service-platform/package.json` is not yet in the
+   registry, and tags it `<version>`, `<major>.<minor>` and `latest`. It
+   pushes only when the registry answers "not found" for the version; any
+   other lookup failure fails the job, so a version is never pushed twice.
+   `0.0.0` is never pushed.
 5. **Local setup.** `deploy/compose/` runs the bundle without products for
    product development: several platform replicas behind a reverse proxy,
    PostgreSQL (database `fundus` with the platform's roles, database
-   `spicedb`), SpiceDB on PostgreSQL, Valkey and Mailpit, in `single` mode.
-   The Helm chart `deploy/charts/fundus-platform/` follows separately.
+   `spicedb`, no `CONNECT` for `PUBLIC`), SpiceDB on PostgreSQL, Valkey and
+   Mailpit, in `single` mode. It is a local subset of G-0011 §2.3: only the
+   platform runs with several replicas. Products join the network of the
+   proxy and the platform (and, for their own schema, the one of
+   PostgreSQL), never the one of Mailpit, Valkey and SpiceDB. CI builds the
+   image and starts the setup from an empty volume on every pull request
+   (`deploy/compose/smoke-test.sh`). The Helm chart
+   `deploy/charts/fundus-platform/` follows separately.
 
 ## Consequences
 

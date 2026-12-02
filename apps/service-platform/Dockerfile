@@ -9,7 +9,8 @@
 # fundus.config.yaml at /etc/fundus/fundus.config.yaml (or set
 # FUNDUS_CONFIG) and pass its secrets as environment variables.
 
-ARG NODE_IMAGE=node:24.23.0-alpine3.24
+# Tag and digest; Renovate updates both.
+ARG NODE_IMAGE=node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
 
 # The build output is plain JavaScript (no native modules), so it is built
 # once on the build machine's platform for every target platform.
