@@ -98,9 +98,37 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
     [remember],
   );
 
-  /** Shows the step of the sign-in's status. */
+  const disableFor = useCallback((action: LoginAction, seconds: number) => {
+    setDisabledActions((actions) => (actions.includes(action) ? actions : [...actions, action]));
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      setDisabledActions((actions) => actions.filter((other) => other !== action));
+    }, seconds * 1000);
+    timers.current.add(timer);
+  }, []);
+
+  /**
+   * Goes on after a sign-in completed that this page did not see complete
+   * (a reload, or a lost answer with the session cookie): only with a
+   * session of the address that signed in, never with another account's.
+   */
+  const confirmSession = useCallback(
+    async (lost: boolean) => {
+      const email = signIn.current?.email ?? "";
+      const own = await api.sessionEmail();
+      if (own === undefined || (email !== "" && own.toLowerCase() !== email.toLowerCase())) {
+        return restart(i18n.t("signIn.signInAgain"));
+      }
+      if (lost) return setRecoveryCodesLost(true);
+      remember(undefined);
+      onComplete();
+    },
+    [api, i18n, onComplete, remember, restart],
+  );
+
+  /** Shows the step of the sign-in's status; `read` when it comes from `GET`, not from the answer that completed it. */
   const apply = useCallback(
-    (document: SignInDocument, email?: string) => {
+    (document: SignInDocument, email?: string, read = false) => {
       const { id, attributes } = document.data;
       const address = email ?? signIn.current?.email ?? attributes.email ?? "";
       switch (attributes.status) {
@@ -132,9 +160,9 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
             // Kept until confirmed: a reload then says the codes are lost instead of going on silently.
             remember({ id, email: address, enrolling: true });
             setStep({ kind: "recovery-codes", recoveryCodes });
-          } else if (signIn.current?.enrolling === true) {
+          } else if (read || signIn.current?.enrolling === true) {
             setStep(undefined);
-            setRecoveryCodesLost(true);
+            void confirmSession(signIn.current?.enrolling === true);
           } else {
             remember(undefined);
             setStep(undefined);
@@ -150,7 +178,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
           return;
       }
     },
-    [i18n, onComplete, remember, restart],
+    [confirmSession, i18n, onComplete, remember, restart],
   );
 
   /**
@@ -162,29 +190,16 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
     const current = signIn.current;
     if (current === undefined) return restart();
     try {
-      apply(await api.read(current.id));
+      apply(await api.read(current.id), undefined, true);
       setStalled(false);
     } catch (failure) {
       if (failure instanceof FundusError && failure.status === 404) return restart(i18n.t("signIn.gone"));
-      setError(
-        i18n.t(
-          failure instanceof FundusError && failure.status === 429
-            ? "signIn.rateLimited"
-            : "signIn.unavailable",
-        ),
-      );
+      const limited = failure instanceof FundusError && failure.status === 429;
+      if (limited) disableFor("submit", retryAfter() ?? DEFAULT_RETRY_AFTER_SECONDS);
+      setError(i18n.t(limited ? "signIn.rateLimited" : "signIn.unavailable"));
       setStalled(true);
     }
-  }, [api, apply, i18n, restart]);
-
-  const disableFor = useCallback((action: LoginAction, seconds: number) => {
-    setDisabledActions((actions) => (actions.includes(action) ? actions : [...actions, action]));
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      setDisabledActions((actions) => actions.filter((other) => other !== action));
-    }, seconds * 1000);
-    timers.current.add(timer);
-  }, []);
+  }, [api, apply, disableFor, i18n, restart, retryAfter]);
 
   /** Handles a failed call by operation and error code (ADR 0014 §2). */
   const recover = useCallback(

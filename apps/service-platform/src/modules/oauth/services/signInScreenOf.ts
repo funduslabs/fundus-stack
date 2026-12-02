@@ -4,15 +4,18 @@ import { screenUrlOf } from "./screenUrlOf.ts";
 
 /**
  * The sign-in screen for an authorization request: `returnTo` is the
- * request itself (same origin, without `prompt=login`, so it does not ask
- * again), and `prompt=login` tells the screen to sign in even with a
- * session: for `prompt=login`, and for `max_age`, whose session is too old
- * (the screen would otherwise return at once and loop). `login_hint`
- * prefills the address.
+ * request itself (same origin), without what the sign-in fulfils, so it
+ * does not ask again: `prompt=login`, and `max_age`, which the new sign-in
+ * meets (the ID token's `auth_time` tells the client when it happened;
+ * `max_age=0` would otherwise loop). Other prompts (`consent`) stay.
+ * `prompt=login` tells the screen to sign in even with a session: for
+ * `prompt=login`, and for `max_age`, whose session is too old.
+ * `login_hint` prefills the address.
  */
 export function signInScreenOf(context: RequestContext, request: AuthorizationRequest): string {
   const again = new URL(context.url);
-  again.searchParams.delete("prompt");
+  if (request.prompt === "login") again.searchParams.delete("prompt");
+  again.searchParams.delete("max_age");
   return screenUrlOf(context, {
     path: context.config.oauth.signInPath,
     parameters: {

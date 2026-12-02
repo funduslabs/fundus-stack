@@ -437,14 +437,15 @@
     "invalid": "Check your entry and try again.",
     "unavailable": "The platform could not be reached. Try again in a moment.",
     "recoveryCodesLostTitle": "Your authenticator app is set up",
-    "recoveryCodesLostDescription": "Its recovery codes could not be shown again. Create new recovery codes in your account's security settings, or ask an administrator.",
+    "recoveryCodesLostDescription": "Its recovery codes could not be shown again. If you lose the app, an administrator of your organization can reset it.",
     "continue": "Continue",
     "retry": "Try again",
     "titles": {
       "signIn": "Sign in · Fundus",
       "consent": "Allow access · Fundus",
       "acceptInvitation": "Accept invitation · Fundus"
-    }
+    },
+    "signInAgain": "Sign in again to continue."
   },
   "consent": {
     "loading": "Loading the request…",

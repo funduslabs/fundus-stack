@@ -23,6 +23,7 @@ export function createIdempotencyRouteMiddleware(input: IdempotencyRouteMiddlewa
       storeKey: `${input.scopeOf(event)}:${state.operationId}:${key}`,
       fingerprint: await fingerprintRequest(state.fields),
       retentionMs: input.retentionOf(event),
+      ...(input.replay === undefined ? {} : { replay: input.replay }),
       run: () => runRoute(event, next),
     });
   };

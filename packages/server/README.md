@@ -70,11 +70,11 @@ authentication, rate limits, proxy) are h3 `Middleware`s
 
 ## Route middleware of an operation
 
-| Export                             | Order | Purpose                                                                                                                    |
-| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`                | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the access log, the error handler and idempotency |
-| `createIdempotencyRouteMiddleware` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`                           |
-| `createResponseMiddleware`         | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on      |
+| Export                             | Order | Purpose                                                                                                                                                                           |
+| ---------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `describeOperation`                | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the access log, the error handler and idempotency                                                        |
+| `createIdempotencyRouteMiddleware` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
+| `createResponseMiddleware`         | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                             |
 
 `createResponseMiddleware` comes after `Idempotency-Key`, so the stored
 response is the written one. With `server.validateResponses` on (tests), a

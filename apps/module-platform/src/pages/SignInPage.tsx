@@ -50,7 +50,8 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
       </AuthLayout>
     );
   }
-  if (flow.step === undefined && flow.stalled) {
+  // A read failed: the form would act on a state that may have moved on.
+  if (flow.stalled) {
     return (
       <AuthLayout title={i18n.t("signIn.loading")}>
         <div className="flex flex-col gap-4">
@@ -62,6 +63,7 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
             size="lg"
             className="w-full"
             loading={flow.pending}
+            disabled={flow.disabledActions.includes("submit")}
             onClick={() => void flow.retry()}
           >
             {i18n.t("signIn.retry")}

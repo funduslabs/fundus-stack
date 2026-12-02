@@ -93,7 +93,7 @@ export default defineHandler({
       servers: ["tenantHost", "baseHost"],
       security: [],
     }),
-    idempotency(),
+    idempotency({ replay: "conflict" }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: signInsDocumentSchema, headers: ["ETag"] },
     }),

@@ -31,7 +31,7 @@ export { isCredentialOpen } from "./services/isCredentialOpen.ts";
 export { resetUserCredentials } from "./services/resetUserCredentials.ts";
 export { revokeSessionsOfDeactivatedUser } from "./services/revokeSessionsOfDeactivatedUser.ts";
 export { servesOperators } from "./services/servesOperators.ts";
-export { interactionCookieName } from "./mappers/interactionCookieName.ts";
+export { browserCookieName } from "./mappers/browserCookieName.ts";
 export { createServiceAccountTokenHandler } from "./handlers/createServiceAccountTokenHandler.ts";
 export { createUserTokenHandler } from "./handlers/createUserTokenHandler.ts";
 export { listServiceAccountTokensHandler } from "./handlers/listServiceAccountTokensHandler.ts";

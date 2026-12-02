@@ -34,7 +34,8 @@ export async function resendSignInCode(
       return updateSignIn(transaction, {
         signInId: current.id,
         changes: {
-          codeHash: current.subjectId === null ? null : codeHash,
+          // Also for an address that cannot sign in (never mailed), so verifying takes as long (ADR 0014 §6.2).
+          codeHash,
           expiresAt: new Date(now.getTime() + durations.signInCode),
           resendsRemaining,
           resendAvailableAt:

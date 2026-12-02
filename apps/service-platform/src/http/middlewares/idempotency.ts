@@ -1,15 +1,18 @@
 import { createIdempotencyRouteMiddleware } from "@funduslabs/server";
-import type { Middleware } from "nitro/h3";
+import type { H3Event, Middleware } from "nitro/h3";
 import { readApplicationContext } from "../../readApplicationContext.ts";
 import { idempotencyScopeOf } from "../idempotencyScopeOf.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 
-/** The one `Idempotency-Key` middleware of the platform's routes. */
-const IDEMPOTENCY = createIdempotencyRouteMiddleware({
-  scopeOf: (event) => idempotencyScopeOf(readRequestContext(event)),
-  retentionOf: (event) => readApplicationContext(event).config.durations.idempotencyKey,
-  storeOf: (event) => readApplicationContext(event).idempotencyStore,
-});
+/** What both `Idempotency-Key` middlewares of the platform's routes share. */
+const SETTINGS = {
+  scopeOf: (event: H3Event) => idempotencyScopeOf(readRequestContext(event)),
+  retentionOf: (event: H3Event) => readApplicationContext(event).config.durations.idempotencyKey,
+  storeOf: (event: H3Event) => readApplicationContext(event).idempotencyStore,
+};
+
+const REPLAYING = createIdempotencyRouteMiddleware(SETTINGS);
+const WITHHOLDING = createIdempotencyRouteMiddleware({ ...SETTINGS, replay: "conflict" });
 
 /**
  * Route middleware for every `POST` that creates something and documents
@@ -17,8 +20,10 @@ const IDEMPOTENCY = createIdempotencyRouteMiddleware({
  * request with the same key, `409` while the first still runs. Keys are
  * scoped by tenant, principal (or client address) and operation, and kept
  * for `durations.idempotencyKey`. Comes after `operationMiddleware` and
- * before `operationResponses`, so the written response is stored.
+ * before `operationResponses`, so the written response is stored. With
+ * `replay: "conflict"`, for answers with a session cookie or a secret shown
+ * once (ADR 0014 §6.3), no response is stored and a retry is `409`.
  */
-export function idempotency(): Middleware {
-  return IDEMPOTENCY;
+export function idempotency(options: { readonly replay?: "response" | "conflict" } = {}): Middleware {
+  return options.replay === "conflict" ? WITHHOLDING : REPLAYING;
 }

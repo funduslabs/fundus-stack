@@ -13,6 +13,8 @@ export interface IdempotentRunInput {
   readonly fingerprint: string;
   /** How long a stored response is kept, in milliseconds. */
   readonly retentionMs: number;
+  /** `conflict`: keep no response, answer a retry with `409` (see `IdempotencyRouteMiddlewareInput`). */
+  readonly replay?: "response" | "conflict";
   /** Answers the request when it is not a retry. */
   readonly run: () => Promise<Response>;
 }

@@ -437,14 +437,15 @@
     "invalid": "Prüfen Sie Ihre Eingabe und versuchen Sie es erneut.",
     "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
     "recoveryCodesLostTitle": "Ihre Authenticator-App ist eingerichtet",
-    "recoveryCodesLostDescription": "Ihre Wiederherstellungscodes können nicht erneut angezeigt werden. Erstellen Sie neue Codes in den Sicherheitseinstellungen Ihres Kontos oder wenden Sie sich an eine Administratorin oder einen Administrator.",
+    "recoveryCodesLostDescription": "Die Wiederherstellungscodes können nicht erneut angezeigt werden. Wenn Sie die App verlieren, kann eine Administratorin oder ein Administrator Ihrer Organisation sie zurücksetzen.",
     "continue": "Weiter",
     "retry": "Erneut versuchen",
     "titles": {
       "signIn": "Anmelden · Fundus",
       "consent": "Zugriff erlauben · Fundus",
       "acceptInvitation": "Einladung annehmen · Fundus"
-    }
+    },
+    "signInAgain": "Melden Sie sich erneut an, um fortzufahren."
   },
   "consent": {
     "loading": "Anfrage wird geladen …",

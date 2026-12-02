@@ -121,6 +121,27 @@ Feature: Start a sign-in
     Then the response status is 201
     And the response value "/data/id" is "{first}"
 
+  Scenario: A retry is replayed only to the browser that sent the request
+    Given the request header "cookie" is "fundus_browser=first-{scenario}"
+    And the request header "Idempotency-Key" is "browser-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "email": "{alice.email}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 201
+    And I remember the response value "/data/id" as "first"
+    Given the request header "cookie" is "fundus_browser=second-{scenario}"
+    And the request header "Idempotency-Key" is "browser-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "email": "{alice.email}" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
+    Then the response status is 201
+    And I remember the response value "/data/id" as "second"
+    And the value "first" differs from the value "second"
+
   Scenario: An Idempotency-Key used for another request is refused
     Given the request header "Idempotency-Key" is "reuse-{scenario}"
     And the request body is:

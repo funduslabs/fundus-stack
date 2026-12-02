@@ -73,14 +73,22 @@ function isNavigable(uri: string): boolean {
   }
 }
 
-/** Whether two URIs have the same scheme, host and path (the query differs). */
+/**
+ * Whether a URI is the expected callback: same scheme, host and path, and
+ * every query parameter of the callback unchanged (the OAuth answer adds
+ * its own).
+ */
 function sameCallback(uri: string, expected: string): boolean {
   try {
     const [actual, wanted] = [new URL(uri), new URL(expected)];
+    const sameQuery = [...wanted.searchParams.keys()].every(
+      (name) => actual.searchParams.getAll(name).join("\n") === wanted.searchParams.getAll(name).join("\n"),
+    );
     return (
       actual.protocol === wanted.protocol &&
       actual.host === wanted.host &&
-      actual.pathname === wanted.pathname
+      actual.pathname === wanted.pathname &&
+      sameQuery
     );
   } catch {
     return false;

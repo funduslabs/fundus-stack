@@ -81,8 +81,10 @@ async function openContext(world: PlatformWorld): Promise<BrowserContext> {
     if (message.type() === "error") world.browserErrors.push(message.text());
   });
   context.on("requestfailed", (request) => {
+    // Without the query: it can hold a code or a token.
+    const { origin, pathname } = new URL(request.url());
     world.browserErrors.push(
-      `${request.method()} ${request.url()} failed: ${request.failure()?.errorText ?? ""}`,
+      `${request.method()} ${origin}${pathname} failed: ${request.failure()?.errorText ?? ""}`,
     );
   });
   await context.route(

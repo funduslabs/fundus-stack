@@ -41,6 +41,8 @@ export interface SignInApi {
   readonly acceptInvitation: (token: string, displayName: string) => Promise<SignInDocument>;
   /** Whether the browser has a session (`GET /auth/sessions/current`). */
   readonly hasSession: () => Promise<boolean>;
+  /** The address of the session's user (`GET /auth/me`); `undefined` without a session. */
+  readonly sessionEmail: () => Promise<string | undefined>;
 }
 
 const JSON_API = "application/vnd.api+json";
@@ -90,6 +92,16 @@ export function createSignInApi(fetch: PlatformFetch): SignInApi {
         body: { token, displayName },
         json: true,
       }),
+    sessionEmail: async () => {
+      try {
+        const response = await fetch("/api/platform/v1/auth/me", { headers: { accept: JSON_API } });
+        const me = (await response.json()) as { data?: { attributes?: { email?: unknown } } };
+        const email = me.data?.attributes?.email;
+        return typeof email === "string" ? email : undefined;
+      } catch {
+        return undefined;
+      }
+    },
     hasSession: async () => {
       try {
         await fetch("/api/platform/v1/auth/sessions/current", { headers: { accept: JSON_API } });

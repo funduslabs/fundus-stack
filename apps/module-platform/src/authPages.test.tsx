@@ -53,6 +53,7 @@ function fakeApi(overrides: Partial<SignInApi> = {}): SignInApi {
     verifyMfa: vi.fn<SignInApi["verifyMfa"]>(async () => signIn("completed")),
     acceptInvitation: vi.fn<SignInApi["acceptInvitation"]>(async () => signIn("completed")),
     hasSession: vi.fn<SignInApi["hasSession"]>(async () => false),
+    sessionEmail: vi.fn<SignInApi["sessionEmail"]>(async () => "ada@example.com"),
     ...overrides,
   };
 }
@@ -298,6 +299,36 @@ describe("the sign-in", () => {
     expect(history.state?.fundusSignIn).toBeUndefined();
   });
 
+  it("never continues with another account's session after a reload", async () => {
+    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    const api = fakeApi({
+      read: vi.fn<SignInApi["read"]>(async () => signIn("completed")),
+      sessionEmail: vi.fn<SignInApi["sessionEmail"]>(async () => "eve@example.com"),
+    });
+    const { onComplete } = await renderSignIn(api);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Sign in again to continue.");
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+  });
+
+  it("offers to try again when the state cannot be read after a wrong code", async () => {
+    const api = fakeApi({
+      verifyEmailCode: vi.fn<SignInApi["verifyEmailCode"]>(async () => {
+        throw wrongCode();
+      }),
+      read: vi.fn<SignInApi["read"]>(async () => {
+        throw new FundusError("unavailable", "Unreachable.", { status: 503 });
+      }),
+    });
+    await renderSignIn(api);
+    await type("Email", "ada@example.com");
+    await click("Continue with email");
+    await type("Code from the email", "000000");
+    await click("Verify");
+    expect(screen.queryByLabelText("Code from the email")).toBeNull();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
   it("keeps the sign-in when its state cannot be read and tries again", async () => {
     history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
     const api = fakeApi({
@@ -407,6 +438,29 @@ describe("the consent screen", () => {
       "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
       "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
         Response.json({ ...authorization, meta: { redirectUri: "https://evil.example/callback?code=c" } }),
+    });
+    const { navigate } = await renderConsent(fetch);
+    await click("Allow");
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("refuses a callback whose own query changed", async () => {
+    const withQuery = {
+      data: {
+        ...authorization.data,
+        attributes: {
+          ...authorization.data.attributes,
+          redirectUri: "http://127.0.0.1:7777/callback?tenant=a",
+        },
+      },
+    };
+    const fetch = fetchAnswering({
+      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(withQuery),
+      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+        Response.json({
+          ...withQuery,
+          meta: { redirectUri: "http://127.0.0.1:7777/callback?tenant=b&code=c" },
+        }),
     });
     const { navigate } = await renderConsent(fetch);
     await click("Allow");
