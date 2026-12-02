@@ -25,8 +25,8 @@ export function createAddressGuard(input: AddressGuardInput = {}): AddressGuard 
   const fixed = alwaysForbiddenNetworks.filter(
     (entry) => !(input.allowLoopback === true && LOOPBACK.has(entry)),
   );
-  for (const entry of [...fixed, ...(input.forbidden ?? [])]) addEntry(blockList, entry);
   const nat64Prefixes = (input.nat64Prefixes ?? []).map((prefix) => nat64PrefixOf(prefix));
+  for (const entry of [...fixed, ...(input.forbidden ?? [])]) addEntry(blockList, entry, nat64Prefixes);
 
   const isForbidden = (address: string): boolean => {
     // Brackets of a URL host and the zone of a link-local address (`fe80::1%eth0`) are not part of it.
@@ -79,8 +79,12 @@ function nat64PrefixOf(prefix: string): number[] {
   return hextetsOf(address).slice(0, 6);
 }
 
-/** Adds one address or network (`10.0.0.0/8`) to the block list. */
-function addEntry(blockList: BlockList, entry: string): void {
+/**
+ * Adds one address or network (`10.0.0.0/8`) to the block list. An IPv6
+ * address that carries an IPv4 address (`64:ff9b::a00:5`) refuses that
+ * IPv4 address as well, so the host stays refused in either family.
+ */
+function addEntry(blockList: BlockList, entry: string, nat64Prefixes: readonly (readonly number[])[]): void {
   const [address = "", prefix] = entry.split("/");
   const type = isIP(address) === 4 ? "ipv4" : isIP(address) === 6 ? "ipv6" : undefined;
   const bits = prefix === undefined ? undefined : Number(prefix);
@@ -93,4 +97,7 @@ function addEntry(blockList: BlockList, entry: string): void {
   }
   if (bits === undefined) blockList.addAddress(address, type);
   else blockList.addSubnet(address, bits, type);
+  const embedded =
+    type === "ipv6" && (bits ?? 128) === 128 ? embeddedIpv4Of(address, nat64Prefixes) : undefined;
+  if (embedded !== undefined) blockList.addAddress(embedded, "ipv4");
 }
