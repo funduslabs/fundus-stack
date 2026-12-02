@@ -1,5 +1,13 @@
 # @funduslabs/platform-sdk
 
+## 0.2.3
+
+### Patch Changes
+
+- 5eac86c: Build on `@funduslabs/api-client` for the JSON:API client core instead of an internal copy. No change in behaviour; `moduleFetch` and the shared types (`FetchFunction`, `ListInput`, `SortedListInput`, `ListOperations`, `PageCursor`, `RequestOptions`, `ModuleFetchTransport`) are re-exported from it, and `PlatformPage` is an alias of its `ResourcePage`.
+- Updated dependencies [5eac86c]
+  - @funduslabs/api-client@0.1.0
+
 ## 0.2.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @funduslabs/module-sdk
 
+## 0.2.1
+
+### Patch Changes
+
+- 094849c: `usePlatform().fetch` keeps `Retry-After` of an error answer: its seconds are in `details.retryAfter` of the `FundusError`, as `@funduslabs/platform-sdk` reports them.
+
 ## 0.2.0
 
 ### Minor Changes
