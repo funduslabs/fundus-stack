@@ -64,6 +64,27 @@ describe("useEvents", () => {
     ]);
   });
 
+  it("resubscribes when the provider gets another platform", () => {
+    const first = createTestPlatform();
+    const second = createTestPlatform();
+    const view = render(
+      <TestPlatformProvider platform={first.platform}>
+        <Counter />
+      </TestPlatformProvider>,
+    );
+    view.rerender(
+      <TestPlatformProvider platform={second.platform}>
+        <Counter />
+      </TestPlatformProvider>,
+    );
+    act(() => {
+      first.emit({ type: "sample.item_created" });
+      second.emit({ type: "sample.item_deleted" });
+    });
+    expect(first.toasts).toEqual([]);
+    expect(second.toasts).toEqual([{ title: "sample.item_deleted", tone: "neutral" }]);
+  });
+
   it("refuses a type that is not an event type or a wildcard", () => {
     expect(() =>
       renderHook(() => useEvents("*", () => {}), {
@@ -87,6 +108,17 @@ describe("createTestPlatform", () => {
     const test = createTestPlatform();
     await expect(test.platform.fetch("https://evil.example/")).rejects.toMatchObject({ code: "forbidden" });
     await expect(test.platform.fetch("/api/sample/v1/items")).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("does not deliver events of another tenant", () => {
+    const test = createTestPlatform();
+    render(
+      <TestPlatformProvider platform={test.platform}>
+        <Counter />
+      </TestPlatformProvider>,
+    );
+    act(() => void test.emit({ type: "sample.item_created", tenantId: "ten_other" }));
+    expect(test.toasts).toEqual([]);
   });
 
   it("fills emitted events in for the test tenant", () => {

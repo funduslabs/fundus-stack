@@ -19,8 +19,8 @@ export interface CreateModuleRouteInput {
  * (ADR G-0016 §4): it puts the product's platform object into the router
  * context (`context.platform` in loaders) and renders the children inside a
  * `PlatformProvider` (`usePlatform()` in components). Refuses an export
- * that does not come from the shared `defineRoutes`, and routes that are not
- * direct children of the product route.
+ * that does not come from the shared `defineRoutes`, and any route, at any
+ * depth, that is not below the product route.
  */
 export function createModuleRoute({ parentRoute, routes, platform }: CreateModuleRouteInput): AnyRoute {
   const { slug } = platform.product;
@@ -46,13 +46,30 @@ export function createModuleRoute({ parentRoute, routes, platform }: CreateModul
   if (!Array.isArray(children)) {
     throw new FundusError("invalid_config", `The routes of ${slug} are not a list.`);
   }
-  for (const child of children as readonly AnyRoute[]) {
-    if (child?.isRoot !== false || child.options?.getParentRoute?.() !== productRoute) {
+  assertChildrenOf(productRoute, children as readonly AnyRoute[], slug);
+  return productRoute.addChildren(children);
+}
+
+/**
+ * Every route below `parent`, at any depth, is a non-root route whose
+ * `getParentRoute` returns the route it is a child of: nothing is mounted
+ * outside `/<slug>`.
+ */
+function assertChildrenOf(parent: AnyRoute, children: readonly AnyRoute[], slug: string): void {
+  for (const child of children) {
+    if (child?.isRoot !== false || child.options?.getParentRoute?.() !== parent) {
       throw new FundusError(
         "invalid_config",
         `Every route of ${slug} must be a child of the route the host passes to defineRoutes.`,
       );
     }
+    const grandchildren: unknown = child.children;
+    if (grandchildren !== undefined) {
+      assertChildrenOf(
+        child,
+        (Array.isArray(grandchildren) ? grandchildren : Object.values(grandchildren as object)) as AnyRoute[],
+        slug,
+      );
+    }
   }
-  return productRoute.addChildren(children);
 }

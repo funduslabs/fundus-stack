@@ -39,8 +39,17 @@ export function createModuleI18n({ namespace, language, resources }: CreateModul
   });
   const translate = instance.getFixedT(language, namespace);
   return Object.freeze({
+    // Values go under `replace`, so a placeholder named like an option (`lng`, `ns`)
+    // cannot switch the language or namespace; `count` also selects the plural.
     t: (key: string, values?: Readonly<Record<string, string | number>>) =>
-      String(values === undefined ? translate(key) : translate(key, values)),
+      String(
+        values === undefined
+          ? translate(key)
+          : translate(key, {
+              replace: values,
+              ...(typeof values["count"] === "number" ? { count: values["count"] } : {}),
+            }),
+      ),
     language,
     formatDate: (value: DateInput, options?: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat(language, options).format(toDate(value)),

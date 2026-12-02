@@ -50,6 +50,10 @@ export default defineRoutes(
   refuses anything else.
 - The entry stays small (route definitions, zod search schemas, lazy
   components) and has no side effects when it is imported.
+- `ModuleParentRoute` types the context (`context.platform`), not the path:
+  the module does not know its `/<slug>` at build time, so navigate with
+  relative paths (`<Link from={route.fullPath} to="../servers">`) or the
+  route objects.
 - `translations` holds the resources of the product's i18n namespace (the
   slug) in English and German, inline or as lazy loaders. English is the
   fallback for missing keys. Every user-facing string is translated.
@@ -119,13 +123,14 @@ layoutRoute.addChildren([createModuleRoute({ parentRoute: layoutRoute, routes: r
 ```
 
 - `createModuleRoute` refuses an export that is not a `defineRoutes` result of
-  the shared SDK (a remote with its own copy) and routes that are not
-  children of the product route. It puts the platform into the router
+  the shared SDK (a remote with its own copy) and any route, at any depth,
+  that is not below the product route. It puts the platform into the router
   context and renders the children in a `PlatformProvider`.
 - `createEventStream` keeps one `EventSource` on
   `GET /api/platform/v1/events?types=…` for the types all mounted components
   subscribed to, reopens it when that set changes, and drops events of any
-  other tenant. `close()` it on sign-out or a change of tenant.
+  other tenant. A message from another origin (after a redirect) closes the
+  connection. `close()` it on sign-out or a change of tenant.
 - The host helpers are in the root entry on purpose: a host provides the
   shared singleton only when its build imports `@funduslabs/module-sdk`.
 - On sign-out, a change of tenant or principal, and on license or access

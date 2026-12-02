@@ -1,6 +1,7 @@
 import { FundusError, type FundusEvent } from "@funduslabs/core";
 import { assertEventTypePattern, matchesEventType } from "../eventTypes.ts";
 import type { PlatformEventHandler } from "../interfaces/Platform.ts";
+import { isOwnOriginPath } from "../isOwnOriginPath.ts";
 
 /** The platform's realtime stream (ADR 0010, `GET /events`). */
 const DEFAULT_URL = "/api/platform/v1/events";
@@ -36,9 +37,17 @@ export interface PlatformEventStream {
  * modules refetch through the API.
  */
 export function createEventStream(options: CreateEventStreamOptions): PlatformEventStream {
-  const url = options.url ?? DEFAULT_URL;
-  if (!url.startsWith("/") || url.startsWith("//")) {
-    throw new FundusError("invalid_config", `The event stream is a path of the tenant origin, not ${url}.`);
+  const path = options.url ?? DEFAULT_URL;
+  const origin = globalThis.location?.origin;
+  if (origin === undefined || origin === "null") {
+    throw new FundusError("internal", "The event stream runs only in a page of the tenant origin.");
+  }
+  if (!isOwnOriginPath(path)) {
+    throw new FundusError("invalid_config", `The event stream is a path of the tenant origin, not ${path}.`);
+  }
+  const url = new URL(path, origin);
+  if (url.origin !== origin) {
+    throw new FundusError("invalid_config", `The event stream is a path of the tenant origin, not ${path}.`);
   }
   const Source = options.EventSource ?? globalThis.EventSource;
   const reportError = options.onError ?? ((error: unknown) => console.error(error));
@@ -49,6 +58,14 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   let closed = false;
 
   const dispatch = (message: MessageEvent) => {
+    // Only the tenant origin speaks on this channel, also after a redirect.
+    if (message.origin !== origin) {
+      reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
+      source?.close();
+      source = undefined;
+      connectedTypes = "";
+      return;
+    }
     let event: FundusEvent;
     try {
       event = parseEvent(message.data);
@@ -83,7 +100,9 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
       source = undefined;
       connectedTypes = types;
       if (types === "") return;
-      source = new Source(`${url}?types=${encodeURIComponent(types)}`);
+      const target = new URL(url);
+      target.searchParams.set("types", types);
+      source = new Source(target.href);
       source.addEventListener("message", dispatch);
     });
   };

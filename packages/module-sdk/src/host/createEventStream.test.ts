@@ -15,9 +15,9 @@ class FakeEventSource {
   close() {
     this.closed = true;
   }
-  send(data: unknown) {
+  send(data: unknown, origin = location.origin) {
     this.listener?.(
-      new MessageEvent("message", { data: typeof data === "string" ? data : JSON.stringify(data) }),
+      new MessageEvent("message", { data: typeof data === "string" ? data : JSON.stringify(data), origin }),
     );
   }
 }
@@ -47,13 +47,13 @@ describe("createEventStream", () => {
     stream.subscribe("user.*", () => {});
     await tick();
     expect(FakeEventSource.instances.map((source) => source.url)).toEqual([
-      `/api/platform/v1/events?types=${encodeURIComponent("mcp_gateway.server_approved,user.*")}`,
+      `${location.origin}/api/platform/v1/events?types=${encodeURIComponent("mcp_gateway.server_approved,user.*")}`,
     ]);
     unsubscribe();
     await tick();
     expect(FakeEventSource.instances[0]?.closed).toBe(true);
     expect(FakeEventSource.instances[1]?.url).toBe(
-      `/api/platform/v1/events?types=${encodeURIComponent("user.*")}`,
+      `${location.origin}/api/platform/v1/events?types=${encodeURIComponent("user.*")}`,
     );
     stream.close();
     expect(FakeEventSource.instances[1]?.closed).toBe(true);
@@ -97,9 +97,23 @@ describe("createEventStream", () => {
     const source = FakeEventSource.instances[0]!;
     source.send("not json");
     source.send({ type: "user.created" });
+    source.send({ ...event("user.created"), type: 42 });
     source.send(event("user.created"));
-    expect(onError).toHaveBeenCalledTimes(3);
+    expect(onError).toHaveBeenCalledTimes(4);
     expect(second).toHaveBeenCalledOnce();
+  });
+
+  it("drops messages from another origin and closes the connection", async () => {
+    const onError = vi.fn<(error: unknown) => void>();
+    const stream = createEventStream({ tenantId: "ten_1", EventSource: FakeEventSource as never, onError });
+    const handler = vi.fn<(event: FundusEvent) => void>();
+    stream.subscribe("user.created", handler);
+    await tick();
+    const source = FakeEventSource.instances[0]!;
+    source.send(event("user.created"), "https://evil.example");
+    expect(handler).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
+    expect(source.closed).toBe(true);
   });
 
   it.each(["", "*", "user", "user.**", "User.created", "user.created,team.*"])(
@@ -111,8 +125,8 @@ describe("createEventStream", () => {
   );
 
   it("takes only a path of the tenant origin", () => {
-    expect(() => createEventStream({ tenantId: "ten_1", url: "https://evil.example/events" })).toThrow(
-      /path of the tenant origin/,
-    );
+    for (const url of ["https://evil.example/events", "//evil.example/events", "/\t/evil.example/events"]) {
+      expect(() => createEventStream({ tenantId: "ten_1", url })).toThrow(/path of the tenant origin/);
+    }
   });
 });

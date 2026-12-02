@@ -35,7 +35,7 @@ export type TestEvent = Partial<FundusEvent> & Pick<FundusEvent, "type">;
 
 export interface TestPlatform {
   readonly platform: Platform;
-  /** Delivers an event to every component subscribed with `useEvents`. */
+  /** Delivers an event of the test tenant to every component subscribed with `useEvents`. */
   emit(event: TestEvent): FundusEvent;
   /** Every toast the module showed, in order. */
   readonly toasts: readonly PlatformToast[];
@@ -87,6 +87,8 @@ export function createTestPlatform(options: CreateTestPlatformOptions = {}): Tes
         data: {},
         ...input,
       };
+      // Like the host's stream: events of another tenant never reach the module.
+      if (event.tenantId !== tenant.id) return event;
       for (const [handler, type] of Array.from(handlers)) {
         if (matchesEventType(type, event.type)) handler(event);
       }

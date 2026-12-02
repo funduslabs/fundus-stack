@@ -87,6 +87,14 @@ describe("createModuleRoute", () => {
     const outside = createRoute({ getParentRoute: () => ownRoot, path: "admin" });
     const routes = defineRoutes(() => [outside], { translations });
     expect(() => hostRouter(routes, "/")).toThrow(/must be a child of the route the host passes/);
+    const nested = defineRoutes(
+      (parentRoute) => {
+        const items = createRoute({ getParentRoute: () => parentRoute, path: "items" });
+        return [items.addChildren([outside])];
+      },
+      { translations },
+    );
+    expect(() => hostRouter(nested, "/")).toThrow(/must be a child/);
     const rootOnly = defineRoutes(() => [ownRoot], { translations });
     expect(() => hostRouter(rootOnly, "/")).toThrow(/must be a child/);
   });

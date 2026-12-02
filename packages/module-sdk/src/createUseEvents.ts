@@ -17,6 +17,8 @@ export function createUseEvents(subscribe: SubscribeToEvents): UseEvents {
     useEffect(() => {
       latest.current = handler;
     });
-    useEffect(() => subscribe(type, (event) => latest.current(event)), [type]);
+    // `subscribe` belongs to one platform: a provider with another platform resubscribes.
+    const subscribeToPlatform = subscribe;
+    useEffect(() => subscribeToPlatform(type, (event) => latest.current(event)), [type, subscribeToPlatform]);
   };
 }

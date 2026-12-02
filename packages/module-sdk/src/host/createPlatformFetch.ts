@@ -1,6 +1,7 @@
 import { FundusError, type FundusErrorCode } from "@funduslabs/core";
 import type { PlatformFetch } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
+import { isOwnOriginPath } from "../isOwnOriginPath.ts";
 import { createTraceparent } from "./createTraceparent.ts";
 
 /** Headers a module never sets: the session is the browser's, credentials are the platform's. */
@@ -51,12 +52,10 @@ export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): P
   const requestId = options.requestId ?? (() => crypto.randomUUID());
   return async (input, init) => {
     const url = toSameOriginUrl(input);
+    // Checked before a Request exists: browsers drop Cookie and Proxy-Authorization silently.
+    assertNoCredentialHeaders(new Headers(init?.headers));
     const request = input instanceof Request ? new Request(input, init) : new Request(url, init);
-    for (const header of FORBIDDEN_HEADERS) {
-      if (request.headers.has(header)) {
-        throw new FundusError("forbidden", `A module does not set the ${header} header; the platform does.`);
-      }
-    }
+    assertNoCredentialHeaders(request.headers);
     const headers = new Headers(request.headers);
     if (!headers.has("x-request-id")) headers.set("x-request-id", requestId());
     if (!headers.has("traceparent")) headers.set("traceparent", createTraceparent());
@@ -73,22 +72,27 @@ export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): P
   };
 }
 
+function assertNoCredentialHeaders(headers: Headers): void {
+  for (const header of FORBIDDEN_HEADERS) {
+    if (headers.has(header)) {
+      throw new FundusError("forbidden", `A module does not set the ${header} header; the platform does.`);
+    }
+  }
+}
+
 /** The URL of `input` on the page's origin; anything else is refused. */
 function toSameOriginUrl(input: string | URL | Request): URL {
   const origin = globalThis.location?.origin;
   if (origin === undefined || origin === "null") {
     throw new FundusError("internal", "The platform's fetch runs only in a page of the tenant origin.");
   }
-  if (typeof input === "string") {
-    if (!input.startsWith("/") || input.startsWith("//") || input.includes("\\")) {
-      throw new FundusError(
-        "forbidden",
-        `A module fetches relative paths only, not ${JSON.stringify(input)}.`,
-      );
-    }
-    return new URL(input, origin);
+  if (typeof input === "string" && !isOwnOriginPath(input)) {
+    throw new FundusError("forbidden", `A module fetches relative paths only, not ${JSON.stringify(input)}.`);
   }
-  const url = new URL(input instanceof Request ? input.url : input.href);
+  const url =
+    typeof input === "string"
+      ? new URL(input, origin)
+      : new URL(input instanceof Request ? input.url : input.href);
   if (url.origin !== origin) {
     throw new FundusError("forbidden", `A module reaches only its own origin ${origin}, not ${url.origin}.`);
   }

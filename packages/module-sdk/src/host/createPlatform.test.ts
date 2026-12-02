@@ -14,7 +14,15 @@ function input(overrides: Partial<CreatePlatformInput> = {}): CreatePlatformInpu
     language: "de",
     translations: {
       en: { greeting: "Hello {{name}}", servers: { title: "Servers", empty: "No servers yet" } },
-      de: () => Promise.resolve({ default: { greeting: "Hallo {{name}}", servers: { title: "Server" } } }),
+      de: () =>
+        Promise.resolve({
+          default: {
+            greeting: "Hallo {{name}}",
+            items_one: "{{count}} Eintrag",
+            items_other: "{{count}} Einträge",
+            servers: { title: "Server" },
+          },
+        }),
     },
     events,
     toast: () => {},
@@ -58,6 +66,10 @@ describe("createPlatform", () => {
     expect(i18n.t("servers.title")).toBe("Server");
     expect(i18n.t("servers.empty")).toBe("No servers yet");
     expect(i18n.t("greeting", { name: "<b>" })).toBe("Hallo <b>");
+    // A placeholder named like an i18next option does not change the language or namespace.
+    expect(i18n.t("greeting", { name: "Ada", lng: "en", ns: "other" })).toBe("Hallo Ada");
+    expect(i18n.t("items", { count: 1 })).toBe("1 Eintrag");
+    expect(i18n.t("items", { count: 2 })).toBe("2 Einträge");
   });
 
   it("formats dates, numbers and relative times in the user's language", async () => {

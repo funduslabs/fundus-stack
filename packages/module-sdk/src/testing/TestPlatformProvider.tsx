@@ -17,6 +17,8 @@ export type TestPlatformProviderProps = CreateTestPlatformOptions & {
  * ```
  */
 export function TestPlatformProvider({ platform, children, ...options }: TestPlatformProviderProps) {
-  const [created] = useState(() => platform ?? createTestPlatform(options).platform);
-  return <PlatformProvider platform={created}>{children}</PlatformProvider>;
+  const [created] = useState(() =>
+    platform === undefined ? createTestPlatform(options).platform : undefined,
+  );
+  return <PlatformProvider platform={platform ?? created!}>{children}</PlatformProvider>;
 }
