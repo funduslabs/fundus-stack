@@ -8,19 +8,29 @@ A module talks to the platform only through this package. It is a strict
 singleton: the host provides it, remotes never bundle a copy
 (`@funduslabs/build`).
 
-| Export                                         | Purpose                                                                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `defineRoutes(createRoutes, { translations })` | The default export of a remote's `./routes`                                                                             |
-| `usePlatform()`                                | The platform object in components                                                                                       |
-| `useEvents(type, handler)`                     | `usePlatform().useEvents(type, handler)`                                                                                |
-| `ModuleRouterContext`                          | `context.platform` and `context.queryClient` in loaders and `beforeLoad`                                                |
-| `ModuleParentRoute`                            | Type of the route `createRoutes` receives                                                                               |
-| `Platform`, `PlatformFetch`, `PlatformI18n`, … | Types of the platform object                                                                                            |
-| `SUPPORTED_LANGUAGES`, `Language`              | `en` and `de`                                                                                                           |
-| Host side (only `module-platform`)             | `createPlatform`, `createModuleRoute`, `createEventStream`, `createPlatformFetch`, `isModuleRoutes`, `PlatformProvider` |
+| Export                                                                                                                                                                                                                                                                          | Purpose                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `defineRoutes(createRoutes, { translations })`                                                                                                                                                                                                                                  | The default export of a remote's `./routes`                                                |
+| `usePlatform()`                                                                                                                                                                                                                                                                 | The platform object in components                                                          |
+| `useEvents(type, handler)`                                                                                                                                                                                                                                                      | `usePlatform().useEvents(type, handler)`                                                   |
+| `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                                                                                                                 | `en` and `de`                                                                              |
+| `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                                                                                                      | `context.platform` and `context.queryClient` in loaders; the route `createRoutes` receives |
+| `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `ModuleTranslations`, `TranslationResource`, `TranslationSource`                                                                                                                                                   | Types of `defineRoutes`                                                                    |
+| `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformProduct`, `PlatformPermissions`, `PlatformFetch`, `UseEvents`, `PlatformEventHandler`, `PlatformNotifications`, `PlatformToast`, `ToastTone`, `PlatformI18n`, `TranslateFunction`, `TranslationValues`, `DateInput` | Types of the platform object                                                               |
+| `createPlatform`, `CreatePlatformInput`                                                                                                                                                                                                                                         | Host: the platform object of one product                                                   |
+| `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                                                                                                                                                 | Host: the `/<slug>` route with the module's routes                                         |
+| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`                                                                                                                                                                                                          | Host: the realtime channel of the page                                                     |
+| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                                                                                                             | Host: the `fetch` of a platform object                                                     |
+| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                                                                                                                     | Host: gives components their platform object                                               |
 
-The sub-path `@funduslabs/module-sdk/testing` holds the test provider
-(see [Tests and stories](#tests-and-stories)).
+`@funduslabs/module-sdk/testing`:
+
+| Export                                                                         | Purpose                                                         |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `createTestPlatform`, `CreateTestPlatformOptions`, `TestPlatform`, `TestEvent` | A platform object with recorded toasts and requests, and `emit` |
+| `TestPlatformProvider`, `TestPlatformProviderProps`                            | Renders module components without the host                      |
+
+See [Tests and stories](#tests-and-stories).
 
 ## A product's `./routes`
 
