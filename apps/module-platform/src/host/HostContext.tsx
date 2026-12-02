@@ -1,11 +1,14 @@
 import { FundusError } from "@funduslabs/core";
+import type { PlatformFetch } from "@funduslabs/module-sdk";
 import { createContext, type ReactNode, useContext } from "react";
 import type { HostState } from "../bootstrap/interfaces.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 
-/** What the host's own components read: the session, the products, i18n and sign-out. */
+/** What the host's own components read: the session, the products, i18n, the platform API and sign-out. */
 export interface HostContextValue extends HostState {
   readonly i18n: HostI18n;
+  /** The platform API with the session of the page, for the host's own pages. */
+  readonly fetch: PlatformFetch;
   /** Ends the session and leaves the console. */
   readonly signOut: () => void;
 }

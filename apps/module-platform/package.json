@@ -18,6 +18,7 @@
     "@fontsource/space-mono": "catalog:",
     "@funduslabs/core": "workspace:^",
     "@funduslabs/module-sdk": "workspace:^",
+    "@funduslabs/platform-sdk": "workspace:^",
     "@funduslabs/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@tanstack/react-query": "catalog:",

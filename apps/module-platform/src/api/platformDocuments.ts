@@ -1,0 +1,88 @@
+import type { PlatformFetch } from "@funduslabs/module-sdk";
+
+/** The JSON:API media type of the platform API. */
+const JSON_API = "application/vnd.api+json";
+
+/** A resource object of a JSON:API document. */
+export interface ResourceObject<TAttributes> {
+  readonly id: string;
+  readonly attributes: TAttributes;
+}
+
+/** A JSON:API document with one resource, and its `ETag` for writes (`If-Match`). */
+export interface ReadDocument<TAttributes> {
+  readonly data: ResourceObject<TAttributes>;
+  readonly etag: string | undefined;
+}
+
+/** A page of a JSON:API collection and the cursor of the next one. */
+export interface ReadCollection<TAttributes> {
+  readonly data: readonly ResourceObject<TAttributes>[];
+  readonly next: string | undefined;
+}
+
+/** `GET` of one resource with its `ETag`; errors are the `FundusError`s of `fetch`. */
+export async function readDocument<TAttributes>(
+  fetch: PlatformFetch,
+  path: string,
+  signal?: AbortSignal,
+): Promise<ReadDocument<TAttributes>> {
+  const response = await fetch(path, { headers: { accept: JSON_API }, ...(signal ? { signal } : {}) });
+  const body = (await response.json()) as { data: ResourceObject<TAttributes> };
+  return { data: body.data, etag: response.headers.get("etag") ?? undefined };
+}
+
+/** `GET` of a collection page; `next` is the path of the next page, if any. */
+export async function readCollection<TAttributes>(
+  fetch: PlatformFetch,
+  path: string,
+  signal?: AbortSignal,
+): Promise<ReadCollection<TAttributes>> {
+  const response = await fetch(path, { headers: { accept: JSON_API }, ...(signal ? { signal } : {}) });
+  const body = (await response.json()) as {
+    data: ResourceObject<TAttributes>[];
+    links?: { next?: string | null };
+  };
+  const next = body.links?.next ?? undefined;
+  return { data: body.data, next: next === undefined ? undefined : pathOf(next) };
+}
+
+/** Options of a write. */
+interface WriteOptions {
+  /** The JSON:API request document. */
+  readonly body?: unknown;
+  /** The resource's `ETag`, sent as `If-Match`. */
+  readonly etag?: string | undefined;
+  /** Sends a new `Idempotency-Key`, for `POST`s that create or send something. */
+  readonly idempotent?: boolean;
+}
+
+/**
+ * A `POST`, `PATCH` or `DELETE` of the platform API with the session of
+ * the page. Returns the answer's document, or `undefined` for `204`.
+ */
+export async function writeDocument<TAttributes = unknown>(
+  fetch: PlatformFetch,
+  method: "POST" | "PATCH" | "DELETE",
+  path: string,
+  options: WriteOptions = {},
+): Promise<ReadDocument<TAttributes> | undefined> {
+  const headers = new Headers({ accept: JSON_API });
+  if (options.body !== undefined) headers.set("content-type", JSON_API);
+  if (options.etag !== undefined) headers.set("if-match", options.etag);
+  if (options.idempotent === true) headers.set("idempotency-key", crypto.randomUUID());
+  const response = await fetch(path, {
+    method,
+    headers,
+    ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+  });
+  if (response.status === 204) return undefined;
+  const body = (await response.json()) as { data: ResourceObject<TAttributes> };
+  return { data: body.data, etag: response.headers.get("etag") ?? undefined };
+}
+
+/** The path and query of a link the platform gave, on the page's origin. */
+function pathOf(link: string): string {
+  const url = new URL(link, globalThis.location.origin);
+  return `${url.pathname}${url.search}`;
+}

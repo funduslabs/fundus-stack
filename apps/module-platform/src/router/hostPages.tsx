@@ -2,6 +2,9 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { HomePage } from "../pages/HomePage.tsx";
+import { OrganizationSettingsPage } from "../pages/organization/OrganizationSettingsPage.tsx";
+import { UserPage } from "../pages/users/UserPage.tsx";
+import { UsersPage } from "../pages/users/UsersPage.tsx";
 
 /** Groups of the host's own pages in the sidebar. */
 export type HostPageGroup = "main" | "organization";
@@ -39,5 +42,41 @@ export const hostPages: readonly HostPage[] = [
     createRoute: (parentRoute) =>
       createRoute({ getParentRoute: () => parentRoute, path: "/", component: HomePage }),
     navigation: { id: "home", group: "main", path: "/", icon: "home", label: (i18n) => i18n.t("shell.home") },
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({ getParentRoute: () => parentRoute, path: "organization/users", component: UsersPage }),
+    navigation: {
+      id: "users",
+      group: "organization",
+      path: "/organization/users",
+      icon: "users",
+      label: (i18n) => i18n.t("users.title"),
+      permission: "platform.view_directory",
+    },
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/users/$userId",
+        component: UserPage,
+      }),
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/settings",
+        component: OrganizationSettingsPage,
+      }),
+    navigation: {
+      id: "organization-settings",
+      group: "organization",
+      path: "/organization/settings",
+      icon: "building",
+      label: (i18n) => i18n.t("organization.title"),
+      permission: "platform.manage_organization",
+    },
   },
 ];

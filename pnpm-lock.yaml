@@ -307,6 +307,9 @@ importers:
       '@funduslabs/module-sdk':
         specifier: workspace:^
         version: link:../../packages/module-sdk
+      '@funduslabs/platform-sdk':
+        specifier: workspace:^
+        version: link:../../packages/platform-sdk
       '@funduslabs/ui':
         specifier: workspace:^
         version: link:../../packages/ui
