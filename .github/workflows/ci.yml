@@ -40,7 +40,10 @@ jobs:
       - run: pnpm knip
       - run: pnpm typecheck
       - run: pnpm test
+      # Version PRs only change versions, changelogs and changesets, and main
+      # runs the features before anything is published.
       - name: Cucumber features
+        if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
         run: pnpm test:features
       - run: pnpm build
       - run: pnpm publint
