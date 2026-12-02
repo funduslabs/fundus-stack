@@ -1,5 +1,15 @@
 # @funduslabs/server
 
+## 0.4.0
+
+### Minor Changes
+
+- cd1f329: Add `createProtectedAddressGuard`: an address guard that also refuses the service's own infrastructure, resolved at start and periodically (one resolution at a time, last snapshot served, abortable first wait, `outbound_guard_unavailable` until every protected host was resolved once). `createAddressGuard` takes `nat64Prefixes` (network-specific `/96` prefixes) and now reads embedded IPv4 from every notation of the IPv4-mapped, IPv4-compatible and NAT64 well-known prefixes, and ignores the zone of a link-local address.
+
+### Patch Changes
+
+- 3e7ef7d: The address guard refuses the IPv4 equivalent of a forbidden NAT64 or IPv4-mapped address (a protected host known only by its NAT64 address stays refused over IPv4), and `::1` and `::` keep their IPv6 meaning instead of being read as IPv4-compatible addresses, so `allowLoopback` allows `::1`.
+
 ## 0.3.0
 
 ### Minor Changes

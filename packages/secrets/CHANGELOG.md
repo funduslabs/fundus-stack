@@ -1,5 +1,11 @@
 # @funduslabs/secrets
 
+## 0.3.1
+
+### Patch Changes
+
+- 45b4c15: README: link the Azure Key Vault provider `@funduslabs/secrets-azure-key-vault` next to the Vault provider.
+
 ## 0.3.0
 
 ### Minor Changes

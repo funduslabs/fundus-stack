@@ -1,5 +1,11 @@
 # @funduslabs/platform-sdk
 
+## 0.2.2
+
+### Patch Changes
+
+- 0512a3a: The generated types of `products` include `localizedName`, `module`, `navigation` and `slotFills`.
+
 ## 0.2.1
 
 ### Patch Changes
