@@ -1,0 +1,17 @@
+# Build context of the images (apps/*/Dockerfile): the sources, not what a
+# local install or build left behind.
+**/node_modules
+**/.output
+**/.turbo
+**/dist
+**/coverage
+!apps/*/test/coverage
+**/storybook-static
+**/*.tsbuildinfo
+**/*.log
+**/.env
+**/.env.*
+.git
+.idea
+.DS_Store
+deploy

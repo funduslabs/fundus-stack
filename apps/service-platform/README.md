@@ -78,6 +78,19 @@ becomes ready once it has migrated the database, read the products'
 manifests and written the composed SpiceDB schema (retried every
 `durations.startRetry`).
 
+The image `fundus-platform` ([`Dockerfile`](./Dockerfile),
+[ADR 0017](../../docs/decisions/0017-platform-image.md)) is built from the
+repository root and published to `ghcr.io/funduslabs/fundus-platform` for
+every version of this package. It runs as uid 1000, listens on `PORT`
+(3000), reads `FUNDUS_CONFIG` (`/etc/fundus/fundus.config.yaml`, mounted)
+and checks its health on `/health/ready`.
+[`deploy/compose/`](../../deploy/compose/README.md) runs it with
+PostgreSQL, SpiceDB, Valkey and Mailpit.
+
+```bash
+docker build -f apps/service-platform/Dockerfile -t fundus-platform .
+```
+
 | Endpoint                                      | Answer                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | `GET /health/live`                            | `200 {"status":"pass"}` while the process runs (`getLiveness`)            |

@@ -1,0 +1,139 @@
+# The platform for local product development (ADR G-0011 §2.3): several
+# fundus-platform replicas behind a reverse proxy, PostgreSQL, SpiceDB,
+# Valkey and Mailpit. See README.md; secrets come from `.env`
+# (`./generate-env.sh`).
+name: fundus
+
+services:
+  # One database `fundus` for the bundle: every product, the platform
+  # included, gets its own schema and roles in it (ADR G-0011 §2.5).
+  # SpiceDB has its own database `spicedb`. postgres/init/ creates both and
+  # the roles on the first start (an empty volume).
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./generate-env.sh first}
+      POSTGRES_DB: fundus
+      PLATFORM_DATABASE_OWNER_PASSWORD: ${PLATFORM_DATABASE_OWNER_PASSWORD:?run ./generate-env.sh first}
+      PLATFORM_DATABASE_APP_PASSWORD: ${PLATFORM_DATABASE_APP_PASSWORD:?run ./generate-env.sh first}
+      SPICEDB_DATABASE_PASSWORD: ${SPICEDB_DATABASE_PASSWORD:?run ./generate-env.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=postgres", "--dbname=fundus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [fundus]
+
+  spicedb-migrate:
+    image: authzed/spicedb:v1.57.1
+    command: ["datastore", "migrate", "head", "--skip-release-check"]
+    environment:
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgres://spicedb:${SPICEDB_DATABASE_PASSWORD}@postgres:5432/spicedb?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    networks: [fundus]
+
+  # Relationships are stored in PostgreSQL, so they survive a restart along
+  # with the platform's tables. The platform writes its schema at start.
+  spicedb:
+    image: authzed/spicedb:v1.57.1
+    command: ["serve", "--http-enabled", "--skip-release-check", "--telemetry-endpoint="]
+    environment:
+      SPICEDB_GRPC_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY:?run ./generate-env.sh first}
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgres://spicedb:${SPICEDB_DATABASE_PASSWORD}@postgres:5432/spicedb?sslmode=disable
+    depends_on:
+      spicedb-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [fundus]
+
+  # Realtime fan-out between the replicas (pub/sub only, nothing to keep).
+  valkey:
+    image: valkey/valkey:9.2.1-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [fundus]
+
+  # Catches every mail (sign-in codes, invitations): http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+    networks: [fundus]
+
+  # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
+  # the migrations once under an advisory lock when they start together.
+  # `docker compose up --build` builds the image from this checkout; set
+  # FUNDUS_PLATFORM_IMAGE to run a published one instead.
+  platform:
+    image: ${FUNDUS_PLATFORM_IMAGE:-fundus-platform:dev}
+    build:
+      context: ../..
+      dockerfile: apps/service-platform/Dockerfile
+    deploy:
+      replicas: ${PLATFORM_REPLICAS:-2}
+    environment:
+      FUNDUS_BASE_URL: http://localhost:${FUNDUS_PORT:-3000}
+      PLATFORM_DATABASE_URL: postgres://platform_app:${PLATFORM_DATABASE_APP_PASSWORD}@postgres:5432/fundus
+      PLATFORM_DATABASE_OWNER_URL: postgres://platform_owner:${PLATFORM_DATABASE_OWNER_PASSWORD}@postgres:5432/fundus
+      SPICEDB_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY}
+      PLATFORM_MFA_ENCRYPTION_KEY: ${PLATFORM_MFA_ENCRYPTION_KEY:?run ./generate-env.sh first}
+      PLATFORM_WEBHOOK_ENCRYPTION_KEY: ${PLATFORM_WEBHOOK_ENCRYPTION_KEY:?run ./generate-env.sh first}
+      PLATFORM_SIGNING_KEY_ENCRYPTION_KEY: ${PLATFORM_SIGNING_KEY_ENCRYPTION_KEY:?run ./generate-env.sh first}
+    # Products running on the host (README: Adding a product).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./fundus.config.yaml:/etc/fundus/fundus.config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      spicedb:
+        condition: service_started
+      valkey:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+    networks: [fundus]
+
+  # The one entry point, http://localhost:3000: spreads requests over the
+  # replicas (round robin over the addresses of `platform`) and streams
+  # server-sent events and proxied answers through unbuffered. Its fixed
+  # address is the trusted proxy in fundus.config.yaml.
+  proxy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "127.0.0.1:${FUNDUS_PORT:-3000}:3000"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - platform
+    restart: unless-stopped
+    networks:
+      fundus:
+        ipv4_address: 10.89.250.10
+
+networks:
+  fundus:
+    ipam:
+      config:
+        - subnet: 10.89.250.0/24
+
+volumes:
+  postgres-data:
