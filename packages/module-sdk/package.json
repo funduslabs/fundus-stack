@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/module-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The module contract of Fundus product remotes: defineRoutes, usePlatform, useEvents and i18n, the host side of it, and a test provider.",
   "license": "Apache-2.0",
   "repository": {

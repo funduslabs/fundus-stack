@@ -1,5 +1,18 @@
 # @funduslabs/ui
 
+## 1.0.0
+
+### Major Changes
+
+- 4f707f8: The `LoginScreen` is a controlled step machine for passwordless sign-in (ADR 0014): `step` (`LoginStep`: `email`, `email-code`, `mfa`, `mfa-enrollment`, `recovery-codes`) with the callbacks `onEmailSubmit`, `onEmailCodeSubmit`, `onResendCode`, `onMfaEnroll`, `onMfaSubmit` (`MfaSubmission`), `onRecoveryCodesSaved` and `onRestart`. `disabledActions` (`LoginAction`: `submit`, `resend`, exported) turns off single actions after a rate limit. SSO enforcement (`breakGlassOnly`) puts the code form behind an emergency-account entry. English and German texts ship as `loginScreenLabels`. New component `QrCode`. `CopyButton` catches clipboard failures and announces `failedLabel`. Breaking: `onPasswordSignIn` and the `password` label are removed, and `labels` has new keys.
+
+### Patch Changes
+
+- 3538908: The README lists every export of the package, its types included.
+- Updated dependencies [4f707f8]
+- Updated dependencies [3538908]
+  - @funduslabs/auth@1.0.0
+
 ## 0.1.0
 
 ### Minor Changes
