@@ -69,6 +69,11 @@ names the npm registry.
   a registry login until the move to public registries.
 - Private workspace packages (the apps and `tooling/`) get version bumps and
   changelogs in the version pull request too.
+- Changes that reach the image without a changeset, such as Renovate
+  updates of the Node base image or of a bundled npm dependency, publish no
+  new image until the next version of `service-platform`. Until a check
+  enforces it, such a pull request needs a `service-platform` changeset to
+  be released.
 - The image is built from the workspace sources, so it needs no npm
   registry token.
 

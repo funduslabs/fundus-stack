@@ -2,16 +2,23 @@
  * @file Runs before `changeset version` (ADR 0017). The image
  * fundus-platform bundles every workspace package service-platform depends
  * on, but Changesets bumps a dependent only when the new version leaves its
- * range. So when a pending changeset bumps such a package and none bumps
- * service-platform, this adds a patch changeset for it, and the release
- * workflow publishes a new image with the change.
+ * range. So when the release plan of the pending changesets bumps such a
+ * package but not service-platform, this adds a patch changeset for it, and
+ * the release workflow publishes a new image with the change.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const PLATFORM = "@funduslabs/service-platform";
 const CHANGESET_DIRECTORY = ".changeset";
 const WORKSPACE_DIRECTORIES = ["apps", "packages", "tooling"];
+
+interface Release {
+  readonly name: string;
+  readonly type: "major" | "minor" | "patch" | "none";
+}
 
 interface Manifest {
   readonly name: string;
@@ -47,23 +54,22 @@ function bundledPackagesOf(name: string, workspace: Map<string, Manifest>): Set<
   return found;
 }
 
-/** The package names in the front matter of every pending changeset. */
-function readChangedPackages(): Set<string> {
-  const changed = new Set<string>();
-  for (const file of readdirSync(CHANGESET_DIRECTORY)) {
-    if (!file.endsWith(".md") || file === "README.md") continue;
-    const frontMatter = /^---\n([\s\S]*?)\n---/u.exec(readFileSync(join(CHANGESET_DIRECTORY, file), "utf8"));
-    for (const line of frontMatter?.[1]?.split("\n") ?? []) {
-      const name = /^["']?([^"':]+)["']?\s*:/u.exec(line.trim())?.[1];
-      if (name !== undefined) changed.add(name);
-    }
+/** The packages the pending changesets bump, from Changesets' own release plan. */
+function readBumpedPackages(): Set<string> {
+  const directory = mkdtempSync(join(tmpdir(), "changeset-plan-"));
+  try {
+    const output = join(directory, "plan.json");
+    execFileSync("changeset", ["status", "--output", output], { stdio: "ignore" });
+    const plan = JSON.parse(readFileSync(output, "utf8")) as { readonly releases: readonly Release[] };
+    return new Set(plan.releases.filter((release) => release.type !== "none").map((release) => release.name));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
-  return changed;
 }
 
-const changed = readChangedPackages();
-const bundled = [...bundledPackagesOf(PLATFORM, readWorkspace())].filter((name) => changed.has(name));
-if (changed.has(PLATFORM) || bundled.length === 0) {
+const bumped = readBumpedPackages();
+const bundled = [...bundledPackagesOf(PLATFORM, readWorkspace())].filter((name) => bumped.has(name));
+if (bumped.has(PLATFORM) || bundled.length === 0) {
   console.log(`No changeset needed for ${PLATFORM}.`);
 } else {
   const list = bundled.toSorted().map((name) => `\`${name}\``);

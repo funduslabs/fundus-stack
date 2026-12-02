@@ -24,7 +24,9 @@ Image versions are pinned like the test containers of `@funduslabs/testing`.
 
 ## Start
 
-Needs Docker with Compose v2.
+Needs Docker with Compose 2.20 or later (older versions can attach a
+service to only one of its networks). Docker Engine 28 or later also keeps
+the containers' unpublished ports off your local network.
 
 ```bash
 cd deploy/compose
