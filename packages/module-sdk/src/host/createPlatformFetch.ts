@@ -43,8 +43,9 @@ export interface CreatePlatformFetchOptions {
  * own origin, with the session cookie (`credentials: "same-origin"`), never
  * a credential header of the module, with `x-request-id` and `traceparent`
  * added, without following redirects. A JSON:API (or problem) error answer
- * is thrown as `FundusError` with its `code`, `detail`, status and every
- * error object in `details.errors`.
+ * is thrown as `FundusError` with its `code`, `detail`, status, every
+ * error object in `details.errors` and `Retry-After` in seconds in
+ * `details.retryAfter`.
  */
 export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): PlatformFetch {
   const send = options.send ?? ((request: Request) => globalThis.fetch(request));
@@ -124,8 +125,15 @@ async function toFundusError(response: Response, fallback: string): Promise<Fund
           ? { source: error["source"] }
           : {}),
       })),
+      ...readRetryAfter(response),
     },
   });
+}
+
+/** `Retry-After` of an answer in seconds, as `{ retryAfter }`; empty without one. */
+function readRetryAfter(response: Response): { retryAfter?: number } {
+  const retryAfter = Number(response.headers.get("retry-after") ?? Number.NaN);
+  return Number.isFinite(retryAfter) ? { retryAfter } : {};
 }
 
 /** The JSON body of an error answer; `undefined` for any other body. */

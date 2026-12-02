@@ -98,8 +98,8 @@ const client = createPlatformClient({ platformUrl: location.origin, transport: m
 | `i18n`          | `t(key, values?)` in the product's namespace, `language`, `formatDate`, `formatNumber`, `formatRelativeTime`                                                                    |
 
 `fetch` turns an error answer into `FundusError` with the `code` and `detail`
-of the first JSON:API error object, the status and every error object in
-`details.errors`; an answer without an error document gets the code of its
+of the first JSON:API error object, the status, every error object in
+`details.errors` and the seconds of `Retry-After` in `details.retryAfter`; an answer without an error document gets the code of its
 status and a translated message, a platform it cannot reach `unavailable`
 (`503`). `@funduslabs/platform-sdk` passes these errors through unchanged.
 

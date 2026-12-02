@@ -111,6 +111,31 @@ describe("createPlatformFetch", () => {
     });
   });
 
+  it("keeps Retry-After of an error answer in details.retryAfter", async () => {
+    const limited = createPlatformFetch({
+      send: async () =>
+        Response.json(
+          { errors: [{ status: "429", code: "rate_limited", detail: "Slow down." }] },
+          { status: 429, headers: { "content-type": "application/vnd.api+json", "retry-after": "30" } },
+        ),
+    });
+    await expect(limited("/x")).rejects.toMatchObject({
+      code: "rate_limited",
+      status: 429,
+      details: { errors: [{ code: "rate_limited", detail: "Slow down." }], retryAfter: 30 },
+    });
+    const unavailable = createPlatformFetch({
+      send: async () => new Response("<html>", { status: 503, headers: { "retry-after": "5" } }),
+    });
+    await expect(unavailable("/x")).rejects.toMatchObject({ status: 503, details: { retryAfter: 5 } });
+    const dated = createPlatformFetch({
+      send: async () =>
+        new Response(null, { status: 503, headers: { "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" } }),
+    });
+    const error = await dated("/x").catch((caught: unknown) => caught);
+    expect((error as FundusError).details).not.toHaveProperty("retryAfter");
+  });
+
   it("maps an error answer without a document by its status, in the user's language", async () => {
     const fetch = createPlatformFetch({
       language: "de",
