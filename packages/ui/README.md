@@ -124,7 +124,9 @@ only its form fields. It enforces the input and display rules every host
 needs: six-digit code fields with `autocomplete="one-time-code"`, no hint
 whether an address exists, and secrets (the authenticator key, recovery
 codes) rendered from props only, never stored. `breakGlassOnly` on the
-`email-code` method puts the code form behind an emergency-account entry.
+`email-code` method puts the code form behind an emergency-account entry,
+and `disabledActions` turns off the step's `submit` or the `resend` alone
+while a rate limit (`Retry-After`) lasts.
 
 ## Materials
 

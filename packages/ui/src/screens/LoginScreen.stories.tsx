@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, KeyRound } from "lucide-react";
 import { Link } from "../components/Link.tsx";
+import { type ComponentProps, useState } from "react";
 import { LoginScreen, loginScreenLabels } from "./LoginScreen.tsx";
 
 function Logo() {
@@ -87,9 +88,15 @@ export const EmailCode: Story = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: inSeconds(-1) } },
 };
 
-export const EmailCodeCoolingDown: Story = {
-  args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: inSeconds(45) } },
-};
+/** Starts the cooldown when the story mounts, not when the module loads. */
+function CoolingDown(props: ComponentProps<typeof LoginScreen>) {
+  const [resendAvailableAt] = useState(() => inSeconds(45));
+  return (
+    <LoginScreen {...props} step={{ kind: "email-code", email: "ada@example.com", resendAvailableAt }} />
+  );
+}
+
+export const EmailCodeCoolingDown: Story = { render: (args) => <CoolingDown {...args} /> };
 
 export const EmailCodeResendExhausted: Story = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: null } },
@@ -113,6 +120,15 @@ export const MfaWrongCode: Story = {
   args: { step: { kind: "mfa" }, error: "This code is not correct. Wait for the next code and try again." },
 };
 
+/** A `429` on verify: only the submit is off until `Retry-After`. */
+export const MfaRateLimited: Story = {
+  args: {
+    step: { kind: "mfa" },
+    disabledActions: ["submit"],
+    error: "Too many attempts. Try again in a minute.",
+  },
+};
+
 export const MfaEnrollmentName: Story = { args: { step: { kind: "mfa-enrollment" } } };
 
 export const MfaEnrollmentScan: Story = { args: { step: { kind: "mfa-enrollment", otpauthUri } } };
@@ -124,11 +140,8 @@ export const German: Story = {
 };
 
 export const GermanEmailCode: Story = {
-  args: {
-    labels: loginScreenLabels.de,
-    footer: undefined,
-    step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: inSeconds(30) },
-  },
+  args: { labels: loginScreenLabels.de, footer: undefined },
+  render: (args) => <CoolingDown {...args} />,
 };
 
 export const GermanMfaEnrollmentScan: Story = {

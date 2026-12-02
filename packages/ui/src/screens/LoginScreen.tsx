@@ -37,6 +37,12 @@ export type LoginStep =
   /** `completed` with `meta.recoveryCodes`: shown once, then confirmed. */
   | { kind: "recovery-codes"; recoveryCodes: readonly string[] };
 
+/**
+ * Actions the host turns off on their own, e.g. after a `429` until
+ * `Retry-After`: `submit` is the current step's main action.
+ */
+export type LoginAction = "submit" | "resend";
+
 /** An authenticator code (six digits) or a recovery code, as entered. */
 export type MfaSubmission = { code: string } | { recoveryCode: string };
 
@@ -57,6 +63,8 @@ export interface LoginScreenLabels {
   resend: string;
   resendIn: (seconds: number) => string;
   resendExhausted: string;
+  /** Announced to screen readers when the cooldown ends. */
+  resendAvailable: string;
   restart: string;
   mfaTitle: string;
   mfaDescription: string;
@@ -75,6 +83,7 @@ export interface LoginScreenLabels {
   manualKey: string;
   copyKey: string;
   copied: string;
+  copyFailed: string;
   recoveryCodesTitle: string;
   recoveryCodesDescription: string;
   recoveryCodesList: string;
@@ -99,6 +108,7 @@ const en: LoginScreenLabels = {
   attemptsRemaining: (count) => (count === 1 ? "1 attempt left" : `${count} attempts left`),
   resend: "Send a new code",
   resendIn: (seconds) => `Send a new code in ${seconds} s`,
+  resendAvailable: "You can send a new code now.",
   resendExhausted: "No more codes can be sent for this sign-in. Use another address to start again.",
   restart: "Use another address",
   mfaTitle: "Two-factor authentication",
@@ -118,6 +128,7 @@ const en: LoginScreenLabels = {
   manualKey: "Or enter this key in the app",
   copyKey: "Copy key",
   copied: "Copied",
+  copyFailed: "Could not copy. Select the text and copy it yourself.",
   recoveryCodesTitle: "Save your recovery codes",
   recoveryCodesDescription:
     "Each code signs you in once if you lose your authenticator app. They are shown only now.",
@@ -144,6 +155,7 @@ const de: LoginScreenLabels = {
   attemptsRemaining: (count) => (count === 1 ? "Noch 1 Versuch" : `Noch ${count} Versuche`),
   resend: "Neuen Code senden",
   resendIn: (seconds) => `Neuen Code senden in ${seconds} s`,
+  resendAvailable: "Sie können jetzt einen neuen Code senden.",
   resendExhausted:
     "Für diese Anmeldung können keine weiteren Codes gesendet werden. Beginnen Sie mit einer anderen Adresse neu.",
   restart: "Andere Adresse verwenden",
@@ -167,6 +179,7 @@ const de: LoginScreenLabels = {
   manualKey: "Oder geben Sie diesen Schlüssel in der App ein",
   copyKey: "Schlüssel kopieren",
   copied: "Kopiert",
+  copyFailed: "Kopieren nicht möglich. Markieren und kopieren Sie den Text selbst.",
   recoveryCodesTitle: "Wiederherstellungscodes speichern",
   recoveryCodesDescription:
     "Jeder Code meldet Sie einmal an, falls Sie Ihre Authenticator-App verlieren. Sie werden nur jetzt angezeigt.",
@@ -202,6 +215,8 @@ export interface LoginScreenProps {
   error?: string | undefined;
   /** Disables the form while a request is in progress. */
   pending?: boolean;
+  /** Turns off single actions while the rest stays usable (rate limits). */
+  disabledActions?: readonly LoginAction[];
   /** Product or customer logo. */
   logo?: ReactNode;
   /** Icons for SSO buttons, by method id. */
@@ -236,20 +251,18 @@ function useSecondsUntil(timestamp: string | null): number | null {
   const target = timestamp === null ? null : Date.parse(timestamp);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (target === null || target <= Date.now()) return;
-    const interval = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= target) clearInterval(interval);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [target]);
+    if (target === null || now >= target) return;
+    // Reads the clock when the timeout fires, so a deadline that passed meanwhile is not missed.
+    const timeout = setTimeout(() => setNow(Date.now()), Math.min(1000, Math.max(0, target - Date.now())));
+    return () => clearTimeout(timeout);
+  }, [target, now]);
   return target === null ? null : Math.max(0, Math.ceil((target - now) / 1000));
 }
 
 interface StepProps {
   labels: LoginScreenLabels;
   pending: boolean;
+  blocked: (action: LoginAction) => boolean;
 }
 
 /** Props of the screen handed down to a step, possibly `undefined`. */
@@ -275,6 +288,7 @@ export function LoginScreen({
   onRestart,
   error,
   pending = false,
+  disabledActions = [],
   logo,
   methodIcons,
   footer,
@@ -286,13 +300,17 @@ export function LoginScreen({
   const previousPhase = useRef(phase);
 
   // Moves focus into a new step, so keyboard and screen reader users follow it.
+  // A disabled target (while `pending`) is retried once the form is enabled again.
   useEffect(() => {
-    if (previousPhase.current === phase) return;
-    previousPhase.current = phase;
-    body.current?.querySelector<HTMLElement>("[data-autofocus], input, button")?.focus();
-  }, [phase]);
+    if (pending || previousPhase.current === phase || !body.current) return;
+    const target =
+      body.current.querySelector<HTMLElement>("[data-autofocus]") ??
+      body.current.querySelector<HTMLElement>("input, button");
+    target?.focus();
+    if (!target || document.activeElement === target) previousPhase.current = phase;
+  }, [phase, pending]);
 
-  const stepProps = { labels, pending };
+  const stepProps = { labels, pending, blocked: (action: LoginAction) => disabledActions.includes(action) };
   let title: string;
   let description: string | undefined;
   let content: ReactNode;
@@ -383,6 +401,7 @@ export function LoginScreen({
 function EmailStep({
   labels,
   pending,
+  blocked,
   methods,
   methodIcons,
   onSsoSignIn,
@@ -458,7 +477,7 @@ function EmailStep({
               variant="primary"
               size="lg"
               className="mt-1 w-full"
-              disabled={email.trim() === ""}
+              disabled={email.trim() === "" || blocked("submit")}
               loading={pending}
             >
               {labels.emailSubmit}
@@ -490,7 +509,6 @@ function CodeInput({
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern="[0-9]{6}"
-        maxLength={6}
         required
         size="lg"
         inputClassName="font-mono tracking-[0.3em]"
@@ -506,6 +524,7 @@ function CodeInput({
 function EmailCodeStep({
   labels,
   pending,
+  blocked,
   step,
   showAttempts,
   onEmailCodeSubmit,
@@ -540,7 +559,7 @@ function EmailCodeStep({
           variant="primary"
           size="lg"
           className="mt-1 w-full"
-          disabled={!sixDigits.test(code)}
+          disabled={!sixDigits.test(code) || blocked("submit")}
           loading={pending}
         >
           {labels.verify}
@@ -550,8 +569,13 @@ function EmailCodeStep({
         key={step.resendAvailableAt}
         labels={labels}
         pending={pending}
+        blocked={blocked}
         resendAvailableAt={step.resendAvailableAt}
-        onResendCode={onResendCode}
+        onResendCode={() => {
+          // A new code invalidates the old one; retrying it would cost an attempt.
+          setCode("");
+          return onResendCode?.();
+        }}
       />
     </>
   );
@@ -560,25 +584,30 @@ function EmailCodeStep({
 function ResendButton({
   labels,
   pending,
+  blocked,
   resendAvailableAt,
   onResendCode,
 }: StepProps & { resendAvailableAt: string | null } & Passed<"onResendCode">) {
   const resendIn = useSecondsUntil(resendAvailableAt);
+  const [coolingDown] = useState(resendIn !== null && resendIn > 0);
   return (
     <>
       <Button
         className="w-full"
-        disabled={pending || resendIn === null || resendIn > 0}
+        disabled={pending || blocked("resend") || resendIn === null || resendIn > 0}
         onClick={() => void onResendCode?.()}
       >
         {resendIn ? labels.resendIn(resendIn) : labels.resend}
       </Button>
       {resendIn === null && <p className="text-center text-sm text-fg-muted">{labels.resendExhausted}</p>}
+      <output aria-live="polite" className="sr-only">
+        {coolingDown && resendIn === 0 ? labels.resendAvailable : ""}
+      </output>
     </>
   );
 }
 
-function MfaStep({ labels, pending, onMfaSubmit }: StepProps & Passed<"onMfaSubmit">) {
+function MfaStep({ labels, pending, blocked, onMfaSubmit }: StepProps & Passed<"onMfaSubmit">) {
   const [mode, setMode] = useState<"code" | "recovery">("code");
   const [code, setCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
@@ -638,7 +667,7 @@ function MfaStep({ labels, pending, onMfaSubmit }: StepProps & Passed<"onMfaSubm
           variant="primary"
           size="lg"
           className="mt-1 w-full"
-          disabled={!valid}
+          disabled={!valid || blocked("submit")}
           loading={pending}
         >
           {labels.verify}
@@ -651,7 +680,7 @@ function MfaStep({ labels, pending, onMfaSubmit }: StepProps & Passed<"onMfaSubm
   );
 }
 
-function MfaNameStep({ labels, pending, onMfaEnroll }: StepProps & Passed<"onMfaEnroll">) {
+function MfaNameStep({ labels, pending, blocked, onMfaEnroll }: StepProps & Passed<"onMfaEnroll">) {
   const [name, setName] = useState("");
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -679,7 +708,7 @@ function MfaNameStep({ labels, pending, onMfaEnroll }: StepProps & Passed<"onMfa
         variant="primary"
         size="lg"
         className="mt-1 w-full"
-        disabled={name.trim() === ""}
+        disabled={name.trim() === "" || blocked("submit")}
         loading={pending}
       >
         {labels.enrollSubmit}
@@ -691,6 +720,7 @@ function MfaNameStep({ labels, pending, onMfaEnroll }: StepProps & Passed<"onMfa
 function MfaScanStep({
   labels,
   pending,
+  blocked,
   otpauthUri,
   onMfaSubmit,
 }: StepProps & { otpauthUri: string } & Passed<"onMfaSubmit">) {
@@ -714,6 +744,7 @@ function MfaScanStep({
               value={manualKey.replaceAll(" ", "")}
               label={labels.copyKey}
               copiedLabel={labels.copied}
+              failedLabel={labels.copyFailed}
             />
           </div>
         </div>
@@ -725,7 +756,7 @@ function MfaScanStep({
           variant="primary"
           size="lg"
           className="mt-1 w-full"
-          disabled={!sixDigits.test(code)}
+          disabled={!sixDigits.test(code) || blocked("submit")}
           loading={pending}
         >
           {labels.verify}
@@ -738,6 +769,7 @@ function MfaScanStep({
 function RecoveryCodesStep({
   labels,
   pending,
+  blocked,
   recoveryCodes,
   onRecoveryCodesSaved,
 }: StepProps & { recoveryCodes: readonly string[] } & Passed<"onRecoveryCodesSaved">) {
@@ -772,6 +804,7 @@ function RecoveryCodesStep({
           value={text}
           label={labels.copyRecoveryCodes}
           copiedLabel={labels.copied}
+          failedLabel={labels.copyFailed}
           disabled={pending}
         />
       </div>
@@ -786,7 +819,7 @@ function RecoveryCodesStep({
         variant="primary"
         size="lg"
         className="w-full"
-        disabled={!saved}
+        disabled={!saved || blocked("submit")}
         loading={pending}
         onClick={() => void onRecoveryCodesSaved?.()}
       >

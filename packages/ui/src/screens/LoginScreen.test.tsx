@@ -1,7 +1,15 @@
 import type { AuthMethod, SsoMethod } from "@funduslabs/auth";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type LoginStep, LoginScreen, loginScreenLabels, type MfaSubmission } from "./LoginScreen.tsx";
+
+async function axeViolations() {
+  const { violations } = await axe.run(document.body, {
+    rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+  });
+  return violations.map((violation) => violation.id);
+}
 
 afterEach(() => {
   cleanup();
@@ -38,6 +46,7 @@ describe("LoginScreen: email", () => {
 
   it("has no email form for SSO-only hosts and no password field at all", () => {
     render(<LoginScreen productName="Fundus" methods={[entra]} />);
+    expect(screen.getByRole("button", { name: "Continue with Microsoft Entra ID" })).toBeTruthy();
     expect(screen.queryByLabelText("Email")).toBeNull();
     expect(document.querySelector("input[type=password]")).toBeNull();
   });
@@ -84,6 +93,7 @@ describe("LoginScreen: email code", () => {
     expect(input).toHaveProperty("value", "1245");
     expect(verify).toHaveProperty("disabled", true);
 
+    expect(input.getAttribute("maxlength")).toBeNull();
     fireEvent.change(input, { target: { value: "123 4567" } });
     expect(input).toHaveProperty("value", "123456");
     fireEvent.click(verify);
@@ -104,12 +114,30 @@ describe("LoginScreen: email code", () => {
     expect(onResendCode).toHaveBeenCalledOnce();
   });
 
-  it("counts down the resend and enables it afterwards", () => {
+  it("clears the old code when a new one is requested", () => {
+    render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
+    const input = screen.getByLabelText("Code from the email");
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send a new code" }));
+    expect(input).toHaveProperty("value", "");
+  });
+
+  it("enables the resend even if its time passed before the first tick", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-02T10:00:00Z") });
+    const target = "2026-12-02T10:00:00.500Z";
+    render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(target)} />);
+    vi.setSystemTime(new Date("2026-12-02T10:00:02Z"));
+    act(() => vi.advanceTimersByTime(600));
+    expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", false);
+  });
+
+  it("counts down the resend, enables and announces it afterwards", () => {
     vi.useFakeTimers({ now: new Date("2026-12-02T10:00:00Z") });
     render(<LoginScreen productName="Fundus" methods={methods} step={codeStep("2026-12-02T10:00:03Z")} />);
     expect(screen.getByRole("button", { name: "Send a new code in 3 s" })).toHaveProperty("disabled", true);
-    act(() => vi.advanceTimersByTime(3000));
+    for (let second = 0; second < 3; second++) act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", false);
+    expect(screen.getByText("You can send a new code now.")).toBeTruthy();
   });
 
   it("disables the resend for good once none is left", () => {
@@ -145,6 +173,28 @@ describe("LoginScreen: email code", () => {
     rerender(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
     expect(document.activeElement).toBe(screen.getByLabelText("Code from the email"));
   });
+
+  it("moves focus once the new step is no longer pending", () => {
+    const { rerender } = render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
+    rerender(<LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} pending />);
+    rerender(<LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} />);
+    expect(document.activeElement).toBe(screen.getByLabelText("Authenticator code"));
+  });
+
+  it("turns off single actions after a rate limit", () => {
+    render(
+      <LoginScreen
+        productName="Fundus"
+        methods={methods}
+        step={codeStep(past)}
+        disabledActions={["resend"]}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Code from the email"), { target: { value: "123456" } });
+    expect(screen.getByRole("button", { name: "Verify" })).toHaveProperty("disabled", false);
+    expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Use another address" })).toHaveProperty("disabled", false);
+  });
 });
 
 describe("LoginScreen: MFA", () => {
@@ -158,19 +208,28 @@ describe("LoginScreen: MFA", () => {
     expect(onMfaSubmit).toHaveBeenCalledWith({ code: "654321" });
   });
 
-  it("submits a pasted recovery code as entered", () => {
-    const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
-    render(
-      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} onMfaSubmit={onMfaSubmit} />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Use a recovery code instead" }));
-    const input = screen.getByLabelText("Recovery code");
-    expect(document.activeElement).toBe(input);
-    expect(input.getAttribute("inputmode")).toBeNull();
-    fireEvent.change(input, { target: { value: " 7kq2mxpa9d " } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
-    expect(onMfaSubmit).toHaveBeenCalledWith({ recoveryCode: "7kq2mxpa9d" });
-  });
+  it.each(["7KQ2M-XPA3D", "7kq2m-Xpa3d", "7kq2mxpa3d"])(
+    "submits the pasted recovery code %s as entered, accessibly",
+    async (pasted) => {
+      const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
+      render(
+        <LoginScreen
+          productName="Fundus"
+          methods={methods}
+          step={{ kind: "mfa" }}
+          onMfaSubmit={onMfaSubmit}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Use a recovery code instead" }));
+      const input = screen.getByLabelText("Recovery code");
+      expect(document.activeElement).toBe(input);
+      expect(input.getAttribute("inputmode")).toBeNull();
+      expect(await axeViolations()).toEqual([]);
+      fireEvent.change(input, { target: { value: ` ${pasted} ` } });
+      fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+      expect(onMfaSubmit).toHaveBeenCalledWith({ recoveryCode: pasted });
+    },
+  );
 
   it("asks for the app's name before enrolling", () => {
     const onMfaEnroll = vi.fn<(name: string) => void>();
@@ -190,7 +249,10 @@ describe("LoginScreen: MFA", () => {
 
   it("shows the QR code and key once the URI arrived and confirms with a code", () => {
     const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
-    render(
+    const { rerender } = render(
+      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa-enrollment" }} />,
+    );
+    rerender(
       <LoginScreen
         productName="Fundus"
         methods={methods}
@@ -202,6 +264,7 @@ describe("LoginScreen: MFA", () => {
       />,
     );
     expect(screen.getByRole("img", { name: "QR code for your authenticator app" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText("Authenticator code"));
     expect(screen.getByText("JBSW Y3DP EHPK 3PXP")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Authenticator code"), { target: { value: "111222" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
@@ -229,6 +292,38 @@ describe("LoginScreen: recovery codes", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "I have saved these codes" }));
     fireEvent.click(next);
     expect(onRecoveryCodesSaved).toHaveBeenCalledOnce();
+  });
+
+  it("downloads the codes as a text file", async () => {
+    let blob: Blob | undefined;
+    const createObjectURL = vi.fn<(value: Blob) => string>((value) => {
+      blob = value;
+      return "blob:codes";
+    });
+    const revokeObjectURL = vi.fn<(url: string) => void>();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    render(
+      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "recovery-codes", recoveryCodes }} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(click).toHaveBeenCalledOnce();
+    expect(await blob?.text()).toBe("AAAAA-BBBBB\nCCCCC-DDDDD\n");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:codes");
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it("says so when the clipboard is unavailable", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn<(text: string) => Promise<void>>().mockRejectedValue(new Error("denied")) },
+    });
+    render(
+      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "recovery-codes", recoveryCodes }} />,
+    );
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy codes" })));
+    expect(screen.getByText("Could not copy. Select the text and copy it yourself.")).toBeTruthy();
   });
 
   it("never writes secrets to browser storage", () => {
