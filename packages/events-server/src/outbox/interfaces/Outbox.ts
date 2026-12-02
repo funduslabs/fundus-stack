@@ -1,0 +1,33 @@
+import type { FundusEvent } from "@funduslabs/core";
+import type { EmitEventInput } from "./EmitEventInput.ts";
+import type { OutboxTransaction } from "./OutboxTransaction.ts";
+import type { RelationshipDeleteInput } from "./RelationshipDeleteInput.ts";
+import type { RelationshipWriteInput } from "./RelationshipWriteInput.ts";
+
+/**
+ * A product's outbox (`defineOutbox`): what a state change calls inside its
+ * tenant transaction.
+ */
+export interface Outbox<TUpdate, TFilter> {
+  /** The outbox table, `<schema>.<table>`. */
+  readonly table: string;
+  /** The names of the event targets. */
+  readonly eventTargets: readonly string[];
+  /** Creates the event of a state change and queues it for every event target. Returns the event. */
+  readonly emitEvent: <TType extends string, TData>(
+    transaction: OutboxTransaction,
+    input: EmitEventInput<TType, TData>,
+  ) => Promise<FundusEvent<TType, TData>>;
+  /** Queues an existing event of the transaction's tenant, as it is, for every event target. */
+  readonly enqueueEvent: (transaction: OutboxTransaction, event: FundusEvent) => Promise<void>;
+  /** Queues relationship updates; an empty list queues nothing. */
+  readonly enqueueRelationshipWrite: (
+    transaction: OutboxTransaction,
+    input: RelationshipWriteInput<TUpdate>,
+  ) => Promise<void>;
+  /** Queues the deletion of the relationships a filter selects. */
+  readonly enqueueRelationshipDelete: (
+    transaction: OutboxTransaction,
+    input: RelationshipDeleteInput<TFilter>,
+  ) => Promise<void>;
+}

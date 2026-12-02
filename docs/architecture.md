@@ -220,11 +220,15 @@ Every product MUST:
   per tenant; re-identification needs a four-eyes approval, and
   `user.deleted` deletes the mapping row. Administrative actions keep the
   real actor.
-- Every state change writes an event to the product's outbox in the same
-  transaction. The dispatcher of `@funduslabs/events-server` delivers it as a
-  signed Standard Webhook to the subscribers in `fundus.config.yaml`, at least
-  once, with backoff and a dead-letter state. Receivers deduplicate by
-  `webhook-id`.
+- Every state change writes an event, and its SpiceDB relationship changes,
+  to the product's outbox in the same transaction (`defineOutbox` of
+  `@funduslabs/events-server` on the product's own table). The dispatcher
+  delivers the event to the platform (`POST /events` with the product
+  credential), as a signed Standard Webhook to the other subscribers in
+  `fundus.config.yaml`, and the relationship changes to the platform's
+  authorisation API, at least once, with backoff, a dead-letter state and a
+  retention period for delivered messages. Receivers deduplicate by
+  `webhook-id` (the event id).
 - There is no message broker. Webhooks and published SDKs are the only
   integration between deployables.
 - The platform subscribes to every product. It forwards a tenant's events to
@@ -286,7 +290,7 @@ Every product MUST:
 | `@funduslabs/config`           | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                                                                                                                                                                                                                        |
 | `@funduslabs/server`           | available | JSON:API, input readers and result writing of file routes, errors and the Nitro `errorHandler`, generic middlewares, health, platform JWT authentication of products, Idempotency-Key store, `limitIdleTime` for proxied streams, OpenTelemetry request spans and metrics, OTLP export, Prometheus endpoint                                    |
 | `@funduslabs/authz`            | available | SpiceDB HTTP API client of the platform, schema composition and fragment check                                                                                                                                                                                                                                                                 |
-| `@funduslabs/events-server`    | available | Outbox dispatch step, polling workers, Standard Webhooks sender and verifier                                                                                                                                                                                                                                                                   |
+| `@funduslabs/events-server`    | available | Transactional outbox on the product's table, its dispatcher and delivery targets (platform event intake and authz API, Standard Webhooks), polling workers, Standard Webhooks sender and verifier                                                                                                                                              |
 | `@funduslabs/manifest`         | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                                                                                                                       |
 | `@funduslabs/platform-sdk`     | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`, browser transport `moduleFetch`, read-only users, teams, service accounts, applications, licenses, permissions and roles, TanStack Query hooks in `/react` |
 | `@funduslabs/approvals`        | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                                                                                                                           |

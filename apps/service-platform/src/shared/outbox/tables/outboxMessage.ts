@@ -1,11 +1,13 @@
+import type { RelationshipFilter, RelationshipUpdate } from "@funduslabs/authz";
+import type { OutboxPayload } from "@funduslabs/events-server";
 import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../database/tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../database/tenantIsolationPolicy.ts";
-import type { OutboxPayload } from "../interfaces/OutboxPayload.ts";
 
 /**
- * The outbox (ADR G-0011 §8.2): every state change writes its `FundusEvent`
+ * The outbox (ADR G-0011 §8.2) in the shape of `outboxTableSql` of
+ * `@funduslabs/events-server`: every state change writes its `FundusEvent`
  * and its SpiceDB relationship writes here, in the same transaction as the
  * change. The outbox dispatcher of any replica claims pending messages and
  * works them off. A tenant table: written under `tenant_isolation`, read by
@@ -17,10 +19,10 @@ export const outboxMessage = platformSchema
     {
       /** Tenant of the state change. */
       tenantId: text("tenant_id").notNull(),
-      /** Id of the message; the event id for events (`evt_…`), else `obx_…`. */
+      /** Id of the message, `obx_…` (events of older releases: the event id). */
       id: text("id").notNull(),
       /** What the message carries: an event or SpiceDB relationship changes. */
-      payload: jsonb("payload").$type<OutboxPayload>().notNull(),
+      payload: jsonb("payload").$type<OutboxPayload<RelationshipUpdate, RelationshipFilter>>().notNull(),
       /** `pending` until worked off, then `processed`, or `dead` after the last failed attempt. */
       status: text("status", { enum: ["pending", "processed", "dead"] })
         .notNull()
@@ -43,6 +45,9 @@ export const outboxMessage = platformSchema
       index("outbox_message_pending")
         .on(table.availableAt)
         .where(sql`status = 'pending'`),
+      index("outbox_message_processed")
+        .on(table.processedAt)
+        .where(sql`status = 'processed'`),
       tenantIsolationPolicy(),
       pgPolicy("outbox_dispatcher", {
         as: "permissive",

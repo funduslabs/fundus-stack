@@ -78,6 +78,13 @@
       "when": 1796169056555,
       "tag": "0010_product_webhook_deliveries",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796170613718,
+      "tag": "0011_outbox_retention",
+      "breakpoints": true
     }
   ]
 }

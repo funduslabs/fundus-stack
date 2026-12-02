@@ -5,9 +5,11 @@ import { createLogger, type LogEntry } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
   createWebhookSecret,
+  defineOutbox,
   dispatchOutboxMessage,
   exponentialBackoff,
   isForbiddenAddress,
+  outboxTableSql,
   postWebhook,
   signWebhook,
   startPollingWorker,
@@ -244,5 +246,24 @@ describe("dispatchOutboxMessage", () => {
       "outbox message failed",
       "outbox failure not recorded",
     ]);
+  });
+});
+
+describe("the outbox table", () => {
+  it("creates the documented table for a plain schema-qualified name", () => {
+    const ddl = outboxTableSql({ table: "mcp_gateway.outbox_message" });
+    expect(ddl).toContain("create table mcp_gateway.outbox_message (");
+    expect(ddl).toContain("primary key (tenant_id, id)");
+    expect(ddl).toContain("create index outbox_message_pending on mcp_gateway.outbox_message");
+  });
+
+  it("refuses a table name that is not plain and an outbox without event targets", () => {
+    expect(() => outboxTableSql({ table: "x; drop table y" })).toThrow(/not a plain/u);
+    expect(() => defineOutbox({ table: "a.b", source: "fundus-x", eventTargets: [] })).toThrow(
+      /event target/u,
+    );
+    expect(() => defineOutbox({ table: "a.b", source: "fundus-x", eventTargets: ["p", "p"] })).toThrow(
+      /distinct/u,
+    );
   });
 });

@@ -1,0 +1,1 @@
+CREATE INDEX "outbox_message_processed" ON "platform"."outbox_message" USING btree ("processed_at") WHERE status = 'processed';

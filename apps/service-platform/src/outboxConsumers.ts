@@ -6,7 +6,7 @@ import { scheduleProductDeliveries, scheduleWebhookDeliveries } from "./modules/
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
- * What the modules do with the outbox's events and tasks, after the commit
+ * What the modules do with the outbox's events, after the commit
  * of a state change. Event consumers run in this order for every event;
  * reactions that emit events of their own (revoked sessions, tokens and
  * OAuth authorisations,
@@ -24,5 +24,4 @@ export const outboxConsumers: OutboxConsumers = {
     scheduleProductDeliveries,
     publishRealtimeEvent,
   ],
-  tasks: {},
 };

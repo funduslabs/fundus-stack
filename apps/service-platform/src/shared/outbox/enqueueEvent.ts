@@ -1,6 +1,7 @@
-import { createId, type FundusEvent } from "@funduslabs/core";
+import type { FundusEvent } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
-import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";
+import { outboxTransactionOf } from "./outboxTransactionOf.ts";
+import { platformOutbox } from "./platformOutbox.ts";
 
 /**
  * Puts an event that did not start here (a product's event from `POST
@@ -8,6 +9,6 @@ import { insertOutboxMessage } from "./repositories/insertOutboxMessage.ts";
  * like the platform's own events. The message gets its own id; the
  * event keeps the product's.
  */
-export async function enqueueEvent(transaction: TenantTransaction, event: FundusEvent): Promise<void> {
-  await insertOutboxMessage(transaction, { id: createId("obx"), payload: { kind: "event", event } });
+export function enqueueEvent(transaction: TenantTransaction, event: FundusEvent): Promise<void> {
+  return platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
 }

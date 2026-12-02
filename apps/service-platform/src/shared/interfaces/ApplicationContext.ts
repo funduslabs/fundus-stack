@@ -36,7 +36,7 @@ export interface ApplicationContext
   readonly rateLimitStore: RateLimitStore;
   /** Progress of the start steps readiness waits for. */
   readonly start: StartState;
-  /** What the modules do with events and tasks of the outbox. */
+  /** What the modules do with the events of the outbox. */
   readonly outboxConsumers: OutboxConsumers;
   /** The products of the installation, kept current by the registry. */
   readonly registry: ProductRegistry;
