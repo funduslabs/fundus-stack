@@ -7,6 +7,8 @@ export interface CopyButtonProps extends Omit<IconButtonProps, "icon" | "label" 
   value: string;
   label?: string;
   copiedLabel?: string;
+  /** Announced when the clipboard is unavailable or access is denied. */
+  failedLabel?: string;
   /** Called after the value was written to the clipboard. */
   onCopied?: (value: string) => void;
 }
@@ -16,21 +18,29 @@ export function CopyButton({
   value,
   label = "Copy",
   copiedLabel = "Copied",
+  failedLabel = "Could not copy",
   onCopied,
   size = "sm",
   ...props
 }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = state === "copied";
 
   useEffect(() => {
-    if (!copied) return;
-    const timeout = setTimeout(() => setCopied(false), 1500);
+    if (state !== "copied") return;
+    const timeout = setTimeout(() => setState("idle"), 1500);
     return () => clearTimeout(timeout);
-  }, [copied]);
+  }, [state]);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // No clipboard (insecure context) or access denied: say so, never log the value.
+      setState("failed");
+      return;
+    }
+    setState("copied");
     onCopied?.(value);
   };
 
@@ -43,7 +53,9 @@ export function CopyButton({
         onClick={() => void copy()}
         {...props}
       />
-      <output className="sr-only">{copied ? copiedLabel : ""}</output>
+      <output className={state === "failed" ? "text-sm text-danger-fg" : "sr-only"}>
+        {copied ? copiedLabel : state === "failed" ? failedLabel : ""}
+      </output>
     </>
   );
 }

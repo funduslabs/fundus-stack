@@ -10,11 +10,17 @@ export interface Principal {
   roles: readonly string[];
 }
 
+/** A tenant user's browser session at the platform. Service accounts use tokens. */
 export interface Session {
   id: string;
-  principal: Principal;
-  /** Which login method created the session, e.g. `password` or an SSO method id. */
+  /** Sessions are for tenant users only. */
+  principal: Principal & { kind: "user" };
+  /** `email-code`; SSO values are defined by the connector contract. */
   authMethod: string;
+  /** An authenticator or recovery code was verified in this session. */
+  mfa: boolean;
+  /** Last time a factor was proved: the sign-in or a reauthentication. */
+  authenticatedAt: string;
   issuedAt: string;
   expiresAt: string;
 }

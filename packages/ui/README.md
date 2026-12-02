@@ -60,16 +60,16 @@ Missing faces fall back to Inter and then the system font.
 
 ## Components
 
-| Area         | Exports                                                                                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup` |
-| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                              |
-| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `Toaster`, `toast`                                                                     |
-| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                           |
-| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                |
-| Layouts      | `AppShell`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`          |
-| Screens      | `LoginScreen`                                                                                                                                                                                             |
-| Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                   |
+| Area         | Exports                                                                                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode` |
+| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                                        |
+| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `Toaster`, `toast`                                                                               |
+| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                     |
+| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                          |
+| Layouts      | `AppShell`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                    |
+| Screens      | `LoginScreen`, `loginScreenLabels`                                                                                                                                                                                  |
+| Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                             |
 
 Compound components export their parts:
 
@@ -95,24 +95,39 @@ Compound components export their parts:
 Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
 `SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
-`PaginationLabels` and `LoginScreenLabels`.
+`PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction` and
+`MfaSubmission`.
 
 ```tsx
-import { LoginScreen } from "@funduslabs/ui";
+import { LoginScreen, loginScreenLabels, type LoginStep } from "@funduslabs/ui";
 
 <LoginScreen
-  productName="Fundus Audit"
-  methods={[{ type: "oidc", id: "entra", label: "Microsoft Entra ID" }, { type: "password" }]}
+  productName="Fundus"
+  methods={[{ type: "oidc", id: "entra", label: "Microsoft Entra ID" }, { type: "email-code" }]}
+  step={step} // mapped from the status of `/auth/sign-ins`
+  labels={loginScreenLabels.de} // English by default
   onSsoSignIn={(method) => startSso(method.id)}
-  onPasswordSignIn={({ email, password }) => signIn(email, password)}
+  onEmailSubmit={(email) => createSignIn(email)}
+  onEmailCodeSubmit={(code) => verifyEmailCode(code)}
+  onResendCode={() => resendCode()}
+  onMfaEnroll={(name) => enrollMfa(name)}
+  onMfaSubmit={(submission) => verifyMfa(submission)} // { code } or { recoveryCode }
+  onRecoveryCodesSaved={() => continueToReturnTarget()}
+  onRestart={() => startOver()}
 />;
 ```
 
-The platform signs in without passwords (ADR G-0012). The email and password
-form above is replaced by the passwordless steps of
-[ADR 0014](../../docs/decisions/0014-passwordless-authmethod-and-loginscreen.md)
-(email, email code, MFA, MFA enrolment, recovery codes) in the next major
-release; do not build new sign-in pages on `onPasswordSignIn`.
+The platform signs in without passwords (ADR G-0012). The `LoginScreen` is a
+controlled step machine ([ADR 0014](../../docs/decisions/0014-passwordless-authmethod-and-loginscreen.md)):
+the host calls the sign-in API and passes the current `LoginStep` (`email`,
+`email-code`, `mfa`, `mfa-enrollment`, `recovery-codes`); the screen holds
+only its form fields. It enforces the input and display rules every host
+needs: six-digit code fields with `autocomplete="one-time-code"`, no hint
+whether an address exists, and secrets (the authenticator key, recovery
+codes) rendered from props only, never stored. `breakGlassOnly` on the
+`email-code` method puts the code form behind an emergency-account entry,
+and `disabledActions` turns off the step's `submit` or the `resend` alone
+while a rate limit (`Retry-After`) lasts.
 
 ## Materials
 
