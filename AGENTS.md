@@ -35,13 +35,13 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 
 ## Layout
 
-| Path              | Contents                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008)                                                                 |
-| `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server`, `platform-sdk`, `manifest`, `approvals` |
-| `tooling/`        | Development packages: `tsconfig`, `build`, `testing`                                                                                      |
-| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                                                                 |
-| `.agents/skills/` | Step-by-step workflows (see below)                                                                                                        |
+| Path              | Contents                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/`           | The platform: `module-platform`, `service-platform` (planned, ADR G-0008)                                                                                     |
+| `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server`, `platform-sdk`, `manifest`, `approvals`, `pseudonymization` |
+| `tooling/`        | Development packages: `tsconfig`, `build`, `testing`                                                                                                          |
+| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                                                                                     |
+| `.agents/skills/` | Step-by-step workflows (see below)                                                                                                                            |
 
 ## Reusable code becomes a module
 

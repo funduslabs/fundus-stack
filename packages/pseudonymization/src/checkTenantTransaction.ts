@@ -1,0 +1,21 @@
+import { FundusError } from "@funduslabs/core";
+import type { PseudonymSql } from "./interfaces/PseudonymSql.ts";
+
+/**
+ * Throws `bad_request` for a blank tenant id and `internal` unless `sql` is a
+ * transaction of that tenant (`app.tenant_id`). Row-level security would
+ * silently filter the product's statements, while the key store and the
+ * erasure journal act on the tenant they are given.
+ */
+export async function checkTenantTransaction(sql: PseudonymSql, tenantId: string): Promise<void> {
+  if (typeof tenantId !== "string" || tenantId.trim() === "") {
+    throw new FundusError("bad_request", "A tenant id is required.");
+  }
+  const [row] = await sql.query("select current_setting('app.tenant_id', true) as tenant_id", []);
+  if (row?.["tenant_id"] !== tenantId) {
+    throw new FundusError(
+      "internal",
+      "The transaction does not belong to the tenant of the call (app.tenant_id).",
+    );
+  }
+}
