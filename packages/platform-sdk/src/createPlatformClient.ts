@@ -12,6 +12,8 @@ import { createRolesResource } from "./organization/createRolesResource.ts";
 import { createServiceAccountsResource } from "./organization/createServiceAccountsResource.ts";
 import { createTeamsResource } from "./organization/createTeamsResource.ts";
 import { createUsersResource } from "./organization/createUsersResource.ts";
+import { createWebhookDeliveriesResource } from "./webhooks/createWebhookDeliveriesResource.ts";
+import { createWebhookSubscriptionsResource } from "./webhooks/createWebhookSubscriptionsResource.ts";
 
 /**
  * Creates a client of the platform API with the transport chosen here
@@ -37,5 +39,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     licenses: createLicensesResource(api),
     permissions: createPermissionsResource(api),
     roles: createRolesResource(api),
+    webhookSubscriptions: createWebhookSubscriptionsResource(api),
+    webhookDeliveries: createWebhookDeliveriesResource(api),
   };
 }

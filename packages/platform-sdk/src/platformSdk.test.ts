@@ -1167,6 +1167,167 @@ function moduleClient(): { client: ReturnType<typeof createPlatformClient>; sent
   return { client, sent };
 }
 
+const WEBHOOKS = "/api/platform/v1/webhook";
+
+/** A delivery resource of the stub, linked to its subscription. */
+function delivery(id: string, attributes: Record<string, unknown>, redeliveryOf: string | null = null) {
+  return {
+    type: "webhook-deliveries",
+    id,
+    attributes,
+    relationships: {
+      subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+      redeliveryOf: { data: redeliveryOf === null ? null : { type: "webhook-deliveries", id: redeliveryOf } },
+    },
+  };
+}
+
+describe("webhooks", () => {
+  it("creates a subscription and returns its secret and etag", async () => {
+    platform.answer(`${WEBHOOKS}/subscriptions`, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "webhook-subscriptions",
+          id: "whs_1",
+          attributes: { url: "https://siem.test/in", status: "active" },
+        },
+        meta: { secret: "whsec_abc" },
+      },
+    }));
+
+    const created = await forwardingClient().webhookSubscriptions.create(
+      { url: "https://siem.test/in", eventTypes: ["mcp_gateway.*"], description: "SIEM" },
+      { idempotencyKey: "key-1" },
+    );
+
+    expect(created).toEqual({
+      subscription: { id: "whs_1", url: "https://siem.test/in", status: "active", etag: '"v1"' },
+      secret: "whsec_abc",
+    });
+    const [sent] = requestsTo(`${WEBHOOKS}/subscriptions`);
+    expect(sent?.method).toBe("POST");
+    expect(sent?.headers["content-type"]).toBe("application/vnd.api+json");
+    expect(sent?.headers["idempotency-key"]).toBe("key-1");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: {
+        type: "webhook-subscriptions",
+        attributes: { url: "https://siem.test/in", eventTypes: ["mcp_gateway.*"], description: "SIEM" },
+      },
+    });
+  });
+
+  it("changes and deletes a subscription with If-Match", async () => {
+    platform.answer(`${WEBHOOKS}/subscriptions/whs_1`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "disabled" } },
+            },
+          },
+    );
+    const client = forwardingClient();
+
+    const updated = await client.webhookSubscriptions.update("whs_1", { etag: '"v1"', status: "disabled" });
+    await client.webhookSubscriptions.delete("whs_1", { etag: '"v2"' });
+
+    expect(updated).toEqual({ id: "whs_1", status: "disabled", etag: '"v2"' });
+    const [patch, remove] = requestsTo(`${WEBHOOKS}/subscriptions/whs_1`);
+    expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "disabled" } },
+    });
+    expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+
+  it("rotates the secret and refuses an answer without the secret or the etag", async () => {
+    let answer: StubAnswer = {
+      status: 200,
+      headers: { etag: '"v3"' },
+      body: {
+        data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} },
+        meta: { secret: "whsec_new" },
+      },
+    };
+    platform.answer(`${WEBHOOKS}/subscriptions/whs_1/rotate-secret`, () => answer);
+    const client = forwardingClient();
+
+    expect(await client.webhookSubscriptions.rotateSecret("whs_1")).toEqual({
+      subscription: { id: "whs_1", etag: '"v3"' },
+      secret: "whsec_new",
+    });
+    answer = { ...answer, body: { data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} } } };
+    expect(await rejectionOf(client.webhookSubscriptions.rotateSecret("whs_1"))).toMatchObject({
+      code: "internal",
+      status: 502,
+    });
+    platform.answer(`${WEBHOOKS}/subscriptions/whs_1`, () => ({
+      status: 200,
+      body: { data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} } },
+    }));
+    expect((await rejectionOf(client.webhookSubscriptions.get("whs_1"))).status).toBe(502);
+  });
+
+  it("lists the deliveries of a subscription with their subscription and redelivers one", async () => {
+    platform.answer(`${WEBHOOKS}/deliveries`, () => ({
+      status: 200,
+      body: { data: [delivery("whd_2", { status: "succeeded", attempts: 1, responseStatus: 204 }, "whd_1")] },
+    }));
+    platform.answer(`${WEBHOOKS}/deliveries/whd_2/redeliver`, () => ({
+      status: 201,
+      headers: { etag: '"d3"' },
+      body: { data: delivery("whd_3", { status: "pending", attempts: 0 }, "whd_2") },
+    }));
+    const client = forwardingClient();
+
+    const page = await client.webhookDeliveries.page({ filter: { subscription: ["whs_1"] } });
+    const redelivery = await client.webhookDeliveries.redeliver("whd_2");
+
+    expect(page.items).toEqual([
+      {
+        id: "whd_2",
+        status: "succeeded",
+        attempts: 1,
+        responseStatus: 204,
+        subscriptionId: "whs_1",
+        redeliveryOf: "whd_1",
+      },
+    ]);
+    expect(redelivery).toEqual({
+      id: "whd_3",
+      status: "pending",
+      attempts: 0,
+      subscriptionId: "whs_1",
+      redeliveryOf: "whd_2",
+    });
+    expect(requestsTo(`${WEBHOOKS}/deliveries`)[0]?.url.searchParams.get("filter[subscription]")).toBe(
+      "whs_1",
+    );
+    expect(requestsTo(`${WEBHOOKS}/deliveries/whd_2/redeliver`)[0]?.method).toBe("POST");
+  });
+
+  it("maps a refused redelivery to FundusError and refuses ids that are none", async () => {
+    platform.answer(`${WEBHOOKS}/deliveries/whd_1/redeliver`, () => ({
+      status: 409,
+      body: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
+    }));
+    const client = forwardingClient();
+
+    expect(await rejectionOf(client.webhookDeliveries.redeliver("whd_1"))).toMatchObject({
+      code: "subscription_disabled",
+      status: 409,
+    });
+    expect((await rejectionOf(client.webhookSubscriptions.delete("../x", { etag: '"v"' }))).code).toBe(
+      "bad_request",
+    );
+    expect(requestsTo(`${WEBHOOKS}/subscriptions/../x`)).toHaveLength(0);
+  });
+});
+
 describe("module fetch", () => {
   it("sends requests through the module's fetch without a bearer token", async () => {
     platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({

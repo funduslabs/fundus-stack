@@ -1,0 +1,386 @@
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { HostSession } from "../../bootstrap/interfaces.ts";
+import { HostProvider } from "../../host/HostContext.tsx";
+import { createHostI18n } from "../../i18n/createHostI18n.ts";
+import { createHostRouter } from "../../router/createHostRouter.tsx";
+
+afterEach(cleanup);
+
+const API = "/api/platform/v1/webhook";
+
+/** A subscription of the in-memory platform. */
+interface StoredSubscription {
+  id: string;
+  version: number;
+  attributes: Record<string, unknown>;
+}
+
+/** A request the in-memory platform received. */
+interface SeenRequest {
+  readonly method: string;
+  readonly path: string;
+  readonly search: URLSearchParams;
+  readonly headers: Headers;
+  readonly body: unknown;
+}
+
+/** An in-memory webhooks API with one subscription and its deliveries, as the platform answers it. */
+function webhooksApi(input: { subscriptions?: StoredSubscription[]; createError?: unknown } = {}) {
+  const subscriptions = new Map((input.subscriptions ?? []).map((stored) => [stored.id, stored]));
+  /** A `webhook-deliveries` resource of the in-memory platform. */
+  interface StoredDelivery {
+    type: string;
+    id: string;
+    attributes: Record<string, unknown>;
+    relationships: Record<string, unknown>;
+  }
+  const deliveries: StoredDelivery[] = [
+    {
+      type: "webhook-deliveries",
+      id: "whd_1",
+      attributes: {
+        eventType: "mcp_gateway.tool_called",
+        status: "succeeded",
+        attempts: 1,
+        responseStatus: 204,
+        lastAttemptAt: "2026-12-01T10:00:01.000Z",
+        nextAttemptAt: null,
+        createdAt: "2026-12-01T10:00:00.000Z",
+      },
+      relationships: {
+        subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+        redeliveryOf: { data: null },
+      },
+    },
+  ];
+  const requests: SeenRequest[] = [];
+  const resource = (stored: StoredSubscription) => ({
+    type: "webhook-subscriptions",
+    id: stored.id,
+    attributes: stored.attributes,
+  });
+  const json = (status: number, body: unknown, etag?: string) =>
+    new Response(body === undefined ? null : JSON.stringify(body), {
+      status,
+      headers: { "content-type": "application/vnd.api+json", ...(etag === undefined ? {} : { etag }) },
+    });
+  const fetch = async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    const text = await request.text();
+    const body: unknown = text === "" ? undefined : JSON.parse(text);
+    requests.push({
+      method: request.method,
+      path: url.pathname,
+      search: url.searchParams,
+      headers: request.headers,
+      body,
+    });
+    const path = url.pathname.slice(API.length);
+    const one = /^\/subscriptions\/(whs_\w+)(\/rotate-secret)?$/u.exec(path);
+    if (path === "/subscriptions" && request.method === "GET") {
+      return json(200, { data: [...subscriptions.values()].map(resource), links: { next: null } });
+    }
+    if (path === "/subscriptions" && request.method === "POST") {
+      if (input.createError !== undefined) return json(422, input.createError);
+      const attributes = (body as { data: { attributes: Record<string, unknown> } }).data.attributes;
+      const stored = {
+        id: "whs_new",
+        version: 1,
+        attributes: { ...attributes, status: "active", disabledReason: null },
+      };
+      subscriptions.set(stored.id, stored);
+      return json(201, { data: resource(stored), meta: { secret: "whsec_once" } }, '"1"');
+    }
+    const stored = one === null ? undefined : subscriptions.get(one[1] ?? "");
+    if (one !== null && stored === undefined) {
+      return json(404, { errors: [{ status: "404", code: "not_found", detail: "No such subscription." }] });
+    }
+    if (stored !== undefined && one?.[2] !== undefined) {
+      stored.version += 1;
+      return json(200, { data: resource(stored), meta: { secret: "whsec_rotated" } }, `"${stored.version}"`);
+    }
+    if (stored !== undefined && request.method === "GET")
+      return json(200, { data: resource(stored) }, `"${stored.version}"`);
+    if (stored !== undefined && request.headers.get("if-match") !== `"${stored.version}"`) {
+      return json(412, { errors: [{ status: "412", code: "precondition_failed" }] });
+    }
+    if (stored !== undefined && request.method === "PATCH") {
+      const { status } = (body as { data: { attributes: { status: string } } }).data.attributes;
+      stored.version += 1;
+      stored.attributes = {
+        ...stored.attributes,
+        status,
+        disabledReason: status === "active" ? null : "manual",
+      };
+      return json(200, { data: resource(stored) }, `"${stored.version}"`);
+    }
+    if (stored !== undefined && request.method === "DELETE") {
+      subscriptions.delete(stored.id);
+      return new Response(null, { status: 204 });
+    }
+    if (path === "/deliveries") return json(200, { data: deliveries, links: { next: null } });
+    if (path === "/deliveries/whd_1/redeliver") {
+      const redelivery = {
+        ...deliveries[0],
+        id: `whd_${deliveries.length + 1}`,
+        attributes: { ...deliveries[0]?.attributes, status: "pending", attempts: 0, responseStatus: null },
+        relationships: {
+          ...deliveries[0]?.relationships,
+          redeliveryOf: { data: { type: "webhook-deliveries", id: "whd_1" } },
+        },
+      } as StoredDelivery;
+      deliveries.unshift(redelivery);
+      return json(201, { data: redelivery }, '"d"');
+    }
+    return json(404, { errors: [{ status: "404", code: "not_found" }] });
+  };
+  return { fetch, requests, subscriptions };
+}
+
+const active: StoredSubscription = {
+  id: "whs_1",
+  version: 1,
+  attributes: {
+    url: "https://siem.example.com/fundus",
+    description: "SIEM",
+    eventTypes: ["mcp_gateway.*"],
+    status: "active",
+    disabledReason: null,
+    createdAt: "2026-11-30T09:00:00.000Z",
+    updatedAt: "2026-11-30T09:00:00.000Z",
+  },
+};
+
+async function renderWebhooks(input: {
+  path: string;
+  api: ReturnType<typeof webhooksApi>;
+  permissions?: string[];
+  language?: "en" | "de";
+}) {
+  const session: HostSession = {
+    principal: { id: "usr_1", type: "user", displayName: "Ada" },
+    tenant: { id: "ten_1", name: "Acme" },
+    permissions: input.permissions ?? ["platform.manage_webhooks"],
+    language: input.language ?? "en",
+  };
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createPlatformClient({
+    platformUrl: location.origin,
+    transport: moduleFetch(input.api.fetch),
+  });
+  const history = createMemoryHistory({ initialEntries: [input.path] });
+  const { router } = createHostRouter({ loaded: [], unavailable: [], queryClient, history });
+  await act(async () => {
+    render(
+      <HostProvider
+        value={{
+          session,
+          loaded: [],
+          unavailable: [],
+          i18n: createHostI18n(session.language),
+          signOut: vi.fn<() => void>(),
+        }}
+      >
+        <QueryClientProvider client={queryClient}>
+          <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+            <RouterProvider router={router} />
+          </PlatformClientProvider>
+        </QueryClientProvider>
+      </HostProvider>,
+    );
+  });
+  return { history };
+}
+
+/** The violations axe finds on the page, colour contrast aside (Storybook checks it). */
+async function violations(): Promise<string[]> {
+  const result = await axe.run(document.body, { rules: { "color-contrast": { enabled: false } } });
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`);
+}
+
+describe("webhook screens", () => {
+  it("are not found and not in the navigation without platform.manage_webhooks", async () => {
+    await renderWebhooks({ path: "/organization/webhooks", api: webhooksApi(), permissions: [] });
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Webhooks" })).toBeNull();
+  });
+
+  it("list the subscriptions with endpoint, event types and status", async () => {
+    await renderWebhooks({ path: "/organization/webhooks", api: webhooksApi({ subscriptions: [active] }) });
+
+    const link = await screen.findByRole("link", { name: "https://siem.example.com/fundus" });
+    expect(link.getAttribute("href")).toBe("/organization/webhooks/whs_1");
+    expect(screen.getByText("mcp_gateway.*")).toBeTruthy();
+    expect(screen.getByText("Active")).toBeTruthy();
+    expect(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Webhooks" }),
+    ).toBeTruthy();
+    expect(await violations()).toEqual([]);
+  });
+
+  it("create a subscription and show its secret once, then open it", async () => {
+    const api = webhooksApi();
+    const { history } = await renderWebhooks({ path: "/organization/webhooks", api });
+    await screen.findByText("No webhooks yet");
+
+    fireEvent.click(screen.getByRole("button", { name: "Add webhook" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create webhook" }));
+    expect(await screen.findByText("Enter a URL that starts with https://.")).toBeTruthy();
+    expect(screen.getByText("Enter at least one event type.")).toBeTruthy();
+    expect(await violations()).toEqual([]);
+
+    fireEvent.change(screen.getByLabelText(/Endpoint URL/u), {
+      target: { value: " https://siem.example.com/in " },
+    });
+    fireEvent.change(screen.getByLabelText(/Event types/u), {
+      target: { value: "mcp_gateway.*\nuser.deactivated" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create webhook" }));
+
+    const secret = await screen.findByDisplayValue("whsec_once");
+    expect(screen.getByText("Copy the secret now. It is not shown again.")).toBeTruthy();
+    expect(secret.getAttribute("readonly")).not.toBeNull();
+    const created = api.requests.find((request) => request.method === "POST");
+    expect(created?.body).toEqual({
+      data: {
+        type: "webhook-subscriptions",
+        attributes: { url: "https://siem.example.com/in", eventTypes: ["mcp_gateway.*", "user.deactivated"] },
+      },
+    });
+    expect(created?.headers.get("idempotency-key")).toMatch(/^[\da-f-]{36}$/u);
+    expect(await violations()).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await screen.findByRole("heading", { level: 1, name: "https://siem.example.com/in" });
+    expect(history.location.pathname).toBe("/organization/webhooks/whs_new");
+    expect(screen.queryByDisplayValue("whsec_once")).toBeNull();
+  });
+
+  it("show where the platform refuses an event type", async () => {
+    const api = webhooksApi({
+      createError: {
+        errors: [
+          {
+            status: "422",
+            code: "validation_failed",
+            detail: "The organization holds no license of mcp-gateway.",
+            source: { pointer: "/data/attributes/eventTypes/1" },
+          },
+        ],
+      },
+    });
+    await renderWebhooks({ path: "/organization/webhooks", api });
+    fireEvent.click(await screen.findByRole("button", { name: "Add webhook" }));
+    fireEvent.change(screen.getByLabelText(/Endpoint URL/u), {
+      target: { value: "https://siem.example.com/in" },
+    });
+    fireEvent.change(screen.getByLabelText(/Event types/u), { target: { value: "user.*, mcp_gateway.*" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create webhook" }));
+
+    const error = await screen.findByText(/^mcp_gateway\.\* cannot be subscribed/u);
+    expect(screen.getByLabelText(/Event types/u).getAttribute("aria-describedby")).toContain(error.id);
+  });
+
+  it("show a subscription with its delivery log and redeliver one", async () => {
+    const api = webhooksApi({ subscriptions: [active] });
+    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+
+    await screen.findByRole("heading", { level: 1, name: "https://siem.example.com/fundus" });
+    const log = await screen.findByRole("table", { name: "Deliveries of this webhook" });
+    expect(within(log).getByText("mcp_gateway.tool_called")).toBeTruthy();
+    expect(within(log).getByText("Succeeded")).toBeTruthy();
+    expect(within(log).getByText("204")).toBeTruthy();
+    expect(
+      api.requests
+        .find((request) => request.path === `${API}/deliveries`)
+        ?.search.get("filter[subscription]"),
+    ).toBe("whs_1");
+    expect(await violations()).toEqual([]);
+
+    fireEvent.click(within(log).getByRole("button", { name: /^Redeliver mcp_gateway\.tool_called/u }));
+
+    expect(await within(log).findByText("Redelivery")).toBeTruthy();
+    expect(within(log).getByText("Pending")).toBeTruthy();
+    expect(
+      api.requests.some(
+        (request) => request.method === "POST" && request.path === `${API}/deliveries/whd_1/redeliver`,
+      ),
+    ).toBe(true);
+  });
+
+  it("say when a subscription disabled itself and enable it with its etag", async () => {
+    const failing = {
+      ...active,
+      attributes: { ...active.attributes, status: "disabled", disabledReason: "consecutive_failures" },
+    };
+    const api = webhooksApi({ subscriptions: [failing] });
+    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+
+    expect(await screen.findByText(/Deliveries stopped after repeated failures/u)).toBeTruthy();
+    expect(screen.getAllByText("Disabled after failures").length).toBeGreaterThan(0);
+    const log = await screen.findByRole("table", { name: "Deliveries of this webhook" });
+    expect((within(log).getByRole("button", { name: /^Redeliver/u }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Enable" }));
+
+    await screen.findByRole("button", { name: "Disable" });
+    const patch = api.requests.find((request) => request.method === "PATCH");
+    expect(patch?.headers.get("if-match")).toBe('"1"');
+    expect(patch?.body).toEqual({
+      data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } },
+    });
+  });
+
+  it("rotate the secret after confirming and show the new one once", async () => {
+    await renderWebhooks({
+      path: "/organization/webhooks/whs_1",
+      api: webhooksApi({ subscriptions: [{ ...active }] }),
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Rotate secret" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Rotate the signing secret?" });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Rotate secret" }));
+
+    expect(await screen.findByDisplayValue("whsec_rotated")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByDisplayValue("whsec_rotated")).toBeNull();
+  });
+
+  it("delete a subscription after confirming and return to the list", async () => {
+    const api = webhooksApi({ subscriptions: [{ ...active }] });
+    const { history } = await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this webhook?" });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete webhook" }));
+
+    await screen.findByText("No webhooks yet");
+    expect(history.location.pathname).toBe("/organization/webhooks");
+    expect(api.requests.find((request) => request.method === "DELETE")?.headers.get("if-match")).toBe('"1"');
+  });
+
+  it("say that a subscription does not exist", async () => {
+    await renderWebhooks({ path: "/organization/webhooks/whs_gone", api: webhooksApi() });
+    expect(await screen.findByText("This webhook does not exist or was deleted.")).toBeTruthy();
+  });
+
+  it("speak German", async () => {
+    await renderWebhooks({
+      path: "/organization/webhooks/whs_1",
+      api: webhooksApi({ subscriptions: [active] }),
+      language: "de",
+    });
+    expect(await screen.findByRole("heading", { name: "Zustellprotokoll" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Geheimnis erneuern" })).toBeTruthy();
+    expect(await screen.findByText("Zugestellt")).toBeTruthy();
+  });
+});

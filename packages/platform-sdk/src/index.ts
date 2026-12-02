@@ -4,8 +4,8 @@
  * `service-platform/openapi/v1.json`, with the server transports (forwarded
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
- * licenses, applications, permissions and roles, and the management of
- * service accounts and their tokens. React hooks:
+ * licenses, applications, permissions and roles, the management of
+ * service accounts and their tokens, and its webhooks. React hooks:
  * `@funduslabs/platform-sdk/react`.
  */
 export {
@@ -31,11 +31,13 @@ export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
 export type { CreatedApiToken } from "./interfaces/CreatedApiToken.ts";
+export type { CreateWebhookSubscriptionInput } from "./interfaces/CreateWebhookSubscriptionInput.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { DirectAssignment } from "./interfaces/DirectAssignment.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
 export type { EventsResource } from "./interfaces/EventsResource.ts";
+export type { IdempotentRequestOptions } from "./interfaces/IdempotentRequestOptions.ts";
 export type { License } from "./interfaces/License.ts";
 export type { LicenseFilter } from "./interfaces/LicenseFilter.ts";
 export type { LicensesResource } from "./interfaces/LicensesResource.ts";
@@ -74,9 +76,18 @@ export type { TeamFilter } from "./interfaces/TeamFilter.ts";
 export type { TeamMember } from "./interfaces/TeamMember.ts";
 export type { TeamsResource } from "./interfaces/TeamsResource.ts";
 export type { UpdateRelationshipsInput } from "./interfaces/UpdateRelationshipsInput.ts";
+export type { UpdateWebhookSubscriptionInput } from "./interfaces/UpdateWebhookSubscriptionInput.ts";
 export type { User } from "./interfaces/User.ts";
 export type { UserFilter } from "./interfaces/UserFilter.ts";
 export type { UsersResource } from "./interfaces/UsersResource.ts";
+export type { VersionedWebhookSubscription } from "./interfaces/VersionedWebhookSubscription.ts";
+export type { WebhookDeliveriesResource } from "./interfaces/WebhookDeliveriesResource.ts";
+export type { WebhookDelivery } from "./interfaces/WebhookDelivery.ts";
+export type { WebhookDeliveryFilter } from "./interfaces/WebhookDeliveryFilter.ts";
+export type { WebhookSecret } from "./interfaces/WebhookSecret.ts";
+export type { WebhookSubscription } from "./interfaces/WebhookSubscription.ts";
+export type { WebhookSubscriptionFilter } from "./interfaces/WebhookSubscriptionFilter.ts";
+export type { WebhookSubscriptionsResource } from "./interfaces/WebhookSubscriptionsResource.ts";
 export type { components, operations, paths } from "./openapi/v1.ts";
 export { createProductCredentials } from "./transports/createProductCredentials.ts";
 export { forwardedJwt } from "./transports/forwardedJwt.ts";

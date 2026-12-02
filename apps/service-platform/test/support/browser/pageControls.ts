@@ -44,6 +44,16 @@ export function pressablesOf(page: HostPage, name: string, inDialog = false): HT
   return [...scope.querySelectorAll<HTMLElement>(PRESSABLE)].filter((element) => nameOf(element) === name);
 }
 
+/**
+ * The enabled pressable controls whose name starts with `prefix` and a
+ * space, such as the per-row "Redeliver <event> of <time>" of a table.
+ */
+export function pressablesNamedLike(page: HostPage, prefix: string): HTMLElement[] {
+  return [...page.window.document.querySelectorAll<HTMLElement>(PRESSABLE)].filter((element) =>
+    nameOf(element).startsWith(`${prefix} `),
+  );
+}
+
 /** Waits until `find` finds something on the page; fails with the page's text and errors. */
 export async function waitOnPage<T>(
   page: HostPage,
@@ -73,18 +83,22 @@ export function press(page: HostPage, element: HTMLElement): void {
   element.dispatchEvent(new window.MouseEvent("click", init));
 }
 
-/** Types into an input as a user would: React reads the native value setter and the `input` event. */
-export function fillIn(page: HostPage, input: HTMLInputElement, value: string): void {
+/** Types into an input or text area as a user would: React reads the native value setter and the `input` event. */
+export function fillIn(page: HostPage, input: HTMLInputElement | HTMLTextAreaElement, value: string): void {
   const { window } = page;
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+  const prototype =
+    input instanceof window.HTMLTextAreaElement
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
   input.focus();
   setter?.call(input, value);
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
 }
 
-/** The text inputs labelled `label`. */
-export function fieldsOf(page: HostPage, label: string): HTMLInputElement[] {
-  return [...page.window.document.querySelectorAll<HTMLInputElement>("input")].filter(
-    (input) => nameOf(input) === label,
-  );
+/** The text inputs and text areas labelled `label`. */
+export function fieldsOf(page: HostPage, label: string): (HTMLInputElement | HTMLTextAreaElement)[] {
+  return [
+    ...page.window.document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"),
+  ].filter((input) => nameOf(input) === label);
 }
