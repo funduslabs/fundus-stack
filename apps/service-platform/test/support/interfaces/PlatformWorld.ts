@@ -4,6 +4,7 @@ import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
 import type { EventStream } from "./EventStream.ts";
+import type { HostPage } from "./HostPage.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
 import type { Principal } from "./Principal.ts";
 import type { ProxiedStream } from "./ProxiedStream.ts";
@@ -48,6 +49,8 @@ export interface PlatformWorld extends IWorld {
   lastStream?: ProxiedStream;
   /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
   database?: string;
+  /** Pages of the host the scenario opened in jsdom, the last one current, closed after it. */
+  hostPages: HostPage[];
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
   /** Containers the scenario paused, resumed after it. */

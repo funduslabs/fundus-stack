@@ -16,3 +16,7 @@ When(
     if (!response.ok) throw new Error(`The stub product answered ${response.status}.`);
   },
 );
+
+When("the stub product forgot its requests", function (this: PlatformWorld) {
+  this.environment.stubProduct.clear();
+});

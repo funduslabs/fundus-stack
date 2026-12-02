@@ -1,0 +1,4 @@
+/* The host's stylesheet: Tailwind with the tokens of @funduslabs/ui, which scans its own components. */
+@import "tailwindcss";
+@import "@funduslabs/ui/theme.css";
+@import "sonner/dist/styles.css";

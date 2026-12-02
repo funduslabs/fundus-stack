@@ -12,7 +12,9 @@
         "src/shared/authorization/index.ts",
         "src/shared/database/index.ts",
         "src/shared/outbox/index.ts",
-        "test/steps/**/*.ts"
+        "test/steps/**/*.ts",
+        "test/fixtures/sample-remote/src/routes.ts",
+        "test/fixtures/sample-remote/src/RecentNotes.ts"
       ]
     },
     "packages/platform-sdk": {

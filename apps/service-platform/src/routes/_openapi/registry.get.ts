@@ -28,6 +28,82 @@ defineRouteMeta({
                 description: "Plan id used when an acquisition names none.",
                 readOnly: true,
               },
+              localizedName: {
+                $ref: "#/components/schemas/LocalizedText",
+                description: "The name in every language of the manifest; absent until a manifest was read.",
+                readOnly: true,
+              },
+              module: {
+                description:
+                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product whose license gives access and whose `<namespace>.use` the caller holds; `null` otherwise and in products included with licenses.",
+                oneOf: [{ $ref: "#/components/schemas/ProductModule" }, { type: "null" }],
+                readOnly: true,
+              },
+              navigation: {
+                type: "array",
+                description:
+                  "The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`.",
+                items: { $ref: "#/components/schemas/ProductNavigationEntry" },
+                readOnly: true,
+              },
+              slotFills: {
+                type: "array",
+                description:
+                  "The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`.",
+                items: { $ref: "#/components/schemas/ProductSlotFill" },
+                readOnly: true,
+              },
+            },
+          },
+          LocalizedText: {
+            type: "object",
+            required: ["en", "de"],
+            properties: { en: { type: "string" }, de: { type: "string" } },
+            additionalProperties: { type: "string" },
+          },
+          ProductModule: {
+            type: "object",
+            required: ["remoteName", "entry"],
+            properties: {
+              remoteName: {
+                type: "string",
+                description: "Module Federation name, `fundus_<namespace>`.",
+                examples: ["fundus_mcp_gateway"],
+              },
+              entry: {
+                type: "string",
+                description: "Path of the remote's `mf-manifest.json` below `/_modules/<slug>/<version>/`.",
+                examples: ["/_modules/mcp-gateway/1.4.0/mf-manifest.json"],
+              },
+            },
+          },
+          ProductNavigationEntry: {
+            type: "object",
+            required: ["id", "label", "path", "icon", "children"],
+            properties: {
+              id: { type: "string" },
+              label: { $ref: "#/components/schemas/LocalizedText" },
+              path: {
+                type: "string",
+                description: "Absolute, below `/<slug>`.",
+                examples: ["/notes/notebooks"],
+              },
+              icon: { type: "string", description: "A name of the `@funduslabs/ui` icon set." },
+              children: { type: "array", items: { $ref: "#/components/schemas/ProductNavigationEntry" } },
+            },
+          },
+          ProductSlotFill: {
+            type: "object",
+            required: ["slot", "expose", "order"],
+            properties: {
+              slot: { type: "string", description: "`<slug>.<view>.<place>`." },
+              expose: {
+                type: "string",
+                description: "The remote's exposed module.",
+                examples: ["./ServerTab"],
+              },
+              label: { $ref: "#/components/schemas/LocalizedText" },
+              order: { type: "integer" },
             },
           },
           Products: {

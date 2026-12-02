@@ -20,6 +20,7 @@ export { readTenantLicenseById } from "./services/readTenantLicenseById.ts";
 export { viewLicenses } from "./services/viewLicenses.ts";
 export { authorizeProductCall } from "./services/authorizeProductCall.ts";
 export { forwardToProduct } from "./services/forwardToProduct.ts";
+export { serveModuleAsset } from "./services/serveModuleAsset.ts";
 export { mintProductJwt } from "./services/mintProductJwt.ts";
 export { hasLicensedAccess } from "./services/hasLicensedAccess.ts";
 export { keepsLicensedData } from "./services/keepsLicensedData.ts";

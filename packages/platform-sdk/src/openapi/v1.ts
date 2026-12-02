@@ -2567,6 +2567,12 @@ export interface components {
         rangeTruncated?: boolean;
       };
     };
+    LocalizedText: {
+      en: string;
+      de: string;
+    } & {
+      [key: string]: string;
+    };
     MfaFactors: {
       /** @constant */
       type: "mfa-factors";
@@ -2860,6 +2866,30 @@ export interface components {
        */
       expires_in: number;
     };
+    ProductModule: {
+      /**
+       * @description Module Federation name, `fundus_<namespace>`.
+       * @example fundus_mcp_gateway
+       */
+      remoteName: string;
+      /**
+       * @description Path of the remote's `mf-manifest.json` below `/_modules/<slug>/<version>/`.
+       * @example /_modules/mcp-gateway/1.4.0/mf-manifest.json
+       */
+      entry: string;
+    };
+    ProductNavigationEntry: {
+      id: string;
+      label: components["schemas"]["LocalizedText"];
+      /**
+       * @description Absolute, below `/<slug>`.
+       * @example /notes/notebooks
+       */
+      path: string;
+      /** @description A name of the `@funduslabs/ui` icon set. */
+      icon: string;
+      children: components["schemas"]["ProductNavigationEntry"][];
+    };
     /** @description A plan from fundus.config.yaml. Configuration data only: no prices. */
     ProductPlan: {
       /** @example team */
@@ -2874,6 +2904,17 @@ export interface components {
       } & {
         [key: string]: number | string | boolean | null;
       };
+    };
+    ProductSlotFill: {
+      /** @description `<slug>.<view>.<place>`. */
+      slot: string;
+      /**
+       * @description The remote's exposed module.
+       * @example ./ServerTab
+       */
+      expose: string;
+      label?: components["schemas"]["LocalizedText"];
+      order: number;
     };
     Products: {
       /** @constant */
@@ -2900,6 +2941,14 @@ export interface components {
       readonly plans?: components["schemas"]["ProductPlan"][];
       /** @description Plan id used when an acquisition names none. */
       readonly defaultPlan?: string;
+      /** @description The name in every language of the manifest; absent until a manifest was read. */
+      readonly localizedName?: components["schemas"]["LocalizedText"];
+      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product whose license gives access and whose `<namespace>.use` the caller holds; `null` otherwise and in products included with licenses. */
+      readonly module?: components["schemas"]["ProductModule"] | null;
+      /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
+      readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
+      /** @description The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`. */
+      readonly slotFills?: components["schemas"]["ProductSlotFill"][];
     };
     ProductsDocument: {
       data: components["schemas"]["Products"];

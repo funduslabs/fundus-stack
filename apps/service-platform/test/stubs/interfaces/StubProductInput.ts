@@ -4,4 +4,6 @@
 export interface StubProductInput {
   /** Port of the service, where the JWT's issuer metadata and JWKS are fetched. */
   readonly servicePort: number;
+  /** The build of the sample remote, served below `/notes/module/1.4.0/`. */
+  readonly moduleDirectory: string;
 }

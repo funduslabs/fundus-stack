@@ -9,6 +9,7 @@ import { setContainerPaused } from "./setContainerPaused.ts";
  */
 export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   for (const stream of world.eventStreams.values()) stream.close();
+  for (const page of world.hostPages) page.window.close();
   await Promise.all(world.pausedContainers.map((container) => setContainerPaused(container, "running")));
   await Promise.allSettled(world.backgroundRequests);
   await Promise.all(world.replicas.map((replica) => replica.stop()));

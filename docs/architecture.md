@@ -141,7 +141,12 @@ from `@funduslabs/config` and reads only its own section.
   prefix stays with the product listed first); the browser never does.
 - After login the host loads only the products whose license gives the tenant
   access and whose `<namespace>.use` the user holds, registers their remotes,
-  loads their `./routes`, builds the route tree and starts the router.
+  loads their `./routes`, builds the route tree and starts the router. It
+  reads them from `GET /organization/products?filter[usable]=true`, which
+  gives each such product its remote (`fundus_<namespace>` and the entry
+  below `/_modules/`), the navigation and the slot fills the user may see;
+  the image serves the host's build on every tenant origin
+  ([`apps/module-platform`](../apps/module-platform/README.md)).
 - `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
   `@funduslabs/ui` and `@funduslabs/module-sdk` are strict singletons. A
   platform major version fixes their majors and the `usePlatform()` surface.
@@ -151,6 +156,9 @@ from `@funduslabs/config` and reads only its own section.
   product, permissions, `fetch`, `useEvents`, toasts, i18n). They never touch
   cookies, tokens or browser storage and never call `window.fetch`.
 - UI plugins are remotes rendered into slots named `<slug>.<view>.<place>`.
+  The platform's own slots (`platform.home.widgets`) are `PLATFORM_SLOTS` of
+  `@funduslabs/module-sdk`; manifest navigation icons name the icon set of
+  `@funduslabs/ui` (`navigationIcons`).
 
 ## Tenancy
 
@@ -326,8 +334,9 @@ the planned ones gets its own ADR before it is implemented.
   version policy.
 - **Manifest** (`manifestSchema` in `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)):
   `fundus-manifest.json`, its fields, validation rules and how the platform
-  reads it. The registry and proxy check it; module assets, navigation,
-  slot fills and notifications in the platform API are planned.
+  reads it. The registry and proxy check it; the platform serves module
+  assets at `/_modules/` and gives the host navigation and slot fills
+  through `products`; notifications in the platform API are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
 - **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): claims, lifetime and key rotation of ADR G-0012 §4.
 - **Authorisation schema** (planned): base schema and product fragments.

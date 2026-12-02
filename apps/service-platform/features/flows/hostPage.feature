@@ -1,0 +1,59 @@
+Feature: The host page on the tenant origin
+  The image serves `module-platform` itself (ADR G-0011 §2.2): on a tenant
+  origin every `GET` outside the API, module assets and the service's
+  endpoints answers a file of the host's build or, for a path without an
+  extension, its page with a Content Security Policy that allows scripts,
+  styles and connections of the tenant origin only (ADR G-0016 §3.3). The
+  router of the host handles the path. The API keeps its JSON answers.
+
+  Background:
+    Given a tenant "acme"
+
+  Scenario: A path of the console answers the host page
+    When I send GET "/notes/notebooks" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+    And the response header "cache-control" is "no-store"
+    And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    And the response header "x-content-type-options" is "nosniff"
+
+  Scenario: The page itself is served with its policy, also by name
+    When I send GET "/index.html" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+    And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+  Scenario: A path with a dot is a page of the router
+    When I send GET "/notes/releases/v1.2" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+
+  Scenario: A path below /static without an extension is a page of the router
+    When I send GET "/static/reports" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+
+  Scenario: The start page is the host page
+    When I send HEAD "/" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+    And the response has no body
+
+  Scenario: A file the build does not have is not found
+    When I send GET "/static/js/none.js" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: The API is not the host page
+    When I send GET "/api/platform/v1/nothing-here" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: The base host serves no host page
+    When I send GET "/notes"
+    Then the response status is 404
+
+  Scenario: A host without a tenant serves no host page
+    Given the request header "Host" is "nobody-{scenario}.platform.test"
+    When I send GET "/notes"
+    Then the response status is 404

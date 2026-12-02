@@ -4,14 +4,13 @@ import type { Middleware } from "nitro/h3";
 import type { Principal } from "../../modules/identity/index.ts";
 import { authorizeProductCall, forwardToProduct, mintProductJwt } from "../../modules/registry/index.ts";
 import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
-import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
 import { rawPathOf } from "../rawPathOf.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
-import { classifyHost } from "./classifyHost.ts";
+import { hostTenantOf } from "./hostTenantOf.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PROXY_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -53,7 +52,7 @@ export const proxyMiddleware: Middleware = async (event, next) => {
   if (slug === undefined || slug === "platform") return next();
   const path = match?.[2] ?? "/";
   const context = readRequestContext(event);
-  const tenant = await proxyTenantOf(context);
+  const tenant = await hostTenantOf(context);
   const tenanted: RequestContext = { ...context, tenant };
   const principal = await authenticateCredential(tenanted, PROXY_SCHEMES);
   const credential = principal?.credential;
@@ -85,23 +84,6 @@ export const proxyMiddleware: Middleware = async (event, next) => {
   await authorizeProductCall(caller, call);
   return forwardToProduct(caller, { ...call, token: await mintProductJwt(caller, { product: slug }) });
 };
-
-/** The active tenant of a tenant host (or the one tenant in `single` mode); `404` on any other host. */
-async function proxyTenantOf(context: RequestContext): Promise<Tenant> {
-  const host = classifyHost(context.config, context.url.hostname);
-  const tenant =
-    host.kind === "tenant"
-      ? await findTenantBySlug(context, { slug: host.slug })
-      : host.kind === "single"
-        ? await findSingleTenant(context)
-        : undefined;
-  if (tenant?.status !== "active") {
-    throw new FundusError("not_found", `${context.url.pathname} is not served at ${context.url.hostname}.`, {
-      status: 404,
-    });
-  }
-  return tenant;
-}
 
 /** What identifies the credential of a principal for its rate limit. */
 function credentialKeyOf(principal: Principal): string {

@@ -1,0 +1,43 @@
+import type { AnyRoute } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
+import type { HostI18n } from "../i18n/createHostI18n.ts";
+import { HomePage } from "../pages/HomePage.tsx";
+
+/** Groups of the host's own pages in the sidebar. */
+export type HostPageGroup = "main" | "organization";
+
+/** The sidebar entry of a host page. */
+interface HostPageNavigation {
+  readonly id: string;
+  readonly group: HostPageGroup;
+  /** Absolute path, e.g. `/organization/users`. */
+  readonly path: string;
+  /** A name of the `@funduslabs/ui` icon set. */
+  readonly icon: string;
+  readonly label: (i18n: HostI18n) => string;
+  /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
+  readonly permission?: string;
+}
+
+/**
+ * A page of the platform itself (home, and the organisation screens that
+ * follow): a route below the host's layout and, optionally, its sidebar
+ * entry. Pages of the platform load no remote and use `useHost()`.
+ */
+export interface HostPage {
+  readonly createRoute: (parentRoute: AnyRoute) => AnyRoute;
+  readonly navigation?: HostPageNavigation;
+}
+
+/**
+ * The host's own pages. Further screens of the platform (users, teams,
+ * licenses, webhooks, …) are added here; their paths must not be a product
+ * slug, which the registry never configures for `organization` or `account`.
+ */
+export const hostPages: readonly HostPage[] = [
+  {
+    createRoute: (parentRoute) =>
+      createRoute({ getParentRoute: () => parentRoute, path: "/", component: HomePage }),
+    navigation: { id: "home", group: "main", path: "/", icon: "home", label: (i18n) => i18n.t("shell.home") },
+  },
+];

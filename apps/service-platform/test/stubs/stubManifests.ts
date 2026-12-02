@@ -22,7 +22,9 @@ const base = {
 
 /**
  * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
- * `wiki` emits events under the prefix `encyclopedia`, not its namespace;
+ * `notes` has a navigation entry and a fill of the platform's home page
+ * only for holders of `notes.manage`, and fills a slot `wiki` offers, but
+ * for a version of `wiki` that is not the one served; `wiki` emits events under the prefix `encyclopedia`, not its namespace;
  * `legacy` needs a platform major version that does not exist; `wonky`
  * is invalid (no version, a misspelled `apiRoute`, and it declares the
  * implicit `use`); `ungated` has a permission that does not end with
@@ -38,7 +40,23 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     description: { en: "Shared notebooks.", de: "Geteilte Notizbücher." },
     version: "1.4.0",
     eventPrefix: "notes",
-    navigation: [{ id: "notebooks", label: text("Notebooks"), path: "/notebooks", icon: "book" }],
+    navigation: [
+      { id: "notebooks", label: { en: "Notebooks", de: "Notizbücher" }, path: "/notebooks", icon: "book" },
+      { id: "settings", label: text("Settings"), path: "/settings", icon: "settings", permission: "manage" },
+    ],
+    slots: {
+      offers: [],
+      fills: [
+        { slot: "platform.home.widgets", expose: "./RecentNotes", targetVersion: platformRange, order: 1 },
+        {
+          slot: "platform.home.widgets",
+          expose: "./NoteAdmin",
+          targetVersion: platformRange,
+          permission: "manage",
+        },
+        { slot: "wiki.page.sidebar", expose: "./WikiNotes", targetVersion: "^1.0" },
+      ],
+    },
     permissions: [
       {
         name: "edit",
@@ -70,6 +88,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     name: text("Wiki"),
     version: "2.0.0",
     eventPrefix: "encyclopedia",
+    slots: { offers: [{ id: "wiki.page.sidebar", description: text("Next to a page.") }] },
     events: ["encyclopedia.page_published"],
   },
   ungated: {

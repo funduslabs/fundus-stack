@@ -1,4 +1,6 @@
-import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { createServer, type ServerResponse } from "node:http";
+import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
@@ -19,6 +21,9 @@ const MANIFEST_PATTERN = /^\/([a-z-]+)\/fundus-manifest\.json$/;
 /** `/…/stream/<kind>`: an answer of server-sent events. */
 const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
 
+/** `/notes/module/1.4.0/<path>`: a file of the sample remote. */
+const MODULE_FILE_PATTERN = /^\/notes\/module\/1\.4\.0\/([^?]+)/;
+
 /** How long `/…/slow` takes, longer than the test's `durations.proxyTimeout`. */
 const SLOW_MS = 3000;
 
@@ -33,7 +38,10 @@ const SLOW_MS = 3000;
  * a path set to fail with `503` as often as set), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
  * the service's JWKS. It also records the answers the platform closed
- * before they ended.
+ * before they ended. Below `/notes/module/1.4.0/` it serves the build of
+ * the sample remote (`moduleDirectory`), recorded too, as `text/html` so
+ * the platform must set the media type itself; `redirect.js` there
+ * answers with a redirect and a missing file with `404`.
  */
 export async function startStubProduct(input: StubProductInput): Promise<StubProduct> {
   let recorded: ProductRequest[] = [];
@@ -72,6 +80,11 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
           }),
     });
     const path = received.path.split("?")[0] ?? "";
+    const moduleFile = MODULE_FILE_PATTERN.exec(path)?.[1];
+    if (moduleFile !== undefined) {
+      await answerWithModuleFile(response, input.moduleDirectory, moduleFile);
+      return;
+    }
     response.once("close", () => {
       if (!response.writableEnded) closedEarly.push(path);
     });
@@ -114,4 +127,22 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
     },
     stop: () => closeServer(server),
   };
+}
+
+/** Answers with a file of the sample remote, `302` for `redirect.js`, `404` when there is none. */
+async function answerWithModuleFile(
+  response: ServerResponse,
+  directory: string,
+  file: string,
+): Promise<void> {
+  if (file === "redirect.js") {
+    response.writeHead(302, { location: "/notes/module/1.4.0/mf-manifest.json" }).end();
+    return;
+  }
+  const body = await readFile(join(directory, normalize(file))).catch(() => undefined);
+  if (body === undefined) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, { "content-type": "text/html", "set-cookie": "stub=1", etag: '"stub"' }).end(body);
 }
