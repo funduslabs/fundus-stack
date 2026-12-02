@@ -26,6 +26,7 @@ export { toIncludedPermissions } from "./mappers/toIncludedPermissions.ts";
 export { toRoleResource } from "./mappers/toRoleResource.ts";
 export { findRoleRows } from "./repositories/findRoleRows.ts";
 export { findUserIdsWithRoles } from "./repositories/findUserIdsWithRoles.ts";
+export { assertTeamAccessHeld } from "./services/assertTeamAccessHeld.ts";
 export { checkInvitationRoles } from "./services/checkInvitationRoles.ts";
 export { createBuiltInRoles } from "./services/createBuiltInRoles.ts";
 export { effectivePermissionIdsOf } from "./services/effectivePermissionIdsOf.ts";

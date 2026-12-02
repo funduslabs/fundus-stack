@@ -1151,7 +1151,7 @@ export interface paths {
     put?: never;
     /**
      * Add users or service accounts to a team
-     * @description Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
+     * @description The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
      */
     post: operations["addTeamMembers"];
     /**
@@ -6352,6 +6352,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
