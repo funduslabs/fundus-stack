@@ -1,5 +1,11 @@
 # @funduslabs/service-platform
 
+## 0.2.1
+
+### Patch Changes
+
+- Bundles the new versions of `@funduslabs/api-client`, `@funduslabs/platform-sdk`.
+
 ## 0.2.0
 
 ### Minor Changes
