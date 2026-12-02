@@ -1,0 +1,13 @@
+import type { FundusEvent } from "@funduslabs/core";
+
+/**
+ * An outbox message that delivers a `FundusEvent` to one event target.
+ */
+export interface OutboxEventPayload {
+  /** Kind of the message. */
+  readonly kind: "event";
+  /** Name of the event target; absent in messages of an outbox with a single target. */
+  readonly target?: string;
+  /** The event, as delivered. */
+  readonly event: FundusEvent;
+}

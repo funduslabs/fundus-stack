@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/events-server",
   "version": "0.1.0",
-  "description": "Event delivery for Fundus services: outbox dispatch, polling workers and Standard Webhooks.",
+  "description": "Event delivery for Fundus services: the transactional outbox with its dispatcher and delivery targets, polling workers and Standard Webhooks.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -28,15 +28,19 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"src/**/*.database.test.ts\"",
+    "test:features": "vitest run src/outbox.database.test.ts",
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/core": "workspace:^"
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/platform-sdk": "workspace:^"
   },
   "devDependencies": {
+    "@funduslabs/testing": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "postgres": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

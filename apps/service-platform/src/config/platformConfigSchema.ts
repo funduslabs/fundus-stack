@@ -238,6 +238,8 @@ export const platformConfigSchema = z
         outboxLease: durationSchema.prefault("1m"),
         /** Delay before the first retry of a failed outbox message; doubles with every attempt. */
         outboxRetry: durationSchema.prefault("5s"),
+        /** How long processed outbox messages are kept before they are deleted; `dead` ones stay. */
+        outboxRetention: durationSchema.prefault("7d"),
         /** How long a webhook endpoint may take to answer a delivery. */
         webhookTimeout: durationSchema.prefault("10s"),
         /** Delay before the first retry of a failed delivery; doubles with every attempt. */
