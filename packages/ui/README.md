@@ -71,6 +71,32 @@ Missing faces fall back to Inter and then the system font.
 | Screens      | `LoginScreen`                                                                                                                                                                                             |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                   |
 
+Compound components export their parts:
+
+| Component          | Parts                                                                                                                                                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accordion`        | `AccordionItem`, `AccordionTrigger`, `AccordionContent`                                                                                                                                                                                                                                   |
+| `AlertDialog`      | `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogAction`, `AlertDialogCancel`                                                                                                              |
+| `Breadcrumb`       | `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`                                                                                                                                                                                             |
+| `Card`             | `CardHeader`, `CardContent`, `CardFooter`                                                                                                                                                                                                                                                 |
+| `Command`          | `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`                                                                                                                                                                       |
+| `ContextMenu`      | `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent`             |
+| `Dialog`           | `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogFooter`, `DialogClose`                                                                                                                                                         |
+| `DropdownMenu`     | `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent` |
+| `Popover`          | `PopoverTrigger`, `PopoverAnchor`, `PopoverContent`, `PopoverClose`                                                                                                                                                                                                                       |
+| `RadioGroup`       | `RadioGroupItem`                                                                                                                                                                                                                                                                          |
+| `SegmentedControl` | `SegmentedControlItem`                                                                                                                                                                                                                                                                    |
+| `Select`           | `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem`, `SelectSeparator`                                                                                                                                                                            |
+| `Sheet`            | `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetBody`, `SheetFooter`, `SheetClose`                                                                                                                                                                 |
+| `Table`            | `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`                                                                                                                                                                                           |
+| `Tabs`             | `TabsList`, `TabsTrigger`, `TabsContent`                                                                                                                                                                                                                                                  |
+| `ToggleGroup`      | `ToggleGroupItem`                                                                                                                                                                                                                                                                         |
+
+Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
+…). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
+`SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
+`PaginationLabels` and `LoginScreenLabels`.
+
 ```tsx
 import { LoginScreen } from "@funduslabs/ui";
 

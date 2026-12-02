@@ -13,6 +13,15 @@ service answers the same way (request ids, access log, error formats,
 `Idempotency-Key`, JSON:API). Every building block takes the application
 context of the event from the service (`applicationOf`).
 
+The sections below list the functions. The types next to them are the
+application context (`ServerApplication`, `HttpApplication`, `ServerSettings`,
+`BuildInfo`, `ReadinessCheck`, `RequestFields`, `TraceContext`), the
+idempotency store (`IdempotencyStore`, `IdempotencyRecord`), telemetry
+(`Telemetry`, `TelemetryConfig`), the platform JWT (`PlatformCaller`,
+`PlatformJwtClaims`, `PlatformJwtVerifier`), the JSON:API documents
+(`ResourceDocument`, `CollectionDocument`, `ErrorDocument`, `ListQuery`,
+`ListPage`, `CursorPage`, …) and the inputs of each function.
+
 ## Application context
 
 A service creates its application context once at start (in its Nitro

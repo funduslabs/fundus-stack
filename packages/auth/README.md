@@ -10,7 +10,9 @@ that single sign-on, roles and permissions work the same everywhere.
   replaces `password` and `magic-link` with `email-code` next to the SSO
   methods (`oidc`, `saml`) in the next major release, and MFA is a step the
   server decides, not a method.
-- `definePolicy()`: RBAC with `resource:action` permissions and wildcards.
+- `SsoMethod`, `isSsoMethod()`, `ssoMethods()`, `hasPasswordLogin()`: the SSO
+  methods of a list of `AuthMethod`s and whether it offers a password login
+- `definePolicy()`, `Policy`, `PolicyDefinition`, `Permission`, `Grant`: RBAC with `resource:action` permissions and wildcards.
   **Deprecated:** authorisation is SpiceDB behind the platform's
   authorisation API (ADR G-0011, ADR 0003); do not use it in new code.
 - `AuthProvider`, `requireSession()`: sessions for the platform's login. Products
