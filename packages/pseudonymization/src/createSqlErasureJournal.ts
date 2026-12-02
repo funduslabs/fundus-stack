@@ -1,5 +1,7 @@
+import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { ErasureJournal } from "./interfaces/ErasureJournal.ts";
 import type { ErasureJournalEntry } from "./interfaces/ErasureJournalEntry.ts";
+import type { PseudonymSql } from "./interfaces/PseudonymSql.ts";
 import type { SqlErasureJournalInput } from "./interfaces/SqlErasureJournalInput.ts";
 import { tableNamesOf } from "./tableNamesOf.ts";
 
@@ -10,9 +12,15 @@ import { tableNamesOf } from "./tableNamesOf.ts";
  */
 export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJournal {
   const { erasure } = tableNamesOf(input.tables);
+  // Row-level security would silently hide entries of a transaction of another tenant.
+  const inTenantTransaction = <T>(tenantId: string, work: (sql: PseudonymSql) => Promise<T>): Promise<T> =>
+    input.inTenantTransaction(tenantId, async (sql) => {
+      await checkTenantTransaction(sql, tenantId);
+      return work(sql);
+    });
   return {
     append: (entry) =>
-      input.inTenantTransaction(entry.tenantId, async (sql) => {
+      inTenantTransaction(entry.tenantId, async (sql) => {
         await sql.query(
           `insert into ${erasure} (tenant_id, key_version, lookup, erased_at) values ($1, $2, $3, $4)
            on conflict do nothing`,
@@ -20,7 +28,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
         );
       }),
     contains: ({ tenantId, lookupOf }) =>
-      input.inTenantTransaction(tenantId, async (sql) => {
+      inTenantTransaction(tenantId, async (sql) => {
         const versions = await sql.query(
           `select distinct key_version from ${erasure} where tenant_id = $1 order by key_version`,
           [tenantId],
@@ -35,7 +43,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
         return false;
       }),
     entries: ({ tenantId }) =>
-      input.inTenantTransaction(tenantId, async (sql) => {
+      inTenantTransaction(tenantId, async (sql) => {
         const rows = await sql.query(
           `select key_version, lookup, erased_at from ${erasure} where tenant_id = $1 order by erased_at`,
           [tenantId],
@@ -48,7 +56,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
         }));
       }),
     prune: ({ tenantId, erasedBefore }) =>
-      input.inTenantTransaction(tenantId, async (sql) => {
+      inTenantTransaction(tenantId, async (sql) => {
         const rows = await sql.query(
           `delete from ${erasure} where tenant_id = $1 and erased_at < $2 returning 1`,
           [tenantId, erasedBefore.toISOString()],
@@ -56,7 +64,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
         return rows.length;
       }),
     purge: ({ tenantId }) =>
-      input.inTenantTransaction(tenantId, async (sql) => {
+      inTenantTransaction(tenantId, async (sql) => {
         const rows = await sql.query(`delete from ${erasure} where tenant_id = $1 returning key_version`, [
           tenantId,
         ]);

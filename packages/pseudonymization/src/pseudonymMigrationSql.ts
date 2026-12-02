@@ -28,7 +28,8 @@ create index on ${names.mapping} (tenant_id, key_version);
 create table ${names.key} (
   tenant_id text primary key,
   current_version integer not null check (current_version > 0),
-  previous_version integer check (previous_version > 0 and previous_version < current_version)
+  previous_version integer check (previous_version > 0 and previous_version < current_version),
+  purged_at timestamptz
 );
 create table ${names.reidentification} (
   tenant_id text not null,

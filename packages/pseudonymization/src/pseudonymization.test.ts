@@ -200,6 +200,10 @@ describe("createPseudonymizer", () => {
     expect(() => createPseudonymizer({ ...base, eventPrefix: "MCP" })).toThrow(/eventPrefix/u);
     expect(() => createPseudonymizer({ ...base, source: "mcp-gateway" })).toThrow(/source/u);
     expect(() => createPseudonymizer({ ...base, initialKeyVersion: 0 })).toThrow(/initialKeyVersion/u);
+    expect(() => createPseudonymizer({ ...base, approvalMaxAgeMs: 0 })).toThrow(/approvalMaxAgeMs/u);
+    expect(() => createPseudonymizer({ ...base, approvalsValidFrom: new Date(Number.NaN) })).toThrow(
+      /approvalsValidFrom/u,
+    );
     expect(() => createPseudonymizer({ ...base, tables: { schema: "1x" } })).toThrow(/schema/u);
   });
 
@@ -280,6 +284,49 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     expect(await refusal(approvedRequest(pseudonym, { requester: service }), service)).toMatchObject({
       code: "reidentification_not_approved",
     });
+  });
+
+  it("refuses an approver whose snapshot lost the pseudonymous marker", async () => {
+    const created = createApprovalRequest({
+      tenantId: TENANT,
+      subject: { type: reidentificationSubjectType, id: pseudonym },
+      requester: REQUESTER,
+      reason: "Suspected data exfiltration",
+      policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
+    });
+    if (!created.ok) throw new Error(created.error.code);
+    const approver = { type: "user", id: createPseudonym(), pseudonymous: true } as const;
+    const approved = approveApprovalRequest({ request: created.value.request, approver, tenantId: TENANT });
+    if (!approved.ok) throw new Error(approved.error.code);
+    expect(await refusal(approved.value.request)).toMatchObject({ code: "reidentification_not_approved" });
+  });
+
+  it("refuses an approval older than a day or from before a restore", async () => {
+    const approval = approvedRequest(pseudonym);
+    const tomorrow = new Date(Date.now() + 25 * 60 * 60_000);
+    const late = await pseudonymizer
+      .reidentify({
+        sql: unreachableSql,
+        tenantId: TENANT,
+        pseudonym,
+        approval,
+        requester: REQUESTER,
+        now: tomorrow,
+      })
+      .catch((error: unknown) => error);
+    expect(late).toMatchObject({ code: "reidentification_not_approved" });
+    const restored = createPseudonymizer({
+      tables: { schema: "mcp_gateway" },
+      keys: { keyOf: () => Promise.reject(new Error("unused")) },
+      journal: unusedJournal,
+      eventPrefix: "mcp_gateway",
+      source: "fundus-mcp-gateway",
+      approvalsValidFrom: new Date(Date.now() + 60_000),
+    });
+    const before = await restored
+      .reidentify({ sql: unreachableSql, tenantId: TENANT, pseudonym, approval, requester: REQUESTER })
+      .catch((error: unknown) => error);
+    expect(before).toMatchObject({ code: "reidentification_not_approved" });
   });
 
   it("refuses a caller who is not the requester, and a pseudonymous requester", async () => {

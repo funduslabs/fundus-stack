@@ -10,4 +10,6 @@ export interface PseudonymizerContext {
   readonly eventPrefix: string;
   readonly source: string;
   readonly initialKeyVersion: number;
+  readonly approvalsValidFrom: Date | undefined;
+  readonly approvalMaxAgeMs: number;
 }

@@ -388,19 +388,83 @@ describe("replayErasureJournal", () => {
 });
 
 describe("purgeTenant", () => {
-  it("deletes the tenant's mapping, names every key version to destroy and leaves the journal fencing", async () => {
+  function purge(tenantId: string) {
+    return inProduct(tenantId, (sql) => pseudonymizer.purgeTenant({ sql, tenantId }));
+  }
+
+  it("fences the tenant, deletes its mapping and names every key version to destroy, also on a retry", async () => {
     addKey("ten_p", 3);
     await inProduct("ten_p", (sql) => pseudonymizer.startKeyRotation({ sql, tenantId: "ten_p", version: 3 }));
     await assign("ten_p", "usr_p1");
-    await inProduct("ten_p", (sql) => pseudonymizer.forget({ sql, tenantId: "ten_p", userId: "usr_p2" }));
+    await forget("ten_p", "usr_p2");
     const before = await mappingRows("ten_a");
-    const purge = await inProduct("ten_p", (sql) => pseudonymizer.purgeTenant({ sql, tenantId: "ten_p" }));
-    expect(purge).toEqual({ keyVersions: [1, 2, 3] });
+    expect(await purge("ten_p")).toEqual({ keyVersions: [1, 2, 3] });
+    expect(await purge("ten_p")).toEqual({ keyVersions: [1, 2, 3] });
     expect(await mappingRows("ten_p")).toHaveLength(0);
     expect(await mappingRows("ten_a")).toEqual(before);
+    await expect(assign("ten_p", "usr_p3")).rejects.toMatchObject({ code: "tenant_purged" });
+    expect(await forget("ten_p", "usr_p3")).toEqual({ deleted: false });
+    expect(await journal.entries({ tenantId: "ten_p" })).toHaveLength(1);
+    await inProduct("ten_p", (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId: "ten_p" }));
+    expect(await journal.entries({ tenantId: "ten_p" })).toHaveLength(0);
+    await expect(
+      inProduct("ten_p", (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId: "ten_p" })),
+    ).rejects.toMatchObject({ code: "bad_request" });
     addKey("ten_p", 1);
-    await expect(assign("ten_p", "usr_p2")).rejects.toMatchObject({ code: "pseudonym_subject_erased" });
-    expect(await journal.purge({ tenantId: "ten_p" })).toEqual([3]);
     expect(await assign("ten_p", "usr_p2")).toMatch(/^psn_/u);
+  });
+
+  it("waits for a first use in flight and deletes what it wrote", async () => {
+    addKey("ten_q", 1);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const firstUse = inProduct("ten_q", async (sql) => {
+      const pseudonym = await pseudonymizer.assign({ sql, tenantId: "ten_q", userId: "usr_q" });
+      await held;
+      return pseudonym;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const purged = purge("ten_q");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    release();
+    await firstUse;
+    expect(await purged).toEqual({ keyVersions: [1] });
+    expect(await mappingRows("ten_q")).toHaveLength(0);
+  });
+});
+
+describe("reidentify and locks", () => {
+  it("does not deadlock when the claimer of an approval waits for a subject lock", async () => {
+    const pseudonym = await assign("ten_a", "usr_lena");
+    const approval = approvalFor("ten_a", pseudonym);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const first = inProduct("ten_a", async (sql) => {
+      await pseudonymizer.assign({ sql, tenantId: "ten_a", userId: "usr_lena" });
+      await held;
+      return pseudonymizer.reidentify({ sql, tenantId: "ten_a", pseudonym, approval, requester: REQUESTER });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const second = reidentify("ten_a", pseudonym, approval).catch((error: unknown) => error);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    release();
+    expect((await first).userId).toBe("usr_lena");
+    expect(await second).toMatchObject({ code: "approval_already_used" });
+  });
+});
+
+describe("createSqlErasureJournal", () => {
+  it("refuses a transaction of another tenant instead of finding nothing", async () => {
+    const misrouted = createSqlErasureJournal({
+      tables: { schema: "erasure" },
+      inTenantTransaction: (_tenantId, work) => inTenantTransaction(journalDatabase, "ten_other", work),
+    });
+    await expect(
+      misrouted.contains({ tenantId: "ten_a", lookupOf: () => Promise.resolve("x") }),
+    ).rejects.toMatchObject({ code: "internal" });
   });
 });

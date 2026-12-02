@@ -30,7 +30,7 @@ export async function rotateKeys(
   }
   const { names } = context;
   const [row] = await sql.query(
-    `select current_version, previous_version from ${names.key} where tenant_id = $1`,
+    `select current_version, previous_version from ${names.key} where tenant_id = $1 and purged_at is null`,
     [tenantId],
   );
   const seen = keyVersionsOf(row);

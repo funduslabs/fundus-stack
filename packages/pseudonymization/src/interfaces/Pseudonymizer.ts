@@ -30,6 +30,11 @@ export interface Pseudonymizer {
   rotateKeys(input: RotateKeysInput): Promise<KeyRotationProgress>;
   /** After a restore, before serving: deletes restored rows of subjects the journal lists. */
   replayErasureJournal(input: TenantWorkInput): Promise<JournalReplay>;
-  /** On `license.data_purge_due`: deletes the mapping and the key versions row; names the key versions to destroy before `journal.purge`. */
+  /**
+   * On `license.data_purge_due`: fences the tenant, deletes the mapping and
+   * names the key versions to destroy; the journal stays.
+   */
   purgeTenant(input: TenantWorkInput): Promise<TenantPurge>;
+  /** After the purge committed and the keys are destroyed: purges the journal and lifts the fence. */
+  finishTenantPurge(input: TenantWorkInput): Promise<void>;
 }

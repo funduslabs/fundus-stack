@@ -1,3 +1,4 @@
+import { isFundusError } from "@funduslabs/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "./checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
@@ -17,7 +18,12 @@ export async function forgetSubject(context: PseudonymizerContext, input: Subjec
   const { sql, tenantId, userId } = input;
   checkSubject(tenantId, userId);
   await checkTenantTransaction(sql, tenantId);
-  const versions = await activeKeyVersions(context, sql, tenantId);
+  const versions = await activeKeyVersions(context, sql, tenantId).catch((error: unknown) => {
+    // A purged tenant has no mapping left, and its journal goes with the purge.
+    if (isFundusError(error) && error.code === "tenant_purged") return undefined;
+    throw error;
+  });
+  if (versions === undefined) return { deleted: false };
   const lookups = await subjectLookups(context, versions, tenantId, userId);
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
   await context.journal.append({

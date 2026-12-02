@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { keyVersionsOf } from "./activeKeyVersions.ts";
+import { checkNotPurged, keyVersionsOf } from "./activeKeyVersions.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";
 import type { StartKeyRotationInput } from "./interfaces/StartKeyRotationInput.ts";
@@ -29,9 +29,10 @@ export async function startKeyRotation(
   if (inserted.length > 0) return { current: version };
   // A first use may have created the row meanwhile: lock and read the winner.
   const [row] = await sql.query(
-    `select current_version, previous_version from ${context.names.key} where tenant_id = $1 for update`,
+    `select current_version, previous_version, purged_at from ${context.names.key} where tenant_id = $1 for update`,
     [tenantId],
   );
+  checkNotPurged(row);
   const versions = keyVersionsOf(row);
   if (versions.previous !== undefined) {
     throw new FundusError("rotation_running", "A key rotation is still running; finish it first.", {

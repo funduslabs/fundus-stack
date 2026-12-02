@@ -11,18 +11,18 @@ The product keeps the mapping in its own database; this package gives it
 the tables, the scheme and every operation on them, so products do not
 build it.
 
-| Export                        | Purpose                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `createPseudonymizer`         | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant` |
-| `pseudonymMigrationSql`       | SQL of the mapping, key versions and used approvals tables, with forced row-level security                               |
-| `erasureJournalMigrationSql`  | SQL of the erasure journal, for a database outside the product database's backups                                        |
-| `createSqlErasureJournal`     | The `ErasureJournal` in that database                                                                                    |
-| `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@funduslabs/secrets`                            |
-| `createPseudonym`             | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                |
-| `isPseudonym`                 | Whether a value has the form of a pseudonym                                                                              |
-| `pseudonymousActor`           | `{ type: "user", id: "psn_…", pseudonymous: true }` for a pseudonymised event; refuses a user id                         |
-| `reidentificationSubjectType` | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                |
-| Types                         | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `ErasureJournal`, inputs and results                                   |
+| Export                        | Purpose                                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPseudonymizer`         | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge` |
+| `pseudonymMigrationSql`       | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                    |
+| `erasureJournalMigrationSql`  | SQL of the erasure journal, for a database outside the product database's backups                                                             |
+| `createSqlErasureJournal`     | The `ErasureJournal` in that database                                                                                                         |
+| `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@funduslabs/secrets`                                                 |
+| `createPseudonym`             | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                     |
+| `isPseudonym`                 | Whether a value has the form of a pseudonym                                                                                                   |
+| `pseudonymousActor`           | `{ type: "user", id: "psn_…", pseudonymous: true }` for a pseudonymised event; refuses a user id                                              |
+| `reidentificationSubjectType` | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                     |
+| Types                         | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `ErasureJournal`, inputs and results                                                        |
 
 ## Scheme
 
@@ -118,8 +118,9 @@ subject `{ type: reidentificationSubjectType, id: pseudonym }`, policy
 `separation: "four_eyes"`, a reason, and the requester holding the
 product's re-identification permission; someone else with the approval
 permission approves. Requester and counted approvers must be people
-(`user` actors, not pseudonymous); service accounts never count. Then, as
-the requester:
+(`user` actors, not pseudonymous); service accounts never count. An
+approval is usable once, for 24 hours after it was approved
+(`approvalMaxAgeMs`). Then, as the requester:
 
 ```ts
 const approval = await approvals.find(sql, { tenantId, id }); // the product's table, tenant-filtered
@@ -134,11 +135,11 @@ await outbox.add(sql, event);
 return { userId }; // shown to the requester once; never logged or stored
 ```
 
-| Code                            | Status | When                                                                                                                                                                |
-| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reidentification_not_approved` | 403    | Another tenant or pseudonym, not `approved`, not `four_eyes`, too few approvals by people other than the requester, or the caller is not the requester or no person |
-| `approval_already_used`         | 409    | The approval was used before: each approval re-identifies once                                                                                                      |
-| `pseudonym_not_found`           | 404    | No mapping row, or the erasure journal lists the subject; the approval stays unused                                                                                 |
+| Code                            | Status | When                                                                                                                                                                                                                                                   |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reidentification_not_approved` | 403    | Another tenant or pseudonym, not `approved`, not `four_eyes`, too few approvals by people other than the requester, the caller is not the requester or no person, or the approval is older than `approvalMaxAgeMs` or from before `approvalsValidFrom` |
+| `approval_already_used`         | 409    | The approval was used before: each approval re-identifies once                                                                                                                                                                                         |
+| `pseudonym_not_found`           | 404    | No mapping row, or the erasure journal lists the subject; the approval stays unused                                                                                                                                                                    |
 
 The event `<event_prefix>.pseudonym_reidentified` has the requester as
 `actor` and only `{ approvalId }` as `data`: neither the pseudonym nor the
@@ -153,12 +154,16 @@ await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.u
 // On license.data_purge_due of this product, after checking the current license:
 const { keyVersions } = await pseudonymizer.purgeTenant({ sql, tenantId }); // commit this transaction
 await destroyKeys(tenantId, keyVersions); // each version the key store holds
-await journal.purge({ tenantId }); // last: until here the journal keeps fencing
+await pseudonymizer.finishTenantPurge({ sql, tenantId }); // in a new transaction: purges the journal
 ```
 
-`purgeTenant` names every version from 1 to the highest the tenant used,
-since retired versions may still decrypt backups. Each step is idempotent;
-run them again if one fails.
+`purgeTenant` marks the tenant purged in the same transaction: from then
+on its operations fail with `tenant_purged` (409) and `forget` answers
+`deleted: false`, even for a first use that was in flight. It names every
+key version from 1 to the highest the tenant used, since retired versions
+may still decrypt backups, and a retry names the same versions, so a crash
+before the keys are destroyed loses nothing: run `purgeTenant` again and
+continue. `finishTenantPurge` purges the journal last and lifts the mark.
 
 `forget` journals the subject first and then deletes its mapping row, under
 the subject lock; it is idempotent and fences the user from getting a new
@@ -167,10 +172,10 @@ A backup taken before still holds the row until it ages out.
 `reidentify` also takes the subject lock and checks the journal, so even a
 row left by an erasure whose transaction rolled back is not disclosed.
 
-**After a restore**, before serving any request: call
-`replayErasureJournal` for every tenant, and withdraw the re-identification
-approvals that were approved before the restore point (the record of their
-use may not be in the backup).
+**After a restore**, before serving any request: set
+`approvalsValidFrom` to the time of the restore (the record that an approval
+was used may not be in the backup, and approved requests cannot be
+withdrawn), and call `replayErasureJournal` for every tenant.
 
 ## Rotating a tenant key
 

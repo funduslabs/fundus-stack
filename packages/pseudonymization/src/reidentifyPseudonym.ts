@@ -26,23 +26,15 @@ export async function reidentifyPseudonym(
   const { sql, tenantId, pseudonym, approval, requester } = input;
   if (!isPseudonym(pseudonym)) throw new FundusError("bad_request", "Not a pseudonym (psn_…).");
   const now = input.now ?? new Date();
-  checkReidentificationApproval(approval, { tenantId, pseudonym, requester, now });
+  checkReidentificationApproval(approval, {
+    tenantId,
+    pseudonym,
+    requester,
+    now,
+    validFrom: context.approvalsValidFrom,
+    maxAgeMs: context.approvalMaxAgeMs,
+  });
   await checkTenantTransaction(sql, tenantId);
-  const used = await sql.query(
-    `insert into ${context.names.reidentification} (tenant_id, approval_id) values ($1, $2)
-     on conflict do nothing returning approval_id`,
-    [tenantId, approval.id],
-  );
-  if (used.length === 0) {
-    throw new FundusError(
-      "approval_already_used",
-      "This approval was already used for a re-identification.",
-      {
-        status: 409,
-        details: { approvalId: approval.id },
-      },
-    );
-  }
   const [row] = await sql.query(
     `select subject, key_version from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
     [tenantId, pseudonym],
@@ -65,6 +57,22 @@ export async function reidentifyPseudonym(
     lookupOf: async (version) => lookupOf(await context.keys.keyOf({ tenantId, version }), tenantId, userId),
   });
   if (still === undefined || erased) throw notFound();
+  // Claimed last, after the locks, so it cannot wait on a lock held by its own claimer.
+  const used = await sql.query(
+    `insert into ${context.names.reidentification} (tenant_id, approval_id) values ($1, $2)
+     on conflict do nothing returning approval_id`,
+    [tenantId, approval.id],
+  );
+  if (used.length === 0) {
+    throw new FundusError(
+      "approval_already_used",
+      "This approval was already used for a re-identification.",
+      {
+        status: 409,
+        details: { approvalId: approval.id },
+      },
+    );
+  }
   const actor = {
     type: requester.type,
     id: requester.id,
