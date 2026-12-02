@@ -1,5 +1,11 @@
 # @funduslabs/platform-sdk
 
+## 0.2.0
+
+### Minor Changes
+
+- 4613f4f: The `products` resource no longer has `manifestUrl`: product origins and manifest URLs stay with the platform (ADR G-0016 §6.3.5). The documented rule for event types is the product's `eventPrefix`.
+
 ## 0.1.0
 
 ### Minor Changes
