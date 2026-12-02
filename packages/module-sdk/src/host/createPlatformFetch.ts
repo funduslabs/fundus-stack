@@ -1,0 +1,150 @@
+import { FundusError, type FundusErrorCode } from "@funduslabs/core";
+import type { PlatformFetch } from "../interfaces/Platform.ts";
+import type { Language } from "../languages.ts";
+import { createTraceparent } from "./createTraceparent.ts";
+
+/** Headers a module never sets: the session is the browser's, credentials are the platform's. */
+const FORBIDDEN_HEADERS = ["authorization", "cookie", "proxy-authorization"] as const;
+
+/** Error codes for answers without an error document, by HTTP status. */
+const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
+  400: "bad_request",
+  401: "unauthenticated",
+  403: "forbidden",
+  404: "not_found",
+  409: "conflict",
+  429: "rate_limited",
+};
+
+/** The SDK's own user-facing texts (ADR G-0011 §10). */
+const MESSAGES: Readonly<Record<Language, { failed: (status: number) => string; unreachable: string }>> = {
+  en: {
+    failed: (status) => `The request failed (${status}).`,
+    unreachable: "The platform could not be reached.",
+  },
+  de: {
+    failed: (status) => `Die Anfrage ist fehlgeschlagen (${status}).`,
+    unreachable: "Die Plattform ist nicht erreichbar.",
+  },
+};
+
+export interface CreatePlatformFetchOptions {
+  /** Sends the request; the browser's `fetch` by default (tests pass their own). */
+  readonly send?: (request: Request) => Promise<Response>;
+  /** Language of the SDK's own error messages. */
+  readonly language?: Language;
+  /** A new request id; `crypto.randomUUID()` by default. */
+  readonly requestId?: () => string;
+}
+
+/**
+ * The `fetch` of a platform object (ADR G-0016 §4): only paths of the page's
+ * own origin, with the session cookie (`credentials: "same-origin"`), never
+ * a credential header of the module, with `x-request-id` and `traceparent`
+ * added, without following redirects. A JSON:API (or problem) error answer
+ * is thrown as `FundusError` with its `code`, `detail`, status and every
+ * error object in `details.errors`.
+ */
+export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): PlatformFetch {
+  const send = options.send ?? ((request: Request) => globalThis.fetch(request));
+  const messages = MESSAGES[options.language ?? "en"];
+  const requestId = options.requestId ?? (() => crypto.randomUUID());
+  return async (input, init) => {
+    const url = toSameOriginUrl(input);
+    const request = input instanceof Request ? new Request(input, init) : new Request(url, init);
+    for (const header of FORBIDDEN_HEADERS) {
+      if (request.headers.has(header)) {
+        throw new FundusError("forbidden", `A module does not set the ${header} header; the platform does.`);
+      }
+    }
+    const headers = new Headers(request.headers);
+    if (!headers.has("x-request-id")) headers.set("x-request-id", requestId());
+    if (!headers.has("traceparent")) headers.set("traceparent", createTraceparent());
+    const sent = new Request(request, { headers, credentials: "same-origin", redirect: "error" });
+    let response: Response;
+    try {
+      response = await send(sent);
+    } catch (error) {
+      if (sent.signal.aborted) throw error;
+      throw new FundusError("unavailable", messages.unreachable, { status: 503, cause: error });
+    }
+    if (response.ok) return response;
+    throw await toFundusError(response, messages.failed(response.status));
+  };
+}
+
+/** The URL of `input` on the page's origin; anything else is refused. */
+function toSameOriginUrl(input: string | URL | Request): URL {
+  const origin = globalThis.location?.origin;
+  if (origin === undefined || origin === "null") {
+    throw new FundusError("internal", "The platform's fetch runs only in a page of the tenant origin.");
+  }
+  if (typeof input === "string") {
+    if (!input.startsWith("/") || input.startsWith("//") || input.includes("\\")) {
+      throw new FundusError(
+        "forbidden",
+        `A module fetches relative paths only, not ${JSON.stringify(input)}.`,
+      );
+    }
+    return new URL(input, origin);
+  }
+  const url = new URL(input instanceof Request ? input.url : input.href);
+  if (url.origin !== origin) {
+    throw new FundusError("forbidden", `A module reaches only its own origin ${origin}, not ${url.origin}.`);
+  }
+  return url;
+}
+
+async function toFundusError(response: Response, fallback: string): Promise<FundusError> {
+  const body = await readJson(response);
+  const errors = readErrorObjects(body);
+  const first = errors[0];
+  const code =
+    textOf(first?.["code"]) ??
+    textOf(bodyField(body, "code")) ??
+    CODE_BY_STATUS[response.status] ??
+    "internal";
+  const message =
+    textOf(first?.["detail"]) ??
+    textOf(first?.["title"]) ??
+    textOf(bodyField(body, "detail")) ??
+    textOf(bodyField(body, "title")) ??
+    fallback;
+  return new FundusError(code, message, {
+    status: response.status,
+    details: {
+      errors: errors.map((error) => ({
+        ...(textOf(error["code"]) === undefined ? {} : { code: error["code"] }),
+        ...(textOf(error["detail"]) === undefined ? {} : { detail: error["detail"] }),
+        ...(typeof error["source"] === "object" && error["source"] !== null
+          ? { source: error["source"] }
+          : {}),
+      })),
+    },
+  });
+}
+
+/** The JSON body of an error answer; `undefined` for any other body. */
+async function readJson(response: Response): Promise<unknown> {
+  if (!/json/iu.test(response.headers.get("content-type") ?? "")) {
+    await response.body?.cancel();
+    return undefined;
+  }
+  return response.json().catch(() => undefined);
+}
+
+function readErrorObjects(body: unknown): readonly Record<string, unknown>[] {
+  const errors = bodyField(body, "errors");
+  if (!Array.isArray(errors)) return [];
+  return errors.filter(
+    (error): error is Record<string, unknown> => typeof error === "object" && error !== null,
+  );
+}
+
+function bodyField(body: unknown, name: string): unknown {
+  return typeof body === "object" && body !== null ? (body as Record<string, unknown>)[name] : undefined;
+}
+
+function textOf(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}

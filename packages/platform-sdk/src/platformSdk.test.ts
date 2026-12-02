@@ -996,6 +996,18 @@ describe("module fetch", () => {
     ]);
   });
 
+  it("passes a FundusError of the module's fetch through unchanged", async () => {
+    const thrown = new FundusError("server_exists", "A server with this name exists.", { status: 409 });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: moduleFetch(() => Promise.reject(thrown)),
+    });
+
+    const error = await rejectionOf(client.users.get("usr_1"));
+
+    expect(error).toBe(thrown);
+  });
+
   it("does not deliver events from the browser", async () => {
     const { client } = moduleClient();
     const event: DeliverableEvent = {

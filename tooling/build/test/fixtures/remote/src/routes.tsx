@@ -1,11 +1,20 @@
-import { lazy, useState } from "react";
+import { defineRoutes } from "@funduslabs/module-sdk";
+import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import en from "./locales/en.json";
 
 /**
- * Stand-in for the `./routes` entry of a product. `@funduslabs/module-sdk`
- * (`defineRoutes`) does not exist yet, so the sample exports a lazy component
- * and a function of the React it runs with, to prove the singleton.
+ * The `./routes` entry of a sample product: one lazy page at `/sample`, the
+ * English resources inline and the German ones loaded lazily.
  */
-export default {
-  useState,
-  Page: lazy(() => import("./Page.tsx")),
-};
+export default defineRoutes(
+  (parentRoute) => [
+    createRoute({
+      getParentRoute: () => parentRoute,
+      path: "/",
+      component: lazyRouteComponent(() => import("./Page.tsx")),
+      // JSX in the entry: the runtime checks the host's React when ./routes loads.
+      pendingComponent: () => <span aria-busy="true" />,
+    }),
+  ],
+  { translations: { en, de: () => import("./locales/de.json") } },
+);

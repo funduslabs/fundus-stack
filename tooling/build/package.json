@@ -37,9 +37,12 @@
     "@rsbuild/plugin-react": "catalog:"
   },
   "devDependencies": {
+    "@funduslabs/module-sdk": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
     "@module-federation/enhanced": "catalog:",
     "@rsbuild/core": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
     "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
