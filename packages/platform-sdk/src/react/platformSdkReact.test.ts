@@ -17,6 +17,9 @@ import {
   useTeamMembers,
   useUser,
   useUsers,
+  useWebhookDeliveries,
+  useWebhookSubscription,
+  useWebhookSubscriptions,
 } from "./index.ts";
 
 /** The platform the module runs on: the page's own origin. */
@@ -24,6 +27,25 @@ const PLATFORM_URL = location.origin;
 
 /** The JSON:API answer of the in-memory platform to one request. */
 function answerTo(url: URL): unknown {
+  if (url.pathname === "/api/platform/v1/webhook/subscriptions")
+    return { data: [{ type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } }] };
+  if (url.pathname === "/api/platform/v1/webhook/subscriptions/whs_1")
+    return { data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } } };
+  if (url.pathname === "/api/platform/v1/webhook/deliveries") {
+    return {
+      data: [
+        {
+          type: "webhook-deliveries",
+          id: "whd_1",
+          attributes: { status: "succeeded" },
+          relationships: {
+            subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+            redeliveryOf: { data: null },
+          },
+        },
+      ],
+    };
+  }
   const path = url.pathname.replace("/api/platform/v1/organization", "");
   if (path === "/users") {
     return url.searchParams.get("page[after]") === "c2"
@@ -72,7 +94,9 @@ function setup(
       const body = answerTo(url);
       return body === undefined
         ? new Response(null, { status: 404 })
-        : new Response(JSON.stringify(body), { headers: { "content-type": "application/vnd.api+json" } });
+        : new Response(JSON.stringify(body), {
+            headers: { "content-type": "application/vnd.api+json", etag: '"e1"' },
+          });
     }),
   });
   const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
@@ -241,6 +265,28 @@ describe("@funduslabs/platform-sdk/react", () => {
     await queryClient.cancelQueries();
 
     expect(signals[0]?.aborted).toBe(true);
+  });
+
+  it("reads webhook subscriptions with their etag and the delivery log of one", async () => {
+    const { wrapper, requests } = setup();
+    const { result } = renderHook(
+      () => ({
+        list: useWebhookSubscriptions(),
+        one: useWebhookSubscription("whs_1"),
+        deliveries: useWebhookDeliveries({ filter: { subscription: ["whs_1"] } }),
+      }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.deliveries.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.one.isSuccess).toBe(true));
+
+    expect(result.current.list.data?.pages[0]?.items).toEqual([{ id: "whs_1", status: "active" }]);
+    expect(result.current.one.data).toEqual({ id: "whs_1", status: "active", etag: '"e1"' });
+    expect(result.current.deliveries.data?.pages[0]?.items).toEqual([
+      { id: "whd_1", status: "succeeded", subscriptionId: "whs_1", redeliveryOf: null },
+    ]);
+    expect(requests.map((url) => url.searchParams.get("filter[subscription]"))).toContain("whs_1");
   });
 
   it("refuses a platform URL of another origin than the page", () => {

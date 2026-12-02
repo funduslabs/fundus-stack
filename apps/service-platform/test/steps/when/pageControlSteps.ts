@@ -11,6 +11,7 @@ import {
   fillIn,
   lastHostPage,
   press,
+  pressablesNamedLike,
   pressablesOf,
   waitOnPage,
 } from "../../support/browser/pageControls.ts";
@@ -33,6 +34,18 @@ When("I press {string} in the dialog on the page", async function (this: Platfor
   );
   press(page, control);
 });
+
+When(
+  "I press the first control named {string} and more on the page",
+  async function (this: PlatformWorld, prefix: string) {
+    const page = lastHostPage(this);
+    const expected = interpolate(prefix, this.values);
+    const control = await waitOnPage(page, `an enabled control "${expected} …"`, () =>
+      pressablesNamedLike(page, expected).find((element) => !element.hasAttribute("disabled")),
+    );
+    press(page, control);
+  },
+);
 
 When(
   "I fill in {string} with {string} on the page",

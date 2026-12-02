@@ -11,6 +11,7 @@ import { ServiceAccountsPage } from "../pages/serviceAccounts/ServiceAccountsPag
 import { OrganizationSettingsPage } from "../pages/organization/OrganizationSettingsPage.tsx";
 import { UserPage } from "../pages/users/UserPage.tsx";
 import { UsersPage } from "../pages/users/UsersPage.tsx";
+import { webhookPages } from "../pages/webhooks/webhookPages.tsx";
 
 /** Groups of the host's own pages in the sidebar. */
 export type HostPageGroup = "main" | "organization";
@@ -151,4 +152,5 @@ export const hostPages: readonly HostPage[] = [
         component: MyApplicationsPage,
       }),
   },
+  ...webhookPages,
 ];

@@ -7,6 +7,8 @@ import type { RolesResource } from "./RolesResource.ts";
 import type { ServiceAccountsResource } from "./ServiceAccountsResource.ts";
 import type { TeamsResource } from "./TeamsResource.ts";
 import type { UsersResource } from "./UsersResource.ts";
+import type { WebhookDeliveriesResource } from "./WebhookDeliveriesResource.ts";
+import type { WebhookSubscriptionsResource } from "./WebhookSubscriptionsResource.ts";
 
 /** A domain-shaped client of the platform API (ADR G-0012 §11.2). */
 export interface PlatformClient {
@@ -28,4 +30,8 @@ export interface PlatformClient {
   readonly permissions: PermissionsResource;
   /** Roles and their assignees, `/organization/roles`. */
   readonly roles: RolesResource;
+  /** Webhook subscriptions of the organisation, `/webhook/subscriptions`. */
+  readonly webhookSubscriptions: WebhookSubscriptionsResource;
+  /** The delivery log of the organisation's webhooks, `/webhook/deliveries`. */
+  readonly webhookDeliveries: WebhookDeliveriesResource;
 }

@@ -145,6 +145,32 @@ with the viewer's own session and shows only the id when the platform
 answers `404` (it does not reveal that the application exists). Do not copy
 application names into product data to work around it.
 
+### Webhooks
+
+The organisation's webhook subscriptions and their delivery log (ADR
+G-0011 §8.6, G-0012 §9.4). Every call needs `platform.manage_webhooks`;
+without it lists are empty and single resources `not_found`.
+
+| Call                                                    | Operation                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `webhookSubscriptions.list`, `.page`                    | `GET /webhook/subscriptions`, oldest first                                             |
+| `webhookSubscriptions.get(id)`                          | `GET /webhook/subscriptions/{id}`, with its `etag`                                     |
+| `webhookSubscriptions.create(input)`                    | `POST /webhook/subscriptions`; `{ subscription, secret }`, the secret shown only now   |
+| `webhookSubscriptions.update(id, { etag, ...changes })` | `PATCH /webhook/subscriptions/{id}` with `If-Match`; `status` disables or enables      |
+| `webhookSubscriptions.rotateSecret(id)`                 | `POST /webhook/subscriptions/{id}/rotate-secret`; `{ subscription, secret }`           |
+| `webhookSubscriptions.delete(id, { etag })`             | `DELETE /webhook/subscriptions/{id}` with `If-Match`, with its delivery log            |
+| `webhookDeliveries.list`, `.page`, `.get`               | `GET /webhook/deliveries`, `/deliveries/{id}`, newest first, kept 30 days by default   |
+| `webhookDeliveries.redeliver(id, { idempotencyKey })`   | `POST /webhook/deliveries/{id}/redeliver`; `409` `subscription_disabled` when disabled |
+
+Subscriptions read on their own (`get`, `update`, `create`, `rotateSecret`)
+carry the `etag` that the next `update` or `delete` needs; a change in
+between is `412`. Deliveries carry `subscriptionId` and `redeliveryOf`
+(`null` for the first delivery of an event).
+
+`create` and `rotateSecret` send no `Idempotency-Key`: the platform would
+keep the answer, secret included, to replay it. Keep the returned secret
+out of caches (for example TanStack's mutation cache) once it was shown.
+
 ### Events
 
 `events.publish` takes a `DeliverableEvent`: a `FundusEvent` with object
@@ -173,7 +199,7 @@ the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
 ## React hooks
 
-`@funduslabs/platform-sdk/react` wraps the organisation resources in
+`@funduslabs/platform-sdk/react` wraps the organisation and webhook resources in
 TanStack Query hooks. `react` and `@tanstack/react-query` are optional peer
 dependencies, shared singletons of the platform (ADR G-0011).
 
@@ -203,6 +229,8 @@ function UserPicker() {
 | `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
 | `useLicense`, `usePermission`, `useRole`                          | The same                                      |
 | `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |
+| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged   |
+| `useWebhookSubscription`                                          | One subscription with its `etag`              |
 | `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys   |
 
 Hooks with an id wait while it is `undefined`. Every query key starts with

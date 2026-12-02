@@ -89,11 +89,23 @@ the same image `fundus-platform`.
      application at once; unblocking restores nothing. Without the
      permission nothing is read. Logos are not shown (the host's Content
      Security Policy allows images of the tenant origin only).
+   - `/organization/webhooks` (`platform.manage_webhooks`, ADR G-0011
+     §8.6, G-0012 §9.4): the subscriptions with their status (also
+     disabled after repeated failures), adding one whose signing secret is
+     shown once, kept only in the dialog and never in the query cache.
+   - `/organization/webhooks/<id>`: enabling and disabling, rotating the
+     secret (shown once), deleting, and the delivery log the platform keeps
+     (30 days by default) with redelivery. This is how a SIEM receives the
+     audit events of a product. These pages read and write through
+     `@funduslabs/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
+     create and rotate send no `Idempotency-Key`, so the platform keeps no
+     copy of the secret.
    - Teams, roles and permissions: see below.
 
    Permissions only hide controls; the platform decides (a denied resource
    is a 404, shown as not found). Writes send the `ETag` of the answer shown
-   in `If-Match`, `POST`s an `Idempotency-Key`.
+   in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate
+   excepted).
    License and application changes read the resource again with its `ETag`
    just before they ask, so the question describes that state (when access
    ends, for example) and the change is sent against it; only the latest
@@ -156,7 +168,8 @@ The host's own pages are listed in [`src/router/hostPages.tsx`](./src/router/hos
 a route factory below the layout and, optionally, a sidebar entry
 (`group` `main` or `organization`, icon, label from the host's i18n, and the
 tenant-wide permission that shows it). Pages read the session with
-`useHost()`, add their texts to `src/i18n/locales/{en,de}.json` and are
+`useHost()` and the platform API with the hooks of
+`@funduslabs/platform-sdk/react`, add their texts to `src/i18n/locales/{en,de}.json` and are
 built from `@funduslabs/ui` only. A page path must not be a product slug.
 
 ## Layout

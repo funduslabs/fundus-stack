@@ -31,3 +31,6 @@ export { useTeamMembers } from "./useTeamMembers.ts";
 export { useTeams } from "./useTeams.ts";
 export { useUser } from "./useUser.ts";
 export { useUsers } from "./useUsers.ts";
+export { useWebhookDeliveries } from "./useWebhookDeliveries.ts";
+export { useWebhookSubscription } from "./useWebhookSubscription.ts";
+export { useWebhookSubscriptions } from "./useWebhookSubscriptions.ts";

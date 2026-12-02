@@ -68,7 +68,11 @@ export async function openHostPage(
       });
     },
   });
-  const opened: HostPage = { window: page.window, errors };
+  const openedBy = {
+    tenant: input.tenant,
+    ...(input.principal === undefined ? {} : { principal: input.principal }),
+  };
+  const opened: HostPage = { window: page.window, errors, openedBy };
   world.hostPages.push(opened);
   await waitUntil(
     () => page.window.document.querySelector("[data-slot=app-shell], [data-slot=auth-layout]") ?? undefined,
