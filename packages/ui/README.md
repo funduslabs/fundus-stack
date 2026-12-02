@@ -68,7 +68,7 @@ Missing faces fall back to Inter and then the system font.
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                     |
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                          |
 | Layouts      | `AppShell`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                    |
-| Screens      | `LoginScreen`                                                                                                                                                                                                       |
+| Screens      | `LoginScreen`, `loginScreenLabels`                                                                                                                                                                                  |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                             |
 
 Compound components export their parts:
@@ -95,7 +95,8 @@ Compound components export their parts:
 Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
 `SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
-`PaginationLabels` and `LoginScreenLabels`.
+`PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction` and
+`MfaSubmission`.
 
 ```tsx
 import { LoginScreen, loginScreenLabels, type LoginStep } from "@funduslabs/ui";
