@@ -1,0 +1,46 @@
+import { createHash, createPrivateKey, createPublicKey, X509Certificate } from "node:crypto";
+import { FundusError } from "@funduslabs/core";
+import type { ClientCertificate } from "./interfaces/ClientCertificate.ts";
+
+/** The first PEM certificate block. */
+const CERTIFICATE_PATTERN = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/;
+
+/** A PEM private key block (PKCS#8 or PKCS#1). */
+const PRIVATE_KEY_PATTERN = /-----BEGIN (?:RSA )?PRIVATE KEY-----[\s\S]+?-----END (?:RSA )?PRIVATE KEY-----/;
+
+/**
+ * Reads the certificate and RSA private key of `clientCertificate` auth
+ * from one PEM text, checks that they belong together and computes the
+ * thumbprints Entra ID matches the certificate by. Any problem is
+ * `invalid_config` without the PEM or the parser's message.
+ */
+export function loadClientCertificate(pem: string): ClientCertificate {
+  const certificateText = CERTIFICATE_PATTERN.exec(pem)?.[0];
+  const keyText = PRIVATE_KEY_PATTERN.exec(pem)?.[0];
+  if (certificateText === undefined || keyText === undefined) {
+    throw invalid("needs a PEM certificate and an unencrypted PEM private key");
+  }
+  let certificate: X509Certificate;
+  let privateKey: ReturnType<typeof createPrivateKey>;
+  try {
+    certificate = new X509Certificate(certificateText);
+    privateKey = createPrivateKey(keyText);
+  } catch {
+    throw invalid("could not be read");
+  }
+  if (privateKey.asymmetricKeyType !== "rsa") throw invalid("needs an RSA key");
+  const publicOfKey = createPublicKey(privateKey).export({ type: "spki", format: "der" });
+  if (!publicOfKey.equals(certificate.publicKey.export({ type: "spki", format: "der" }))) {
+    throw invalid("has a private key that does not belong to the certificate");
+  }
+  return {
+    privateKey,
+    thumbprint: createHash("sha1").update(certificate.raw).digest("base64url"),
+    thumbprintSha256: createHash("sha256").update(certificate.raw).digest("base64url"),
+  };
+}
+
+/** `invalid_config` for the client certificate. */
+function invalid(problem: string): FundusError {
+  return new FundusError("invalid_config", `The Azure client certificate ${problem}.`);
+}

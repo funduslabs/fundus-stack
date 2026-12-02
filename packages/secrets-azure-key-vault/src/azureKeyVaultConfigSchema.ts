@@ -1,0 +1,147 @@
+import { durationSchema } from "@funduslabs/config";
+import { z } from "zod";
+import { azureClouds } from "./azureClouds.ts";
+import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
+
+/** Hosts plain HTTP is allowed to: a local identity endpoint or a test stub on the same machine. */
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** The instance metadata service, reached over plain HTTP from inside the VM or pod. */
+const IMDS_HOST = "169.254.169.254";
+
+/** The managed identity token endpoint of the instance metadata service. */
+const IMDS_ENDPOINT = `http://${IMDS_HOST}/metadata/identity/oauth2/token`;
+
+/** Where the AKS workload identity webhook mounts the federated token. */
+const FEDERATED_TOKEN_FILE = "/var/run/secrets/azure/tokens/azure-identity-token";
+
+/** A vault name as `azkv://` references allow it: 3–24 characters, no `--`. */
+const VAULT_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9-]{1,22}[A-Za-z0-9]$/;
+
+/** A secret prefix: letters, digits and `-`, ending in `-`; `{tenantId}` only as `{tenantId}--`. */
+const SECRET_PREFIX_PATTERN = /^(?:[A-Za-z0-9-]|\{tenantId\}--)+$/;
+
+/** An Entra tenant id (a GUID) or one of its domain names. */
+const ENTRA_TENANT_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]*$/;
+
+/** The longest timer Node.js accepts, in milliseconds (about 24.8 days). */
+const MAX_TIMER = 2_147_483_647;
+
+/** A non-empty value, such as a credential given by reference. */
+const valueSchema = z.string().min(1);
+
+/** An Entra tenant id. */
+const entraTenantSchema = z.string().regex(ENTRA_TENANT_PATTERN, "A tenant id (GUID) or domain name");
+
+/** A client id: a GUID. */
+const clientIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/, "A client id (GUID)");
+
+/** An HTTPS URL, or plain HTTP to one of `plainHosts`, without credentials, query or fragment. */
+function urlSchema(plainHosts: ReadonlySet<string>) {
+  return z
+    .url()
+    .refine(
+      (address) => isAllowedUrl(address, plainHosts),
+      "Use https://, or http:// only to localhost, without credentials, query or fragment",
+    )
+    .transform((address) => address.replace(/\/+$/, ""));
+}
+
+/**
+ * zod schema for the Azure Key Vault provider in `fundus.config.yaml`.
+ * Credentials are references (`${env:…}`, `${file:…}`), only the listed
+ * vaults are read, and plain HTTP is accepted only to loopback (and to the
+ * instance metadata service for managed identity). The parsed value is an
+ * `AzureKeyVaultConfig`.
+ *
+ * ```yaml
+ * azureKeyVault:
+ *   auth:
+ *     method: workloadIdentity
+ *     entraTenantId: ${env:AZURE_TENANT_ID}
+ *     clientId: ${env:AZURE_CLIENT_ID}
+ *   vaults:
+ *     example-kv: { tenants: "*", secretPrefix: "fundus-{tenantId}--" }
+ *   cacheTtl: 30s
+ *   timeout: 10s
+ * ```
+ */
+export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> = z
+  .object({
+    cloud: z.enum(["public", "usgov", "china"]).default("public"),
+    authorityHost: urlSchema(LOOPBACK_HOSTS).optional(),
+    auth: z.discriminatedUnion("method", [
+      z.object({
+        method: z.literal("workloadIdentity"),
+        entraTenantId: entraTenantSchema,
+        clientId: clientIdSchema,
+        tokenFile: valueSchema.default(FEDERATED_TOKEN_FILE),
+      }),
+      z.object({
+        method: z.literal("managedIdentity"),
+        clientId: clientIdSchema.optional(),
+        endpoint: urlSchema(new Set([...LOOPBACK_HOSTS, IMDS_HOST])).default(IMDS_ENDPOINT),
+        identityHeader: valueSchema.optional(),
+      }),
+      z.object({
+        method: z.literal("clientSecret"),
+        entraTenantId: entraTenantSchema,
+        clientId: clientIdSchema,
+        clientSecret: valueSchema,
+      }),
+      z.object({
+        method: z.literal("clientCertificate"),
+        entraTenantId: entraTenantSchema,
+        clientId: clientIdSchema,
+        certificate: valueSchema,
+      }),
+    ]),
+    vaults: z
+      .record(
+        z
+          .string()
+          .regex(VAULT_NAME_PATTERN, "A vault name: 3-24 letters, digits and -")
+          .refine((name) => !name.includes("--"), "No --"),
+        z.object({
+          url: urlSchema(LOOPBACK_HOSTS).optional(),
+          tenants: z.union([z.literal("*"), z.array(valueSchema).min(1)]),
+          secretPrefix: z
+            .string()
+            .regex(SECRET_PREFIX_PATTERN, "Letters, digits and -, {tenantId} only as {tenantId}--")
+            .refine((prefix) => prefix.endsWith("-"), "Ends in -")
+            .optional(),
+        }),
+      )
+      .refine((vaults) => Object.keys(vaults).length > 0, "At least one vault")
+      .refine(
+        (vaults) =>
+          new Set(Object.keys(vaults).map((name) => name.toLowerCase())).size === Object.keys(vaults).length,
+        "Vault names are case-insensitive; list each once",
+      ),
+    cacheTtl: durationSchema.refine((ms) => ms <= MAX_TIMER, "At most 24d").default(30_000),
+    timeout: durationSchema.refine((ms) => ms > 0 && ms <= MAX_TIMER, "Between 1ms and 24d").default(10_000),
+  })
+  .transform(({ cloud, authorityHost, auth, vaults, cacheTtl, timeout }) => ({
+    cloud,
+    authorityHost: authorityHost ?? azureClouds[cloud].authorityHost,
+    auth,
+    vaults: Object.fromEntries(
+      Object.entries(vaults).map(([name, vault]) => [
+        name.toLowerCase(),
+        {
+          url: vault.url ?? `https://${name.toLowerCase()}.${azureClouds[cloud].vaultSuffix}`,
+          tenants: vault.tenants,
+          secretPrefix: vault.secretPrefix,
+        },
+      ]),
+    ),
+    cacheTtl,
+    timeout,
+  }));
+
+/** Whether the provider may send a token or credential to this URL. */
+function isAllowedUrl(address: string, plainHosts: ReadonlySet<string>): boolean {
+  const url = new URL(address);
+  if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") return false;
+  return url.protocol === "https:" || (url.protocol === "http:" && plainHosts.has(url.hostname));
+}
