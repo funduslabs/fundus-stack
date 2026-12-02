@@ -16,6 +16,9 @@
     },
     "packages/platform-sdk": {
       "ignore": ["src/openapi/v1.ts"]
+    },
+    "tooling/build": {
+      "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/remote/src/routes.tsx"]
     }
   }
 }
