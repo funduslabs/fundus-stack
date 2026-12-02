@@ -1,12 +1,22 @@
+import packageJson from "../../package.json" with { type: "json" };
+
 /** A localized text with the same words in English and German. */
 function text(words: string): { en: string; de: string } {
   return { en: words, de: words };
 }
 
+/**
+ * The platform range every valid stub product accepts: the running
+ * platform's own minor (major from 1), so a version bump of service-platform
+ * does not make the stub products incompatible.
+ */
+const [major = "0", minor = "0"] = packageJson.version.split(".");
+const platformRange = major === "0" ? `^0.${minor}` : `${major}.x`;
+
 /** What every valid test manifest has: manifest version, platform range and remote. */
 const base = {
   manifestVersion: 1,
-  requiredPlatformVersion: "^0.0",
+  requiredPlatformVersion: platformRange,
   module: { entry: "/mf-manifest.json" },
 };
 
