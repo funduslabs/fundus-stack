@@ -10,7 +10,8 @@
     "userMenu": "Konto von {{name}}",
     "signOut": "Abmelden",
     "signedInAs": "Angemeldet als {{name}}",
-    "organization": "Organisation"
+    "organization": "Organisation",
+    "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal."
   },
   "home": {
     "title": "Willkommen, {{name}}",
@@ -32,7 +33,6 @@
   "startup": {
     "signedOutTitle": "Du bist abgemeldet",
     "signedOutDescription": "Melde dich erneut an, um weiterzumachen.",
-    "signIn": "Anmelden",
     "failedTitle": "Die Konsole konnte nicht starten",
     "failedDescription": "Die Plattform ist nicht erreichbar. Versuche es gleich noch einmal.",
     "retry": "Erneut versuchen"

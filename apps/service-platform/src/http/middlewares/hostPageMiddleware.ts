@@ -64,11 +64,12 @@ function hostDirectoryOf(): string | undefined {
 /**
  * The host page `module-platform` (ADR G-0011 §2.2): on a tenant origin
  * it answers `GET` and `HEAD` of every path outside the API, module assets
- * and the service's endpoints with a file of the host's build (files below
- * `/static/` cached for good, as their names carry a hash) or, for a path
- * without an extension, `index.html` with the Content Security Policy, so
- * the host's router handles it. Everything else, and every request when
- * the service has no host build, goes on to the routes.
+ * and the service's endpoints with a file of the host's build other than
+ * HTML (files below `/static/` cached for good, as their names carry a
+ * hash) or else `index.html` with the Content Security Policy, so the
+ * host's router handles the path (`/notes/releases/v1.2` included). A
+ * missing file below `/static/`, and every request when the service has no
+ * host build, goes on to the routes.
  */
 export const hostPageMiddleware: Middleware = async (event, next) => {
   const method = event.req.method;
@@ -84,14 +85,16 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
   const file = resolve(directory, `.${path}`);
   const name = path.slice(path.lastIndexOf("/") + 1);
   const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : undefined;
-  if (extension !== undefined) {
+  if (extension !== undefined && extension !== "html" && file.startsWith(directory + sep) && isFile(file)) {
     const contentType = Object.hasOwn(CONTENT_TYPES, extension) ? CONTENT_TYPES[extension] : undefined;
-    if (contentType === undefined || !file.startsWith(directory + sep) || !isFile(file)) return next();
+    if (contentType === undefined) return next();
     return answer(method, await readFile(file), {
       "content-type": contentType,
       "cache-control": path.startsWith("/static/") ? "public, max-age=31536000, immutable" : "no-cache",
     });
   }
+  // A missing file of the build is not found; every other path is a page of the router.
+  if (path.startsWith("/static/")) return next();
   return answer(method, await readFile(join(directory, "index.html")), {
     "content-type": CONTENT_TYPES["html"] ?? "text/html",
     "cache-control": "no-store",

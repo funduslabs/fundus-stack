@@ -24,7 +24,8 @@ const PASSED_REQUEST_HEADERS = ["if-none-match", "if-modified-since"] as const;
  * `permission_missing`). It fetches `<origin>/module/<version>/<path>`
  * with the same method, without cookies, credentials or the query,
  * following no redirect, and passes on `200` and `304` with the media
- * type of the extension; the product's `404` is a `404`, any other answer
+ * type of the extension, cached only with revalidation through these
+ * checks (`ETag`); the product's `404` is a `404`, any other answer
  * `502` `bad_gateway`, no status within `durations.proxyTimeout` `504`.
  */
 export async function serveModuleAsset(context: RequestContext, input: ModuleAssetInput): Promise<Response> {
@@ -89,8 +90,9 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   }
   const answer = new Headers({
     "content-type": contentType,
-    // The version is in the path and files below it never change (ADR G-0016 §3.2).
-    "cache-control": "private, max-age=31536000, immutable",
+    // Files below a version never change (ADR G-0016 §3.2), but access does: the
+    // browser revalidates every time, so a revoked user gets no cached code.
+    "cache-control": "private, no-cache",
     "x-content-type-options": "nosniff",
     "cross-origin-resource-policy": "same-origin",
     // A file opened on its own (an SVG) runs nothing on the tenant origin.

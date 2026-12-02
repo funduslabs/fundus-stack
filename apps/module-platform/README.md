@@ -43,9 +43,13 @@ the same image `fundus-platform`.
    fills it renders nothing. The platform's own slots are `PLATFORM_SLOTS`
    of `@funduslabs/module-sdk` (`platform.home.widgets` on the home page).
 6. **Starting again.** On license and access events (`license.*`,
-   permission, role and team membership changes, `session.revoked`) the page
-   loads again, which discards the router, the query cache and every
-   remote's state (ADR G-0016 §4.4).
+   permission, role and team membership changes, `session.revoked`), and
+   when the access check (every minute while visible, and when the page
+   becomes visible) sees other permissions or products or an ended session,
+   the page loads again, which discards the router, the query cache and
+   every remote's state (ADR G-0016 §4.4). Events alone do not reach every
+   affected user. Module assets are revalidated by the platform on each
+   load, so revoked access is not served from the browser cache.
 
 Sign-in and consent screens and the organisation's admin screens are
 separate pages of this app (planned).

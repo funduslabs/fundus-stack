@@ -96,8 +96,6 @@ function slotAccepts(
   const offered = offering?.manifest;
   if (offering?.status !== "available" || offered === undefined) return false;
   if (!offered.slots.offers.some((offer) => offer.id === fill.slot)) return false;
-  return (
-    owner === product.slug ||
-    (fill.targetVersion !== undefined && satisfiesVersionRange(fill.targetVersion, offered.version))
-  );
+  if (fill.targetVersion === undefined) return owner === product.slug;
+  return satisfiesVersionRange(fill.targetVersion, offered.version);
 }

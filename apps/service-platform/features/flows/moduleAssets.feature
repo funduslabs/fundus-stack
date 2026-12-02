@@ -7,7 +7,8 @@ Feature: Module assets on the tenant origin
   version of an `available` product, only for a session of the tenant whose
   license gives access and whose user holds `<namespace>.use`, and only
   JavaScript, CSS, JSON, fonts and images, with the media type the platform
-  sets. Files below a version never change, so they are cached for good.
+  sets. Browsers revalidate them every time, so revoked access is not
+  served from a cache.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -20,7 +21,7 @@ Feature: Module assets on the tenant origin
     When "bob" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"
     Then the response status is 200
     And the response content type is "application/json"
-    And the response header "cache-control" is "private, max-age=31536000, immutable"
+    And the response header "cache-control" is "private, no-cache"
     And the response header "x-content-type-options" is "nosniff"
     And the response header "etag" is "\"stub\""
     And the response sets no cookie "stub"

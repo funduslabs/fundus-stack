@@ -1,15 +1,21 @@
 import { FundusError } from "@funduslabs/core";
-import { createEventStream, createPlatformFetch, type PlatformToast } from "@funduslabs/module-sdk";
+import {
+  createEventStream,
+  createPlatformFetch,
+  type PlatformFetch,
+  type PlatformToast,
+} from "@funduslabs/module-sdk";
 import { Toaster, toast, TooltipProvider } from "@funduslabs/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import type { FederationRuntime } from "./bootstrap/loadProducts.ts";
 import { loadProducts } from "./bootstrap/loadProducts.ts";
 import { readProducts } from "./bootstrap/readProducts.ts";
 import { readSession } from "./bootstrap/readSession.ts";
+import { watchAccess } from "./bootstrap/watchAccess.ts";
 import { HostProvider } from "./host/HostContext.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
 import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
@@ -44,38 +50,43 @@ const federation: FederationRuntime = {
  * Starts the console after sign-in (ADR G-0011 §4.4): reads the session and
  * the products the user may use, registers and loads their remotes, builds
  * the route tree once and renders the layout with the router. Without a
- * session, or when the platform cannot be read, it shows why. On license
- * and access events the page loads again, which discards the router, the
- * query cache and every remote's state.
+ * session, or when the platform or the route tree fails, it shows why. When
+ * license or access events arrive, or the periodic access check sees a
+ * change, the page loads again, which discards the router, the query cache
+ * and every remote's state.
  */
 export async function startHost(element: HTMLElement): Promise<void> {
   const root = createRoot(element);
   const browserLanguage = navigator.language;
-  const fetch = createPlatformFetch({ language: browserLanguage.startsWith("de") ? "de" : "en" });
-  let session;
+  const fallbackLanguage = browserLanguage.toLowerCase().startsWith("de") ? "de" : "en";
   try {
-    session = await readSession(fetch, browserLanguage);
+    await start(root, createPlatformFetch({ language: fallbackLanguage }), browserLanguage);
   } catch (error) {
-    const i18n = createHostI18n(browserLanguage.toLowerCase().startsWith("de") ? "de" : "en");
+    console.error(error);
     const signedOut = error instanceof FundusError && error.code === "unauthenticated";
     root.render(
       <StrictMode>
         <StartupErrorPage
-          i18n={i18n}
+          i18n={createHostI18n(fallbackLanguage)}
           kind={signedOut ? "signedOut" : "failed"}
           onRetry={() => location.reload()}
         />
       </StrictMode>,
     );
-    return;
   }
+}
+
+/** Reads the platform, loads the products and renders the console; throws when it cannot start. */
+async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
+  const session = await readSession(fetch, browserLanguage);
+  const products = await readProducts(fetch);
   const i18n = createHostI18n(session.language);
   document.documentElement.lang = session.language;
   const events = createEventStream({ tenantId: session.tenant.id });
   const routes = createHostRoutes();
   const { loaded, unavailable } = await loadProducts({
     session,
-    products: await readProducts(fetch),
+    products,
     federation,
     events,
     toast: showToast,
@@ -85,15 +96,19 @@ export async function startHost(element: HTMLElement): Promise<void> {
     console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
   const queryClient = new QueryClient();
   const router = createHostRouter({ ...routes, loaded, unavailable, queryClient });
-  // jsdom and old browsers have no EventSource; the console works without realtime events.
+  // jsdom and old browsers have no EventSource; the access check below still runs.
   if (typeof EventSource === "function") {
     for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
   }
+  watchAccess({ fetch, session, products, onChange: () => location.reload() });
   const signOut = () => {
-    events.close();
-    void fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" })
-      .catch(() => undefined)
-      .finally(() => location.assign("/"));
+    fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" }).then(
+      () => {
+        events.close();
+        location.assign("/");
+      },
+      () => toast.error(i18n.t("shell.signOutFailed")),
+    );
   };
   root.render(
     <StrictMode>

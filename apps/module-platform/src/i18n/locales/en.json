@@ -10,7 +10,8 @@
     "userMenu": "Account of {{name}}",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {{name}}",
-    "organization": "Organization"
+    "organization": "Organization",
+    "signOutFailed": "Signing out failed. Try again."
   },
   "home": {
     "title": "Welcome, {{name}}",
@@ -32,7 +33,6 @@
   "startup": {
     "signedOutTitle": "You are signed out",
     "signedOutDescription": "Sign in again to continue.",
-    "signIn": "Sign in",
     "failedTitle": "The console could not start",
     "failedDescription": "The platform could not be reached. Try again in a moment.",
     "retry": "Try again"

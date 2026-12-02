@@ -20,7 +20,7 @@ export function StartupErrorPage({ i18n, kind, onRetry }: StartupErrorPageProps)
       description={i18n.t(signedOut ? "startup.signedOutDescription" : "startup.failedDescription")}
     >
       <Button variant="primary" className="w-full" onClick={onRetry}>
-        {i18n.t(signedOut ? "startup.signIn" : "startup.retry")}
+        {i18n.t("startup.retry")}
       </Button>
     </AuthLayout>
   );

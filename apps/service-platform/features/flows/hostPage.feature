@@ -17,6 +17,17 @@ Feature: The host page on the tenant origin
     And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     And the response header "x-content-type-options" is "nosniff"
 
+  Scenario: The page itself is served with its policy, also by name
+    When I send GET "/index.html" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+    And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+  Scenario: A path with a dot is a page of the router
+    When I send GET "/notes/releases/v1.2" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+
   Scenario: The start page is the host page
     When I send HEAD "/" to tenant "acme"
     Then the response status is 200
