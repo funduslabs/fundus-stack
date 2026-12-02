@@ -114,12 +114,36 @@ describe("LoginScreen: email code", () => {
     expect(onResendCode).toHaveBeenCalledOnce();
   });
 
-  it("clears the old code when a new one is requested", () => {
-    render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
+  it("keeps the code until the host confirms a new one", () => {
+    const { rerender } = render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
     const input = screen.getByLabelText("Code from the email");
     fireEvent.change(input, { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "Send a new code" }));
-    expect(input).toHaveProperty("value", "");
+    expect(input).toHaveProperty("value", "123456");
+    rerender(<LoginScreen productName="Fundus" methods={methods} step={codeStep("2001-01-01T00:00:00Z")} />);
+    expect(screen.getByLabelText("Code from the email")).toHaveProperty("value", "");
+  });
+
+  it("keeps the resend off for an unreadable timestamp", () => {
+    render(<LoginScreen productName="Fundus" methods={methods} step={codeStep("not a date")} />);
+    expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", true);
+  });
+
+  it("does not submit while the submit is rate-limited", () => {
+    const onEmailCodeSubmit = vi.fn<(code: string) => void>();
+    render(
+      <LoginScreen
+        productName="Fundus"
+        methods={methods}
+        step={codeStep(past)}
+        disabledActions={["submit"]}
+        onEmailCodeSubmit={onEmailCodeSubmit}
+      />,
+    );
+    const input = screen.getByLabelText("Code from the email");
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(onEmailCodeSubmit).not.toHaveBeenCalled();
   });
 
   it("enables the resend even if its time passed before the first tick", () => {
@@ -324,6 +348,16 @@ describe("LoginScreen: recovery codes", () => {
     );
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy codes" })));
     expect(screen.getByText("Could not copy. Select the text and copy it yourself.")).toBeTruthy();
+  });
+
+  it("focuses the codes after the enrolment", () => {
+    const { rerender } = render(
+      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa-enrollment" }} />,
+    );
+    rerender(
+      <LoginScreen productName="Fundus" methods={methods} step={{ kind: "recovery-codes", recoveryCodes }} />,
+    );
+    expect(document.activeElement).toBe(screen.getByRole("list", { name: "Recovery codes" }));
   });
 
   it("never writes secrets to browser storage", () => {

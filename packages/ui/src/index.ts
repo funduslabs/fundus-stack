@@ -232,6 +232,7 @@ export {
 
 // Screens
 export {
+  type LoginAction,
   LoginScreen,
   type LoginScreenLabels,
   type LoginScreenProps,

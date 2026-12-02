@@ -248,7 +248,9 @@ function manualKeyOf(otpauthUri: string): string | undefined {
  * Key the calling component by `timestamp`, so a new target starts afresh.
  */
 function useSecondsUntil(timestamp: string | null): number | null {
-  const target = timestamp === null ? null : Date.parse(timestamp);
+  const parsed = timestamp === null ? Number.NaN : Date.parse(timestamp);
+  // An unreadable timestamp counts as "no resend left", never as "available".
+  const target = Number.isFinite(parsed) ? parsed : null;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (target === null || now >= target) return;
@@ -421,6 +423,7 @@ function EmailStep({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending || blocked("submit") || email.trim() === "") return;
     void onEmailSubmit?.(email.trim());
   };
 
@@ -534,10 +537,16 @@ function EmailCodeStep({
   showAttempts: boolean;
 } & Passed<"onEmailCodeSubmit" | "onResendCode">) {
   const [code, setCode] = useState("");
+  // A confirmed resend (a new `resendAvailableAt`) invalidates the old code; retrying it would cost an attempt.
+  const [codeFor, setCodeFor] = useState(step.resendAvailableAt);
+  if (codeFor !== step.resendAvailableAt) {
+    setCodeFor(step.resendAvailableAt);
+    setCode("");
+  }
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (sixDigits.test(code)) void onEmailCodeSubmit?.(code);
+    if (!pending && !blocked("submit") && sixDigits.test(code)) void onEmailCodeSubmit?.(code);
   };
 
   return (
@@ -571,11 +580,7 @@ function EmailCodeStep({
         pending={pending}
         blocked={blocked}
         resendAvailableAt={step.resendAvailableAt}
-        onResendCode={() => {
-          // A new code invalidates the old one; retrying it would cost an attempt.
-          setCode("");
-          return onResendCode?.();
-        }}
+        onResendCode={onResendCode}
       />
     </>
   );
@@ -590,18 +595,15 @@ function ResendButton({
 }: StepProps & { resendAvailableAt: string | null } & Passed<"onResendCode">) {
   const resendIn = useSecondsUntil(resendAvailableAt);
   const [coolingDown] = useState(resendIn !== null && resendIn > 0);
+  const available = !pending && !blocked("resend") && resendIn === 0;
   return (
     <>
-      <Button
-        className="w-full"
-        disabled={pending || blocked("resend") || resendIn === null || resendIn > 0}
-        onClick={() => void onResendCode?.()}
-      >
+      <Button className="w-full" disabled={!available} onClick={() => void onResendCode?.()}>
         {resendIn ? labels.resendIn(resendIn) : labels.resend}
       </Button>
       {resendIn === null && <p className="text-center text-sm text-fg-muted">{labels.resendExhausted}</p>}
       <output aria-live="polite" className="sr-only">
-        {coolingDown && resendIn === 0 ? labels.resendAvailable : ""}
+        {coolingDown && available ? labels.resendAvailable : ""}
       </output>
     </>
   );
@@ -624,7 +626,7 @@ function MfaStep({ labels, pending, blocked, onMfaSubmit }: StepProps & Passed<"
   const valid = mode === "code" ? sixDigits.test(code) : recoveryCode.trim() !== "";
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!valid) return;
+    if (pending || blocked("submit") || !valid) return;
     // The API normalises recovery codes (case, dash); the screen passes them as entered.
     void onMfaSubmit?.(mode === "code" ? { code } : { recoveryCode: recoveryCode.trim() });
   };
@@ -685,7 +687,7 @@ function MfaNameStep({ labels, pending, blocked, onMfaEnroll }: StepProps & Pass
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (name.trim() !== "") void onMfaEnroll?.(name.trim());
+    if (!pending && !blocked("submit") && name.trim() !== "") void onMfaEnroll?.(name.trim());
   };
 
   return (
@@ -729,7 +731,7 @@ function MfaScanStep({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (sixDigits.test(code)) void onMfaSubmit?.({ code });
+    if (!pending && !blocked("submit") && sixDigits.test(code)) void onMfaSubmit?.({ code });
   };
 
   return (
@@ -789,6 +791,8 @@ function RecoveryCodesStep({
     <>
       <ol
         aria-label={labels.recoveryCodesList}
+        tabIndex={-1}
+        data-autofocus
         className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-md border border-border bg-surface-sunken p-4 text-center font-mono text-base text-fg"
       >
         {recoveryCodes.map((code) => (
