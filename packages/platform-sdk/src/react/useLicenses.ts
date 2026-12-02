@@ -1,7 +1,7 @@
+import type { SortedListInput } from "@funduslabs/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { License } from "../interfaces/License.ts";
 import type { LicenseFilter } from "../interfaces/LicenseFilter.ts";
-import type { SortedListInput } from "../interfaces/SortedListInput.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 

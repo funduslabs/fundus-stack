@@ -1,9 +1,9 @@
 import type { JsonApiAnswer } from "../interfaces/JsonApiAnswer.ts";
-import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { ResourcePage } from "../interfaces/ResourcePage.ts";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "./malformedAnswer.ts";
 import { nextCursor } from "./nextCursor.ts";
-import { toPlatformError } from "./toPlatformError.ts";
+import { toServiceError } from "./toServiceError.ts";
 
 /**
  * Sends the read of one page of a JSON:API list (resources or resource
@@ -11,20 +11,22 @@ import { toPlatformError } from "./toPlatformError.ts";
  * `links.next`.
  */
 export async function readResourcePage<TItem>(
+  service: string,
   request: () => Promise<JsonApiAnswer>,
   operation: string,
   toItem: (value: unknown) => TItem,
-): Promise<PlatformPage<TItem>> {
-  const { data, error, response } = await answerOf(request());
-  if (!response.ok) throw toPlatformError(response, error);
+): Promise<ResourcePage<TItem>> {
+  const { data, error, response } = await answerOf(service, request());
+  if (!response.ok) throw toServiceError(service, response, error);
   if (typeof data !== "object" || data === null || !("data" in data) || !Array.isArray(data.data)) {
-    throw malformedAnswer(operation);
+    throw malformedAnswer(service, operation);
   }
   const links = "links" in data ? data.links : undefined;
   if (links !== undefined && (typeof links !== "object" || links === null || Array.isArray(links))) {
-    throw malformedAnswer(operation);
+    throw malformedAnswer(service, operation);
   }
   const next = links !== undefined && "next" in links ? links.next : undefined;
-  if (next !== undefined && next !== null && typeof next !== "string") throw malformedAnswer(operation);
-  return { items: data.data.map(toItem), after: nextCursor(next, operation) };
+  if (next !== undefined && next !== null && typeof next !== "string")
+    throw malformedAnswer(service, operation);
+  return { items: data.data.map(toItem), after: nextCursor(service, next, operation) };
 }

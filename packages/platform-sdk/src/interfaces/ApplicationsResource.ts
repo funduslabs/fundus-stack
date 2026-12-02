@@ -1,8 +1,6 @@
+import type { ListOperations, RequestOptions, SortedListInput } from "@funduslabs/api-client";
 import type { Application } from "./Application.ts";
 import type { ApplicationFilter } from "./ApplicationFilter.ts";
-import type { ListOperations } from "./ListOperations.ts";
-import type { RequestOptions } from "./RequestOptions.ts";
-import type { SortedListInput } from "./SortedListInput.ts";
 
 /**
  * The OAuth applications (MCP clients) of the organisation,

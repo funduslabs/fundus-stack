@@ -7,6 +7,16 @@
  * licenses, applications, permissions and roles. React hooks:
  * `@funduslabs/platform-sdk/react`.
  */
+export {
+  type FetchFunction,
+  type ListInput,
+  type ListOperations,
+  type ModuleFetchTransport,
+  moduleFetch,
+  type PageCursor,
+  type RequestOptions,
+  type SortedListInput,
+} from "@funduslabs/api-client";
 export { createPlatformClient } from "./createPlatformClient.ts";
 export type { Application } from "./interfaces/Application.ts";
 export type { ApplicationFilter } from "./interfaces/ApplicationFilter.ts";
@@ -20,16 +30,11 @@ export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsI
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
 export type { EventsResource } from "./interfaces/EventsResource.ts";
-export type { FetchFunction } from "./interfaces/FetchFunction.ts";
 export type { License } from "./interfaces/License.ts";
 export type { LicenseFilter } from "./interfaces/LicenseFilter.ts";
 export type { LicensesResource } from "./interfaces/LicensesResource.ts";
-export type { ListInput } from "./interfaces/ListInput.ts";
-export type { ListOperations } from "./interfaces/ListOperations.ts";
 export type { ListRelationshipsInput } from "./interfaces/ListRelationshipsInput.ts";
 export type { ListResourcesInput } from "./interfaces/ListResourcesInput.ts";
-export type { ModuleFetchTransport } from "./interfaces/ModuleFetchTransport.ts";
-export type { PageCursor } from "./interfaces/PageCursor.ts";
 export type { PageSizeInput } from "./interfaces/PageSizeInput.ts";
 export type { Permission } from "./interfaces/Permission.ts";
 export type { PermissionCheck } from "./interfaces/PermissionCheck.ts";
@@ -47,14 +52,12 @@ export type { Relationship } from "./interfaces/Relationship.ts";
 export type { RelationshipFilter } from "./interfaces/RelationshipFilter.ts";
 export type { RelationshipsWritten } from "./interfaces/RelationshipsWritten.ts";
 export type { RelationshipUpdate } from "./interfaces/RelationshipUpdate.ts";
-export type { RequestOptions } from "./interfaces/RequestOptions.ts";
 export type { Role } from "./interfaces/Role.ts";
 export type { RoleFilter } from "./interfaces/RoleFilter.ts";
 export type { RolesResource } from "./interfaces/RolesResource.ts";
 export type { ServiceAccount } from "./interfaces/ServiceAccount.ts";
 export type { ServiceAccountFilter } from "./interfaces/ServiceAccountFilter.ts";
 export type { ServiceAccountsResource } from "./interfaces/ServiceAccountsResource.ts";
-export type { SortedListInput } from "./interfaces/SortedListInput.ts";
 export type { Team } from "./interfaces/Team.ts";
 export type { TeamFilter } from "./interfaces/TeamFilter.ts";
 export type { TeamMember } from "./interfaces/TeamMember.ts";
@@ -66,4 +69,3 @@ export type { UsersResource } from "./interfaces/UsersResource.ts";
 export type { components, operations, paths } from "./openapi/v1.ts";
 export { createProductCredentials } from "./transports/createProductCredentials.ts";
 export { forwardedJwt } from "./transports/forwardedJwt.ts";
-export { moduleFetch } from "./transports/moduleFetch.ts";

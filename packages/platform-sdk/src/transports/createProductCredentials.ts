@@ -1,5 +1,5 @@
 import createClient from "openapi-fetch";
-import { reachPlatform } from "../http/reachPlatform.ts";
+import { reachPlatform } from "../http/platformJsonApi.ts";
 import type { CachedCredential } from "../interfaces/CachedCredential.ts";
 import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
 import type { ProductCredentials } from "../interfaces/ProductCredentials.ts";

@@ -1,5 +1,5 @@
+import { malformedAnswer } from "./platformJsonApi.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
 
 /** The assignee types of `relationships/assignees`. */
 const ASSIGNEE_TYPES: ReadonlySet<unknown> = new Set(["users", "teams", "service-accounts"]);

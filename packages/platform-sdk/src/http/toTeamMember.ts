@@ -1,5 +1,5 @@
+import { malformedAnswer } from "./platformJsonApi.ts";
 import type { TeamMember } from "../interfaces/TeamMember.ts";
-import { malformedAnswer } from "./malformedAnswer.ts";
 
 /** A resource identifier of `GET /teams/{id}/relationships/members` as a `TeamMember`. */
 export function toTeamMember(value: unknown): TeamMember {

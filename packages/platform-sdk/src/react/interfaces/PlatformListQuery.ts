@@ -1,7 +1,6 @@
-import type { PageCursor } from "../../interfaces/PageCursor.ts";
+import type { PageCursor, RequestOptions } from "@funduslabs/api-client";
 import type { PlatformClient } from "../../interfaces/PlatformClient.ts";
 import type { PlatformPage } from "../../interfaces/PlatformPage.ts";
-import type { RequestOptions } from "../../interfaces/RequestOptions.ts";
 
 /** What `usePlatformList` reads. */
 export interface PlatformListQuery<TInput extends object, TItem> {

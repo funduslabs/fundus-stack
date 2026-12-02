@@ -1,11 +1,13 @@
 import { FundusError } from "@funduslabs/core";
-import { answerOf } from "../http/answerOf.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
-import { malformedAnswer } from "../http/malformedAnswer.ts";
-import { nextCursor } from "../http/nextCursor.ts";
-import { readPages } from "../http/readPages.ts";
+import {
+  answerOf,
+  malformedAnswer,
+  nextCursor,
+  readPages,
+  toPlatformError,
+} from "../http/platformJsonApi.ts";
 import { readZedToken } from "../http/readZedToken.ts";
-import { toPlatformError } from "../http/toPlatformError.ts";
 import type { AuthzResource } from "../interfaces/AuthzResource.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { RelationshipFilter } from "../interfaces/RelationshipFilter.ts";
