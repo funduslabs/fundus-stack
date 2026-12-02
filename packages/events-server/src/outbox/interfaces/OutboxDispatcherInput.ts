@@ -23,7 +23,12 @@ export interface OutboxDispatcherInput<TUpdate, TFilter> {
   readonly batchSize?: number;
   /** Attempts before a message is `dead`; default 10. */
   readonly maxAttempts?: number;
-  /** How long a claimed message stays with its replica, in milliseconds; default one minute. */
+  /**
+   * How long a claimed message stays with its replica, in milliseconds;
+   * default one minute. Make it longer than a whole batch may take: a
+   * message whose lease ends is claimed again and delivered twice (the
+   * stale outcome is then ignored).
+   */
   readonly leaseMs?: number;
   /** Delay before the first retry, doubled with every attempt, in milliseconds; default five seconds. */
   readonly retryMs?: number;

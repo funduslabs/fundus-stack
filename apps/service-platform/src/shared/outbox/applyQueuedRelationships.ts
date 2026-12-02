@@ -1,4 +1,4 @@
-import type { TenantOutboxInput } from "@funduslabs/events-server";
+import type { QueuedRelationshipsOutcome, TenantOutboxInput } from "@funduslabs/events-server";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
 
@@ -9,11 +9,12 @@ import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
  * when they queued relationships. Messages the outbox dispatcher has
  * claimed meanwhile are waited for (at most two seconds), so a permission
  * given or taken applies to the next request. What fails stays in the
- * outbox for the dispatcher. Never throws.
+ * outbox for the dispatcher. Never throws; tells whether everything was
+ * applied.
  */
 export function applyQueuedRelationships(
   context: ApplicationContext,
   input: TenantOutboxInput,
-): Promise<void> {
+): Promise<QueuedRelationshipsOutcome> {
   return outboxDispatcherOf(context).applyQueuedRelationships(input);
 }

@@ -233,7 +233,7 @@ describe("createOutboxDispatcher", () => {
     expect(messages.every((message) => message.status === "processed" && message.attempts === 1)).toBe(true);
   });
 
-  it("leaves a claimed message to its replica until the lease ends", async () => {
+  it("leaves a claimed message to its replica until the lease ends and ignores its late outcome", async () => {
     const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
     const claimed = deferred();
     const released = deferred();
@@ -242,9 +242,10 @@ describe("createOutboxDispatcher", () => {
       leaseMs: 300,
       targets: {
         events: {
-          platform: () => {
+          platform: async () => {
             claimed.resolve();
-            return released.promise;
+            await released.promise;
+            throw new Error("The late attempt failed.");
           },
         },
       },
@@ -265,6 +266,70 @@ describe("createOutboxDispatcher", () => {
 
     expect(other.delivered).toHaveLength(1);
     expect((await storedMessages())[0]).toMatchObject({ status: "processed", attempts: 2 });
+  });
+
+  it("applies a tenant's relationship changes in queue order, a failed grant before a later revoke", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      source: "fundus-product",
+      eventTargets: ["platform"],
+    });
+    const calls: string[] = [];
+    let failGrant = true;
+    const dispatcher = dispatcherOf<string, string>({
+      outbox,
+      retryMs: 300,
+      targets: {
+        events: { platform: recordingTarget().target },
+        relationships: {
+          write: async ({ updates }) => {
+            calls.push(`write ${updates.join()}${failGrant ? " failed" : ""}`);
+            if (failGrant) throw new Error("SpiceDB is unavailable.");
+          },
+          delete: async ({ filter }) => {
+            calls.push(`delete ${filter}`);
+          },
+        },
+      },
+    });
+    await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] }),
+    );
+    await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: "revoke" }),
+    );
+
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: false });
+    expect(await dispatcher.dispatchBatch()).toBe(0);
+    failGrant = false;
+    await sleep(350);
+    while ((await dispatcher.dispatchBatch()) > 0);
+
+    expect(calls).toEqual(["write grant failed", "write grant", "delete revoke"]);
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: true });
+  });
+
+  it("delivers an event message without target, written before targets, to the only target", async () => {
+    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const platform = recordingTarget();
+    const event = {
+      id: "evt_legacy",
+      type: "product.server_created",
+      source: "fundus-product",
+      tenantId: TENANT_A,
+      actor: ACTOR,
+      occurredAt: new Date().toISOString(),
+      data: {},
+    };
+    await sql.unsafe(`insert into ${TABLE} (tenant_id, id, payload) values ($1, $2, $3::text::jsonb)`, [
+      TENANT_A,
+      "evt_legacy",
+      JSON.stringify({ kind: "event", event }),
+    ]);
+
+    await dispatcherOf({ outbox, targets: { events: { platform: platform.target } } }).dispatchBatch();
+
+    expect(platform.delivered.map((delivery) => delivery.event)).toEqual([event]);
   });
 
   it("purges processed messages after the retention and keeps dead ones", async () => {
@@ -539,6 +604,28 @@ describe("delivery to the platform and to subscribers", () => {
       [TENANT_B, "relationshipWrite", "pending"],
       [TENANT_B, "relationshipDelete", "pending"],
     ]);
+  });
+
+  it("sends nothing with a credential of another tenant than the message", async () => {
+    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const genuine = platformInput();
+    const credentials = { forTenant: () => genuine.credentials.forTenant(TENANT_B) };
+    const dispatcher = dispatcherOf({
+      outbox,
+      maxAttempts: 1,
+      targets: {
+        events: { platform: recordingTarget().target },
+        relationships: platformRelationshipTarget({ platformUrl: url, credentials }),
+      },
+    });
+    await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: { resourceType: "product/server" } }),
+    );
+
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: false });
+
+    expect(requests.filter((request) => request.path !== "/api/platform/v1/auth/oauth/token")).toEqual([]);
+    expect((await storedMessages())[0]).toMatchObject({ status: "dead" });
   });
 
   it("delivers events to subscribers as signed Standard Webhooks", async () => {

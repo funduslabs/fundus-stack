@@ -47,9 +47,11 @@ create table mcp_gateway.outbox_message (
   last_error text,
   created_at timestamptz not null default now(),
   processed_at timestamptz,
+  position bigint generated always as identity,
   primary key (tenant_id, id)
 );
 create index outbox_message_pending on mcp_gateway.outbox_message (available_at) where status = 'pending';
+create index outbox_message_pending_position on mcp_gateway.outbox_message (tenant_id, position) where status = 'pending';
 create index outbox_message_processed on mcp_gateway.outbox_message (processed_at) where status = 'processed';
 ```
 
@@ -72,12 +74,18 @@ export const outbox = defineOutbox({
 // In the product's tenant transaction (`SET LOCAL app.tenant_id`):
 const transaction = { tenantId, execute: (statement) => tx.unsafe(statement.text, [...statement.values]) };
 await outbox.emitEvent(transaction, { type: "mcp_gateway.server_created", actor, data: { serverId } });
+const server = `mcp_gateway/server:${serverId}`;
 await outbox.enqueueRelationshipWrite(transaction, {
   updates: [
+    // A new resource joins the tenant in the same batch (G-0011 §7.4.6).
+    {
+      operation: "touch",
+      relationship: { resource: server, relation: "tenant", subject: `tenant:${tenantId}` },
+    },
     {
       operation: "touch",
       relationship: {
-        resource: `mcp_gateway/server:${serverId}`,
+        resource: server,
         relation: "owner",
         subject: `user:${actor.id}`,
       },
@@ -124,18 +132,32 @@ const worker = dispatcher.start(); // every replica runs one; worker.stop() at s
 
 // After the commit of a state change that queued relationships, so the
 // caller's next request is authorised with them:
-await dispatcher.applyQueuedRelationships({ tenantId });
+const { applied } = await dispatcher.applyQueuedRelationships({ tenantId });
+// `applied: false`: a change failed or another replica is still at it; it
+// stays in the outbox. Treat it as an error where a revoke must hold at once.
 ```
 
 - **Claiming:** due messages that no replica holds, `FOR UPDATE SKIP LOCKED`,
   then a lease (`leaseMs`, default one minute); several replicas never work
   on one message at once, and a dead replica's messages return when its
-  lease ends. A batch (`batchSize`, default 20) is delivered in commit order.
+  lease ends. A batch (`batchSize`, default 20) is delivered in queue order
+  (`position`). Keep the lease longer than a batch may take: a message
+  whose lease ends is claimed again and delivered twice; the outcome of the
+  older claim is then ignored.
+- **Relationship order:** the relationship changes of a tenant are applied
+  strictly one after the other, in queue order. A younger one waits while
+  an older one is pending, even in backoff, so a retried grant never
+  overtakes a later revoke. A change that keeps failing holds back the
+  tenant's later changes until it is `dead`.
 - **Retries:** a failed delivery is due again after `retryMs` (default five
   seconds), doubled with every attempt; after `maxAttempts` (default 10) it
   is `dead` and stays for inspection with its `last_error`.
 - **Retention:** `processed` messages are deleted after `retentionMs`
-  (default seven days), at most once a minute while the loop is idle.
+  (default seven days), at most once a minute, busy or idle.
+- **Targets:** every event is queued once per name in `eventTargets`. An
+  event message without a target (written by an outbox with a single target
+  before targets existed) goes to the only target; before adding a second
+  target, let such messages drain.
 - **Platform events** (ADR G-0012 §5.3): `POST /events` with the product
   credential of the event's tenant; the event id makes a retry idempotent
   (`200`), a `409` (same id, other content) fails until the message is dead.

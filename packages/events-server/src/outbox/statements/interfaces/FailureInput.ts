@@ -1,11 +1,9 @@
+import type { ClaimReference } from "./ClaimReference.ts";
+
 /**
  * A failed attempt to record.
  */
-export interface FailureInput {
-  /** Tenant of the message. */
-  readonly tenantId: string;
-  /** Id of the message. */
-  readonly id: string;
+export interface FailureInput extends ClaimReference {
   /** Whether it was the last attempt. */
   readonly dead: boolean;
   /** When it is due again, in milliseconds from now. */

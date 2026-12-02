@@ -21,9 +21,11 @@ export function outboxTableSql(input: OutboxTableInput): string {
   last_error text,
   created_at timestamptz not null default now(),
   processed_at timestamptz,
+  position bigint generated always as identity,
   primary key (tenant_id, id)
 );
 create index ${name}_pending on ${table} (available_at) where status = 'pending';
+create index ${name}_pending_position on ${table} (tenant_id, position) where status = 'pending';
 create index ${name}_processed on ${table} (processed_at) where status = 'processed';
 `;
 }

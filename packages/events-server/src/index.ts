@@ -31,6 +31,7 @@ export type { OutboxStatement } from "./outbox/interfaces/OutboxStatement.ts";
 export type { OutboxTableInput } from "./outbox/interfaces/OutboxTableInput.ts";
 export type { OutboxTargets } from "./outbox/interfaces/OutboxTargets.ts";
 export type { OutboxTransaction } from "./outbox/interfaces/OutboxTransaction.ts";
+export type { QueuedRelationshipsOutcome } from "./outbox/interfaces/QueuedRelationshipsOutcome.ts";
 export type { RelationshipDeleteDelivery } from "./outbox/interfaces/RelationshipDeleteDelivery.ts";
 export type { RelationshipDeleteInput } from "./outbox/interfaces/RelationshipDeleteInput.ts";
 export type { RelationshipTarget } from "./outbox/interfaces/RelationshipTarget.ts";

@@ -1,0 +1,3 @@
+ALTER TABLE "platform"."outbox_message" ADD COLUMN "position" bigint NOT NULL GENERATED ALWAYS AS IDENTITY (sequence name "platform"."outbox_message_position_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1);--> statement-breakpoint
+CREATE INDEX "outbox_message_pending_position" ON "platform"."outbox_message" USING btree ("tenant_id","position") WHERE status = 'pending';--> statement-breakpoint
+CREATE INDEX "outbox_message_processed" ON "platform"."outbox_message" USING btree ("processed_at") WHERE status = 'processed';

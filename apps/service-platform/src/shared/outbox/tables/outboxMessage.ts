@@ -1,7 +1,7 @@
 import type { RelationshipFilter, RelationshipUpdate } from "@funduslabs/authz";
 import type { OutboxPayload } from "@funduslabs/events-server";
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, index, integer, jsonb, pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../database/tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../database/tenantIsolationPolicy.ts";
 
@@ -39,11 +39,16 @@ export const outboxMessage = platformSchema
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the message was worked off. */
       processedAt: timestamp("processed_at", { withTimezone: true }),
+      /** Queue order: claims and relationship changes of a tenant follow it. */
+      position: bigint("position", { mode: "number" }).generatedAlwaysAsIdentity(),
     },
     (table) => [
       primaryKey({ columns: [table.tenantId, table.id] }),
       index("outbox_message_pending")
         .on(table.availableAt)
+        .where(sql`status = 'pending'`),
+      index("outbox_message_pending_position")
+        .on(table.tenantId, table.position)
         .where(sql`status = 'pending'`),
       index("outbox_message_processed")
         .on(table.processedAt)

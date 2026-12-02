@@ -1,9 +1,11 @@
 import type { OutboxStatement } from "../interfaces/OutboxStatement.ts";
+import { claimableCondition } from "./claimableCondition.ts";
 import type { ClaimInput } from "./interfaces/ClaimInput.ts";
 
 /**
- * Claims the due relationship writes and deletes of one tenant that no
- * replica holds, oldest first, like `claimMessagesStatement`.
+ * Claims the claimable relationship writes and deletes of one tenant,
+ * like `claimMessagesStatement`; by `claimableCondition` that is at most
+ * the oldest pending one.
  */
 export function claimTenantRelationshipsStatement(
   table: string,
@@ -15,17 +17,17 @@ export function claimTenantRelationshipsStatement(
   update ${table}
   set attempts = attempts + 1, locked_until = now() + $1::double precision * interval '1 millisecond'
   where (tenant_id, id) in (
-    select tenant_id, id from ${table}
-    where tenant_id = $3 and status = 'pending' and available_at <= now()
-      and (locked_until is null or locked_until < now())
-      and payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
-    order by created_at
+    select candidate.tenant_id, candidate.id from ${table} candidate
+    where candidate.tenant_id = $3
+      and candidate.payload->>'kind' in ('relationshipWrite', 'relationshipDelete')
+      and ${claimableCondition(table)}
+    order by candidate.position
     limit $2::integer
-    for update skip locked
+    for update of candidate skip locked
   )
-  returning tenant_id, id, payload, attempts, created_at
+  returning tenant_id, id, payload, attempts, position
 )
-select tenant_id as "tenantId", id, payload, attempts from claimed order by created_at, id`,
+select tenant_id as "tenantId", id, payload, attempts from claimed order by position`,
     values: [input.leaseMs, input.limit, tenantId],
   };
 }

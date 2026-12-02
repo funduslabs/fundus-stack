@@ -1,5 +1,5 @@
 {
-  "id": "59545587-9273-4bb0-9349-4b9bd28d1110",
+  "id": "fdabff36-dfd3-447d-b7fc-7bb3833ecf38",
   "prevId": "f9df980d-d10a-4cd8-9ef5-5181e1016bd2",
   "version": "7",
   "dialect": "postgresql",
@@ -71,6 +71,23 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "outbox_message_position_seq",
+            "schema": "platform",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
         }
       },
       "indexes": {
@@ -79,6 +96,28 @@
           "columns": [
             {
               "expression": "available_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbox_message_pending_position": {
+          "name": "outbox_message_pending_position",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

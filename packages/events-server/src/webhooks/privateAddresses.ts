@@ -4,7 +4,8 @@ import { BlockList } from "node:net";
  * Addresses a webhook endpoint must not reach (server-side request
  * forgery): unspecified, loopback, private, carrier-grade NAT, link-local
  * (cloud metadata), benchmarking, multicast and reserved ranges of IPv4,
- * and their IPv6 counterparts including unique-local addresses.
+ * and their IPv6 counterparts including unique-local addresses and the
+ * local-use IPv4/IPv6 translation prefix (RFC 8215).
  */
 export const privateAddresses: BlockList = createPrivateAddresses();
 
@@ -28,6 +29,7 @@ function createPrivateAddresses(): BlockList {
   const ipv6: readonly [string, number][] = [
     ["::", 128],
     ["::1", 128],
+    ["64:ff9b:1::", 48],
     ["fc00::", 7],
     ["fe80::", 10],
     ["ff00::", 8],
