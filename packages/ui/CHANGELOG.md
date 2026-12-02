@@ -1,0 +1,33 @@
+# @funduslabs/ui
+
+## 0.1.0
+
+### Minor Changes
+
+- 2ac60bf: Turn `@funduslabs/ui` into the Fundus design system: design tokens with light, dark
+  and system themes (`@funduslabs/ui/styles.css`, `@funduslabs/ui/theme.css`), accessible
+  components built on Radix UI (buttons, forms, menus, dialogs, sheets, command
+  palette, toasts, tabs, tables, data table and more), layouts (`AppShell`,
+  `Sidebar`, `Page`, `AuthLayout`), a tactile material system (chassis, panel,
+  well, key utilities, engraved dividers, LEDs, subtle grain), `StatusIndicator`
+  and `Readout` and a styled, translatable `LoginScreen`
+  (new optional props: `logo`, `methodIcons`, `pending`, `footer`, `labels`).
+- 25954c9: Give `@funduslabs/ui` a flat, warm visual language (ADR 0009): cream and near-black
+  neutrals, hairline borders instead of shadows, near-square corners, ink-black
+  primary buttons (new `--fui-primary*` tokens), an orange accent for controls,
+  a chalkboard green for data display (new `--fui-data*` tokens and a `data`
+  tone on `Badge`, `Progress`, `StatusIndicator`, `Timeline` and `Text`;
+  `Progress` defaults to it) and a mint-to-green `spectrum` (tokens and utility). Headings use Geist
+  (`--font-display`), labels Space Mono (`--font-label`), code DM Mono. The
+  `panel-sheen` and `key-sheen` utilities are removed and `engraved-t` /
+  `engraved-b` are now `rule-t` / `rule-b`.
+- bb608da: Add notched panels (ADR 0012): a `notch` utility that cuts the top-right corner
+  of a panel at 45° with the hairline following the cut (size via `--notch`), and
+  a `notched` prop on `Card`.
+
+### Patch Changes
+
+- c7544a7: Docs: point the README to ADR 0014, which replaces password login with a one-time email code and MFA steps in the next major release.
+- Updated dependencies [c7544a7]
+- Updated dependencies [3c649ba]
+  - @funduslabs/auth@0.1.0

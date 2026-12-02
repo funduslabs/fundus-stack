@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/testing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Black-box test setup of Fundus services: Testcontainers environment, PostgreSQL roles and tenant queries, service process, HTTP exchanges, Mailpit, generic Cucumber steps and the API coverage gate.",
   "license": "Apache-2.0",
   "repository": {

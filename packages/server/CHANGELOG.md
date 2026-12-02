@@ -1,0 +1,29 @@
+# @funduslabs/server
+
+## 0.1.0
+
+### Minor Changes
+
+- 5dc0321: Add `limitIdleTime(stream, { idleTimeoutMs })`: relays a byte stream (a proxied answer, server-sent events) with no limit on its total length, failing with a `TimeoutError` and cancelling the source only when the source stays silent for `idleTimeoutMs` (1 ms up to 2³¹−1 ms, else `RangeError`). It reads with backpressure, cancelling it cancels the source, and the source is unlocked once the relay ends, fails or is cancelled.
+- b170d59: Add `@funduslabs/server`, the HTTP layer of code-first services on Nitro file routing and h3 (ADR G-0013 §2, §7), extracted from service-platform:
+
+  - Nitro middlewares and error handler: `createRequestFieldsMiddleware` (request id, trace context, request logger, client address; `X-Request-Id` and `traceresponse`), `logAccess`, `handOverErrors` and `createErrorHandler` for Nitro's `errorHandler` (JSON:API, OAuth or HTML errors); `readRequestFields` and `createRequestFields` give the request fields of a request.
+  - Route middleware of an operation: `describeOperation` (`operationId` and `ErrorFormat`), `createIdempotencyRouteMiddleware` (`Idempotency-Key` with an `IdempotencyStore` whose `claim` is atomic, so replicas can share it; `createMemoryIdempotencyStore` for one process) and `createResponseMiddleware` (`406`, writes a handler's `OperationResult` with `ETag`, validates it against its `ResponseDefinition`s when `validateResponses` is on).
+  - Input readers with zod: `readValidatedPath`, `readValidatedQuery`, `readValidatedHeaders` and `readValidatedRequestBody` (`400`, `404`, `415`, `428`; a `BodyValidationError` for protocol-specific codes).
+  - `handleLiveness`, `handleReadiness` and `handleVersion` for `/health/live`, `/health/ready` and `/version`.
+  - The JSON:API helpers (documents, cursors, sort, filters, sparse fieldsets, `ETag`, `If-Match`, validation errors), cookies, bearer tokens and `traceparent`.
+  - The application context types `ServerApplication`, `HttpApplication` and `ServerSettings`.
+
+- ba4c97d: Add the product side of the platform JWT (ADR G-0011 §6.7, ADR G-0012 §4) and the shared `Idempotency-Key` store:
+
+  - `createPlatformJwtVerifier` verifies the platform JWT against the configured platform only: the JWKS comes from `<platformUrl>/api/platform/v1/auth/oauth/jwks` (by default the base URL of `issuers`), is cached (`jwksMaxAgeMs`), read again for an unknown `kid` at most once per `jwksRefreshIntervalMs`, and a failed or empty read keeps the keys read before; `iss` must be a tenant issuer of the configured installation, `aud` exactly the product slug, the token RS256, `typ` `JWT` and valid for at most 60 seconds. The result is `valid` with `PlatformJwtClaims`, `invalid` or `unavailable` (JWKS unreadable).
+  - `createProductAuthenticationMiddleware` answers `401` without a valid platform JWT and `503` without a JWKS, and puts the `PlatformCaller` (`tenantId`, principal, acting client, the token, `jti`, `iat`) into the request context; `readPlatformCaller` reads it.
+  - `createValkeyIdempotencyStore`, moved from service-platform, shares `Idempotency-Key` records between replicas through any client with the `IdempotencyValkey` commands; keys are namespaced by `service`, so services sharing one Valkey never meet.
+  - `verifyJwtOfIssuer` is removed: it trusted any issuer named by the unverified token and fetched its keys on every call.
+
+### Patch Changes
+
+- Updated dependencies [e1678dc]
+- Updated dependencies [d9f1fe2]
+- Updated dependencies [4b209a6]
+  - @funduslabs/core@0.1.0
