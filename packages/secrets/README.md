@@ -105,7 +105,11 @@ target, the client, the grant) with every secret encrypted by the key
 ring, and the product stores it.
 
 ```ts
-const oauth = createOAuthConnectionClient({ keyRing: config.connections.encryptionKeys, secretResolver });
+const oauth = createOAuthConnectionClient({
+  keyRing: config.connections.encryptionKeys,
+  secretResolver,
+  isAllowedUrl: (url) => allowedTargetHosts.has(url.host), // the product's egress policy
+});
 
 // 1. Discovery (RFC 9728, RFC 8414), e.g. after the target answered 401.
 const target = await oauth.discoverOAuthTarget({
@@ -151,11 +155,13 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   resource metadata needs a configured `issuer`; no resource indicator
   is sent to it then.
 - **Requests.** HTTPS only, no redirects, a timeout (`timeout`, default
-  10 s). IP literals of internal networks and `localhost` are refused;
-  loopback (plain HTTP included) only with `allowLoopback`, for
-  development. Every URL also passes `isAllowedUrl`. Host names that
-  resolve to internal addresses are not detected here: give the product
-  an egress policy (proxy or firewall) or an allowlist in `isAllowedUrl`.
+  10 s), bodies up to 1 MiB. Internal addresses are refused: as IP
+  literals, `localhost` names, and the resolved addresses of a host name
+  right before the call. Loopback (plain HTTP included) only with
+  `allowLoopback`, for development. `isAllowedUrl` is required: the
+  product's egress policy, e.g. an allowlist of target hosts. As the
+  request resolves the name again, DNS rebinding is only fully stopped by
+  an allowlist or an egress proxy.
 - **Clients.** A client carries the `issuer` it is registered at and is
   never used with another, so a target whose metadata changes does not
   receive the client secret.
@@ -168,9 +174,14 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   authorization started with, and `iss` (RFC 9207) must name the issuer;
   it is required when the server announces it. For targets without
   `iss`, use a redirect URI unique to the target (e.g. with the
-  connection id).
+  connection id), from the product's trusted callback route. Redirect
+  URIs carry no query. The state also keeps whether `iss` was required
+  and the token endpoint, so a target changed in the meantime does not
+  relax the checks. The callback's shape (`state`, exactly one of `code`
+  and `error`, each once) is checked before the state is used up.
 - **Tokens.** Access and refresh tokens are encrypted and bound to the
-  product's row (`associatedData`) plus tenant, principal, issuer, client
+  product's row (`associatedData`, a `ConnectionRow` with `record` and
+  `id`) plus tenant, principal, issuer, client
   and which token it is. A token copied to another person, row or client
   does not decrypt. A registered client's secret is bound to its tenant,
   issuer and client id. A secret reference is resolved for the tenant.
@@ -191,7 +202,9 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 | `oauth_target_rejected`      | Another OAuth error, or a malformed response                                              |
 | `oauth_target_unavailable`   | Network failure, timeout, redirect or `5xx` (503)                                         |
 
-Errors carry known OAuth error codes only, never `error_description`, a
-token or a URL's user info and query.
+Errors carry known OAuth error codes only and URLs as their origin, never
+`error_description`, a token, or a URL's path, query or user info.
+Revocation authenticates the way the server announces for its revocation
+endpoint, `client_secret_basic` when it says nothing (RFC 8414).
 Token exchange (RFC 8693), ID-JAG and refresh tokens kept in the
 customer's vault are not part of this module.

@@ -9,6 +9,8 @@ export const authorizationStateSchema = z.object({
   cid: z.string(),
   ru: z.string(),
   res: z.string().optional(),
+  te: z.string(),
+  isr: z.boolean(),
   cv: z.string(),
   exp: z.number(),
   ctx: z.string().optional(),

@@ -103,15 +103,16 @@ refresh tokens are stored like every other secret.
   as plain data with every secret encrypted; persistence, locking and
   events stay in the product. The pending authorization lives in the
   `state` itself: a random id, the PKCE verifier, issuer, client,
-  redirect URI and expiry, encrypted with associated data `{ tenantId,
+  redirect URI, token endpoint, whether `iss` is required, and expiry, encrypted with associated data `{ tenantId,
   principalId, session, use: "oauth_state" }`, so a callback completes
   only in the browser session of the person who started it. The product
   makes it single use: `completeAuthorization` calls its `consumeState`
   with the id before the code is exchanged.
 - **Mix-up.** The callback must arrive at the redirect URI it started
   with, and `iss` (RFC 9207) must name the issuer, required when the
-  server announces it. Targets without `iss` need a redirect URI unique
-  to the target.
+  server announced it at the start or announces it now. Targets without
+  `iss` need a redirect URI unique to the target; redirect URIs carry no
+  query.
 - **Token binding.** Tokens are bound to the product's row (`record` and
   `id` required) plus tenant, principal, issuer, client and token kind
   (`oauth_access_token`, `oauth_refresh_token`). A client carries the
@@ -123,14 +124,15 @@ refresh tokens are stored like every other secret.
   servers that do not announce `S256` are refused. Protected Resource
   Metadata must name exactly the requested resource and server metadata
   the issuer it was fetched for. Only `Bearer` tokens. HTTPS only, no
-  redirects; IP literals of internal networks and `localhost` are
-  refused, loopback only with `allowLoopback` (development). Host names
-  resolving to internal addresses need the product's egress policy or an
-  `isAllowedUrl` allowlist. A target without resource metadata needs a
-  configured issuer and gets no resource indicator.
+  redirects, bodies up to 1 MiB. Internal addresses are refused as IP
+  literals, `localhost` names and resolved addresses of host names;
+  loopback only with `allowLoopback` (development). `isAllowedUrl`, the
+  product's egress policy, is required; against DNS rebinding only an
+  allowlist or an egress proxy is complete. A target without resource
+  metadata needs a configured issuer and gets no resource indicator.
 - **Errors.** `invalid_grant` is `oauth_grant_invalid` (the product marks
   the connection broken); errors carry only known OAuth error codes,
-  never the target's `error_description`, a token or a URL's user info
-  and query.
+  never the target's `error_description`, a token, or more of a URL
+  than its origin.
 - Out of scope: token exchange (RFC 8693) and ID-JAG (Fundus Cloud,
   G-0011 §9), refresh tokens kept in the customer's vault.

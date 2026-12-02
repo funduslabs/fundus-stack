@@ -11,7 +11,7 @@ export function assertClientOf(target: OAuthTarget, client: OAuthClientCredentia
   if (client.issuer !== target.issuer) {
     throw new FundusError("oauth_client_invalid", "The OAuth client is registered at another issuer.", {
       status: 502,
-      details: { issuer: target.issuer, clientIssuer: client.issuer },
+      details: { issuer: target.issuer },
     });
   }
 }

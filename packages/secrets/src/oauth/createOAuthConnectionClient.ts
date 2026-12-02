@@ -25,7 +25,7 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  * product's connection row; the product stores them.
  *
  * ```ts
- * const oauth = createOAuthConnectionClient({ keyRing: config.connections.encryptionKeys, secretResolver });
+ * const oauth = createOAuthConnectionClient({ keyRing, secretResolver, isAllowedUrl: (url) => allowedHosts.has(url.host) });
  * const target = await oauth.discoverOAuthTarget({ resource: "https://mcp.vendor.example/mcp", wwwAuthenticate });
  * const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
  * ```
@@ -41,7 +41,7 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
     ...(config.secretResolver === undefined ? {} : { secretResolver: config.secretResolver }),
     timeout,
     authorizationTtl,
-    isAllowedUrl: config.isAllowedUrl ?? (() => true),
+    isAllowedUrl: config.isAllowedUrl,
     allowLoopback: config.allowLoopback === true,
   };
   return {

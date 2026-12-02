@@ -15,7 +15,8 @@ import { tokenErrorOf } from "./tokenErrorOf.ts";
  * Asks the target to revoke the grant (RFC 7009): the refresh token, or
  * the access token when there is none. Whether related tokens end too is
  * the target's policy. The client authenticates the way the revocation
- * endpoint accepts. `{ revoked: false }` when the target offers no
+ * endpoint accepts, `client_secret_basic` when the server does not say
+ * (RFC 8414 §2). `{ revoked: false }` when the target offers no
  * revocation endpoint; the product deletes the stored grant either way.
  */
 export async function revokeGrant(context: OAuthContext, input: GrantInput): Promise<RevokeGrantResult> {
@@ -28,12 +29,10 @@ export async function revokeGrant(context: OAuthContext, input: GrantInput): Pro
     ciphertext: grant.refreshToken ?? grant.accessToken,
     associatedData: grantAssociatedDataOf({ ...grant, owner, associatedData: input.associatedData, use }),
   });
-  const accepted = target.revocationEndpointAuthMethods;
+  const isPublic = client.tokenEndpointAuthMethod === "none";
+  const accepted = target.revocationEndpointAuthMethods ?? (isPublic ? ["none"] : ["client_secret_basic"]);
   const method = [client.tokenEndpointAuthMethod, ...SECRET_METHODS].find(
-    (candidate) =>
-      accepted === undefined ||
-      (accepted.includes(candidate) &&
-        (candidate === "none") === (client.tokenEndpointAuthMethod === "none")),
+    (candidate) => accepted.includes(candidate) && (candidate === "none") === isPublic,
   );
   if (method === undefined) {
     throw new FundusError(

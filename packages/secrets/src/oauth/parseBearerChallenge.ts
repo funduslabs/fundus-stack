@@ -6,6 +6,9 @@ const TOKEN_PATTERN = /[!#$%&'*+.^_`|~0-9A-Za-z-]+/y;
 /** A quoted string (RFC 9110 §5.6.4), its content in group 1. */
 const QUOTED_PATTERN = /"((?:[^"\\]|\\.)*)"/y;
 
+/** A token68 credential right after a scheme (RFC 9110 §11.2), ending the challenge. */
+const TOKEN68_PATTERN = /[A-Za-z0-9\-._~+/]+=*(?=\s*(?:,|$))/y;
+
 /** Spaces and commas between challenges and parameters. */
 const SEPARATOR_PATTERN = /[\s,]*/y;
 
@@ -32,8 +35,9 @@ export function parseBearerChallenge(header: string): BearerChallenge {
     match(/\s*=\s*/y);
     if (index === afterToken || challenges.length === 0) {
       index = afterToken;
-      match(/=*/y);
       challenges.push({ scheme: token[0].toLowerCase(), parameters: new Map() });
+      match(/\s*/y);
+      if (match(TOKEN68_PATTERN) === null) index = afterToken;
       continue;
     }
     const value = match(QUOTED_PATTERN)?.[1]?.replace(/\\(.)/g, "$1") ?? match(TOKEN_PATTERN)?.[0];

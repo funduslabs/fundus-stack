@@ -9,7 +9,8 @@ import { safeUrlOf } from "./safeUrlOf.ts";
  * info, no fragment, not an internal address (loopback only with
  * `allowLoopback`, plain HTTP included), and accepted by the product's
  * `isAllowedUrl`. Anything else is `oauth_url_forbidden`; `what` names
- * the URL in the message, the details hold only its origin and path.
+ * the URL in the message, the details hold only its origin. Host names
+ * are checked again after resolution, in `sendOAuthRequest`.
  */
 export function checkOAuthUrl(context: OAuthContext, text: string, what: string): URL {
   let url: URL;

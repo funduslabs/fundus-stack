@@ -25,6 +25,7 @@ export { createOAuthConnectionClient } from "./oauth/createOAuthConnectionClient
 export type { AccessTokenOfInput } from "./oauth/interfaces/AccessTokenOfInput.ts";
 export type { AuthorizationRequest } from "./oauth/interfaces/AuthorizationRequest.ts";
 export type { AuthorizationState } from "./oauth/interfaces/AuthorizationState.ts";
+export type { ConnectionRow } from "./oauth/interfaces/ConnectionRow.ts";
 export type { CompleteAuthorizationInput } from "./oauth/interfaces/CompleteAuthorizationInput.ts";
 export type { DiscoverOAuthTargetInput } from "./oauth/interfaces/DiscoverOAuthTargetInput.ts";
 export type { GrantInput } from "./oauth/interfaces/GrantInput.ts";

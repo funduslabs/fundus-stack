@@ -12,8 +12,8 @@ import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
 /**
  * The authorization URL for a person (RFC 6749 §4.1 with PKCE S256, RFC
  * 7636, and the resource indicator, RFC 8707). Nothing is stored: the
- * `state` is the encrypted id, PKCE verifier, issuer, client, redirect URI
- * and expiry, bound to the person's tenant, principal and browser
+ * `state` is the encrypted id, PKCE verifier, issuer, client, redirect URI,
+ * token endpoint, whether `iss` is required, and expiry, bound to the person's tenant, principal and browser
  * session, so it completes only in that session and only before
  * `authorizationTtl` ends; `completeAuthorization` makes it single use.
  */
@@ -24,8 +24,9 @@ export function startAuthorization(
   const { target, client } = input;
   assertClientOf(target, client);
   const url = checkOAuthUrl(context, target.authorizationEndpoint, "authorization endpoint");
-  if (!URL.canParse(input.redirectUri)) {
-    throw new FundusError("invalid_config", "The redirect URI is not a URL.");
+  const redirect = URL.parse(input.redirectUri);
+  if (redirect === null || redirect.search !== "" || redirect.hash !== "") {
+    throw new FundusError("invalid_config", "The redirect URI must be a URL without query or fragment.");
   }
   const id = randomBytes(16).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
@@ -36,6 +37,8 @@ export function startAuthorization(
     cid: client.clientId,
     ru: input.redirectUri,
     res: target.resource,
+    te: target.tokenEndpoint,
+    isr: target.issParameterSupported,
     cv: verifier,
     exp: expiresAt.getTime(),
     ctx: input.context,

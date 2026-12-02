@@ -1,18 +1,16 @@
 /**
- * The well-known URLs to try for a resource or an issuer: the suffix
- * inserted between host and path, keeping a query (RFC 8414 §3.1, RFC
- * 9728 §3.1), then, for a URL with a path, `fallback`: `root` tries the
- * suffix at the host root, `appended` the suffix after the path (OpenID
- * Connect Discovery).
+ * The well-known URLs to try. For a `resource` (RFC 9728 §3.1): the suffix
+ * inserted between host and path, path and query kept as they are, then
+ * the suffix at the host root. For an `issuer` (RFC 8414 §3.1): the suffix
+ * inserted before the path without a terminating slash, then the suffix
+ * appended to the path (OpenID Connect Discovery).
  */
-export function wellKnownUrlsOf(url: URL, suffix: string, fallback: "root" | "appended"): string[] {
+export function wellKnownUrlsOf(url: URL, suffix: string, kind: "resource" | "issuer"): string[] {
+  const root = `${url.origin}/.well-known/${suffix}`;
+  if (kind === "resource") {
+    const path = url.pathname === "/" ? "" : url.pathname;
+    return path === "" && url.search === "" ? [root] : [`${root}${path}${url.search}`, root];
+  }
   const path = url.pathname.replace(/\/+$/, "");
-  const inserted = `${url.origin}/.well-known/${suffix}${path}${url.search}`;
-  if (path === "") return [inserted];
-  return [
-    inserted,
-    fallback === "root"
-      ? `${url.origin}/.well-known/${suffix}`
-      : `${url.origin}${path}/.well-known/${suffix}`,
-  ];
+  return path === "" ? [root] : [`${root}${path}`, `${url.origin}${path}/.well-known/${suffix}`];
 }

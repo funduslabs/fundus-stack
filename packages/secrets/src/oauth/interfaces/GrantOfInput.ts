@@ -1,4 +1,4 @@
-import type { AssociatedData } from "../../interfaces/AssociatedData.ts";
+import type { ConnectionRow } from "./ConnectionRow.ts";
 import type { OAuthGrant } from "./OAuthGrant.ts";
 import type { OAuthGrantOwner } from "./OAuthGrantOwner.ts";
 import type { TokenResponse } from "./TokenResponse.ts";
@@ -16,7 +16,7 @@ export interface GrantOfInput {
   /** The person. */
   readonly owner: OAuthGrantOwner;
   /** The connection row. */
-  readonly associatedData: AssociatedData;
+  readonly associatedData: ConnectionRow;
   /** The grant being refreshed; its refresh token and scopes stay when the response has none. */
   readonly previous?: OAuthGrant;
 }

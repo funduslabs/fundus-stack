@@ -1,12 +1,12 @@
 /**
- * Origin and path of a URL, for error details: user info, query and
- * fragment may hold credentials and are left out. `undefined` for text
- * that is not a URL.
+ * The origin of an HTTP(S) URL, for error details: path, query, user info
+ * and fragment may hold credentials and are left out. `undefined` for
+ * anything else.
  */
 export function safeUrlOf(text: string): string | undefined {
   try {
     const url = new URL(text);
-    return `${url.protocol}//${url.host}${url.pathname}`;
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : undefined;
   } catch {
     return undefined;
   }

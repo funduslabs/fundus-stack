@@ -1,4 +1,4 @@
-import type { AssociatedData } from "../../interfaces/AssociatedData.ts";
+import type { ConnectionRow } from "./ConnectionRow.ts";
 import type { OAuthGrantOwner } from "./OAuthGrantOwner.ts";
 
 /**
@@ -12,7 +12,7 @@ export interface GrantAssociatedDataInput {
   /** Client the token was issued to. */
   readonly clientId: string;
   /** The product's connection row. */
-  readonly associatedData: AssociatedData;
+  readonly associatedData: ConnectionRow;
   /** Which token: access or refresh. */
   readonly use: "oauth_access_token" | "oauth_refresh_token";
 }

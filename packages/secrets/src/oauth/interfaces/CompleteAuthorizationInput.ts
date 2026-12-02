@@ -1,4 +1,4 @@
-import type { AssociatedData } from "../../interfaces/AssociatedData.ts";
+import type { ConnectionRow } from "./ConnectionRow.ts";
 import type { OAuthClientCredentials } from "./OAuthClientCredentials.ts";
 import type { OAuthGrantOwner } from "./OAuthGrantOwner.ts";
 import type { OAuthTarget } from "./OAuthTarget.ts";
@@ -22,11 +22,12 @@ export interface CompleteAuthorizationInput {
   /**
    * Marks the authorization `id` as used, atomically (e.g. an insert into a
    * table with a unique key, kept until `expiresAt`). Resolves `false` when
-   * it was used before; the code is then not exchanged.
+   * it was used before or `expiresAt` has passed; the code is then not
+   * exchanged.
    */
   readonly consumeState: (id: string, expiresAt: Date) => Promise<boolean>;
   /** The connection row the tokens are bound to, e.g. `{ record: "connection", id }`. */
-  readonly associatedData: AssociatedData;
+  readonly associatedData: ConnectionRow;
   /** Cancels the exchange. */
   readonly signal?: AbortSignal;
 }

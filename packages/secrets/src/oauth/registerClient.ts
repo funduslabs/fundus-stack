@@ -16,8 +16,9 @@ const AUTH_METHODS: readonly OAuthClientAuthMethod[] = ["client_secret_basic", "
 /**
  * Registers a client at the target (RFC 7591) for the code and refresh
  * token grants, with the first authentication method both sides support.
- * The response must keep the redirect URIs, grants and response type the
- * flow needs. The client secret comes back encrypted, bound to the
+ * The response must echo the redirect URIs, keep the code and refresh
+ * grants (when it lists grants) and the code response type, and name an
+ * authentication method the token endpoint accepts. The client secret comes back encrypted, bound to the
  * tenant, issuer and client id. `oauth_target_unsupported` when the target
  * offers no registration or no common authentication method.
  */
@@ -58,11 +59,14 @@ export async function registerClient(
   const method = (registration.token_endpoint_auth_method ?? requested) as OAuthClientAuthMethod;
   const usable =
     AUTH_METHODS.includes(method) &&
+    target.tokenEndpointAuthMethods.includes(method) &&
     (method !== "none") === (registration.client_secret !== undefined) &&
-    (registration.redirect_uris === undefined ||
-      input.redirectUris.every((uri) => registration.redirect_uris?.includes(uri))) &&
-    (registration.grant_types === undefined || registration.grant_types.includes("authorization_code")) &&
-    (registration.response_types === undefined || registration.response_types.includes("code"));
+    registration.redirect_uris !== undefined &&
+    input.redirectUris.every((uri) => registration.redirect_uris?.includes(uri)) &&
+    (registration.grant_types === undefined ||
+      (registration.grant_types.includes("authorization_code") &&
+        registration.grant_types.includes("refresh_token"))) &&
+    (registration.response_types ?? ["code"]).includes("code");
   if (!usable) throw malformed(target.issuer);
   const { client_id: clientId, client_secret: secret, client_secret_expires_at: expiresAt } = registration;
   return {

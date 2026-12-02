@@ -31,7 +31,7 @@ export async function discoverOAuthTarget(
   if (issuer === undefined) {
     const urls =
       challenge.resourceMetadata === undefined
-        ? wellKnownUrlsOf(resourceUrl, "oauth-protected-resource", "root")
+        ? wellKnownUrlsOf(resourceUrl, "oauth-protected-resource", "resource")
         : [challenge.resourceMetadata];
     const parsed = protectedResourceMetadataSchema.safeParse(
       await fetchMetadata(context, urls, input.signal),
@@ -47,8 +47,8 @@ export async function discoverOAuthTarget(
   const issuerUrl = checkOAuthUrl(context, issuer, "issuer");
   if (issuerUrl.search !== "") throw discoveryFailed("The issuer must not hold a query.", issuer);
   const metadataUrls = [
-    ...wellKnownUrlsOf(issuerUrl, "oauth-authorization-server", "appended").slice(0, 1),
-    ...wellKnownUrlsOf(issuerUrl, "openid-configuration", "appended"),
+    ...wellKnownUrlsOf(issuerUrl, "oauth-authorization-server", "issuer").slice(0, 1),
+    ...wellKnownUrlsOf(issuerUrl, "openid-configuration", "issuer"),
   ];
   const parsed = authorizationServerMetadataSchema.safeParse(
     await fetchMetadata(context, metadataUrls, input.signal),
