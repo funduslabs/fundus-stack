@@ -30,6 +30,13 @@ export { formatTraceparent } from "./requests/formatTraceparent.ts";
 export { readBearerToken } from "./requests/readBearerToken.ts";
 export { limitIdleTime } from "./streams/limitIdleTime.ts";
 export type { IdleLimitInput } from "./streams/interfaces/IdleLimitInput.ts";
+
+export { alwaysForbiddenNetworks } from "./egress/alwaysForbiddenNetworks.ts";
+export { createAddressGuard } from "./egress/createAddressGuard.ts";
+export { resolveHostAddresses } from "./egress/resolveHostAddresses.ts";
+export type { AddressGuard } from "./egress/interfaces/AddressGuard.ts";
+export type { AddressGuardInput } from "./egress/interfaces/AddressGuardInput.ts";
+export type { CheckedAgentInput } from "./egress/interfaces/CheckedAgentInput.ts";
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
 export type { HttpApplication } from "./interfaces/HttpApplication.ts";
 export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";
