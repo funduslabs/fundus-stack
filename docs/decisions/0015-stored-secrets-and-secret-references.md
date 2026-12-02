@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-01
-- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02)
+- Amended by: [the Vault provider](#amendment-the-vault-provider) (2026-12-02), [OAuth per person](#amendment-oauth-per-person) (2026-12-02)
 - Builds on: [G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §3.3 (secrets by reference)
 
 ## Context
@@ -92,3 +92,35 @@ and refers to external ones.
   never included, and the provider logs nothing. Redirects are refused so
   the token never reaches another host; plain HTTP is allowed only to
   loopback.
+
+## Amendment: OAuth per person
+
+2026-12-02, FUN-54. `@funduslabs/secrets` runs the OAuth flow a person
+uses to connect to a target system (`createOAuthConnectionClient`), so
+refresh tokens are stored like every other secret.
+
+- **Stateless.** The module returns the target, the client and the grant
+  as plain data with every secret encrypted; persistence, locking and
+  events stay in the product. The pending authorization lives in the
+  `state` itself: the PKCE verifier, issuer, client, redirect URI and
+  expiry, encrypted with associated data `{ tenantId, principalId, use:
+  "oauth_state" }`, so a callback completes only in the session of the
+  person who started it.
+- **Token binding.** Tokens are bound to the product's row plus tenant,
+  principal, issuer, client and token kind (`oauth_access_token`,
+  `oauth_refresh_token`). A registered client's secret is bound to
+  tenant, issuer and client id; a pre-registered client's secret is a
+  secret reference resolved for the tenant.
+- **Restrictive profile.** Authorization code with `S256` PKCE only;
+  servers that do not announce `S256` are refused. Protected Resource
+  Metadata must name the requested resource and server metadata the
+  issuer it was fetched for. `iss` in the response (RFC 9207) is required
+  when announced. Only `Bearer` tokens. HTTPS only (plain HTTP to
+  loopback), no redirects, and an `isAllowedUrl` hook for the product's
+  SSRF policy. A target without resource metadata needs a configured
+  issuer and gets no resource indicator.
+- **Errors.** `invalid_grant` is `oauth_grant_invalid` (the product marks
+  the connection broken); errors carry the OAuth error code, never the
+  target's `error_description` or a token.
+- Out of scope: token exchange (RFC 8693) and ID-JAG (Fundus Cloud,
+  G-0011 §9), refresh tokens kept in the customer's vault.

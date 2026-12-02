@@ -1,0 +1,11 @@
+/**
+ * Where `startAuthorization` sends the person.
+ */
+export interface AuthorizationRequest {
+  /** The authorization URL; redirect the person's browser to it. */
+  readonly url: string;
+  /** The `state` in the URL: encrypted, bound to the person, holding the PKCE verifier. */
+  readonly state: string;
+  /** When the state stops being accepted. */
+  readonly expiresAt: Date;
+}
