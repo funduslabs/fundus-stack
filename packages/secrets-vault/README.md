@@ -51,7 +51,8 @@ const resolver = createSecretResolver([vault]);
   `jwtFile` (default
   `/var/run/secrets/kubernetes.io/serviceaccount/token`) at every login.
   The provider logs in again after 80 % of the token's lifetime, and once
-  more when Vault answers `403`.
+  more when Vault answers `403` with `invalid token` (not on a plain policy
+  denial).
 - **Only listed mounts are read.** A mount is `kv` (KV version 2) or
   `dynamic` (an engine that issues leased secrets on `GET`, such as
   `database` or `aws`).
@@ -94,6 +95,15 @@ too and returns the `lease` with the value, but each call issues another
 secret: read a username and password pair with `readDynamicSecret`, never
 with two `resolve` calls. Nothing renews or revokes leases in the
 background; a lease the caller forgets ends at its TTL.
+
+**Lease ownership.** Only the tenant a lease was issued to may renew or
+revoke it. The provider remembers the leases it issued in memory; a lease
+it does not know (issued by another replica or before a restart) can be
+renewed or revoked only on a path that is the tenant's own through a
+`{tenantId}` prefix. On a path several tenants share, such leases simply
+end at their TTL. A lease's `expiresAt` is never later than the expiry of
+the login token that issued it, because Vault revokes a token's leases
+with the token.
 
 The Vault policy needs `read` on the paths and `update` on
 `sys/leases/renew` and `sys/leases/revoke`.

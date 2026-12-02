@@ -10,6 +10,7 @@ import { z } from "zod";
 import { authorizeLease } from "./authorizeLease.ts";
 import { authorizePath } from "./authorizePath.ts";
 import { createKvCache } from "./createKvCache.ts";
+import { createLeaseBook } from "./createLeaseBook.ts";
 import { createVaultClient } from "./createVaultClient.ts";
 import { encodeVaultPath } from "./encodeVaultPath.ts";
 import { fieldOf } from "./fieldOf.ts";
@@ -55,6 +56,7 @@ const leaseResponseSchema = z.object({
 export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvider {
   const client = createVaultClient(config);
   const cache = createKvCache(config.cacheTtl);
+  const leases = createLeaseBook();
 
   /** Reads a KV v2 secret, from the cache when it is fresh. */
   async function readKv(reference: VaultSecretReference, context: SecretResolveContext): Promise<KvSecret> {
@@ -91,10 +93,10 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
     const parsed = leaseResponseSchema.safeParse(response.body);
     if (!parsed.success) throw unexpectedAnswer(subject);
     const { lease_id: id, lease_duration: seconds, renewable, data } = parsed.data;
-    return {
-      data: stringFieldsOf(data ?? {}),
-      lease: { id, renewable, expiresAt: new Date(Date.now() + seconds * 1000) },
-    };
+    const { tokenExpiresAt } = response;
+    const expiresAt = leaseEnd(seconds, tokenExpiresAt);
+    leases.remember(id, { tenantId: context.tenantId, expiresAt, tokenExpiresAt });
+    return { data: stringFieldsOf(data ?? {}), lease: { id, renewable, expiresAt: new Date(expiresAt) } };
   }
 
   /** Revokes a lease without asking the tenant again. */
@@ -106,6 +108,7 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
       signal,
     });
     if (response.status !== 204 && response.status !== 200) throw vaultErrorOf(response.status, subject);
+    leases.forget(leaseId);
   }
 
   return {
@@ -157,7 +160,9 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
     },
 
     renewLease: async (input, context) => {
-      const subject = authorizeLease(config, context.tenantId, input.leaseId);
+      const issued = leases.find(input.leaseId);
+      const { tenantId } = context;
+      const subject = authorizeLease({ config, tenantId, leaseId: input.leaseId, issued });
       const increment = input.increment === undefined ? {} : { increment: Math.ceil(input.increment / 1000) };
       const response = await client.request({
         method: "PUT",
@@ -175,14 +180,29 @@ export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvi
       const parsed = leaseResponseSchema.safeParse(response.body);
       if (!parsed.success) throw unexpectedAnswer(subject);
       const { lease_id: id, lease_duration: seconds, renewable } = parsed.data;
-      return { id, renewable, expiresAt: new Date(Date.now() + seconds * 1000) };
+      const tokenExpiresAt = issued?.tokenExpiresAt;
+      const expiresAt = leaseEnd(seconds, tokenExpiresAt);
+      if (issued !== undefined) leases.remember(id, { ...issued, expiresAt });
+      return { id, renewable, expiresAt: new Date(expiresAt) };
     },
 
     revokeLease: async (input, context) => {
-      const subject = authorizeLease(config, context.tenantId, input.leaseId);
+      const issued = leases.find(input.leaseId);
+      const { tenantId } = context;
+      const subject = authorizeLease({ config, tenantId, leaseId: input.leaseId, issued });
       await revoke(input.leaseId, subject, context.signal);
     },
   };
+}
+
+/**
+ * When a lease ends (epoch milliseconds): after its duration, but no later
+ * than the token that issued it, because Vault revokes a token's leases
+ * with the token.
+ */
+function leaseEnd(seconds: number, tokenExpiresAt: number | undefined): number {
+  const end = Date.now() + seconds * 1000;
+  return tokenExpiresAt === undefined ? end : Math.min(end, tokenExpiresAt);
 }
 
 /** `invalid_secret_reference` with a message. */

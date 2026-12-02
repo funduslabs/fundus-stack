@@ -69,6 +69,11 @@ beforeAll(async () => {
   await asRoot("PUT", "sys/policies/acl/gateway", { policy: POLICY });
   await asRoot("POST", "sys/auth/approle", { type: "approle" });
   await asRoot("POST", "auth/approle/role/gateway", { token_policies: ["gateway"], token_ttl: "10m" });
+  await asRoot("POST", "auth/approle/role/short", {
+    token_policies: ["gateway"],
+    token_ttl: "20s",
+    token_max_ttl: "20s",
+  });
   roleId = (await asRoot("GET", "auth/approle/role/gateway/role-id")).data.role_id;
   secretId = (await asRoot("POST", "auth/approle/role/gateway/secret-id")).data.secret_id;
 
@@ -200,14 +205,39 @@ describe("dynamic secrets", () => {
     expect(renewed.id).toBe(lease.id);
     expect(renewed.expiresAt.getTime()).toBeGreaterThan(lease.expiresAt.getTime());
 
-    await expect(provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_c" })).rejects.toMatchObject({
-      code: "secret_forbidden",
-    });
+    for (const [other, tenantId] of [
+      [provider, "ten_b"],
+      [provider, "ten_c"],
+      [appRoleProvider(), "ten_a"],
+    ] as const) {
+      await expect(other.revokeLease({ leaseId: lease.id }, { tenantId })).rejects.toMatchObject({
+        code: "secret_forbidden",
+      });
+    }
     await provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_a" });
     expect(await canLogIn(username, password)).toBe(false);
     await expect(provider.renewLease({ leaseId: lease.id }, { tenantId: "ten_a" })).rejects.toMatchObject({
-      code: "secret_lease_invalid",
+      code: "secret_forbidden",
     });
+  });
+
+  it("reports a lease to end no later than the login token that issued it", async () => {
+    const shortRoleId = (await asRoot("GET", "auth/approle/role/short/role-id")).data.role_id;
+    const shortSecretId = (await asRoot("POST", "auth/approle/role/short/secret-id")).data.secret_id;
+    const provider = appRoleProvider({
+      auth: { method: "approle", roleId: shortRoleId, secretId: shortSecretId },
+    });
+    const { lease } = await provider.readDynamicSecret(
+      { mount: "database", path: "creds/readonly" },
+      { tenantId: "ten_a" },
+    );
+    expect(lease.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 20_000);
+    const renewed = await provider.renewLease(
+      { leaseId: lease.id, increment: 5 * 60_000 },
+      { tenantId: "ten_a" },
+    );
+    expect(renewed.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 20_000);
+    await provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_a" });
   });
 
   it("resolves one field of a dynamic secret with its lease", async () => {

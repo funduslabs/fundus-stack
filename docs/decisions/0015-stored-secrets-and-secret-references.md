@@ -76,7 +76,11 @@ and refers to external ones.
   the background. The caller decides the lifetime (per call, per session)
   and renews or revokes the lease. A secret with several fields (a
   database login) is read with `readDynamicSecret`, so all fields share one
-  lease.
+  lease. Only the tenant a lease was issued to may renew or revoke it: the
+  provider remembers issued leases, and accepts an unknown lease only on a
+  path that is the tenant's own through a `{tenantId}` prefix. A lease's
+  reported expiry is capped at the expiry of the login token that issued
+  it.
 - **Errors carry no secrets.** Failures are `FundusError`s naming the
   reference (`secret_not_found`, `secret_field_missing`,
   `secret_forbidden`, `secret_provider_auth_failed`,

@@ -5,29 +5,25 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createVaultSecretProvider, type VaultConfig, vaultConfigSchema } from "./index.ts";
+import type { FakeVaultAnswer } from "./interfaces/FakeVaultAnswer.ts";
+import type { FakeVaultRequest } from "./interfaces/FakeVaultRequest.ts";
 
-/** A request the fake Vault received. */
-interface Received {
-  readonly method: string;
-  readonly url: string;
-  readonly headers: IncomingMessage["headers"];
-  readonly body: unknown;
-}
-
-/** Answers one request of the fake Vault. */
-type Answer = (request: Received) => { status: number; body?: unknown; headers?: Record<string, string> };
-
-let server: Server | undefined;
+/** The fake Vaults of the current test, closed after it. */
+const servers: Server[] = [];
 
 afterEach(async () => {
-  await new Promise((resolve) => server?.close(resolve) ?? resolve(undefined));
-  server = undefined;
+  for (const server of servers.splice(0)) {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 /** Starts a fake Vault on 127.0.0.1 and returns its address and the requests it got. */
-async function fakeVault(answer: Answer): Promise<{ address: string; received: Received[] }> {
-  const received: Received[] = [];
-  server = createServer((request: IncomingMessage, response: ServerResponse) => {
+async function fakeVault(
+  answer: (request: FakeVaultRequest) => FakeVaultAnswer,
+): Promise<{ address: string; received: FakeVaultRequest[] }> {
+  const received: FakeVaultRequest[] = [];
+  const server = createServer((request: IncomingMessage, response: ServerResponse) => {
     let text = "";
     request.on("data", (chunk: Buffer) => (text += chunk.toString()));
     request.on("end", () => {
@@ -38,12 +34,17 @@ async function fakeVault(answer: Answer): Promise<{ address: string; received: R
         body: text === "" ? undefined : JSON.parse(text),
       };
       received.push(entry);
-      const { status, body, headers } = answer(entry);
+      const { status, body, headers, stall } = answer(entry);
       response.writeHead(status, { "Content-Type": "application/json", ...headers });
+      if (stall === true) {
+        response.write("{");
+        return;
+      }
       response.end(body === undefined ? "" : JSON.stringify(body));
     });
   });
-  await new Promise<void>((resolve) => server?.listen(0, "127.0.0.1", resolve));
+  servers.push(server);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return { address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, received };
 }
 
@@ -145,7 +146,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
     expect(read?.headers["x-vault-token"]).toBe("s.k8s");
   });
 
-  it("logs in again once when Vault refuses a token from a login", async () => {
+  it("logs in again once when Vault calls a token from a login invalid", async () => {
     let logins = 0;
     const vault = await fakeVault((request) => {
       if (request.url.startsWith("/v1/auth/")) {
@@ -153,7 +154,10 @@ describe("createVaultSecretProvider against a fake Vault", () => {
         return { status: 200, body: { auth: { client_token: `s.${logins}`, lease_duration: 0 } } };
       }
       return request.headers["x-vault-token"] === "s.1"
-        ? { status: 403, body: { errors: ["permission denied"] } }
+        ? {
+            status: 403,
+            body: { errors: ["2 errors occurred:\n\t* permission denied\n\t* invalid token\n\n"] },
+          }
         : kvAnswer({ a: "b" });
     });
     const provider = createVaultSecretProvider(
@@ -167,6 +171,46 @@ describe("createVaultSecretProvider against a fake Vault", () => {
     await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "b" });
     expect(logins).toBe(2);
     expect(vault.received[0]?.body).toEqual({ role_id: "role", secret_id: "sid" });
+  });
+
+  it("does not log in again on a plain policy denial", async () => {
+    let logins = 0;
+    const vault = await fakeVault((request) => {
+      if (request.url.startsWith("/v1/auth/")) {
+        logins += 1;
+        return { status: 200, body: { auth: { client_token: "s.1", lease_duration: 600 } } };
+      }
+      return { status: 403, body: { errors: ["1 error occurred:\n\t* permission denied\n\n"] } };
+    });
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, { auth: { method: "approle", roleId: "role", secretId: "sid" } }),
+    );
+    await expect(
+      provider.resolve(
+        { scheme: "vault", mount: "secret", path: "fundus/ten_a/x", field: "a" },
+        { tenantId: "ten_a" },
+      ),
+    ).rejects.toMatchObject({ code: "secret_forbidden", status: 403 });
+    expect(logins).toBe(1);
+    expect(vault.received).toHaveLength(2);
+  });
+
+  it("caches KV secrets per tenant until the TTL is over", async () => {
+    let reads = 0;
+    const vault = await fakeVault(() => {
+      reads += 1;
+      return kvAnswer({ a: `v${reads}` }, reads);
+    });
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, { mounts: { secret: { kind: "kv" } }, cacheTtl: "200ms" }),
+    );
+    const reference = { scheme: "vault", mount: "secret", path: "shared", field: "a" } as const;
+    await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v1" });
+    await expect(provider.resolve(reference, { tenantId: "ten_b" })).resolves.toMatchObject({ value: "v2" });
+    await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v1" });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await expect(provider.resolve(reference, { tenantId: "ten_a" })).resolves.toMatchObject({ value: "v3" });
+    expect(reads).toBe(3);
   });
 
   it("checks tenants, mounts and path prefixes before calling Vault", async () => {
@@ -196,35 +240,87 @@ describe("createVaultSecretProvider against a fake Vault", () => {
     expect(vault.received).toHaveLength(0);
   });
 
-  it("guards lease operations by tenant and mount", async () => {
-    const vault = await fakeVault(() => ({ status: 204 }));
+  it("guards lease operations by tenant, mount and path", async () => {
+    const vault = await fakeVault((request) =>
+      request.url === "/v1/sys/leases/renew"
+        ? { status: 400, body: { errors: ["lease not found"] } }
+        : { status: 204 },
+    );
     const provider = createVaultSecretProvider(
       configFor(vault.address, {
-        tenants: ["ten_a"],
-        mounts: { secret: { kind: "kv" }, database: { kind: "dynamic", pathPrefix: "creds/{tenantId}/" } },
+        tenants: ["ten_a", "ten_b"],
+        mounts: {
+          secret: { kind: "kv" },
+          database: { kind: "dynamic", pathPrefix: "creds/{tenantId}/" },
+          aws: { kind: "dynamic" },
+        },
       }),
     );
-    await expect(
-      provider.revokeLease({ leaseId: "database/creds/ten_a/abc" }, { tenantId: "ten_b" }),
-    ).rejects.toMatchObject({
-      code: "secret_forbidden",
-    });
-    await expect(
-      provider.revokeLease({ leaseId: "secret/creds/ten_a/abc" }, { tenantId: "ten_a" }),
-    ).rejects.toMatchObject({
-      code: "secret_forbidden",
-    });
-    await expect(
-      provider.renewLease({ leaseId: "database/creds/../x" }, { tenantId: "ten_a" }),
-    ).rejects.toMatchObject({
-      code: "secret_lease_invalid",
-    });
+    for (const [leaseId, tenantId, code] of [
+      ["database/creds/ten_a/role/abc", "ten_b", "secret_forbidden"],
+      ["database/creds/ten_a/abc", "ten_a", "secret_forbidden"],
+      ["secret/creds/ten_a/role/abc", "ten_a", "secret_forbidden"],
+      ["aws/creds/role/abc", "ten_a", "secret_forbidden"],
+      ["database/creds/../x", "ten_a", "secret_lease_invalid"],
+    ] as const) {
+      await expect(provider.revokeLease({ leaseId }, { tenantId })).rejects.toMatchObject({ code });
+    }
     expect(vault.received).toHaveLength(0);
-    await provider.revokeLease({ leaseId: "database/creds/ten_a/abc" }, { tenantId: "ten_a" });
+    await provider.revokeLease({ leaseId: "database/creds/ten_a/role/abc" }, { tenantId: "ten_a" });
     expect(vault.received[0]).toMatchObject({
       method: "PUT",
       url: "/v1/sys/leases/revoke",
-      body: { lease_id: "database/creds/ten_a/abc" },
+      body: { lease_id: "database/creds/ten_a/role/abc" },
+    });
+    await expect(
+      provider.renewLease({ leaseId: "database/creds/ten_a/role/abc" }, { tenantId: "ten_a" }),
+    ).rejects.toMatchObject({ code: "secret_lease_invalid", status: 409 });
+  });
+
+  it("binds leases on a shared path to the tenant they were issued to and caps them at the token's end", async () => {
+    const vault = await fakeVault((request) => {
+      if (request.url.startsWith("/v1/auth/")) {
+        return { status: 200, body: { auth: { client_token: "s.1", lease_duration: 30 } } };
+      }
+      if (request.url === "/v1/aws/creds/role") {
+        return {
+          status: 200,
+          body: {
+            lease_id: "aws/creds/role/1",
+            lease_duration: 3600,
+            renewable: true,
+            data: { access_key: "k" },
+          },
+        };
+      }
+      if (request.url === "/v1/sys/leases/renew") {
+        return { status: 200, body: { lease_id: "aws/creds/role/1", lease_duration: 3600, renewable: true } };
+      }
+      return { status: 204 };
+    });
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, {
+        auth: { method: "approle", roleId: "role", secretId: "sid" },
+        tenants: ["ten_a", "ten_b"],
+        mounts: { aws: { kind: "dynamic" } },
+      }),
+    );
+    const { lease } = await provider.readDynamicSecret(
+      { mount: "aws", path: "creds/role" },
+      { tenantId: "ten_a" },
+    );
+    expect(lease.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 30_000);
+    await expect(provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_b" })).rejects.toMatchObject({
+      code: "secret_forbidden",
+    });
+    await expect(provider.renewLease({ leaseId: lease.id }, { tenantId: "ten_b" })).rejects.toMatchObject({
+      code: "secret_forbidden",
+    });
+    const renewed = await provider.renewLease({ leaseId: lease.id }, { tenantId: "ten_a" });
+    expect(renewed.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 30_000);
+    await provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_a" });
+    await expect(provider.revokeLease({ leaseId: lease.id }, { tenantId: "ten_a" })).rejects.toMatchObject({
+      code: "secret_forbidden",
     });
   });
 
@@ -275,11 +371,35 @@ describe("createVaultSecretProvider against a fake Vault", () => {
         { tenantId: "ten_a" },
       ),
     ).rejects.toMatchObject({ code: "secret_provider_unavailable" });
+    const stalling = await fakeVault(() => ({ status: 200, stall: true }));
+    const slow = createVaultSecretProvider(
+      configFor(stalling.address, { mounts: { secret: { kind: "kv" } }, timeout: "200ms" }),
+    );
+    await expect(
+      slow.resolve({ scheme: "vault", mount: "secret", path: "x", field: "a" }, { tenantId: "ten_a" }),
+    ).rejects.toMatchObject({ code: "secret_provider_unavailable", details: { timedOut: true } });
     const unreachable = createVaultSecretProvider(
       configFor("http://127.0.0.1:1", { mounts: { secret: { kind: "kv" } } }),
     );
     await expect(
       unreachable.resolve({ scheme: "vault", mount: "secret", path: "x", field: "a" }, { tenantId: "ten_a" }),
     ).rejects.toMatchObject({ code: "secret_provider_unavailable" });
+  });
+
+  it("refuses a token a header cannot carry, without repeating it or the transport error", async () => {
+    const vault = await fakeVault(() => kvAnswer({ a: "b" }));
+    const provider = createVaultSecretProvider(
+      configFor(vault.address, { auth: { method: "token", token: "s.leaked\nX-Injected: 1" } }),
+    );
+    const failure = await provider
+      .resolve(
+        { scheme: "vault", mount: "secret", path: "fundus/ten_a/x", field: "a" },
+        { tenantId: "ten_a" },
+      )
+      .catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: "invalid_config" });
+    expect((failure as Error).cause).toBeUndefined();
+    expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.leaked");
+    expect(vault.received).toHaveLength(0);
   });
 });

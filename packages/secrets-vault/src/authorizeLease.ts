@@ -1,23 +1,32 @@
 import { FundusError } from "@funduslabs/core";
 import { authorizePath } from "./authorizePath.ts";
-import type { VaultConfig } from "./interfaces/VaultConfig.ts";
+import type { AuthorizeLeaseInput } from "./interfaces/AuthorizeLeaseInput.ts";
 import { isVaultSegment } from "./isVaultSegment.ts";
 
 /**
- * Checks that a lease (`<mount>/<path>/<id>`) belongs to a dynamic mount
- * and a path the tenant may read, so one tenant cannot renew or revoke
- * another's leases through the shared Vault login. Returns how to name
- * the lease in errors: its path without the id.
+ * Checks that a tenant may renew or revoke a lease (`<mount>/<path>/<id>`):
+ * its issuing path must be one the tenant may read on a dynamic mount, and
+ * the lease must have been issued to this tenant by this provider. A lease
+ * the provider does not know (another replica, a restart) is accepted only
+ * on a path that is the tenant's own through a `{tenantId}` prefix, since
+ * several tenants may share any other path. Returns how to name the lease
+ * in errors: its path without the id.
  */
-export function authorizeLease(config: VaultConfig, tenantId: string, leaseId: string): string {
+export function authorizeLease(input: AuthorizeLeaseInput): string {
+  const { config, tenantId, leaseId, issued } = input;
   const segments = leaseId.split("/");
   const subject = `${segments.slice(0, -1).join("/")}/…`;
-  const [mount = "", ...path] = segments;
   if (segments.length < 3 || !segments.every(isVaultSegment)) {
     throw new FundusError("secret_lease_invalid", "The lease id is malformed.", { status: 400 });
   }
-  const mountConfig = authorizePath({ config, tenantId, mount, path: path.join("/"), subject });
-  if (mountConfig.kind !== "dynamic") {
+  const [mount = ""] = segments;
+  const path = segments.slice(1, -1).join("/");
+  const mountConfig = authorizePath({ config, tenantId, mount, path, subject });
+  const owned =
+    issued === undefined
+      ? mountConfig.pathPrefix?.includes("{tenantId}") === true
+      : issued.tenantId === tenantId;
+  if (mountConfig.kind !== "dynamic" || !owned) {
     throw new FundusError("secret_forbidden", `The tenant may not manage the lease "${subject}".`, {
       status: 403,
       details: { subject, tenantId },

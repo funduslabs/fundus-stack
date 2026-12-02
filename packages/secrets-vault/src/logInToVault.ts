@@ -42,7 +42,12 @@ export async function logInToVault(config: VaultConfig): Promise<VaultToken> {
     });
   }
   const { client_token: token, lease_duration: seconds } = parsed.data.auth;
-  return seconds === 0 ? { token } : { token, renewAt: startedAt + seconds * 1000 * RENEW_AT_SHARE };
+  if (seconds === 0) return { token };
+  return {
+    token,
+    renewAt: startedAt + seconds * 1000 * RENEW_AT_SHARE,
+    expiresAt: startedAt + seconds * 1000,
+  };
 }
 
 /** The pod's service account token, read anew at every login because Kubernetes rotates it. */

@@ -15,13 +15,13 @@ export function createTokenSource(config: VaultConfig): TokenSource {
     canLogIn: config.auth.method !== "token",
     token: async () => {
       if (current !== undefined && (current.renewAt === undefined || Date.now() < current.renewAt)) {
-        return current.token;
+        return current;
       }
       pending ??= logInToVault(config).finally(() => {
         pending = undefined;
       });
       current = await pending;
-      return current.token;
+      return current;
     },
     discard: (token) => {
       if (current?.token === token) current = undefined;
