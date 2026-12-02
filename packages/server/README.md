@@ -16,7 +16,8 @@ context of the event from the service (`applicationOf`).
 The sections below list the functions. The types next to them are the
 application context (`ServerApplication`, `HttpApplication`, `ServerSettings`,
 `BuildInfo`, `ReadinessCheck`, `RequestFields`, `TraceContext`), the
-idempotency store (`IdempotencyStore`, `IdempotencyRecord`), telemetry
+idempotency store (`IdempotencyStore`, `IdempotencyRecord`), outbound connections
+(`AddressGuard`, `AddressGuardInput`, `CheckedAgentInput`), telemetry
 (`Telemetry`, `TelemetryConfig`), the platform JWT (`PlatformCaller`,
 `PlatformJwtClaims`, `PlatformJwtVerifier`), the JSON:API documents
 (`ResourceDocument`, `CollectionDocument`, `ErrorDocument`, `ListQuery`,
@@ -195,6 +196,36 @@ with a `TimeoutError` and cancels the source only when the source stays
 silent for `idleTimeoutMs`. It reads a chunk only when its reader asks for
 one (backpressure, nothing buffered), and cancelling it, as the server
 does when the client goes away, cancels the source.
+
+## Outbound connections
+
+A service that calls URLs configured by its users (upstream servers, a
+target system's OAuth endpoints) guards those connections against
+server-side request forgery with `createAddressGuard`:
+
+| Export                    | Purpose                                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `alwaysForbiddenNetworks` | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), loopback, `0.0.0.0/8`, `::` |
+| `createAddressGuard`      | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests              |
+| `resolveHostAddresses`    | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                          |
+
+`AddressGuard` has `isForbidden(address)`, `assertHostAllowed(hostname)`
+(IP literals), `lookup` (for `net.connect`: forbidden addresses are removed
+before the connection picks one) and `createAgent({ protocol, ...agentOptions })`,
+an `http.Agent` or `https.Agent` whose every connection is checked on the
+exact address dialled, so DNS rebinding between a check and the connection
+is not possible. A refused connection fails with the `FundusError`
+`outbound_address_forbidden` (`502`). IPv4 written as IPv6 (`::ffff:…`,
+`64:ff9b::…`) is checked as IPv4. Private networks are not refused: a
+product that must reach internal systems leaves them to the customer's
+firewalls. When the forbidden addresses change, create a new guard and new
+agents, so pooled sockets checked against the old list are dropped.
+
+```ts
+const guard = createAddressGuard({ forbidden: await resolveHostAddresses(["postgres", "valkey"]) });
+const agent = guard.createAgent({ protocol: "https:", keepAlive: true });
+https.request(url, { agent }, onResponse);
+```
 
 ## Idempotency stores
 
