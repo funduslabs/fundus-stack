@@ -47,8 +47,13 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     slots: {
       offers: [],
       fills: [
-        { slot: "platform.home.widgets", expose: "./RecentNotes", targetVersion: "^0.0", order: 1 },
-        { slot: "platform.home.widgets", expose: "./NoteAdmin", targetVersion: "^0.0", permission: "manage" },
+        { slot: "platform.home.widgets", expose: "./RecentNotes", targetVersion: platformRange, order: 1 },
+        {
+          slot: "platform.home.widgets",
+          expose: "./NoteAdmin",
+          targetVersion: platformRange,
+          permission: "manage",
+        },
         { slot: "wiki.page.sidebar", expose: "./WikiNotes", targetVersion: "^1.0" },
       ],
     },
