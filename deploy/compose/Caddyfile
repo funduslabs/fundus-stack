@@ -1,0 +1,24 @@
+# The entry point of the compose setup: http://localhost:3000 to the
+# platform replicas.
+{
+	admin off
+	auto_https off
+}
+
+:3000 {
+	reverse_proxy {
+		# Every address of the service `platform`, looked up again every
+		# few seconds, so scaled replicas join and leave by themselves.
+		dynamic a platform 3000 {
+			refresh 5s
+		}
+		lb_policy round_robin
+		# Try another replica while one is (re)starting; only requests that
+		# never reached a replica are retried.
+		lb_try_duration 10s
+		fail_duration 10s
+		# No flush_interval: Caddy flushes event streams and answers of unknown
+		# length at once by itself, and still cancels the request upstream when
+		# the client goes away.
+	}
+}

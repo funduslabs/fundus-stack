@@ -28,7 +28,7 @@ fundusstack/            this repository (public): the platform and the building 
   apps/                 module-platform, service-platform
   packages/             production packages @funduslabs/core, auth, ui, ... (published to GitHub Packages)
   tooling/              development packages @funduslabs/tsconfig, build, testing, ...
-  deploy/               fundus-platform chart, local compose setup
+  deploy/               compose/: the platform for local product development; fundus-platform chart (planned)
 
 fundus-<slug>/          one repository per product, public or private, e.g. fundus-mcp-gateway
   apps/                 module-<slug> (frontend), service-<slug> (backend), shipped as one image
@@ -307,7 +307,9 @@ Every product MUST:
 
 The platform itself is not a package: `apps/module-platform` and
 `apps/service-platform` in this repository, published as the image
-`fundus-platform` and the `fundus-platform` Helm chart.
+`ghcr.io/funduslabs/fundus-platform` ([ADR 0017](./decisions/0017-platform-image.md);
+[`deploy/compose/`](../deploy/compose/README.md) runs it locally) and the
+`fundus-platform` Helm chart (planned).
 
 ## Integration contracts
 

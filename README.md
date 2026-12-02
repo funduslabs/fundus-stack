@@ -30,6 +30,13 @@ a central audit trail, compliance features, additional login methods and SLAs.
 
 More are planned, see [docs/architecture.md](./docs/architecture.md).
 
+## Platform
+
+The platform (`apps/service-platform`) ships as the image
+`ghcr.io/funduslabs/fundus-platform`. To develop a product against it,
+run it locally with [`deploy/compose/`](./deploy/compose/README.md):
+`./generate-env.sh && docker compose up -d` in that folder.
+
 ## Development
 
 Requires Node.js 22.18+ (see `.nvmrc`) and pnpm 10.

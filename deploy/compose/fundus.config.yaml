@@ -1,0 +1,63 @@
+# fundus.config.yaml of the compose setup (ADR G-0011 §3): one tenant on
+# http://localhost:3000 (`single` mode, ADR G-0011 §5.2). Mounted read-only
+# into every platform replica. Secrets are never written here: every
+# `${env:NAME}` comes from the container's environment (compose.yaml, .env).
+platform:
+  logLevel: info
+  tenancy:
+    mode: single
+  # The address of the proxy (FUNDUS_PORT in compose.yaml); invitation links
+  # and the token issuer use it.
+  baseUrl: ${env:FUNDUS_BASE_URL}
+  database:
+    url: ${env:PLATFORM_DATABASE_URL}
+    ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
+  spiceDb:
+    url: http://spicedb:8443
+    presharedKey: ${env:SPICEDB_PRESHARED_KEY}
+  http:
+    # The proxy service (its fixed address in compose.yaml): its
+    # X-Forwarded-For names the client for rate limits and logs.
+    trustedProxies:
+      - 10.89.250.10
+  # Who may sign in on the base host to create the tenant (README: First run).
+  operators:
+    - operator@example.com
+  mail:
+    from: Fundus <no-reply@example.com>
+    smtp:
+      host: mailpit
+      port: 1025
+  mfa:
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
+  valkey:
+    url: redis://valkey:6379
+  webhooks:
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
+  signingKeys:
+    encryptionKeys:
+      active: k1
+      keys:
+        k1: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}
+  # The products of the installation (README: Adding a product). Every
+  # product listed is offered to the tenant, which acquires a license itself.
+  products: []
+  #  - slug: example
+  #    origin: http://host.docker.internal:4000
+  #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
+  #    plans:
+  #      - id: team
+  #        name: Team
+  #        trialDays: 30
+  #        limits:
+  #          seats: 25
+  #    webhooks:
+  #      - url: http://host.docker.internal:4000/webhooks/platform
+  #        eventTypes: ["user.deleted", "license.*"]
+  #        secret: ${env:EXAMPLE_PRODUCT_WEBHOOK_SECRET}

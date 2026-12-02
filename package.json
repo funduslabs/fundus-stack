@@ -18,7 +18,7 @@
     "check": "pnpm check:push && pnpm test:features",
     "check:push": "pnpm openapi:check && pnpm format:check && pnpm lint && pnpm sherif && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm publint",
     "changeset": "changeset",
-    "changeset:version": "changeset version && pnpm format",
+    "changeset:version": "node scripts/addPlatformChangeset.ts && changeset version && pnpm format",
     "release": "scripts/release.sh",
     "format:check": "oxfmt --check",
     "knip": "knip",
