@@ -7,7 +7,7 @@ import { malformedAnswer } from "./malformedAnswer.ts";
  * with a string `id` and an `attributes` object is a malformed answer; the
  * attributes are taken as the generated contract describes them.
  */
-export function toResource<TResource>(value: unknown, reading: ResourceReading): TResource {
+export function toResource<TResource>(service: string, value: unknown, reading: ResourceReading): TResource {
   if (
     !isRecord(value) ||
     value.type !== reading.type ||
@@ -15,7 +15,7 @@ export function toResource<TResource>(value: unknown, reading: ResourceReading):
     value.id === "" ||
     !isRecord(value.attributes)
   ) {
-    throw malformedAnswer(reading.operation);
+    throw malformedAnswer(service, reading.operation);
   }
   return { ...value.attributes, id: value.id } as TResource;
 }

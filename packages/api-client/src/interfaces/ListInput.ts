@@ -2,6 +2,6 @@
 export interface ListInput<TFilter> {
   /** `filter[…]` parameters; list values match any of them. */
   readonly filter?: TFilter;
-  /** Items per request; default the platform's. */
+  /** Items per request; default the service's. */
   readonly pageSize?: number;
 }

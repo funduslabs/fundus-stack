@@ -3,14 +3,17 @@ import type { FetchFunction } from "../interfaces/FetchFunction.ts";
 
 /**
  * Wraps `fetch` so that redirects are refused (a redirect would carry the
- * request body to another origin) and a platform that cannot be reached
+ * request body to another origin) and a service that cannot be reached
  * fails with `FundusError` `unavailable` (`503`) instead of a bare
  * `TypeError`. A `FundusError` of the `fetch` itself (the module's
  * `usePlatform().fetch` throws error answers as one) keeps its code,
  * status and details, also when it comes from another copy of
  * `@funduslabs/core` (the host's, in a federated remote).
  */
-export function reachPlatform(fetchFunction: FetchFunction = (request) => fetch(request)): FetchFunction {
+export function reachService(
+  service: string,
+  fetchFunction: FetchFunction = (request) => fetch(request),
+): FetchFunction {
   return async (request) => {
     try {
       return await fetchFunction(new Request(request, { redirect: "error" }));
@@ -25,7 +28,7 @@ export function reachPlatform(fetchFunction: FetchFunction = (request) => fetch(
       }
       throw new FundusError(
         "unavailable",
-        `The platform could not be reached at ${new URL(request.url).origin} without a redirect.`,
+        `The ${service} could not be reached at ${new URL(request.url).origin} without a redirect.`,
         { status: 503, cause: error },
       );
     }

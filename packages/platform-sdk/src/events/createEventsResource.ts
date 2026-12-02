@@ -1,8 +1,6 @@
 import { FundusError } from "@funduslabs/core";
-import { answerOf } from "../http/answerOf.ts";
 import { createTransportFetch } from "../http/createTransportFetch.ts";
-import { malformedAnswer } from "../http/malformedAnswer.ts";
-import { toPlatformError } from "../http/toPlatformError.ts";
+import { answerOf, malformedAnswer, toPlatformError } from "../http/platformJsonApi.ts";
 import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";
 import type { EventsResource } from "../interfaces/EventsResource.ts";
 import type { EventsResourceInput } from "../interfaces/EventsResourceInput.ts";

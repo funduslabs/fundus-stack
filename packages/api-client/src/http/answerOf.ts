@@ -5,12 +5,12 @@ import { FundusError } from "@funduslabs/core";
  * is not JSON (an HTML page of a proxy, say) into `FundusError` `internal`
  * (`502`) instead of a bare `SyntaxError`.
  */
-export async function answerOf<TAnswer>(request: Promise<TAnswer>): Promise<TAnswer> {
+export async function answerOf<TAnswer>(service: string, request: Promise<TAnswer>): Promise<TAnswer> {
   try {
     return await request;
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
-    throw new FundusError("internal", "The platform answered with a body that is not JSON.", {
+    throw new FundusError("internal", `The ${service} answered with a body that is not JSON.`, {
       status: 502,
       cause: error,
     });

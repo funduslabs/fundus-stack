@@ -1,4 +1,4 @@
-import type { FetchFunction } from "./FetchFunction.ts";
+import type { FetchFunction } from "@funduslabs/api-client";
 
 /** How a product gets its credentials (`createProductCredentials`). */
 export interface ProductCredentialsInput {

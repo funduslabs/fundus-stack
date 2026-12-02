@@ -3,7 +3,10 @@
 The client of the Fundus platform API for products ([ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §5, §6, §11):
 hand-written and domain-shaped, on types generated with `openapi-typescript`
 from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
-requests made with `openapi-fetch`. Errors are `FundusError`s.
+requests made with `openapi-fetch`. Errors are `FundusError`s. The
+JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
+is [`@funduslabs/api-client`](../api-client/README.md); the types and
+`moduleFetch` it shares are re-exported here.
 
 | Export                                | Purpose                                                                                    |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |

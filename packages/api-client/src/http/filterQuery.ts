@@ -2,12 +2,12 @@ import { FundusError } from "@funduslabs/core";
 
 /**
  * The `filter[…]` parameters of a list: list values joined with commas,
- * which the platform matches as "any of", `null` written as `null`, and a
- * string (`search`) as it is unless it is blank. A list value that is blank (the platform
- * drops it, which may lift the filter) or holds a comma itself would change
- * the filter, so it is refused, and so is an empty list. Names are the
- * typed filter keys of each resource; one that is not a plain name is
- * refused too.
+ * which the service matches as "any of", `null` written as `null`, and a
+ * string (`search`) as it is unless it is blank. A list value that is blank
+ * (the service drops it, which may lift the filter) or holds a comma itself
+ * would change the filter, so it is refused, and so is an empty list.
+ * Names are the typed filter keys of each resource; one that is not a
+ * plain name is refused too.
  */
 export function filterQuery(filter: object | undefined): Record<string, string> {
   const query: Record<string, string> = {};

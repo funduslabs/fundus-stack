@@ -39,6 +39,7 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
+    "@funduslabs/api-client": "workspace:^",
     "@funduslabs/core": "workspace:^",
     "openapi-fetch": "catalog:"
   },

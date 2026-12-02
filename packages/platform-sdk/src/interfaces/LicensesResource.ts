@@ -1,8 +1,6 @@
+import type { ListOperations, RequestOptions, SortedListInput } from "@funduslabs/api-client";
 import type { License } from "./License.ts";
 import type { LicenseFilter } from "./LicenseFilter.ts";
-import type { ListOperations } from "./ListOperations.ts";
-import type { RequestOptions } from "./RequestOptions.ts";
-import type { SortedListInput } from "./SortedListInput.ts";
 
 /**
  * The product licenses of the organisation, `/organization/licenses`

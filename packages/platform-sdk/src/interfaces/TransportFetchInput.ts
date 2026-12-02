@@ -1,4 +1,4 @@
-import type { FetchFunction } from "./FetchFunction.ts";
+import type { FetchFunction } from "@funduslabs/api-client";
 import type { ClientTransport } from "./ClientTransport.ts";
 
 /** Input of `createTransportFetch`. */

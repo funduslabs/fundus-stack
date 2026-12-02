@@ -1,5 +1,5 @@
+import type { ListInput } from "@funduslabs/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { ListInput } from "../interfaces/ListInput.ts";
 import type { Permission } from "../interfaces/Permission.ts";
 import type { PermissionFilter } from "../interfaces/PermissionFilter.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";

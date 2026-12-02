@@ -1,6 +1,6 @@
+import { readRetryAfter } from "@funduslabs/api-client";
 import { FundusError, type FundusErrorCode } from "@funduslabs/core";
-import { readRetryAfter } from "../http/readRetryAfter.ts";
-import { toPlatformError } from "../http/toPlatformError.ts";
+import { toPlatformError } from "../http/platformJsonApi.ts";
 
 /** `FundusError` codes of the OAuth errors of a client credentials grant. */
 const CODE_BY_OAUTH_ERROR: Readonly<Record<string, FundusErrorCode>> = {

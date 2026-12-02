@@ -1,5 +1,5 @@
+import type { RequestOptions } from "@funduslabs/api-client";
 import type { PlatformClient } from "../../interfaces/PlatformClient.ts";
-import type { RequestOptions } from "../../interfaces/RequestOptions.ts";
 
 /** What `usePlatformItem` reads. */
 export interface PlatformItemQuery<TItem> {

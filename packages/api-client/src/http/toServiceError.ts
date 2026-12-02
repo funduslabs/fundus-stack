@@ -13,19 +13,19 @@ const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
 };
 
 /**
- * Maps an error answer of the platform to `FundusError`: the `code` and
+ * Maps an error answer of a service to `FundusError`: the `code` and
  * `detail` of the first JSON:API error object, the HTTP status, and in
  * `details` every error (`errors`, the shape `@funduslabs/server` writes
  * back) and `Retry-After` in seconds (`retryAfter`).
  */
-export function toPlatformError(response: Response, body: unknown): FundusError {
+export function toServiceError(service: string, response: Response, body: unknown): FundusError {
   const errors = readErrorObjects(body);
   const first = errors[0];
   const code = typeof first?.code === "string" ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
   const message =
     textOf(first?.detail) ??
     textOf(first?.title) ??
-    `The platform answered ${response.status} to ${response.url}.`;
+    `The ${service} answered ${response.status} to ${response.url}.`;
   return new FundusError(code, message, {
     status: response.status,
     details: {

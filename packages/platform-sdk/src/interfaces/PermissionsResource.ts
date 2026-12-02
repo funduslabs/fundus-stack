@@ -1,12 +1,9 @@
+import type { ListInput, ListOperations, PageCursor, RequestOptions } from "@funduslabs/api-client";
 import type { Assignee } from "./Assignee.ts";
-import type { ListInput } from "./ListInput.ts";
-import type { ListOperations } from "./ListOperations.ts";
-import type { PageCursor } from "./PageCursor.ts";
 import type { PageSizeInput } from "./PageSizeInput.ts";
 import type { Permission } from "./Permission.ts";
 import type { PermissionFilter } from "./PermissionFilter.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
-import type { RequestOptions } from "./RequestOptions.ts";
 
 /** The permissions of the platform and the licensed products, `/organization/permissions`. */
 export interface PermissionsResource extends ListOperations<ListInput<PermissionFilter>, Permission> {

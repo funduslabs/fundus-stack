@@ -1,5 +1,5 @@
+import type { SortedListInput } from "@funduslabs/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { SortedListInput } from "../interfaces/SortedListInput.ts";
 import type { Team } from "../interfaces/Team.ts";
 import type { TeamFilter } from "../interfaces/TeamFilter.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";

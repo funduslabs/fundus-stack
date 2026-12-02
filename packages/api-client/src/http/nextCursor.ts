@@ -6,12 +6,18 @@ import { malformedAnswer } from "./malformedAnswer.ts";
  * page. A next link that is no URL or has not exactly one non-blank cursor
  * is a malformed answer.
  */
-export function nextCursor(link: string | null | undefined, operation: string): string | undefined {
+export function nextCursor(
+  service: string,
+  link: string | null | undefined,
+  operation: string,
+): string | undefined {
   if (link === null || link === undefined) return undefined;
-  const cursors = URL.canParse(link, "http://platform.invalid")
-    ? new URL(link, "http://platform.invalid").searchParams.getAll("page[after]")
+  const cursors = URL.canParse(link, "http://service.invalid")
+    ? new URL(link, "http://service.invalid").searchParams.getAll("page[after]")
     : [];
   const [cursor] = cursors;
-  if (cursors.length !== 1 || cursor === undefined || cursor.trim() === "") throw malformedAnswer(operation);
+  if (cursors.length !== 1 || cursor === undefined || cursor.trim() === "") {
+    throw malformedAnswer(service, operation);
+  }
   return cursor;
 }
