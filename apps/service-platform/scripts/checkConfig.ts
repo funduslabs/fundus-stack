@@ -1,6 +1,6 @@
 /**
  * @file Checks a `fundus.config.yaml` against the platform's schema without
- * its secrets (ADR 0018): `node scripts/checkConfig.ts <file> [NAME,…]`.
+ * its secrets (ADR 0019): `node scripts/checkConfig.ts <file> [NAME,…]`.
  * The optional list names the environment variables the deployment
  * provides; a `${env:NAME}` reference outside it fails, so a misspelled
  * reference is found before a container starts. References not set in this

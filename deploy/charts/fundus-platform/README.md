@@ -5,7 +5,7 @@ The Fundus platform on Kubernetes: the image `fundus-platform`
 with several replicas, its `fundus.config.yaml`, and, for evaluation,
 PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts `fundus-<slug>`
 depend on it ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
-§2.3). Decisions: [ADR 0018](../../../docs/decisions/0018-platform-helm-chart.md).
+§2.3). Decisions: [ADR 0019](../../../docs/decisions/0019-platform-helm-chart.md).
 
 | Resource                               | What it is                                                                                |
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ addresses of the Ingress controller, so rate limits and logs see the
 client. It takes exact addresses for now; while the controller's addresses
 change, the platform counts every client as the controller, so raise
 `config.platform.rateLimits.requestsPerClient` accordingly
-([ADR 0018](../../../docs/decisions/0018-platform-helm-chart.md)).
+([ADR 0019](../../../docs/decisions/0019-platform-helm-chart.md)).
 
 ## Secrets
 

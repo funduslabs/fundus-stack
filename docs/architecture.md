@@ -320,7 +320,7 @@ The platform itself is not a package: `apps/module-platform` and
 `ghcr.io/funduslabs/fundus-platform` ([ADR 0017](./decisions/0017-platform-image.md);
 [`deploy/compose/`](../deploy/compose/README.md) runs it locally) and the
 Helm chart `oci://ghcr.io/funduslabs/charts/fundus-platform`
-([ADR 0018](./decisions/0018-platform-helm-chart.md),
+([ADR 0019](./decisions/0019-platform-helm-chart.md),
 [`deploy/charts/fundus-platform/`](../deploy/charts/fundus-platform/README.md)),
 which product charts depend on.
 

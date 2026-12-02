@@ -7,7 +7,7 @@ description: >-
 type: application
 # Both follow apps/service-platform/package.json: `pnpm changeset:version`
 # sets them (scripts/syncChartVersion.ts), and the release workflow publishes
-# the chart with the image of the same version (ADR 0018).
+# the chart with the image of the same version (ADR 0019).
 version: 0.2.0
 appVersion: "0.2.0"
 kubeVersion: ">=1.29.0-0"

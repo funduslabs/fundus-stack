@@ -148,7 +148,7 @@ jobs:
             --tag "$IMAGE:latest" \
             "$IMAGE:${{ steps.version.outputs.version }}"
 
-  # The chart fundus-platform (ADR 0018): published with the image of the
+  # The chart fundus-platform (ADR 0019): published with the image of the
   # same version, as an OCI artifact next to it, private like the image.
   platform-chart:
     needs: platform-image

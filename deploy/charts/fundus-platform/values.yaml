@@ -1,5 +1,5 @@
 # Values of the fundus-platform chart. README.md describes every key; ADR
-# 0018 the decisions behind them. The defaults are for production: the
+# 0019 the decisions behind them. The defaults are for production: the
 # operator brings PostgreSQL, SpiceDB and Valkey and a Secret with the
 # platform's secrets. ci/evaluation-values.yaml runs everything in the
 # cluster instead.
@@ -201,7 +201,7 @@ terminationGracePeriodSeconds: 30
 networkPolicy:
   enabled: true
 
-# Bundled services for evaluation (ADR 0018): single instances without high
+# Bundled services for evaluation (ADR 0019): single instances without high
 # availability or backups. Production installations bring their own
 # (README: External services).
 postgresql:

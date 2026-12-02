@@ -22,8 +22,8 @@ the [workspace repository](https://github.com/funduslabs/workspace/blob/main/doc
 | 0016 | [The product outbox in @funduslabs/events-server](./0016-product-outbox.md)                          | accepted                          |
 | 0017 | [The image fundus-platform and its release](./0017-platform-image.md)                                | accepted                          |
 | 0018 | [The JSON:API client core in @funduslabs/api-client](./0018-jsonapi-client-core.md)                  | accepted                          |
-| 0018 | [The Helm chart fundus-platform](./0018-platform-helm-chart.md)                                      | accepted                          |
+| 0019 | [The Helm chart fundus-platform](./0019-platform-helm-chart.md)                                      | accepted                          |
 
 Moved to the workspace (stubs keep the old links working): 0001 → G-0001,
 0002 → G-0002, 0004 → G-0004, 0005 → G-0005, 0006 → G-0006, 0008 → G-0008.
-The next local number is 0019.
+The next local number is 0020.

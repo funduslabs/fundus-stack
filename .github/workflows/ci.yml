@@ -67,7 +67,7 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  # The chart fundus-platform (ADR 0018): linted, the production-like values
+  # The chart fundus-platform (ADR 0019): linted, the production-like values
   # validated by the API server, and the evaluation values installed on kind
   # with the image built from this checkout, upgraded, and smoke-tested.
   chart:
