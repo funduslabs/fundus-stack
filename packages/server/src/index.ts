@@ -33,10 +33,13 @@ export type { IdleLimitInput } from "./streams/interfaces/IdleLimitInput.ts";
 
 export { alwaysForbiddenNetworks } from "./egress/alwaysForbiddenNetworks.ts";
 export { createAddressGuard } from "./egress/createAddressGuard.ts";
+export { createProtectedAddressGuard } from "./egress/createProtectedAddressGuard.ts";
 export { resolveHostAddresses } from "./egress/resolveHostAddresses.ts";
 export type { AddressGuard } from "./egress/interfaces/AddressGuard.ts";
 export type { AddressGuardInput } from "./egress/interfaces/AddressGuardInput.ts";
 export type { CheckedAgentInput } from "./egress/interfaces/CheckedAgentInput.ts";
+export type { ProtectedAddressGuard } from "./egress/interfaces/ProtectedAddressGuard.ts";
+export type { ProtectedAddressGuardInput } from "./egress/interfaces/ProtectedAddressGuardInput.ts";
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
 export type { HttpApplication } from "./interfaces/HttpApplication.ts";
 export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";

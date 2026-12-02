@@ -15,5 +15,5 @@ export async function resolveHostAddresses(hosts: readonly string[]): Promise<st
       return (await lookup(host, { all: true })).map((entry) => entry.address);
     }),
   );
-  return [...new Set(resolved.flat())].sort();
+  return [...new Set(resolved.flat())].toSorted();
 }
