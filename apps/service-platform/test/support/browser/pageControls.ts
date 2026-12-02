@@ -41,9 +41,7 @@ export function pressablesOf(page: HostPage, name: string, inDialog = false): HT
     ? [...document.querySelectorAll("[role=dialog], [role=alertdialog]")].at(-1)
     : document;
   if (scope === undefined) return [];
-  return [...scope.querySelectorAll<HTMLElement>(PRESSABLE)].filter(
-    (element) => nameOf(element) === name || element.textContent?.trim() === name,
-  );
+  return [...scope.querySelectorAll<HTMLElement>(PRESSABLE)].filter((element) => nameOf(element) === name);
 }
 
 /** Waits until `find` finds something on the page; fails with the page's text and errors. */

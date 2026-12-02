@@ -363,9 +363,55 @@ describe("a user", () => {
     expect(screen.queryByText("Authenticator apps")).toBeNull();
   });
 
+  it("requests nothing for an id that is not a user id", async () => {
+    const { received } = await renderPage({
+      path: "/organization/users/usr_bob%2F..%2Fusr_ada",
+      permissions: ADMIN,
+      answers: { [`GET ${API}/users/usr_ada`]: { status: 200, body: { data: user("usr_ada") } } },
+    });
+    expect(await screen.findByRole("heading", { level: 1, name: "User not found" })).toBeTruthy();
+    expect(received.some((request) => request.path.startsWith(`${API}/users/`))).toBe(false);
+  });
+
   it("is not found when the platform does not show it", async () => {
     await renderPage({ path: "/organization/users/usr_x", permissions: ADMIN, answers: {} });
     expect(await screen.findByRole("heading", { level: 1, name: "User not found" })).toBeTruthy();
+  });
+});
+
+describe("pages of a collection", () => {
+  it("reads the next page of the same collection and ignores a link elsewhere", async () => {
+    const page = (id: string, next: string | null) => ({
+      status: 200,
+      body: {
+        data: [
+          {
+            ...invitationsList.data[0],
+            id,
+            attributes: { ...invitationsList.data[0]!.attributes, email: `${id}@acme.test` },
+          },
+        ],
+        links: { next },
+      },
+    });
+    const { received } = await renderPage({
+      path: "/organization/users",
+      permissions: ADMIN,
+      answers: {
+        [`GET ${API}/users`]: { status: 200, body: usersList },
+        [`GET ${API}/invitations`]: (request) =>
+          request.path.includes("page%5Bafter%5D=c1")
+            ? page("inv_2", `${API}/users?page[after]=c2`)
+            : page("inv_1", `${API}/invitations?page[after]=c1&filter[status]=accepted`),
+      },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Show more invitations" }));
+    expect(await screen.findByText("inv_2@acme.test")).toBeTruthy();
+    expect(screen.getByText("inv_1@acme.test")).toBeTruthy();
+    const second = received.find((request) => request.path.includes("page%5Bafter%5D=c1"));
+    // The filter and sort of the first request, not those of the link.
+    expect(second?.path).toContain("filter%5Bstatus%5D=pending");
+    expect(screen.queryByRole("button", { name: "Show more invitations" })).toBeNull();
   });
 });
 

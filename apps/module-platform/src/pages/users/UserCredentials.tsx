@@ -273,11 +273,11 @@ function CredentialSection<TAttributes>({
   actions,
 }: CredentialSectionProps<TAttributes>) {
   const { i18n } = useHost();
-  if (query.isError && isHidden(query.error)) return null;
   const items = query.data?.pages.flatMap((page) => page.data) ?? [];
+  if (query.isError && items.length === 0 && isHidden(query.error)) return null;
   return (
     <PageSection title={title} description={description} actions={items.length > 0 ? actions : undefined}>
-      {query.isError ? (
+      {query.isError && items.length === 0 ? (
         <Alert tone="danger">{errorText(i18n, query.error)}</Alert>
       ) : items.length === 0 ? (
         <p className="text-fg-muted">{query.isPending ? i18n.t("common.loading") : empty}</p>
@@ -307,6 +307,11 @@ function CredentialSection<TAttributes>({
             </TableBody>
           </Table>
         </div>
+      )}
+      {query.isFetchNextPageError && (
+        <Alert tone="danger" className="mt-3">
+          {errorText(i18n, query.error)}
+        </Alert>
       )}
       {query.hasNextPage && (
         <Button

@@ -101,7 +101,7 @@ export function UsersPage() {
     },
   ];
 
-  if (users.isError && isHidden(users.error)) {
+  if (users.isError && rows.length === 0 && isHidden(users.error)) {
     return (
       <Page>
         <PageHeader title={i18n.t("users.title")} />
@@ -146,7 +146,7 @@ export function UsersPage() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        {users.isError ? (
+        {users.isError && rows.length === 0 ? (
           <Alert tone="danger" className="m-5">
             {errorText(i18n, users.error)}
           </Alert>
@@ -169,6 +169,11 @@ export function UsersPage() {
               />
             }
           />
+        )}
+        {users.isFetchNextPageError && (
+          <Alert tone="danger" className="m-5">
+            {errorText(i18n, users.error)}
+          </Alert>
         )}
         {users.hasNextPage && (
           <div className="flex justify-center border-t border-border-subtle px-5 py-3">

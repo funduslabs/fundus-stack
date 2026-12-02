@@ -50,6 +50,9 @@ export function OrganizationSettingsPage() {
   const organization = useQuery({
     queryKey: key("organization"),
     queryFn: ({ signal }) => readDocument<OrganizationAttributes>(fetch, ORGANIZATION, signal),
+    // Read once: a background refetch would start the form again and drop a draft.
+    staleTime: Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: false,
   });
   return (
     <Page>

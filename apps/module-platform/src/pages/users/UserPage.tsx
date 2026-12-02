@@ -1,3 +1,5 @@
+import { FundusError } from "@funduslabs/core";
+import type { PlatformFetch } from "@funduslabs/module-sdk";
 import type { User } from "@funduslabs/platform-sdk";
 import {
   Alert,
@@ -34,6 +36,17 @@ type UserAttributes = Omit<User, "id">;
 
 const USERS = "/api/platform/v1/organization/users";
 
+/** The form of a user id; anything else is not requested, so a path cannot name another resource. */
+const USER_ID = /^usr_[0-9a-z]{1,64}$/u;
+
+/** One user by id with its `ETag`; an id of another form or an answer for another id is not found. */
+async function readUser(fetch: PlatformFetch, userId: string, signal: AbortSignal) {
+  if (!USER_ID.test(userId)) throw new FundusError("not_found", "No such user.");
+  const user = await readDocument<UserAttributes>(fetch, `${USERS}/${userId}`, signal);
+  if (user.data.id !== userId) throw new FundusError("not_found", "No such user.");
+  return user;
+}
+
 /**
  * One user of the organisation (`platform.view_directory`): the profile,
  * and with `platform.manage_users` deactivating, reactivating and deleting
@@ -50,24 +63,25 @@ export function UserPage() {
   const canManage = session.permissions.includes("platform.manage_users");
   const user = useQuery({
     queryKey: key("users", userId, "document"),
-    queryFn: ({ signal }) => readDocument<UserAttributes>(fetch, `${USERS}/${userId}`, signal),
+    queryFn: ({ signal }) => readUser(fetch, userId, signal),
     retry: (failures, error) => !isHidden(error) && failures < 2,
   });
   const name = user.data?.data.attributes.displayName ?? userId;
   const refresh = () => queryClient.invalidateQueries({ queryKey: key("users") });
   const setStatus = useMutation({
-    mutationFn: (status: "active" | "deactivated") =>
+    // The ETag of the user the admin saw when deciding.
+    mutationFn: ({ status, etag }: { status: "active" | "deactivated"; etag: string | undefined }) =>
       writeDocument(fetch, "PATCH", `${USERS}/${userId}`, {
         body: { data: { type: "users", id: userId, attributes: { status } } },
-        etag: user.data?.etag,
+        etag,
       }),
-    onSuccess: (_, status) =>
+    onSuccess: (_, { status }) =>
       toast.success(i18n.t(status === "active" ? "user.reactivated" : "user.deactivated", { name })),
     onError: (error) => toast.error(errorText(i18n, error)),
     onSettled: refresh,
   });
   const remove = useMutation({
-    mutationFn: () => writeDocument(fetch, "DELETE", `${USERS}/${userId}`, { etag: user.data?.etag }),
+    mutationFn: (etag: string | undefined) => writeDocument(fetch, "DELETE", `${USERS}/${userId}`, { etag }),
     onSuccess: async () => {
       toast.success(i18n.t("user.deleted", { name }));
       queryClient.removeQueries({ queryKey: key("users", userId) });
@@ -141,12 +155,15 @@ export function UserPage() {
             title={i18n.t("user.deactivateTitle", { name })}
             description={i18n.t("user.deactivateDescription")}
             confirm={i18n.t("user.deactivate")}
-            onConfirm={() => setStatus.mutate("deactivated")}
+            onConfirm={() => setStatus.mutate({ status: "deactivated", etag: user.data.etag })}
           >
             {i18n.t("user.deactivate")}
           </ConfirmButton>
         ) : (
-          <Button disabled={busy} onClick={() => setStatus.mutate("active")}>
+          <Button
+            disabled={busy}
+            onClick={() => setStatus.mutate({ status: "active", etag: user.data.etag })}
+          >
             {i18n.t("user.reactivate")}
           </Button>
         )}
@@ -157,7 +174,7 @@ export function UserPage() {
           title={i18n.t("user.deleteTitle", { name })}
           description={i18n.t("user.deleteDescription")}
           confirm={i18n.t("user.delete")}
-          onConfirm={() => remove.mutate()}
+          onConfirm={() => remove.mutate(user.data.etag)}
         >
           {i18n.t("user.delete")}
         </ConfirmButton>

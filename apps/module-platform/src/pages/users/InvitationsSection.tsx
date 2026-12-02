@@ -51,6 +51,8 @@ export function InvitationsSection() {
       writeDocument(fetch, "POST", `${INVITATIONS}/${id}/resend`, { idempotent: true }),
     onSuccess: (_, id) => toast.success(i18n.t("invitations.resent", { email: emailOf(id) })),
     onError: (error) => toast.error(errorText(i18n, error)),
+    // Resending sends a new link with a new expiry.
+    onSettled: refresh,
   });
   const revoke = useMutation({
     // The list carries no ETag; the invitation's own answer does.
@@ -66,10 +68,10 @@ export function InvitationsSection() {
     onSettled: refresh,
   });
 
-  if (invitations.isError && isHidden(invitations.error)) return null;
+  if (invitations.isError && rows.length === 0 && isHidden(invitations.error)) return null;
   return (
     <PageSection title={i18n.t("invitations.title")} description={i18n.t("invitations.description")}>
-      {invitations.isError ? (
+      {invitations.isError && rows.length === 0 ? (
         <Alert tone="danger">{errorText(i18n, invitations.error)}</Alert>
       ) : rows.length === 0 ? (
         <p className="text-fg-muted">
@@ -128,6 +130,11 @@ export function InvitationsSection() {
             </TableBody>
           </Table>
         </div>
+      )}
+      {invitations.isFetchNextPageError && (
+        <Alert tone="danger" className="mt-3">
+          {errorText(i18n, invitations.error)}
+        </Alert>
       )}
       {invitations.hasNextPage && (
         <Button

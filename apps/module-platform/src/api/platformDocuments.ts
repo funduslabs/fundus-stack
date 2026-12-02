@@ -44,7 +44,7 @@ export async function readCollection<TAttributes>(
     links?: { next?: string | null };
   };
   const next = body.links?.next ?? undefined;
-  return { data: body.data, next: next === undefined ? undefined : pathOf(next) };
+  return { data: body.data, next: next === undefined ? undefined : nextPathOf(path, next) };
 }
 
 /** Options of a write. */
@@ -81,8 +81,19 @@ export async function writeDocument<TAttributes = unknown>(
   return { data: body.data, etag: response.headers.get("etag") ?? undefined };
 }
 
-/** The path and query of a link the platform gave, on the page's origin. */
-function pathOf(link: string): string {
-  const url = new URL(link, globalThis.location.origin);
-  return `${url.pathname}${url.search}`;
+/**
+ * The next page of the collection at `path`: the `page[after]` cursor of
+ * the platform's link on the same collection, with the filter and sort of
+ * the first request. A link elsewhere, or without a new cursor, ends the
+ * collection.
+ */
+function nextPathOf(path: string, link: string): string | undefined {
+  const origin = globalThis.location.origin;
+  const current = new URL(path, origin);
+  const next = new URL(link, origin);
+  const after = next.searchParams.get("page[after]");
+  if (next.origin !== origin || next.pathname !== current.pathname) return undefined;
+  if (after === null || after === "" || after === current.searchParams.get("page[after]")) return undefined;
+  current.searchParams.set("page[after]", after);
+  return `${current.pathname}${current.search}`;
 }

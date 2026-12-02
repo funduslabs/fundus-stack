@@ -74,7 +74,7 @@ Feature: Admins manage users, invitations and the organization in the console
     Given an organization "globex" that requires MFA with the owner "dave"
     And the organization "globex" has the member "erin"
     When "dave" opens "/organization/users/{erin.id}" of tenant "globex" in the browser
-    And I press "Reset" on the page
+    And I press "Reset the authenticator app Test authenticator" on the page
     And I press "Reset" in the dialog on the page
     Then the page shows "Authenticator app of erin reset"
     And the page shows "No authenticator app set up."

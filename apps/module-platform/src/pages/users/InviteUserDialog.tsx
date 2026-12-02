@@ -14,7 +14,7 @@ import {
 } from "@funduslabs/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { errorText } from "../../api/errorText.ts";
 import { writeDocument } from "../../api/platformDocuments.ts";
 import { useScopedQueryKey } from "../../api/useScopedQueryKey.ts";
@@ -32,6 +32,7 @@ export function InviteUserDialog() {
   const key = useScopedQueryKey();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const invite = useMutation({
     mutationFn: (address: string) =>
       writeDocument(fetch, "POST", "/api/platform/v1/organization/invitations", {
@@ -46,6 +47,10 @@ export function InviteUserDialog() {
       await queryClient.invalidateQueries({ queryKey: key("invitations") });
     },
   });
+  // A refusal is shown at the field; focusing it lets screen readers announce it.
+  useEffect(() => {
+    if (invite.isError) input.current?.focus();
+  }, [invite.isError]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     invite.mutate(email.trim());
@@ -54,6 +59,8 @@ export function InviteUserDialog() {
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        // A submitted invitation stays attached to its dialog until the platform answers.
+        if (invite.isPending) return;
         setOpen(next);
         if (!next) invite.reset();
       }}
@@ -76,6 +83,7 @@ export function InviteUserDialog() {
               error={invite.isError ? errorText(i18n, invite.error) : undefined}
             >
               <Input
+                ref={input}
                 type="email"
                 autoComplete="off"
                 value={email}
@@ -84,7 +92,7 @@ export function InviteUserDialog() {
             </Field>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" disabled={invite.isPending} onClick={() => setOpen(false)}>
               {i18n.t("common.cancel")}
             </Button>
             <Button type="submit" variant="primary" disabled={invite.isPending || email.trim() === ""}>
