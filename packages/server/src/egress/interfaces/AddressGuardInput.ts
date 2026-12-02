@@ -12,4 +12,10 @@ export interface AddressGuardInput {
    * `alwaysForbiddenNetworks` stays refused.
    */
   readonly allowLoopback?: boolean;
+  /**
+   * Network-specific NAT64 prefixes of the installation, as `/96` networks
+   * (`2001:db8:64::/96`). An address in one is checked as the IPv4 address
+   * in its low 32 bits, like the well-known prefix `64:ff9b::/96`.
+   */
+  readonly nat64Prefixes?: readonly string[];
 }

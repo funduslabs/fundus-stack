@@ -1,0 +1,103 @@
+import { BlockList, isIP } from "node:net";
+import { FundusError } from "@funduslabs/core";
+import { createAddressGuard } from "./createAddressGuard.ts";
+import type { AddressGuard } from "./interfaces/AddressGuard.ts";
+import type { ProtectedAddressGuard } from "./interfaces/ProtectedAddressGuard.ts";
+import type { ProtectedAddressGuardInput } from "./interfaces/ProtectedAddressGuardInput.ts";
+import { resolveHostAddresses } from "./resolveHostAddresses.ts";
+
+/** Loopback, removed from the protected addresses with `allowLoopback`. */
+const loopback = new BlockList();
+loopback.addSubnet("127.0.0.0", 8, "ipv4");
+loopback.addAddress("::1", "ipv6");
+
+/**
+ * An address guard that also refuses the service's own infrastructure:
+ * `protectedHosts` are resolved at start and every `refreshIntervalMs`,
+ * one resolution at a time, while callers get the last complete snapshot.
+ * A host that fails to resolve keeps its last known addresses; a change
+ * creates a new guard, so callers that key their connection pools by guard
+ * drop the old connections.
+ */
+export function createProtectedAddressGuard(input: ProtectedAddressGuardInput): ProtectedAddressGuard {
+  const { protectedHosts, refreshIntervalMs, onResolveFailed, onChanged, ...guardInput } = input;
+  const hosts = [...new Set(protectedHosts)];
+  const known = new Map<string, readonly string[]>();
+  let guard: AddressGuard | undefined;
+  let addresses: readonly string[] = [];
+
+  const refresh = async (): Promise<void> => {
+    await Promise.all(
+      hosts.map(async (host) => {
+        try {
+          const resolved = await resolveHostAddresses([host]);
+          known.set(
+            host,
+            resolved
+              .map((address) => address.split("%")[0] ?? address)
+              .filter((address) => isIP(address) !== 0),
+          );
+        } catch (error) {
+          onResolveFailed?.(host, error);
+        }
+      }),
+    );
+    if (known.size < hosts.length) return;
+    const next = [...new Set([...known.values()].flat())]
+      .filter((address) => !(guardInput.allowLoopback === true && isLoopback(address)))
+      .toSorted();
+    if (guard !== undefined && next.join() === addresses.join()) return;
+    const changed = guard !== undefined;
+    addresses = next;
+    guard = createAddressGuard({ ...guardInput, forbidden: [...(guardInput.forbidden ?? []), ...next] });
+    if (changed) onChanged?.(next);
+  };
+
+  const first = refresh();
+  let running: Promise<void> | undefined = first;
+  void first.finally(() => {
+    running = undefined;
+  });
+  const timer = setInterval(() => {
+    if (running !== undefined) return;
+    running = refresh().finally(() => {
+      running = undefined;
+    });
+  }, refreshIntervalMs ?? 60_000);
+  timer.unref();
+
+  return {
+    async current(signal) {
+      if (guard === undefined) await untilSettledOrAborted(first, signal);
+      if (guard === undefined) {
+        throw new FundusError("outbound_guard_unavailable", "The protected addresses are not known yet.", {
+          status: 503,
+        });
+      }
+      return guard;
+    },
+    protectedAddresses: () => addresses,
+    close: () => clearInterval(timer),
+  };
+}
+
+/** Waits for `promise`, or fails with the abort reason of `signal`. */
+async function untilSettledOrAborted(promise: Promise<void>, signal: AbortSignal | undefined): Promise<void> {
+  if (signal === undefined) return await promise;
+  signal.throwIfAborted();
+  let stop: (() => void) | undefined;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    stop = () => reject(signal.reason);
+    signal.addEventListener("abort", stop, { once: true });
+  });
+  try {
+    await Promise.race([promise, aborted]);
+  } finally {
+    if (stop !== undefined) signal.removeEventListener("abort", stop);
+  }
+}
+
+/** Whether an address is loopback, IPv4 written as IPv6 included. */
+function isLoopback(address: string): boolean {
+  return loopback.check(address, address.includes(":") ? "ipv6" : "ipv4");
+}

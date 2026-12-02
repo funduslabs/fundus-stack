@@ -4,6 +4,7 @@ import { Agent as HttpsAgent } from "node:https";
 import { BlockList, isIP, isIPv4, type LookupFunction } from "node:net";
 import { alwaysForbiddenNetworks } from "./alwaysForbiddenNetworks.ts";
 import { embeddedIpv4Of } from "./embeddedIpv4Of.ts";
+import { hextetsOf } from "./hextetsOf.ts";
 import { forbiddenAddressError } from "./forbiddenAddressError.ts";
 import type { AddressGuard } from "./interfaces/AddressGuard.ts";
 import type { AddressGuardInput } from "./interfaces/AddressGuardInput.ts";
@@ -25,12 +26,14 @@ export function createAddressGuard(input: AddressGuardInput = {}): AddressGuard 
     (entry) => !(input.allowLoopback === true && LOOPBACK.has(entry)),
   );
   for (const entry of [...fixed, ...(input.forbidden ?? [])]) addEntry(blockList, entry);
+  const nat64Prefixes = (input.nat64Prefixes ?? []).map((prefix) => nat64PrefixOf(prefix));
 
   const isForbidden = (address: string): boolean => {
-    const plain = address.replace(/^\[(.*)\]$/u, "$1");
+    // Brackets of a URL host and the zone of a link-local address (`fe80::1%eth0`) are not part of it.
+    const plain = address.replace(/^\[(.*)\]$/u, "$1").split("%")[0] ?? "";
     if (isIPv4(plain)) return blockList.check(plain, "ipv4");
     if (isIP(plain) !== 6) return true;
-    const embedded = embeddedIpv4Of(plain);
+    const embedded = embeddedIpv4Of(plain, nat64Prefixes);
     return blockList.check(plain, "ipv6") || (embedded !== undefined && blockList.check(embedded, "ipv4"));
   };
 
@@ -67,6 +70,13 @@ export function createAddressGuard(input: AddressGuardInput = {}): AddressGuard 
   };
 
   return { isForbidden, assertHostAllowed, lookup, createAgent };
+}
+
+/** The first 96 bits of a `/96` NAT64 prefix as hextets; fails on anything else. */
+function nat64PrefixOf(prefix: string): number[] {
+  const [address = "", bits] = prefix.split("/");
+  if (isIP(address) !== 6 || bits !== "96") throw new RangeError(`${prefix} is no IPv6 /96 prefix.`);
+  return hextetsOf(address).slice(0, 6);
 }
 
 /** Adds one address or network (`10.0.0.0/8`) to the block list. */
