@@ -6,7 +6,12 @@ Feature: List the products offered to the organization
   an event prefix another product holds or its SpiceDB fragment breaks
   the isolation rules (every permission ends with `& tenant->member`),
   `unreachable` when it cannot be read or redirects. Members see the
-  products, with their licenses on request.
+  products, with their licenses on request. For a product the caller may
+  use (`available`, licensed, `<namespace>.use` held) the list also says
+  what the host loads (ADR G-0016 §6.3.5): the remote and its entry on the
+  tenant origin, the navigation entries and the slot fills whose permission
+  the caller holds; a fill needs its slot offered by an available product
+  (or the platform) in a version its `targetVersion` accepts.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -25,6 +30,11 @@ Feature: List the products offered to the organization
     And the response value "/data/5/attributes/plans/0/trialDays" is "14"
     And the response value "/data/5/relationships/license/data" is "null"
     And the response has no value "/data/5/attributes/manifestUrl"
+    And the response value "/data/5/attributes/localizedName" is "{\"en\":\"Notes\",\"de\":\"Notizen\"}"
+    And the response value "/data/5/attributes/module" is "null"
+    And the response value "/data/5/attributes/navigation" is "[]"
+    And the response value "/data/5/attributes/slotFills" is "[]"
+    And the response has no value "/data/6/attributes/localizedName"
     And the response value "/data/8/attributes/status" is "available"
     And the response value "/data/0/attributes/status" is "incompatible"
     And the response value "/data/1/attributes/name" is "copycat"
@@ -55,6 +65,30 @@ Feature: List the products offered to the organization
     Then the response lists the resources "notes,wiki" in this order
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=false" to tenant "acme"
     Then the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wonky" in this order
+
+  Scenario: What the host loads of a product the caller may use
+    Given "alice" acquired "notes" in "acme"
+    And "alice" gave the permission "notes.use" to "bob" in "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    Then the response lists the resources "notes" in this order
+    And the response value "/data/0/attributes/module" is "{\"remoteName\":\"fundus_notes\",\"entry\":\"/_modules/notes/1.4.0/mf-manifest.json\"}"
+    And the response value "/data/0/attributes/navigation" is "[{\"id\":\"notebooks\",\"label\":{\"en\":\"Notebooks\",\"de\":\"Notizbücher\"},\"path\":\"/notes/notebooks\",\"icon\":\"book\",\"children\":[]}]"
+    And the response value "/data/0/attributes/slotFills" is "[{\"slot\":\"platform.home.widgets\",\"expose\":\"./RecentNotes\",\"order\":1}]"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true&fields[products]=navigation,slotFills" to tenant "acme"
+    Then the response value "/data/0/attributes/navigation/1/path" is "/notes/settings"
+    And the response value "/data/0/attributes/slotFills/1/expose" is "./NoteAdmin"
+    And the response has no value "/data/0/attributes/slotFills/2"
+
+  Scenario: A licensed product without the use permission gives the host nothing to load
+    Given "alice" acquired "notes" in "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/module" is "null"
+    And the response value "/data/attributes/navigation" is "[]"
+    And the response value "/data/attributes/slotFills" is "[]"
+    When "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
+    Then the response value "/data/attributes/module/remoteName" is "fundus_notes"
 
   Scenario: The products are paged with cursors and sorted
     When "bob" sends GET "/api/platform/v1/organization/products?page[size]=3&sort=-name&fields[products]=name" to tenant "acme"

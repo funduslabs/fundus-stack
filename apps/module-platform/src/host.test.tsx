@@ -1,0 +1,309 @@
+import { createEventStream, defineRoutes, PLATFORM_SLOTS, usePlatform } from "@funduslabs/module-sdk";
+import { QueryClient } from "@tanstack/react-query";
+import { createMemoryHistory, createRoute, RouterProvider } from "@tanstack/react-router";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { HostProduct, HostSession } from "./bootstrap/interfaces.ts";
+import { type FederationRuntime, loadProducts } from "./bootstrap/loadProducts.ts";
+import { readProducts } from "./bootstrap/readProducts.ts";
+import { readSession } from "./bootstrap/readSession.ts";
+import { HostProvider } from "./host/HostContext.tsx";
+import { createHostI18n } from "./i18n/createHostI18n.ts";
+import { createHostRouter, createHostRoutes } from "./router/createHostRouter.tsx";
+import { FederationProvider } from "./slots/FederationContext.tsx";
+
+afterEach(cleanup);
+
+const session: HostSession = {
+  principal: { id: "usr_1", type: "user", displayName: "Ada" },
+  tenant: { id: "ten_1", name: "Acme" },
+  permissions: ["notes.use"],
+  language: "en",
+};
+
+function product(slug: string, overrides: Partial<HostProduct> = {}): HostProduct {
+  const name = slug[0]?.toUpperCase() + slug.slice(1);
+  return {
+    slug,
+    version: "1.0.0",
+    name: { en: name, de: `${name} (de)` },
+    status: "available",
+    module: { remoteName: `fundus_${slug}`, entry: `/_modules/${slug}/1.0.0/mf-manifest.json` },
+    navigation: [],
+    slotFills: [],
+    ...overrides,
+  };
+}
+
+const notes = product("notes", {
+  navigation: [
+    {
+      id: "notebooks",
+      label: { en: "Notebooks", de: "Notizbücher" },
+      path: "/notes/notebooks",
+      icon: "book",
+      children: [
+        {
+          id: "shared",
+          label: { en: "Shared", de: "Geteilt" },
+          path: "/notes/shared",
+          icon: "users",
+          children: [],
+        },
+      ],
+    },
+  ],
+  slotFills: [{ slot: PLATFORM_SLOTS.homeWidgets, expose: "./RecentNotes", order: 1 }],
+});
+
+function NotebooksPage() {
+  const { i18n, product: own } = usePlatform();
+  return <h1>{`${i18n.t("notebooks")} (${own.slug})`}</h1>;
+}
+
+function RecentNotes() {
+  const { i18n } = usePlatform();
+  return <p data-testid="recent-notes">{i18n.t("recent")}</p>;
+}
+
+/** The `./routes` of the sample product, as a remote exports it. */
+const notesRoutes = defineRoutes(
+  (parentRoute) => [
+    createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage }),
+    createRoute({ getParentRoute: () => parentRoute, path: "notebooks", component: NotebooksPage }),
+  ],
+  {
+    translations: {
+      en: { notebooks: "Notebooks", recent: "Recent notes" },
+      de: { notebooks: "Notizbücher", recent: "Neueste Notizen" },
+    },
+  },
+);
+
+/** A Module Federation runtime that serves exposed modules from a map. */
+function fakeFederation(modules: Record<string, unknown>): FederationRuntime & {
+  registered: { name: string; entry: string }[];
+  requested: string[];
+} {
+  const registered: { name: string; entry: string }[] = [];
+  const requested: string[] = [];
+  return {
+    registered,
+    requested,
+    registerRemotes: (remotes) => void registered.push(...remotes),
+    loadRemote: async <T,>(id: string) => {
+      requested.push(id);
+      if (!(id in modules)) throw new Error(`${id} cannot be loaded`);
+      return modules[id] as T;
+    },
+  };
+}
+
+async function renderHost(input: {
+  products: HostProduct[];
+  modules?: Record<string, unknown>;
+  path?: string;
+  language?: "en" | "de";
+}) {
+  const hostSession = { ...session, language: input.language ?? "en" };
+  const federation = fakeFederation(
+    input.modules ?? {
+      "fundus_notes/routes": { default: notesRoutes },
+      "fundus_notes/RecentNotes": { default: RecentNotes },
+    },
+  );
+  const routes = createHostRoutes();
+  const { loaded, unavailable } = await loadProducts({
+    session: hostSession,
+    products: input.products,
+    federation,
+    events: createEventStream({ tenantId: "ten_1" }),
+    toast: () => {},
+    parentRoute: routes.shellRoute,
+  });
+  const queryClient = new QueryClient();
+  const router = createHostRouter({
+    ...routes,
+    loaded,
+    unavailable,
+    queryClient,
+    history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
+  });
+  await act(async () => {
+    render(
+      <HostProvider
+        value={{
+          session: hostSession,
+          loaded,
+          unavailable,
+          i18n: createHostI18n(hostSession.language),
+          signOut: vi.fn<() => void>(),
+        }}
+      >
+        <FederationProvider runtime={federation}>
+          <RouterProvider router={router} />
+        </FederationProvider>
+      </HostProvider>,
+    );
+  });
+  return { federation, loaded, unavailable };
+}
+
+describe("loading products", () => {
+  it("registers and loads only available products the platform hands a module for", async () => {
+    const { federation, loaded, unavailable } = await renderHost({
+      products: [
+        notes,
+        product("legacy", { status: "incompatible", module: null }),
+        product("offline", { status: "unreachable", module: null }),
+      ],
+    });
+    expect(federation.registered).toEqual([
+      { name: "fundus_notes", entry: "/_modules/notes/1.0.0/mf-manifest.json" },
+    ]);
+    expect(federation.requested).not.toContain("fundus_legacy/routes");
+    expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
+    expect(loaded[0]?.platform.product).toEqual({ slug: "notes", namespace: "notes", version: "1.0.0" });
+    expect(unavailable.map((entry) => [entry.product.slug, entry.reason])).toEqual([
+      ["legacy", "the product is incompatible"],
+      ["offline", "the product is unreachable"],
+    ]);
+  });
+
+  it("shows a product whose remote fails or is not a defineRoutes result as unavailable", async () => {
+    const { loaded, unavailable } = await renderHost({
+      products: [notes, product("wiki"), product("broken")],
+      modules: {
+        "fundus_notes/routes": { default: notesRoutes },
+        "fundus_wiki/routes": { default: { createRoutes: () => [], translations: {} } },
+      },
+    });
+    expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
+    expect(unavailable.map((entry) => entry.product.slug)).toEqual(["wiki", "broken"]);
+    expect(unavailable[0]?.reason).toMatch(/not a defineRoutes result/);
+  });
+});
+
+describe("the layout", () => {
+  it("shows the tenant, the user, the home page and the navigation of the manifests", async () => {
+    await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
+    expect(screen.getByTestId("tenant-name").textContent).toBe("Acme");
+    expect(screen.getByTestId("user-name").textContent).toBe("Ada");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, Ada");
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const links = within(navigation)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Home", "/"],
+      ["Notebooks", "/notes/notebooks"],
+      ["Shared", "/notes/shared"],
+    ]);
+    const cards = screen.getByRole("list", { name: "Products" });
+    expect(within(cards).getByRole("link", { name: "Open Notes" }).getAttribute("href")).toBe("/notes");
+    expect(within(cards).getByText("Unavailable")).toBeTruthy();
+  });
+
+  it("renders a product's pages below /<slug> with its own platform object", async () => {
+    await renderHost({ products: [notes], path: "/notes/notebooks" });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Notebooks (notes)");
+    const current = screen.getByRole("link", { name: "Notebooks" });
+    expect(current.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("speaks German", async () => {
+    await renderHost({ products: [notes], language: "de" });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Willkommen, Ada");
+    expect(screen.getByRole("link", { name: "Notizbücher" })).toBeTruthy();
+    expect(await screen.findByText("Neueste Notizen")).toBeTruthy();
+  });
+
+  it("says a product is unavailable instead of loading it", async () => {
+    await renderHost({
+      products: [product("legacy", { status: "incompatible", module: null })],
+      path: "/legacy/anything",
+    });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Legacy is unavailable");
+  });
+
+  it("does not find products the user may not use", async () => {
+    await renderHost({ products: [notes], path: "/wiki" });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Page not found");
+  });
+
+  it("has no accessibility violations", async () => {
+    await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
+    await screen.findByTestId("recent-notes");
+    const { violations } = await axe.run(document.body, { rules: { "color-contrast": { enabled: false } } });
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`)).toEqual([]);
+  });
+});
+
+describe("plugin slots", () => {
+  it("renders the fills of a slot with the platform object of the product that fills", async () => {
+    await renderHost({ products: [notes] });
+    expect((await screen.findByTestId("recent-notes")).textContent).toBe("Recent notes");
+  });
+
+  it("keeps a failing fill to itself and stays empty without fills", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderHost({
+      products: [
+        { ...notes, slotFills: [{ slot: PLATFORM_SLOTS.homeWidgets, expose: "./Missing", order: 0 }] },
+      ],
+    });
+    expect(await screen.findByText("This part could not be shown.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, Ada");
+    cleanup();
+    await renderHost({ products: [{ ...notes, slotFills: [] }] });
+    expect(document.querySelector(`[data-slot-id="${PLATFORM_SLOTS.homeWidgets}"]`)).toBeNull();
+  });
+});
+
+describe("reading the platform", () => {
+  const answers: Record<string, unknown> = {
+    "/api/platform/v1/auth/me?include=effectivePermissions": {
+      data: {
+        id: "usr_1",
+        attributes: { displayName: "Ada", email: "ada@example.com", locale: "de" },
+        relationships: { effectivePermissions: { data: [{ type: "permissions", id: "notes.use" }] } },
+      },
+    },
+    "/api/platform/v1/organization": { data: { id: "ten_1", attributes: { name: "Acme" } } },
+    "/api/platform/v1/organization/products?filter[usable]=true&page[size]=100": {
+      data: [
+        {
+          id: "notes",
+          attributes: {
+            name: "Notes",
+            version: "1.0.0",
+            status: "available",
+            localizedName: { en: "Notes", de: "Notizen" },
+            module: notes.module,
+            navigation: notes.navigation,
+            slotFills: [],
+          },
+        },
+      ],
+      links: { next: null },
+    },
+  };
+  const fetch = async (input: string | URL | Request) => Response.json(answers[String(input)]);
+
+  it("reads the session without the email address", async () => {
+    const read = await readSession(fetch, "en-US");
+    expect(read).toEqual({
+      principal: { id: "usr_1", type: "user", displayName: "Ada" },
+      tenant: { id: "ten_1", name: "Acme" },
+      permissions: ["notes.use"],
+      language: "de",
+    });
+  });
+
+  it("reads the products the user may use", async () => {
+    expect(await readProducts(fetch)).toEqual([
+      { ...notes, name: { en: "Notes", de: "Notizen" }, slotFills: [] },
+    ]);
+  });
+});

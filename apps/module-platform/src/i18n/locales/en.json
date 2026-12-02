@@ -1,0 +1,43 @@
+{
+  "shell": {
+    "mainNavigation": "Main",
+    "navigation": "Navigation",
+    "openNavigation": "Open navigation",
+    "home": "Home",
+    "switchProduct": "Switch product",
+    "products": "Products",
+    "unavailable": "Unavailable",
+    "userMenu": "Account of {{name}}",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{name}}",
+    "organization": "Organization"
+  },
+  "home": {
+    "title": "Welcome, {{name}}",
+    "description": "The products of {{tenant}} you can use.",
+    "open": "Open {{product}}",
+    "noProducts": "No products yet",
+    "noProductsDescription": "Ask an administrator of your organization for access to a product.",
+    "unavailableDescription": "This product cannot be loaded right now."
+  },
+  "product": {
+    "unavailableTitle": "{{product}} is unavailable",
+    "unavailableDescription": "The platform cannot load this product right now. Try again later or ask your administrator.",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "There is nothing at this address, or you may not see it."
+  },
+  "startup": {
+    "signedOutTitle": "You are signed out",
+    "signedOutDescription": "Sign in again to continue.",
+    "signIn": "Sign in",
+    "failedTitle": "The console could not start",
+    "failedDescription": "The platform could not be reached. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "slot": {
+    "failed": "This part could not be shown."
+  }
+}

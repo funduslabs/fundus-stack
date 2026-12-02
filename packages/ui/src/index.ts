@@ -125,6 +125,13 @@ export {
 export { IconButton, type IconButtonProps } from "./components/IconButton.tsx";
 export { Input, type InputProps, Textarea, type TextareaProps } from "./components/Input.tsx";
 export { Kbd, KbdShortcut, type KbdShortcutProps } from "./components/Kbd.tsx";
+export {
+  isNavigationIconName,
+  NavigationIcon,
+  type NavigationIconName,
+  type NavigationIconProps,
+  navigationIcons,
+} from "./components/NavigationIcon.tsx";
 export { Link, type LinkProps } from "./components/Link.tsx";
 export { Pagination, type PaginationLabels, type PaginationProps } from "./components/Pagination.tsx";
 export {

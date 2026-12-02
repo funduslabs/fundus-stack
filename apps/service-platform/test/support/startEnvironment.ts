@@ -6,6 +6,7 @@ import { startOtlpCollector } from "../stubs/startOtlpCollector.ts";
 import { startStubProduct } from "../stubs/startStubProduct.ts";
 import { startWebhookReceiver } from "../stubs/startWebhookReceiver.ts";
 import { startContainers } from "./containers/startContainers.ts";
+import { buildSampleRemote } from "./modules/buildSampleRemote.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
 import { createTestClient } from "./createTestClient.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
@@ -15,8 +16,8 @@ import { writeTestConfig } from "./service/writeTestConfig.ts";
 
 /**
  * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
- * Mailpit containers (empty), the stub product, the webhook receiver and
- * the stub OTLP collector, then the service as a real process with a generated test
+ * Mailpit containers (empty), the build of the sample remote, the stub
+ * product, the webhook receiver and the stub OTLP collector, then the service as a real process with a generated test
  * `fundus.config.yaml`, waits until it has migrated the database and
  * written the SpiceDB schema, and saves its `/_openapi.json` for the API
  * coverage gate.
@@ -27,12 +28,13 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   mkdirSync(v8CoverageDirectory, { recursive: true });
   const servicePort = await findFreePort();
   const prometheusPort = await findFreePort();
-  const [containers, stubProduct, webhookReceiver, otlpCollector] = await Promise.all([
+  const [containers, moduleDirectory, webhookReceiver, otlpCollector] = await Promise.all([
     startContainers(),
-    startStubProduct({ servicePort }),
+    buildSampleRemote(runDirectory),
     startWebhookReceiver(),
     startOtlpCollector(),
   ]);
+  const stubProduct = await startStubProduct({ servicePort, moduleDirectory });
   const configFile = writeTestConfig({
     ...containers,
     stubProduct,

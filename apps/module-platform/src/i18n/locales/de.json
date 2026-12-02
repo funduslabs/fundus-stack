@@ -1,0 +1,43 @@
+{
+  "shell": {
+    "mainNavigation": "Hauptnavigation",
+    "navigation": "Navigation",
+    "openNavigation": "Navigation öffnen",
+    "home": "Start",
+    "switchProduct": "Produkt wechseln",
+    "products": "Produkte",
+    "unavailable": "Nicht verfügbar",
+    "userMenu": "Konto von {{name}}",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {{name}}",
+    "organization": "Organisation"
+  },
+  "home": {
+    "title": "Willkommen, {{name}}",
+    "description": "Die Produkte von {{tenant}}, die du nutzen kannst.",
+    "open": "{{product}} öffnen",
+    "noProducts": "Noch keine Produkte",
+    "noProductsDescription": "Bitte eine Administratorin oder einen Administrator deiner Organisation um Zugriff auf ein Produkt.",
+    "unavailableDescription": "Dieses Produkt kann gerade nicht geladen werden."
+  },
+  "product": {
+    "unavailableTitle": "{{product}} ist nicht verfügbar",
+    "unavailableDescription": "Die Plattform kann dieses Produkt gerade nicht laden. Versuche es später noch einmal oder wende dich an deine Administration.",
+    "backHome": "Zurück zum Start"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Unter dieser Adresse gibt es nichts, oder du darfst es nicht sehen."
+  },
+  "startup": {
+    "signedOutTitle": "Du bist abgemeldet",
+    "signedOutDescription": "Melde dich erneut an, um weiterzumachen.",
+    "signIn": "Anmelden",
+    "failedTitle": "Die Konsole konnte nicht starten",
+    "failedDescription": "Die Plattform ist nicht erreichbar. Versuche es gleich noch einmal.",
+    "retry": "Erneut versuchen"
+  },
+  "slot": {
+    "failed": "Dieser Teil konnte nicht angezeigt werden."
+  }
+}

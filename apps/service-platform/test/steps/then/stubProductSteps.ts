@@ -83,6 +83,37 @@ Then("the stub product received no request for {string}", async function (this: 
 });
 
 Then(
+  "the stub product received {word} {string} without credentials",
+  async function (this: PlatformWorld, method: string, path: string) {
+    const expectedPath = interpolate(path, this.values);
+    const request = await waitUntil(
+      () =>
+        this.environment.stubProduct
+          .requests()
+          .find((candidate) => candidate.method === method && candidate.path === expectedPath),
+      { timeoutMs: 5_000, description: `the stub product to receive ${method} ${expectedPath}` },
+    );
+    this.lastProductRequest = request;
+    for (const header of ["authorization", "cookie", "proxy-authorization"]) {
+      strictEqual(request.headers[header], undefined, `The request carried ${header}.`);
+    }
+  },
+);
+
+Then(
+  "the stub product received no request below {string}",
+  async function (this: PlatformWorld, prefix: string) {
+    const expectedPrefix = interpolate(prefix, this.values);
+    await sleep(300);
+    const received = this.environment.stubProduct
+      .requests()
+      .filter((request) => request.path.startsWith(expectedPrefix))
+      .map((request) => request.path);
+    ok(received.length === 0, `The stub product received ${received.join(", ")}.`);
+  },
+);
+
+Then(
   "the stub product request header {string} starts with {string}",
   function (this: PlatformWorld, name: string, prefix: string) {
     const value = this.lastProductRequest?.headers[name.toLowerCase()] ?? "";

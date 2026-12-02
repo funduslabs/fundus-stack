@@ -5,6 +5,7 @@ import { CopyButton } from "./CopyButton.tsx";
 import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
 import { Field } from "./Field.tsx";
 import { Input } from "./Input.tsx";
+import { NavigationIcon, isNavigationIconName } from "./NavigationIcon.tsx";
 import { Pagination } from "./Pagination.tsx";
 import { Switch } from "./Switch.tsx";
 import { cn } from "../lib/cn.ts";
@@ -62,6 +63,23 @@ describe("Field", () => {
 
 // Page buttons and ellipses (role queries skip the aria-hidden ellipses).
 const pages = () => [...document.querySelectorAll("li")].map((item) => item.textContent).slice(1, -1);
+
+describe("NavigationIcon", () => {
+  it("renders an icon of the set by name, hidden from assistive technology", () => {
+    const { container } = render(<NavigationIcon name="server" />);
+    const icon = container.querySelector("svg");
+    expect(icon?.getAttribute("data-icon")).toBe("server");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("falls back to a neutral icon for an unknown name", () => {
+    const { container } = render(<NavigationIcon name="no-such-icon" />);
+    expect(container.querySelector("svg")).not.toBeNull();
+    expect(isNavigationIconName("no-such-icon")).toBe(false);
+    expect(isNavigationIconName("toString")).toBe(false);
+    expect(isNavigationIconName("book")).toBe(true);
+  });
+});
 
 describe("Pagination", () => {
   it("shows all pages when there are few", () => {

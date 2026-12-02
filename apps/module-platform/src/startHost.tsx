@@ -1,0 +1,122 @@
+import { FundusError } from "@funduslabs/core";
+import { createEventStream, createPlatformFetch, type PlatformToast } from "@funduslabs/module-sdk";
+import { Toaster, toast, TooltipProvider } from "@funduslabs/ui";
+import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import type { FederationRuntime } from "./bootstrap/loadProducts.ts";
+import { loadProducts } from "./bootstrap/loadProducts.ts";
+import { readProducts } from "./bootstrap/readProducts.ts";
+import { readSession } from "./bootstrap/readSession.ts";
+import { HostProvider } from "./host/HostContext.tsx";
+import { createHostI18n } from "./i18n/createHostI18n.ts";
+import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
+import { createHostRouter, createHostRoutes } from "./router/createHostRouter.tsx";
+import { FederationProvider } from "./slots/FederationContext.tsx";
+
+/**
+ * Events after which the host starts again (ADR G-0016 §4.4): license and
+ * access changes and revoked sessions, as far as the platform delivers them
+ * to this session.
+ */
+const RESTART_EVENTS = [
+  "license.*",
+  "permission.assigned",
+  "permission.unassigned",
+  "role.assigned",
+  "role.unassigned",
+  "role.updated",
+  "role.deleted",
+  "team.member_added",
+  "team.member_removed",
+  "session.revoked",
+] as const;
+
+/** The Module Federation runtime of the page. */
+const federation: FederationRuntime = {
+  registerRemotes: (remotes) => registerRemotes(remotes),
+  loadRemote: (id) => loadRemote(id),
+};
+
+/**
+ * Starts the console after sign-in (ADR G-0011 §4.4): reads the session and
+ * the products the user may use, registers and loads their remotes, builds
+ * the route tree once and renders the layout with the router. Without a
+ * session, or when the platform cannot be read, it shows why. On license
+ * and access events the page loads again, which discards the router, the
+ * query cache and every remote's state.
+ */
+export async function startHost(element: HTMLElement): Promise<void> {
+  const root = createRoot(element);
+  const browserLanguage = navigator.language;
+  const fetch = createPlatformFetch({ language: browserLanguage.startsWith("de") ? "de" : "en" });
+  let session;
+  try {
+    session = await readSession(fetch, browserLanguage);
+  } catch (error) {
+    const i18n = createHostI18n(browserLanguage.toLowerCase().startsWith("de") ? "de" : "en");
+    const signedOut = error instanceof FundusError && error.code === "unauthenticated";
+    root.render(
+      <StrictMode>
+        <StartupErrorPage
+          i18n={i18n}
+          kind={signedOut ? "signedOut" : "failed"}
+          onRetry={() => location.reload()}
+        />
+      </StrictMode>,
+    );
+    return;
+  }
+  const i18n = createHostI18n(session.language);
+  document.documentElement.lang = session.language;
+  const events = createEventStream({ tenantId: session.tenant.id });
+  const routes = createHostRoutes();
+  const { loaded, unavailable } = await loadProducts({
+    session,
+    products: await readProducts(fetch),
+    federation,
+    events,
+    toast: showToast,
+    parentRoute: routes.shellRoute,
+  });
+  for (const product of unavailable)
+    console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
+  const queryClient = new QueryClient();
+  const router = createHostRouter({ ...routes, loaded, unavailable, queryClient });
+  // jsdom and old browsers have no EventSource; the console works without realtime events.
+  if (typeof EventSource === "function") {
+    for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
+  }
+  const signOut = () => {
+    events.close();
+    void fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" })
+      .catch(() => undefined)
+      .finally(() => location.assign("/"));
+  };
+  root.render(
+    <StrictMode>
+      <HostProvider value={{ session, loaded, unavailable, i18n, signOut }}>
+        <FederationProvider runtime={federation}>
+          <QueryClientProvider client={queryClient}>
+            <TooltipProvider>
+              <RouterProvider router={router} />
+              <Toaster />
+            </TooltipProvider>
+          </QueryClientProvider>
+        </FederationProvider>
+      </HostProvider>
+    </StrictMode>,
+  );
+}
+
+/** A module's toast in the host's toaster. */
+function showToast({ title, description, tone }: PlatformToast): void {
+  const options = description === undefined ? {} : { description };
+  if (tone === "success") toast.success(title, options);
+  else if (tone === "danger") toast.error(title, options);
+  else if (tone === "warning") toast.warning(title, options);
+  else if (tone === "info") toast.info(title, options);
+  else toast(title, options);
+}

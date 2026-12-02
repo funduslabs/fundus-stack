@@ -1,5 +1,9 @@
 import { z } from "zod";
+import { productModuleSchema } from "./productModuleSchema.ts";
+import { productNavigationEntrySchema } from "./productNavigationEntrySchema.ts";
 import { productPlanSchema } from "./productPlanSchema.ts";
+import { productSlotFillSchema } from "./productSlotFillSchema.ts";
+import { localizedTextSchema } from "./localizedTextSchema.ts";
 
 /**
  * The OpenAPI component `ProductsAttributes`.
@@ -37,4 +41,28 @@ export const productsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   defaultPlan: z.string().optional(),
+  /**
+   * The name in every language of the manifest; absent until a manifest was read.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  localizedName: localizedTextSchema.optional(),
+  /**
+   * What the host loads, for a product the caller may use; `null` otherwise.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  module: productModuleSchema.nullable().optional(),
+  /**
+   * The navigation entries the caller may see.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  navigation: z.array(productNavigationEntrySchema).optional(),
+  /**
+   * The slot fills the caller may see.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  slotFills: z.array(productSlotFillSchema).optional(),
 });

@@ -27,6 +27,7 @@ export type {
   UseEvents,
 } from "./interfaces/Platform.ts";
 export { isLanguage, type Language, SUPPORTED_LANGUAGES } from "./languages.ts";
+export { PLATFORM_SLOTS, type PlatformSlot } from "./platformSlots.ts";
 export { useEvents, usePlatform } from "./PlatformContext.tsx";
 
 // The host side: only module-platform uses these. They live in the root

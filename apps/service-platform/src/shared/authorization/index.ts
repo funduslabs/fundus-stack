@@ -13,7 +13,9 @@ export type { PermissionDefinition } from "./interfaces/PermissionDefinition.ts"
 export type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";
 export { hasResourcePermission } from "./hasResourcePermission.ts";
 export { hasTenantPermission } from "./hasTenantPermission.ts";
+export { heldPermissionIds } from "./heldPermissionIds.ts";
 export { heldTenantPermissions } from "./heldTenantPermissions.ts";
+export type { PermissionIdsInput } from "./interfaces/PermissionIdsInput.ts";
 export type { PlatformPermissionDefinition } from "./interfaces/PlatformPermissionDefinition.ts";
 export type { PlatformPermissionId } from "./interfaces/PlatformPermissionId.ts";
 export type { PermittedResourcesInput } from "./interfaces/PermittedResourcesInput.ts";

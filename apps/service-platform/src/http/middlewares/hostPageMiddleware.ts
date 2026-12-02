@@ -1,0 +1,113 @@
+import { existsSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join, resolve, sep } from "node:path";
+import type { Middleware } from "nitro/h3";
+import { isNormalizedPath } from "@funduslabs/manifest";
+import { readRequestContext } from "../readRequestContext.ts";
+import { rawPathOf } from "../rawPathOf.ts";
+import { classifyHost } from "./classifyHost.ts";
+import { hostTenantOf } from "./hostTenantOf.ts";
+
+/** Paths the host never answers: the API, module assets and the service's own endpoints. */
+const RESERVED_PATH = /^\/(?:api|_modules|_openapi|\.well-known|health)(?:[/.]|$)|^\/version$/u;
+
+/** The media types of the host's files, by extension. */
+const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  html: "text/html; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  json: "application/json",
+  svg: "image/svg+xml",
+  png: "image/png",
+  ico: "image/x-icon",
+  woff2: "font/woff2",
+  woff: "font/woff",
+  txt: "text/plain; charset=utf-8",
+};
+
+/**
+ * Content Security Policy of the host page (ADR G-0016 §3.3): scripts,
+ * styles and connections of the tenant origin only, no frames, no plugins.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** Headers of every answer of the host. */
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "same-origin",
+  "cross-origin-opener-policy": "same-origin",
+} as const;
+
+/** The build of module-platform: `FUNDUS_MODULE_PLATFORM_DIR`, else `module-platform` in the working directory. */
+let hostDirectory: string | undefined | null = null;
+
+/** The directory of the host's build, or `undefined` when there is none. */
+function hostDirectoryOf(): string | undefined {
+  if (hostDirectory === null) {
+    const directory = resolve(process.env["FUNDUS_MODULE_PLATFORM_DIR"] ?? "module-platform");
+    hostDirectory = existsSync(join(directory, "index.html")) ? directory : undefined;
+  }
+  return hostDirectory;
+}
+
+/**
+ * The host page `module-platform` (ADR G-0011 §2.2): on a tenant origin
+ * it answers `GET` and `HEAD` of every path outside the API, module assets
+ * and the service's endpoints with a file of the host's build (files below
+ * `/static/` cached for good, as their names carry a hash) or, for a path
+ * without an extension, `index.html` with the Content Security Policy, so
+ * the host's router handles it. Everything else, and every request when
+ * the service has no host build, goes on to the routes.
+ */
+export const hostPageMiddleware: Middleware = async (event, next) => {
+  const method = event.req.method;
+  const path = event.url.pathname;
+  const directory = hostDirectoryOf();
+  if (directory === undefined || (method !== "GET" && method !== "HEAD") || RESERVED_PATH.test(path)) {
+    return next();
+  }
+  const context = readRequestContext(event);
+  const host = classifyHost(context.config, context.url.hostname).kind;
+  if ((host !== "tenant" && host !== "single") || !isNormalizedPath(rawPathOf(event))) return next();
+  await hostTenantOf(context);
+  const file = resolve(directory, `.${path}`);
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : undefined;
+  if (extension !== undefined) {
+    const contentType = Object.hasOwn(CONTENT_TYPES, extension) ? CONTENT_TYPES[extension] : undefined;
+    if (contentType === undefined || !file.startsWith(directory + sep) || !isFile(file)) return next();
+    return answer(method, await readFile(file), {
+      "content-type": contentType,
+      "cache-control": path.startsWith("/static/") ? "public, max-age=31536000, immutable" : "no-cache",
+    });
+  }
+  return answer(method, await readFile(join(directory, "index.html")), {
+    "content-type": CONTENT_TYPES["html"] ?? "text/html",
+    "cache-control": "no-store",
+    "content-security-policy": CONTENT_SECURITY_POLICY,
+  });
+};
+
+/** Whether a path names a regular file. */
+function isFile(path: string): boolean {
+  return statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+}
+
+/** A `200` with the file, or only its headers for `HEAD`. */
+function answer(method: string, body: Buffer, headers: Record<string, string>): Response {
+  return new Response(method === "HEAD" ? null : new Uint8Array(body), {
+    status: 200,
+    headers: { ...SECURITY_HEADERS, ...headers, "content-length": String(body.byteLength) },
+  });
+}

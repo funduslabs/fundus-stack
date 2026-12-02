@@ -8,7 +8,7 @@ import { webhookReceiverUrlOf } from "./webhooks/webhookReceiverUrlOf.ts";
  * Gives the world of a new scenario its state: the shared environment, a
  * random scenario id (remembered as `{scenario}`), the scenario's own URL at
  * the webhook receiver (`{webhookReceiver}`), its own client, and empty tenants,
- * principals, values, exchanges, replicas and paused containers.
+ * principals, values, exchanges, replicas, paused containers and host pages.
  * Called by the `Before` hook, so no state leaks between scenarios.
  */
 export function initializeWorld(world: PlatformWorld, environment: TestEnvironment): void {
@@ -31,6 +31,7 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.replicas = [];
   world.pausedContainers = [];
   world.eventStreams = new Map();
+  world.hostPages = [];
   delete world.lastStream;
   delete world.database;
 }

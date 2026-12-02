@@ -1,0 +1,45 @@
+{
+  "name": "@funduslabs/module-platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Module Federation host of the Fundus platform: layout, navigation, product switcher, plugin slots and the loading of the product remotes a user may use.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource/dm-mono": "catalog:",
+    "@fontsource/space-mono": "catalog:",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/module-sdk": "workspace:^",
+    "@funduslabs/ui": "workspace:^",
+    "@module-federation/enhanced": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "i18next": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sonner": "catalog:"
+  },
+  "devDependencies": {
+    "@funduslabs/build": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
+    "@rsbuild/core": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "axe-core": "catalog:",
+    "jsdom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
