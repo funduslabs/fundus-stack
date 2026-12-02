@@ -17,6 +17,8 @@ A development package: services use it in `test/`, never in `src/`.
 | `requireLastExchange`, `listedIdsOf`, `formatExchange`         | Reading a scenario's exchanges                                                              |
 | `searchMails`, `readMail`, `waitForMail`, `deleteMail`         | Mailpit                                                                                     |
 | `defineResponseSteps`                                          | Registers the generic `Then` steps on responses; the world extends `ExchangeWorld`          |
+| `startFakePlatform`                                            | The platform as a product sees it, for a product's features (see below)                     |
+| `defineFakePlatformSteps`                                      | Generic steps against the fake platform; the world extends `FakePlatformWorld`              |
 | `saveOpenApiDocument`                                          | Saves the running service's `/_openapi.json` to `coverage/openapi.json` for the gate        |
 | `createApiCallRecorder`                                        | Records every response as operation and status for the gate                                 |
 | `checkApiCoverage`, `resetCoverage`                            | The API coverage gate: every documented status of every operation, or the run fails         |
@@ -75,3 +77,77 @@ schema such as `X/properties/actor` gets a definition of its own) and
 `oneOf` checked as `anyOf`, like the service's `z.union`. The step `the response
 matches the documented schema` turns it into a zod schema
 (`z.fromJSONSchema`) for the response's media type and validates the body.
+
+## Fake platform
+
+A product's features run against `startFakePlatform`, not the real
+platform: for a product the platform is another party, and the fake keeps
+the suite fast and independent of platform changes (the real
+`fundus-platform` image is for end-to-end and benchmark runs). It is an
+HTTP server on 127.0.0.1 in `single` tenancy mode: its URL is the
+product's `platformUrl` and the `baseUrl` of `createPlatformJwtVerifier`,
+and every token's issuer is `<url>/`. It serves what a product uses
+(ADR G-0012):
+
+| Endpoint                                     | Behaviour                                                                                                                                                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/platform/v1/auth/oauth/jwks`       | One RS256 key                                                                                                                                                                                                  |
+| `POST /api/platform/v1/auth/oauth/token`     | Client credentials only: `client_secret_basic` with slug and secret, `resource=urn:fundus:tenant:<id>`, only for an organisation with a license in any status; a 5-minute JWT (`aud: platform`, `typ: at+jwt`) |
+| `/api/platform/v1/authz/*`                   | Evaluations, resources and relationships on a real SpiceDB with the base schema (`composeSchema`) and the manifest's fragment; tenant and namespace rules as on the platform                                   |
+| `POST /api/platform/v1/events`               | Product credential only; type declared in the manifest (`422`); `201`, `200` for a repeat, `409` for other content; recorded with `tenantId` and `source` from the token                                       |
+| `GET /api/platform/v1/organization/licenses` | The organisation's license of the product                                                                                                                                                                      |
+| `/api/<slug>/…`                              | The proxy: a principal's token (`401`), license (`403 product_not_licensed`), `<namespace>.use` and route rules (`403 permission_missing`), then the product below the slug with a fresh product JWT           |
+
+The product JWT carries exactly the claims of G-0012 §4 (`iss`, `aud`,
+`sub`, `principalType`, `tenantId`, `act` for an application, `jti`, `iat`,
+`exp` 60 seconds later). Calls on behalf of the caller forward it; calls in
+the background use the product credential, as with the real platform.
+
+```ts
+const fakePlatform = await startFakePlatform({ manifest, clientSecret });
+const port = await findFreePort();
+fakePlatform.setProductUrl(`http://127.0.0.1:${port}`);
+await startServiceProcess({ port, environment: { PLATFORM_URL: fakePlatform.url }, … });
+// per scenario
+await fakePlatform.reset();
+```
+
+`startFakePlatform` starts its own SpiceDB container unless given one
+(`spiceDb`), validates the manifest and its fragment like the platform,
+and offers `addOrganization`, `setLicenseStatus`, `addPrincipal`,
+`grantPermission`, `issueAccessToken`, `writeRelationships`,
+`mintProductJwt` and `receivedEvents` for steps of the product's own.
+`reset` forgets everything and deletes every relationship.
+
+`defineFakePlatformSteps({ recordApiCall })` registers, with `{name}`
+standing for the id of a named organisation, principal or application:
+
+```gherkin
+Given the organization "acme" holds a license of "notes"
+Given the organization "globex" holds an expired license of "notes"
+Given the organization "initech" holds no license of "notes"
+Given the license of "acme" is now cancelled
+Given "alice" is a user of "acme"
+Given "robot" is a service account of "acme"
+Given "alice" holds the permission "notes.use"
+Given the relationship "notes/notebook:nbk_1#tenant@tenant:{acme}" exists
+When "alice" calls GET "/notebooks" on "notes"
+When "alice" calls POST "/notebooks" on "notes" with:
+When "alice" calls GET "/me" on "notes" through the application "claude"
+Then the platform received the event "notes.notebook.created"
+Then the platform received the event "notes.notebook.created" with:
+Then the platform received no event "notes.notebook.deleted"
+Then SpiceDB has the relationship "notes/notebook:{notebook}#owner@user:{alice}"
+Then SpiceDB has no relationship "notes/notebook:{notebook}#owner@user:{erin}"
+```
+
+Pass `recordApiCall` (`createApiCallRecorder`) to feed the product's API
+coverage gate; calls are recorded with the path the product receives.
+
+Deliberate simplifications, each more restrictive than the platform:
+principals hold permissions only when granted directly (no roles or
+teams), `platform.view_access` does not exist (a user asks only about
+itself and never reads raw relationships), licenses have one plan and no
+limits, and there is one product. The package's own feature
+(`features/fakePlatform.feature`) runs a sample product, written with
+`@funduslabs/platform-sdk` and `createPlatformJwtVerifier`, against it.

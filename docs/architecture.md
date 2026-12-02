@@ -290,7 +290,7 @@ Every product MUST:
 | `@funduslabs/manifest`         | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                                                                                                                       |
 | `@funduslabs/platform-sdk`     | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`, browser transport `moduleFetch`, read-only users, teams, service accounts, applications, licenses, permissions and roles, TanStack Query hooks in `/react` |
 | `@funduslabs/approvals`        | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                                                                                                                           |
-| `@funduslabs/testing`          | available | Development: containers, PostgreSQL roles and tenant queries, service process, HTTP and Mailpit helpers, generic steps, API coverage gate; fake platform and contract test suite planned                                                                                                                                                       |
+| `@funduslabs/testing`          | available | Development: containers, PostgreSQL roles and tenant queries, service process, HTTP and Mailpit helpers, generic steps, API coverage gate, fake platform for product features; contract test suite planned                                                                                                                                     |
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                                                                                                                   |
 | `@funduslabs/secrets`          | available | Key ring and AES-256-GCM encryption bound to tenant and row, rotation, `vault://`/`azkv://` references, `SecretProvider`, log redaction; Key Vault provider, OAuth per person planned                                                                                                                                                          |
 | `@funduslabs/secrets-vault`    | available | HashiCorp Vault `SecretProvider`: KV v2 (pinned versions, short cache), dynamic secrets with lease renew and revoke, token, AppRole and Kubernetes auth, tenant and mount allowlist                                                                                                                                                            |
@@ -325,6 +325,19 @@ the planned ones gets its own ADR before it is implemented.
 - **Authorisation schema** (planned): base schema and product fragments.
 - **Identity** (`Principal`, `Session` in `@funduslabs/auth`): one tenant per principal.
 - **Errors** (`FundusError`): stable codes, RFC 9457 responses.
+
+## Testing a product against the platform
+
+A product's Cucumber features run against the **fake platform** of
+`@funduslabs/testing` (`startFakePlatform`, `defineFakePlatformSteps`), not
+against a real `fundus-platform`: it keeps the product's suite fast and
+independent of platform changes. It plays the platform as the product sees
+it (ADR G-0012 §4, §5, §6, §12.8): the JWKS, product JWTs with the exact
+claims, the client credentials grant, `/authz/*` on a real SpiceDB with the
+base schema and the product's fragment, `POST /events` recorded for
+assertions, `GET /organization/licenses`, and the proxy for `/api/<slug>/…`
+with its license and permission checks. The real platform image is reserved
+for a product's end-to-end and benchmark runs.
 
 ## Contract tests
 

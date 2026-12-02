@@ -1,0 +1,98 @@
+import { request as httpRequest } from "node:http";
+import { checkPermission } from "@funduslabs/authz";
+import { FundusError } from "@funduslabs/core";
+import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
+import { hasLicensedAccess } from "../mappers/hasLicensedAccess.ts";
+import { spiceDbPermissionOf } from "../mappers/spiceDbPermissionOf.ts";
+import { mintProductJwt } from "../services/mintProductJwt.ts";
+import { routePermissionOf } from "../services/routePermissionOf.ts";
+
+/** Matches `Authorization: Bearer <token>`. */
+const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
+
+/** Request headers the proxy does not pass on. */
+const DROPPED_REQUEST_HEADERS = new Set([
+  "host",
+  "cookie",
+  "authorization",
+  "connection",
+  "keep-alive",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+]);
+
+/**
+ * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): the
+ * caller's proxy token (`401` without a known one), the organisation's
+ * license (`403` `product_not_licensed`), `<namespace>.use` and the
+ * permission of a matching route rule (`403` `permission_missing`), then
+ * the request goes to the product below the slug with a fresh product JWT
+ * as bearer token, and the answer comes back as it is.
+ */
+export async function proxyToProduct(input: ProxyRequest): Promise<void> {
+  const { state } = input;
+  const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
+  const issued = token === undefined ? undefined : state.tokens.get(token);
+  const principal = issued === undefined ? undefined : state.principals.get(issued.principalId);
+  if (issued === undefined || principal === undefined) {
+    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
+  }
+  if (!hasLicensedAccess(state.tenants.get(principal.tenantId))) {
+    throw new FundusError(
+      "product_not_licensed",
+      `The organization holds no license of ${state.manifest.id}.`,
+      {
+        status: 403,
+      },
+    );
+  }
+  const method = input.request.method ?? "GET";
+  const needed = [
+    `${state.namespace}.use`,
+    routePermissionOf({ manifest: state.manifest, method, path: input.path }),
+  ];
+  for (const permission of needed) {
+    if (permission === undefined) continue;
+    const allowed = await checkPermission(state, {
+      resource: { type: "tenant", id: principal.tenantId },
+      permission: spiceDbPermissionOf(permission),
+      subject: { type: principal.type, id: principal.id },
+      consistency: { kind: "full" },
+    });
+    if (!allowed.allowed) {
+      throw new FundusError("permission_missing", `Calling this needs the permission ${permission}.`, {
+        status: 403,
+      });
+    }
+  }
+  if (state.productUrl === undefined) {
+    throw new FundusError("product_unavailable", `${state.manifest.id} has no URL yet.`, { status: 503 });
+  }
+  const jwt = await mintProductJwt(state, {
+    principalId: principal.id,
+    ...(issued.applicationId === undefined ? {} : { applicationId: issued.applicationId }),
+  });
+  const target = new URL(`${state.productUrl.replace(/\/+$/u, "")}${input.path}${input.url.search}`);
+  const headers: Record<string, string | string[]> = {};
+  for (const [name, value] of Object.entries(input.request.headers)) {
+    if (value !== undefined && !DROPPED_REQUEST_HEADERS.has(name)) headers[name] = value;
+  }
+  headers["authorization"] = `Bearer ${jwt}`;
+  headers["x-forwarded-host"] = input.request.headers.host ?? "";
+  headers["x-forwarded-proto"] = "http";
+  await new Promise<void>((resolve, reject) => {
+    const outgoing = httpRequest(target, { method, headers }, (incoming) => {
+      input.response.writeHead(incoming.statusCode ?? 502, incoming.headers);
+      incoming.pipe(input.response);
+      incoming.on("end", resolve);
+      incoming.on("error", reject);
+    });
+    outgoing.on("error", () => {
+      reject(new FundusError("bad_gateway", `${state.manifest.id} cannot be reached.`, { status: 502 }));
+    });
+    input.request.pipe(outgoing);
+  });
+}

@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/testing",
   "version": "0.1.0",
-  "description": "Black-box test setup of Fundus services: Testcontainers environment, PostgreSQL roles and tenant queries, service process, HTTP exchanges, Mailpit, generic Cucumber steps and the API coverage gate.",
+  "description": "Black-box test setup of Fundus services: Testcontainers environment, PostgreSQL roles and tenant queries, service process, HTTP exchanges, Mailpit, generic Cucumber steps, the API coverage gate and the fake platform for product services.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -30,15 +30,21 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude \"**/*.containers.test.ts\"",
     "publint": "publint --pack pnpm --strict",
-    "test:features": "vitest run containers.test"
+    "test:features": "vitest run containers.test && cucumber-js"
   },
   "dependencies": {
+    "@funduslabs/authz": "workspace:^",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/manifest": "workspace:^",
+    "jose": "catalog:",
     "postgres": "catalog:",
     "testcontainers": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
+    "@funduslabs/platform-sdk": "workspace:*",
+    "@funduslabs/server": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
