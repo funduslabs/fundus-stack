@@ -32,6 +32,21 @@ Feature: The host loads the products a user may use
     Then the page shows the heading "Hello bob, these are your notebooks in notes"
     And the page has no script errors
 
+  Scenario: Withdrawn access removes the product's routes when the host starts again
+    Given "bob" opens "/" of tenant "acme" in the browser
+    And the page has the link "Notebooks" to "/notes/notebooks"
+    And the request body is:
+      """
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
+      """
+    And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
+    And the response status is 204
+    And the stub product forgot its requests
+    When "bob" opens "/notes/notebooks" of tenant "acme" in the browser
+    Then the page shows the heading "Page not found"
+    And the page has no link to "/notes"
+    And the stub product received no request below "/notes/module/"
+
   Scenario: A member without the use permission never loads the product
     When "carol" opens "/" of tenant "acme" in the browser
     Then the page shows the heading "Welcome, carol"

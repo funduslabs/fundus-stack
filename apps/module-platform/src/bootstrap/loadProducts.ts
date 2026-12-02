@@ -1,6 +1,4 @@
-import type { AnyRoute } from "@tanstack/react-router";
 import {
-  createModuleRoute,
   createPlatform,
   isModuleRoutes,
   type PlatformEventStream,
@@ -20,18 +18,16 @@ export interface LoadProductsInput {
   readonly federation: FederationRuntime;
   readonly events: PlatformEventStream;
   readonly toast: (toast: PlatformToast) => void;
-  /** The host's layout route the product routes go below. */
-  readonly parentRoute: AnyRoute;
 }
 
 /**
  * Loads the products the user may use (ADR G-0011 §4.4, ADR G-0016 §4):
  * registers the remote of every `available` product the platform hands a
- * module for, loads each `./routes`, builds its platform object and its
- * `/<slug>` route below `parentRoute`.
+ * module for, loads each `./routes` and builds its platform object; the
+ * router mounts the routes (`createHostRouter`).
  * Products whose platform version does not fit (`incompatible`), that
- * cannot be reached, or whose remote fails to load, is not a `defineRoutes`
- * result of the shared SDK or defines routes outside `/<slug>` are unavailable; one product
+ * cannot be reached, or whose remote fails to load or is not a `defineRoutes`
+ * result of the shared SDK are unavailable; one product
  * never stops the others. Nothing is loaded for a product without a module.
  */
 export async function loadProducts(
@@ -69,8 +65,7 @@ export async function loadProducts(
         events: input.events,
         toast: input.toast,
       });
-      const route = createModuleRoute({ parentRoute: input.parentRoute, routes, platform });
-      return { product, platform, route };
+      return { product, platform, routes };
     }),
   );
   const loaded: LoadedProduct[] = [];

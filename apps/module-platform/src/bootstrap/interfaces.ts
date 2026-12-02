@@ -1,5 +1,10 @@
-import type { Language, Platform, PlatformPrincipal, PlatformTenant } from "@funduslabs/module-sdk";
-import type { AnyRoute } from "@tanstack/react-router";
+import type {
+  Language,
+  ModuleRoutes,
+  Platform,
+  PlatformPrincipal,
+  PlatformTenant,
+} from "@funduslabs/module-sdk";
 
 /** A text in English, German and possibly further languages. */
 type LocalizedText = Readonly<Record<string, string>> & { readonly en: string; readonly de: string };
@@ -47,8 +52,8 @@ export interface LoadedProduct {
   readonly product: HostProduct;
   /** The product's platform object; slot fills of the product get it too. */
   readonly platform: Platform;
-  /** The `/<slug>` route with the module's routes. */
-  readonly route: AnyRoute;
+  /** The default export of the product's `./routes`. */
+  readonly routes: ModuleRoutes;
 }
 
 /** A product the user may use that the host cannot show, and why. */

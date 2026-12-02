@@ -68,8 +68,8 @@ function hostDirectoryOf(): string | undefined {
  * HTML (files below `/static/` cached for good, as their names carry a
  * hash) or else `index.html` with the Content Security Policy, so the
  * host's router handles the path (`/notes/releases/v1.2` included). A
- * missing file below `/static/`, and every request when the service has no
- * host build, goes on to the routes.
+ * missing file with an extension below `/static/`, and every request when
+ * the service has no host build, goes on to the routes.
  */
 export const hostPageMiddleware: Middleware = async (event, next) => {
   const method = event.req.method;
@@ -93,8 +93,9 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
       "cache-control": path.startsWith("/static/") ? "public, max-age=31536000, immutable" : "no-cache",
     });
   }
-  // A missing file of the build is not found; every other path is a page of the router.
-  if (path.startsWith("/static/")) return next();
+  // A missing file of the build is not found; every other path, `/static/reports` of a
+  // product `static` too, is a page of the router.
+  if (path.startsWith("/static/") && extension !== undefined) return next();
   return answer(method, await readFile(join(directory, "index.html")), {
     "content-type": CONTENT_TYPES["html"] ?? "text/html",
     "cache-control": "no-store",

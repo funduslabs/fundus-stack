@@ -19,7 +19,7 @@ import { watchAccess } from "./bootstrap/watchAccess.ts";
 import { HostProvider } from "./host/HostContext.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
 import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
-import { createHostRouter, createHostRoutes } from "./router/createHostRouter.tsx";
+import { createHostRouter } from "./router/createHostRouter.tsx";
 import { FederationProvider } from "./slots/FederationContext.tsx";
 
 /**
@@ -83,19 +83,13 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   const i18n = createHostI18n(session.language);
   document.documentElement.lang = session.language;
   const events = createEventStream({ tenantId: session.tenant.id });
-  const routes = createHostRoutes();
-  const { loaded, unavailable } = await loadProducts({
-    session,
-    products,
-    federation,
-    events,
-    toast: showToast,
-    parentRoute: routes.shellRoute,
+  const queryClient = new QueryClient();
+  const { router, loaded, unavailable } = createHostRouter({
+    ...(await loadProducts({ session, products, federation, events, toast: showToast })),
+    queryClient,
   });
   for (const product of unavailable)
     console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
-  const queryClient = new QueryClient();
-  const router = createHostRouter({ ...routes, loaded, unavailable, queryClient });
   // jsdom and old browsers have no EventSource; the access check below still runs.
   if (typeof EventSource === "function") {
     for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
@@ -107,7 +101,11 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
         events.close();
         location.assign("/");
       },
-      () => toast.error(i18n.t("shell.signOutFailed")),
+      (error: unknown) => {
+        // A session that already ended is signed out; anything else can be retried.
+        if (error instanceof FundusError && error.code === "unauthenticated") location.assign("/");
+        else toast.error(i18n.t("shell.signOutFailed"));
+      },
     );
   };
   root.render(

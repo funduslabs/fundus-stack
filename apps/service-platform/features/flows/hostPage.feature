@@ -28,6 +28,11 @@ Feature: The host page on the tenant origin
     Then the response status is 200
     And the response content type is "text/html"
 
+  Scenario: A path below /static without an extension is a page of the router
+    When I send GET "/static/reports" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/html"
+
   Scenario: The start page is the host page
     When I send HEAD "/" to tenant "acme"
     Then the response status is 200

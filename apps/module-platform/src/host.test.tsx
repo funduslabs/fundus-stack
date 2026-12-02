@@ -10,7 +10,7 @@ import { readProducts } from "./bootstrap/readProducts.ts";
 import { readSession } from "./bootstrap/readSession.ts";
 import { HostProvider } from "./host/HostContext.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
-import { createHostRouter, createHostRoutes } from "./router/createHostRouter.tsx";
+import { createHostRouter } from "./router/createHostRouter.tsx";
 import { FederationProvider } from "./slots/FederationContext.tsx";
 
 afterEach(cleanup);
@@ -113,20 +113,15 @@ async function renderHost(input: {
       "fundus_notes/RecentNotes": { default: RecentNotes },
     },
   );
-  const routes = createHostRoutes();
-  const { loaded, unavailable } = await loadProducts({
-    session: hostSession,
-    products: input.products,
-    federation,
-    events: createEventStream({ tenantId: "ten_1" }),
-    toast: () => {},
-    parentRoute: routes.shellRoute,
-  });
   const queryClient = new QueryClient();
-  const router = createHostRouter({
-    ...routes,
-    loaded,
-    unavailable,
+  const { router, loaded, unavailable } = createHostRouter({
+    ...(await loadProducts({
+      session: hostSession,
+      products: input.products,
+      federation,
+      events: createEventStream({ tenantId: "ten_1" }),
+      toast: () => {},
+    })),
     queryClient,
     history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
   });
@@ -182,6 +177,26 @@ describe("loading products", () => {
     expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
     expect(unavailable.map((entry) => entry.product.slug)).toEqual(["wiki", "broken"]);
     expect(unavailable[0]?.reason).toMatch(/not a defineRoutes result/);
+  });
+  it("shows a product whose routes break the tree as unavailable and keeps the others", async () => {
+    const duplicate = defineRoutes(
+      (parentRoute) => [
+        createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
+        createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
+      ],
+      { translations: { en: {}, de: {} } },
+    );
+    const { loaded, unavailable } = await renderHost({
+      products: [notes, product("wiki")],
+      modules: {
+        "fundus_notes/routes": { default: notesRoutes },
+        "fundus_wiki/routes": { default: duplicate },
+      },
+      path: "/notes/notebooks",
+    });
+    expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
+    expect(unavailable.map((entry) => entry.product.slug)).toEqual(["wiki"]);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Notebooks (notes)");
   });
 });
 

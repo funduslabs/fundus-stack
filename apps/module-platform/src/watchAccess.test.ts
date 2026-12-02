@@ -95,3 +95,55 @@ describe("watching access", () => {
     stop();
   });
 });
+
+describe("watching access when the platform misbehaves", () => {
+  it("acts on withdrawn permissions even when the products cannot be read", async () => {
+    let products = 0;
+    const base = platform({ permissions: [], products: [notes] });
+    const fetch = async (input: string | URL | Request) => {
+      if (String(input).includes("/organization/products")) {
+        products += 1;
+        throw new FundusError("unavailable", "down", { status: 503 });
+      }
+      return base(input);
+    };
+    const onChange = vi.fn<() => void>();
+    const stop = watchAccess({ fetch, session, products: [notes], onChange });
+    await becomeVisible();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(products).toBe(0);
+    stop();
+  });
+
+  it("starts again when the tenant is gone", async () => {
+    const onChange = vi.fn<() => void>();
+    const stop = watchAccess({
+      fetch: platform({
+        permissions: [],
+        products: [],
+        error: new FundusError("not_found", "gone", { status: 404 }),
+      }),
+      session,
+      products: [notes],
+      onChange,
+    });
+    await becomeVisible();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("does not let a stalled check block the next one", async () => {
+    vi.useFakeTimers();
+    let stalled = true;
+    const answering = platform({ permissions: [], products: [] });
+    const fetch = (input: string | URL | Request) =>
+      stalled ? new Promise<Response>(() => {}) : answering(input);
+    const onChange = vi.fn<() => void>();
+    const stop = watchAccess({ fetch, session, products: [notes], onChange });
+    await vi.advanceTimersByTimeAsync(60_000);
+    stalled = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
