@@ -58,6 +58,20 @@ Feature: Sign-in, consent and invitation screens in a real browser
     Then the real browser returned to the application with the state "st"
     And the parameter "error" of that redirect is "access_denied"
 
+  Scenario: A pending consent belongs to the browser that started it
+    Given the organization "acme" has the member "carol"
+    And "alice" gave the permission "notes.use" to "carol" in "acme"
+    And I remember a PKCE verifier as "v"
+    When "bob" opens "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=st&resource={acmeOrigin}/api/notes/mcp/sales" of tenant "acme" in a real browser
+    And "bob" signs in with the code from the email in the real browser
+    Then the real browser shows the heading "Allow Claude to act as you in Notes?"
+    And I remember the address of the real browser as "consent"
+    When "carol" opens "/" of tenant "acme" in a real browser
+    And "carol" signs in with the code from the email in the real browser
+    Then the real browser shows the heading "Welcome, carol"
+    When "carol" opens "{consent}" of tenant "acme" in a real browser
+    Then the real browser shows the heading "This request is no longer valid"
+
   Scenario: A console address without a session signs in first and returns to it
     When "bob" opens "/account/applications" of tenant "acme" in a real browser
     Then the real browser shows the heading "Sign in to Fundus"
@@ -92,6 +106,7 @@ Feature: Sign-in, consent and invitation screens in a real browser
     Given a tenant "initech" that requires MFA with the invited owner "olga"
     When "olga" accepts the invitation to tenant "initech" in a real browser as "Olga"
     Then the real browser shows the heading "Set up an authenticator app"
+    And the real browser is at "/invitations/accept"
     When "olga" sets up an authenticator app named "Phone" in the real browser
     Then the real browser shows the heading "Save your recovery codes"
     When "olga" checks "I have saved these codes" in the real browser

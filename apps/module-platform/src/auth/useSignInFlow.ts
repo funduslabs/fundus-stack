@@ -10,10 +10,15 @@ const HISTORY_KEY = "fundusSignIn";
 /** How long an action stays off after a `429` without `Retry-After`. */
 const DEFAULT_RETRY_AFTER_SECONDS = 30;
 
-/** The sign-in in progress: its id and the address the code went to. */
+/**
+ * The sign-in in progress: its id, the address the code went to, and
+ * whether it enrols an authenticator app, whose recovery codes are shown
+ * only in the answer that completes it.
+ */
 interface PendingSignIn {
   readonly id: string;
   readonly email: string;
+  readonly enrolling?: boolean;
 }
 
 export interface UseSignInFlowInput {
@@ -32,6 +37,17 @@ export interface UseSignInFlowInput {
 /** What the `LoginScreen` gets; `step` is `undefined` while the flow resumes or completes. */
 export interface SignInFlow {
   readonly step: LoginStep | undefined;
+  /**
+   * The enrolment completed but its recovery codes cannot be shown again
+   * (a reload before they were confirmed, or a lost answer): the user is
+   * told so before going on (ADR 0014 §2).
+   */
+  readonly recoveryCodesLost: boolean;
+  /** The state could not be read (no connection); `retry` reads it again. */
+  readonly stalled: boolean;
+  readonly retry: () => Promise<void>;
+  /** Goes on after `recoveryCodesLost`. */
+  readonly onContinue: () => void;
   readonly error: string | undefined;
   readonly pending: boolean;
   readonly disabledActions: readonly LoginAction[];
@@ -60,6 +76,8 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
   const [error, setError] = useState<string | undefined>(undefined);
   const [pending, setPending] = useState(false);
   const [disabledActions, setDisabledActions] = useState<readonly LoginAction[]>([]);
+  const [recoveryCodesLost, setRecoveryCodesLost] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   const remember = useCallback((pendingSignIn: PendingSignIn | undefined) => {
@@ -100,7 +118,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
           setStep({ kind: "mfa" });
           return;
         case "mfa_enrollment_required":
-          remember({ id, email: address });
+          remember({ id, email: address, enrolling: true });
           // A wrong first code answers without the URI; the QR code stays until the enrolment ends.
           setStep((current) => ({
             kind: "mfa-enrollment",
@@ -109,11 +127,16 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
           }));
           return;
         case "completed": {
-          remember(undefined);
           const recoveryCodes = document.meta?.recoveryCodes;
           if (recoveryCodes !== undefined && recoveryCodes.length > 0) {
+            // Kept until confirmed: a reload then says the codes are lost instead of going on silently.
+            remember({ id, email: address, enrolling: true });
             setStep({ kind: "recovery-codes", recoveryCodes });
+          } else if (signIn.current?.enrolling === true) {
+            setStep(undefined);
+            setRecoveryCodesLost(true);
           } else {
+            remember(undefined);
             setStep(undefined);
             onComplete();
           }
@@ -130,14 +153,27 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
     [i18n, onComplete, remember, restart],
   );
 
-  /** Reads the sign-in again after an answer that says it moved on; a gone sign-in starts again. */
+  /**
+   * Reads the sign-in again after an answer that says it moved on. A gone
+   * sign-in (`404`) starts again; without a connection it is kept, so the
+   * user can try again.
+   */
   const reread = useCallback(async () => {
     const current = signIn.current;
     if (current === undefined) return restart();
     try {
       apply(await api.read(current.id));
-    } catch {
-      restart(i18n.t("signIn.gone"));
+      setStalled(false);
+    } catch (failure) {
+      if (failure instanceof FundusError && failure.status === 404) return restart(i18n.t("signIn.gone"));
+      setError(
+        i18n.t(
+          failure instanceof FundusError && failure.status === 429
+            ? "signIn.rateLimited"
+            : "signIn.unavailable",
+        ),
+      );
+      setStalled(true);
     }
   }, [api, apply, i18n, restart]);
 
@@ -217,6 +253,18 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
 
   return {
     step,
+    recoveryCodesLost,
+    stalled,
+    retry: async () => {
+      setPending(true);
+      setError(undefined);
+      await reread();
+      setPending(false);
+    },
+    onContinue: () => {
+      remember(undefined);
+      onComplete();
+    },
     error,
     pending,
     disabledActions,
@@ -237,6 +285,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
     onMfaSubmit: (submission) => run("submit", (id) => api.verifyMfa(id, submission)),
     onRecoveryCodesSaved: () => {
       // The codes leave memory before the page does.
+      remember(undefined);
       setStep(undefined);
       onComplete();
     },
@@ -267,6 +316,7 @@ export function hasSavedSignIn(): boolean {
 function savedSignIn(): PendingSignIn | undefined {
   const saved = historyState()[HISTORY_KEY];
   if (typeof saved !== "object" || saved === null) return undefined;
-  const { id, email } = saved as Record<string, unknown>;
-  return typeof id === "string" && typeof email === "string" ? { id, email } : undefined;
+  const { id, email, enrolling } = saved as Record<string, unknown>;
+  if (typeof id !== "string" || typeof email !== "string") return undefined;
+  return enrolling === true ? { id, email, enrolling } : { id, email };
 }

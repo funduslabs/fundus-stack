@@ -6,6 +6,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { EnrollMfaInput } from "../interfaces/EnrollMfaInput.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import { toOtpauthUri } from "../mappers/toOtpauthUri.ts";
+import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
@@ -19,8 +20,10 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 /**
  * Adds a pending authenticator app to a sign-in in
  * `mfa_enrollment_required` and returns its `otpauth://` URI once. The
- * app becomes active when `verify-mfa` accepts its first code. Emits
- * `mfa_factor.created`.
+ * app becomes active when `verify-mfa` accepts its first code. Enrolling
+ * again (after a reload) replaces the sign-in's pending app, so no
+ * pending app is left behind (ADR 0014 §6.4). Emits
+ * `mfa_factor.created`, and `mfa_factor.deleted` for a replaced app.
  */
 export async function enrollSignInMfa(
   context: RequestContext,
@@ -34,6 +37,14 @@ export async function enrollSignInMfa(
       const current = await loadSignIn(transaction, input);
       assertSignInStatus(current, ["mfa_enrollment_required"]);
       const subjectId = current.subjectId ?? "";
+      if (current.pendingFactorId !== null) {
+        await deleteMfaFactor(transaction, { factorId: current.pendingFactorId });
+        await emitEvent(transaction, {
+          type: eventTypeOf(realm, "mfa_factor.deleted"),
+          actor: { type: "user", id: subjectId },
+          data: { factorId: current.pendingFactorId },
+        });
+      }
       const id = createId("mfa");
       const factor = await insertMfaFactor(transaction, {
         id,

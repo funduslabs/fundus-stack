@@ -2,6 +2,7 @@ Feature: Enrol an authenticator app during sign-in
   `POST /auth/sign-ins/{id}/enroll-mfa` adds an authenticator app to a
   sign-in in `mfa_enrollment_required` and returns its `otpauth://` URI
   once in `meta.secret`. Operators always enrol at their first sign-in.
+  Enrolling again, after a reload, replaces the pending app of the sign-in.
 
   Background:
     Given "olga" is an operator
@@ -22,6 +23,48 @@ Feature: Enrol an authenticator app during sign-in
       """
       { "data": { "type": "sign-ins" } }
       """
+
+  Scenario: Enrolling again after a reload replaces the pending app
+    Given a tenant "acme" that requires MFA with the invited owner "bob"
+    And "bob" receives a mail with the subject "You are invited to acme"
+    And I remember the text matching "token=([\w-]+)" in the mail as "token"
+    And the request header "Content-Type" is "application/json"
+    And the request body is:
+      """
+      { "token": "{token}", "displayName": "Bob" }
+      """
+    And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
+    And I remember the response value "/data/id" as "bobSignIn"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/enroll-mfa" to tenant "acme"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/enroll-mfa" to tenant "acme"
+    Then the response status is 200
+    And I remember the response value "/meta/secret" as "secret"
+    And I remember the authenticator code for "{secret}" as "code"
+    And the request body is:
+      """
+      { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
+      """
+    And I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/verify-mfa" to tenant "acme"
+    And the response status is 200
+    And I send GET "/api/platform/v1/auth/me" to tenant "acme"
+    And I remember the response value "/data/id" as "bobId"
+    When I send GET "/api/platform/v1/organization/users/{bobId}/mfa" to tenant "acme"
+    Then the response value "/data/0/attributes/status" is "active"
+    And the response has no value "/data/1"
+    Given the request body is:
+      """
+      { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Tablet" } } }
+      """
+    When I send POST "/api/platform/v1/organization/users/{bobId}/mfa" to tenant "acme"
+    Then the response status is 201
 
   Scenario: Enrolling before the address is proven is a conflict
     Given the request body is:

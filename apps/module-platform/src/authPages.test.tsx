@@ -109,6 +109,10 @@ describe("the return target", () => {
     expect(returnTargetOf("/\\evil.example")).toBe("/");
     expect(returnTargetOf("/\t/evil.example")).toBe("/");
     expect(returnTargetOf("/sign-in?returnTo=/")).toBe("/");
+    expect(returnTargetOf("/sign-in/?prompt=login")).toBe("/");
+    expect(returnTargetOf("/notes/../sign-in")).toBe("/");
+    expect(returnTargetOf("/%73ign-in")).toBe("/");
+    expect(returnTargetOf("/%E0")).toBe("/");
   });
 
   it("is carried by the sign-in path", () => {
@@ -279,6 +283,38 @@ describe("the sign-in", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Two-factor authentication");
   });
 
+  it("says the recovery codes are lost after a reload before they were confirmed", async () => {
+    history.replaceState(
+      { fundusSignIn: { id: "sgn_1", email: "ada@example.com", enrolling: true } },
+      "",
+      "/sign-in",
+    );
+    const api = fakeApi({ read: vi.fn<SignInApi["read"]>(async () => signIn("completed")) });
+    const { onComplete } = await renderSignIn(api);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your authenticator app is set up");
+    expect(onComplete).not.toHaveBeenCalled();
+    await click("Continue");
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(history.state?.fundusSignIn).toBeUndefined();
+  });
+
+  it("keeps the sign-in when its state cannot be read and tries again", async () => {
+    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    const api = fakeApi({
+      read: vi
+        .fn<SignInApi["read"]>()
+        .mockRejectedValueOnce(new FundusError("unavailable", "Unreachable.", { status: 503 }))
+        .mockResolvedValueOnce(signIn("mfa_required")),
+    });
+    await renderSignIn(api);
+    expect(screen.getByRole("alert").textContent).toBe(
+      "The platform could not be reached. Try again in a moment.",
+    );
+    expect(history.state).toMatchObject({ fundusSignIn: { id: "sgn_1" } });
+    await click("Try again");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Two-factor authentication");
+  });
+
   it("starts again when the sign-in is gone", async () => {
     history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
     const api = fakeApi({
@@ -366,6 +402,30 @@ describe("the consent screen", () => {
     expect(navigate).toHaveBeenCalledWith("http://127.0.0.1:7777/callback?code=c&state=s");
   });
 
+  it("follows only the callback it showed", async () => {
+    const fetch = fetchAnswering({
+      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
+      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+        Response.json({ ...authorization, meta: { redirectUri: "https://evil.example/callback?code=c" } }),
+    });
+    const { navigate } = await renderConsent(fetch);
+    await click("Allow");
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("shows the scheme of a native app's callback", async () => {
+    const native = {
+      data: {
+        ...authorization.data,
+        attributes: { ...authorization.data.attributes, redirectUri: "com.example.app://trusted.example/cb" },
+      },
+    };
+    await renderConsent(
+      fetchAnswering({ "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(native) }),
+    );
+    expect(screen.getByText("com.example.app://trusted.example")).toBeTruthy();
+  });
+
   it("never follows a redirect URI that runs a script", async () => {
     const fetch = fetchAnswering({
       "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
@@ -446,6 +506,34 @@ describe("accepting an invitation", () => {
     expect(api.acceptInvitation).toHaveBeenCalledWith("tok_1", "Ada Lovelace");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Set up an authenticator app");
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("turns accepting off for the Retry-After of a 429", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const api = fakeApi({
+      acceptInvitation: vi.fn<SignInApi["acceptInvitation"]>(async () => {
+        throw new FundusError("rate_limited", "Too many requests.", { status: 429 });
+      }),
+    });
+    await act(async () => {
+      render(
+        <AcceptInvitationPage
+          i18n={en}
+          api={api}
+          retryAfter={() => 10}
+          token="tok_1"
+          onComplete={() => {}}
+        />,
+      );
+    });
+    await type("Your name", "Ada");
+    await click("Accept invitation");
+    const accept = screen.getByRole("button", { name: "Accept invitation" }) as HTMLButtonElement;
+    expect(accept.disabled).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(accept.disabled).toBe(false);
   });
 
   it("says an invitation is invalid without telling why", async () => {

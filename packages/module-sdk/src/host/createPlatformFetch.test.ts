@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createPlatformFetch } from "./createPlatformFetch.ts";
 
 function recorder(answer: (request: Request) => Response = () => Response.json({ data: [] })) {
@@ -171,5 +171,26 @@ describe("createPlatformFetch", () => {
       },
     });
     await expect(fetch("/x", { signal: controller.signal })).rejects.toBe(abort);
+  });
+});
+
+describe("the default request id", () => {
+  it("is a random UUID without crypto.randomUUID (pages outside a secure context)", async () => {
+    vi.stubGlobal("crypto", { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
+    try {
+      let sent: Request | undefined;
+      const fetch = createPlatformFetch({
+        send: async (request) => {
+          sent = request;
+          return new Response(null, { status: 204 });
+        },
+      });
+      await fetch("/api/platform/v1/organization");
+      expect(sent?.headers.get("x-request-id")).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

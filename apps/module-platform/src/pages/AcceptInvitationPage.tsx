@@ -1,6 +1,6 @@
 import { FundusError } from "@funduslabs/core";
 import { Alert, AuthLayout, Button, Field, Input } from "@funduslabs/ui";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { hasSavedSignIn } from "../auth/useSignInFlow.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
@@ -35,6 +35,13 @@ export function AcceptInvitationPage({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
   const [signIn, setSignIn] = useState<SignInDocument | undefined>(undefined);
+  // After a `429`, accepting stays off until `Retry-After`.
+  const [blockedFor, setBlockedFor] = useState(0);
+  useEffect(() => {
+    if (blockedFor === 0) return;
+    const timer = setTimeout(() => setBlockedFor(0), blockedFor * 1000);
+    return () => clearTimeout(timer);
+  }, [blockedFor]);
 
   if (signIn !== undefined) {
     return (
@@ -57,7 +64,7 @@ export function AcceptInvitationPage({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = displayName.trim();
-    if (pending || name === "") return;
+    if (pending || blockedFor > 0 || name === "") return;
     setPending(true);
     setError(undefined);
     try {
@@ -66,8 +73,10 @@ export function AcceptInvitationPage({
       else setSignIn(accepted);
     } catch (failure) {
       setPending(false);
-      if (failure instanceof FundusError && failure.status === 429) setError(i18n.t("signIn.rateLimited"));
-      else if (failure instanceof FundusError && failure.status === 422)
+      if (failure instanceof FundusError && failure.status === 429) {
+        setBlockedFor(retryAfter() ?? 30);
+        setError(i18n.t("signIn.rateLimited"));
+      } else if (failure instanceof FundusError && failure.status === 422)
         setError(i18n.t("invitation.invalid"));
       else setError(i18n.t("signIn.unavailable"));
     }
@@ -105,7 +114,7 @@ export function AcceptInvitationPage({
           variant="primary"
           size="lg"
           className="w-full"
-          disabled={displayName.trim() === ""}
+          disabled={displayName.trim() === "" || blockedFor > 0}
           loading={pending}
         >
           {i18n.t("invitation.accept")}

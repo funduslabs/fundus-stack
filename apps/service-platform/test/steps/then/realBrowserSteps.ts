@@ -12,18 +12,23 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 /** How long a step waits for the page, in milliseconds. */
 const WAIT_MS = 15_000;
 
-/** Waits for `find` on the current page; fails with the page's address and text. */
+/**
+ * Waits for `find` on the current page; fails with the page's address,
+ * headings and alerts, never its whole text, which can hold an
+ * authenticator key or recovery codes.
+ */
 async function waitForBrowser(world: PlatformWorld, description: string, find: () => Promise<void>) {
   const page = currentRealBrowserPage(world);
   try {
     await find();
   } catch (error) {
-    const text = await page
-      .locator("body")
-      .innerText()
-      .catch(() => "");
+    const shown = await page
+      .locator("h1, [role=alert]")
+      .allInnerTexts()
+      .catch(() => []);
+    const address = new URL(page.url());
     throw new Error(
-      `${description} not found at ${page.url()}\nPage text: ${text}\nErrors: ${world.browserErrors.join("\n")}`,
+      `${description} not found at ${address.origin}${address.pathname}\nShown: ${shown.join(" | ")}\nErrors: ${world.browserErrors.join("\n")}`,
       { cause: error },
     );
   }
@@ -81,6 +86,11 @@ Then("the real browser is at {string}", async function (this: PlatformWorld, pat
   const expected = interpolate(path, this.values);
   const page = currentRealBrowserPage(this);
   await waitForBrowser(this, `The address ${expected}`, () =>
-    page.waitForURL((url) => `${url.pathname}${url.search}` === expected, { timeout: WAIT_MS }),
+    page.waitForURL((url) => `${url.pathname}${url.search}${url.hash}` === expected, { timeout: WAIT_MS }),
   );
+});
+
+Then("I remember the address of the real browser as {string}", function (this: PlatformWorld, name: string) {
+  const url = new URL(currentRealBrowserPage(this).url());
+  this.values.set(name, `${url.pathname}${url.search}`);
 });

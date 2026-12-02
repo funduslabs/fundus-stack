@@ -1,6 +1,6 @@
 import { FundusError } from "@funduslabs/core";
 import type { PlatformFetch } from "@funduslabs/module-sdk";
-import { Alert, AuthLayout, Button, DescriptionList, Spinner } from "@funduslabs/ui";
+import { Alert, AuthLayout, Button, DescriptionList, Heading, Spinner, Text } from "@funduslabs/ui";
 import { useEffect, useState } from "react";
 import {
   type Authorization,
@@ -93,7 +93,11 @@ export function ConsentPage({ i18n, fetch, authorizationId, navigate }: ConsentP
     setPending(true);
     setError(undefined);
     try {
-      const redirectUri = await decideAuthorization(fetch, authorization.id, approved);
+      const redirectUri = await decideAuthorization(fetch, {
+        id: authorization.id,
+        approved,
+        expected: authorization.redirectUri,
+      });
       setState({ kind: "leaving", authorization });
       navigate(redirectUri);
     } catch (failure) {
@@ -148,7 +152,9 @@ export function ConsentPage({ i18n, fetch, authorizationId, navigate }: ConsentP
         <DescriptionList items={details} />
         {shared.length > 0 && (
           <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-medium text-fg">{i18n.t("consent.shares", { client })}</h2>
+            <Heading level={2} size="sm">
+              {i18n.t("consent.shares", { client })}
+            </Heading>
             <ul className="list-disc ps-5 text-sm text-fg-muted">
               {shared.map((text) => (
                 <li key={text}>{text}</li>
@@ -157,7 +163,7 @@ export function ConsentPage({ i18n, fetch, authorizationId, navigate }: ConsentP
           </div>
         )}
         <Alert tone="info">{i18n.t("consent.trust")}</Alert>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Button className="flex-1" size="lg" disabled={pending} onClick={() => void decide(false)}>
             {i18n.t("consent.deny")}
           </Button>
@@ -172,7 +178,9 @@ export function ConsentPage({ i18n, fetch, authorizationId, navigate }: ConsentP
             {i18n.t("consent.allow")}
           </Button>
         </div>
-        <p className="text-center text-sm text-fg-muted">{i18n.t("consent.revokeHint")}</p>
+        <Text size="sm" tone="muted" className="text-center">
+          {i18n.t("consent.revokeHint")}
+        </Text>
         {state.kind === "leaving" && (
           <output className="sr-only">{i18n.t("consent.leaving", { client })}</output>
         )}

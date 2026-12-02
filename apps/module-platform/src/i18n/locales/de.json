@@ -435,7 +435,16 @@
     "gone": "Diese Anmeldung ist nicht mehr gültig. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
     "rateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es dann erneut.",
     "invalid": "Prüfen Sie Ihre Eingabe und versuchen Sie es erneut.",
-    "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal."
+    "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
+    "recoveryCodesLostTitle": "Ihre Authenticator-App ist eingerichtet",
+    "recoveryCodesLostDescription": "Ihre Wiederherstellungscodes können nicht erneut angezeigt werden. Erstellen Sie neue Codes in den Sicherheitseinstellungen Ihres Kontos oder wenden Sie sich an eine Administratorin oder einen Administrator.",
+    "continue": "Weiter",
+    "retry": "Erneut versuchen",
+    "titles": {
+      "signIn": "Anmelden · Fundus",
+      "consent": "Zugriff erlauben · Fundus",
+      "acceptInvitation": "Einladung annehmen · Fundus"
+    }
   },
   "consent": {
     "loading": "Anfrage wird geladen …",

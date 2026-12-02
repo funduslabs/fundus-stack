@@ -35,13 +35,15 @@ export async function readAuthorization(fetch: PlatformFetch, id: string): Promi
 /**
  * Approves or denies a pending authorization; answers where the browser
  * goes: the application's `redirect_uri` with the code, or with
- * `error=access_denied`.
+ * `error=access_denied`. It must be the callback the consent screen showed
+ * (`expected`, scheme, host and path), so the browser never goes
+ * elsewhere.
  */
 export async function decideAuthorization(
   fetch: PlatformFetch,
-  id: string,
-  approved: boolean,
+  input: { readonly id: string; readonly approved: boolean; readonly expected: string },
 ): Promise<string> {
+  const { id, approved } = input;
   const response = await fetch(`/api/platform/v1/auth/authorizations/${encodeURIComponent(id)}/decision`, {
     method: "POST",
     headers: { accept: JSON_API, "content-type": JSON_API },
@@ -49,7 +51,7 @@ export async function decideAuthorization(
   });
   const document = (await response.json()) as AuthorizationDocument;
   const redirectUri = document.meta?.redirectUri;
-  if (redirectUri === undefined || !isNavigable(redirectUri)) {
+  if (redirectUri === undefined || !isNavigable(redirectUri) || !sameCallback(redirectUri, input.expected)) {
     throw new Error("The decision has no redirect URI to follow.");
   }
   return redirectUri;
@@ -71,11 +73,30 @@ function isNavigable(uri: string): boolean {
   }
 }
 
-/** The host of a URL for display, or the URL itself when it has none (private-use schemes). */
+/** Whether two URIs have the same scheme, host and path (the query differs). */
+function sameCallback(uri: string, expected: string): boolean {
+  try {
+    const [actual, wanted] = [new URL(uri), new URL(expected)];
+    return (
+      actual.protocol === wanted.protocol &&
+      actual.host === wanted.host &&
+      actual.pathname === wanted.pathname
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Where a URL leads, for display: the host of a web address, and scheme
+ * and host of anything else, so a private-use scheme of a native app
+ * (`com.example.app://example.com/…`) is not mistaken for a web site.
+ */
 export function hostOf(uri: string): string {
   try {
     const url = new URL(uri);
-    return url.host === "" ? `${url.protocol}//` : url.host;
+    if (url.protocol === "https:" || url.protocol === "http:") return url.host;
+    return `${url.protocol}//${url.host}`;
   } catch {
     return uri;
   }

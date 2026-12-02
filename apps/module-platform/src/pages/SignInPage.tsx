@@ -1,4 +1,4 @@
-import { AuthLayout, LoginScreen, loginScreenLabels, Spinner } from "@funduslabs/ui";
+import { Alert, AuthLayout, Button, LoginScreen, loginScreenLabels, Spinner } from "@funduslabs/ui";
 import type { AuthMethod } from "@funduslabs/auth";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
@@ -38,6 +38,38 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
     ...(forceSignIn === undefined ? {} : { forceSignIn }),
     ...(initial === undefined ? {} : { initial }),
   });
+  if (flow.recoveryCodesLost) {
+    return (
+      <AuthLayout
+        title={i18n.t("signIn.recoveryCodesLostTitle")}
+        description={i18n.t("signIn.recoveryCodesLostDescription")}
+      >
+        <Button variant="primary" size="lg" className="w-full" onClick={flow.onContinue}>
+          {i18n.t("signIn.continue")}
+        </Button>
+      </AuthLayout>
+    );
+  }
+  if (flow.step === undefined && flow.stalled) {
+    return (
+      <AuthLayout title={i18n.t("signIn.loading")}>
+        <div className="flex flex-col gap-4">
+          <Alert tone="danger" role="alert">
+            {flow.error}
+          </Alert>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
+            loading={flow.pending}
+            onClick={() => void flow.retry()}
+          >
+            {i18n.t("signIn.retry")}
+          </Button>
+        </div>
+      </AuthLayout>
+    );
+  }
   if (flow.step === undefined) {
     return (
       <AuthLayout title={i18n.t("signIn.loading")}>

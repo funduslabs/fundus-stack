@@ -1021,7 +1021,7 @@
           }
         ],
         "x-fundus-permission": "self",
-        "x-fundus-events": ["session.revoked", "operator_session.revoked"]
+        "x-fundus-events": ["session.revoked"]
       },
       "get": {
         "tags": ["auth"],
@@ -1257,7 +1257,6 @@
           }
         },
         "security": [],
-        "x-fundus-events": [],
         "x-fundus-permission": "public"
       }
     },
@@ -1380,7 +1379,7 @@
         },
         "operationId": "enrollSignInMfa",
         "summary": "Enrol an authenticator app during sign-in",
-        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1435,7 +1434,7 @@
         },
         "security": [],
         "x-fundus-permission": "public",
-        "x-fundus-events": ["mfa_factor.created", "operator_mfa_factor.created"]
+        "x-fundus-events": ["mfa_factor.created", "mfa_factor.deleted"]
       }
     },
     "/api/platform/v1/auth/sign-ins/{id}/resend-code": {
@@ -1498,7 +1497,6 @@
           }
         ],
         "security": [],
-        "x-fundus-events": [],
         "x-fundus-permission": "public"
       }
     },
@@ -1598,12 +1596,7 @@
         },
         "security": [],
         "x-fundus-permission": "public",
-        "x-fundus-events": [
-          "session.created",
-          "sign_in.failed",
-          "operator_session.created",
-          "operator_sign_in.failed"
-        ]
+        "x-fundus-events": ["session.created", "sign_in.failed"]
       }
     },
     "/api/platform/v1/auth/sign-ins/{id}/verify-mfa": {
@@ -1722,11 +1715,7 @@
           "session.created",
           "sign_in.failed",
           "mfa_factor.activated",
-          "recovery_codes.generated",
-          "operator_session.created",
-          "operator_sign_in.failed",
-          "operator_mfa_factor.activated",
-          "operator_recovery_codes.generated"
+          "recovery_codes.generated"
         ]
       }
     },
@@ -1796,7 +1785,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-events": [],
         "x-fundus-permission": "self; another subject needs platform.view_access or a product principal"
       }
     },
@@ -1858,7 +1846,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own namespace and tenant only"
       },
       "get": {
@@ -1997,7 +1984,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own namespace and tenant only"
       }
     },
@@ -2231,7 +2217,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-events": [],
         "x-fundus-permission": "product principal; own event types, tenant of the token"
       }
     },
@@ -9303,7 +9288,6 @@
             "productJwt": []
           }
         ],
-        "x-fundus-events": [],
         "x-fundus-permission": "platform.manage_webhooks"
       }
     },

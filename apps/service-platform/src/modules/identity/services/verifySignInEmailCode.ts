@@ -33,7 +33,9 @@ export async function verifySignInEmailCode(
       const signIn = await loadSignIn(transaction, input);
       assertSignInStatus(signIn, ["code_sent"]);
       const step = { transaction, realm, signIn };
-      if (signIn.subjectId === null || !(await verifyCode({ code: input.code, hash: signIn.codeHash }))) {
+      // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
+      const matches = await verifyCode({ code: input.code, hash: signIn.codeHash });
+      if (signIn.subjectId === null || !matches) {
         return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
       }
       const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: signIn.subjectId });

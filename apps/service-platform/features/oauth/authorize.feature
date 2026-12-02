@@ -60,6 +60,7 @@ Feature: Start an authorization (code flow with PKCE)
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&max_age=1" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.slug}.platform.test/sign-in"
+    And the redirect parameter "prompt" is "login"
 
   Scenario: The port of a loopback redirect URI may change
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"

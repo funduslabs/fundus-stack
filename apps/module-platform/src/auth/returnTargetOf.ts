@@ -1,5 +1,5 @@
 import { isOwnOriginPath } from "@funduslabs/module-sdk";
-import { AUTH_PATHS } from "./authPaths.ts";
+import { AUTH_PATHS, authPageOf } from "./authPaths.ts";
 
 /**
  * Where the browser goes after the sign-in: `returnTo` when it is a path of
@@ -9,8 +9,13 @@ import { AUTH_PATHS } from "./authPaths.ts";
  */
 export function returnTargetOf(returnTo: string | null): string {
   if (returnTo === null || !isOwnOriginPath(returnTo)) return "/";
-  const path = returnTo.split(/[?#]/u, 1)[0] ?? "";
-  return path === AUTH_PATHS.signIn ? "/" : returnTo;
+  // As the browser resolves it: `/sign-in/`, `/x/../sign-in` and encoded variants are the sign-in too.
+  try {
+    const { pathname } = new URL(returnTo, "http://host.invalid");
+    return authPageOf(decodeURIComponent(pathname)) === "signIn" ? "/" : returnTo;
+  } catch {
+    return "/";
+  }
 }
 
 /** The sign-in screen that returns to `target` afterwards. */

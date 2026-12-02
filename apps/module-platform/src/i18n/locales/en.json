@@ -435,7 +435,16 @@
     "gone": "This sign-in is no longer valid. Start again with your email address.",
     "rateLimited": "Too many attempts. Wait a moment, then try again.",
     "invalid": "Check your entry and try again.",
-    "unavailable": "The platform could not be reached. Try again in a moment."
+    "unavailable": "The platform could not be reached. Try again in a moment.",
+    "recoveryCodesLostTitle": "Your authenticator app is set up",
+    "recoveryCodesLostDescription": "Its recovery codes could not be shown again. Create new recovery codes in your account's security settings, or ask an administrator.",
+    "continue": "Continue",
+    "retry": "Try again",
+    "titles": {
+      "signIn": "Sign in · Fundus",
+      "consent": "Allow access · Fundus",
+      "acceptInvitation": "Accept invitation · Fundus"
+    }
   },
   "consent": {
     "loading": "Loading the request…",

@@ -19,6 +19,7 @@ import { createSignInApi } from "./signInApi.ts";
 export function renderAuthPage(root: Root, page: keyof typeof AUTH_PATHS, language: Language): void {
   const i18n = createHostI18n(language);
   document.documentElement.lang = language;
+  document.title = i18n.t(`signIn.titles.${page}`);
   const { fetch, retryAfter } = createAuthFetch(language);
   const api = createSignInApi(fetch);
   const parameters = new URLSearchParams(location.search);
