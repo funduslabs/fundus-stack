@@ -1,0 +1,50 @@
+{
+  "name": "@funduslabs/pseudonymization",
+  "version": "0.0.0",
+  "description": "Pseudonyms for people in records and events of Fundus products: a random pseudonym per tenant and an encrypted mapping, re-identification only with a four-eyes approval, erasure, key rotation and journal replay (ADR 0013).",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "packages/pseudonymization"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude \"**/*.containers.test.ts\"",
+    "publint": "publint --pack pnpm --strict",
+    "test:features": "vitest run containers.test"
+  },
+  "dependencies": {
+    "@funduslabs/approvals": "workspace:^",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/secrets": "workspace:^"
+  },
+  "devDependencies": {
+    "@funduslabs/testing": "workspace:*",
+    "@funduslabs/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "postgres": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

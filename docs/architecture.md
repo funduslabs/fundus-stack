@@ -214,10 +214,10 @@ Every product MUST:
 
 - `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
   `actor`, `occurredAt`, `data` and an optional `audience`.
-- Usage by people is pseudonymised ([ADR 0015](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)): the actor is
+- Usage by people is pseudonymised ([ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)): the actor is
   `{ type: "user", id: "psn_…", pseudonymous: true }`, and neither `data`
   nor `audience` names the person. Each product keeps the encrypted mapping
-  per tenant; re-identification needs a four-eyes approval, and
+  per tenant with `@funduslabs/pseudonymization`; re-identification needs a four-eyes approval, and
   `user.deleted` deletes the mapping row. Administrative actions keep the
   real actor.
 - Every state change writes an event, and its SpiceDB relationship changes,
@@ -298,7 +298,7 @@ Every product MUST:
 | `@funduslabs/identity`         | planned   | Identity contract of the platform; no engine, own OAuth/OIDC code (ADR 0011)                                                                                                                                                                                                                                                                   |
 | `@funduslabs/secrets`          | available | Key ring and AES-256-GCM encryption bound to tenant and row, rotation, `vault://`/`azkv://` references, `SecretProvider`, log redaction; Key Vault provider, OAuth per person planned                                                                                                                                                          |
 | `@funduslabs/secrets-vault`    | available | HashiCorp Vault `SecretProvider`: KV v2 (pinned versions, short cache), dynamic secrets with lease renew and revoke, token, AppRole and Kubernetes auth, tenant and mount allowlist                                                                                                                                                            |
-| `@funduslabs/pseudonymization` | planned   | Pseudonyms for people in logs and events, re-identification only with approval (ADR 0015)                                                                                                                                                                                                                                                      |
+| `@funduslabs/pseudonymization` | available | Random pseudonyms per tenant with an encrypted mapping (ADR 0013): assignment, re-identification only with a four-eyes approval, erasure with a journal outside backups, key rotation, journal replay and tenant purge; keys through `@funduslabs/secrets`                                                                                     |
 | `@funduslabs/connectors-*`     | planned   | Adapters to IdP, IGA, ITSM, SIEM, messaging, shared by all products                                                                                                                                                                                                                                                                            |
 | `@funduslabs/module-sdk`       | planned   | `defineRoutes()`, `usePlatform()`, `useEvents()`, i18n                                                                                                                                                                                                                                                                                         |
 | `@funduslabs/plugin-sdk`       | planned   | `defineUiPlugin()` for slot plugins                                                                                                                                                                                                                                                                                                            |
@@ -316,7 +316,7 @@ the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@funduslabs/core`): `id`, `type`
   (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
-  `actor` (optionally `pseudonymous`, [ADR 0015](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)), `occurredAt`, `data`, `audience` (planned).
+  `actor` (optionally `pseudonymous`, [ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)), `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
 - **Module contract** ([ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)): remote `fundus_<namespace>`,
   `./routes` with `defineRoutes`, `usePlatform`, shared singletons and the

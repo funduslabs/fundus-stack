@@ -242,7 +242,7 @@ should follow them too.
 - Every change to a published package needs a changeset (`pnpm changeset`).
 - Semantic versioning. Changes to integration contracts (see architecture) are major;
   an optional field that consumers may ignore is minor when the contract's ADR
-  says so ([ADR 0015](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)).
+  says so ([ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)).
 - Packages are published to the private GitHub Packages npm registry
   (`https://npm.pkg.github.com`, owner `funduslabs`) for now; every published
   package sets `publishConfig.registry` to it. Public npm comes later.
