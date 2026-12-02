@@ -110,8 +110,8 @@ export async function requestEntraToken(
     });
   }
   const parsed = response.status === 200 ? tokenResponseSchema.safeParse(response.body) : undefined;
-  const seconds = parsed?.success === true ? lifetimeOf(parsed.data, startedAt) : undefined;
-  if (parsed?.success !== true || seconds === undefined || seconds <= 0) {
+  const endsAt = parsed?.success === true ? endOf(parsed.data, startedAt) : undefined;
+  if (parsed?.success !== true || endsAt === undefined || endsAt <= Date.now()) {
     const error = tokenErrorSchema.safeParse(response.body ?? {});
     throw new FundusError("secret_provider_auth_failed", `Entra ID refused the ${auth.method} login.`, {
       status: 502,
@@ -125,23 +125,27 @@ export async function requestEntraToken(
       },
     });
   }
-  return { token: parsed.data.access_token, renewAt: startedAt + seconds * 1000 * RENEW_AT_SHARE };
+  return {
+    token: parsed.data.access_token,
+    renewAt: startedAt + (endsAt - startedAt) * RENEW_AT_SHARE,
+  };
 }
 
 /**
- * Seconds the token stays valid from `startedAt`. The absolute `expires_on`
- * wins: a managed identity endpoint may hand out a cached token whose
+ * When the token ends (epoch milliseconds): the earlier of `expires_in`
+ * counted from the request's start and the absolute `expires_on`, because
+ * a managed identity endpoint may hand out a cached token whose
  * `expires_in` counts from when it was issued.
  */
-function lifetimeOf(
+function endOf(
   data: { readonly expires_in?: number | undefined; readonly expires_on?: number | undefined },
   startedAt: number,
 ): number | undefined {
-  if (data.expires_on !== undefined) {
-    const untilEnd = data.expires_on - startedAt / 1000;
-    return data.expires_in === undefined ? untilEnd : Math.min(untilEnd, data.expires_in);
-  }
-  return data.expires_in;
+  const ends = [
+    ...(data.expires_in === undefined ? [] : [startedAt + data.expires_in * 1000]),
+    ...(data.expires_on === undefined ? [] : [data.expires_on * 1000]),
+  ];
+  return ends.length === 0 ? undefined : Math.min(...ends);
 }
 
 /** The workload identity's federated token, read anew at every login because it is rotated. */

@@ -59,6 +59,22 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
   const tokens = createTokenSource(config, certificate);
   const cache = createSecretCache(config.cacheTtl);
 
+  /** The current token; a caller's abort stops its wait without cancelling the shared login. */
+  async function tokenFor(signal: AbortSignal | undefined): Promise<string> {
+    if (signal === undefined) return (await tokens.token()).token;
+    signal.throwIfAborted();
+    let onAbort: (() => void) | undefined;
+    const aborted = new Promise<never>((_, reject) => {
+      onAbort = () => reject(signal.reason);
+      signal.addEventListener("abort", onAbort, { once: true });
+    });
+    try {
+      return (await Promise.race([tokens.token(), aborted])).token;
+    } finally {
+      signal.removeEventListener("abort", onAbort as () => void);
+    }
+  }
+
   /** Sends a GET with the current token; on `401` gets a new token once and retries. */
   async function get(url: string, signal: AbortSignal | undefined): Promise<HttpResponse> {
     const send = (token: string) =>
@@ -70,11 +86,11 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
         service: "Key Vault",
         signal,
       });
-    const first = await tokens.token();
-    const response = await send(first.token);
+    const first = await tokenFor(signal);
+    const response = await send(first);
     if (response.status !== 401) return response;
-    tokens.discard(first.token);
-    return send((await tokens.token()).token);
+    tokens.discard(first);
+    return send(await tokenFor(signal));
   }
 
   /** Reads a secret, from the cache when it is fresh. */
@@ -140,6 +156,7 @@ export function createAzureKeyVaultSecretProvider(config: AzureKeyVaultConfig): 
     scheme: "azkv",
 
     resolve: async (input, context) => {
+      context.signal?.throwIfAborted();
       const reference = parseSecretReference(formatSecretReference(input));
       if (reference?.scheme !== "azkv") {
         throw new FundusError("invalid_secret_reference", "The secret reference is malformed.", {

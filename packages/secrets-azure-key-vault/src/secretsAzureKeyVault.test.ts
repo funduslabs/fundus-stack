@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSecretResolver } from "@funduslabs/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createSecretCache } from "./createSecretCache.ts";
 import {
   type AzureKeyVaultConfig,
   azureKeyVaultConfigSchema,
@@ -54,7 +55,14 @@ async function fakeAzure(
         form: Object.fromEntries(new URLSearchParams(text)),
       };
       received.push(entry);
-      const { status, body, headers, stall } = answer(entry);
+      const { status, body, headers, stall, delay } = answer(entry);
+      if (delay !== undefined) {
+        setTimeout(() => {
+          response.writeHead(status, { "Content-Type": "application/json", ...headers });
+          response.end(body === undefined ? "" : JSON.stringify(body));
+        }, delay);
+        return;
+      }
       response.writeHead(status, { "Content-Type": "application/json", ...headers });
       if (stall === true) {
         response.write("{");
@@ -112,7 +120,7 @@ function configFor(address: string, overrides: Record<string, unknown> = {}): Az
 }
 
 /** A self-signed RSA certificate and its key as one PEM, made with openssl. */
-async function selfSignedPem(): Promise<string> {
+async function selfSignedPem(bits = 2048): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), "azkv-cert-"));
   const key = join(directory, "key.pem");
   const certificate = join(directory, "cert.pem");
@@ -122,7 +130,7 @@ async function selfSignedPem(): Promise<string> {
       "req",
       "-x509",
       "-newkey",
-      "rsa:2048",
+      `rsa:${bits}`,
       "-nodes",
       "-keyout",
       key,
@@ -199,6 +207,7 @@ describe("azureKeyVaultConfigSchema", () => {
       { ...base, auth: { ...base.auth, entraTenantId: "../x" } },
       { ...base, auth: { method: "managedIdentity", endpoint: "http://identity.example.com/token" } },
       { ...base, auth: { method: "managedIdentity", endpoint: "http://10.0.0.1/token" } },
+      { ...base, auth: { method: "managedIdentity", endpoint: "http://8.8.8.8/token", identityHeader: "h" } },
       { ...base, authorityHost: "https://login.example.com/?" },
       { ...base, vaults: { kv1: { tenants: "*", url: "https://kv1.example.com/#" } } },
       { ...base, timeout: "0s" },
@@ -224,6 +233,16 @@ describe("azureKeyVaultConfigSchema", () => {
         auth: {
           method: "managedIdentity",
           endpoint: "http://169.254.129.2:8081/msi/token",
+          identityHeader: "h",
+        },
+      }).success,
+    ).toBe(true);
+    expect(
+      azureKeyVaultConfigSchema.safeParse({
+        ...base,
+        auth: {
+          method: "managedIdentity",
+          endpoint: "http://172.16.1.5:8081/msi/token",
           identityHeader: "h",
         },
       }).success,
@@ -369,7 +388,12 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const other = await selfSignedPem();
     const certificateOnly = pem.slice(0, pem.indexOf("-----BEGIN PRIVATE KEY-----"));
     const otherKey = other.slice(other.indexOf("-----BEGIN PRIVATE KEY-----"));
-    for (const certificate of [certificateOnly, `${certificateOnly}${otherKey}`, "not a pem"]) {
+    for (const certificate of [
+      certificateOnly,
+      `${certificateOnly}${otherKey}`,
+      "not a pem",
+      await selfSignedPem(1024),
+    ]) {
       const failure = (() => {
         try {
           createAzureKeyVaultSecretProvider(
@@ -472,6 +496,40 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       .catch((error: unknown) => error);
     expect(echoed).toMatchObject({ code: "secret_provider_auth_failed" });
     expect(JSON.stringify(echoed) + String(echoed)).not.toContain("cs_value_echoed");
+  });
+
+  it("refuses a token that expired while it was being fetched", async () => {
+    const azure = await fakeAzure((request) => {
+      if (!request.url.startsWith("/token")) return secretAnswer("fundus-ten-a--x", "v");
+      const expiresOn = Math.floor(Date.now() / 1000) + 1;
+      return { status: 200, body: { access_token: "late", expires_on: String(expiresOn) }, delay: 1100 };
+    });
+    await expect(
+      createAzureKeyVaultSecretProvider(
+        configFor(azure.address, { auth: { method: "managedIdentity", endpoint: `${azure.address}/token` } }),
+      ).resolve({ scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" }, { tenantId: "ten_a" }),
+    ).rejects.toMatchObject({ code: "secret_provider_auth_failed" });
+    expect(azure.received).toHaveLength(1);
+  });
+
+  it("lets one caller give up while others wait for the shared login", async () => {
+    const azure = await fakeAzure((request) =>
+      request.url.includes("/oauth2/")
+        ? { ...tokenAnswer(), delay: 300 }
+        : secretAnswer("fundus-ten-a--x", "v"),
+    );
+    const provider = createAzureKeyVaultSecretProvider(configFor(azure.address));
+    const reference = { scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" } as const;
+    const controller = new AbortController();
+    const abandoned = provider.resolve(reference, { tenantId: "ten_a", signal: controller.signal });
+    const waiting = provider.resolve(reference, { tenantId: "ten_a" });
+    controller.abort(new Error("caller gave up"));
+    await expect(abandoned).rejects.toThrow("caller gave up");
+    await expect(waiting).resolves.toMatchObject({ value: "v" });
+    await expect(
+      provider.resolve(reference, { tenantId: "ten_a", signal: controller.signal }),
+    ).rejects.toThrow("caller gave up");
+    expect(azure.received.filter((request) => request.url.includes("/oauth2/"))).toHaveLength(1);
   });
 
   it("counts a managed identity token's life from its absolute expiry", async () => {
@@ -754,6 +812,21 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       );
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("createSecretCache", () => {
+  it("drops an entry by timer when it ends, even if nobody reads it", () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    try {
+      const cache = createSecretCache(1000);
+      cache.set("key", { value: "v", version: VERSION_1, expiresAt: 1_000_500 });
+      vi.advanceTimersByTime(501);
+      vi.setSystemTime(1_000_000);
+      expect(cache.get("key")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

@@ -42,9 +42,22 @@ const clientIdSchema = z.string().regex(/^[A-Za-z0-9-]+$/, "A client id (GUID)")
 /** Whether plain HTTP may go to a host: loopback only. */
 const isLoopback = (hostname: string): boolean => LOOPBACK_HOSTS.has(hostname);
 
-/** Whether plain HTTP may go to a managed identity endpoint: loopback or link-local. */
+/**
+ * Private IPv4 addresses (RFC 1918), where App Service has also placed its
+ * identity endpoint; allowed only together with an `identityHeader`.
+ */
+const PRIVATE_PATTERN =
+  /^(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})$/;
+
+/** Whether plain HTTP may go to a managed identity endpoint: loopback, link-local or private. */
 const isLocalIdentityHost = (hostname: string): boolean =>
-  LOOPBACK_HOSTS.has(hostname) || LINK_LOCAL_PATTERN.test(hostname);
+  LOOPBACK_HOSTS.has(hostname) || LINK_LOCAL_PATTERN.test(hostname) || PRIVATE_PATTERN.test(hostname);
+
+/** Whether an identity endpoint is plain HTTP to a private address. */
+const isPlainPrivate = (endpoint: string): boolean => {
+  const url = new URL(endpoint);
+  return url.protocol === "http:" && PRIVATE_PATTERN.test(url.hostname);
+};
 
 /** An HTTPS URL, or plain HTTP to a host `plainAllowed` accepts, without credentials, query or fragment. */
 function urlSchema(plainAllowed: (hostname: string) => boolean, plainHosts: string) {
@@ -87,12 +100,19 @@ export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> 
         clientId: clientIdSchema,
         tokenFile: valueSchema.default(FEDERATED_TOKEN_FILE),
       }),
-      z.object({
-        method: z.literal("managedIdentity"),
-        clientId: clientIdSchema.optional(),
-        endpoint: urlSchema(isLocalIdentityHost, "localhost or 169.254.0.0/16").default(IMDS_ENDPOINT),
-        identityHeader: valueSchema.optional(),
-      }),
+      z
+        .object({
+          method: z.literal("managedIdentity"),
+          clientId: clientIdSchema.optional(),
+          endpoint: urlSchema(isLocalIdentityHost, "localhost, 169.254.0.0/16 or a private address").default(
+            IMDS_ENDPOINT,
+          ),
+          identityHeader: valueSchema.optional(),
+        })
+        .refine((auth) => auth.identityHeader !== undefined || !isPlainPrivate(auth.endpoint), {
+          message: "Plain HTTP to a private address only for an App Service endpoint with identityHeader",
+          path: ["endpoint"],
+        }),
       z.object({
         method: z.literal("clientSecret"),
         entraTenantId: entraTenantSchema,

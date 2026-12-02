@@ -62,15 +62,21 @@ after 80 % of its lifetime, and once more when Key Vault answers `401`.
   (`http://169.254.169.254/metadata/identity/oauth2/token`) by default. On
   App Service and Container Apps set `endpoint: ${env:IDENTITY_ENDPOINT}`
   and `identityHeader: ${env:IDENTITY_HEADER}`. Plain HTTP is allowed to
-  loopback and link-local (`169.254.0.0/16`) endpoints only. A token's
-  absolute `expires_on` wins over `expires_in`, because the endpoint may
-  hand out a cached token.
+  loopback and link-local (`169.254.0.0/16`) endpoints, and to private
+  (RFC 1918) addresses only together with `identityHeader`, where App
+  Service has placed its endpoint. A token's absolute `expires_on` wins
+  over `expires_in`, because the endpoint may hand out a cached token; a
+  token that expired while it was fetched is refused.
 - **Client certificate** signs a client assertion (PS256 with
   `x5t#S256`); give the PEM by reference (`${file:/run/secrets/kv-client.pem}`).
-  An unreadable PEM or a key that does not match the certificate is
-  `invalid_config` when the provider is created.
-- `authorityHost` overrides the Entra login host of the cloud (for example
-  Azure Stack); `url` on a vault overrides `https://<vault>.<suffix>`.
+  An unreadable PEM, an RSA key under 2048 bits or a key that does not
+  match the certificate is `invalid_config` when the provider is created.
+- `authorityHost` overrides the Entra login host of the cloud, and `url`
+  on a vault overrides `https://<vault>.<suffix>` (a local stub, a proxy).
+  These are trusted operator settings: the authority receives the client
+  credential and the vault URL receives the bearer token. Key Vault's
+  answer must still name `https://<vault>.<suffix of the cloud>`, so other
+  Azure-compatible clouds with their own suffix are not supported.
 
 ### Vaults, tenants and secret prefixes
 
@@ -102,6 +108,8 @@ await resolver.resolve("azkv://example-kv/fundus-ten-a--github/0123456789abcdef0
 });
 ```
 
+- A caller's `signal` cancels its own wait, also for a login other calls
+  share, without cancelling that login.
 - Without a version the current version is read; a version pins it. The
   `id` in Key Vault's answer must name the same vault, secret and version.
 - `expiresAt` is the secret's `exp` attribute. A secret that is disabled,

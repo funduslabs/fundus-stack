@@ -8,6 +8,9 @@ const CERTIFICATE_PATTERN = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFI
 /** A PEM private key block (PKCS#8 or PKCS#1). */
 const PRIVATE_KEY_PATTERN = /-----BEGIN (?:RSA )?PRIVATE KEY-----[\s\S]+?-----END (?:RSA )?PRIVATE KEY-----/;
 
+/** The smallest RSA key accepted for signing client assertions. */
+const MIN_RSA_BITS = 2048;
+
 /**
  * Reads the certificate and RSA private key of `clientCertificate` auth
  * from one PEM text, checks that they belong together and computes the
@@ -29,6 +32,9 @@ export function loadClientCertificate(pem: string): ClientCertificate {
     throw invalid("could not be read");
   }
   if (privateKey.asymmetricKeyType !== "rsa") throw invalid("needs an RSA key");
+  if ((privateKey.asymmetricKeyDetails?.modulusLength ?? 0) < MIN_RSA_BITS) {
+    throw invalid(`needs an RSA key of at least ${MIN_RSA_BITS} bits`);
+  }
   const publicOfKey = createPublicKey(privateKey).export({ type: "spki", format: "der" });
   if (!publicOfKey.equals(certificate.publicKey.export({ type: "spki", format: "der" }))) {
     throw invalid("has a private key that does not belong to the certificate");
