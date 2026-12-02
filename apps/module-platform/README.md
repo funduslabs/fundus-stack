@@ -72,10 +72,31 @@ the same image `fundus-platform`.
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`,
      which the screens of teams can share).
+   - `/organization/products` (`platform.manage_licenses` in the sidebar):
+     every product the installation offers with the organisation's license
+     (status, plan, dates, seats against the limit, other limits). Acquire
+     (plan choice; a trial when the plan has one and the organisation never
+     had one), activate a trial, change the plan, cancel (at the trial's or
+     the license's end, else at once) and renew; read-only for members
+     without the permission.
+   - `/organization/applications` (`platform.manage_applications`): the
+     OAuth applications (MCP clients) that registered themselves, with
+     client id, redirect hosts, status, registration and last use, filtered
+     by status and name and sorted by the platform. Registration is open, so
+     names can repeat: the confirmation names the client id and redirect
+     hosts too. Blocking revokes every authorisation and token of the
+     application at once; unblocking restores nothing. Without the
+     permission nothing is read. Logos are not shown (the host's Content
+     Security Policy allows images of the tenant origin only).
 
    Permissions only hide controls; the platform decides (a denied resource
    is a 404, shown as not found). Writes send the `ETag` of the answer shown
    in `If-Match`, `POST`s an `Idempotency-Key`.
+   License and application changes read the resource again with its `ETag`
+   just before they ask, so the question describes that state (when access
+   ends, for example) and the change is sent against it; only the latest
+   click may ask. When the answer to an acquisition is lost, its dialog
+   stays open and sends the same request with the same key again.
 
 Sign-in and consent screens are separate pages of this app (planned).
 
@@ -100,6 +121,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys        |
 | `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                 |
 | `src/access/`       | Assigning roles and permissions                                         |
+| `src/organization/` | Organisation screens: products and licenses, applications               |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page              |
 | `src/i18n/`         | The host's English and German texts                                     |
 

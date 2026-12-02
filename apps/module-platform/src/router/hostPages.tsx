@@ -1,6 +1,8 @@
 import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
+import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
+import { MANAGE_LICENSES, ProductsPage } from "../organization/ProductsPage.tsx";
 import { HomePage } from "../pages/HomePage.tsx";
 import { ServiceAccountPage } from "../pages/serviceAccounts/ServiceAccountPage.tsx";
 import { ServiceAccountsPage } from "../pages/serviceAccounts/ServiceAccountsPage.tsx";
@@ -103,6 +105,38 @@ export const hostPages: readonly HostPage[] = [
       icon: "building",
       label: (i18n) => i18n.t("organization.title"),
       permission: "platform.manage_organization",
+    },
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/products",
+        component: ProductsPage,
+      }),
+    navigation: {
+      id: "products",
+      group: "organization",
+      path: "/organization/products",
+      icon: "package",
+      label: (i18n) => i18n.t("shell.productsAndLicenses"),
+      permission: MANAGE_LICENSES,
+    },
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/applications",
+        component: ApplicationsPage,
+      }),
+    navigation: {
+      id: "applications",
+      group: "organization",
+      path: "/organization/applications",
+      icon: "app-window",
+      label: (i18n) => i18n.t("shell.applications"),
+      permission: MANAGE_APPLICATIONS,
     },
   },
 ];

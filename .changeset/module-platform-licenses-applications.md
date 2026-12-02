@@ -1,0 +1,5 @@
+---
+"@funduslabs/module-platform": minor
+---
+
+Organisation screens for products and licenses and for OAuth applications. **Products and licenses** (`/organization/products`) lists every product the installation offers with the organisation's license (status, plan, trial and access end, seats used against the limit, other limits); holders of `platform.manage_licenses` acquire a product (plan choice, trial), activate a trial, change the plan, cancel and renew, members see it read-only. **Applications** (`/organization/applications`, `platform.manage_applications`) lists the OAuth applications (MCP clients) that registered themselves, with client id, redirect hosts, status, registration and last use, filtered by status and name and sorted by the platform; blocking revokes every authorisation and token of the application at once. Changes ask first about the resource as read again just before, and are sent with its `ETag` (`If-Match`); the acquisition carries an idempotency key and is retried with it when its answer was lost. English and German.
