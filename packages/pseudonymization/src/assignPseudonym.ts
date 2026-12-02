@@ -1,6 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "./checkSubject.ts";
+import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { createPseudonym } from "./createPseudonym.ts";
 import type { SubjectInput } from "./interfaces/SubjectInput.ts";
 import { lockSubject } from "./lockSubject.ts";
@@ -17,6 +18,7 @@ import { subjectLookups } from "./subjectLookups.ts";
 export async function assignPseudonym(context: PseudonymizerContext, input: SubjectInput): Promise<string> {
   const { sql, tenantId, userId } = input;
   checkSubject(tenantId, userId);
+  await checkTenantTransaction(sql, tenantId);
   const versions = await activeKeyVersions(context, sql, tenantId);
   const lookups = await subjectLookups(context, versions, tenantId, userId);
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);

@@ -15,7 +15,7 @@ const KEY_BYTES = 32;
  * names, resolved with the tenant's context. The value is base64 of 32
  * random bytes (`generateDataKey`); anything else is `invalid_config`,
  * without repeating the value. Resolved keys are cached in this closure
- * only, never on a reachable object.
+ * only, never on a reachable object; every call returns a copy.
  */
 export function createSecretPseudonymKeys(input: SecretPseudonymKeysInput): PseudonymKeys {
   const cacheMs = input.cacheMs ?? DEFAULT_CACHE_MS;
@@ -26,7 +26,7 @@ export function createSecretPseudonymKeys(input: SecretPseudonymKeysInput): Pseu
       const id = JSON.stringify([key.tenantId, key.version]);
       const now = Date.now();
       const cached = cache.get(id);
-      if (cached !== undefined && cached.until > now) return cached.key;
+      if (cached !== undefined && cached.until > now) return new Uint8Array(cached.key);
       const resolved = await input.resolver.resolve(input.referenceOf(key), { tenantId: key.tenantId });
       const bytes = Buffer.from(resolved.value, "base64");
       if (bytes.length !== KEY_BYTES || bytes.toString("base64") !== resolved.value.trim()) {
@@ -37,7 +37,9 @@ export function createSecretPseudonymKeys(input: SecretPseudonymKeysInput): Pseu
         );
       }
       const expiresAt = resolved.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY;
-      cache.set(id, { key: new Uint8Array(bytes), until: Math.min(now + cacheMs, expiresAt) });
+      const until = Math.min(now + cacheMs, expiresAt);
+      if (until > now) cache.set(id, { key: new Uint8Array(bytes), until });
+      else cache.delete(id);
       return new Uint8Array(bytes);
     },
   };

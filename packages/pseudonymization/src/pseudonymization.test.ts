@@ -131,6 +131,11 @@ describe("createSecretPseudonymKeys", () => {
       { path: "keys/ten_a#v2", tenantId: TENANT },
     ]);
     expect(inspect(keys, { showHidden: true, depth: 5 })).not.toContain(KEY_1);
+    first.fill(0);
+    const again = await keys.keyOf({ tenantId: TENANT, version: 1 });
+    expect(Buffer.from(again).toString("base64")).toBe(KEY_1);
+    again.fill(0);
+    expect(Buffer.from(await keys.keyOf({ tenantId: TENANT, version: 1 })).toString("base64")).toBe(KEY_1);
   });
 
   it("resolves again once the secret expired", async () => {
@@ -257,6 +262,24 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     ],
   ])("refuses an approval %s", async (_, approval) => {
     expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved", status: 403 });
+  });
+
+  it("counts only people as approvers", async () => {
+    const decidedAt = new Date().toISOString();
+    for (const approver of [
+      { type: "service_account", id: "sva_1" },
+      { type: "system", id: "system" },
+      { type: "user", id: createPseudonym(), pseudonymous: true },
+    ] as const) {
+      const approval = approvedRequest(pseudonym, {
+        decisions: [{ approver, outcome: "approved", decidedAt, byRequester: false }],
+      });
+      expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved" });
+    }
+    const service: Actor = { type: "service_account", id: "sva_1" };
+    expect(await refusal(approvedRequest(pseudonym, { requester: service }), service)).toMatchObject({
+      code: "reidentification_not_approved",
+    });
   });
 
   it("refuses a caller who is not the requester, and a pseudonymous requester", async () => {

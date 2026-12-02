@@ -34,7 +34,8 @@ build it.
   with a row key derived (HKDF-SHA-256) from the tenant key version and the
   pseudonym, and tenant, pseudonym and key version as associated data.
   `lookup` is a blind index (HMAC-SHA-256 under a lookup key derived from
-  the tenant key), unique per tenant; it never leaves the table.
+  the tenant key), unique per tenant. It is no identifier anywhere else;
+  only the erasure journal keeps a copy of an erased subject's `lookup`.
 - **Subject lock.** Assignment, erasure and the rotation job take a
   transaction-scoped advisory lock derived from the subject's `lookup`
   under the current key version, after reading the active key versions
@@ -80,7 +81,11 @@ const pseudonymizer = createPseudonymizer({
 - **`sql`** is the product's tenant transaction: READ COMMITTED (the
   default), `app.tenant_id` set to the tenant, adapted to `PseudonymSql`,
   e.g. for postgres.js `{ query: (text, parameters) => transaction.unsafe(text, [...parameters]) }`.
-  A thrown error means: roll the transaction back.
+  Every call checks that `app.tenant_id` is the call's tenant. A thrown
+  error means: roll the transaction back.
+- **One subject per transaction.** `assign`, `forget` and `reidentify` hold
+  the subject lock until commit; two transactions that each lock two
+  subjects in opposite order deadlock. Assign once per request.
 
 ## Recording usage
 
@@ -112,7 +117,9 @@ The product creates the approval request with `@funduslabs/approvals`:
 subject `{ type: reidentificationSubjectType, id: pseudonym }`, policy
 `separation: "four_eyes"`, a reason, and the requester holding the
 product's re-identification permission; someone else with the approval
-permission approves. Then, as the requester:
+permission approves. Requester and counted approvers must be people
+(`user` actors, not pseudonymous); service accounts never count. Then, as
+the requester:
 
 ```ts
 const approval = await approvals.find(sql, { tenantId, id }); // the product's table, tenant-filtered
@@ -127,11 +134,11 @@ await outbox.add(sql, event);
 return { userId }; // shown to the requester once; never logged or stored
 ```
 
-| Code                            | Status | When                                                                                                                                             |
-| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reidentification_not_approved` | 403    | Another tenant or pseudonym, not `approved`, not `four_eyes`, too few approvals by others than the requester, or the caller is not the requester |
-| `approval_already_used`         | 409    | The approval was used before: each approval re-identifies once                                                                                   |
-| `pseudonym_not_found`           | 404    | No mapping row (unknown, erased); the approval stays unused                                                                                      |
+| Code                            | Status | When                                                                                                                                                                |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reidentification_not_approved` | 403    | Another tenant or pseudonym, not `approved`, not `four_eyes`, too few approvals by people other than the requester, or the caller is not the requester or no person |
+| `approval_already_used`         | 409    | The approval was used before: each approval re-identifies once                                                                                                      |
+| `pseudonym_not_found`           | 404    | No mapping row, or the erasure journal lists the subject; the approval stays unused                                                                                 |
 
 The event `<event_prefix>.pseudonym_reidentified` has the requester as
 `actor` and only `{ approvalId }` as `data`: neither the pseudonym nor the
@@ -144,16 +151,26 @@ reason, so it cannot pair a person with a pseudonym.
 await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.userId });
 
 // On license.data_purge_due of this product, after checking the current license:
-const { keyVersions } = await pseudonymizer.purgeTenant({ sql, tenantId });
-await destroyKeys(tenantId, keyVersions); // in the key store
+const { keyVersions } = await pseudonymizer.purgeTenant({ sql, tenantId }); // commit this transaction
+await destroyKeys(tenantId, keyVersions); // each version the key store holds
+await journal.purge({ tenantId }); // last: until here the journal keeps fencing
 ```
+
+`purgeTenant` names every version from 1 to the highest the tenant used,
+since retired versions may still decrypt backups. Each step is idempotent;
+run them again if one fails.
 
 `forget` journals the subject first and then deletes its mapping row, under
 the subject lock; it is idempotent and fences the user from getting a new
 pseudonym, even one never seen before. Recorded usage keeps the pseudonym.
-A backup taken before still holds the row until it ages out: **after a
-restore**, call `replayErasureJournal` for every tenant before serving any
-request.
+A backup taken before still holds the row until it ages out.
+`reidentify` also takes the subject lock and checks the journal, so even a
+row left by an erasure whose transaction rolled back is not disclosed.
+
+**After a restore**, before serving any request: call
+`replayErasureJournal` for every tenant, and withdraw the re-identification
+approvals that were approved before the restore point (the record of their
+use may not be in the backup).
 
 ## Rotating a tenant key
 

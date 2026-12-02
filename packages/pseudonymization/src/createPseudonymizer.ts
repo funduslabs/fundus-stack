@@ -1,7 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { assignPseudonym } from "./assignPseudonym.ts";
-import { checkSubject } from "./checkSubject.ts";
+import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { forgetSubject } from "./forgetSubject.ts";
 import type { Pseudonymizer } from "./interfaces/Pseudonymizer.ts";
 import type { PseudonymizerInput } from "./interfaces/PseudonymizerInput.ts";
@@ -47,7 +47,7 @@ export function createPseudonymizer(input: PseudonymizerInput): Pseudonymizer {
     reidentify: (work) => reidentifyPseudonym(context, work),
     forget: (work) => forgetSubject(context, work),
     keyVersions: async (work) => {
-      checkSubject(work.tenantId);
+      await checkTenantTransaction(work.sql, work.tenantId);
       return activeKeyVersions(context, work.sql, work.tenantId);
     },
     startKeyRotation: (work) => startKeyRotation(context, work),

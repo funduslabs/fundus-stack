@@ -1,4 +1,4 @@
-import { checkSubject } from "./checkSubject.ts";
+import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { JournalReplay } from "./interfaces/JournalReplay.ts";
 import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import { lookupOf } from "./lookupOf.ts";
@@ -19,7 +19,7 @@ export async function replayErasureJournal(
   input: TenantWorkInput,
 ): Promise<JournalReplay> {
   const { sql, tenantId } = input;
-  checkSubject(tenantId);
+  await checkTenantTransaction(sql, tenantId);
   const entries = await context.journal.entries({ tenantId });
   if (entries.length === 0) return { deleted: 0 };
   const erased = new Set(entries.map((entry) => JSON.stringify([entry.keyVersion, entry.lookup])));

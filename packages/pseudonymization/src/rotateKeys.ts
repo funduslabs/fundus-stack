@@ -1,6 +1,6 @@
 import { FundusError } from "@funduslabs/core";
 import { activeKeyVersions, keyVersionsOf } from "./activeKeyVersions.ts";
-import { checkSubject } from "./checkSubject.ts";
+import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyRotationProgress } from "./interfaces/KeyRotationProgress.ts";
 import type { RotateKeysInput } from "./interfaces/RotateKeysInput.ts";
 import { lockSubject } from "./lockSubject.ts";
@@ -23,7 +23,7 @@ export async function rotateKeys(
   input: RotateKeysInput,
 ): Promise<KeyRotationProgress> {
   const { sql, tenantId } = input;
-  checkSubject(tenantId);
+  await checkTenantTransaction(sql, tenantId);
   const batchSize = input.batchSize ?? DEFAULT_BATCH_SIZE;
   if (!Number.isSafeInteger(batchSize) || batchSize < 1) {
     throw new FundusError("bad_request", "batchSize is an integer of at least 1.");
