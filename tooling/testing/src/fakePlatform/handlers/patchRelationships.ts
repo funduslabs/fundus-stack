@@ -7,6 +7,8 @@ import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import type { IdempotentWrite } from "../interfaces/IdempotentWrite.ts";
 import type { RelationshipsWriteInput } from "../interfaces/RelationshipsWriteInput.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
+import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDroppedLast.ts";
+import { serializeWrite } from "../services/serializeWrite.ts";
 import { assertOwnNamespace } from "../services/assertOwnNamespace.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
@@ -14,6 +16,9 @@ import { readBody } from "../services/readBody.ts";
 
 /** Most updates of one batch. */
 const MAX_UPDATES = 1000;
+
+/** Longest `Idempotency-Key`. */
+const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
 
 /** The operations of an update. */
 const OPERATIONS: ReadonlySet<string> = new Set(["touch", "create", "delete"]);
@@ -28,7 +33,9 @@ const RELATION_PATTERN = /^[a-z0-9_]+$/u;
  * tenant: a `tenant` relation must name that tenant, a resource that joins
  * a tenant in the batch must not belong to another, every other resource
  * and subject must belong to the tenant (`403`). A `create` of an existing
- * relationship fails the batch (`409`). `204` with `Fundus-ZedToken`.
+ * relationship fails the batch (`409`), and so does deleting a `tenant`
+ * link while other relationships of the resource remain. Writes run one
+ * after another. `204` with `Fundus-ZedToken`.
  * With `Idempotency-Key`, a retry with the same body gets the first
  * answer again; the key with another body is `422`, while the first still
  * runs `409`.
@@ -39,7 +46,17 @@ export async function patchRelationships(input: FakeRequest): Promise<void> {
   const text = await readBody(input.request);
   const header = input.request.headers["idempotency-key"];
   const key = Array.isArray(header) ? header[0] : header;
-  if (key === undefined) {
+  if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
+    throw new FundusError(
+      "bad_request",
+      `Idempotency-Key has at most ${MAX_IDEMPOTENCY_KEY_LENGTH} characters.`,
+      {
+        status: 400,
+        details: { source: { header: "Idempotency-Key" } },
+      },
+    );
+  }
+  if (key === undefined || key === "") {
     send(input, await writeTenantRelationships(input, { caller, text }));
     return;
   }
@@ -111,38 +128,44 @@ async function writeTenantRelationships(
       .filter((update) => update.operation !== "delete")
       .map(({ relationship }) => formatSubjectReference(relationship.resource)),
   );
-  return askSpiceDb(async () => {
-    for (const key of joining) {
-      const resource = parseObjectReference(key, "/updates");
-      const owners = await readRelationships(state, {
-        filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
+  return serializeWrite(state, () =>
+    askSpiceDb(async () => {
+      await assertTenantLinksDroppedLast(
+        state,
+        updates.filter((update) => update.operation === "delete").map((update) => update.relationship),
+      );
+      for (const key of joining) {
+        const resource = parseObjectReference(key, "/updates");
+        const owners = await readRelationships(state, {
+          filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
+          consistency: { kind: "full" },
+        });
+        if (owners.some((owner) => owner.subject.id !== caller.tenantId)) {
+          throw notHeld(`${key} belongs to another organization.`);
+        }
+      }
+      const others = updates
+        .flatMap((update) => [update.relationship.resource, update.relationship.subject])
+        .filter((object) => !joining.has(formatSubjectReference({ type: object.type, id: object.id })));
+      const inTenant = await objectsInTenant({
+        state,
+        tenantId: caller.tenantId,
+        objects: others,
         consistency: { kind: "full" },
       });
-      if (owners.some((owner) => owner.subject.id !== caller.tenantId)) {
-        throw notHeld(`${key} belongs to another organization.`);
+      const outside = others.find((_object, index) => inTenant[index] !== true);
+      if (outside !== undefined)
+        throw notHeld(`${outside.type}:${outside.id} does not belong to the organization.`);
+      try {
+        return await writeRelationships(state, { updates });
+      } catch (error) {
+        if (error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 409) {
+          throw new FundusError("conflict", "A relationship to create exists already.", { status: 409 });
+        }
+        throw error;
       }
-    }
-    const others = updates
-      .flatMap((update) => [update.relationship.resource, update.relationship.subject])
-      .filter((object) => !joining.has(formatSubjectReference({ type: object.type, id: object.id })));
-    const inTenant = await objectsInTenant({
-      state,
-      tenantId: caller.tenantId,
-      objects: others,
-      consistency: { kind: "full" },
-    });
-    const outside = others.find((_object, index) => inTenant[index] !== true);
-    if (outside !== undefined)
-      throw notHeld(`${outside.type}:${outside.id} does not belong to the organization.`);
-    try {
-      return await writeRelationships(state, { updates });
-    } catch (error) {
-      if (error instanceof Error && "spiceDbStatus" in error && error.spiceDbStatus === 409) {
-        throw new FundusError("conflict", "A relationship to create exists already.", { status: 409 });
-      }
-      throw error;
-    }
-  });
+    }),
+  );
 }
 
 /** A request body as a JSON object; `400` when it is not one. */

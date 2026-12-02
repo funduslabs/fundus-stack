@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import { checkPermission } from "@funduslabs/authz";
 import { createId, FundusError } from "@funduslabs/core";
@@ -36,9 +37,10 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * license (`403` `product_not_licensed`), `<namespace>.use` and the
  * permission of a matching route rule (`403` `permission_missing`), then
  * the request goes to the product below the slug with a fresh product JWT
- * as bearer token and its own request id and forwarding headers, and the
- * answer comes back as it is. A client that goes away cancels the request
- * to the product.
+ * as bearer token and its own trace context, request id and forwarding
+ * headers, and the answer comes back as it is. A client that goes away
+ * cancels the request to the product, or prevents it when it left during
+ * the checks.
  */
 export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   const { state } = input;
@@ -83,12 +85,14 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     principalId: principal.id,
     ...(issued.applicationId === undefined ? {} : { applicationId: issued.applicationId }),
   });
+  if (input.response.destroyed || input.request.destroyed) return;
   const target = new URL(`${state.productUrl.replace(/\/+$/u, "")}${input.path}${input.url.search}`);
   const headers: Record<string, string | string[]> = {};
   for (const [name, value] of Object.entries(input.request.headers)) {
     if (value !== undefined && !DROPPED_REQUEST_HEADERS.has(name)) headers[name] = value;
   }
   headers["authorization"] = `Bearer ${jwt}`;
+  headers["traceparent"] = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
   headers["x-request-id"] = createId("req");
   headers["x-forwarded-for"] = input.request.socket.remoteAddress ?? "127.0.0.1";
   headers["x-forwarded-host"] = input.request.headers.host ?? "";

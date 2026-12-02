@@ -1,7 +1,6 @@
+import { effectiveLicenseStatus } from "./effectiveLicenseStatus.ts";
+import { licenseEndOf } from "./licenseEndOf.ts";
 import type { FakeLicense } from "../interfaces/FakeLicense.ts";
-
-/** How long a cancelled license keeps access, in milliseconds: 30 days. */
-const CANCELLED_ACCESS_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** The plan every fake license names. */
 const FAKE_PLAN = "standard";
@@ -18,13 +17,10 @@ export function toLicenseResource(license: FakeLicense, productSlug: string): Re
     id: license.id,
     attributes: {
       plan: FAKE_PLAN,
-      status: license.status,
+      status: effectiveLicenseStatus(license),
       source: "self_service",
       trialEndsAt: null,
-      endsAt:
-        license.status === "cancelled"
-          ? new Date(Date.parse(license.updatedAt) + CANCELLED_ACCESS_MS).toISOString()
-          : null,
+      endsAt: licenseEndOf(license),
       cancelledAt: license.status === "cancelled" ? license.updatedAt : null,
       expiredAt: null,
       dataRetainedUntil: null,

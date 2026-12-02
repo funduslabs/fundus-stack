@@ -150,7 +150,10 @@ As on the platform, a product JWT the product forwards to `/authz/*`
 acts as the product, with its principal as the default subject; events
 need the product credential. A check whose resource or subject is outside
 the token's tenant is never allowed, and listed resources are those of the
-tenant. Relationship writes honour `Idempotency-Key`. Reads without
+tenant. Relationship writes run one after another, so two tenants
+cannot claim one resource at once, and a resource's `tenant` link is
+deleted last (`409` while other relationships of it remain); both are
+stricter than the platform today. Relationship writes honour `Idempotency-Key`. Reads without
 `Fundus-Consistency` are fully consistent (the platform minimizes latency),
 so a scenario sees what it just wrote. Errors the fake
 platform answers itself carry the header `x-fundus-fake-platform-error`,

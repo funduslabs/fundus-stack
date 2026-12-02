@@ -28,6 +28,9 @@ import { mintProductJwt } from "./services/mintProductJwt.ts";
 import { platformPermissions } from "./services/platformPermissions.ts";
 import { routeFakeRequest } from "./services/routeFakeRequest.ts";
 
+/** Most updates of one SpiceDB write. */
+const WRITE_BATCH_SIZE = 1000;
+
 /** The definitions of the base schema, whose relationships `reset` deletes. */
 const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "product"];
 
@@ -65,6 +68,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     principals: new Map(),
     tokens: new Map(),
     idempotentWrites: new Map(),
+    writeQueue: { tail: Promise.resolve() },
     events: [],
   };
   await writeSchema(
@@ -100,11 +104,16 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   const url = `http://127.0.0.1:${port}`;
   state.issuer = `${url}/`;
 
-  /** Writes relationships with `touch`. */
-  const touch = (relationships: readonly Relationship[]): Promise<string> =>
-    writeRelationships(state, {
-      updates: relationships.map((relationship) => ({ operation: "touch" as const, relationship })),
-    });
+  /** Writes relationships with `touch`, in batches of SpiceDB's 1000. */
+  const touch = async (relationships: readonly Relationship[]): Promise<void> => {
+    for (let start = 0; start < relationships.length; start += WRITE_BATCH_SIZE) {
+      await writeRelationships(state, {
+        updates: relationships
+          .slice(start, start + WRITE_BATCH_SIZE)
+          .map((relationship) => ({ operation: "touch" as const, relationship })),
+      });
+    }
+  };
 
   /** The relationship that gives the organisation access to the product while its license does. */
   const licensedRelationship = (tenantId: string): Relationship => ({

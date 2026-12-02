@@ -57,7 +57,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
   Scenario: An unknown permission is the caller's mistake
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
       """
-      {"items": [{"resource": "tenant:{acme}", "permission": "fly", "subject": "user:{alice}"}]}
+      {"items": [{"resource": "notes/notebook:nbk_nowhere", "permission": "fly", "subject": "user:{alice}"}]}
       """
     Then the response status is 400
     And the response value "/errors/0/code" is "invalid_request"
@@ -135,7 +135,39 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=active" on the platform for "acme"
     Then the response status is 200
     And the response lists 0 resources
-    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=cancelled" on the platform for "acme"
+    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=trial,%20cancelled" on the platform for "acme"
     Then the response status is 200
     And the response lists 1 resource
     And the response has the value "/data/0/attributes/endsAt"
+
+  Scenario: Two tenants claiming one resource at the same time cannot both win
+    When the products of "acme" and "globex" claim "notes/notebook:nbk_race" at the same time
+    Then exactly one of the last two responses is 204
+    And exactly one of the last two responses is 403
+
+  Scenario: A tenant link goes last, so no relationship is left without a tenant
+    Given the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_a#owner@user:{alice}" exists
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [{"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 409
+    When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[relation]=tenant" on the platform for "acme"
+    Then the response status is 409
+    And SpiceDB has the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}"
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [
+        {"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "owner", "subject": "user:{alice}"}},
+        {"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "tenant", "subject": "tenant:{acme}"}}
+      ]}
+      """
+    Then the response status is 204
+    And SpiceDB has no relationship "notes/notebook:nbk_a#tenant@tenant:{acme}"
+
+  Scenario: Deleting more than one batch of relationships
+    Given 1001 notebooks of "acme" exist
+    When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook" on the platform for "acme"
+    Then the response status is 204
+    And SpiceDB has no relationship "notes/notebook:nbk_bulk1000#tenant@tenant:{acme}"

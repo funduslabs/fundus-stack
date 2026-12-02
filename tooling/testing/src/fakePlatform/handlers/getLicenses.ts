@@ -1,4 +1,5 @@
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { effectiveLicenseStatus } from "../mappers/effectiveLicenseStatus.ts";
 import { toLicenseResource } from "../mappers/toLicenseResource.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { sendJson } from "../services/sendJson.ts";
@@ -16,8 +17,8 @@ export async function getLicenses(input: FakeRequest): Promise<void> {
   const license = state.tenants.get(caller.tenantId)?.license;
   const listed =
     license === undefined ||
-    (product !== null && !product.split(",").includes(state.manifest.id)) ||
-    (status !== null && !status.split(",").includes(license.status))
+    (product !== null && !listOf(product).includes(state.manifest.id)) ||
+    (status !== null && !listOf(status).includes(effectiveLicenseStatus(license)))
       ? []
       : [license];
   sendJson(input.response, {
@@ -27,4 +28,9 @@ export async function getLicenses(input: FakeRequest): Promise<void> {
       links: { self: `${input.url.pathname}${input.url.search}`, next: null },
     },
   });
+}
+
+/** The trimmed values of a comma-separated filter. */
+function listOf(filter: string): string[] {
+  return filter.split(",").map((value) => value.trim());
 }

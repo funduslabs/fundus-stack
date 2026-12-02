@@ -1,4 +1,5 @@
-import { When } from "@cucumber/cucumber";
+import { strictEqual } from "node:assert/strict";
+import { Given, Then, When } from "@cucumber/cucumber";
 import { interpolate, type FakePlatformWorld } from "../../src/index.ts";
 import { callPlatform } from "../support/callPlatform.ts";
 import { requestProductCredential } from "../support/requestProductCredential.ts";
@@ -56,3 +57,50 @@ When(
     await callPlatform(this, { method, path, token, body, headers: { "idempotency-key": key } });
   },
 );
+
+Given(
+  "{int} notebooks of {string} exist",
+  async function (this: FakePlatformWorld, count: number, organization: string) {
+    const tenantId = interpolate(`{${organization}}`, this.values);
+    await this.fakePlatform.writeRelationships(
+      Array.from({ length: count }, (_notebook, index) => ({
+        resource: { type: "notes/notebook", id: `nbk_bulk${index}` },
+        relation: "tenant",
+        subject: { type: "tenant", id: tenantId },
+      })),
+    );
+  },
+);
+
+When(
+  "the products of {string} and {string} claim {string} at the same time",
+  async function (this: FakePlatformWorld, first: string, second: string, resource: string) {
+    const claims = [first, second].map(async (organization) => {
+      const tenantId = interpolate(`{${organization}}`, this.values);
+      const token = await requestProductCredential({
+        fakePlatform: this.fakePlatform,
+        clientSecret: sampleClientSecret,
+        tenantId,
+      });
+      return callPlatform(this, {
+        method: "PATCH",
+        path: "/api/platform/v1/authz/relationships",
+        token,
+        body: JSON.stringify({
+          updates: [
+            {
+              operation: "touch",
+              relationship: { resource, relation: "tenant", subject: `tenant:${tenantId}` },
+            },
+          ],
+        }),
+      });
+    });
+    await Promise.all(claims);
+  },
+);
+
+Then("exactly one of the last two responses is {int}", function (this: FakePlatformWorld, status: number) {
+  const statuses = this.exchanges.slice(-2).map((exchange) => exchange.response.status);
+  strictEqual(statuses.filter((value) => value === status).length, 1, `Got ${statuses.join(", ")}.`);
+});

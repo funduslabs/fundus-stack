@@ -23,7 +23,8 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
  * principal of a forwarded JWT and must be named with the product
  * credential (`400`). A check whose resource or subject is outside the
  * tenant is never allowed, so asking for a relation directly reveals
- * nothing of other tenants either.
+ * nothing of other tenants either; SpiceDB still sees every check, so an
+ * unknown type or permission is `400` wherever the resource belongs.
  */
 export async function postEvaluations(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
@@ -62,22 +63,17 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
     };
   });
   const allowed = await askSpiceDb(async () => {
+    const result = await checkBulkPermissions(input.state, { checks, consistency });
     const inTenant = await objectsInTenant({
       state: input.state,
       tenantId: caller.tenantId,
       objects: checks.flatMap((check) => [check.resource, check.subject]),
       consistency,
     });
-    const answerable = checks.map(
-      (_check, index) => inTenant[2 * index] === true && inTenant[2 * index + 1] === true,
+    return checks.map(
+      (_check, index) =>
+        inTenant[2 * index] === true && inTenant[2 * index + 1] === true && result.allowed[index] === true,
     );
-    const asked = checks.filter((_check, index) => answerable[index]);
-    const result =
-      asked.length === 0
-        ? { allowed: [] }
-        : await checkBulkPermissions(input.state, { checks: asked, consistency });
-    let answered = 0;
-    return answerable.map((member) => (member ? result.allowed[answered++] === true : false));
   });
   sendJson(input.response, {
     status: 200,
