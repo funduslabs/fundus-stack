@@ -9,11 +9,11 @@ import { platformOutbox } from "./platformOutbox.ts";
  * dispatcher writes them to SpiceDB after the commit. An empty list
  * queues nothing.
  */
-export function enqueueRelationshipWrite(
+export async function enqueueRelationshipWrite(
   transaction: TenantTransaction,
   input: WriteRelationshipsInput,
 ): Promise<void> {
-  return platformOutbox.enqueueRelationshipWrite(outboxTransactionOf(transaction), {
+  await platformOutbox.enqueueRelationshipWrite(outboxTransactionOf(transaction), {
     updates: input.updates,
   });
 }

@@ -12,7 +12,7 @@ export function platformClientOf(input: PlatformTargetInput, tenantId: string): 
   return createPlatformClient({
     platformUrl: input.platformUrl,
     transport: {
-      ...transport,
+      ...(transport.renew === undefined ? {} : { renew: (rejected) => transport.renew?.(rejected) }),
       credential: async () => {
         const credential = await transport.credential();
         if (credential.tenantId !== tenantId)

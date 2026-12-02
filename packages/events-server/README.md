@@ -95,6 +95,10 @@ await outbox.enqueueRelationshipWrite(transaction, {
 });
 ```
 
+`enqueueRelationshipWrite` and `enqueueRelationshipDelete` return the
+message id; pass the ids to `applyQueuedRelationships` to learn whether
+exactly those changes were applied.
+
 Every message carries the transaction's `tenantId`; `enqueueEvent` refuses
 an event of another tenant. Queue relationship updates as `touch` where you
 can: delivery is at least once, and a repeated `create` fails.
@@ -132,7 +136,7 @@ const worker = dispatcher.start(); // every replica runs one; worker.stop() at s
 
 // After the commit of a state change that queued relationships, so the
 // caller's next request is authorised with them:
-const { applied } = await dispatcher.applyQueuedRelationships({ tenantId });
+const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messageIds: [grantId, revokeId] });
 // `applied: false`: a change failed or another replica is still at it; it
 // stays in the outbox. Treat it as an error where a revoke must hold at once.
 ```
@@ -141,14 +145,19 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId });
   then a lease (`leaseMs`, default one minute); several replicas never work
   on one message at once, and a dead replica's messages return when its
   lease ends. A batch (`batchSize`, default 20) is delivered in queue order
-  (`position`). Keep the lease longer than a batch may take: a message
-  whose lease ends is claimed again and delivered twice; the outcome of the
-  older claim is then ignored.
+  (`position`). Right before each delivery the replica confirms that its
+  claim is still the latest and extends the lease; if the lease ran out, it
+  leaves the message to the replica that claimed it again. Outcomes are
+  recorded only for the latest claim. Keep `leaseMs` above the longest
+  single delivery.
 - **Relationship order:** the relationship changes of a tenant are applied
   strictly one after the other, in queue order. A younger one waits while
   an older one is pending, even in backoff, so a retried grant never
   overtakes a later revoke. A change that keeps failing holds back the
-  tenant's later changes until it is `dead`.
+  tenant's later changes until it is `dead`. Queuing a relationship change
+  takes a transaction lock per tenant, so transactions that queue
+  relationship changes of one tenant commit one after the other and the
+  queue order is their commit order.
 - **Retries:** a failed delivery is due again after `retryMs` (default five
   seconds), doubled with every attempt; after `maxAttempts` (default 10) it
   is `dead` and stays for inspection with its `last_error`.

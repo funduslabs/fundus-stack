@@ -12,7 +12,9 @@ import { claimTenantRelationshipsStatement } from "./statements/claimTenantRelat
 import { countOpenTenantRelationshipsStatement } from "./statements/countOpenTenantRelationshipsStatement.ts";
 import { markFailedStatement } from "./statements/markFailedStatement.ts";
 import { markProcessedStatement } from "./statements/markProcessedStatement.ts";
+import { messageStatusesStatement } from "./statements/messageStatusesStatement.ts";
 import { purgeProcessedStatement } from "./statements/purgeProcessedStatement.ts";
+import { renewClaimStatement } from "./statements/renewClaimStatement.ts";
 
 /** Defaults of the dispatcher settings. */
 const DEFAULTS = {
@@ -100,8 +102,26 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     }
   };
 
-  /** Delivers one claimed message and records the outcome; never throws. Tells whether it was delivered. */
+  /** Whether the claim is still this replica's; extends its lease (`renewClaimStatement`). */
+  const holdsClaim = async (message: Message): Promise<boolean> => {
+    try {
+      return (await execute(renewClaimStatement(table, message, settings.leaseMs))).length > 0;
+    } catch (error) {
+      logger.warn("outbox claim not renewed", {
+        messageId: message.id,
+        reason: error instanceof Error ? error.message : String(error),
+      });
+      return false;
+    }
+  };
+
+  /**
+   * Delivers one claimed message and records the outcome, unless its lease
+   * ran out meanwhile (then another replica owns it). Never throws; tells
+   * whether it was delivered.
+   */
   const dispatch = async (message: Message): Promise<boolean> => {
+    if (!(await holdsClaim(message))) return false;
     let delivered = false;
     await dispatchOutboxMessage(
       {
@@ -164,21 +184,29 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   return {
     dispatchBatch,
     purgeProcessed,
-    applyQueuedRelationships: async ({ tenantId }) => {
+    applyQueuedRelationships: async ({ tenantId, messageIds = [] }) => {
       const deadline = Date.now() + RELATIONSHIP_WAIT_MS;
       try {
         for (;;) {
           const claim = { leaseMs: settings.leaseMs, limit: RELATIONSHIP_BATCH };
-          for (const message of await execute<Message>(
-            claimTenantRelationshipsStatement(table, tenantId, claim),
-          )) {
+          const claimed = await execute<Message>(claimTenantRelationshipsStatement(table, tenantId, claim));
+          for (const message of claimed) {
             if (!(await dispatch(message))) return { applied: false };
+          }
+          if (messageIds.length > 0) {
+            const rows = await execute<{ id: string; status: string }>(
+              messageStatusesStatement(table, tenantId, messageIds),
+            );
+            if (rows.some((row) => row.status === "dead")) return { applied: false };
+            if (rows.every((row) => row.status === "processed")) return { applied: true };
           }
           const [open] = await execute<{ pending: number; inBackoff: boolean }>(
             countOpenTenantRelationshipsStatement(table, tenantId),
           );
-          if ((open?.pending ?? 0) === 0) return { applied: true };
-          if (open?.inBackoff === true || Date.now() > deadline) return { applied: false };
+          if ((open?.pending ?? 0) === 0) return { applied: messageIds.length === 0 };
+          if (open?.inBackoff === true) return { applied: false };
+          if (claimed.length > 0) continue;
+          if (Date.now() > deadline) return { applied: false };
           await sleep(RELATIONSHIP_POLL_MS);
         }
       } catch (error) {

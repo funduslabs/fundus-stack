@@ -164,7 +164,7 @@ describe("defineOutbox", () => {
 });
 
 describe("createOutboxDispatcher", () => {
-  it("delivers in commit order and retries a failing target on its own until it is dead", async () => {
+  it("delivers in queue order and retries a failing target on its own until it is dead", async () => {
     const outbox = defineOutbox({
       table: TABLE,
       source: "fundus-product",
@@ -266,6 +266,114 @@ describe("createOutboxDispatcher", () => {
 
     expect(other.delivered).toHaveLength(1);
     expect((await storedMessages())[0]).toMatchObject({ status: "processed", attempts: 2 });
+  });
+
+  it("ignores the late success of an expired claim while a newer claim still holds the message", async () => {
+    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const holders = [
+      { claimed: deferred(), released: deferred() },
+      { claimed: deferred(), released: deferred() },
+    ];
+    const blockingTarget =
+      (holder: (typeof holders)[number]): EventTarget =>
+      async () => {
+        holder.claimed.resolve();
+        await holder.released.promise;
+      };
+    const [first, second] = holders as [(typeof holders)[number], (typeof holders)[number]];
+    const expired = dispatcherOf({
+      outbox,
+      leaseMs: 300,
+      targets: { events: { platform: blockingTarget(first) } },
+    });
+    const newer = dispatcherOf({
+      outbox,
+      leaseMs: 5000,
+      targets: { events: { platform: blockingTarget(second) } },
+    });
+    await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.emitEvent(transaction, { type: "product.server_created", actor: ACTOR, data: {} }),
+    );
+
+    const expiredBatch = expired.dispatchBatch();
+    await first.claimed.promise;
+    await sleep(400);
+    const newerBatch = newer.dispatchBatch();
+    await second.claimed.promise;
+    first.released.resolve();
+    await expiredBatch;
+
+    expect((await storedMessages())[0]).toMatchObject({ status: "pending", attempts: 2 });
+    second.released.resolve();
+    await newerBatch;
+    expect((await storedMessages())[0]).toMatchObject({ status: "processed", attempts: 2 });
+  });
+
+  it("serialises the transactions that queue relationship changes of one tenant", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      source: "fundus-product",
+      eventTargets: ["platform"],
+    });
+    const committing = deferred();
+    const firstQueued = deferred();
+    const first = inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["first"] });
+      firstQueued.resolve();
+      await committing.promise;
+    });
+    await firstQueued.promise;
+    let secondDone = false;
+    const second = inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: "second" }),
+    ).then(() => {
+      secondDone = true;
+    });
+    const otherTenant = inTenantTransaction(TENANT_B, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: "other" }),
+    );
+
+    await otherTenant;
+    await sleep(200);
+    expect(secondDone).toBe(false);
+    committing.resolve();
+    await Promise.all([first, second]);
+
+    const rows = await sql.unsafe<{ payload: { updates?: string[]; filter?: string } }[]>(
+      `select payload from ${TABLE} where tenant_id = $1 order by position`,
+      [TENANT_A],
+    );
+    expect(rows.map(({ payload }) => payload.updates?.[0] ?? payload.filter)).toEqual(["first", "second"]);
+  });
+
+  it("tells whether the caller's own relationship changes were applied, also by another replica", async () => {
+    const outbox = defineOutbox<string, string>({
+      table: TABLE,
+      source: "fundus-product",
+      eventTargets: ["platform"],
+    });
+    const failing = dispatcherOf<string, string>({
+      outbox,
+      maxAttempts: 1,
+      targets: relationshipTargets(true),
+    });
+    const working = dispatcherOf<string, string>({ outbox, targets: relationshipTargets(false) });
+    const revoke = await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: "revoke" }),
+    );
+    await failing.dispatchBatch();
+
+    expect(await working.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [revoke] })).toEqual({
+      applied: false,
+    });
+    const grant = await inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] }),
+    );
+    expect(await working.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [grant ?? ""] })).toEqual(
+      {
+        applied: true,
+      },
+    );
   });
 
   it("applies a tenant's relationship changes in queue order, a failed grant before a later revoke", async () => {
@@ -675,6 +783,14 @@ describe("delivery to the platform and to subscribers", () => {
     expect((await storedMessages())[0]).toMatchObject({ status: "dead" });
   });
 });
+
+/** String relationship targets that all fail or all succeed, with an event target. */
+function relationshipTargets(fail: boolean): OutboxDispatcherInput<string, string>["targets"] {
+  const apply = async (): Promise<void> => {
+    if (fail) throw new Error("refused");
+  };
+  return { events: { platform: async () => {} }, relationships: { write: apply, delete: apply } };
+}
 
 /** A promise with its `resolve`. */
 function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {

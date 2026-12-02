@@ -7,9 +7,9 @@ import { platformOutbox } from "./platformOutbox.ts";
  * Queues the deletion of the SpiceDB relationships a filter selects in the
  * outbox, in the transaction of the data change it belongs to.
  */
-export function enqueueRelationshipDelete(
+export async function enqueueRelationshipDelete(
   transaction: TenantTransaction,
   input: DeleteRelationshipsInput,
 ): Promise<void> {
-  return platformOutbox.enqueueRelationshipDelete(outboxTransactionOf(transaction), { filter: input.filter });
+  await platformOutbox.enqueueRelationshipDelete(outboxTransactionOf(transaction), { filter: input.filter });
 }

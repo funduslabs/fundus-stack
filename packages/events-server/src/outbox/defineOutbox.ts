@@ -6,13 +6,16 @@ import type { OutboxPayload } from "./interfaces/OutboxPayload.ts";
 import type { OutboxTransaction } from "./interfaces/OutboxTransaction.ts";
 import { checkedTableName } from "./statements/checkedTableName.ts";
 import { insertMessageStatement } from "./statements/insertMessageStatement.ts";
+import { lockTenantRelationshipsStatement } from "./statements/lockTenantRelationshipsStatement.ts";
 
 /**
  * Defines a product's outbox (ADR G-0011 §8.2): the state change writes its
  * `FundusEvent` and its SpiceDB relationship changes (§7.4.10) into the
  * product's own outbox table, in its own tenant transaction, so they
  * commit together. Every event is queued once per event target, so each
- * target is delivered and retried on its own. The relationship types
+ * target is delivered and retried on its own. Transactions that queue
+ * relationship changes of one tenant are serialised from that point on, so
+ * the changes are applied in commit order. The relationship types
  * default to those of `@funduslabs/platform-sdk`.
  */
 export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
@@ -23,21 +26,32 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
   if (new Set(input.eventTargets).size !== input.eventTargets.length)
     throw new Error("The event targets of an outbox must have distinct names.");
 
-  /** Writes one message in the caller's transaction. */
+  /** Writes one message in the caller's transaction; returns its id. */
   const insert = async (
     transaction: OutboxTransaction,
     payload: OutboxPayload<TUpdate, TFilter>,
-  ): Promise<void> => {
-    await transaction.execute(
-      insertMessageStatement(table, { tenantId: transaction.tenantId, id: createId("obx"), payload }),
-    );
+  ): Promise<string> => {
+    const id = createId("obx");
+    await transaction.execute(insertMessageStatement(table, { tenantId: transaction.tenantId, id, payload }));
+    return id;
+  };
+
+  /** Writes a relationship message after taking the tenant's relationship lock (`lockTenantRelationshipsStatement`). */
+  const insertRelationship = async (
+    transaction: OutboxTransaction,
+    payload: OutboxPayload<TUpdate, TFilter>,
+  ): Promise<string> => {
+    await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
+    return insert(transaction, payload);
   };
 
   /** Queues an event once per event target. */
   const queueEvent = async (transaction: OutboxTransaction, event: FundusEvent): Promise<void> => {
     if (event.tenantId !== transaction.tenantId)
       throw new Error(`The event ${event.id} belongs to another tenant than the transaction.`);
-    for (const target of input.eventTargets) await insert(transaction, { kind: "event", target, event });
+    for (const target of input.eventTargets) {
+      await insert(transaction, { kind: "event", target, event });
+    }
   };
 
   return {
@@ -52,19 +66,18 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
     },
     enqueueEvent: queueEvent,
     enqueueRelationshipWrite: async (transaction, write) => {
-      if (write.updates.length === 0) return;
-      await insert(transaction, {
+      if (write.updates.length === 0) return undefined;
+      return insertRelationship(transaction, {
         kind: "relationshipWrite",
         updates: write.updates,
         ...(write.resource === undefined ? {} : { resource: write.resource }),
       });
     },
-    enqueueRelationshipDelete: async (transaction, deletion) => {
-      await insert(transaction, {
+    enqueueRelationshipDelete: async (transaction, deletion) =>
+      insertRelationship(transaction, {
         kind: "relationshipDelete",
         filter: deletion.filter,
         ...(deletion.resource === undefined ? {} : { resource: deletion.resource }),
-      });
-    },
+      }),
   };
 }

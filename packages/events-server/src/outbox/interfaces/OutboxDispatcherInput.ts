@@ -25,9 +25,9 @@ export interface OutboxDispatcherInput<TUpdate, TFilter> {
   readonly maxAttempts?: number;
   /**
    * How long a claimed message stays with its replica, in milliseconds;
-   * default one minute. Make it longer than a whole batch may take: a
-   * message whose lease ends is claimed again and delivered twice (the
-   * stale outcome is then ignored).
+   * default one minute. The lease is confirmed and extended right before
+   * each delivery, so it must exceed one delivery (the targets' timeouts);
+   * a replica whose lease ran out does not deliver.
    */
   readonly leaseMs?: number;
   /** Delay before the first retry, doubled with every attempt, in milliseconds; default five seconds. */

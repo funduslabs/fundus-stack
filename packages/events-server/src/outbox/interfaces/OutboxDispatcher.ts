@@ -6,7 +6,7 @@ import type { TenantOutboxInput } from "./TenantOutboxInput.ts";
  * Works off an outbox (`createOutboxDispatcher`).
  */
 export interface OutboxDispatcher {
-  /** Claims one batch of due messages and delivers them in commit order; returns how many it claimed. */
+  /** Claims one batch of due messages and delivers them in queue order (`position`); returns how many it claimed. */
   readonly dispatchBatch: () => Promise<number>;
   /**
    * Applies the relationship changes a tenant's state change queued right

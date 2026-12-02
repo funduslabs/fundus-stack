@@ -20,14 +20,18 @@ export interface Outbox<TUpdate, TFilter> {
   ) => Promise<FundusEvent<TType, TData>>;
   /** Queues an existing event of the transaction's tenant, as it is, for every event target. */
   readonly enqueueEvent: (transaction: OutboxTransaction, event: FundusEvent) => Promise<void>;
-  /** Queues relationship updates; an empty list queues nothing. */
+  /**
+   * Queues relationship updates and returns the message id (for
+   * `applyQueuedRelationships`); an empty list queues nothing. Holds the
+   * tenant's relationship lock until the transaction ends.
+   */
   readonly enqueueRelationshipWrite: (
     transaction: OutboxTransaction,
     input: RelationshipWriteInput<TUpdate>,
-  ) => Promise<void>;
-  /** Queues the deletion of the relationships a filter selects. */
+  ) => Promise<string | undefined>;
+  /** Queues the deletion of the relationships a filter selects and returns the message id; holds the lock like a write. */
   readonly enqueueRelationshipDelete: (
     transaction: OutboxTransaction,
     input: RelationshipDeleteInput<TFilter>,
-  ) => Promise<void>;
+  ) => Promise<string>;
 }
