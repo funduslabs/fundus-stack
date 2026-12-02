@@ -2,6 +2,8 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { HomePage } from "../pages/HomePage.tsx";
+import { ServiceAccountPage } from "../pages/serviceAccounts/ServiceAccountPage.tsx";
+import { ServiceAccountsPage } from "../pages/serviceAccounts/ServiceAccountsPage.tsx";
 import { OrganizationSettingsPage } from "../pages/organization/OrganizationSettingsPage.tsx";
 import { UserPage } from "../pages/users/UserPage.tsx";
 import { UsersPage } from "../pages/users/UsersPage.tsx";
@@ -61,6 +63,30 @@ export const hostPages: readonly HostPage[] = [
         getParentRoute: () => parentRoute,
         path: "organization/users/$userId",
         component: UserPage,
+      }),
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/service-accounts",
+        component: ServiceAccountsPage,
+      }),
+    navigation: {
+      id: "service-accounts",
+      group: "organization",
+      path: "/organization/service-accounts",
+      icon: "bot",
+      label: (i18n) => i18n.t("serviceAccounts.title"),
+      permission: "platform.manage_service_accounts",
+    },
+  },
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "organization/service-accounts/$serviceAccountId",
+        component: ServiceAccountPage,
       }),
   },
   {

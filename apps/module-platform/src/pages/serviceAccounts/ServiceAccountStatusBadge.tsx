@@ -1,0 +1,15 @@
+import type { ServiceAccount } from "@funduslabs/platform-sdk";
+import { Badge } from "@funduslabs/ui";
+import { useHost } from "../../host/HostContext.tsx";
+import { serviceAccountStatus, STATUS_TONE } from "./serviceAccountStatus.ts";
+
+/** The status of a service account: active, suspended or expired. */
+export function ServiceAccountStatusBadge({ serviceAccount }: { serviceAccount: ServiceAccount }) {
+  const { i18n } = useHost();
+  const status = serviceAccountStatus(serviceAccount);
+  return (
+    <Badge tone={STATUS_TONE[status]} dot>
+      {i18n.t(`serviceAccounts.status.${status}`)}
+    </Badge>
+  );
+}

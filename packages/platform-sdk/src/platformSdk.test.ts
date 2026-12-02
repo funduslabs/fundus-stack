@@ -959,6 +959,198 @@ describe("organization answers and inputs", () => {
   });
 });
 
+describe("service account management", () => {
+  const ACCOUNTS = `${ORGANIZATION}/service-accounts`;
+  const ACCOUNT = `${ACCOUNTS}/sac_1`;
+  /** The account as the platform keeps it, with its owner linked. */
+  const attributes = { name: "ci", status: "active", updatedAt: "2026-12-01T10:00:00Z" };
+  const stored = {
+    ...resource("service-accounts", "sac_1", attributes),
+    relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+  };
+  /** The account as the client read it. */
+  const read = {
+    id: "sac_1",
+    name: "ci",
+    status: "active",
+    updatedAt: "2026-12-01T10:00:00Z",
+    ownerId: "usr_1",
+  } as const;
+
+  it("creates an account with its owner as JSON:API and reads the owner back", async () => {
+    platform.answer(ACCOUNTS, () => ({ status: 201, body: { data: stored } }));
+
+    const created = await forwardingClient().serviceAccounts.create({
+      name: "ci",
+      ownerId: "usr_1",
+      expiresAt: "2027-01-01T00:00:00Z",
+      idempotencyKey: "create-ci-1",
+    });
+
+    expect(created).toEqual(read);
+    const [request] = requestsTo(ACCOUNTS);
+    expect(request?.method).toBe("POST");
+    expect(request?.headers["idempotency-key"]).toBe("create-ci-1");
+    expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
+    expect(JSON.parse(request?.body ?? "")).toEqual({
+      data: {
+        type: "service-accounts",
+        attributes: { name: "ci", expiresAt: "2027-01-01T00:00:00Z" },
+        relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+      },
+    });
+  });
+
+  it("updates and deletes with the ETag of the account as the caller read it", async () => {
+    platform.answer(ACCOUNT, (request) =>
+      request.method === "GET"
+        ? { status: 200, body: { data: stored }, headers: { etag: '"v1"' } }
+        : request.method === "PATCH"
+          ? {
+              status: 200,
+              body: { data: { ...stored, attributes: { ...attributes, status: "suspended" } } },
+            }
+          : { status: 204 },
+    );
+    const client = forwardingClient();
+
+    const suspended = await client.serviceAccounts.update({
+      serviceAccount: read,
+      changes: { status: "suspended" },
+    });
+    await client.serviceAccounts.delete(read);
+
+    expect(suspended.status).toBe("suspended");
+    const [, patch, , remove] = requestsTo(ACCOUNT);
+    expect(patch?.method).toBe("PATCH");
+    expect(patch?.headers["if-match"]).toBe('"v1"');
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: { type: "service-accounts", id: "sac_1", attributes: { status: "suspended" } },
+    });
+    expect(remove?.method).toBe("DELETE");
+    expect(remove?.headers["if-match"]).toBe('"v1"');
+  });
+
+  it("refuses to overwrite an account that changed since it was read", async () => {
+    platform.answer(ACCOUNT, () => ({
+      status: 200,
+      body: { data: { ...stored, attributes: { ...attributes, updatedAt: "2026-12-01T11:00:00Z" } } },
+      headers: { etag: '"v2"' },
+    }));
+    const client = forwardingClient();
+
+    expect(
+      await rejectionOf(client.serviceAccounts.update({ serviceAccount: read, changes: { name: "deploy" } })),
+    ).toMatchObject({ code: "precondition_failed", status: 412 });
+    expect(await rejectionOf(client.serviceAccounts.delete(read))).toMatchObject({ status: 412 });
+    expect(requestsTo(ACCOUNT).map((request) => request.method)).toEqual(["GET", "GET"]);
+  });
+
+  it("refuses an account that changed within the same updatedAt, such as by expiring", async () => {
+    platform.answer(ACCOUNT, () => ({
+      status: 200,
+      body: { data: { ...stored, attributes: { ...attributes, status: "suspended" } } },
+      headers: { etag: '"v2"' },
+    }));
+
+    expect(await rejectionOf(forwardingClient().serviceAccounts.delete(read))).toMatchObject({
+      code: "precondition_failed",
+      status: 412,
+    });
+    expect(requestsTo(ACCOUNT).map((request) => request.method)).toEqual(["GET"]);
+  });
+
+  it("lists, creates and revokes tokens and returns the secret once", async () => {
+    platform.answer(`${ACCOUNT}/tokens`, (request) =>
+      request.method === "POST"
+        ? {
+            status: 201,
+            body: {
+              data: resource("api-tokens", "tok_1", { name: "deploy" }),
+              meta: { secret: "fat_secret" },
+            },
+          }
+        : {
+            status: 200,
+            body: { data: [resource("api-tokens", "tok_1", { name: "deploy", lastUsedAt: null })] },
+          },
+    );
+    platform.answer(`${ACCOUNT}/tokens/tok_1`, () => ({ status: 204 }));
+    const tokens = forwardingClient().serviceAccounts.tokens;
+
+    const created = await tokens.create({ serviceAccountId: "sac_1", name: "deploy" });
+    const listed = await collect(tokens.list("sac_1"));
+    await tokens.revoke({ serviceAccountId: "sac_1", tokenId: "tok_1" });
+
+    expect(created).toEqual({ token: { id: "tok_1", name: "deploy" }, secret: "fat_secret" });
+    expect(listed).toEqual([{ id: "tok_1", name: "deploy", lastUsedAt: null }]);
+    expect(JSON.parse(requestsTo(`${ACCOUNT}/tokens`)[0]?.body ?? "")).toEqual({
+      data: { type: "api-tokens", attributes: { name: "deploy" } },
+    });
+    expect(requestsTo(`${ACCOUNT}/tokens/tok_1`)[0]?.method).toBe("DELETE");
+  });
+
+  it("refuses a created token without its secret", async () => {
+    platform.answer(`${ACCOUNT}/tokens`, () => ({
+      status: 201,
+      body: { data: resource("api-tokens", "tok_1", { name: "deploy" }) },
+    }));
+
+    expect(
+      await rejectionOf(
+        forwardingClient().serviceAccounts.tokens.create({ serviceAccountId: "sac_1", name: "x" }),
+      ),
+    ).toMatchObject({ code: "internal", status: 502 });
+  });
+
+  it("reads, gives and takes away roles and permissions", async () => {
+    platform.answer(`${ACCOUNT}/relationships/roles`, (request) =>
+      request.method === "GET"
+        ? {
+            status: 200,
+            body: { data: [{ type: "roles", id: "rol_1", meta: { assignedAt: "2026-12-01T10:00:00Z" } }] },
+          }
+        : { status: 204 },
+    );
+    platform.answer(`${ACCOUNT}/relationships/permissions`, (request) =>
+      request.method === "GET"
+        ? { status: 200, body: { data: [{ type: "permissions", id: "mcp_gateway.use" }] } }
+        : { status: 204 },
+    );
+    const accounts = forwardingClient().serviceAccounts;
+
+    expect(await accounts.roles("sac_1")).toEqual([{ id: "rol_1", assignedAt: "2026-12-01T10:00:00Z" }]);
+    expect(await accounts.permissions("sac_1")).toEqual([{ id: "mcp_gateway.use" }]);
+    await accounts.addRoles({ serviceAccountId: "sac_1", ids: ["rol_2"] });
+    await accounts.removePermissions({ serviceAccountId: "sac_1", ids: ["mcp_gateway.use"] });
+
+    const [, addRoles] = requestsTo(`${ACCOUNT}/relationships/roles`);
+    expect(addRoles?.method).toBe("POST");
+    expect(JSON.parse(addRoles?.body ?? "")).toEqual({ data: [{ type: "roles", id: "rol_2" }] });
+    const [, removePermissions] = requestsTo(`${ACCOUNT}/relationships/permissions`);
+    expect(removePermissions?.method).toBe("DELETE");
+    expect(JSON.parse(removePermissions?.body ?? "")).toEqual({
+      data: [{ type: "permissions", id: "mcp_gateway.use" }],
+    });
+  });
+
+  it("refuses empty or malformed ids before anything is sent", async () => {
+    const accounts = forwardingClient().serviceAccounts;
+
+    expect((await rejectionOf(accounts.addRoles({ serviceAccountId: "sac_1", ids: [] }))).code).toBe(
+      "bad_request",
+    );
+    expect(
+      (await rejectionOf(accounts.addPermissions({ serviceAccountId: "sac_1", ids: ["../x"] }))).code,
+    ).toBe("bad_request");
+    expect(
+      (await rejectionOf(accounts.tokens.revoke({ serviceAccountId: "sac_1", tokenId: "../x" }))).code,
+    ).toBe("bad_request");
+    expect((await rejectionOf(accounts.create({ name: "ci", ownerId: "../x" }))).code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
+  });
+});
+
 /** A client of a module whose `fetch` adds the session and records the requests. */
 function moduleClient(): { client: ReturnType<typeof createPlatformClient>; sent: Request[] } {
   const sent: Request[] = [];

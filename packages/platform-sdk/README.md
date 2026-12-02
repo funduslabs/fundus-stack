@@ -81,7 +81,8 @@ product's outbox, together with the data change.
 
 ### Organisation
 
-Read-only for now; writes follow when a product module needs them.
+Read-only, except service accounts (below); further writes follow when a
+product module or the platform's own screens need them.
 
 | Call                                                          | Operation                                                                       |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -116,6 +117,25 @@ for await (const license of platform.licenses.list({ filter: { product: ["mcp-ga
   console.log(license.status, license.plan, license.usage?.seats);
 }
 ```
+
+**Managing service accounts** (`platform.manage_service_accounts`; roles and
+permissions need `platform.manage_access`, ADR G-0012 §3, §8):
+
+| Call                                                                                   | Operation                                                                     |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `serviceAccounts.create({ name, ownerId, description?, expiresAt?, idempotencyKey? })` | `POST /organization/service-accounts`                                         |
+| `serviceAccounts.update({ serviceAccount, changes })`                                  | `PATCH …/{id}` with `If-Match`: rename, `status: "suspended"` or `"active"`   |
+| `serviceAccounts.delete(serviceAccount)`                                               | `DELETE …/{id}` with `If-Match`; its tokens are revoked                       |
+| `serviceAccounts.tokens.list(id)`, `.page(id, input?)`                                 | `GET …/{id}/tokens`: the tokens not revoked, never their secrets              |
+| `serviceAccounts.tokens.create({ serviceAccountId, name, expiresAt? })`                | `POST …/{id}/tokens` → `{ token, secret }`; the secret is shown this once     |
+| `serviceAccounts.tokens.revoke({ serviceAccountId, tokenId })`                         | `DELETE …/{id}/tokens/{tokenId}`                                              |
+| `serviceAccounts.roles(id)`, `.permissions(id)`                                        | `GET …/{id}/relationships/roles`, `/permissions`: direct assignments `{ id }` |
+| `serviceAccounts.addRoles`, `.removeRoles`, `.addPermissions`, `.removePermissions`    | `POST`/`DELETE` of the same linkage, `{ serviceAccountId, ids }`              |
+
+`update` and `delete` take the account as the caller last read it: the
+client reads the current `ETag` and refuses with `412` (`precondition_failed`)
+when the account it reads differs in any attribute, so a change made in the meantime is never
+overwritten. Read service accounts carry `ownerId` from `relationships.owner`.
 
 **Applications need `platform.manage_applications`.** Reading an OAuth
 application (`applications.get`), for example to show the MCP client of a
@@ -178,6 +198,8 @@ function UserPicker() {
 | ----------------------------------------------------------------- | --------------------------------------------- |
 | `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch |
 | `useLicenses`, `usePermissions`, `useRoles`                       | The same                                      |
+| `useServiceAccountTokens`                                         | The tokens of a service account, the same     |
+| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account   |
 | `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
 | `useLicense`, `usePermission`, `useRole`                          | The same                                      |
 | `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |

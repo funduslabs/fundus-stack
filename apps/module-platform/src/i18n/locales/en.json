@@ -45,7 +45,11 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "actions": "Actions",
-    "more": "Show more"
+    "more": "Show more",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "search": "Search…",
+    "noResults": "No results"
   },
   "languages": {
     "en": "English",
@@ -66,7 +70,8 @@
     "invalid_request": "The entry is not valid. Check it and try again.",
     "validation_failed": "The entry is not valid. Check it and try again.",
     "rate_limited": "Too many requests. Wait a moment and try again.",
-    "unavailable": "The platform could not be reached. Try again in a moment."
+    "unavailable": "The platform could not be reached. Try again in a moment.",
+    "name_taken": "This name is already taken."
   },
   "users": {
     "title": "Users",
@@ -194,5 +199,115 @@
     "mfaRequiredDescription": "Users without one set it up at their next sign-in. Single sign-on leaves this to the identity provider.",
     "save": "Save changes",
     "saved": "Settings saved"
+  },
+  "access": {
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "name": "Name",
+    "add": "Add",
+    "remove": "Remove {{name}}",
+    "roleEmpty": "No roles given directly.",
+    "permissionEmpty": "No permissions given directly.",
+    "roleSelect": "Role to add",
+    "permissionSelect": "Permission to add",
+    "rolePlaceholder": "Select a role",
+    "permissionPlaceholder": "Select a permission",
+    "added": "{{name}} was given.",
+    "removed": "{{name}} was taken away."
+  },
+  "serviceAccounts": {
+    "title": "Service accounts",
+    "description": "Accounts for automation, such as CI pipelines or agents, with their own roles, permissions and API tokens.",
+    "create": "Create service account",
+    "caption": "Service accounts of {{tenant}}",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "owner": "Owner",
+      "expires": "Expires",
+      "created": "Created"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "expired": "Expired"
+    },
+    "never": "Never",
+    "empty": "No service accounts yet",
+    "emptyDescription": "Create one for each pipeline or agent that calls the platform's API.",
+    "created": "{{name}} was created.",
+    "form": {
+      "intro": "A new service account holds no permission until you give it roles or permissions.",
+      "name": "Name",
+      "nameDescription": "Unique in the organization.",
+      "description": "Description",
+      "owner": "Owner",
+      "ownerDescription": "The person responsible for this account.",
+      "ownerPlaceholder": "Select a user",
+      "expiresOn": "Expires on",
+      "expiresOnDescription": "Optional. The account is suspended at the end of this day.",
+      "submit": "Create",
+      "invalid": {
+        "name": "Enter a name of up to 120 characters.",
+        "description": "Enter at most 500 characters.",
+        "owner": "Select an active user of the organization.",
+        "expiresAt": "Pick a day in the future."
+      }
+    },
+    "detail": {
+      "overview": "Overview",
+      "id": "ID",
+      "copyId": "Copy ID",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "delete": "Delete",
+      "suspendTitle": "Suspend {{name}}?",
+      "suspendDescription": "Its tokens stop working at once, until you reactivate the account.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteDescription": "The account, its roles and permissions are deleted and its tokens revoked. This cannot be undone.",
+      "suspended": "{{name}} was suspended.",
+      "reactivated": "{{name}} was reactivated.",
+      "deleted": "{{name}} was deleted.",
+      "expiredNotice": "This account has expired, so its tokens do not work."
+    },
+    "tokens": {
+      "title": "API tokens",
+      "description": "The account authenticates with these tokens. A secret is shown once, when its token is created.",
+      "create": "Create token",
+      "intro": "A token of {{name}}. It acts with the account's roles and permissions.",
+      "caption": "API tokens of {{name}}",
+      "columns": {
+        "name": "Name",
+        "created": "Created",
+        "lastUsed": "Last used",
+        "expires": "Expires"
+      },
+      "neverUsed": "Never",
+      "empty": "No tokens",
+      "emptyDescription": "Create a token for each place the account is used, so you can revoke one without the others.",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke {{name}}",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeDescription": "Everything that uses this token loses access at once. This cannot be undone.",
+      "revoked": "{{name}} was revoked.",
+      "form": {
+        "name": "Name",
+        "nameDescription": "For example where the token is used, such as \"deploy pipeline\".",
+        "expiresOnDescription": "Optional. The token stops working at the end of this day; without a day it expires only when the installation sets a maximum lifetime.",
+        "submit": "Create token"
+      },
+      "secretTitle": "Copy the new token",
+      "secretDescription": "The secret of {{name}}.",
+      "secretWarning": "This is the only time the secret is shown. Store it somewhere safe before you close this window.",
+      "secret": "Secret",
+      "copy": "Copy secret",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "done": "Done"
+    },
+    "access": {
+      "title": "Roles and permissions",
+      "description": "Given to this account directly. It holds no permission until it is given one."
+    }
   }
 }

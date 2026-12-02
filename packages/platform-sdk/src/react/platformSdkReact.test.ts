@@ -11,6 +11,9 @@ import {
   useLicenses,
   usePlatformClient,
   useRoleAssignees,
+  useServiceAccountPermissions,
+  useServiceAccountRoles,
+  useServiceAccountTokens,
   useTeamMembers,
   useUser,
   useUsers,
@@ -40,6 +43,14 @@ function answerTo(url: URL): unknown {
   }
   if (path === "/teams/tea_1/relationships/members") return { data: [{ type: "users", id: "usr_1" }] };
   if (path === "/roles/rol_1/relationships/assignees") return { data: [{ type: "users", id: "usr_1" }] };
+  if (path === "/service-accounts/sac_1/tokens") {
+    return { data: [{ type: "api-tokens", id: "tok_1", attributes: { name: "deploy" } }] };
+  }
+  if (path === "/service-accounts/sac_1/relationships/roles")
+    return { data: [{ type: "roles", id: "rol_1" }] };
+  if (path === "/service-accounts/sac_1/relationships/permissions") {
+    return { data: [{ type: "permissions", id: "mcp_gateway.use" }] };
+  }
   return undefined;
 }
 
@@ -146,6 +157,33 @@ describe("@funduslabs/platform-sdk/react", () => {
     expect(result.current.assignees.data?.pages[0]?.items).toEqual([
       { type: "users", id: "usr_1", includeSubteams: false },
     ]);
+  });
+
+  it("reads the tokens, roles and permissions of a service account", async () => {
+    const { wrapper, requests } = setup();
+    const { result } = renderHook(
+      () => ({
+        tokens: useServiceAccountTokens("sac_1"),
+        roles: useServiceAccountRoles("sac_1"),
+        permissions: useServiceAccountPermissions("sac_1"),
+        waiting: useServiceAccountTokens(undefined),
+      }),
+      { wrapper },
+    );
+
+    await waitFor(() =>
+      expect(
+        result.current.tokens.isSuccess &&
+          result.current.roles.isSuccess &&
+          result.current.permissions.isSuccess,
+      ).toBe(true),
+    );
+
+    expect(result.current.tokens.data?.pages[0]?.items).toEqual([{ id: "tok_1", name: "deploy" }]);
+    expect(result.current.roles.data).toEqual([{ id: "rol_1" }]);
+    expect(result.current.permissions.data).toEqual([{ id: "mcp_gateway.use" }]);
+    expect(result.current.waiting.fetchStatus).toBe("idle");
+    expect(requests).toHaveLength(3);
   });
 
   it("surfaces platform errors as FundusError", async () => {

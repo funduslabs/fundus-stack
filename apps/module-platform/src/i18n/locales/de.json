@@ -45,7 +45,11 @@
     "cancel": "Abbrechen",
     "loading": "Wird geladen…",
     "actions": "Aktionen",
-    "more": "Mehr anzeigen"
+    "more": "Mehr anzeigen",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden",
+    "search": "Suchen…",
+    "noResults": "Keine Ergebnisse"
   },
   "languages": {
     "en": "Englisch",
@@ -66,7 +70,8 @@
     "invalid_request": "Die Eingabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "validation_failed": "Die Eingabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "rate_limited": "Zu viele Anfragen. Warten Sie kurz und versuchen Sie es erneut.",
-    "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal."
+    "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
+    "name_taken": "Dieser Name ist bereits vergeben."
   },
   "users": {
     "title": "Benutzer",
@@ -194,5 +199,115 @@
     "mfaRequiredDescription": "Wer noch keine hat, richtet sie bei der nächsten Anmeldung ein. Bei Single Sign-on entscheidet der Identity Provider.",
     "save": "Änderungen speichern",
     "saved": "Einstellungen gespeichert"
+  },
+  "access": {
+    "roles": "Rollen",
+    "permissions": "Berechtigungen",
+    "name": "Name",
+    "add": "Hinzufügen",
+    "remove": "{{name}} entfernen",
+    "roleEmpty": "Keine direkt vergebenen Rollen.",
+    "permissionEmpty": "Keine direkt vergebenen Berechtigungen.",
+    "roleSelect": "Hinzuzufügende Rolle",
+    "permissionSelect": "Hinzuzufügende Berechtigung",
+    "rolePlaceholder": "Rolle auswählen",
+    "permissionPlaceholder": "Berechtigung auswählen",
+    "added": "{{name}} wurde vergeben.",
+    "removed": "{{name}} wurde entzogen."
+  },
+  "serviceAccounts": {
+    "title": "Dienstkonten",
+    "description": "Konten für Automatisierung, etwa CI-Pipelines oder Agenten, mit eigenen Rollen, Berechtigungen und API-Tokens.",
+    "create": "Dienstkonto erstellen",
+    "caption": "Dienstkonten von {{tenant}}",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "owner": "Verantwortlich",
+      "expires": "Läuft ab",
+      "created": "Erstellt"
+    },
+    "status": {
+      "active": "Aktiv",
+      "suspended": "Gesperrt",
+      "expired": "Abgelaufen"
+    },
+    "never": "Nie",
+    "empty": "Noch keine Dienstkonten",
+    "emptyDescription": "Erstellen Sie eines für jede Pipeline und jeden Agenten, der die API der Plattform aufruft.",
+    "created": "{{name}} wurde erstellt.",
+    "form": {
+      "intro": "Ein neues Dienstkonto hat keine Berechtigung, bis Sie ihm Rollen oder Berechtigungen geben.",
+      "name": "Name",
+      "nameDescription": "Eindeutig in der Organisation.",
+      "description": "Beschreibung",
+      "owner": "Verantwortlich",
+      "ownerDescription": "Die Person, die für dieses Konto verantwortlich ist.",
+      "ownerPlaceholder": "Benutzer auswählen",
+      "expiresOn": "Läuft ab am",
+      "expiresOnDescription": "Optional. Das Konto wird am Ende dieses Tages gesperrt.",
+      "submit": "Erstellen",
+      "invalid": {
+        "name": "Geben Sie einen Namen mit höchstens 120 Zeichen ein.",
+        "description": "Geben Sie höchstens 500 Zeichen ein.",
+        "owner": "Wählen Sie einen aktiven Benutzer der Organisation.",
+        "expiresAt": "Wählen Sie einen Tag in der Zukunft."
+      }
+    },
+    "detail": {
+      "overview": "Übersicht",
+      "id": "ID",
+      "copyId": "ID kopieren",
+      "suspend": "Sperren",
+      "reactivate": "Reaktivieren",
+      "delete": "Löschen",
+      "suspendTitle": "{{name}} sperren?",
+      "suspendDescription": "Seine Tokens funktionieren sofort nicht mehr, bis Sie das Konto reaktivieren.",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteDescription": "Das Konto, seine Rollen und Berechtigungen werden gelöscht und seine Tokens widerrufen. Das lässt sich nicht rückgängig machen.",
+      "suspended": "{{name}} wurde gesperrt.",
+      "reactivated": "{{name}} wurde reaktiviert.",
+      "deleted": "{{name}} wurde gelöscht.",
+      "expiredNotice": "Dieses Konto ist abgelaufen, seine Tokens funktionieren daher nicht."
+    },
+    "tokens": {
+      "title": "API-Tokens",
+      "description": "Mit diesen Tokens meldet sich das Konto an. Ein Geheimnis wird einmal angezeigt, wenn sein Token erstellt wird.",
+      "create": "Token erstellen",
+      "intro": "Ein Token von {{name}}. Es handelt mit den Rollen und Berechtigungen des Kontos.",
+      "caption": "API-Tokens von {{name}}",
+      "columns": {
+        "name": "Name",
+        "created": "Erstellt",
+        "lastUsed": "Zuletzt verwendet",
+        "expires": "Läuft ab"
+      },
+      "neverUsed": "Nie",
+      "empty": "Keine Tokens",
+      "emptyDescription": "Erstellen Sie ein Token für jeden Ort, an dem das Konto verwendet wird, damit Sie eines widerrufen können, ohne die anderen.",
+      "revoke": "Widerrufen",
+      "revokeLabel": "{{name}} widerrufen",
+      "revokeTitle": "{{name}} widerrufen?",
+      "revokeDescription": "Alles, was dieses Token verwendet, verliert sofort den Zugriff. Das lässt sich nicht rückgängig machen.",
+      "revoked": "{{name}} wurde widerrufen.",
+      "form": {
+        "name": "Name",
+        "nameDescription": "Zum Beispiel, wo das Token verwendet wird, etwa „Deploy-Pipeline“.",
+        "expiresOnDescription": "Optional. Das Token funktioniert ab dem Ende dieses Tages nicht mehr; ohne Tag läuft es nur ab, wenn die Installation eine maximale Lebensdauer festlegt.",
+        "submit": "Token erstellen"
+      },
+      "secretTitle": "Neues Token kopieren",
+      "secretDescription": "Das Geheimnis von {{name}}.",
+      "secretWarning": "Das Geheimnis wird nur dieses eine Mal angezeigt. Bewahren Sie es sicher auf, bevor Sie dieses Fenster schließen.",
+      "secret": "Geheimnis",
+      "copy": "Geheimnis kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren nicht möglich",
+      "done": "Fertig"
+    },
+    "access": {
+      "title": "Rollen und Berechtigungen",
+      "description": "Diesem Konto direkt gegeben. Es hat keine Berechtigung, bis es eine erhält."
+    }
   }
 }

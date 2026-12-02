@@ -1,0 +1,24 @@
+import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
+import { malformedAnswer } from "./platformJsonApi.ts";
+
+/** A resource identifier of a `relationships/roles` or `/permissions` answer as a `DirectAssignment`. */
+export function toDirectAssignment(
+  value: unknown,
+  reading: { readonly operation: string; readonly type: "roles" | "permissions" },
+): DirectAssignment {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("type" in value) ||
+    value.type !== reading.type ||
+    !("id" in value) ||
+    typeof value.id !== "string" ||
+    value.id === ""
+  ) {
+    throw malformedAnswer(reading.operation);
+  }
+  const meta = "meta" in value && typeof value.meta === "object" && value.meta !== null ? value.meta : {};
+  const assignedAt =
+    "assignedAt" in meta && typeof meta.assignedAt === "string" ? meta.assignedAt : undefined;
+  return { id: value.id, ...(assignedAt === undefined ? {} : { assignedAt }) };
+}
