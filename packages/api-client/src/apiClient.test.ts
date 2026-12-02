@@ -271,6 +271,7 @@ describe("query helpers", () => {
     expect(signalOption(signal)).toEqual({ signal });
     expect(signalOption(undefined)).toEqual({});
     expect(jsonApiAccept).toEqual({ accept: "application/vnd.api+json" });
+    expect(Object.isFrozen(jsonApiAccept)).toBe(true);
   });
 
   it("wraps the module's fetch as a transport", () => {

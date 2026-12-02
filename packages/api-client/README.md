@@ -21,15 +21,21 @@ its service's OpenAPI document; this package reads the answers. Errors are
 ## The client core
 
 ```ts
-import { createJsonApiClient, jsonApiAccept, listQuery, signalOption } from "@funduslabs/api-client";
+import {
+  createJsonApiClient,
+  jsonApiAccept,
+  listQuery,
+  signalOption,
+  type SortedListInput,
+} from "@funduslabs/api-client";
 
-const { listOperations, readResource, readResourcePage, reach, toResource } = createJsonApiClient({
+const { listOperations, readResourcePage, toResource } = createJsonApiClient({
   service: "gateway",
 });
 
 const operation = "GET /v1/servers";
 const servers = {
-  ...listOperations((input, after, signal) =>
+  ...listOperations<SortedListInput<ServerFilter>, Server>((input, after, signal) =>
     readResourcePage(
       () =>
         api.GET("/v1/servers", {
