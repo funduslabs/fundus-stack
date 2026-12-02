@@ -66,3 +66,66 @@ jobs:
         run: docker compose logs --no-color
       - if: always()
         run: docker compose down -v
+
+  # The chart fundus-platform (ADR 0019): linted, the production-like values
+  # validated by the API server, and the evaluation values installed on kind
+  # with the image built from this checkout, upgraded, and smoke-tested.
+  chart:
+    runs-on: ubuntu-latest
+    env:
+      CHART: deploy/charts/fundus-platform
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Chart version follows service-platform
+        run: node scripts/syncChartVersion.ts --check
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with:
+          version: v4.3.1
+      # Lints the chart and checks the fundus.config.yaml it renders against
+      # the platform's schema, for every values file in ci/.
+      - name: Lint
+        run: |
+          for values in "$CHART"/ci/*-values.yaml; do
+            helm lint --strict "$CHART" --values "$values"
+            config="$RUNNER_TEMP/$(basename "$values" -values.yaml).config.yaml"
+            helm template fundus "$CHART" --values "$values" --show-only templates/configmap.yaml |
+              yq '.data["fundus.config.yaml"]' > "$config"
+            # The variables the Deployment sets: every reference must be one.
+            env=$(helm template fundus "$CHART" --values "$values" --show-only templates/deployment.yaml |
+              yq '[.spec.template.spec.containers[0].env[].name] | join(",")')
+            pnpm --filter @funduslabs/service-platform config:check "$config" "$env"
+          done
+      - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
+      - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
+        with:
+          cluster_name: fundus
+      - run: kind load docker-image fundus-platform:ci --name fundus
+      - name: Validate the production-like manifests
+        run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
+      - name: Install
+        run: |
+          helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
+            --set image.repository=fundus-platform --set image.tag=ci --set image.pullPolicy=Never \
+            --wait --timeout 6m
+      - run: '"$CHART/ci/smoke-test.sh" fundus'
+      # The generated secrets are kept, so a new replica still reaches
+      # PostgreSQL with the passwords on its volume.
+      - name: Upgrade to three replicas
+        run: |
+          helm upgrade fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" \
+            --set image.repository=fundus-platform --set image.tag=ci --set image.pullPolicy=Never \
+            --set replicaCount=3 --wait --timeout 6m
+      - run: '"$CHART/ci/smoke-test.sh" fundus'
+      - name: State and logs
+        if: failure()
+        run: |
+          kubectl get all,pvc,events
+          kubectl logs --all-containers --prefix --tail=200 -l app.kubernetes.io/instance=fundus

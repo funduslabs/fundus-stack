@@ -1,0 +1,143 @@
+{{- if .Values.postgresql.enabled }}
+{{- $ctx := dict "root" . "service" "postgresql" }}
+{{- $name := include "fundus-platform.bundledName" $ctx }}
+{{- $secret := include "fundus-platform.secretName" . }}
+{{- $init := include "fundus-platform.bundledName" (dict "root" . "service" "postgresql-init") }}
+# Evaluation only: one PostgreSQL without replication or backups.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $init }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+data:
+  # Runs once, on an empty volume. Creates what an operator creates for the
+  # bundle (ADR G-0011 §2.5, §7.4.3), like deploy/compose/postgres/init/:
+  # in the database `fundus` the platform's owner role `platform_owner` and
+  # application role `platform_app` (no BYPASSRLS), and the database
+  # `spicedb` owned by the role `spicedb`. No role but the superuser may
+  # connect to a database it was not granted.
+  # The image sources it (it is not executable), under its own `set -e`.
+  10-platform.sh: |
+    psql --set ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+      --set owner_password="$PLATFORM_DATABASE_OWNER_PASSWORD" \
+      --set app_password="$PLATFORM_DATABASE_APP_PASSWORD" \
+      --set spicedb_password="$SPICEDB_DATABASE_PASSWORD" <<'SQL'
+    create role platform_owner login nosuperuser nocreatedb nocreaterole nobypassrls password :'owner_password';
+    create role platform_app login nosuperuser nocreatedb nocreaterole nobypassrls password :'app_password';
+    revoke connect, temporary on database postgres, template1 from public;
+    revoke connect, temporary on database fundus from public;
+    grant connect on database fundus to platform_owner, platform_app;
+    grant create on database fundus to platform_owner;
+    revoke create on schema public from public;
+
+    create role spicedb login nosuperuser nocreatedb nocreaterole nobypassrls password :'spicedb_password';
+    create database spicedb owner spicedb;
+    revoke connect, temporary on database spicedb from public;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: postgresql
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: {{ $name }}
+  selector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The `postgres` user of the Alpine image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgresql
+          image: {{ printf "%s:%s" .Values.postgresql.image.repository .Values.postgresql.image.tag }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_DB
+              value: fundus
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret | quote }}, key: postgres-password }
+            - name: PLATFORM_DATABASE_OWNER_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret | quote }}, key: platform-owner-password }
+            - name: PLATFORM_DATABASE_APP_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret | quote }}, key: platform-app-password }
+            - name: SPICEDB_DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-database-password }
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          # Over TCP: while the init scripts run, the image's temporary
+          # server listens on its socket only, which must not count as ready.
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "--host=127.0.0.1", "--username=postgres", "--dbname=fundus"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          {{- with .Values.postgresql.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: init
+          configMap:
+            name: {{ $init }}
+        {{- if not .Values.postgresql.persistence.enabled }}
+        - name: data
+          emptyDir: {}
+        {{- end }}
+  {{- if .Values.postgresql.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.postgresql.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.postgresql.persistence.size }}
+  {{- end }}
+{{- end }}

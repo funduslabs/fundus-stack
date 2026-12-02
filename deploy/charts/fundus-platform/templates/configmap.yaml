@@ -1,0 +1,11 @@
+# fundus.config.yaml (ADR G-0011 §3.2): mounted read-only into every
+# platform container; product charts mount the same ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "fundus-platform.configMapName" . }}
+  labels:
+    {{- include "fundus-platform.labels" . | nindent 4 }}
+data:
+  fundus.config.yaml: |
+    {{- include "fundus-platform.config" . | nindent 4 }}

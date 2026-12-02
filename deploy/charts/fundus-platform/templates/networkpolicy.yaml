@@ -1,0 +1,60 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $platform := include "fundus-platform.selectorLabels" . | fromYaml }}
+{{/*
+The bundled services accept connections only from the pods that need them,
+on clusters whose network plugin enforces NetworkPolicy: Mailpit holds
+sign-in codes, and PostgreSQL, SpiceDB and Valkey are the platform's.
+*/}}
+{{- range $service := list "spicedb" "valkey" "mailpit" }}
+{{- if (get $.Values $service).enabled }}
+{{- $ctx := dict "root" $ "service" $service }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fundus-platform.bundledName" $ctx }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- toYaml $platform | nindent 14 }}
+{{- end }}
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+{{- $ctx := dict "root" . "service" "postgresql" }}
+---
+# The platform, SpiceDB, and pods with postgresql.clientPodLabels (e.g.
+# products with a schema of their own in the database `fundus`).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fundus-platform.bundledName" $ctx }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- toYaml $platform | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "fundus-platform.bundledSelectorLabels" (dict "root" . "service" "spicedb") | nindent 14 }}
+        {{- with .Values.postgresql.clientPodLabels }}
+        - podSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+        {{- end }}
+{{- end }}
+{{- end }}

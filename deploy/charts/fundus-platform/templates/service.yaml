@@ -1,0 +1,37 @@
+# The platform inside the cluster: the Ingress and product charts reach it
+# at http://<fullname>:<service.port>.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fundus-platform.fullname" . }}
+  labels:
+    {{- include "fundus-platform.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "fundus-platform.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+{{- if .Values.metrics.enabled }}
+---
+# /metrics has no authentication: always ClusterIP, apart from the Service
+# of the platform, whatever `service.type` is.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fundus-platform.suffixed" (dict "root" . "suffix" "metrics") }}
+  labels:
+    {{- include "fundus-platform.labels" . | replace "app.kubernetes.io/component: platform" "app.kubernetes.io/component: platform-metrics" | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fundus-platform.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+      protocol: TCP
+{{- end }}

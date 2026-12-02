@@ -1,0 +1,72 @@
+{{- if .Values.mailpit.enabled }}
+{{- $ctx := dict "root" . "service" "mailpit" }}
+{{- $name := include "fundus-platform.bundledName" $ctx }}
+# Evaluation only: catches every mail of the platform (sign-in codes,
+# invitations). Its web UI and API hold those codes, so they listen on the
+# pod's loopback only and are not on the Service:
+# `kubectl port-forward deployment/<name> 8025`. SMTP is open to the
+# platform only (networkpolicy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: smtp
+      port: 1025
+      targetPort: smtp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mailpit
+          image: {{ printf "%s:%s" .Values.mailpit.image.repository .Values.mailpit.image.tag }}
+          args: ["--listen", "127.0.0.1:8025"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: smtp
+              containerPort: 1025
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 5
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          {{- with .Values.mailpit.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- end }}
