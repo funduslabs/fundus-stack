@@ -3,6 +3,8 @@
  * before `completeAuthorization`.
  */
 export interface AuthorizationState {
+  /** Id of the authorization, as `startAuthorization` returned it. */
+  readonly id: string;
   /** Issuer of the target's authorization server. */
   readonly issuer: string;
   /** The client the authorization was started with. */

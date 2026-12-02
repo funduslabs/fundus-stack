@@ -3,6 +3,8 @@
  * they are its associated data.
  */
 export interface AuthorizationStatePayload {
+  /** Random id of the authorization, for single use. */
+  readonly id: string;
   /** Issuer the authorization was started at. */
   readonly iss: string;
   /** Client id. */

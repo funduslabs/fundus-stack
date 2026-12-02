@@ -19,7 +19,7 @@ export function openAuthorizationState(
     text = decryptSecret({
       keyRing: context.keyRing,
       ciphertext: input.state,
-      associatedData: stateAssociatedDataOf(input.owner),
+      associatedData: stateAssociatedDataOf(input),
     });
   } catch {
     throw invalid("The authorization state is invalid or belongs to another person.");

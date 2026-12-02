@@ -1,12 +1,38 @@
-/** An OAuth error code as RFC 6749 §5.2 allows it, kept short. */
-const ERROR_CODE_PATTERN = /^[\x20-\x21\x23-\x5b\x5d-\x7e]{1,64}$/;
+/**
+ * OAuth error codes passed on in error details (RFC 6749, RFC 6750, RFC
+ * 7009, RFC 7591, RFC 8707, OpenID Connect). Anything else a target
+ * sends is left out, as it could echo a credential.
+ */
+const KNOWN_ERROR_CODES = new Set([
+  "invalid_request",
+  "invalid_client",
+  "invalid_grant",
+  "unauthorized_client",
+  "unsupported_grant_type",
+  "invalid_scope",
+  "invalid_target",
+  "access_denied",
+  "unsupported_response_type",
+  "server_error",
+  "temporarily_unavailable",
+  "unsupported_token_type",
+  "invalid_redirect_uri",
+  "invalid_client_metadata",
+  "invalid_software_statement",
+  "unapproved_software_statement",
+  "invalid_token",
+  "insufficient_scope",
+  "interaction_required",
+  "login_required",
+  "consent_required",
+]);
 
 /**
  * The `error` of an OAuth error response or callback, or `undefined` when
- * there is none or it is not a well-formed code. `error_description` is
- * never read, so nothing a target writes reaches a message or a log.
+ * there is none or it is not a known code. `error_description` is never
+ * read, so nothing a target writes reaches a message or a log.
  */
-export function oauthErrorCodeOf(value: unknown): string | undefined {
-  const error = typeof value === "object" && value !== null ? (value as { error?: unknown }).error : value;
-  return typeof error === "string" && ERROR_CODE_PATTERN.test(error) ? error : undefined;
+export function oauthErrorCodeOf(body: unknown): string | undefined {
+  const error = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
+  return typeof error === "string" && KNOWN_ERROR_CODES.has(error) ? error : undefined;
 }

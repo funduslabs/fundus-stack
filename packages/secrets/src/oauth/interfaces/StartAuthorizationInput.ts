@@ -12,8 +12,14 @@ export interface StartAuthorizationInput {
   readonly client: OAuthClientCredentials;
   /** The person who starts the connection. */
   readonly owner: OAuthGrantOwner;
-  /** The product's callback URL, registered with the client. */
+  /**
+   * The product's callback URL, registered with the client. For a target
+   * without `iss` in its responses (RFC 9207) it must be unique to that
+   * target, e.g. carry the connection id, so a mixed-up callback is refused.
+   */
   readonly redirectUri: string;
+  /** A value only this browser session holds, e.g. a hash of the session id; the callback must present the same. */
+  readonly sessionBinding: string;
   /** Scopes to request; default the target's. */
   readonly scopes?: readonly string[];
   /** A value of the product's own, such as the connection id, returned by `readAuthorizationState`. */

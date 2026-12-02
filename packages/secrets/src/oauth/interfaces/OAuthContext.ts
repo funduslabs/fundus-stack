@@ -16,4 +16,6 @@ export interface OAuthContext {
   readonly authorizationTtl: number;
   /** The product's extra URL check. */
   readonly isAllowedUrl: (url: URL) => boolean;
+  /** Whether loopback hosts may be called. */
+  readonly allowLoopback: boolean;
 }

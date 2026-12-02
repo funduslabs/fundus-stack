@@ -6,6 +6,8 @@ import type { OAuthClientAuthMethod } from "./OAuthClientAuthMethod.ts";
  * encrypted with the key ring). Plain data the product stores.
  */
 export interface OAuthClientCredentials {
+  /** Issuer the client is registered at; it is used with no other, so its secret never reaches another server. */
+  readonly issuer: string;
   /** The client id at the authorization server. */
   readonly clientId: string;
   /** How the client authenticates; anything but `none` needs `clientSecret`. */

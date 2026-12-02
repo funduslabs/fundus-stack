@@ -8,4 +8,6 @@ export interface ReadAuthorizationStateInput {
   readonly state: string;
   /** The signed-in person; must be the one who started. */
   readonly owner: OAuthGrantOwner;
+  /** The session binding given to `startAuthorization`, from the browser session the callback arrived in. */
+  readonly sessionBinding: string;
 }

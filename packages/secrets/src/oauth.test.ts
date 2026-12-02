@@ -7,16 +7,21 @@ import {
   createOAuthConnectionClient,
   createSecretResolver,
   type OAuthClientCredentials,
+  type OAuthConnectionClient,
   type OAuthConnectionClientConfig,
   type OAuthGrant,
   type OAuthTarget,
   type SecretProvider,
 } from "./index.ts";
+import type { StubOAuthCode } from "./oauth/interfaces/StubOAuthCode.ts";
+import type { StubOAuthOptions } from "./oauth/interfaces/StubOAuthOptions.ts";
+import type { StubOAuthRequest } from "./oauth/interfaces/StubOAuthRequest.ts";
 
 const keyRing = createKeyRing({ active: "k1", keys: { k1: Buffer.alloc(32, 7).toString("base64") } });
 const OWNER = { tenantId: "ten_a", principalId: "prn_alice" };
 const ROW = { record: "connection", id: "con_1" };
-const REDIRECT_URI = "https://gateway.example.com/connections/callback";
+const SESSION = "session-hash-1";
+const REDIRECT_URI = "https://gateway.example.com/connections/con_1/callback";
 
 /** The stub servers of the current test, closed after it. */
 const servers: Server[] = [];
@@ -28,41 +33,16 @@ afterEach(async () => {
   }
 });
 
-/** A request the stub received. */
-interface StubRequest {
-  readonly method: string;
-  readonly path: string;
-  readonly headers: IncomingMessage["headers"];
-  readonly form: URLSearchParams;
-  readonly json: unknown;
-}
-
-/** A pending authorization code of the stub. */
-interface StubCode {
-  readonly challenge: string;
-  readonly clientId: string;
-  readonly redirectUri: string;
-  readonly resource: string | undefined;
-}
-
-/** Options that make the stub misbehave or lack features. */
-interface StubOptions {
-  readonly metadata?: Record<string, unknown>;
-  readonly resourceMetadata?: Record<string, unknown>;
-  readonly rotate?: boolean;
-  readonly answer?: (request: StubRequest) => { status: number; body?: unknown } | undefined;
-}
-
 /**
  * Starts a stub OAuth authorization server and protected resource on
  * 127.0.0.1: Protected Resource Metadata for `/mcp`, Authorization Server
  * Metadata, DCR, the token endpoint with PKCE and refresh rotation, and
  * revocation.
  */
-async function stubAuthorizationServer(options: StubOptions = {}) {
-  const received: StubRequest[] = [];
+async function stubAuthorizationServer(options: StubOAuthOptions = {}) {
+  const received: StubOAuthRequest[] = [];
   const clients = new Map<string, string | undefined>();
-  const codes = new Map<string, StubCode>();
+  const codes = new Map<string, StubOAuthCode>();
   const refreshTokens = new Map<string, string>();
   const revoked = new Set<string>();
   let counter = 0;
@@ -71,11 +51,10 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
     let text = "";
     request.on("data", (chunk: Buffer) => (text += chunk.toString()));
     request.on("end", () => {
-      const path = request.url ?? "";
       const isJson = request.headers["content-type"] === "application/json";
-      const entry: StubRequest = {
+      const entry: StubOAuthRequest = {
         method: request.method ?? "",
-        path,
+        path: request.url ?? "",
         headers: request.headers,
         form: new URLSearchParams(isJson ? "" : text),
         json: isJson ? JSON.parse(text) : undefined,
@@ -88,7 +67,7 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
   });
 
   /** The stub's normal behaviour. */
-  function route(request: StubRequest): { status: number; body?: unknown } {
+  function route(request: StubOAuthRequest): { status: number; body?: unknown } {
     if (request.path === "/.well-known/oauth-protected-resource/mcp") {
       return {
         status: 200,
@@ -121,17 +100,15 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
     if (request.path === "/register" && request.method === "POST") {
       counter += 1;
       const clientId = `client_${counter}`;
-      const method = (request.json as { token_endpoint_auth_method: string }).token_endpoint_auth_method;
-      const secret = method === "none" ? undefined : `client-secret-${counter}`;
+      const registration = request.json as { token_endpoint_auth_method: string; redirect_uris: string[] };
+      const secret =
+        registration.token_endpoint_auth_method === "none" ? undefined : `client-secret-${counter}`;
       clients.set(clientId, secret);
-      return {
-        status: 201,
-        body: { client_id: clientId, client_secret: secret, token_endpoint_auth_method: method },
-      };
+      return { status: 201, body: { ...registration, client_id: clientId, client_secret: secret } };
     }
     if (request.path === "/token" && request.method === "POST") return token(request);
     if (request.path === "/revoke" && request.method === "POST") {
-      if (!authenticated(request)) return { status: 401, body: { error: "invalid_client" } };
+      if (authenticated(request) === undefined) return { status: 401, body: { error: "invalid_client" } };
       revoked.add(request.form.get("token") ?? "");
       return { status: 200 };
     }
@@ -139,11 +116,12 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
   }
 
   /** The client id, if the request authenticates a known client. */
-  function authenticated(request: StubRequest): string | undefined {
+  function authenticated(request: StubOAuthRequest): string | undefined {
     const basic = request.headers.authorization;
     if (basic !== undefined) {
       const [id, secret] = Buffer.from(basic.replace("Basic ", ""), "base64").toString().split(":");
-      return clients.get(decodeURIComponent(id ?? "")) === decodeURIComponent(secret ?? "") ? id : undefined;
+      const clientId = decodeURIComponent(id ?? "");
+      return clients.get(clientId) === decodeURIComponent(secret ?? "") ? clientId : undefined;
     }
     const id = request.form.get("client_id") ?? "";
     if (!clients.has(id)) return undefined;
@@ -151,7 +129,7 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
   }
 
   /** The token endpoint. */
-  function token(request: StubRequest): { status: number; body?: unknown } {
+  function token(request: StubOAuthRequest): { status: number; body?: unknown } {
     const clientId = authenticated(request);
     if (clientId === undefined) return { status: 401, body: { error: "invalid_client" } };
     const form = request.form;
@@ -183,7 +161,7 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
     return { status: 400, body: { error: "unsupported_grant_type" } };
   }
 
-  /** A new token response. */
+  /** A new token response; without a refresh token when the old one is kept. */
   function issue(clientId: string, keepRefresh = false): { status: number; body: unknown } {
     counter += 1;
     const refresh = `refresh-${counter}`;
@@ -207,6 +185,8 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
     base,
     received,
     revoked,
+    /** Token endpoint requests so far. */
+    tokenRequests: () => received.filter((request) => request.path === "/token").length,
     /** Registers a client by hand, as an administrator would. */
     preRegister(clientId: string, secret: string | undefined) {
       clients.set(clientId, secret);
@@ -220,21 +200,59 @@ async function stubAuthorizationServer(options: StubOptions = {}) {
         challenge: url.searchParams.get("code_challenge") ?? "",
         clientId: url.searchParams.get("client_id") ?? "",
         redirectUri: url.searchParams.get("redirect_uri") ?? "",
-        resource: url.searchParams.get("resource") ?? undefined,
       });
       return { code, state: url.searchParams.get("state") ?? "", iss: base };
     },
   };
 }
 
-/** A client for the stub with the test key ring. */
+/** The stub's type. */
+type Stub = Awaited<ReturnType<typeof stubAuthorizationServer>>;
+
+/** A client with the test key ring, allowed to call the stub on loopback. */
 function oauthClient(overrides: Partial<OAuthConnectionClientConfig> = {}) {
-  return createOAuthConnectionClient({ keyRing, ...overrides });
+  return createOAuthConnectionClient({ keyRing, allowLoopback: true, ...overrides });
+}
+
+/** A `consumeState` backed by a set, as a table with a unique key would be. */
+function stateStore() {
+  const used = new Set<string>();
+  return (id: string) => {
+    if (used.has(id)) return Promise.resolve(false);
+    used.add(id);
+    return Promise.resolve(true);
+  };
+}
+
+/** What a callback needs besides the parameters. */
+function callbackOf(
+  stub: Stub,
+  oauth: OAuthConnectionClient,
+  target: OAuthTarget,
+  client: OAuthClientCredentials,
+) {
+  const { url } = oauth.startAuthorization({
+    target,
+    client,
+    owner: OWNER,
+    redirectUri: REDIRECT_URI,
+    sessionBinding: SESSION,
+  });
+  return {
+    target,
+    client,
+    owner: OWNER,
+    sessionBinding: SESSION,
+    redirectUri: REDIRECT_URI,
+    parameters: stub.authorize(url),
+    associatedData: ROW,
+    consumeState: stateStore(),
+  };
 }
 
 /** Discovers the stub, registers a client and connects OWNER; returns everything the product would store. */
-async function connect(stub: Awaited<ReturnType<typeof stubAuthorizationServer>>) {
-  const oauth = oauthClient();
+async function connect(stub: Stub, overrides: Partial<OAuthConnectionClientConfig> = {}) {
+  const oauth = oauthClient(overrides);
   const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
   const client = await oauth.registerClient({
     target,
@@ -242,14 +260,7 @@ async function connect(stub: Awaited<ReturnType<typeof stubAuthorizationServer>>
     redirectUris: [REDIRECT_URI],
     clientName: "Fundus MCP Gateway",
   });
-  const { url } = oauth.startAuthorization({ target, client, owner: OWNER, redirectUri: REDIRECT_URI });
-  const grant = await oauth.completeAuthorization({
-    target,
-    client,
-    owner: OWNER,
-    parameters: stub.authorize(url),
-    associatedData: ROW,
-  });
+  const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
   return { oauth, target, client, grant };
 }
 
@@ -267,7 +278,9 @@ async function errorOf(
 
 describe("discoverOAuthTarget", () => {
   it("finds the authorization server through the resource's well-known metadata", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = await stubAuthorizationServer({
+      metadata: { revocation_endpoint_auth_methods_supported: ["client_secret_basic"] },
+    });
     const target = await oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     expect(target).toEqual({
       issuer: stub.base,
@@ -278,6 +291,7 @@ describe("discoverOAuthTarget", () => {
       revocationEndpoint: `${stub.base}/revoke`,
       scopes: ["read", "write"],
       tokenEndpointAuthMethods: ["client_secret_basic", "client_secret_post", "none"],
+      revocationEndpointAuthMethods: ["client_secret_basic"],
       issParameterSupported: true,
     });
     expect(stub.received.map((request) => request.path)).toEqual([
@@ -286,7 +300,7 @@ describe("discoverOAuthTarget", () => {
     ]);
   });
 
-  it("follows the resource_metadata and scope of a 401 challenge", async () => {
+  it("follows the resource_metadata and scope of the Bearer challenge, not text in another challenge", async () => {
     const stub = await stubAuthorizationServer({
       answer: (request) =>
         request.path === "/meta/prm"
@@ -295,10 +309,24 @@ describe("discoverOAuthTarget", () => {
     });
     const target = await oauthClient().discoverOAuthTarget({
       resource: `${stub.base}/mcp`,
-      wwwAuthenticate: `Basic realm="x", Bearer error="invalid_token", resource_metadata="${stub.base}/meta/prm", scope="files:read files:write"`,
+      wwwAuthenticate: `Basic realm="say Bearer resource_metadata=x", Negotiate abc==, Bearer error="invalid_token", resource_metadata="${stub.base}/meta/prm", scope="files:read files:write"`,
     });
     expect(target.scopes).toEqual(["files:read", "files:write"]);
     expect(stub.received[0]?.path).toBe("/meta/prm");
+  });
+
+  it("keeps the resource's query in the well-known URL", async () => {
+    const stub = await stubAuthorizationServer({
+      answer: (request) =>
+        request.path === "/.well-known/oauth-protected-resource/mcp?tenant=acme"
+          ? {
+              status: 200,
+              body: { resource: `${stub.base}/mcp?tenant=acme`, authorization_servers: [stub.base] },
+            }
+          : undefined,
+    });
+    const target = await oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp?tenant=acme` });
+    expect(target.resource).toBe(`${stub.base}/mcp?tenant=acme`);
   });
 
   it("takes a configured issuer for a target without resource metadata, without a resource indicator", async () => {
@@ -335,16 +363,27 @@ describe("discoverOAuthTarget", () => {
     expect(target.tokenEndpointAuthMethods).toEqual(["client_secret_basic"]);
   });
 
-  it("refuses metadata for another resource or issuer", async () => {
-    const otherResource = await stubAuthorizationServer({
-      resourceMetadata: { resource: "https://evil.example/mcp" },
-    });
-    expect(
-      await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${otherResource.base}/mcp` })),
-    ).toMatchObject({
-      code: "oauth_discovery_failed",
-      message: "The resource's metadata names another resource.",
-    });
+  it("refuses metadata for another resource, even one that differs only in form, or another issuer", async () => {
+    for (const resource of ["https://evil.example/mcp", "/mcp/"]) {
+      const stub = await stubAuthorizationServer({
+        answer: (request) =>
+          request.path === "/.well-known/oauth-protected-resource/mcp"
+            ? {
+                status: 200,
+                body: {
+                  resource: resource.startsWith("/") ? `${stub.base}${resource}` : resource,
+                  authorization_servers: [stub.base],
+                },
+              }
+            : undefined,
+      });
+      expect(
+        await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp` })),
+      ).toMatchObject({
+        code: "oauth_discovery_failed",
+        message: "The resource's metadata names another resource.",
+      });
+    }
     const otherIssuer = await stubAuthorizationServer({ metadata: { issuer: "https://evil.example" } });
     expect(
       await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${otherIssuer.base}/mcp` })),
@@ -363,29 +402,47 @@ describe("discoverOAuthTarget", () => {
     });
   });
 
-  it("refuses plain HTTP to other hosts, URLs the product forbids, and endpoints on plain HTTP", async () => {
-    expect(
-      await errorOf(() => oauthClient().discoverOAuthTarget({ resource: "http://mcp.example.com/mcp" })),
-    ).toMatchObject({
-      code: "oauth_url_forbidden",
+  it("refuses plain HTTP, internal addresses, loopback by default and URLs the product forbids", async () => {
+    const discover = (resource: string, client = oauthClient()) =>
+      errorOf(() => client.discoverOAuthTarget({ resource }));
+    expect(await discover("http://mcp.example.com/mcp")).toMatchObject({
       message: "The resource must use HTTPS.",
     });
+    for (const internal of [
+      "https://10.1.2.3/mcp",
+      "https://[fd00::1]/mcp",
+      "https://[::ffff:192.168.0.1]/",
+      "https://localhost/",
+    ]) {
+      expect(await discover(internal, createOAuthConnectionClient({ keyRing }))).toMatchObject({
+        code: "oauth_url_forbidden",
+        message: "The resource must not be an internal address.",
+      });
+    }
     const stub = await stubAuthorizationServer({
-      metadata: { token_endpoint: "http://internal.example/token" },
+      resourceMetadata: { authorization_servers: ["https://169.254.169.254"] },
     });
-    const forbidding = oauthClient({ isAllowedUrl: (url) => url.port !== new URL(stub.base).port });
-    expect(
-      await errorOf(() => forbidding.discoverOAuthTarget({ resource: `${stub.base}/mcp` })),
-    ).toMatchObject({
-      code: "oauth_url_forbidden",
+    expect(await discover(`${stub.base}/mcp`, createOAuthConnectionClient({ keyRing }))).toMatchObject({
+      message: "The resource must not be an internal address.",
+    });
+    expect(await discover(`${stub.base}/mcp`)).toMatchObject({
+      message: "The issuer must not be an internal address.",
+    });
+    const forbidding = oauthClient({ isAllowedUrl: (url) => url.hostname !== "127.0.0.1" });
+    expect(await discover(`${stub.base}/mcp`, forbidding)).toMatchObject({
       message: "The resource is not allowed.",
     });
-    expect(
-      await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp` })),
-    ).toMatchObject({
+  });
+
+  it("keeps credentials in URLs out of errors", async () => {
+    const error = await errorOf(() =>
+      oauthClient().discoverOAuthTarget({ resource: "https://user:hunter2@mcp.example.com/mcp?key=s3cret" }),
+    );
+    expect(error).toMatchObject({
       code: "oauth_url_forbidden",
-      message: "The token endpoint must use HTTPS.",
+      details: { url: "https://mcp.example.com/mcp" },
     });
+    expect(JSON.stringify(error) + error.message).not.toMatch(/hunter2|s3cret/);
   });
 
   it("does not follow redirects", async () => {
@@ -426,7 +483,11 @@ describe("registerClient", () => {
       redirectUris: [REDIRECT_URI],
       clientName: "Fundus MCP Gateway",
     });
-    expect(client).toMatchObject({ clientId: "client_1", tokenEndpointAuthMethod: "client_secret_basic" });
+    expect(client).toMatchObject({
+      issuer: stub.base,
+      clientId: "client_1",
+      tokenEndpointAuthMethod: "client_secret_basic",
+    });
     expect(JSON.stringify(client)).not.toContain("client-secret-1");
     expect(stub.received.at(-1)?.json).toEqual({
       client_name: "Fundus MCP Gateway",
@@ -438,21 +499,46 @@ describe("registerClient", () => {
     });
   });
 
-  it("refuses a target without registration", async () => {
+  it("refuses a target without registration or without a common authentication method", async () => {
     const stub = await stubAuthorizationServer();
     const oauth = oauthClient();
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const { registrationEndpoint: _, ...withoutRegistration } = target;
-    expect(
-      await errorOf(() =>
+    const register = (registeredAt: OAuthTarget) =>
+      errorOf(() =>
         oauth.registerClient({
-          target: withoutRegistration,
+          target: registeredAt,
           tenantId: "ten_a",
           redirectUris: [REDIRECT_URI],
           clientName: "x",
         }),
-      ),
-    ).toMatchObject({ code: "oauth_target_unsupported" });
+      );
+    expect(await register(withoutRegistration)).toMatchObject({ code: "oauth_target_unsupported" });
+    expect(await register({ ...target, tokenEndpointAuthMethods: ["private_key_jwt"] })).toMatchObject({
+      code: "oauth_target_unsupported",
+    });
+    expect(stub.received.filter((request) => request.path === "/register")).toHaveLength(0);
+  });
+
+  it("refuses a registration that changed the redirect URIs or dropped the code grant", async () => {
+    for (const change of [
+      { redirect_uris: ["https://evil.example/cb"] },
+      { grant_types: ["client_credentials"] },
+    ]) {
+      const stub = await stubAuthorizationServer({
+        answer: (request) =>
+          request.path === "/register"
+            ? { status: 201, body: { client_id: "c", client_secret: "s", ...change } }
+            : undefined,
+      });
+      const oauth = oauthClient();
+      const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
+      expect(
+        await errorOf(() =>
+          oauth.registerClient({ target, tenantId: "ten_a", redirectUris: [REDIRECT_URI], clientName: "x" }),
+        ),
+      ).toMatchObject({ code: "oauth_target_rejected" });
+    }
   });
 });
 
@@ -472,6 +558,7 @@ describe("authorization code with PKCE", () => {
       client,
       owner: OWNER,
       redirectUri: REDIRECT_URI,
+      sessionBinding: SESSION,
       context: "con_1",
     });
     const url = new URL(request.url);
@@ -485,19 +572,30 @@ describe("authorization code with PKCE", () => {
       state: request.state,
     });
     expect(url.searchParams.get("code_challenge")).toMatch(/^[\w-]{43}$/);
-    expect(oauth.readAuthorizationState({ state: request.state, owner: OWNER })).toEqual({
+    expect(
+      oauth.readAuthorizationState({ state: request.state, owner: OWNER, sessionBinding: SESSION }),
+    ).toEqual({
+      id: request.id,
       issuer: stub.base,
       clientId: "client_1",
       context: "con_1",
     });
 
+    const consumed: string[] = [];
     const grant = await oauth.completeAuthorization({
       target,
       client,
       owner: OWNER,
+      sessionBinding: SESSION,
+      redirectUri: REDIRECT_URI,
       parameters: stub.authorize(request.url),
       associatedData: ROW,
+      consumeState: (id) => {
+        consumed.push(id);
+        return Promise.resolve(true);
+      },
     });
+    expect(consumed).toEqual([request.id]);
     expect(grant).toMatchObject({ issuer: stub.base, clientId: "client_1", scopes: ["read"] });
     expect(grant.expiresAt?.getTime()).toBeGreaterThan(Date.now() + 3500_000);
     expect(JSON.stringify(grant)).not.toMatch(/access-|refresh-/);
@@ -507,40 +605,38 @@ describe("authorization code with PKCE", () => {
     expect(exchange?.form.get("code_verifier")).toMatch(/^[\w-]{43}$/);
   });
 
-  it("binds the state to the person, tenant, target and lifetime", async () => {
+  it("binds the state to the person, tenant, browser session, target and lifetime", async () => {
     const stub = await stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
-    const { state, url } = oauth.startAuthorization({
+    const { state } = oauth.startAuthorization({
       target,
       client,
       owner: OWNER,
       redirectUri: REDIRECT_URI,
+      sessionBinding: SESSION,
     });
-    for (const owner of [
-      { ...OWNER, principalId: "prn_mallory" },
-      { ...OWNER, tenantId: "ten_b" },
-    ]) {
-      expect(await errorOf(() => oauth.readAuthorizationState({ state, owner }))).toMatchObject({
+    for (const [owner, sessionBinding] of [
+      [{ ...OWNER, principalId: "prn_mallory" }, SESSION],
+      [{ ...OWNER, tenantId: "ten_b" }, SESSION],
+      [OWNER, "session-hash-2"],
+    ] as const) {
+      expect(
+        await errorOf(() => oauth.readAuthorizationState({ state, owner, sessionBinding })),
+      ).toMatchObject({
         code: "oauth_state_invalid",
       });
     }
-    const parameters = stub.authorize(url);
     expect(
       await errorOf(() =>
-        oauth.completeAuthorization({
-          target,
-          client: { ...client, clientId: "client_other" },
-          owner: OWNER,
-          parameters,
-          associatedData: ROW,
-        }),
+        oauth.readAuthorizationState({ state: `${state}x`, owner: OWNER, sessionBinding: SESSION }),
       ),
     ).toMatchObject({ code: "oauth_state_invalid" });
+    const callback = callbackOf(stub, oauth, target, client);
     expect(
-      await errorOf(() => oauth.readAuthorizationState({ state: `${state}x`, owner: OWNER })),
-    ).toMatchObject({
-      code: "oauth_state_invalid",
-    });
+      await errorOf(() =>
+        oauth.completeAuthorization({ ...callback, client: { ...client, clientId: "client_other" } }),
+      ),
+    ).toMatchObject({ code: "oauth_state_invalid" });
 
     const shortLived = oauthClient({ authorizationTtl: 1 });
     const expiring = shortLived.startAuthorization({
@@ -548,52 +644,142 @@ describe("authorization code with PKCE", () => {
       client,
       owner: OWNER,
       redirectUri: REDIRECT_URI,
+      sessionBinding: SESSION,
     });
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(
-      await errorOf(() => shortLived.readAuthorizationState({ state: expiring.state, owner: OWNER })),
-    ).toMatchObject({
-      code: "oauth_state_invalid",
-      message: "The authorization has expired; start again.",
-    });
+      await errorOf(() =>
+        shortLived.readAuthorizationState({ state: expiring.state, owner: OWNER, sessionBinding: SESSION }),
+      ),
+    ).toMatchObject({ code: "oauth_state_invalid", message: "The authorization has expired; start again." });
   });
 
-  it("checks the issuer of the response and reports a denial", async () => {
+  it("uses a state once, even with a fresh code", async () => {
     const stub = await stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
-    const { url } = oauth.startAuthorization({ target, client, owner: OWNER, redirectUri: REDIRECT_URI });
-    const parameters = stub.authorize(url);
-    const complete = (overrides: Record<string, unknown>) =>
+    const callback = callbackOf(stub, oauth, target, client);
+    await oauth.completeAuthorization(callback);
+    const before = stub.tokenRequests();
+    const { code } = stub.authorize(
+      oauth.startAuthorization({
+        target,
+        client,
+        owner: OWNER,
+        redirectUri: REDIRECT_URI,
+        sessionBinding: SESSION,
+      }).url,
+    );
+    expect(
+      await errorOf(() =>
+        oauth.completeAuthorization({ ...callback, parameters: { ...callback.parameters, code } }),
+      ),
+    ).toMatchObject({ code: "oauth_state_invalid", message: "The authorization was already completed." });
+    expect(stub.tokenRequests()).toBe(before);
+  });
+
+  it("refuses mixed-up callbacks before any token request", async () => {
+    const stub = await stubAuthorizationServer();
+    const { oauth, target, client } = await connect(stub);
+    const before = stub.tokenRequests();
+    const callback = callbackOf(stub, oauth, target, client);
+    const complete = (overrides: Record<string, unknown>, targetOverrides: Partial<OAuthTarget> = {}) =>
       errorOf(() =>
         oauth.completeAuthorization({
-          target,
-          client,
-          owner: OWNER,
-          parameters: { ...parameters, ...overrides },
-          associatedData: ROW,
+          ...callback,
+          target: { ...target, ...targetOverrides },
+          ...overrides,
+          parameters: { ...callback.parameters, ...(overrides["parameters"] as object) },
         }),
       );
-    expect(await complete({ iss: "https://evil.example" })).toMatchObject({ code: "oauth_callback_invalid" });
-    expect(await complete({ iss: undefined })).toMatchObject({ code: "oauth_callback_invalid" });
     expect(
-      await complete({ code: undefined, error: "access_denied", error_description: "no" }),
+      await complete({ redirectUri: "https://gateway.example.com/connections/con_2/callback" }),
     ).toMatchObject({
-      code: "oauth_authorization_denied",
-      details: { error: "access_denied" },
+      code: "oauth_callback_invalid",
+      message: "The callback arrived at another redirect URI.",
     });
+    expect(
+      await complete(
+        {
+          redirectUri: "https://gateway.example.com/connections/con_2/callback",
+          parameters: { iss: undefined },
+        },
+        { issParameterSupported: false },
+      ),
+    ).toMatchObject({ code: "oauth_callback_invalid" });
+    expect(await complete({ parameters: { iss: "https://evil.example" } })).toMatchObject({
+      code: "oauth_callback_invalid",
+      message: "The callback names another issuer.",
+    });
+    expect(await complete({ parameters: { iss: undefined } })).toMatchObject({
+      code: "oauth_callback_invalid",
+    });
+    expect(stub.tokenRequests()).toBe(before);
+  });
+
+  it("reports a denial with known error codes only", async () => {
+    const stub = await stubAuthorizationServer();
+    const { oauth, target, client } = await connect(stub);
+    const callback = callbackOf(stub, oauth, target, client);
+    const denied = await errorOf(() =>
+      oauth.completeAuthorization({
+        ...callback,
+        parameters: {
+          ...callback.parameters,
+          code: undefined,
+          error: "access_denied",
+          error_description: "no",
+        },
+      }),
+    );
+    expect(denied).toMatchObject({ code: "oauth_authorization_denied", details: { error: "access_denied" } });
+    const second = callbackOf(stub, oauth, target, client);
+    const echoed = await errorOf(() =>
+      oauth.completeAuthorization({ ...second, parameters: { ...second.parameters, error: "token-abc123" } }),
+    );
+    expect(JSON.stringify(echoed)).not.toContain("token-abc123");
   });
 
   it("fails a code exchanged with the wrong verifier, without the target's description", async () => {
     const stub = await stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
-    const first = oauth.startAuthorization({ target, client, owner: OWNER, redirectUri: REDIRECT_URI });
-    const second = oauth.startAuthorization({ target, client, owner: OWNER, redirectUri: REDIRECT_URI });
-    const parameters = { ...stub.authorize(first.url), state: second.state };
+    const first = oauth.startAuthorization({
+      target,
+      client,
+      owner: OWNER,
+      redirectUri: REDIRECT_URI,
+      sessionBinding: SESSION,
+    });
+    const callback = callbackOf(stub, oauth, target, client);
     const error = await errorOf(() =>
-      oauth.completeAuthorization({ target, client, owner: OWNER, parameters, associatedData: ROW }),
+      oauth.completeAuthorization({
+        ...callback,
+        parameters: { ...stub.authorize(first.url), state: callback.parameters["state"] },
+      }),
     );
     expect(error).toMatchObject({ code: "oauth_grant_invalid", details: { error: "invalid_grant" } });
     expect(JSON.stringify(error) + error.message).not.toContain("leaked description");
+  });
+
+  it("keeps an error code that echoes a credential out of the details", async () => {
+    const stub = await stubAuthorizationServer({
+      answer: (request) =>
+        request.path === "/token" ? { status: 400, body: { error: "client-secret-1" } } : undefined,
+    });
+    const error = await errorOf(() => connect(stub));
+    expect(error).toMatchObject({ code: "oauth_target_rejected" });
+    expect(JSON.stringify(error)).not.toContain("client-secret-1");
+  });
+
+  it("requires the connection row before exchanging the code", async () => {
+    const stub = await stubAuthorizationServer();
+    const { oauth, target, client } = await connect(stub);
+    const before = stub.tokenRequests();
+    expect(
+      await errorOf(() =>
+        oauth.completeAuthorization({ ...callbackOf(stub, oauth, target, client), associatedData: {} }),
+      ),
+    ).toMatchObject({ code: "internal" });
+    expect(stub.tokenRequests()).toBe(before);
   });
 });
 
@@ -668,6 +854,20 @@ describe("tokens", () => {
     ).toEqual({ revoked: false });
   });
 
+  it("authenticates at the revocation endpoint the way it accepts", async () => {
+    const stub = await stubAuthorizationServer({
+      metadata: { revocation_endpoint_auth_methods_supported: ["client_secret_post"] },
+    });
+    const { oauth, target, client, grant } = await connect(stub);
+    expect(client.tokenEndpointAuthMethod).toBe("client_secret_basic");
+    expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
+      revoked: true,
+    });
+    const revocation = stub.received.at(-1);
+    expect(revocation?.headers.authorization).toBeUndefined();
+    expect(revocation?.form.get("client_secret")).toBe("client-secret-1");
+  });
+
   it("refuses a grant used with another client", async () => {
     const stub = await stubAuthorizationServer();
     const { oauth, target, client, grant } = await connect(stub);
@@ -686,10 +886,8 @@ describe("tokens", () => {
 });
 
 describe("pre-registered clients", () => {
-  it("resolves the client secret reference for the tenant", async () => {
-    const stub = await stubAuthorizationServer();
-    stub.preRegister("gateway", "pre-registered-secret");
-    const resolved: string[] = [];
+  /** A resolver that records what it resolves. */
+  function recordingResolver(resolved: string[]) {
     const provider: SecretProvider<"vault"> = {
       scheme: "vault",
       resolve: (reference, { tenantId }) => {
@@ -697,39 +895,90 @@ describe("pre-registered clients", () => {
         return Promise.resolve({ value: "pre-registered-secret" });
       },
     };
-    const oauth = oauthClient({ secretResolver: createSecretResolver([provider]) });
-    const target: OAuthTarget = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
+    return createSecretResolver([provider]);
+  }
+
+  it("resolves the client secret reference for the tenant", async () => {
+    const stub = await stubAuthorizationServer();
+    stub.preRegister("gateway", "pre-registered-secret");
+    const resolved: string[] = [];
+    const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
+    const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client: OAuthClientCredentials = {
+      issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
       clientSecret: { reference: "vault://secret/oauth/jira#client_secret" },
     };
-    const { url } = oauth.startAuthorization({ target, client, owner: OWNER, redirectUri: REDIRECT_URI });
-    const grant = await oauth.completeAuthorization({
-      target,
-      client,
-      owner: OWNER,
-      parameters: stub.authorize(url),
-      associatedData: ROW,
-    });
+    const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
     expect(grant.clientId).toBe("gateway");
     expect(resolved).toEqual(["ten_a:oauth/jira"]);
     expect(stub.received.at(-1)?.form.get("client_secret")).toBe("pre-registered-secret");
+  });
+
+  it("never sends a client's secret to another issuer", async () => {
+    const stub = await stubAuthorizationServer();
+    const resolved: string[] = [];
+    const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
+    const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
+    const client: OAuthClientCredentials = {
+      issuer: "https://auth.vendor.example",
+      clientId: "gateway",
+      tokenEndpointAuthMethod: "client_secret_post",
+      clientSecret: { reference: "vault://secret/oauth/jira#client_secret" },
+    };
+    expect(
+      await errorOf(() =>
+        oauth.startAuthorization({
+          target,
+          client,
+          owner: OWNER,
+          redirectUri: REDIRECT_URI,
+          sessionBinding: SESSION,
+        }),
+      ),
+    ).toMatchObject({ code: "oauth_client_invalid" });
+    const registered = await oauth.registerClient({
+      target,
+      tenantId: "ten_a",
+      redirectUris: [REDIRECT_URI],
+      clientName: "x",
+    });
+    const callback = callbackOf(stub, oauth, target, registered);
+    const before = stub.tokenRequests();
+    expect(
+      await errorOf(() =>
+        oauth.completeAuthorization({ ...callback, client: { ...client, clientId: registered.clientId } }),
+      ),
+    ).toMatchObject({
+      code: "oauth_client_invalid",
+    });
+    expect(resolved).toEqual([]);
+    expect(stub.tokenRequests()).toBe(before);
   });
 
   it("does not use a registered client's secret for another tenant", async () => {
     const stub = await stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const owner = { tenantId: "ten_b", principalId: "prn_bob" };
-    const { url } = oauth.startAuthorization({ target, client, owner, redirectUri: REDIRECT_URI });
+    const { url } = oauth.startAuthorization({
+      target,
+      client,
+      owner,
+      redirectUri: REDIRECT_URI,
+      sessionBinding: SESSION,
+    });
     expect(
       await errorOf(() =>
         oauth.completeAuthorization({
           target,
           client,
           owner,
+          sessionBinding: SESSION,
+          redirectUri: REDIRECT_URI,
           parameters: stub.authorize(url),
           associatedData: ROW,
+          consumeState: stateStore(),
         }),
       ),
     ).toMatchObject({ code: "secret_decryption_failed" });

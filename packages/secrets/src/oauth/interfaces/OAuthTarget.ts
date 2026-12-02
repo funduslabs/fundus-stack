@@ -20,6 +20,8 @@ export interface OAuthTarget {
   readonly scopes?: readonly string[];
   /** Client authentication methods the token endpoint accepts. */
   readonly tokenEndpointAuthMethods: readonly string[];
+  /** Client authentication methods the revocation endpoint accepts, when the server says. */
+  readonly revocationEndpointAuthMethods?: readonly string[];
   /** Whether the authorization response carries `iss` (RFC 9207); it is then required. */
   readonly issParameterSupported: boolean;
 }

@@ -118,17 +118,22 @@ const client =
   preRegistered ?? (await oauth.registerClient({ target, tenantId, redirectUris, clientName: "Fundus" }));
 
 // 3. Send the person to the target (code flow, PKCE S256, resource indicator).
+//    The redirect URI carries the connection id, so it is unique per target.
 const owner = { tenantId, principalId };
-const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
+const sessionBinding = sha256(sessionId); // only this browser session holds it
+const redirectUri = `https://gateway.example.com/connections/${connectionId}/callback`;
+const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, sessionBinding });
 
-// 4. Callback: find the connection, then exchange the code.
-const { context } = oauth.readAuthorizationState({ state: query.state, owner });
+// 4. Callback: exchange the code; the state is used once.
 const grant = await oauth.completeAuthorization({
   target,
   client,
   owner,
+  sessionBinding,
+  redirectUri: callbackUrlWithoutQuery,
   parameters: query,
-  associatedData: { record: "connection", id: context },
+  associatedData: { record: "connection", id: connectionId },
+  consumeState: (id, expiresAt) => usedStates.insertIfAbsent(id, expiresAt),
 });
 
 // 5. Use, refresh (store the result: it may hold a rotated refresh token), revoke.
@@ -139,21 +144,31 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 
 - **Discovery.** Protected Resource Metadata comes from the
   `resource_metadata` of the `401` challenge or the well-known URL (with
-  the path, then at the root); it must name the requested resource. The
-  authorization server's metadata (RFC 8414, OpenID Connect Discovery as
-  fallback) must name the issuer it was fetched for and offer the code
-  flow with `S256`. A target without resource metadata needs a
-  configured `issuer`; no resource indicator is sent to it then.
-- **Requests.** HTTPS only (plain HTTP to loopback for development), no
-  redirects, a timeout (`timeout`, default 10 s). Every URL a target names
-  also passes `isAllowedUrl`, where the product refuses internal
-  addresses.
-- **`state`.** Holds the PKCE verifier, issuer, client and redirect URI,
-  encrypted and bound to the person's tenant and principal. It only
-  completes in that person's session, for that target and client, within
-  `authorizationTtl` (default 10 minutes). Nothing is stored for a
-  pending authorization. When the server announces `iss` in responses
-  (RFC 9207) it is required and checked.
+  the path and query, then at the root); its `resource` must be exactly
+  the requested one. The authorization server's metadata (RFC 8414,
+  OpenID Connect Discovery as fallback) must name exactly the issuer it
+  was fetched for and offer the code flow with `S256`. A target without
+  resource metadata needs a configured `issuer`; no resource indicator
+  is sent to it then.
+- **Requests.** HTTPS only, no redirects, a timeout (`timeout`, default
+  10 s). IP literals of internal networks and `localhost` are refused;
+  loopback (plain HTTP included) only with `allowLoopback`, for
+  development. Every URL also passes `isAllowedUrl`. Host names that
+  resolve to internal addresses are not detected here: give the product
+  an egress policy (proxy or firewall) or an allowlist in `isAllowedUrl`.
+- **Clients.** A client carries the `issuer` it is registered at and is
+  never used with another, so a target whose metadata changes does not
+  receive the client secret.
+- **`state`.** Holds a random id, the PKCE verifier, issuer, client and
+  redirect URI, encrypted and bound to the person's tenant, principal and
+  browser session (`sessionBinding`). It completes only in that session,
+  for that target and client, within `authorizationTtl` (default 10
+  minutes), and only once: `consumeState` must record the id atomically.
+- **Mix-up.** The callback must arrive at the redirect URI the
+  authorization started with, and `iss` (RFC 9207) must name the issuer;
+  it is required when the server announces it. For targets without
+  `iss`, use a redirect URI unique to the target (e.g. with the
+  connection id).
 - **Tokens.** Access and refresh tokens are encrypted and bound to the
   product's row (`associatedData`) plus tenant, principal, issuer, client
   and which token it is. A token copied to another person, row or client
@@ -176,6 +191,7 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 | `oauth_target_rejected`      | Another OAuth error, or a malformed response                                              |
 | `oauth_target_unavailable`   | Network failure, timeout, redirect or `5xx` (503)                                         |
 
-Errors carry the OAuth error code, never `error_description` or a token.
+Errors carry known OAuth error codes only, never `error_description`, a
+token or a URL's user info and query.
 Token exchange (RFC 8693), ID-JAG and refresh tokens kept in the
 customer's vault are not part of this module.

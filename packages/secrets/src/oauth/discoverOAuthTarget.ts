@@ -7,6 +7,7 @@ import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthTarget } from "./interfaces/OAuthTarget.ts";
 import { parseBearerChallenge } from "./parseBearerChallenge.ts";
 import { protectedResourceMetadataSchema } from "./protectedResourceMetadataSchema.ts";
+import { safeUrlOf } from "./safeUrlOf.ts";
 import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
 
 /**
@@ -14,7 +15,7 @@ import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
  * Resource Metadata (RFC 9728) from the `401` challenge's
  * `resource_metadata` or the well-known URL, then the server's metadata
  * (RFC 8414, OpenID Connect Discovery as fallback). The metadata must name
- * the resource and the issuer it was fetched for, and the server must
+ * exactly the resource and the issuer it was fetched for, and the server must
  * offer the authorization code flow with S256 PKCE; otherwise
  * `oauth_discovery_failed` or `oauth_target_unsupported`.
  */
@@ -36,7 +37,7 @@ export async function discoverOAuthTarget(
       await fetchMetadata(context, urls, input.signal),
     );
     if (!parsed.success) throw discoveryFailed("The resource's metadata is malformed.", input.resource);
-    if (!sameUrl(parsed.data.resource, resourceUrl)) {
+    if (parsed.data.resource !== input.resource) {
       throw discoveryFailed("The resource's metadata names another resource.", input.resource);
     }
     issuer = parsed.data.authorization_servers[0] as string;
@@ -79,22 +80,19 @@ export async function discoverOAuthTarget(
       : { revocationEndpoint: endpoint(metadata.revocation_endpoint, "revocation endpoint") }),
     ...(scopes === undefined || scopes.length === 0 ? {} : { scopes }),
     tokenEndpointAuthMethods: metadata.token_endpoint_auth_methods_supported ?? ["client_secret_basic"],
+    ...(metadata.revocation_endpoint_auth_methods_supported === undefined
+      ? {}
+      : { revocationEndpointAuthMethods: metadata.revocation_endpoint_auth_methods_supported }),
     issParameterSupported: metadata.authorization_response_iss_parameter_supported === true,
   };
 }
 
-/** Whether a URL in metadata is the expected one, after URL normalisation. */
-function sameUrl(text: string, expected: URL): boolean {
-  try {
-    return new URL(text).href === expected.href;
-  } catch {
-    return false;
-  }
-}
-
 /** The error for metadata that cannot be trusted. */
 function discoveryFailed(message: string, subject: string): FundusError {
-  return new FundusError("oauth_discovery_failed", message, { status: 502, details: { subject } });
+  return new FundusError("oauth_discovery_failed", message, {
+    status: 502,
+    details: { subject: safeUrlOf(subject) },
+  });
 }
 
 /** The error for a target that lacks what this client requires. */

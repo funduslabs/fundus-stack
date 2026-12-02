@@ -1,6 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
+import { safeUrlOf } from "./safeUrlOf.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 
 /**
@@ -20,12 +21,12 @@ export async function fetchMetadata(
     if (response.status >= 500) {
       throw new FundusError("oauth_target_unavailable", "The target's metadata could not be read.", {
         status: 503,
-        details: { url: text, targetStatus: response.status },
+        details: { url: safeUrlOf(text), targetStatus: response.status },
       });
     }
   }
   throw new FundusError("oauth_discovery_failed", "The target publishes no OAuth metadata.", {
     status: 502,
-    details: { urls },
+    details: { urls: urls.map(safeUrlOf) },
   });
 }

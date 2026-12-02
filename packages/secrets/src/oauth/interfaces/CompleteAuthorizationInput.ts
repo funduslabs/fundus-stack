@@ -13,8 +13,18 @@ export interface CompleteAuthorizationInput {
   readonly client: OAuthClientCredentials;
   /** The signed-in person; must be the one who started. */
   readonly owner: OAuthGrantOwner;
+  /** The session binding given to `startAuthorization`, from the browser session the callback arrived in. */
+  readonly sessionBinding: string;
+  /** The URL the callback arrived at, without the query; must be the `redirectUri` the authorization started with. */
+  readonly redirectUri: string;
   /** The callback's query parameters (`code`, `state`, `iss` or `error`). */
   readonly parameters: Readonly<Record<string, unknown>>;
+  /**
+   * Marks the authorization `id` as used, atomically (e.g. an insert into a
+   * table with a unique key, kept until `expiresAt`). Resolves `false` when
+   * it was used before; the code is then not exchanged.
+   */
+  readonly consumeState: (id: string, expiresAt: Date) => Promise<boolean>;
   /** The connection row the tokens are bound to, e.g. `{ record: "connection", id }`. */
   readonly associatedData: AssociatedData;
   /** Cancels the exchange. */

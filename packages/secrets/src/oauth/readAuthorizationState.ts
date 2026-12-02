@@ -4,9 +4,9 @@ import type { ReadAuthorizationStateInput } from "./interfaces/ReadAuthorization
 import { openAuthorizationState } from "./openAuthorizationState.ts";
 
 /**
- * What a callback's `state` names (issuer, client, the product's context),
- * so the product can load the connection; see `openAuthorizationState`
- * for the checks.
+ * What a callback's `state` names (id, issuer, client, the product's
+ * context), so the product can load the connection; see
+ * `openAuthorizationState` for the checks.
  */
 export function readAuthorizationState(
   context: OAuthContext,
@@ -14,6 +14,7 @@ export function readAuthorizationState(
 ): AuthorizationState {
   const payload = openAuthorizationState(context, input);
   return {
+    id: payload.id,
     issuer: payload.iss,
     clientId: payload.cid,
     ...(payload.ctx === undefined ? {} : { context: payload.ctx }),

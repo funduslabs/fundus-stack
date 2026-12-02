@@ -1,24 +1,27 @@
 import { FundusError } from "@funduslabs/core";
 import { decryptSecret } from "../decryptSecret.ts";
+import { assertClientOf } from "./assertClientOf.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
 import type { ClientAuthentication } from "./interfaces/ClientAuthentication.ts";
 import type { ClientAuthenticationInput } from "./interfaces/ClientAuthenticationInput.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 
 /**
- * How to authenticate the client at the token or revocation endpoint. A
- * secret reference is resolved for the tenant; a registered secret is
- * decrypted with its binding to tenant, issuer and client.
+ * How to authenticate the client at the token or revocation endpoint,
+ * only at the issuer the client is registered at. A secret reference is
+ * resolved for the tenant; a registered secret is decrypted with its
+ * binding to tenant, issuer and client.
  */
 export async function clientAuthenticationOf(
   context: OAuthContext,
   input: ClientAuthenticationInput,
 ): Promise<ClientAuthentication> {
   const { client } = input;
-  if (client.tokenEndpointAuthMethod === "none")
-    return { headers: {}, parameters: { client_id: client.clientId } };
+  assertClientOf(input.target, client);
+  const method = input.method ?? client.tokenEndpointAuthMethod;
+  if (method === "none") return { headers: {}, parameters: { client_id: client.clientId } };
   const secret = await clientSecretOf(context, input);
-  if (client.tokenEndpointAuthMethod === "client_secret_post") {
+  if (method === "client_secret_post") {
     return { headers: {}, parameters: { client_id: client.clientId, client_secret: secret } };
   }
   const basic = Buffer.from(`${formEncode(client.clientId)}:${formEncode(secret)}`).toString("base64");
@@ -40,7 +43,7 @@ async function clientSecretOf(context: OAuthContext, input: ClientAuthentication
       ciphertext: secret.ciphertext,
       associatedData: clientSecretAssociatedDataOf(
         input.tenantId,
-        input.target.issuer,
+        input.client.issuer,
         input.client.clientId,
       ),
     });

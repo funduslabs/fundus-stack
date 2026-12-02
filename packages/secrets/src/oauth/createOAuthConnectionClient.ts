@@ -42,6 +42,7 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
     timeout,
     authorizationTtl,
     isAllowedUrl: config.isAllowedUrl ?? (() => true),
+    allowLoopback: config.allowLoopback === true,
   };
   return {
     discoverOAuthTarget: (input) => discoverOAuthTarget(context, input),
