@@ -60,7 +60,11 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
     try {
       await client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() });
       toast.success(i18n.t("webhooks.deliveries.redelivered"));
-      void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookDeliveries") });
+      // Without cancelling a page that "Load more" is reading.
+      void queryClient.invalidateQueries(
+        { queryKey: platformQueryKey(scope, "webhookDeliveries") },
+        { cancelRefetch: false },
+      );
     } catch (error) {
       if (error instanceof FundusError && error.code === "subscription_disabled") {
         toast.error(i18n.t("webhooks.deliveries.redeliverDisabled"));

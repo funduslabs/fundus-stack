@@ -151,27 +151,25 @@ The organisation's webhook subscriptions and their delivery log (ADR
 G-0011 §8.6, G-0012 §9.4). Every call needs `platform.manage_webhooks`;
 without it lists are empty and single resources `not_found`.
 
-| Call                                                     | Operation                                                                              |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `webhookSubscriptions.list`, `.page`                     | `GET /webhook/subscriptions`, oldest first                                             |
-| `webhookSubscriptions.get(id)`                           | `GET /webhook/subscriptions/{id}`, with its `etag`                                     |
-| `webhookSubscriptions.create(input, { idempotencyKey })` | `POST /webhook/subscriptions`; `{ subscription, secret }`, the secret shown only now   |
-| `webhookSubscriptions.update(id, { etag, ...changes })`  | `PATCH /webhook/subscriptions/{id}` with `If-Match`; `status` disables or enables      |
-| `webhookSubscriptions.rotateSecret(id)`                  | `POST /webhook/subscriptions/{id}/rotate-secret`; `{ subscription, secret }`           |
-| `webhookSubscriptions.delete(id, { etag })`              | `DELETE /webhook/subscriptions/{id}` with `If-Match`, with its delivery log            |
-| `webhookDeliveries.list`, `.page`, `.get`                | `GET /webhook/deliveries`, `/deliveries/{id}`, newest first, kept 30 days by default   |
-| `webhookDeliveries.redeliver(id, { idempotencyKey })`    | `POST /webhook/deliveries/{id}/redeliver`; `409` `subscription_disabled` when disabled |
+| Call                                                    | Operation                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `webhookSubscriptions.list`, `.page`                    | `GET /webhook/subscriptions`, oldest first                                             |
+| `webhookSubscriptions.get(id)`                          | `GET /webhook/subscriptions/{id}`, with its `etag`                                     |
+| `webhookSubscriptions.create(input)`                    | `POST /webhook/subscriptions`; `{ subscription, secret }`, the secret shown only now   |
+| `webhookSubscriptions.update(id, { etag, ...changes })` | `PATCH /webhook/subscriptions/{id}` with `If-Match`; `status` disables or enables      |
+| `webhookSubscriptions.rotateSecret(id)`                 | `POST /webhook/subscriptions/{id}/rotate-secret`; `{ subscription, secret }`           |
+| `webhookSubscriptions.delete(id, { etag })`             | `DELETE /webhook/subscriptions/{id}` with `If-Match`, with its delivery log            |
+| `webhookDeliveries.list`, `.page`, `.get`               | `GET /webhook/deliveries`, `/deliveries/{id}`, newest first, kept 30 days by default   |
+| `webhookDeliveries.redeliver(id, { idempotencyKey })`   | `POST /webhook/deliveries/{id}/redeliver`; `409` `subscription_disabled` when disabled |
 
 Subscriptions read on their own (`get`, `update`, `create`, `rotateSecret`)
 carry the `etag` that the next `update` or `delete` needs; a change in
 between is `412`. Deliveries carry `subscriptionId` and `redeliveryOf`
 (`null` for the first delivery of an event).
 
-The platform keeps the answer of a request with `idempotencyKey` to replay
-it, so `create` and `rotateSecret` with a key leave a copy of the secret
-there for the replay window. Pass one only where a retry needs it, and
-keep the returned secret out of caches (for example TanStack's mutation
-cache) once it has been shown.
+`create` and `rotateSecret` send no `Idempotency-Key`: the platform would
+keep the answer, secret included, to replay it. Keep the returned secret
+out of caches (for example TanStack's mutation cache) once it was shown.
 
 ### Events
 

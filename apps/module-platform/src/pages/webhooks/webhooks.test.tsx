@@ -32,7 +32,12 @@ interface SeenRequest {
 
 /** An in-memory webhooks API with one subscription and its deliveries, as the platform answers it. */
 function webhooksApi(
-  input: { subscriptions?: StoredSubscription[]; createError?: unknown; redeliverError?: unknown } = {},
+  input: {
+    subscriptions?: StoredSubscription[];
+    createError?: unknown;
+    redeliverError?: unknown;
+    failReadsAfterRotation?: boolean;
+  } = {},
 ) {
   const subscriptions = new Map((input.subscriptions ?? []).map((stored) => [stored.id, stored]));
   /** A `webhook-deliveries` resource of the in-memory platform. */
@@ -62,6 +67,7 @@ function webhooksApi(
     },
   ];
   const requests: SeenRequest[] = [];
+  let rotated = false;
   const resource = (stored: StoredSubscription) => ({
     type: "webhook-subscriptions",
     id: stored.id,
@@ -104,8 +110,17 @@ function webhooksApi(
       return json(404, { errors: [{ status: "404", code: "not_found", detail: "No such subscription." }] });
     }
     if (stored !== undefined && one?.[2] !== undefined) {
+      rotated = true;
       stored.version += 1;
       return json(200, { data: resource(stored), meta: { secret: "whsec_rotated" } }, `"${stored.version}"`);
+    }
+    if (
+      stored !== undefined &&
+      request.method === "GET" &&
+      rotated &&
+      input.failReadsAfterRotation === true
+    ) {
+      return json(503, { errors: [{ status: "503", code: "unavailable", detail: "Down." }] });
     }
     if (stored !== undefined && request.method === "GET")
       return json(200, { data: resource(stored) }, `"${stored.version}"`);
@@ -255,6 +270,7 @@ describe("webhook screens", () => {
     expect(await screen.findByText("Enter a URL that starts with https://.")).toBeTruthy();
     expect(screen.getByText("Enter at least one event type.")).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByLabelText(/Endpoint URL/u));
+    expect(document.activeElement?.getAttribute("aria-invalid")).toBe("true");
     expect(await violations()).toEqual([]);
 
     fireEvent.change(screen.getByLabelText(/Endpoint URL/u), {
@@ -397,6 +413,33 @@ describe("webhook screens", () => {
     expect(rotation?.headers.get("idempotency-key")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByDisplayValue("whsec_rotated")).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("keep a rotated secret on screen when reading the subscription again fails", async () => {
+    const api = webhooksApi({ subscriptions: [{ ...active }], failReadsAfterRotation: true });
+    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    fireEvent.click(await screen.findByRole("button", { name: "Rotate secret" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Rotate the signing secret?" });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Rotate secret" }));
+
+    expect(await screen.findByDisplayValue("whsec_rotated")).toBeTruthy();
+    expect(await screen.findByText("The webhooks could not be loaded.")).toBeTruthy();
+    expect(screen.getByDisplayValue("whsec_rotated")).toBeTruthy();
+  });
+
+  it("return focus to Delete when deleting is cancelled", async () => {
+    await renderWebhooks({
+      path: "/organization/webhooks/whs_1",
+      api: webhooksApi({ subscriptions: [{ ...active }] }),
+    });
+    const opener = await screen.findByRole("button", { name: "Delete" });
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this webhook?" });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
     await vi.waitFor(() => expect(document.activeElement).toBe(opener));
   });
 

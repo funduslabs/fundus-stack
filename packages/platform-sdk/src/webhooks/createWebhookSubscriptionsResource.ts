@@ -7,7 +7,6 @@ import {
   toPlatformError,
   toResource,
 } from "../http/platformJsonApi.ts";
-import { idempotencyHeader } from "../http/idempotencyHeader.ts";
 import { readDocument } from "../http/readDocument.ts";
 import { requireId } from "../http/requireId.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
@@ -82,7 +81,6 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
       const answer = await readDocument(
         () =>
           api.POST("/api/platform/v1/webhook/subscriptions", {
-            params: { header: idempotencyHeader(options) },
             body: {
               data: {
                 type: TYPE,
@@ -129,10 +127,7 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
       const answer = await readDocument(
         () =>
           api.POST("/api/platform/v1/webhook/subscriptions/{id}/rotate-secret", {
-            params: {
-              path: { id: requireId(id, "webhook subscription") },
-              header: idempotencyHeader(options),
-            },
+            params: { path: { id: requireId(id, "webhook subscription") } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),

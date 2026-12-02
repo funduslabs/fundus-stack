@@ -1,5 +1,4 @@
 import type { CreateWebhookSubscriptionInput } from "./CreateWebhookSubscriptionInput.ts";
-import type { IdempotentRequestOptions } from "./IdempotentRequestOptions.ts";
 import type { ListOperations } from "@funduslabs/api-client";
 import type { RequestOptions } from "@funduslabs/api-client";
 import type { SortedListInput } from "@funduslabs/api-client";
@@ -20,10 +19,14 @@ export interface WebhookSubscriptionsResource extends ListOperations<
 > {
   /** `GET /webhook/subscriptions/{id}`, with its `etag`. */
   readonly get: (id: string, options?: RequestOptions) => Promise<VersionedWebhookSubscription>;
-  /** `POST /webhook/subscriptions`: the subscription and its signing secret, shown only now. */
+  /**
+   * `POST /webhook/subscriptions`: the subscription and its signing secret,
+   * shown only now. Sent without `Idempotency-Key`, so the platform keeps no
+   * copy of the secret for replays.
+   */
   readonly create: (
     input: CreateWebhookSubscriptionInput,
-    options?: IdempotentRequestOptions,
+    options?: RequestOptions,
   ) => Promise<WebhookSecret>;
   /** `PATCH /webhook/subscriptions/{id}` with `If-Match`: changes, disables or enables it. */
   readonly update: (
@@ -33,9 +36,10 @@ export interface WebhookSubscriptionsResource extends ListOperations<
   ) => Promise<VersionedWebhookSubscription>;
   /**
    * `POST /webhook/subscriptions/{id}/rotate-secret`: a new signing secret,
-   * shown only now; the old one keeps signing alongside for a while.
+   * shown only now; the old one keeps signing alongside for a while. Sent
+   * without `Idempotency-Key`, like `create`.
    */
-  readonly rotateSecret: (id: string, options?: IdempotentRequestOptions) => Promise<WebhookSecret>;
+  readonly rotateSecret: (id: string, options?: RequestOptions) => Promise<WebhookSecret>;
   /** `DELETE /webhook/subscriptions/{id}` with `If-Match`: the subscription and its delivery log. */
   readonly delete: (id: string, input: { readonly etag: string }, options?: RequestOptions) => Promise<void>;
 }

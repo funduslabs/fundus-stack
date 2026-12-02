@@ -15,7 +15,7 @@ import {
   Textarea,
 } from "@funduslabs/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type RefObject, useRef, useState } from "react";
+import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { fieldErrorsOf, type WebhookFieldErrors } from "./fieldErrorsOf.ts";
 
@@ -65,12 +65,22 @@ export function CreateWebhookDialog({
   const [pending, setPending] = useState(false);
   const urlInput = useRef<HTMLInputElement>(null);
   const eventTypesInput = useRef<HTMLTextAreaElement>(null);
+  // The first invalid field, focused after the render that attaches its error.
+  const pendingFocus = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   /** Shows field errors and moves focus to the first invalid field, so screen readers announce it. */
   const showErrors = (found: WebhookFieldErrors) => {
+    pendingFocus.current =
+      found.url !== undefined
+        ? urlInput.current
+        : found.eventTypes !== undefined
+          ? eventTypesInput.current
+          : null;
     setErrors(found);
-    if (found.url !== undefined) urlInput.current?.focus();
-    else if (found.eventTypes !== undefined) eventTypesInput.current?.focus();
   };
+  useEffect(() => {
+    pendingFocus.current?.focus();
+    pendingFocus.current = null;
+  });
   const reset = () => {
     setUrl("");
     setDescription("");

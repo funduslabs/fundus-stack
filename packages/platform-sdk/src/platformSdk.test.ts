@@ -1197,10 +1197,11 @@ describe("webhooks", () => {
       },
     }));
 
-    const created = await forwardingClient().webhookSubscriptions.create(
-      { url: "https://siem.test/in", eventTypes: ["mcp_gateway.*"], description: "SIEM" },
-      { idempotencyKey: "key-1" },
-    );
+    const created = await forwardingClient().webhookSubscriptions.create({
+      url: "https://siem.test/in",
+      eventTypes: ["mcp_gateway.*"],
+      description: "SIEM",
+    });
 
     expect(created).toEqual({
       subscription: { id: "whs_1", url: "https://siem.test/in", status: "active", etag: '"v1"' },
@@ -1209,7 +1210,8 @@ describe("webhooks", () => {
     const [sent] = requestsTo(`${WEBHOOKS}/subscriptions`);
     expect(sent?.method).toBe("POST");
     expect(sent?.headers["content-type"]).toBe("application/vnd.api+json");
-    expect(sent?.headers["idempotency-key"]).toBe("key-1");
+    // Never keyed: the platform would keep the secret to replay the answer.
+    expect(sent?.headers["idempotency-key"]).toBeUndefined();
     expect(JSON.parse(sent?.body ?? "")).toEqual({
       data: {
         type: "webhook-subscriptions",
