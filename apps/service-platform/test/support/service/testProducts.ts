@@ -10,7 +10,8 @@ import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
  * `wonky` (its manifest is invalid), `ungated` (its SpiceDB fragment has a
  * permission without `& tenant->member`), `copycat` (claims the event
  * prefix of `notes`, listed before it), `bulky` (its manifest is too
- * large) and `moved` (its manifest redirects).
+ * large), `moved` (its manifest redirects) and `garbled` (its manifest is
+ * malformed JSON).
  * The secrets are test values only.
  */
 export function testProducts(stubProductUrl: string): Record<string, unknown>[] {
@@ -46,5 +47,6 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
     { slug: "copycat", origin: `${stubProductUrl}/copycat`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "bulky", origin: `${stubProductUrl}/bulky`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "moved", origin: `${stubProductUrl}/moved`, plans: [{ id: "basic", name: "Basic" }] },
+    { slug: "garbled", origin: `${stubProductUrl}/garbled`, plans: [{ id: "basic", name: "Basic" }] },
   ];
 }

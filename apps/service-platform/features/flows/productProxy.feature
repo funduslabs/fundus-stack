@@ -108,6 +108,7 @@ Feature: The proxy to products
       | /api/notes/x/%2E/admin         |
       | /api/notes/admin%2Fsettings    |
       | /api/notes/admin%5csettings    |
+      | /api/notes/%61dmin/settings    |
 
   Scenario: A product the organization holds no license of is refused
     When "alice" sends GET "/api/wiki/pages" to tenant "acme"
@@ -145,6 +146,8 @@ Feature: The proxy to products
     When "alice" sends GET "/api/copycat/anything" to tenant "acme"
     Then the response status is 503
     When "alice" sends GET "/api/moved/anything" to tenant "acme"
+    Then the response status is 503
+    When "alice" sends GET "/api/garbled/anything" to tenant "acme"
     Then the response status is 503
 
   Scenario: A product that fails or is too slow is a gateway error

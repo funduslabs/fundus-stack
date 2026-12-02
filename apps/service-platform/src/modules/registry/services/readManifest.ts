@@ -17,8 +17,8 @@ const LISTED_PROBLEMS = 5;
  * G-0016 §6.3.1): `GET` without credentials, within
  * `durations.manifestTimeout`, following no redirect, and only a JSON
  * content type. `unreachable` when it cannot be fetched, redirects or is
- * not JSON; `incompatible` when it is larger than 256 KiB, invalid or does
- * not fit (`manifestMismatchOf`); otherwise `available` with the manifest.
+ * not served as JSON; `incompatible` when it is larger than 256 KiB,
+ * malformed, invalid or does not fit (`manifestMismatchOf`); otherwise `available` with the manifest.
  * Never throws.
  */
 export async function readManifest(
@@ -52,7 +52,7 @@ export async function readManifest(
   try {
     body = JSON.parse(text);
   } catch {
-    return { status: "unreachable", reason: "the manifest is not JSON" };
+    return { status: "incompatible", reason: "the manifest is malformed JSON" };
   }
   const validated = validateManifest(body);
   if (!validated.ok) {

@@ -9,5 +9,5 @@ export const permissionSchema = z.strictObject({
   /** Label shown to admins. */
   label: localizedTextSchema(200),
   /** What the permission allows. */
-  description: localizedTextSchema(1000),
+  description: localizedTextSchema(200),
 });

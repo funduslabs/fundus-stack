@@ -21,8 +21,9 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
 
 /**
  * The proxy for `/api/<slug>/…` of every product but the platform (ADR
- * G-0011 §6.6): refuses a path below the product that, as the client sent
- * it, is not in normalized form (`400`, ADR G-0016 §6.1.7), resolves the tenant from the host (`404` elsewhere),
+ * G-0011 §6.6): refuses a request whose path, as the client sent it, is
+ * not in normalized form when it names a product before or after parsing
+ * (`400`, ADR G-0016 §6.1.7), resolves the tenant from the host (`404` elsewhere),
  * authenticates the session cookie, personal access token, API token or
  * an OAuth access token of a grant for this product (`401`, with
  * `resource_metadata` on a path a manifest declares as an OAuth resource),
@@ -40,12 +41,15 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * would be lost.
  */
 export const proxyMiddleware: Middleware = async (event, next) => {
-  const raw = PROXY_PATH.exec(rawPathOf(event));
-  if (raw?.[1] !== undefined && raw[1] !== "platform" && !isNormalizedPath(raw[2] ?? "/")) {
-    throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
-  }
+  const rawPath = rawPathOf(event);
   const match = PROXY_PATH.exec(event.url.pathname);
   const slug = match?.[1];
+  const rawSlug = PROXY_PATH.exec(rawPath)?.[1];
+  const proxied = (candidate: string | undefined): boolean =>
+    candidate !== undefined && candidate !== "platform";
+  if ((proxied(slug) || proxied(rawSlug)) && !isNormalizedPath(rawPath)) {
+    throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
+  }
   if (slug === undefined || slug === "platform") return next();
   const path = match?.[2] ?? "/";
   const context = readRequestContext(event);

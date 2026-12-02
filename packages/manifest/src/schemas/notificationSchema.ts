@@ -11,7 +11,7 @@ export const notificationSchema = z.strictObject({
   /** An event type the manifest lists. */
   event: eventTypeSchema,
   /** Top-level string or number members of the event's `data`, free of personal data. */
-  fields: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/u, "must be a field name.")).default([]),
+  fields: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/u, "must be a field name.")),
   /** Title, up to 200 characters. */
   title: localizedTextSchema(200),
   /** Body, up to 1000 characters. */

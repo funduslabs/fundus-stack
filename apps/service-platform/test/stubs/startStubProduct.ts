@@ -26,7 +26,7 @@ const SLOW_MS = 3000;
  * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
  * test product under its slug. It serves their manifests
  * (`/<product>/fundus-manifest.json`, not recorded; `moved`'s as a
- * redirect to the one of `notes`) and answers every
+ * redirect to the one of `notes`, `garbled`'s as malformed JSON) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
  * with server-sent events, see `answerWithEventStream`,
@@ -42,6 +42,10 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   const server = createServer(async (request, response) => {
     if (request.url === "/moved/fundus-manifest.json") {
       response.writeHead(302, { location: "/notes/fundus-manifest.json" }).end();
+      return;
+    }
+    if (request.url === "/garbled/fundus-manifest.json") {
+      response.writeHead(200, { "content-type": "application/json" }).end('{"manifestVersion": 1, "id":');
       return;
     }
     const manifest = stubManifests[MANIFEST_PATTERN.exec(request.url ?? "")?.[1] ?? ""];

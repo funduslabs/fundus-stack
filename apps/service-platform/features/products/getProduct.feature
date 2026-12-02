@@ -12,7 +12,7 @@ Feature: Get a product
     Then the response status is 200
     And the response value "/data/id" is "notes"
     And the response value "/data/attributes/description" is "Shared notebooks."
-    And the response value "/data/attributes/manifestUrl" matches "/notes/fundus-manifest.json$"
+    And the response has no value "/data/attributes/manifestUrl"
     And the response value "/data/relationships/license/data/id" is "{notes.license}"
     And the response value "/included/0/attributes/status" is "trial"
     And the response has the header "ETag"

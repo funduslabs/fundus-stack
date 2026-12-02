@@ -16,7 +16,6 @@ defineRouteMeta({
               name: { type: "string", readOnly: true },
               description: { type: "string", readOnly: true },
               version: { type: "string", readOnly: true },
-              manifestUrl: { type: "string", format: "uri", readOnly: true },
               status: { type: "string", enum: ["available", "incompatible", "unreachable"], readOnly: true },
               oauthResource: {
                 type: "boolean",

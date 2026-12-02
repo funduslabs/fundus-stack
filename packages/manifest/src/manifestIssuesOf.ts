@@ -1,14 +1,10 @@
-import type { z } from "zod";
 import type { ManifestIssue } from "./interfaces/ManifestIssue.ts";
+import type { ParsedManifest } from "./interfaces/ParsedManifest.ts";
 import { linkProblemOf } from "./linkProblemOf.ts";
-import type { manifestObjectSchema } from "./manifestObjectSchema.ts";
 import { placeholdersOf } from "./placeholdersOf.ts";
 
 /** At most this many navigation entries, children included (ADR G-0016 §6). */
 const MAX_NAVIGATION_ENTRIES = 20;
-
-/** A parsed manifest before the rules across its members are checked. */
-type ParsedManifest = z.output<typeof manifestObjectSchema>;
 
 /**
  * The rules of ADR G-0016 §6.1 that span several members of a manifest
@@ -44,10 +40,12 @@ function eventIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
 function permissionIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
   const names = manifest.permissions.map((permission) => permission.name);
   const declared = new Set(["use", ...names]);
-  const undeclared = (permission: string | undefined, path: (string | number)[]): ManifestIssue[] =>
-    permission === undefined || declared.has(permission)
+  /** An issue when a referenced permission is neither `use` nor declared. */
+  function undeclared(permission: string | undefined, path: (string | number)[]): ManifestIssue[] {
+    return permission === undefined || declared.has(permission)
       ? []
       : [{ path, message: `${permission} is not a declared permission.` }];
+  }
   return [
     ...names.flatMap((_name, index) => repeated(names, index, ["permissions", index, "name"])),
     ...manifest.navigation.flatMap((entry, index) => [

@@ -1,19 +1,26 @@
 /** A `.` or `..` segment, also percent-encoded. */
 const DOT_SEGMENT_PATTERN = /^(?:\.|%2e){1,2}$/iu;
 
-/** Percent-encoded `/`, `\` or `.`. */
-const ENCODED_SEPARATOR_PATTERN = /%(?:2f|5c|2e)/iu;
+/** A percent-encoded octet. */
+const ENCODED_OCTET_PATTERN = /%([0-9a-f]{2})/giu;
+
+/** Characters that must never be percent-encoded in a normalized path: unreserved ones (RFC 3986 §2.3), `/` and `\`. */
+const NEVER_ENCODED_PATTERN = /^[A-Za-z0-9\-._~/\\]$/u;
 
 /**
  * Whether a path is absolute and in the normalized form of ADR G-0016
  * §6.1.7: it starts with `/` and has no `.` or `..` segment, no `//`, no
- * `\`, no percent-encoded `/`, `\` or `.`, and no query or fragment. The
- * platform validates manifest paths with it, and its proxy refuses request
- * paths that fail it before it matches, authorises or forwards them.
+ * `\`, no query or fragment, and no percent-encoded `/`, `\` or unreserved
+ * character (RFC 3986 §6.2.2.2, so `.` and letters are never encoded and
+ * every path has one spelling). The platform validates manifest paths
+ * with it, and its proxy refuses request paths that fail it before it
+ * matches, authorises or forwards them.
  */
 export function isNormalizedPath(path: string): boolean {
   if (!path.startsWith("/") || /[\\?#]/u.test(path) || path.includes("//")) return false;
-  if (ENCODED_SEPARATOR_PATTERN.test(path)) return false;
+  for (const [, hex = ""] of path.matchAll(ENCODED_OCTET_PATTERN)) {
+    if (NEVER_ENCODED_PATTERN.test(String.fromCodePoint(Number.parseInt(hex, 16)))) return false;
+  }
   return !path
     .slice(1)
     .split("/")

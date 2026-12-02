@@ -1,26 +1,40 @@
 import { schemaFragmentProblemOf } from "@funduslabs/authz";
-import { validateManifest } from "@funduslabs/manifest";
+import { manifestSchema } from "@funduslabs/manifest";
+import { sql } from "drizzle-orm";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { namespaceOf, type ProductManifest, type RegisteredProduct } from "../../../shared/products/index.ts";
 import type { StoredProduct } from "../interfaces/StoredProduct.ts";
+import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
+import { registryRefreshLockKey } from "../registryRefreshLockKey.ts";
 import { claimEventPrefixes } from "./claimEventPrefixes.ts";
 import { readManifest } from "./readManifest.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
 
 /**
- * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3):
- * reads every manifest, keeps the last fitting manifest of a product that
- * is unreachable or no longer fits (so its permissions, definitions and
- * event prefix stay) unless it no longer validates or its SpiceDB fragment
- * breaks the rules checked now (ADR G-0011 §7.4.6), keeps every event
- * prefix with one product (`claimEventPrefixes`), composes and writes the
- * SpiceDB schema, stores the outcome and makes it the registry of this
- * replica. Runs at start and every `durations.manifestRefresh`.
+ * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3),
+ * one replica at a time under an advisory lock: forgets products no
+ * longer configured (releasing their event prefixes), reads every
+ * manifest, keeps the last fitting manifest of a product that is
+ * unreachable or no longer fits (so its permissions, definitions and
+ * event prefix stay) unless it no longer validates or its SpiceDB
+ * fragment breaks the rules checked now (ADR G-0011 §7.4.6), keeps every
+ * event prefix with one product (`claimEventPrefixes`), composes and
+ * writes the SpiceDB schema, stores the outcome and makes it the registry
+ * of this replica. Runs at start and every `durations.manifestRefresh`.
  */
 export async function refreshProducts(context: ApplicationContext): Promise<void> {
+  await context.database.transaction(async (transaction) => {
+    await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
+    await refreshLockedProducts(context);
+  });
+}
+
+/** `refreshProducts` while this replica holds the lock. */
+async function refreshLockedProducts(context: ApplicationContext): Promise<void> {
   const slugs = context.config.products.map((product) => product.slug);
+  await deleteUnlistedProducts(context, slugs);
   const claims = claimEventPrefixes({
     slugs,
     stored: new Map((await listStoredProducts(context)).flatMap((row) => storedManifestOf(context, row))),
@@ -68,11 +82,12 @@ function storedManifestOf(
   row: StoredProduct,
 ): (readonly [string, ProductManifest])[] {
   if (row.manifest === null) return [];
-  const validated = validateManifest(row.manifest);
-  const problem = validated.ok
-    ? schemaFragmentProblemOf({ namespace: namespaceOf(row.slug), fragment: validated.value.schema })
+  // The size limit applies to the fetched document, not to what was stored with defaults.
+  const validated = manifestSchema.safeParse(row.manifest);
+  const problem = validated.success
+    ? schemaFragmentProblemOf({ namespace: namespaceOf(row.slug), fragment: validated.data.schema })
     : "it no longer validates";
-  if (validated.ok && problem === undefined) return [[row.slug, validated.value]];
+  if (validated.success && problem === undefined) return [[row.slug, validated.data]];
   context.logger.warn("a stored product manifest is no longer used", { product: row.slug, reason: problem });
   return [];
 }

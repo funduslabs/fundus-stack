@@ -1,7 +1,6 @@
 import type { JsonApiResource } from "@funduslabs/server";
 import { defaultPlanOf, type RegisteredProduct } from "../../../shared/products/index.ts";
 import type { License } from "../interfaces/License.ts";
-import { manifestUrlOf } from "./manifestUrlOf.ts";
 
 /**
  * Turns a configured product into its `products` resource: what its
@@ -18,7 +17,6 @@ export function toProductResource(product: RegisteredProduct, license: License |
       name: manifest?.name.en ?? product.slug,
       description: manifest?.description?.en ?? "",
       version: manifest?.version ?? "",
-      manifestUrl: manifestUrlOf(product.config),
       status: product.status,
       oauthResource: (manifest?.oauthResources.length ?? 0) > 0,
       plans: product.config.plans.map((plan) => ({

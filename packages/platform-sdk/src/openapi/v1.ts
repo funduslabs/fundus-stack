@@ -609,7 +609,7 @@ export interface paths {
     put?: never;
     /**
      * Deliver an event of the calling product
-     * @description How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the source come from that token, never from the body: the event gets `tenantId` from the token and `source: fundus-<slug>`. `type` must be in the product's namespace (`<slug_snake>.*`) and declared in its manifest. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
+     * @description How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the source come from that token, never from the body: the event gets `tenantId` from the token and `source: fundus-<slug>`. `type` must be one of the event types of the product's accepted manifest, which all start with its `eventPrefix` (ADR G-0014; it may differ from the namespace). `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
      */
     post: operations["publishEvent"];
     delete?: never;
@@ -2893,8 +2893,6 @@ export interface components {
       readonly name?: string;
       readonly description?: string;
       readonly version?: string;
-      /** Format: uri */
-      readonly manifestUrl?: string;
       /** @enum {string} */
       readonly status?: "available" | "incompatible" | "unreachable";
       /** @description Declares OAuth protected resource paths in its manifest. */

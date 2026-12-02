@@ -15,7 +15,7 @@ export const slotsSchema = z.strictObject({
         /** `<slug>.<view>.<place>` with the product's own slug. */
         id: z.string().regex(SLOT_PATTERN, "must be <slug>.<view>.<place>."),
         /** What the slot is for. */
-        description: localizedTextSchema(1000),
+        description: localizedTextSchema(200),
       }),
     )
     .default([]),

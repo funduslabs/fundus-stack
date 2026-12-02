@@ -176,7 +176,9 @@ describe("validateManifest", () => {
           offers: [{ id: "wiki.page_detail.tabs", description: text("Tabs") }],
           fills: [{ slot: "platform.dashboard.cards", expose: "./Card", permission: "admin" }],
         },
-        notifications: [{ event: "note.note_deleted", title: text("Deleted"), body: text("Deleted") }],
+        notifications: [
+          { event: "note.note_deleted", fields: [], title: text("Deleted"), body: text("Deleted") },
+        ],
       }),
     ).toEqual([
       "events.1",
@@ -226,6 +228,16 @@ describe("validateManifest", () => {
     ]) {
       expect(problemsOf(withTemplate({ link }))).toEqual(["notifications.0.link"]);
     }
+  });
+
+  it("requires the fields of a notification and limits permission descriptions to 200 characters", () => {
+    const { fields: _fields, ...withoutFields } = full.notifications[0] ?? {};
+    expect(problemsOf({ ...full, notifications: [withoutFields] })).toEqual(["notifications.0.fields"]);
+    const permission = { name: "edit", label: text("Edit"), description: text("x".repeat(201)) };
+    expect(problemsOf({ ...minimal, permissions: [permission] })).toEqual([
+      "permissions.0.description.en",
+      "permissions.0.description.de",
+    ]);
   });
 
   it("rejects texts that are empty, too long or not plain", () => {
@@ -330,6 +342,10 @@ describe("names", () => {
     expect(isNormalizedPath("/servers/s_1/tools")).toBe(true);
     expect(isNormalizedPath("/a/%2E%2E/b")).toBe(false);
     expect(isNormalizedPath("/a/%5cb")).toBe(false);
+    // Unreserved characters have one spelling: `/%72eport` is `/report`.
+    expect(isNormalizedPath("/%72eport")).toBe(false);
+    expect(isNormalizedPath("/a%7Eb")).toBe(false);
+    expect(isNormalizedPath("/a%20b/%C3%A4")).toBe(true);
   });
 });
 
