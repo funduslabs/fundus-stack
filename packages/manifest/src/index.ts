@@ -1,5 +1,17 @@
 export { defineManifest } from "./defineManifest.ts";
 export type { FundusManifest } from "./interfaces/FundusManifest.ts";
 export type { FundusManifestInput } from "./interfaces/FundusManifestInput.ts";
+export type { LocalizedText } from "./interfaces/LocalizedText.ts";
+export type { ManifestApiRoute } from "./interfaces/ManifestApiRoute.ts";
+export type { ManifestNavigationEntry } from "./interfaces/ManifestNavigationEntry.ts";
+export type { ManifestNotification } from "./interfaces/ManifestNotification.ts";
+export type { ManifestPermission } from "./interfaces/ManifestPermission.ts";
+export type { ManifestSlotFill } from "./interfaces/ManifestSlotFill.ts";
+export type { ManifestSlotOffer } from "./interfaces/ManifestSlotOffer.ts";
+export { isNormalizedPath } from "./isNormalizedPath.ts";
+export { manifestMaxBytes } from "./manifestMaxBytes.ts";
 export { manifestSchema } from "./manifestSchema.ts";
+export { namespaceOf } from "./namespaceOf.ts";
+export { remoteNameOf } from "./remoteNameOf.ts";
+export { satisfiesVersionRange } from "./satisfiesVersionRange.ts";
 export { validateManifest } from "./validateManifest.ts";

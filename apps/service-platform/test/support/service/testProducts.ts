@@ -8,7 +8,9 @@ import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
  * SpiceDB fragment and events), `wiki` (no trial, a small rate limit per
  * credential), `legacy` (its manifest needs another platform version),
  * `wonky` (its manifest is invalid), `ungated` (its SpiceDB fragment has a
- * permission without `& tenant->member`).
+ * permission without `& tenant->member`), `copycat` (claims the event
+ * prefix of `notes`, listed before it), `bulky` (its manifest is too
+ * large) and `moved` (its manifest redirects).
  * The secrets are test values only.
  */
 export function testProducts(stubProductUrl: string): Record<string, unknown>[] {
@@ -41,5 +43,8 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
     { slug: "wonky", origin: `${stubProductUrl}/wonky`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "ungated", origin: `${stubProductUrl}/ungated`, plans: [{ id: "basic", name: "Basic" }] },
     { slug: "offline", origin: "http://127.0.0.1:9/offline", plans: [{ id: "basic", name: "Basic" }] },
+    { slug: "copycat", origin: `${stubProductUrl}/copycat`, plans: [{ id: "basic", name: "Basic" }] },
+    { slug: "bulky", origin: `${stubProductUrl}/bulky`, plans: [{ id: "basic", name: "Basic" }] },
+    { slug: "moved", origin: `${stubProductUrl}/moved`, plans: [{ id: "basic", name: "Basic" }] },
   ];
 }

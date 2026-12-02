@@ -3,87 +3,255 @@ import {
   defineManifest,
   type FundusManifest,
   type FundusManifestInput,
+  isNormalizedPath,
+  type LocalizedText,
+  manifestMaxBytes,
   manifestSchema,
+  namespaceOf,
+  remoteNameOf,
+  satisfiesVersionRange,
   validateManifest,
 } from "./index.ts";
 
-const minimal = { id: "notes", name: "Notes", version: "1.2.0" };
+/** A localized text with the same words in both languages. */
+function text(words: string): LocalizedText {
+  return { en: words, de: words };
+}
 
-const full = {
+const minimal = {
+  manifestVersion: 1,
   id: "notes",
-  name: "Notes",
-  description: "Shared notes",
+  name: { en: "Notes", de: "Notizen" },
   version: "1.2.0",
   requiredPlatformVersion: "1.x",
-  permissions: [{ name: "manage_notes", label: "Manage notes", description: "Create and delete notes" }],
+  eventPrefix: "note",
+  module: { entry: "/mf-manifest.json" },
+} as const;
+
+const full = {
+  ...minimal,
+  description: { en: "Shared notes", de: "Geteilte Notizen", fr: "Notes partagées" },
+  navigation: [
+    { id: "notebooks", label: text("Notebooks"), path: "/notebooks", icon: "book" },
+    {
+      id: "settings",
+      label: text("Settings"),
+      path: "/settings",
+      icon: "settings",
+      permission: "manage_notes",
+      children: [{ id: "general", label: text("General"), path: "/settings/general", icon: "cog" }],
+    },
+  ],
+  permissions: [
+    { name: "manage_notes", label: text("Manage notes"), description: text("Create and delete notes") },
+  ],
   schema: "definition notes/note {\n  relation tenant: tenant\n}",
-  events: ["notes.note_created"],
-  routes: [{ pathPrefix: "/admin", methods: ["POST"], permission: "manage_notes" }],
-  oauthResources: ["/mcp"],
+  events: ["note.note_created", "note.note_shared"],
+  notifications: [
+    {
+      event: "note.note_shared",
+      fields: ["noteId", "count"],
+      title: { en: "A note was shared", de: "Eine Notiz wurde geteilt" },
+      body: { en: "Note {noteId} now has {count} readers.", de: "Notiz {noteId} hat {count} Leser." },
+      link: "/notebooks/{noteId}",
+    },
+  ],
+  apiRoutes: [
+    { pathPrefix: "/admin", methods: ["POST"], permission: "manage_notes" },
+    { pathPrefix: "/admin", methods: ["DELETE"], permission: "manage_notes" },
+  ],
+  oauthResources: ["/mcp", "/mcp/{virtualServer}"],
+  slots: {
+    offers: [{ id: "notes.note_detail.tabs", description: text("Tabs of a note") }],
+    fills: [
+      { slot: "wiki.page_detail.sidebar", expose: "./NoteLinks", targetVersion: "^2.1", order: 10 },
+      { slot: "notes.note_detail.tabs", expose: "./History", label: text("History") },
+    ],
+  },
 };
 
-/** The problems of a manifest that must be invalid. */
-function problemsOf(value: unknown): unknown {
+/** `count` navigation entries whose ids and paths start with `prefix`. */
+function entries(count: number, prefix: string) {
+  return Array.from({ length: count }, (_value, index) => ({
+    id: `${prefix}${index}`,
+    label: text("Entry"),
+    path: `/${prefix}${index}`,
+    icon: "dot",
+  }));
+}
+
+/** The locations of the problems of a manifest that must be invalid. */
+function problemsOf(value: unknown): string[] {
   const result = validateManifest(value);
   if (result.ok) throw new Error("expected an invalid manifest");
-  return result.error.details?.["problems"];
+  const problems = result.error.details?.["problems"] as string[];
+  return problems.map((problem) => problem.split(": ")[0] ?? "");
 }
 
 describe("manifestSchema", () => {
   it("applies the defaults of every optional member", () => {
     expect(manifestSchema.parse(minimal)).toEqual({
       ...minimal,
-      description: "",
+      navigation: [],
       permissions: [],
       schema: "",
       events: [],
-      routes: [],
+      notifications: [],
+      apiRoutes: [],
       oauthResources: [],
+      slots: { offers: [], fills: [] },
     });
   });
 
-  it("keeps a complete manifest and drops unknown members", () => {
-    expect(manifestSchema.parse({ ...full, navigation: [] })).toEqual(full);
+  it("keeps a complete manifest", () => {
+    expect(manifestSchema.parse(full)).toEqual(full);
+  });
+
+  it("rejects unknown members at every depth", () => {
+    expect(problemsOf({ ...minimal, apiRoute: [] })).toEqual(["Unrecognized key"]);
+    expect(problemsOf({ ...minimal, module: { entry: "/mf-manifest.json", name: "x" } })).toEqual(["module"]);
+    expect(
+      problemsOf({
+        ...full,
+        permissions: [{ name: "edit", label: text("Edit"), description: text("E"), x: 1 }],
+      }),
+    ).toEqual(["permissions.0"]);
   });
 });
 
 describe("validateManifest", () => {
   it("returns the manifest with defaults", () => {
-    const result = validateManifest(full);
-    expect(result).toEqual({ ok: true, value: full });
+    expect(validateManifest(full)).toEqual({ ok: true, value: full });
   });
 
-  it("lists every problem with its location", () => {
-    const result = validateManifest({
-      id: "",
-      name: "Notes",
-      version: "1",
-      requiredPlatformVersion: "1.2",
-      permissions: [{ name: "use", label: "Use" }],
-      routes: [{ pathPrefix: "admin", permission: "Manage" }],
+  it("lists every problem of the members with its location", () => {
+    const failing = {
+      manifestVersion: 2,
+      id: "Notes",
+      name: { en: "Notes" },
+      version: "1.2.0-beta.1",
+      requiredPlatformVersion: "0.x",
+      eventPrefix: "platform",
+      module: { entry: "/remoteEntry.js" },
+      permissions: [{ name: "use", label: text("Use"), description: text("Use") }],
+      apiRoutes: [{ pathPrefix: "admin", methods: ["post"], permission: "Manage" }],
       oauthResources: ["mcp"],
-    });
+    };
+    const result = validateManifest(failing);
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error.code).toBe("invalid_manifest");
     expect(result.error.status).toBe(422);
-    const problems = result.error.details?.["problems"] as string[];
-    expect(problems.map((problem) => problem.split(":")[0])).toEqual([
+    expect(problemsOf(failing)).toEqual([
+      "manifestVersion",
       "id",
+      "name.de",
+      "version",
       "requiredPlatformVersion",
+      "eventPrefix",
+      "module.entry",
       "permissions.0.name",
-      "routes.0.pathPrefix",
-      "routes.0.permission",
+      "apiRoutes.0.pathPrefix",
+      "apiRoutes.0.methods.0",
+      "apiRoutes.0.permission",
       "oauthResources.0",
     ]);
     expect(result.error.message).toContain("permissions.0.name: use is implicit.");
   });
 
-  it("rejects permission names that are not snake_case", () => {
-    expect(problemsOf({ ...minimal, permissions: [{ name: "Edit", label: "Edit" }] })).toHaveLength(1);
+  it("checks the rules across members once every member is valid", () => {
+    expect(
+      problemsOf({
+        ...full,
+        events: ["note.note_created", "notes.note_created", "note.note_created"],
+        navigation: [
+          { id: "a", label: text("A"), path: "/a", icon: "a", permission: "edit" },
+          { id: "a", label: text("A"), path: "/b", icon: "b" },
+        ],
+        apiRoutes: [
+          { pathPrefix: "/admin", permission: "manage_notes" },
+          { pathPrefix: "/admin", methods: ["GET"], permission: "use" },
+        ],
+        slots: {
+          offers: [{ id: "wiki.page_detail.tabs", description: text("Tabs") }],
+          fills: [{ slot: "platform.dashboard.cards", expose: "./Card", permission: "admin" }],
+        },
+        notifications: [{ event: "note.note_deleted", title: text("Deleted"), body: text("Deleted") }],
+      }),
+    ).toEqual([
+      "events.1",
+      "events.2",
+      "navigation.0.permission",
+      "slots.fills.0.permission",
+      "navigation.1.id",
+      "apiRoutes.1",
+      "slots.offers.0.id",
+      "slots.fills.0.targetVersion",
+      "notifications.0.event",
+    ]);
   });
 
-  it("accepts OAuth resources with {parameter} segments and any literal path", () => {
+  it("allows at most 20 navigation entries, children included", () => {
+    const navigation = [...entries(10, "a"), { ...entries(1, "p")[0], children: entries(9, "c") }];
+    expect(validateManifest({ ...minimal, navigation }).ok).toBe(true);
+    expect(problemsOf({ ...minimal, navigation: [...navigation, ...entries(1, "z")] })).toEqual([
+      "navigation",
+    ]);
+    const nested = [{ ...navigation[10], children: [{ ...entries(1, "x")[0], children: [] }] }];
+    expect(problemsOf({ ...minimal, navigation: nested })).toEqual(["navigation.0.children.0"]);
+  });
+
+  it("checks the placeholders of notification templates", () => {
+    const notification = full.notifications[0];
+    const withTemplate = (template: Record<string, unknown>) => ({
+      ...full,
+      notifications: [{ ...notification, ...template }],
+    });
+    expect(problemsOf(withTemplate({ title: text("Shared by {userId}") }))).toEqual([
+      "notifications.0.title.en",
+      "notifications.0.title.de",
+    ]);
+    expect(problemsOf(withTemplate({ body: { en: "{noteId", de: "Notiz {noteId}" } }))).toEqual([
+      "notifications.0.body.en",
+    ]);
+    expect(problemsOf(withTemplate({ fields: ["noteId", "count", "noteId"] }))).toEqual([
+      "notifications.0.fields.2",
+    ]);
+    for (const link of [
+      "/notebooks/x{noteId}",
+      "/notebooks/{other}",
+      "notebooks",
+      "/notebooks/../x",
+      "/a?b",
+    ]) {
+      expect(problemsOf(withTemplate({ link }))).toEqual(["notifications.0.link"]);
+    }
+  });
+
+  it("rejects texts that are empty, too long or not plain", () => {
+    for (const name of [text(" "), text("x".repeat(201)), text("<b>Notes</b>"), text("Notes\n")]) {
+      expect(problemsOf({ ...minimal, name })).toEqual(["name.en", "name.de"]);
+    }
+    expect(problemsOf({ ...minimal, name: { ...text("Notes"), "not a tag": "x" } })).toEqual([
+      "name.not a tag",
+    ]);
+  });
+
+  it("rejects paths that are not normalized", () => {
+    for (const path of ["notes", "/a//b", "/a/./b", "/a/../b", "/a\\b", "/a%2Fb", "/a%2eb", "/a?b", "/a#b"]) {
+      expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: path, permission: "use" }] })).toEqual([
+        "apiRoutes.0.pathPrefix",
+      ]);
+    }
+    expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: "/admin/", permission: "use" }] })).toEqual([
+      "apiRoutes.0.pathPrefix",
+    ]);
+    expect(validateManifest({ ...minimal, apiRoutes: [{ pathPrefix: "/", permission: "use" }] }).ok).toBe(
+      true,
+    );
+  });
+
+  it("accepts OAuth resources with {parameter} segments and literal paths", () => {
     const resources = [
       "/mcp",
       "/mcp/",
@@ -104,48 +272,95 @@ describe("validateManifest", () => {
       "/mcp/{name}x",
       "/mcp/{a/b}",
       "/mcp/}",
+      "/mcp/..",
     ]) {
-      expect(problemsOf({ ...minimal, oauthResources: [resource] })).toHaveLength(1);
+      expect(problemsOf({ ...minimal, oauthResources: [resource] })).toEqual(["oauthResources.0"]);
     }
+  });
+
+  it("rejects event types that do not follow G-0014", () => {
+    for (const type of ["note.created", "note.Note_created", "note", "note.note.created"]) {
+      expect(problemsOf({ ...minimal, events: [type] })).toEqual(["events.0"]);
+    }
+  });
+
+  it("rejects a document larger than 256 KiB", () => {
+    const schema = "x".repeat(manifestMaxBytes);
+    expect(problemsOf({ ...minimal, schema })).toEqual([
+      `the manifest is larger than ${manifestMaxBytes} bytes.`,
+    ]);
   });
 
   it("rejects values that are not objects", () => {
     expect(problemsOf(null)).toHaveLength(1);
     expect(problemsOf("notes")).toHaveLength(1);
+    expect(problemsOf(undefined)).toHaveLength(1);
+  });
+});
+
+describe("satisfiesVersionRange", () => {
+  it.each([
+    ["1.x", "1.0.0", true],
+    ["1.x", "1.9.3", true],
+    ["1.x", "2.0.0", false],
+    ["^1.4", "1.4.0", true],
+    ["^1.4", "1.12.1", true],
+    ["^1.4", "1.3.9", false],
+    ["^1.4", "2.0.0", false],
+    ["^0.3", "0.3.7", true],
+    ["^0.3", "0.4.0", false],
+    ["^0.3", "0.2.0", false],
+    ["1.x", "1.2.0-rc.1", false],
+    ["^1.2", "1.2.0+build", false],
+    ["0.x", "0.1.0", false],
+    [">=1.0.0", "1.2.0", false],
+  ])("%s with %s is %s", (range, version, expected) => {
+    expect(satisfiesVersionRange(range, version)).toBe(expected);
+  });
+});
+
+describe("names", () => {
+  it("derives the namespace and the remote name from the slug", () => {
+    expect(namespaceOf("mcp-gateway")).toBe("mcp_gateway");
+    expect(remoteNameOf("mcp-gateway")).toBe("fundus_mcp_gateway");
+  });
+
+  it("tells normalized paths", () => {
+    expect(isNormalizedPath("/")).toBe(true);
+    expect(isNormalizedPath("/servers/s_1/tools")).toBe(true);
+    expect(isNormalizedPath("/a/%2E%2E/b")).toBe(false);
+    expect(isNormalizedPath("/a/%5cb")).toBe(false);
   });
 });
 
 describe("defineManifest", () => {
   it("returns the manifest unchanged and keeps its literal types", () => {
-    const manifest = defineManifest({
-      id: "notes",
-      name: "Notes",
-      version: "1.2.0",
-      events: ["notes.note_created"],
-    });
-    expect(manifest).toEqual({ ...minimal, events: ["notes.note_created"] });
+    const manifest = defineManifest({ ...minimal, events: ["note.note_created"] });
+    expect(manifest).toEqual({ ...minimal, events: ["note.note_created"] });
     expectTypeOf(manifest.id).toEqualTypeOf<"notes">();
     expectTypeOf(manifest).toExtend<FundusManifestInput>();
   });
 
   it("rejects members the schema does not know, at every depth", () => {
-    const misspelled = defineManifest({
+    // @ts-expect-error `routes` is not a member of the manifest
+    defineManifest({ ...minimal, routes: [{ pathPrefix: "/admin", permission: "manage" }] });
+    defineManifest({
       ...minimal,
-      // @ts-expect-error `route` is not a member of the manifest
-      route: [{ pathPrefix: "/admin", permission: "manage" }],
+      // @ts-expect-error `lable` is not a member of a permission
+      permissions: [{ name: "edit", lable: text("Edit"), label: text("Edit"), description: text("Edit") }],
     });
-    // At runtime the schema would silently drop it.
-    expect(validateManifest(misspelled)).toMatchObject({ ok: true, value: { routes: [] } });
-    // @ts-expect-error `lable` is not a member of a permission
-    defineManifest({ ...minimal, permissions: [{ name: "edit", lable: "Edit" }] });
     // @ts-expect-error a member that the schema knows must have its type
-    defineManifest({ ...minimal, events: "notes.note_created" });
+    const mistyped = defineManifest({ ...minimal, name: "Notes" });
+    // At runtime the schema rejects all of them.
+    expect(problemsOf(mistyped)).toEqual(["name"]);
   });
 
   it("types the validated manifest with every member present", () => {
     expectTypeOf<FundusManifest["permissions"]>().toBeArray();
-    expectTypeOf<FundusManifest["permissions"][number]["description"]>().toEqualTypeOf<string>();
-    expectTypeOf<FundusManifestInput["permissions"]>().toExtend<unknown[] | undefined>();
-    expectTypeOf<undefined>().toExtend<FundusManifestInput["permissions"]>();
+    expectTypeOf<FundusManifest["slots"]["fills"][number]["targetVersion"]>().toEqualTypeOf<
+      string | undefined
+    >();
+    expectTypeOf<FundusManifest["name"]["de"]>().toEqualTypeOf<string>();
+    expectTypeOf<undefined>().toExtend<FundusManifestInput["navigation"]>();
   });
 });

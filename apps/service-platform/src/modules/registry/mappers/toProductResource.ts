@@ -5,7 +5,7 @@ import { manifestUrlOf } from "./manifestUrlOf.ts";
 
 /**
  * Turns a configured product into its `products` resource: what its
- * manifest says (the slug as name until one was read), its status, its
+ * manifest says, in English (the slug as name until one was read), its status, its
  * plans from the configuration and the linkage of the organization's
  * license, `null` without one.
  */
@@ -15,8 +15,8 @@ export function toProductResource(product: RegisteredProduct, license: License |
     type: "products",
     id: product.slug,
     attributes: {
-      name: manifest?.name ?? product.slug,
-      description: manifest?.description ?? "",
+      name: manifest?.name.en ?? product.slug,
+      description: manifest?.description?.en ?? "",
       version: manifest?.version ?? "",
       manifestUrl: manifestUrlOf(product.config),
       status: product.status,

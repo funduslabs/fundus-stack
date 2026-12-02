@@ -27,6 +27,6 @@ export function protectedResourceMetadataOf(
     resource: `${issuer.slice(0, -1)}${resource.path}`,
     authorization_servers: [issuer],
     bearer_methods_supported: ["header"],
-    resource_name: resource.product.manifest?.name ?? resource.product.slug,
+    resource_name: resource.product.manifest?.name.en ?? resource.product.slug,
   };
 }

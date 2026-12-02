@@ -1,6 +1,6 @@
+import { namespaceOf } from "@funduslabs/manifest";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { ProductRegistry } from "./interfaces/ProductRegistry.ts";
-import { namespaceOf } from "./namespaceOf.ts";
 
 /**
  * The registry at start: every configured product, unreachable until its
