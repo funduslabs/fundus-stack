@@ -3,6 +3,7 @@ import { manifestSchema } from "@funduslabs/manifest";
 import { sql } from "drizzle-orm";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { namespaceOf, type ProductManifest, type RegisteredProduct } from "../../../shared/products/index.ts";
+import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
 import type { StoredProduct } from "../interfaces/StoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
@@ -27,17 +28,23 @@ import { writeProductSchema } from "./writeProductSchema.ts";
 export async function refreshProducts(context: ApplicationContext): Promise<void> {
   await context.database.transaction(async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
-    await refreshLockedProducts(context);
+    await refreshLockedProducts(context, { database: transaction });
   });
 }
 
-/** `refreshProducts` while this replica holds the lock. */
-async function refreshLockedProducts(context: ApplicationContext): Promise<void> {
+/**
+ * `refreshProducts` while this replica holds the lock, every row read and
+ * written in the locked transaction, so a refresh that fails changes no row.
+ */
+async function refreshLockedProducts(
+  context: ApplicationContext,
+  transaction: RegistryTransaction,
+): Promise<void> {
   const slugs = context.config.products.map((product) => product.slug);
-  await deleteUnlistedProducts(context, slugs);
+  await deleteUnlistedProducts(transaction, slugs);
   const claims = claimEventPrefixes({
     slugs,
-    stored: new Map((await listStoredProducts(context)).flatMap((row) => storedManifestOf(context, row))),
+    stored: new Map((await listStoredProducts(transaction)).flatMap((row) => storedManifestOf(context, row))),
     readings: await Promise.all(context.config.products.map((product) => readManifest(context, product))),
   });
   const stored = claims.stored;
@@ -60,16 +67,14 @@ async function refreshLockedProducts(context: ApplicationContext): Promise<void>
   });
   const products = await writeProductSchema(context, { products: read, stored });
   const checkedAt = new Date();
-  await Promise.all(
-    products.map((product) =>
-      storeProduct(context, {
-        slug: product.slug,
-        status: product.status,
-        manifest: product.manifest ?? null,
-        checkedAt,
-      }),
-    ),
-  );
+  for (const product of products) {
+    await storeProduct(transaction, {
+      slug: product.slug,
+      status: product.status,
+      manifest: product.manifest ?? null,
+      checkedAt,
+    });
+  }
   context.registry.products = products;
 }
 

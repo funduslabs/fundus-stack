@@ -49,7 +49,9 @@ platform's slot sets `targetVersion`, and notifications use only listed
 events and fields, with link placeholders filling whole segments. Paths
 (`module.entry`, navigation, `apiRoutes`, `oauthResources`, notification
 links) must be absolute and normalized: no `.` or `..` segments, no `//`,
-no `\`, no percent-encoded `/`, `\` or `.`, no query or fragment.
+no `\`, no query or fragment, and no percent-encoding at all (the
+platform compares decoded request paths). `isNormalizedPath` checks request
+paths: it refuses percent-encoded `/`, `\` and unreserved characters.
 
 What needs the installation is checked by the platform: that `id` is the
 configured slug, that the platform version satisfies

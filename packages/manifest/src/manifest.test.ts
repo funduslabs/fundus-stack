@@ -250,7 +250,19 @@ describe("validateManifest", () => {
   });
 
   it("rejects paths that are not normalized", () => {
-    for (const path of ["notes", "/a//b", "/a/./b", "/a/../b", "/a\\b", "/a%2Fb", "/a%2eb", "/a?b", "/a#b"]) {
+    for (const path of [
+      "notes",
+      "/a//b",
+      "/a/./b",
+      "/a/../b",
+      "/a\\b",
+      "/a%2Fb",
+      "/a%2eb",
+      "/a?b",
+      "/a#b",
+      "/admin%3Asettings",
+      "/a b",
+    ]) {
       expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: path, permission: "use" }] })).toEqual([
         "apiRoutes.0.pathPrefix",
       ]);

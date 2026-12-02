@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isNormalizedPath } from "../isNormalizedPath.ts";
+import { plainPathPattern } from "../plainPathPattern.ts";
 
 /**
  * Segments that are literal (anything but `{` and `}`) or a whole
@@ -16,6 +17,9 @@ export const oauthResourceSchema = z
   .string()
   .max(1000)
   .refine(
-    (path) => OAUTH_RESOURCE_PATTERN.test(path) && isNormalizedPath(path),
-    "must be a normalized absolute path whose { and } only form whole {parameter} segments.",
+    (path) =>
+      OAUTH_RESOURCE_PATTERN.test(path) &&
+      plainPathPattern.test(path.replaceAll(/[{}]/gu, "")) &&
+      isNormalizedPath(path),
+    "must be a normalized absolute path without percent-encoding whose { and } only form whole {parameter} segments.",
   );

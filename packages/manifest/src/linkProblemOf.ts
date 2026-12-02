@@ -1,5 +1,6 @@
 import { isNormalizedPath } from "./isNormalizedPath.ts";
 import { placeholdersOf } from "./placeholdersOf.ts";
+import { plainPathPattern } from "./plainPathPattern.ts";
 
 /** A segment that is one whole `{field}` placeholder. */
 const WHOLE_SEGMENT_PATTERN = /^\{[A-Za-z][A-Za-z0-9_]*\}$/u;
@@ -17,7 +18,9 @@ export function linkProblemOf(link: string, fields: readonly string[]): string |
     return "a placeholder must fill a whole segment.";
   }
   const filled = segments.map((segment) => (WHOLE_SEGMENT_PATTERN.test(segment) ? "x" : segment)).join("/");
-  if (!isNormalizedPath(filled)) return "must be an absolute path in normalized form.";
+  if (!plainPathPattern.test(filled) || !isNormalizedPath(filled)) {
+    return "must be an absolute path in normalized form without percent-encoding.";
+  }
   const unlisted = names.find((name) => !fields.includes(name));
   return unlisted === undefined ? undefined : `{${unlisted}} is not a listed field.`;
 }

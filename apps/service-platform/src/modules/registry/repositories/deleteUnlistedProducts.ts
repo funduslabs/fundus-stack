@@ -1,5 +1,5 @@
 import { notInArray } from "drizzle-orm";
-import type { DatabaseContext } from "../../../shared/database/index.ts";
+import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
 import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
@@ -8,10 +8,10 @@ import { registryProduct } from "../tables/registryProduct.ts";
  * §6.1.3); their licenses stay.
  */
 export async function deleteUnlistedProducts(
-  context: DatabaseContext,
+  transaction: RegistryTransaction,
   slugs: readonly string[],
 ): Promise<void> {
-  await context.database
+  await transaction.database
     .delete(registryProduct)
     .where(slugs.length === 0 ? undefined : notInArray(registryProduct.slug, [...slugs]));
 }
