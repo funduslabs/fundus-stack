@@ -31,7 +31,9 @@ interface SeenRequest {
 }
 
 /** An in-memory webhooks API with one subscription and its deliveries, as the platform answers it. */
-function webhooksApi(input: { subscriptions?: StoredSubscription[]; createError?: unknown } = {}) {
+function webhooksApi(
+  input: { subscriptions?: StoredSubscription[]; createError?: unknown; redeliverError?: unknown } = {},
+) {
   const subscriptions = new Map((input.subscriptions ?? []).map((stored) => [stored.id, stored]));
   /** A `webhook-deliveries` resource of the in-memory platform. */
   interface StoredDelivery {
@@ -125,6 +127,9 @@ function webhooksApi(input: { subscriptions?: StoredSubscription[]; createError?
       return new Response(null, { status: 204 });
     }
     if (path === "/deliveries") return json(200, { data: deliveries, links: { next: null } });
+    if (path === "/deliveries/whd_1/redeliver" && input.redeliverError !== undefined) {
+      return json(409, input.redeliverError);
+    }
     if (path === "/deliveries/whd_1/redeliver") {
       const redelivery = {
         ...deliveries[0],
@@ -195,7 +200,22 @@ async function renderWebhooks(input: {
       </HostProvider>,
     );
   });
-  return { history };
+  return { history, queryClient };
+}
+
+/** Whether a value is anywhere in the query or mutation cache. */
+function cached(queryClient: QueryClient, value: string): boolean {
+  const state = [
+    ...queryClient
+      .getQueryCache()
+      .getAll()
+      .map((query) => query.state),
+    ...queryClient
+      .getMutationCache()
+      .getAll()
+      .map((mutation) => mutation.state),
+  ];
+  return JSON.stringify(state).includes(value);
 }
 
 /** The violations axe finds on the page, colour contrast aside (Storybook checks it). */
@@ -227,13 +247,14 @@ describe("webhook screens", () => {
 
   it("create a subscription and show its secret once, then open it", async () => {
     const api = webhooksApi();
-    const { history } = await renderWebhooks({ path: "/organization/webhooks", api });
+    const { history, queryClient } = await renderWebhooks({ path: "/organization/webhooks", api });
     await screen.findByText("No webhooks yet");
 
     fireEvent.click(screen.getByRole("button", { name: "Add webhook" }));
     fireEvent.click(await screen.findByRole("button", { name: "Create webhook" }));
     expect(await screen.findByText("Enter a URL that starts with https://.")).toBeTruthy();
     expect(screen.getByText("Enter at least one event type.")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText(/Endpoint URL/u));
     expect(await violations()).toEqual([]);
 
     fireEvent.change(screen.getByLabelText(/Endpoint URL/u), {
@@ -254,7 +275,9 @@ describe("webhook screens", () => {
         attributes: { url: "https://siem.example.com/in", eventTypes: ["mcp_gateway.*", "user.deactivated"] },
       },
     });
-    expect(created?.headers.get("idempotency-key")).toMatch(/^[\da-f-]{36}$/u);
+    // No Idempotency-Key: the platform would keep a copy of the secret for replays.
+    expect(created?.headers.get("idempotency-key")).toBeNull();
+    expect(cached(queryClient, "whsec_once")).toBe(false);
     expect(await violations()).toEqual([]);
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -315,6 +338,25 @@ describe("webhook screens", () => {
     ).toBe(true);
   });
 
+  it("say in the page's language that a subscription disabled meanwhile gets no redelivery", async () => {
+    const api = webhooksApi({
+      subscriptions: [active],
+      redeliverError: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
+    });
+    await renderWebhooks({ path: "/organization/webhooks/whs_1", api, language: "de" });
+    const log = await screen.findByRole("table", { name: "Zustellungen dieses Webhooks" });
+    await within(log).findByText("Zugestellt");
+    const before = api.requests.filter((request) => request.path === `${API}/subscriptions/whs_1`).length;
+
+    fireEvent.click(await within(log).findByRole("button", { name: /^Erneut zustellen/u }));
+
+    await vi.waitFor(() =>
+      expect(
+        api.requests.filter((request) => request.path === `${API}/subscriptions/whs_1`).length,
+      ).toBeGreaterThan(before),
+    );
+  });
+
   it("say when a subscription disabled itself and enable it with its etag", async () => {
     const failing = {
       ...active,
@@ -341,18 +383,21 @@ describe("webhook screens", () => {
   });
 
   it("rotate the secret after confirming and show the new one once", async () => {
-    await renderWebhooks({
-      path: "/organization/webhooks/whs_1",
-      api: webhooksApi({ subscriptions: [{ ...active }] }),
-    });
-    fireEvent.click(await screen.findByRole("button", { name: "Rotate secret" }));
+    const api = webhooksApi({ subscriptions: [{ ...active }] });
+    const { queryClient } = await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    const opener = await screen.findByRole("button", { name: "Rotate secret" });
+    fireEvent.click(opener);
     const dialog = await screen.findByRole("alertdialog", { name: "Rotate the signing secret?" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Rotate secret" }));
 
     expect(await screen.findByDisplayValue("whsec_rotated")).toBeTruthy();
+    expect(cached(queryClient, "whsec_rotated")).toBe(false);
+    const rotation = api.requests.find((request) => request.path.endsWith("/rotate-secret"));
+    expect(rotation?.headers.get("idempotency-key")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByDisplayValue("whsec_rotated")).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
   });
 
   it("delete a subscription after confirming and return to the list", async () => {

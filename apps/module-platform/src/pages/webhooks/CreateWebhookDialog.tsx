@@ -14,8 +14,8 @@ import {
   Input,
   Textarea,
 } from "@funduslabs/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, type RefObject, useRef, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { fieldErrorsOf, type WebhookFieldErrors } from "./fieldErrorsOf.ts";
 
@@ -46,10 +46,13 @@ export function CreateWebhookDialog({
   open,
   onOpenChange,
   onCreated,
+  returnFocusTo,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (created: WebhookSecret) => void;
+  /** The control focus goes back to when the form is dismissed. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }) {
   const { i18n } = useHost();
   const { client, ...scope } = usePlatformClient();
@@ -58,59 +61,87 @@ export function CreateWebhookDialog({
   const [description, setDescription] = useState("");
   const [eventTypesText, setEventTypesText] = useState("");
   const [errors, setErrors] = useState<WebhookFieldErrors>({});
-  const create = useMutation({
-    mutationFn: (input: { url: string; description: string; eventTypes: string[] }) =>
-      client.webhookSubscriptions.create(
-        {
-          url: input.url,
-          eventTypes: input.eventTypes,
-          ...(input.description === "" ? {} : { description: input.description }),
-        },
-        { idempotencyKey: crypto.randomUUID() },
-      ),
-    onSuccess: (created) => {
-      void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
-      reset();
-      onCreated(created);
-    },
-    onError: (error, input) => setErrors(fieldErrorsOf(error, input.eventTypes, i18n) ?? {}),
-  });
+  const [failure, setFailure] = useState<string>();
+  const [pending, setPending] = useState(false);
+  const urlInput = useRef<HTMLInputElement>(null);
+  const eventTypesInput = useRef<HTMLTextAreaElement>(null);
+  /** Shows field errors and moves focus to the first invalid field, so screen readers announce it. */
+  const showErrors = (found: WebhookFieldErrors) => {
+    setErrors(found);
+    if (found.url !== undefined) urlInput.current?.focus();
+    else if (found.eventTypes !== undefined) eventTypesInput.current?.focus();
+  };
   const reset = () => {
     setUrl("");
     setDescription("");
     setEventTypesText("");
     setErrors({});
-    create.reset();
+    setFailure(undefined);
+  };
+  /**
+   * Sends the subscription. Not a TanStack mutation: its answer holds the
+   * secret, which must not stay in the mutation cache; and without an
+   * `Idempotency-Key`, so the platform keeps no copy of the answer for
+   * replays. One request at a time; the dialog stays open until it settles.
+   */
+  const create = async (input: { url: string; description: string; eventTypes: string[] }) => {
+    setPending(true);
+    try {
+      const created = await client.webhookSubscriptions.create({
+        url: input.url,
+        eventTypes: input.eventTypes,
+        ...(input.description === "" ? {} : { description: input.description }),
+      });
+      void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
+      reset();
+      onCreated(created);
+    } catch (error) {
+      const fields = fieldErrorsOf(error, input.eventTypes, i18n);
+      if (fields === undefined) setFailure(error instanceof Error ? error.message : String(error));
+      else showErrors(fields);
+    } finally {
+      setPending(false);
+    }
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     const eventTypes = eventTypesOf(eventTypesText);
     const found: { url?: string; eventTypes?: string } = {};
     if (!isWebUrl(url.trim())) found.url = i18n.t("webhooks.form.urlInvalid");
     if (eventTypes.length === 0) found.eventTypes = i18n.t("webhooks.form.eventTypesMissing");
-    setErrors(found);
+    setFailure(undefined);
+    showErrors(found);
     if (found.url !== undefined || found.eventTypes !== undefined) return;
-    create.mutate({ url: url.trim(), description: description.trim(), eventTypes });
+    void create({ url: url.trim(), description: description.trim(), eventTypes });
   };
-  const failedElsewhere = create.isError && errors.url === undefined && errors.eventTypes === undefined;
+  /** Closes the form, never while the platform has not answered (its secret would be lost). */
+  const close = (next: boolean) => {
+    if (next || pending) return;
+    reset();
+    onOpenChange(false);
+  };
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) reset();
-        onOpenChange(next);
-      }}
-    >
-      <DialogContent closeLabel={i18n.t("webhooks.form.cancel")}>
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent
+        closeLabel={i18n.t("webhooks.form.cancel")}
+        onCloseAutoFocus={(event) => {
+          const target = returnFocusTo?.current;
+          if (target !== null && target !== undefined && target.isConnected) {
+            event.preventDefault();
+            target.focus();
+          }
+        }}
+      >
         <form noValidate onSubmit={submit} className="flex min-h-0 flex-col">
           <DialogHeader>
             <DialogTitle>{i18n.t("webhooks.form.title")}</DialogTitle>
             <DialogDescription>{i18n.t("webhooks.form.description")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            {failedElsewhere && (
-              <Alert tone="danger" title={i18n.t("webhooks.form.failed")}>
-                {create.error.message}
+            {failure !== undefined && (
+              <Alert tone="danger" role="alert" title={i18n.t("webhooks.form.failed")}>
+                {failure}
               </Alert>
             )}
             <Field
@@ -120,6 +151,7 @@ export function CreateWebhookDialog({
               required
             >
               <Input
+                ref={urlInput}
                 type="url"
                 inputMode="url"
                 autoComplete="off"
@@ -145,6 +177,7 @@ export function CreateWebhookDialog({
               required
             >
               <Textarea
+                ref={eventTypesInput}
                 rows={3}
                 className="font-mono"
                 placeholder="mcp_gateway.*"
@@ -155,10 +188,10 @@ export function CreateWebhookDialog({
             </Field>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="secondary" disabled={pending} onClick={() => close(false)}>
               {i18n.t("webhooks.form.cancel")}
             </Button>
-            <Button type="submit" variant="primary" loading={create.isPending}>
+            <Button type="submit" variant="primary" loading={pending}>
               {i18n.t("webhooks.form.submit")}
             </Button>
           </DialogFooter>

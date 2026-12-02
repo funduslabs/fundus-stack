@@ -12,6 +12,7 @@ import {
   Field,
   Input,
 } from "@funduslabs/ui";
+import type { RefObject } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 
 /**
@@ -19,11 +20,30 @@ import { useHost } from "../../host/HostContext.tsx";
  * creating a webhook or rotating its secret), until the user is done. A
  * click outside does not close it, so the secret is not lost by accident.
  */
-export function WebhookSecretDialog({ secret, onDone }: { secret: string | undefined; onDone: () => void }) {
+export function WebhookSecretDialog({
+  secret,
+  onDone,
+  returnFocusTo,
+}: {
+  secret: string | undefined;
+  onDone: () => void;
+  /** The control focus goes back to on closing; the page's default otherwise. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
+}) {
   const { i18n } = useHost();
   return (
     <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
-      <DialogContent hideClose onInteractOutside={(event) => event.preventDefault()}>
+      <DialogContent
+        hideClose
+        onInteractOutside={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => {
+          const target = returnFocusTo?.current;
+          if (target !== null && target !== undefined && target.isConnected) {
+            event.preventDefault();
+            target.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{i18n.t("webhooks.secret.title")}</DialogTitle>
           <DialogDescription>{i18n.t("webhooks.secret.description")}</DialogDescription>

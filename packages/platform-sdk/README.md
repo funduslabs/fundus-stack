@@ -167,6 +167,12 @@ carry the `etag` that the next `update` or `delete` needs; a change in
 between is `412`. Deliveries carry `subscriptionId` and `redeliveryOf`
 (`null` for the first delivery of an event).
 
+The platform keeps the answer of a request with `idempotencyKey` to replay
+it, so `create` and `rotateSecret` with a key leave a copy of the secret
+there for the replay window. Pass one only where a retry needs it, and
+keep the returned secret out of caches (for example TanStack's mutation
+cache) once it has been shown.
+
 ### Events
 
 `events.publish` takes a `DeliverableEvent`: a `FundusEvent` with object

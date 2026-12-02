@@ -746,7 +746,7 @@
     },
     "deliveries": {
       "title": "Delivery log",
-      "description": "Deliveries of the last 30 days, newest first. Failed deliveries are retried automatically.",
+      "description": "Deliveries the platform keeps (30 days by default), newest first. Failed deliveries are retried automatically.",
       "caption": "Deliveries of this webhook",
       "empty": "No deliveries yet",
       "emptyDescription": "Deliveries appear here as soon as one of the subscribed events happens.",

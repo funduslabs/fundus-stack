@@ -746,7 +746,7 @@
     },
     "deliveries": {
       "title": "Zustellprotokoll",
-      "description": "Zustellungen der letzten 30 Tage, die neuesten zuerst. Fehlgeschlagene Zustellungen werden automatisch wiederholt.",
+      "description": "Zustellungen, die die Plattform aufbewahrt (standardmäßig 30 Tage), die neuesten zuerst. Fehlgeschlagene Zustellungen werden automatisch wiederholt.",
       "caption": "Zustellungen dieses Webhooks",
       "empty": "Noch keine Zustellungen",
       "emptyDescription": "Zustellungen erscheinen hier, sobald eines der abonnierten Ereignisse eintritt.",

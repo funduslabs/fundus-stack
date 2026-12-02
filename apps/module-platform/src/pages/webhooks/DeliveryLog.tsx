@@ -1,3 +1,4 @@
+import { FundusError } from "@funduslabs/core";
 import type { WebhookDelivery } from "@funduslabs/platform-sdk";
 import { platformQueryKey, usePlatformClient, useWebhookDeliveries } from "@funduslabs/platform-sdk/react";
 import {
@@ -11,9 +12,9 @@ import {
   PageSection,
   toast,
 } from "@funduslabs/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { formatTime } from "./formatTime.ts";
 
@@ -32,26 +33,50 @@ const TONES = { pending: "info", succeeded: "success", failed: "warning", dead: 
  */
 export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string; active: boolean }) {
   const { i18n } = useHost();
-  const { client, ...scope } = usePlatformClient();
+  const { client, tenantId, principalId } = usePlatformClient();
+  const scope = { tenantId, principalId };
   const queryClient = useQueryClient();
   const deliveries = useWebhookDeliveries({ filter: { subscription: [subscriptionId] } });
   const rows = deliveries.data?.pages.flatMap((page) => page.items) ?? [];
   const inFlight = rows.some((row) => row.status === "pending" || row.status === "failed");
-  const { refetch } = deliveries;
+  const { refetch, isFetchingNextPage } = deliveries;
   useEffect(() => {
-    const interval = setInterval(() => void refetch(), inFlight ? REFRESH_MS.inFlight : REFRESH_MS.idle);
+    const poll = () => {
+      // Never cancels a page that "Load more" is reading.
+      if (!isFetchingNextPage) void refetch({ cancelRefetch: false });
+      // The worker may disable the subscription after failures; its status shows that.
+      void queryClient.invalidateQueries({
+        queryKey: platformQueryKey({ tenantId, principalId }, "webhookSubscriptions", "get", subscriptionId),
+      });
+    };
+    const interval = setInterval(poll, inFlight ? REFRESH_MS.inFlight : REFRESH_MS.idle);
     return () => clearInterval(interval);
-  }, [inFlight, refetch]);
-  const redeliver = useMutation({
-    mutationFn: (deliveryId: string) =>
-      client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() }),
-    onSuccess: () => {
+  }, [inFlight, refetch, isFetchingNextPage, queryClient, tenantId, principalId, subscriptionId]);
+  // Deliveries being redelivered, each at most once at a time.
+  const [redelivering, setRedelivering] = useState<ReadonlySet<string>>(new Set());
+  const redeliver = async (deliveryId: string) => {
+    if (redelivering.has(deliveryId)) return;
+    setRedelivering((ids) => new Set(ids).add(deliveryId));
+    try {
+      await client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() });
       toast.success(i18n.t("webhooks.deliveries.redelivered"));
       void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookDeliveries") });
-    },
-    onError: (error) =>
-      toast.error(i18n.t("webhooks.deliveries.redeliverFailed"), { description: error.message }),
-  });
+    } catch (error) {
+      if (error instanceof FundusError && error.code === "subscription_disabled") {
+        toast.error(i18n.t("webhooks.deliveries.redeliverDisabled"));
+        void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
+      } else {
+        const description = error instanceof Error ? error.message : String(error);
+        toast.error(i18n.t("webhooks.deliveries.redeliverFailed"), { description });
+      }
+    } finally {
+      setRedelivering((ids) => {
+        const next = new Set(ids);
+        next.delete(deliveryId);
+        return next;
+      });
+    }
+  };
   const columns: DataTableColumn<WebhookDelivery>[] = [
     {
       id: "event",
@@ -124,10 +149,10 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
               time: formatTime(i18n, row.createdAt),
             },
           )}`}
-          disabled={!active || (redeliver.isPending && redeliver.variables === row.id)}
-          loading={redeliver.isPending && redeliver.variables === row.id}
+          disabled={!active || redelivering.has(row.id)}
+          loading={redelivering.has(row.id)}
           title={active ? undefined : i18n.t("webhooks.deliveries.redeliverDisabled")}
-          onClick={() => redeliver.mutate(row.id)}
+          onClick={() => void redeliver(row.id)}
         >
           <Send aria-hidden />
           {i18n.t("webhooks.deliveries.redeliver")}

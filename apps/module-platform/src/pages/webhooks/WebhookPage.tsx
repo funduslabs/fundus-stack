@@ -32,7 +32,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { KeyRound, Pause, Play, Trash2, Webhook } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { DeliveryLog } from "./DeliveryLog.tsx";
@@ -119,22 +119,34 @@ function WebhookOverview({
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState<"rotate" | "delete">();
   const [secret, setSecret] = useState<string>();
+  const [rotating, setRotating] = useState(false);
+  // After a lost race, writes wait for the fresh subscription and its ETag.
+  const [refreshing, setRefreshing] = useState(false);
+  const rotateButton = useRef<HTMLButtonElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   const active = subscription.status === "active";
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
   /** Says why a change failed; one that lost a race refreshes the subscription first. */
-  const failed = (error: Error) => {
+  const failed = (error: unknown) => {
     if (error instanceof FundusError && error.status === 412) {
-      void refresh();
+      setRefreshing(true);
+      void refresh().finally(() => setRefreshing(false));
       toast.error(i18n.t("webhooks.detail.changedMeanwhile"));
     } else {
-      toast.error(i18n.t("webhooks.detail.actionFailed"), { description: error.message });
+      const description = error instanceof Error ? error.message : String(error);
+      toast.error(i18n.t("webhooks.detail.actionFailed"), { description });
     }
   };
   const setStatus = useMutation({
     mutationFn: (status: "active" | "disabled") =>
       client.webhookSubscriptions.update(subscription.id, { etag: subscription.etag, status }),
     onSuccess: (updated) => {
+      // The answer carries the new ETag; the next change needs it at once.
+      queryClient.setQueryData(
+        platformQueryKey(scope, "webhookSubscriptions", "get", subscription.id),
+        updated,
+      );
       toast.success(
         i18n.t(updated.status === "active" ? "webhooks.detail.enabled" : "webhooks.detail.disabled"),
       );
@@ -142,19 +154,25 @@ function WebhookOverview({
     },
     onError: failed,
   });
-  const rotate = useMutation({
-    mutationFn: () =>
-      client.webhookSubscriptions.rotateSecret(subscription.id, { idempotencyKey: crypto.randomUUID() }),
-    onSuccess: (rotated) => {
+  /**
+   * Rotates the secret. Not a TanStack mutation, so the new secret does not
+   * stay in the mutation cache, and without an `Idempotency-Key`, so the
+   * platform keeps no copy of the answer for replays.
+   */
+  const rotate = async () => {
+    setRotating(true);
+    try {
+      const rotated = await client.webhookSubscriptions.rotateSecret(subscription.id);
       setConfirm(undefined);
       setSecret(rotated.secret);
       void refresh();
-    },
-    onError: (error) => {
+    } catch (error) {
       setConfirm(undefined);
       failed(error);
-    },
-  });
+    } finally {
+      setRotating(false);
+    }
+  };
   const remove = useMutation({
     mutationFn: () => client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }),
     onSuccess: () => {
@@ -171,15 +189,19 @@ function WebhookOverview({
   });
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <Button loading={setStatus.isPending} onClick={() => setStatus.mutate(active ? "disabled" : "active")}>
+      <Button
+        loading={setStatus.isPending}
+        disabled={refreshing}
+        onClick={() => setStatus.mutate(active ? "disabled" : "active")}
+      >
         {active ? <Pause aria-hidden /> : <Play aria-hidden />}
         {i18n.t(active ? "webhooks.detail.disable" : "webhooks.detail.enable")}
       </Button>
-      <Button onClick={() => setConfirm("rotate")}>
+      <Button ref={rotateButton} disabled={refreshing} onClick={() => setConfirm("rotate")}>
         <KeyRound aria-hidden />
         {i18n.t("webhooks.detail.rotate")}
       </Button>
-      <Button variant="danger" onClick={() => setConfirm("delete")}>
+      <Button ref={deleteButton} variant="danger" disabled={refreshing} onClick={() => setConfirm("delete")}>
         <Trash2 aria-hidden />
         {i18n.t("webhooks.detail.delete")}
       </Button>
@@ -247,7 +269,16 @@ function WebhookOverview({
       </Card>
       <DeliveryLog subscriptionId={subscription.id} active={active} />
       <AlertDialog open={confirm !== undefined} onOpenChange={(open) => !open && setConfirm(undefined)}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            // Back to the button that opened it, as a trigger would.
+            const opener = confirm === "delete" ? deleteButton.current : rotateButton.current;
+            if (opener !== null && opener.isConnected) {
+              event.preventDefault();
+              opener.focus();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>
               {i18n.t(confirm === "delete" ? "webhooks.detail.deleteTitle" : "webhooks.detail.rotateTitle")}
@@ -262,12 +293,12 @@ function WebhookOverview({
             <AlertDialogCancel>{i18n.t("webhooks.detail.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant={confirm === "delete" ? "danger" : "primary"}
-              disabled={rotate.isPending || remove.isPending}
+              disabled={rotating || remove.isPending}
               onClick={(event) => {
                 // Stays open until the platform answered.
                 event.preventDefault();
                 if (confirm === "delete") remove.mutate();
-                else rotate.mutate();
+                else void rotate();
               }}
             >
               {i18n.t(
@@ -277,7 +308,7 @@ function WebhookOverview({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <WebhookSecretDialog secret={secret} onDone={() => setSecret(undefined)} />
+      <WebhookSecretDialog secret={secret} onDone={() => setSecret(undefined)} returnFocusTo={rotateButton} />
     </Page>
   );
 }

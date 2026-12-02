@@ -7,12 +7,13 @@ import {
   DataTable,
   type DataTableColumn,
   EmptyState,
+  Link,
   Page,
   PageHeader,
 } from "@funduslabs/ui";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus, Webhook } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { CreateWebhookDialog } from "./CreateWebhookDialog.tsx";
@@ -36,6 +37,7 @@ function Webhooks() {
   const navigate = useNavigate();
   const subscriptions = useWebhookSubscriptions();
   const [creating, setCreating] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const [created, setCreated] = useState<{ id: string; secret: string }>();
   const rows = subscriptions.data?.pages.flatMap((page) => page.items) ?? [];
   const columns: DataTableColumn<WebhookSubscription>[] = [
@@ -44,8 +46,8 @@ function Webhooks() {
       header: i18n.t("webhooks.columns.endpoint"),
       cell: (row) => (
         <div className="flex min-w-0 flex-col">
-          <Link to={webhookPath(row.id)} className="truncate font-medium text-fg hover:underline">
-            {row.url}
+          <Link asChild className="truncate">
+            <RouterLink to={webhookPath(row.id)}>{row.url}</RouterLink>
           </Link>
           {row.description !== undefined && <span className="truncate text-fg-muted">{row.description}</span>}
         </div>
@@ -69,7 +71,7 @@ function Webhooks() {
     },
   ];
   const add = (
-    <Button variant="primary" onClick={() => setCreating(true)}>
+    <Button ref={addButton} variant="primary" onClick={() => setCreating(true)}>
       <Plus aria-hidden />
       {i18n.t("webhooks.add")}
     </Button>
@@ -123,6 +125,7 @@ function Webhooks() {
       <CreateWebhookDialog
         open={creating}
         onOpenChange={setCreating}
+        returnFocusTo={addButton}
         onCreated={({ subscription, secret }) => {
           setCreating(false);
           setCreated({ id: subscription.id, secret });
