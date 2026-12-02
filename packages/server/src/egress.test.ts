@@ -52,6 +52,25 @@ describe("createAddressGuard", () => {
     expect(() => createAddressGuard({ nat64Prefixes: ["2001:db8:64::/64"] })).toThrow(RangeError);
   });
 
+  it("refuses the IPv4 equivalent of a forbidden NAT64 address", () => {
+    const guard64 = createAddressGuard({
+      forbidden: ["64:ff9b::a00:5", "2001:db8:64::a00:6"],
+      nat64Prefixes: ["2001:db8:64::/96"],
+    });
+    expect(guard64.isForbidden("10.0.0.5")).toBe(true);
+    expect(guard64.isForbidden("10.0.0.6")).toBe(true);
+    expect(guard64.isForbidden("::ffff:10.0.0.5")).toBe(true);
+    expect(guard64.isForbidden("10.0.0.7")).toBe(false);
+  });
+
+  it("keeps ::1 loopback under allowLoopback and :: refused", () => {
+    const local = createAddressGuard({ allowLoopback: true });
+    expect(local.isForbidden("::1")).toBe(false);
+    expect(local.isForbidden("127.0.0.1")).toBe(false);
+    expect(local.isForbidden("::")).toBe(true);
+    expect(local.isForbidden("::a9fe:a9fe")).toBe(true);
+  });
+
   it("refuses the product's addresses and networks, and anything that is no address", () => {
     expect(guard.isForbidden("10.1.2.3")).toBe(true);
     expect(guard.isForbidden("192.168.7.40")).toBe(true);
