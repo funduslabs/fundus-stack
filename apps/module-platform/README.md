@@ -63,6 +63,15 @@ the same image `fundus-platform`.
    - `/organization/settings` (`platform.manage_organization` in the
      sidebar): name, default language and whether an authenticator app is
      required; read-only for everyone else.
+   - `/organization/service-accounts` (`platform.manage_service_accounts`
+     in the sidebar): the service accounts with status, owner and expiry;
+     creating one (owner, optional expiry).
+   - `/organization/service-accounts/<id>`: suspending, reactivating and
+     deleting it; its API tokens (creating one shows the secret once, kept
+     only in the dialog and never in the query cache; revoking); the roles
+     and permissions given to it directly (`platform.view_access`, changes
+     with `platform.manage_access`, through `src/access/AssignmentEditor`,
+     which the screens of teams can share).
 
    Permissions only hide controls; the platform decides (a denied resource
    is a 404, shown as not found). Writes send the `ETag` of the answer shown
@@ -90,6 +99,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/pages/`        | Home, organisation screens, product unavailable, not found, errors      |
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys        |
 | `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                 |
+| `src/access/`       | Assigning roles and permissions                                         |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page              |
 | `src/i18n/`         | The host's English and German texts                                     |
 

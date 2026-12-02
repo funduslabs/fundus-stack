@@ -4,7 +4,8 @@
  * `service-platform/openapi/v1.json`, with the server transports (forwarded
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
- * licenses, applications, permissions and roles. React hooks:
+ * licenses, applications, permissions and roles, and the management of
+ * service accounts and their tokens. React hooks:
  * `@funduslabs/platform-sdk/react`.
  */
 export {
@@ -18,16 +19,21 @@ export {
   type SortedListInput,
 } from "@funduslabs/api-client";
 export { createPlatformClient } from "./createPlatformClient.ts";
+export type { ApiToken } from "./interfaces/ApiToken.ts";
+export type { ApiTokenReference } from "./interfaces/ApiTokenReference.ts";
 export type { Application } from "./interfaces/Application.ts";
 export type { ApplicationFilter } from "./interfaces/ApplicationFilter.ts";
 export type { ApplicationsResource } from "./interfaces/ApplicationsResource.ts";
 export type { Assignee } from "./interfaces/Assignee.ts";
+export type { AssignmentChange } from "./interfaces/AssignmentChange.ts";
 export type { AuthzResource } from "./interfaces/AuthzResource.ts";
 export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
+export type { CreatedApiToken } from "./interfaces/CreatedApiToken.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
+export type { DirectAssignment } from "./interfaces/DirectAssignment.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
 export type { EventsResource } from "./interfaces/EventsResource.ts";
 export type { License } from "./interfaces/License.ts";
@@ -35,6 +41,8 @@ export type { LicenseFilter } from "./interfaces/LicenseFilter.ts";
 export type { LicensesResource } from "./interfaces/LicensesResource.ts";
 export type { ListRelationshipsInput } from "./interfaces/ListRelationshipsInput.ts";
 export type { ListResourcesInput } from "./interfaces/ListResourcesInput.ts";
+export type { NewApiToken } from "./interfaces/NewApiToken.ts";
+export type { NewServiceAccount } from "./interfaces/NewServiceAccount.ts";
 export type { PageSizeInput } from "./interfaces/PageSizeInput.ts";
 export type { Permission } from "./interfaces/Permission.ts";
 export type { PermissionCheck } from "./interfaces/PermissionCheck.ts";
@@ -56,8 +64,11 @@ export type { Role } from "./interfaces/Role.ts";
 export type { RoleFilter } from "./interfaces/RoleFilter.ts";
 export type { RolesResource } from "./interfaces/RolesResource.ts";
 export type { ServiceAccount } from "./interfaces/ServiceAccount.ts";
+export type { ServiceAccountChanges } from "./interfaces/ServiceAccountChanges.ts";
 export type { ServiceAccountFilter } from "./interfaces/ServiceAccountFilter.ts";
 export type { ServiceAccountsResource } from "./interfaces/ServiceAccountsResource.ts";
+export type { ServiceAccountTokensResource } from "./interfaces/ServiceAccountTokensResource.ts";
+export type { ServiceAccountUpdate } from "./interfaces/ServiceAccountUpdate.ts";
 export type { Team } from "./interfaces/Team.ts";
 export type { TeamFilter } from "./interfaces/TeamFilter.ts";
 export type { TeamMember } from "./interfaces/TeamMember.ts";

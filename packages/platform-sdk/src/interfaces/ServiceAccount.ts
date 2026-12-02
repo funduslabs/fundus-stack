@@ -1,6 +1,12 @@
 import type { components } from "../openapi/v1.ts";
 
-/** A service account of the organisation (`service-accounts`): its id and attributes. */
+/**
+ * A service account of the organisation (`service-accounts`): its id, its
+ * attributes and the id of the user who owns it.
+ */
 export type ServiceAccount = { readonly id: string } & Readonly<
   components["schemas"]["ServiceAccountsAttributes"]
->;
+> & {
+    /** The id of the owning user (`relationships.owner`), when the platform says. */
+    readonly ownerId?: string;
+  };

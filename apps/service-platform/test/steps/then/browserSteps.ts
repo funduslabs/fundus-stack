@@ -90,6 +90,11 @@ Then("the page does not show {string}", async function (this: PlatformWorld, tex
   );
 });
 
+Then("the page has the control {string}", async function (this: PlatformWorld, name: string) {
+  const expected = interpolate(name, this.values);
+  await waitForPage(this, `the control "${expected}"`, (page) => pressablesOf(page, expected)[0]);
+});
+
 Then("the page has no control {string}", async function (this: PlatformWorld, name: string) {
   const expected = interpolate(name, this.values);
   await sleep(300);
