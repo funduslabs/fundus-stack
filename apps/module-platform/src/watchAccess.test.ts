@@ -85,6 +85,69 @@ describe("watching access", () => {
     stop();
   });
 
+  it("checks at once on an access event, and starts again only when this user's access changed", async () => {
+    const state = { permissions: ["notes.use"], products: [notes] };
+    const onChange = vi.fn<() => void>();
+    let onEvent: (() => void) | undefined;
+    const stop = watchAccess({
+      fetch: platform(state),
+      session,
+      products: [notes],
+      onChange,
+      checkOn: (check) => {
+        onEvent = check;
+      },
+    });
+    // An event about a change an admin made to someone else.
+    onEvent?.();
+    await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(onChange).not.toHaveBeenCalled();
+    state.permissions = [];
+    onEvent?.();
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    stop();
+  });
+
+  it("checks once more when an event arrives during a check", async () => {
+    const state = { permissions: ["notes.use"], products: [notes] };
+    const releasing: { release?: () => void } = {};
+    const released = new Promise<void>((resolve) => {
+      releasing.release = resolve;
+    });
+    let reading = false;
+    let first = true;
+    const answering = platform(state);
+    const fetch = async (input: string | URL | Request) => {
+      if (first) {
+        first = false;
+        reading = true;
+        // The first check reads the session before the change and waits.
+        const answer = await answering(input);
+        await released;
+        return answer;
+      }
+      return answering(input);
+    };
+    const onChange = vi.fn<() => void>();
+    let onEvent: (() => void) | undefined;
+    const stop = watchAccess({
+      fetch,
+      session,
+      products: [notes],
+      onChange,
+      checkOn: (check) => {
+        onEvent = check;
+      },
+    });
+    onEvent?.();
+    await vi.waitFor(() => expect(reading).toBe(true));
+    state.permissions = [];
+    onEvent?.();
+    releasing.release?.();
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    stop();
+  });
+
   it("checks every minute", async () => {
     vi.useFakeTimers();
     const state = { permissions: [] as string[], products: [] as HostProduct[] };

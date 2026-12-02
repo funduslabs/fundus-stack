@@ -13,6 +13,8 @@ export interface WatchAccessInput {
   readonly products: readonly HostProduct[];
   /** Called once when access changed or the session ended. */
   readonly onChange: () => void;
+  /** Registers a check to run at once, e.g. on access events; the minute's check runs anyway. */
+  readonly checkOn?: (check: () => void) => void;
 }
 
 /** How long one check may take before the next one may start. */
@@ -48,7 +50,9 @@ function productsFingerprintOf(products: readonly HostProduct[]): string {
  * session or tenant is gone (`401`, `404`), the permissions differ (even
  * if the products cannot be read) or the products differ. Other failures
  * are ignored until the next check; a check that takes longer than 15 s no
- * longer blocks the next one. Returns the function that stops watching.
+ * longer blocks the next one. `checkOn` adds checks on demand, so an access
+ * event loads the page again only when this user's access changed, not for
+ * every change an admin makes. Returns the function that stops watching.
  */
 export function watchAccess(input: WatchAccessInput): () => void {
   const startedSession = sessionFingerprintOf(input.session);
@@ -65,14 +69,25 @@ export function watchAccess(input: WatchAccessInput): () => void {
     }
     if (changed) input.onChange();
   };
+  let again = false;
   const check = () => {
-    if (changed || running !== undefined || document.visibilityState === "hidden") return;
+    if (changed || document.visibilityState === "hidden") return;
+    // A check asked for while one runs may concern a change that one read too early: run once more.
+    if (running !== undefined) {
+      again = true;
+      return;
+    }
     const deadline = new Promise<void>((resolve) => setTimeout(resolve, CHECK_DEADLINE_MS));
     running = Promise.race([compare(), deadline]).finally(() => {
       running = undefined;
+      if (again) {
+        again = false;
+        check();
+      }
     });
   };
   const timer = setInterval(check, CHECK_INTERVAL_MS);
+  input.checkOn?.(check);
   document.addEventListener("visibilitychange", check);
   return () => {
     clearInterval(timer);

@@ -1,7 +1,8 @@
 Feature: Add users or service accounts to a team
   Admins with `platform.manage_teams` (owners for now) add users of the
   organization to a team; each new member emits `team.member_added` and
-  becomes `team#member` in SpiceDB.
+  becomes `team#member` in SpiceDB. A new member gets what the team confers,
+  so the caller must hold all of it (no escalation, ADR G-0012 §6.6).
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -41,6 +42,37 @@ Feature: Add users or service accounts to a team
     And the response is the error "validation_failed"
     And the error source pointer is "/data/1"
     And the response matches the documented schema
+
+  Scenario: Nobody adds members to a team that confers more than they hold
+    Given the organization "acme" has the admin "carol"
+    And "alice" gave the permission "platform.manage_licenses" to the team "platform" in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" } ] }
+      """
+    When "carol" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+    And SpiceDB has no relationship "team:{platform.id}#member@user:{bob.id}"
+
+  Scenario: What a parent team gives with its subteams counts too
+    Given the organization "acme" has the admin "carol"
+    And "alice" created the team "web" inside "platform" in "acme"
+    And "alice" gave the role "owner" to the team "platform" with its subteams in "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" } ] }
+      """
+    When "carol" sends POST "/api/platform/v1/organization/teams/{web.id}/relationships/members" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    Given the request body is:
+      """
+      { "data": [ { "type": "users", "id": "{bob.id}" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{web.id}/relationships/members" to tenant "acme"
+    Then the response status is 204
 
   Scenario: A member without the permission gets not found
     When "bob" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"

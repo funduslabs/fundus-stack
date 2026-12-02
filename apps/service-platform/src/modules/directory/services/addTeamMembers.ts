@@ -1,4 +1,5 @@
 import { notFoundError } from "../../../shared/authorization/index.ts";
+import { assertTeamAccessHeld } from "../../access/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
@@ -11,14 +12,17 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ChangeTeamMembersInput } from "../interfaces/ChangeTeamMembersInput.ts";
 import { toTeamMembershipUpdate } from "../mappers/toTeamMembershipUpdate.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
+import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
 import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
 
 /**
  * Adds users to a team (`team#member` in SpiceDB) and emits one
  * `team.member_added` per new member; members already in the team stay.
- * A missing or denied team is `404`, a member that is not a user of the
- * organization `422`.
+ * A missing or denied team is `404`; the caller must hold everything the
+ * team confers on its members, its own and its ancestors' assignments with
+ * `includeSubteams` (`403` `permission_not_held`); a member that is not a
+ * user of the organization is `422`.
  */
 export async function addTeamMembers(context: RequestContext, input: ChangeTeamMembersInput): Promise<void> {
   const tenantId = requestTenantOf(context).id;
@@ -27,6 +31,9 @@ export async function addTeamMembers(context: RequestContext, input: ChangeTeamM
     work: async (transaction) => {
       const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
       if (team === undefined) throw notFoundError("The team");
+      // A new member gets what the team confers: nobody gives more than they hold.
+      const ancestorIds = await listAncestorTeamIds(transaction, { teamId: team.id });
+      await assertTeamAccessHeld(context, { transaction, teamId: team.id, ancestorIds });
       const members = await resolveNewTeamMembers(context, { transaction, document: input.document });
       const added = await insertTeamMembers(transaction, { teamId: team.id, members });
       if (added.length === 0) return;

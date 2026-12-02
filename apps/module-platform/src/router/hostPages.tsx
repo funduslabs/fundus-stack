@@ -4,6 +4,7 @@ import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { MANAGE_LICENSES, ProductsPage } from "../organization/ProductsPage.tsx";
 import { MyApplicationsPage } from "../pages/MyApplicationsPage.tsx";
+import { organizationPages } from "../organization/organizationPages.tsx";
 import { HomePage } from "../pages/HomePage.tsx";
 import { ServiceAccountPage } from "../pages/serviceAccounts/ServiceAccountPage.tsx";
 import { ServiceAccountsPage } from "../pages/serviceAccounts/ServiceAccountsPage.tsx";
@@ -68,6 +69,7 @@ export const hostPages: readonly HostPage[] = [
         component: UserPage,
       }),
   },
+  ...organizationPages,
   {
     createRoute: (parentRoute) =>
       createRoute({

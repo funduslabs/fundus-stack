@@ -28,11 +28,12 @@ import { createHostRouter } from "./router/createHostRouter.tsx";
 import { FederationProvider } from "./slots/FederationContext.tsx";
 
 /**
- * Events after which the host starts again (ADR G-0016 §4.4): license and
- * access changes and revoked sessions, as far as the platform delivers them
- * to this session.
+ * Events after which the host checks access at once (ADR G-0016 §4.4):
+ * license and access changes, as far as the platform delivers them to this
+ * session. Admins receive them for the changes they make themselves, so the
+ * page loads again only when the check sees that this user's access changed.
  */
-const RESTART_EVENTS = [
+const ACCESS_EVENTS = [
   "license.*",
   "permission.assigned",
   "permission.unassigned",
@@ -42,8 +43,10 @@ const RESTART_EVENTS = [
   "role.deleted",
   "team.member_added",
   "team.member_removed",
-  "session.revoked",
 ] as const;
+
+/** Events after which the host starts again without asking. */
+const RESTART_EVENTS = ["session.revoked"] as const;
 
 /** The Module Federation runtime of the page. */
 const federation: FederationRuntime = {
@@ -100,10 +103,19 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   for (const product of unavailable)
     console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
   // jsdom and old browsers have no EventSource; the access check below still runs.
-  if (typeof EventSource === "function") {
+  const streaming = typeof EventSource === "function";
+  if (streaming) {
     for (const type of RESTART_EVENTS) events.subscribe(type, () => location.reload());
   }
-  watchAccess({ fetch, session, products, onChange: () => location.reload() });
+  watchAccess({
+    fetch,
+    session,
+    products,
+    onChange: () => location.reload(),
+    ...(streaming
+      ? { checkOn: (check: () => void) => ACCESS_EVENTS.forEach((type) => events.subscribe(type, check)) }
+      : {}),
+  });
   const signOut = () => {
     fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" }).then(
       () => {

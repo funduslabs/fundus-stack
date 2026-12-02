@@ -1,0 +1,210 @@
+import type { TeamMember } from "@funduslabs/platform-sdk";
+import { useTeamMembers } from "@funduslabs/platform-sdk/react";
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  type DataTableColumn,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  IconButton,
+  PageSection,
+} from "@funduslabs/ui";
+import { Plus, X } from "lucide-react";
+import { useState } from "react";
+import { useHost } from "../../host/HostContext.tsx";
+import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { PrincipalPicker, principalKey } from "../access/PrincipalPicker.tsx";
+import { addTeamMembers, removeTeamMembers } from "../api/organizationWrites.ts";
+import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
+import { type PrincipalReference, usePrincipalNames } from "../api/usePrincipalNames.ts";
+import { describeWriteError } from "../describeWriteError.ts";
+import { InlineReadError } from "../InlineReadError.tsx";
+import { useDialogReturnFocus } from "../useDialogReturnFocus.ts";
+
+interface TeamMembersSectionProps {
+  readonly team: { readonly id: string; readonly name: string };
+  /** Whether the user may change members (`platform.manage_teams`); the API decides. */
+  readonly manage: boolean;
+}
+
+/** The kinds of principals that can be members of a team. */
+const MEMBER_TYPES: readonly PrincipalReference["type"][] = ["users", "service-accounts"];
+
+/**
+ * The direct members of a team (users and service accounts), with the
+ * actions to add and remove them. Members of subteams are not listed;
+ * assignments with `includeSubteams` reach them.
+ */
+export function TeamMembersSection({ team, manage }: TeamMembersSectionProps) {
+  const { i18n } = useHost();
+  const [adding, setAdding] = useState(false);
+  const returnFocus = useDialogReturnFocus();
+  const onError = useWriteErrorToast();
+  const members = useTeamMembers(team.id);
+  const rows = members.data?.pages.flatMap((page) => page.items) ?? [];
+  const names = usePrincipalNames(rows);
+  const nameOf = (member: PrincipalReference) => names.get(member.id) ?? member.id;
+  const remove = useOrganizationWrite({
+    changes: CHANGES.members,
+    write: removeTeamMembers,
+    success: ({ members: removed }) =>
+      i18n.t("orgAccess.members.removed", { name: removed[0] === undefined ? "" : nameOf(removed[0]) }),
+  });
+  const columns = memberColumns({
+    i18n,
+    nameOf,
+    removing: remove.isPending,
+    ...(manage
+      ? {
+          onRemove: (member: TeamMember) =>
+            remove.mutate({ teamId: team.id, members: [member] }, { onError }),
+        }
+      : {}),
+  });
+  return (
+    <PageSection
+      title={i18n.t("orgAccess.members.title")}
+      description={i18n.t("orgAccess.members.description")}
+      actions={
+        manage && (
+          <Button onClick={() => setAdding(true)}>
+            <Plus /> {i18n.t("orgAccess.members.add")}
+          </Button>
+        )
+      }
+    >
+      {members.isError ? (
+        <InlineReadError error={members.error} onRetry={() => void members.refetch()} />
+      ) : (
+        <DataTable
+          caption={i18n.t("orgAccess.members.title")}
+          columns={columns}
+          rows={rows}
+          getRowId={principalKey}
+          loading={members.isPending}
+          emptyState={i18n.t("orgAccess.members.empty")}
+        />
+      )}
+      {members.hasNextPage && (
+        <Button
+          variant="ghost"
+          loading={members.isFetchingNextPage}
+          onClick={() => void members.fetchNextPage()}
+        >
+          {i18n.t("orgAccess.loadMore")}
+        </Button>
+      )}
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
+          <DialogHeader>
+            <DialogTitle>{i18n.t("orgAccess.members.addTitle", { name: team.name })}</DialogTitle>
+            <DialogDescription>{i18n.t("orgAccess.members.addDescription")}</DialogDescription>
+          </DialogHeader>
+          {adding && <AddMembersForm team={team} members={rows} onDone={() => setAdding(false)} />}
+        </DialogContent>
+      </Dialog>
+    </PageSection>
+  );
+}
+
+/** Chooses users and service accounts and adds them. */
+function AddMembersForm({
+  team,
+  members,
+  onDone,
+}: {
+  readonly team: { readonly id: string; readonly name: string };
+  readonly members: readonly TeamMember[];
+  readonly onDone: () => void;
+}) {
+  const { i18n } = useHost();
+  const [selected, setSelected] = useState<Map<string, PrincipalReference>>(new Map());
+  const write = useOrganizationWrite({
+    changes: CHANGES.members,
+    write: addTeamMembers,
+    success: ({ members: added }) =>
+      i18n.t("orgAccess.members.added", { count: added.length, name: team.name }),
+    done: onDone,
+  });
+  return (
+    <form
+      className="contents"
+      onSubmit={(event) => {
+        event.preventDefault();
+        write.mutate({ teamId: team.id, members: [...selected.values()] });
+      }}
+    >
+      <DialogBody className="flex flex-col gap-6">
+        <PrincipalPicker
+          types={MEMBER_TYPES}
+          selected={selected}
+          onSelectedChange={setSelected}
+          excluded={new Set(members.map(principalKey))}
+        />
+        {write.error !== null && (
+          <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
+            {describeWriteError(i18n, write.error)}
+          </Alert>
+        )}
+      </DialogBody>
+      <DialogFooter>
+        <Button type="button" onClick={onDone}>
+          {i18n.t("orgAccess.cancel")}
+        </Button>
+        <Button type="submit" variant="primary" loading={write.isPending} disabled={selected.size === 0}>
+          {i18n.t("orgAccess.members.addSubmit")}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+/** What the columns of the members table depend on. */
+interface MemberColumnsInput {
+  readonly i18n: HostI18n;
+  readonly nameOf: (member: PrincipalReference) => string;
+  readonly removing: boolean;
+  /** Removes a member; without it the table has no actions. */
+  readonly onRemove?: (member: TeamMember) => void;
+}
+
+/** The columns of the members table: name, kind and the remove action. */
+function memberColumns({
+  i18n,
+  nameOf,
+  removing,
+  onRemove,
+}: MemberColumnsInput): DataTableColumn<TeamMember>[] {
+  const columns: DataTableColumn<TeamMember>[] = [
+    { id: "name", header: i18n.t("orgAccess.name"), cell: nameOf },
+    {
+      id: "type",
+      header: i18n.t("orgAccess.assignees.type"),
+      cell: (member) => <Badge>{i18n.t(`orgAccess.picker.${member.type}`)}</Badge>,
+    },
+  ];
+  if (onRemove !== undefined) {
+    columns.push({
+      id: "actions",
+      header: <span className="sr-only">{i18n.t("orgAccess.actions")}</span>,
+      align: "end",
+      cell: (member) => (
+        <IconButton
+          label={i18n.t("orgAccess.members.remove", { name: nameOf(member) })}
+          icon={<X />}
+          size="sm"
+          disabled={removing}
+          onClick={() => onRemove(member)}
+        />
+      ),
+    });
+  }
+  return columns;
+}

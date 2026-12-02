@@ -42,14 +42,16 @@ the same image `fundus-platform`.
    each loaded lazily from its remote inside its own error boundary; without
    fills it renders nothing. The platform's own slots are `PLATFORM_SLOTS`
    of `@funduslabs/module-sdk` (`platform.home.widgets` on the home page).
-6. **Starting again.** On license and access events (`license.*`,
-   permission, role and team membership changes, `session.revoked`), and
-   when the access check (every minute while visible, and when the page
-   becomes visible) sees other permissions or products or an ended session,
-   the page loads again, which discards the router, the query cache and
-   every remote's state (ADR G-0016 §4.4). Events alone do not reach every
-   affected user. Module assets are revalidated by the platform on each
-   load, so revoked access is not served from the browser cache.
+6. **Starting again.** When the access check sees other permissions or
+   products or an ended session, the page loads again, which discards the
+   router, the query cache and every remote's state (ADR G-0016 §4.4). The
+   check runs every minute while visible, when the page becomes visible and
+   at once on license and access events (`license.*`, permission, role and
+   team membership changes); admins receive those for their own changes,
+   which reload only when their own access changed. `session.revoked`
+   loads the page again at once. Events alone do not reach every affected
+   user. Module assets are revalidated by the platform on each load, so
+   revoked access is not served from the browser cache.
 
 7. **Organisation screens** (ADR G-0011 §9), pages of the host itself:
    - `/organization/users` (`platform.view_directory`): the users with
@@ -70,8 +72,7 @@ the same image `fundus-platform`.
      deleting it; its API tokens (creating one shows the secret once, kept
      only in the dialog and never in the query cache; revoking); the roles
      and permissions given to it directly (`platform.view_access`, changes
-     with `platform.manage_access`, through `src/access/AssignmentEditor`,
-     which the screens of teams can share).
+     with `platform.manage_access`, through `src/access/AssignmentEditor`).
    - `/organization/products` (`platform.manage_licenses` in the sidebar):
      every product the installation offers with the organisation's license
      (status, plan, dates, seats against the limit, other limits). Acquire
@@ -88,6 +89,7 @@ the same image `fundus-platform`.
      application at once; unblocking restores nothing. Without the
      permission nothing is read. Logos are not shown (the host's Content
      Security Policy allows images of the tenant origin only).
+   - Teams, roles and permissions: see below.
 
    Permissions only hide controls; the platform decides (a denied resource
    is a 404, shown as not found). Writes send the `ETag` of the answer shown
@@ -114,6 +116,40 @@ Any other address without a session shows the sign-in, which returns to it.
 "My applications" (`/account/applications`, from the user menu) lists the
 applications the user allowed to act as them and revokes them.
 
+## Organisation screens: teams, roles and permissions
+
+Pages of the host below `/organization/` (ADR G-0012 §6.6), in
+`src/organization/`, for admins of a self-hosted bundle:
+
+| Path                                      | Shows                                                                             | Sidebar needs             |
+| ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
+| `/organization/teams`                     | Teams as a tree (subteams on demand), search, create                              | `platform.view_directory` |
+| `/organization/teams/$teamId`             | Rename, delete, subteams, direct members, roles and permissions given to the team | (link from the list)      |
+| `/organization/roles`                     | Built-in roles (`owner`, `admin`, `member`) and custom roles, create              | `platform.view_access`    |
+| `/organization/roles/$roleId`             | Its permissions (whole set, never `owner`'s), rename and delete, who holds it     | (link from the list)      |
+| `/organization/permissions`               | The catalogue: the platform's and each product's permissions with their labels    | `platform.view_access`    |
+| `/organization/permissions/$permissionId` | Who holds it directly, give and take it                                           | (link from the list)      |
+
+- **The API decides.** Controls are shown by the session's permissions
+  (`platform.manage_teams`, `platform.manage_access`), only as a
+  convenience. Refusals of the API (no escalation `permission_not_held`,
+  `product_not_licensed`, a change made meanwhile `412`, …) are shown in
+  the dialog or a toast in the page's language.
+- **Assignments** go to users, teams (with or without `includeSubteams`)
+  and service accounts, from the team page (`AccessSection`, reusable for
+  users and service accounts) and from a role or permission page
+  (`AssigneesSection`). `member` is never given or taken. Before giving,
+  the screens read the subject's own assignments and leave out what it
+  holds already, since giving it again would replace a team assignment's
+  reach.
+- **Reads** use the hooks of `@funduslabs/platform-sdk/react` through a
+  `PlatformClientProvider` the host sets up with its session `fetch`.
+  Writes, and reads that need an `ETag` for `If-Match`, are the host's own
+  (`src/organization/api/`), since the SDK reads only; after each change
+  the queries it made stale are read again (`CHANGES`). Creating sends an
+  `Idempotency-Key`, the same one for a retry of the same payload.
+- End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
+
 ## Adding a screen of the platform
 
 The host's own pages are listed in [`src/router/hostPages.tsx`](./src/router/hostPages.tsx):
@@ -139,6 +175,19 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/organization/` | Organisation screens: products and licenses, applications                                    |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
 | `src/i18n/`         | The host's English and German texts                                                          |
+| Path                | Contents                                                                                     |
+| ------------------- | -----------------------------------------------------------------------                      |
+| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                      |
+| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
+| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
+| `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
+| `src/pages/`        | Home, organisation screens, product unavailable, not found, errors                           |
+| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |
+| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                      |
+| `src/access/`       | Assigning roles and permissions                                                              |
+| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
+| `src/i18n/`         | The host's English and German texts                                                          |
+| `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                      |
 
 ## Development
 
