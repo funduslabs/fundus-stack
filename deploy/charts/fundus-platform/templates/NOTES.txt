@@ -12,7 +12,7 @@ Without an Ingress, reach it with:
 {{- if .Values.mailpit.enabled }}
 
 Mails (sign-in codes, invitations) are in Mailpit:
-  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "fundus-platform.bundledName" (dict "root" . "service" "mailpit") }} 8025
+  kubectl --namespace {{ .Release.Namespace }} port-forward deployment/{{ include "fundus-platform.bundledName" (dict "root" . "service" "mailpit") }} 8025
 {{- end }}
 {{- if or .Values.postgresql.enabled .Values.spicedb.enabled .Values.valkey.enabled }}
 

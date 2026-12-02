@@ -117,6 +117,15 @@
             "products": {
               "not": {},
               "description": "Set products at the top level of the values (README: Adding a product)."
+            },
+            "telemetry": {
+              "type": "object",
+              "properties": {
+                "prometheus": {
+                  "not": {},
+                  "description": "Set by the chart from metrics.enabled and metrics.port."
+                }
+              }
             }
           }
         },
@@ -237,13 +246,6 @@
         },
         "annotations": {
           "type": "object"
-        },
-        "extraHosts": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
         },
         "tls": {
           "type": "object",
@@ -388,6 +390,12 @@
         },
         "resources": {
           "type": "object"
+        },
+        "clientPodLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
@@ -399,6 +407,15 @@
     },
     "mailpit": {
       "$ref": "#/definitions/bundled"
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

@@ -104,23 +104,22 @@ service:
   port: 3000
 
 # One Ingress for the tenant origins: the host of `baseUrl` in `single`
-# mode; `baseDomain` and `*.<baseDomain>` in `multi` mode, plus `extraHosts`
-# (e.g. verified custom domains).
+# mode; `baseDomain` and `*.<baseDomain>` in `multi` mode.
 ingress:
   enabled: false
   className: ""
   # Event streams (SSE) need unbuffered responses and long read timeouts;
   # README: Ingress lists them for common controllers.
   annotations: {}
-  extraHosts: []
   tls:
     enabled: false
     # Secret with the certificate for every host of the Ingress.
     secretName: ""
 
 # The Prometheus endpoint `GET /metrics` on a port of its own
-# (`platform.telemetry.prometheus`). It has no authentication: it listens on
-# the pod's addresses and is named on the Service only for scraping.
+# (`platform.telemetry.prometheus`, set from here). It has no
+# authentication: it listens on the pod's addresses, behind a ClusterIP
+# Service `<fullname>-metrics` of its own, whatever `service.type` is.
 metrics:
   enabled: true
   port: 9464
@@ -197,6 +196,11 @@ affinity: {}
 priorityClassName: ""
 terminationGracePeriodSeconds: 30
 
+# NetworkPolicies that let only the platform (and SpiceDB, for PostgreSQL)
+# reach the bundled services; enforced where the network plugin supports it.
+networkPolicy:
+  enabled: true
+
 # Bundled services for evaluation (ADR 0018): single instances without high
 # availability or backups. Production installations bring their own
 # (README: External services).
@@ -209,6 +213,9 @@ postgresql:
     enabled: true
     size: 8Gi
     storageClass: ""
+  # Labels of further pods that may connect, e.g. products with a schema of
+  # their own (NetworkPolicy).
+  clientPodLabels: {}
   resources: {}
 
 spicedb:
@@ -225,7 +232,8 @@ valkey:
     tag: 9.2.1-alpine
   resources: {}
 
-# Catches every mail (sign-in codes, invitations); its web UI on port 8025.
+# Catches every mail (sign-in codes, invitations); its web UI on the pod's
+# loopback, port 8025 (`kubectl port-forward deployment/<name> 8025`).
 mailpit:
   enabled: false
   image:

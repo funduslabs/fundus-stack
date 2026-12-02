@@ -78,18 +78,27 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Chart version follows service-platform
         run: node scripts/syncChartVersion.ts --check
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         with:
           version: v4.3.1
+      # Lints the chart and checks the fundus.config.yaml it renders against
+      # the platform's schema, for every values file in ci/.
       - name: Lint
         run: |
           for values in "$CHART"/ci/*-values.yaml; do
             helm lint --strict "$CHART" --values "$values"
+            config="$RUNNER_TEMP/$(basename "$values" -values.yaml).config.yaml"
+            helm template fundus "$CHART" --values "$values" --show-only templates/configmap.yaml |
+              yq '.data["fundus.config.yaml"]' > "$config"
+            pnpm --filter @funduslabs/service-platform config:check "$config"
           done
       - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
       - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1

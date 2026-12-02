@@ -54,7 +54,7 @@ spec:
           env:
             - name: VALKEY_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ include "fundus-platform.secretName" . }}, key: valkey-password }
+                secretKeyRef: { name: {{ include "fundus-platform.secretName" . | quote }}, key: valkey-password }
           ports:
             - name: valkey
               containerPort: 6379

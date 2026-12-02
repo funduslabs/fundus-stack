@@ -2,11 +2,12 @@
 {{- $ctx := dict "root" . "service" "postgresql" }}
 {{- $name := include "fundus-platform.bundledName" $ctx }}
 {{- $secret := include "fundus-platform.secretName" . }}
+{{- $init := include "fundus-platform.bundledName" (dict "root" . "service" "postgresql-init") }}
 # Evaluation only: one PostgreSQL without replication or backups.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ $name }}-init
+  name: {{ $init }}
   labels:
     {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
 data:
@@ -89,16 +90,16 @@ spec:
               value: fundus
             - name: POSTGRES_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: postgres-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: postgres-password }
             - name: PLATFORM_DATABASE_OWNER_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: platform-owner-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: platform-owner-password }
             - name: PLATFORM_DATABASE_APP_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: platform-app-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: platform-app-password }
             - name: SPICEDB_DATABASE_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: spicedb-database-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-database-password }
           ports:
             - name: postgresql
               containerPort: 5432
@@ -121,7 +122,7 @@ spec:
       volumes:
         - name: init
           configMap:
-            name: {{ $name }}-init
+            name: {{ $init }}
         {{- if not .Values.postgresql.persistence.enabled }}
         - name: data
           emptyDir: {}

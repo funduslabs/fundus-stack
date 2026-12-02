@@ -7,15 +7,15 @@ PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts `fundus-<slug>`
 depend on it ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
 §2.3). Decisions: [ADR 0018](../../../docs/decisions/0018-platform-helm-chart.md).
 
-| Resource                               | What it is                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------------- |
-| Deployment `<release>-fundus-platform` | service-platform, 2 replicas, probes on `/health/live` and `/health/ready`   |
-| Service `<release>-fundus-platform`    | port `http` (3000) and `metrics` (9464)                                      |
-| ConfigMap `<release>-fundus-config`    | `fundus.config.yaml`, mounted at `/etc/fundus/fundus.config.yaml`            |
-| Ingress (optional)                     | the tenant origins                                                           |
-| PodDisruptionBudget                    | one replica unavailable at a time                                            |
-| ServiceMonitor (optional)              | scrapes `/metrics` (Prometheus Operator)                                     |
-| Bundled services (optional)            | `…-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, and a generated Secret |
+| Resource                               | What it is                                                                                |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Deployment `<release>-fundus-platform` | service-platform, 2 replicas, probes on `/health/live` and `/health/ready`                |
+| Service `<release>-fundus-platform`    | port `http` (3000); `…-metrics`: ClusterIP, port `metrics` (9464)                         |
+| ConfigMap `<release>-fundus-config`    | `fundus.config.yaml`, mounted at `/etc/fundus/fundus.config.yaml`                         |
+| Ingress (optional)                     | the tenant origins                                                                        |
+| PodDisruptionBudget                    | one replica unavailable at a time                                                         |
+| ServiceMonitor (optional)              | scrapes `/metrics` (Prometheus Operator)                                                  |
+| Bundled services (optional)            | `…-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret |
 
 Needs Kubernetes 1.29 or later and Helm 3.8 or later (OCI charts), or Helm 4.
 
@@ -47,7 +47,7 @@ helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <v
   --set valkey.enabled=true --set mailpit.enabled=true \
   --wait
 kubectl port-forward service/fundus-fundus-platform 3000:3000 &
-kubectl port-forward service/fundus-fundus-platform-mailpit 8025 &
+kubectl port-forward deployment/fundus-fundus-platform-mailpit 8025 &   # its UI listens on loopback only
 curl -s http://localhost:3000/health/ready
 ```
 
@@ -123,7 +123,7 @@ these keys of the `platform` section itself:
 | `valkey.url`                        | `${env:PLATFORM_VALKEY_URL}`                                         |
 | `mfa`, `webhooks`, `signingKeys`    | key rings with the key `k1` from the Secret                          |
 | `mail.smtp`                         | the bundled Mailpit, when `mailpit.enabled`                          |
-| `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`                     |
+| `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable    |
 | `products`                          | from [`products`](#adding-a-product)                                 |
 
 `config.platform` is merged over them, so every key of the platform's
@@ -155,8 +155,8 @@ replicas.
 | `single` (default)             | `baseUrl`    | the host of `baseUrl`             |
 | `multi`                        | `baseDomain` | `baseDomain` and `*.<baseDomain>` |
 
-`ingress.extraHosts` adds hosts, e.g. verified custom domains of tenants.
-With `ingress.tls.enabled`, one TLS Secret (`ingress.tls.secretName`) covers
+Custom domains of tenants are not served yet: the platform answers only
+the base host and `<slug>.<baseDomain>`. With `ingress.tls.enabled`, one TLS Secret (`ingress.tls.secretName`) covers
 every host; in `multi` mode that is a wildcard certificate.
 
 Event streams (`/api/platform/v1/events`, server-sent events) need
@@ -180,7 +180,13 @@ change, the platform counts every client as the controller, so raise
 ## Secrets
 
 The chart never takes a secret value in its values. `fundus.config.yaml`
-holds references, filled from Secrets:
+holds references, filled from Secrets. The chart refuses to render when a
+credential key of `config.platform` (database URLs, `spiceDb.presharedKey`,
+`valkey.url`, `mail.smtp.password`, the keys of every key ring) is not a
+reference `${env:NAME}` or `${file:/path}`. Keys it does not know, such as
+`telemetry.otlp.headers`, product sections in `config.sections` and
+`extraEnv`, are not checked: reference secrets there too
+(`valueFrom.secretKeyRef` in `extraEnv`).
 
 `secrets.existingSecret` names a Secret with these keys:
 
@@ -229,7 +235,12 @@ extraVolumeMounts:
 ```
 
 `secrets.generate` (evaluation only) creates the Secret with random values
-for the bundled services instead.
+for the bundled services instead. It keeps the values of an existing Secret,
+which only `helm install` and `helm upgrade` against the cluster can read:
+rendered without the cluster (`helm template`, many GitOps tools) every
+render has new values that do not match PostgreSQL's volume, so such
+installations use `secrets.existingSecret`. The chart fails when the
+existing Secret lacks a key, instead of generating a replacement.
 
 ## External services
 
@@ -237,7 +248,7 @@ for the bundled services instead.
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PostgreSQL | 18, the version the platform is tested with. A database `fundus` with the owner role `platform_owner` (may create schemas: `grant create on database fundus`) and the application role `platform_app` (no `BYPASSRLS`), as [`deploy/compose/postgres/init/10-platform.sh`](../../compose/postgres/init/10-platform.sh) creates them. The platform creates its schema `platform`, migrates it and grants `platform_app` its rights. |
 | SpiceDB    | Its HTTP API (`--http-enabled`) with a preshared key, on a datastore with high availability (e.g. PostgreSQL). Set `config.platform.spiceDb.url`. The platform writes its schema at start.                                                                                                                                                                                                                                         |
-| Valkey     | Or Redis: pub/sub only, nothing to keep. `valkey-url` in the Secret.                                                                                                                                                                                                                                                                                                                                                               |
+| Valkey     | Or Redis: pub/sub only, nothing to keep, with a password. `valkey-url` in the Secret.                                                                                                                                                                                                                                                                                                                                              |
 | SMTP       | `config.platform.mail`. Sign-in codes and invitations are sent by mail.                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Adding a product
@@ -264,8 +275,16 @@ products:
         secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```
 
-A product chart `fundus-<slug>` depends on this chart and adds its product
-for it; the map merges with the entries of other product charts:
+Every value of a subchart is scoped to its parent, so an installation has
+exactly one `fundus-platform` dependency, and every product is registered
+there:
+
+- **One product:** the product chart `fundus-<slug>` depends on this chart
+  (with a condition) and registers its product for it.
+- **Several products:** a bundle chart depends on `fundus-platform` and on
+  each product chart with `fundus-platform.enabled: false`, and registers
+  every product under its own `fundus-platform.products`. The map lets
+  several values files of the bundle add products one by one.
 
 ```yaml
 # Chart.yaml of fundus-example
@@ -279,6 +298,7 @@ dependencies:
 ```yaml
 # values.yaml of fundus-example
 fundus-platform:
+  enabled: true
   products:
     example:
       origin: http://fundus-fundus-example:3000 # the product's Service in the release fundus
@@ -294,49 +314,57 @@ The product's containers mount the ConfigMap `<release>-fundus-config` at
 `/etc/fundus/fundus.config.yaml` and reach the platform at
 `http://<release>-fundus-platform:3000`. Values are not templated, so a
 product chart's README tells operators to set the `origin` for their
-release name.
+release name. A product that keeps data in the bundled PostgreSQL labels
+its pods with `postgresql.clientPodLabels`, so the NetworkPolicy lets them in.
+
+**Private registry in product CI.** Until the move to public registries, a
+product repository's workflow pulls the chart and the image with
+`GITHUB_TOKEN`: give the job `permissions: { packages: read }`, run
+`helm registry login ghcr.io` with the token, and grant the repository
+**Read** access to both packages (`charts/fundus-platform` and
+`fundus-platform`) under _Manage Actions access_ (ADR G-0015 §4).
 
 ## Values
 
-| Key                                              | Default                              | Description                                                                                                 |
-| ------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `image.repository`                               | `ghcr.io/funduslabs/fundus-platform` | Image of service-platform                                                                                   |
-| `image.tag`                                      | the chart's `appVersion`             | Image tag                                                                                                   |
-| `image.digest`                                   | `""`                                 | `sha256:…`; pulls by digest when set                                                                        |
-| `image.pullPolicy`                               | `IfNotPresent`                       |                                                                                                             |
-| `imagePullSecrets`                               | `[]`                                 | Pull secret for ghcr.io while the image is private                                                          |
-| `replicaCount`                                   | `2`                                  | Platform replicas                                                                                           |
-| `config.platform`                                | `tenancy.mode: single`               | The `platform` section, merged over the chart's ([Configuration](#configuration))                           |
-| `config.platform.baseUrl`                        | `""`                                 | Required in `single` mode                                                                                   |
-| `config.platform.baseDomain`                     | unset                                | Required in `multi` mode                                                                                    |
-| `config.sections`                                | `{}`                                 | Further top-level sections of `fundus.config.yaml`                                                          |
-| `products`                                       | `{}`                                 | Products by slug ([Adding a product](#adding-a-product))                                                    |
-| `secrets.existingSecret`                         | `""`                                 | Secret with the platform's secrets ([Secrets](#secrets))                                                    |
-| `secrets.generate`                               | `false`                              | Evaluation: generate that Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                          |
-| `extraEnv`, `extraEnvFrom`                       | `[]`                                 | Extra environment of the platform containers                                                                |
-| `extraVolumes`, `extraVolumeMounts`              | `[]`                                 | Extra volumes, e.g. Secrets as files                                                                        |
-| `service.type`, `service.port`                   | `ClusterIP`, `3000`                  |                                                                                                             |
-| `ingress.enabled`                                | `false`                              | One Ingress for the tenant origins ([Tenancy and Ingress](#tenancy-and-ingress))                            |
-| `ingress.className`, `ingress.annotations`       | `""`, `{}`                           |                                                                                                             |
-| `ingress.extraHosts`                             | `[]`                                 | Further hosts, e.g. custom domains                                                                          |
-| `ingress.tls.enabled`, `ingress.tls.secretName`  | `false`, `""`                        | One TLS Secret for every host                                                                               |
-| `metrics.enabled`, `metrics.port`                | `true`, `9464`                       | The Prometheus endpoint `/metrics`, on its own port without authentication                                  |
-| `metrics.serviceMonitor.enabled`                 | `false`                              | A ServiceMonitor; `interval` (`30s`) and `labels`                                                           |
-| `podDisruptionBudget.enabled`, `.maxUnavailable` | `true`, `1`                          |                                                                                                             |
-| `serviceAccount.create`, `.name`, `.annotations` | `true`, `""`, `{}`                   | No token is mounted                                                                                         |
-| `podAnnotations`, `podLabels`                    | `{}`                                 |                                                                                                             |
-| `podSecurityContext`, `securityContext`          | uid 1000, read-only root, no caps    | Restricted pod security profile                                                                             |
-| `resources`                                      | requests 100m / 256Mi, limit 512Mi   |                                                                                                             |
-| `startupProbe`, `livenessProbe`                  | `/health/live`                       |                                                                                                             |
-| `readinessProbe`                                 | `/health/ready`                      | Ready once migrated, the manifests read and the SpiceDB schema written                                      |
-| `topologySpreadConstraints`                      | spread over nodes, soft              | Without `labelSelector`, the chart selects the platform's pods                                              |
-| `nodeSelector`, `tolerations`, `affinity`        | `{}`, `[]`, `{}`                     |                                                                                                             |
-| `priorityClassName`                              | `""`                                 |                                                                                                             |
-| `terminationGracePeriodSeconds`                  | `30`                                 |                                                                                                             |
-| `postgresql.enabled`                             | `false`                              | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `resources` |
-| `spicedb.enabled`                                | `false`                              | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                        |
-| `valkey.enabled`                                 | `false`                              | Evaluation: bundled Valkey with a password; `image`, `resources`                                            |
-| `mailpit.enabled`                                | `false`                              | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                            |
+| Key                                              | Default                              | Description                                                                                                                    |
+| ------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `image.repository`                               | `ghcr.io/funduslabs/fundus-platform` | Image of service-platform                                                                                                      |
+| `image.tag`                                      | the chart's `appVersion`             | Image tag                                                                                                                      |
+| `image.digest`                                   | `""`                                 | `sha256:…`; pulls by digest when set                                                                                           |
+| `image.pullPolicy`                               | `IfNotPresent`                       |                                                                                                                                |
+| `imagePullSecrets`                               | `[]`                                 | Pull secret for ghcr.io while the image is private                                                                             |
+| `replicaCount`                                   | `2`                                  | Platform replicas                                                                                                              |
+| `config.platform`                                | `tenancy.mode: single`               | The `platform` section, merged over the chart's ([Configuration](#configuration))                                              |
+| `config.platform.baseUrl`                        | `""`                                 | Required in `single` mode                                                                                                      |
+| `config.platform.baseDomain`                     | unset                                | Required in `multi` mode                                                                                                       |
+| `config.sections`                                | `{}`                                 | Further top-level sections of `fundus.config.yaml`                                                                             |
+| `products`                                       | `{}`                                 | Products by slug ([Adding a product](#adding-a-product))                                                                       |
+| `secrets.existingSecret`                         | `""`                                 | Secret with the platform's secrets ([Secrets](#secrets))                                                                       |
+| `secrets.generate`                               | `false`                              | Evaluation: generate that Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                             |
+| `extraEnv`, `extraEnvFrom`                       | `[]`                                 | Extra environment of the platform containers                                                                                   |
+| `extraVolumes`, `extraVolumeMounts`              | `[]`                                 | Extra volumes, e.g. Secrets as files                                                                                           |
+| `service.type`, `service.port`                   | `ClusterIP`, `3000`                  |                                                                                                                                |
+| `ingress.enabled`                                | `false`                              | One Ingress for the tenant origins ([Tenancy and Ingress](#tenancy-and-ingress))                                               |
+| `ingress.className`, `ingress.annotations`       | `""`, `{}`                           |                                                                                                                                |
+| `ingress.tls.enabled`, `ingress.tls.secretName`  | `false`, `""`                        | One TLS Secret for every host                                                                                                  |
+| `metrics.enabled`, `metrics.port`                | `true`, `9464`                       | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                              |
+| `networkPolicy.enabled`                          | `true`                               | Only the platform (and SpiceDB, for PostgreSQL) reaches the bundled services                                                   |
+| `metrics.serviceMonitor.enabled`                 | `false`                              | A ServiceMonitor; `interval` (`30s`) and `labels`                                                                              |
+| `podDisruptionBudget.enabled`, `.maxUnavailable` | `true`, `1`                          |                                                                                                                                |
+| `serviceAccount.create`, `.name`, `.annotations` | `true`, `""`, `{}`                   | No token is mounted                                                                                                            |
+| `podAnnotations`, `podLabels`                    | `{}`                                 |                                                                                                                                |
+| `podSecurityContext`, `securityContext`          | uid 1000, read-only root, no caps    | Restricted pod security profile                                                                                                |
+| `resources`                                      | requests 100m / 256Mi, limit 512Mi   |                                                                                                                                |
+| `startupProbe`, `livenessProbe`                  | `/health/live`                       |                                                                                                                                |
+| `readinessProbe`                                 | `/health/ready`                      | Ready once migrated, the manifests read and the SpiceDB schema written                                                         |
+| `topologySpreadConstraints`                      | spread over nodes, soft              | Without `labelSelector`, the chart selects the platform's pods                                                                 |
+| `nodeSelector`, `tolerations`, `affinity`        | `{}`, `[]`, `{}`                     |                                                                                                                                |
+| `priorityClassName`                              | `""`                                 |                                                                                                                                |
+| `terminationGracePeriodSeconds`                  | `30`                                 |                                                                                                                                |
+| `postgresql.enabled`                             | `false`                              | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources` |
+| `spicedb.enabled`                                | `false`                              | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                           |
+| `valkey.enabled`                                 | `false`                              | Evaluation: bundled Valkey with a password; `image`, `resources`                                                               |
+| `mailpit.enabled`                                | `false`                              | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                                               |
 
 `values.schema.json` checks the values; the platform checks
 `fundus.config.yaml` itself when it starts.

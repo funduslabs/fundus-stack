@@ -29,15 +29,28 @@ same file (README: Adding a product).
 {{/* Secret with the platform's secrets: the operator's or the generated one. */}}
 {{- define "fundus-platform.secretName" -}}
 {{- if .Values.secrets.generate }}
-{{- printf "%s-secrets" (include "fundus-platform.fullname" .) }}
+{{- include "fundus-platform.suffixed" (dict "root" . "suffix" "secrets") }}
 {{- else }}
 {{- required "secrets.existingSecret is required (or secrets.generate for evaluation, README: Secrets)" .Values.secrets.existingSecret }}
 {{- end }}
 {{- end }}
 
-{{/* Name of a bundled service: `<fullname>-<service>`. */}}
+{{/*
+`<fullname>-<suffix>`, with the full name shortened so that the suffix
+always fits in `.max` characters (63 unless given) and names stay distinct.
+*/}}
+{{- define "fundus-platform.suffixed" -}}
+{{- $max := .max | default 63 }}
+{{- $base := include "fundus-platform.fullname" .root | trunc (int (sub (sub $max 1) (len .suffix))) | trimSuffix "-" }}
+{{- printf "%s-%s" $base .suffix }}
+{{- end }}
+
+{{/*
+Name of a bundled service: `<fullname>-<service>`. PostgreSQL's is at most
+52 characters, so its StatefulSet's pod names and revision labels fit.
+*/}}
 {{- define "fundus-platform.bundledName" -}}
-{{- printf "%s-%s" (include "fundus-platform.fullname" .root) .service | trunc 63 | trimSuffix "-" }}
+{{- include "fundus-platform.suffixed" (dict "root" .root "suffix" .service "max" (ternary 52 63 (eq .service "postgresql"))) }}
 {{- end }}
 
 {{- define "fundus-platform.labels" -}}
@@ -127,15 +140,15 @@ slug order: `secretRef`s become `${env:…}` references to the variables of
 - name: {{ include "fundus-platform.productEnvName" (dict "slug" $slug "suffix" "SECRET") }}
   valueFrom:
     secretKeyRef:
-      name: {{ required (printf "products.%s.secretRef.name is required" $slug) .name }}
-      key: {{ required (printf "products.%s.secretRef.key is required" $slug) .key }}
+      name: {{ required (printf "products.%s.secretRef.name is required" $slug) .name | quote }}
+      key: {{ required (printf "products.%s.secretRef.key is required" $slug) .key | quote }}
 {{- end }}
 {{- range $index, $webhook := $product.webhooks | default list }}
 - name: {{ include "fundus-platform.productEnvName" (dict "slug" $slug "suffix" (printf "WEBHOOK_%d_SECRET" $index)) }}
   valueFrom:
     secretKeyRef:
-      name: {{ required (printf "products.%s.webhooks[%d].secretRef.name is required" $slug $index) $webhook.secretRef.name }}
-      key: {{ required (printf "products.%s.webhooks[%d].secretRef.key is required" $slug $index) $webhook.secretRef.key }}
+      name: {{ required (printf "products.%s.webhooks[%d].secretRef.name is required" $slug $index) $webhook.secretRef.name | quote }}
+      key: {{ required (printf "products.%s.webhooks[%d].secretRef.key is required" $slug $index) $webhook.secretRef.key | quote }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -166,6 +179,23 @@ it, and `.Values.config.sections` beside it.
 {{- $_ := set $platform "telemetry" (dict "prometheus" (dict "host" "0.0.0.0" "port" (int .Values.metrics.port))) }}
 {{- end }}
 {{- $platform = mergeOverwrite $platform (deepCopy .Values.config.platform) }}
+{{- $secrets := dict
+  "database.url" $platform.database.url
+  "database.ownerUrl" $platform.database.ownerUrl
+  "spiceDb.presharedKey" $platform.spiceDb.presharedKey
+  "valkey.url" $platform.valkey.url
+}}
+{{- with dig "mail" "smtp" "password" nil $platform }}
+{{- $_ := set $secrets "mail.smtp.password" . }}
+{{- end }}
+{{- range $ring := list "mfa" "webhooks" "signingKeys" }}
+{{- range $id, $key := dig $ring "encryptionKeys" "keys" dict $platform }}
+{{- $_ := set $secrets (printf "%s.encryptionKeys.keys.%s" $ring $id) $key }}
+{{- end }}
+{{- end }}
+{{- range $path := keys $secrets | sortAlpha }}
+{{- include "fundus-platform.assertReference" (dict "path" (printf "config.platform.%s" $path) "value" (get $secrets $path)) }}
+{{- end }}
 {{- $mode := dig "tenancy" "mode" "single" $platform }}
 {{- if eq $mode "single" }}
 {{- $_ := required "config.platform.baseUrl is required in single mode" $platform.baseUrl }}
@@ -184,6 +214,16 @@ it, and `.Values.config.sections` beside it.
 {{- toYaml $config }}
 {{- end }}
 
+{{/*
+Fails unless `.value` is a secret reference, `${env:NAME}` or
+`${file:/path}`: secrets never go into the ConfigMap (ADR G-0011 §3.3).
+*/}}
+{{- define "fundus-platform.assertReference" -}}
+{{- if not (regexMatch "^\\$\\{(env|file):[^}]+\\}$" (toString .value)) }}
+{{- fail (printf "%s must be a reference such as ${env:NAME} or ${file:/path}, never the secret itself (README: Secrets)" .path) }}
+{{- end }}
+{{- end }}
+
 {{/* The tenant hosts the Ingress serves. */}}
 {{- define "fundus-platform.ingressHosts" -}}
 {{- $platform := .Values.config.platform }}
@@ -193,5 +233,5 @@ it, and `.Values.config.sections` beside it.
 {{- else }}
 {{- $hosts = list (urlParse $platform.baseUrl).hostname }}
 {{- end }}
-{{- toJson (concat $hosts (.Values.ingress.extraHosts | default list) | uniq) }}
+{{- toJson $hosts }}
 {{- end }}

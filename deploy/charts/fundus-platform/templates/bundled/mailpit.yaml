@@ -2,8 +2,10 @@
 {{- $ctx := dict "root" . "service" "mailpit" }}
 {{- $name := include "fundus-platform.bundledName" $ctx }}
 # Evaluation only: catches every mail of the platform (sign-in codes,
-# invitations). Its web UI holds those codes, so it is never exposed:
-# `kubectl port-forward service/<name> 8025`.
+# invitations). Its web UI and API hold those codes, so they listen on the
+# pod's loopback only and are not on the Service:
+# `kubectl port-forward deployment/<name> 8025`. SMTP is open to the
+# platform only (networkpolicy.yaml).
 apiVersion: v1
 kind: Service
 metadata:
@@ -17,9 +19,6 @@ spec:
     - name: smtp
       port: 1025
       targetPort: smtp
-    - name: http
-      port: 8025
-      targetPort: http
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -47,6 +46,7 @@ spec:
       containers:
         - name: mailpit
           image: {{ printf "%s:%s" .Values.mailpit.image.repository .Values.mailpit.image.tag }}
+          args: ["--listen", "127.0.0.1:8025"]
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -55,12 +55,9 @@ spec:
           ports:
             - name: smtp
               containerPort: 1025
-            - name: http
-              containerPort: 8025
           readinessProbe:
-            httpGet:
-              path: /livez
-              port: http
+            tcpSocket:
+              port: smtp
             periodSeconds: 5
           volumeMounts:
             - name: tmp

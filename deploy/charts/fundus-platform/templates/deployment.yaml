@@ -62,25 +62,25 @@ spec:
             # Referenced by fundus.config.yaml (README: Secrets).
             - name: PLATFORM_DATABASE_URL
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: database-url }
+                secretKeyRef: { name: {{ $secret | quote }}, key: database-url }
             - name: PLATFORM_DATABASE_OWNER_URL
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: database-owner-url }
+                secretKeyRef: { name: {{ $secret | quote }}, key: database-owner-url }
             - name: SPICEDB_PRESHARED_KEY
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: spicedb-preshared-key }
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-preshared-key }
             - name: PLATFORM_VALKEY_URL
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: valkey-url }
+                secretKeyRef: { name: {{ $secret | quote }}, key: valkey-url }
             - name: PLATFORM_MFA_ENCRYPTION_KEY
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: mfa-encryption-key }
+                secretKeyRef: { name: {{ $secret | quote }}, key: mfa-encryption-key }
             - name: PLATFORM_WEBHOOK_ENCRYPTION_KEY
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: webhook-encryption-key }
+                secretKeyRef: { name: {{ $secret | quote }}, key: webhook-encryption-key }
             - name: PLATFORM_SIGNING_KEY_ENCRYPTION_KEY
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: signing-key-encryption-key }
+                secretKeyRef: { name: {{ $secret | quote }}, key: signing-key-encryption-key }
             {{- with include "fundus-platform.productEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}

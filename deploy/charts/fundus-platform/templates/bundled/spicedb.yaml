@@ -59,7 +59,7 @@ spec:
           env:
             - name: SPICEDB_DATABASE_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: spicedb-database-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-database-password }
             - name: SPICEDB_DATASTORE_ENGINE
               value: postgres
             - name: SPICEDB_DATASTORE_CONN_URI
@@ -72,10 +72,10 @@ spec:
           env:
             - name: SPICEDB_GRPC_PRESHARED_KEY
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: spicedb-preshared-key }
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-preshared-key }
             - name: SPICEDB_DATABASE_PASSWORD
               valueFrom:
-                secretKeyRef: { name: {{ $secret }}, key: spicedb-database-password }
+                secretKeyRef: { name: {{ $secret | quote }}, key: spicedb-database-password }
             - name: SPICEDB_DATASTORE_ENGINE
               value: postgres
             - name: SPICEDB_DATASTORE_CONN_URI

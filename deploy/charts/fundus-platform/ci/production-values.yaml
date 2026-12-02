@@ -38,8 +38,6 @@ imagePullSecrets:
 ingress:
   enabled: true
   className: nginx
-  extraHosts:
-    - fundus.example.org
   tls:
     enabled: true
     secretName: fundus-tls

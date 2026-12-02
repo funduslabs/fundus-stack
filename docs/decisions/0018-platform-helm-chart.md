@@ -23,7 +23,9 @@ pin.
    with a PodDisruptionBudget (one replica unavailable at a time), soft
    spreading over nodes, startup and liveness probes on `/health/live`,
    readiness on `/health/ready`, the Prometheus endpoint on its own port
-   (`metrics`, an optional ServiceMonitor), and the restricted pod security
+   behind a ClusterIP Service of its own (it has no authentication, so it
+   is never on a `LoadBalancer` or `NodePort` Service; an optional
+   ServiceMonitor), and the restricted pod security
    profile (uid 1000, read-only root file system, no capabilities, no
    service account token).
 2. **`fundus.config.yaml` is a ConfigMap `<release>-fundus-config`**, mounted
@@ -38,22 +40,30 @@ pin.
    (`secrets.existingSecret`, fixed keys) and from Secrets named per product
    (`secretRef`). Further secrets come in through `extraEnv` or as mounted
    files (`${file:/path}`). The chart never takes a secret value in its
-   values.
+   values: it fails to render when a credential key of the platform section
+   it knows (connections, SMTP password, key ring keys) is not a reference.
 4. **Products register through values.** A product is an entry
    `products.<slug>` (`origin`, `secretRef`, `plans`, `webhooks` with a
-   `secretRef` each); a map, so the values of several product charts merge.
-   A product chart sets `fundus-platform.products.<slug>` for its
-   dependency.
+   `secretRef` each); a map, so several values files can each add one.
+   Helm scopes subchart values to their parent, so an installation has one
+   `fundus-platform` dependency where every product registers: a product
+   chart for one product depends on it with a condition; a bundle of
+   several products depends on it once and turns it off in each product
+   chart.
 5. **Ingress per tenant origin.** One Ingress: the host of `baseUrl` in
-   `single` mode; `baseDomain` and `*.<baseDomain>` in `multi` mode, plus
-   `extraHosts` for custom domains (G-0011 §5.3), with one TLS Secret.
+   `single` mode; `baseDomain` and `*.<baseDomain>` in `multi` mode, with
+   one TLS Secret. Custom domains (G-0011 §5.3) follow once the platform
+   resolves tenants from them.
 6. **External services by default.** Production installations bring
    PostgreSQL (the database `fundus` with the platform's two roles,
    G-0011 §2.5), SpiceDB and Valkey. For evaluation the chart bundles single
    instances of PostgreSQL, SpiceDB (on that PostgreSQL), Valkey (with a
-   password) and Mailpit, in the versions of the compose setup, and can
-   generate the Secret (`secrets.generate`), keeping its values on upgrades
-   and uninstall. These are templates of the chart, not third-party
+   password) and Mailpit (its inbox on the pod's loopback only), in the
+   versions of the compose setup, with NetworkPolicies that admit only the
+   platform (and SpiceDB, for PostgreSQL). It can generate the Secret
+   (`secrets.generate`), keeping its values on upgrades and uninstall; that
+   needs Helm to read the cluster, so installations rendered without it
+   use `secrets.existingSecret`. These are templates of the chart, not third-party
    subcharts: no dependency on another vendor's chart catalogue and its
    images, and the same database layout as the compose setup.
 7. **Release.** The chart's `version` and `appVersion` follow the version of
@@ -64,10 +74,12 @@ pin.
    `charts/fundus-platform`, beside the image, which has its own name), with
    private visibility in line with G-0015 and ADR 0017, only when that
    version is not in the registry yet. `0.0.0` is never pushed.
-8. **Tests.** CI lints the chart with every `ci/*-values.yaml`, validates
+8. **Tests.** CI lints the chart with every `ci/*-values.yaml`, checks the
+   `fundus.config.yaml` each renders against the platform's schema
+   (`pnpm --filter @funduslabs/service-platform config:check`), validates
    the production-like manifests against a kind cluster's API server, and
    installs the evaluation values on kind with the image built from the
-   checkout: `helm test`, every replica ready, `/metrics`, an operator's
+   checkout: `helm test`, every replica ready, `/metrics`, a new operator
    sign-in code in Mailpit, then an upgrade to three replicas and the same
    checks.
 

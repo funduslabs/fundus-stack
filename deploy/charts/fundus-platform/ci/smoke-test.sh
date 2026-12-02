@@ -34,9 +34,11 @@ if [ "$replicas" -lt 2 ] || [ "$ready" != "$replicas" ]; then
   exit 1
 fi
 
-kubectl --namespace "$namespace" port-forward "service/$platform" 3000:3000 9464:9464 > /dev/null &
+kubectl --namespace "$namespace" port-forward "service/$platform" 3000:3000 > /dev/null &
 forwards=$!
-kubectl --namespace "$namespace" port-forward "service/$platform-mailpit" 8025:8025 > /dev/null &
+kubectl --namespace "$namespace" port-forward "service/$platform-metrics" 9464:9464 > /dev/null &
+forwards="$forwards $!"
+kubectl --namespace "$namespace" port-forward "deployment/$platform-mailpit" 8025:8025 > /dev/null &
 forwards="$forwards $!"
 # shellcheck disable=SC2086
 trap 'kill $forwards 2> /dev/null || true' EXIT
@@ -47,14 +49,20 @@ curl -sf "$base/version"
 echo
 retry 30 curl -sf "$metrics/metrics" || { echo "No metrics on $metrics/metrics." >&2; exit 1; }
 
-echo "Starting a sign-in for $operator"
+codes() {
+  curl -sf "$mailpit/api/v1/search?query=to:$operator%20subject:%22Your%20sign-in%20code%22" |
+    sed -n 's/.*"messages_count":\([0-9]*\).*/\1/p'
+}
 retry 30 curl -sf "$mailpit/livez" || { echo "Mailpit is not reachable." >&2; exit 1; }
+before=$(codes)
+
+echo "Starting a sign-in for $operator"
 curl -sf -o /dev/null -H "content-type: application/vnd.api+json" "$base/api/platform/v1/auth/sign-ins" \
   -d "{\"data\":{\"type\":\"sign-ins\",\"attributes\":{\"email\":\"$operator\",\"principalType\":\"operator\"}}}"
 
-has_code() {
-  curl -sf "$mailpit/api/v1/search?query=to:$operator%20subject:%22Your%20sign-in%20code%22" |
-    grep -q '"messages_count":[1-9]'
+# A new code, not one of an earlier run.
+has_new_code() {
+  [ "$(codes)" -gt "$before" ]
 }
-retry 30 has_code || { echo "No sign-in code arrived in Mailpit." >&2; exit 1; }
+retry 30 has_new_code || { echo "No sign-in code arrived in Mailpit." >&2; exit 1; }
 echo "The sign-in code arrived in Mailpit."
