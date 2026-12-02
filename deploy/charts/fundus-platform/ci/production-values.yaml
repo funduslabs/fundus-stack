@@ -1,0 +1,63 @@
+# A production-like install: external PostgreSQL, SpiceDB and Valkey, the
+# operator's Secret, `multi` mode behind an Ingress with TLS, and one
+# product. CI lints it and validates its manifests against the kind
+# cluster's API server (`kubectl apply --dry-run=server`); it is not installed.
+config:
+  platform:
+    tenancy:
+      mode: multi
+    baseDomain: fundus.example.com
+    operators:
+      - operator@example.com
+    spiceDb:
+      url: http://spicedb.authz.svc:8443
+    http:
+      trustedProxies:
+        - 10.0.0.10
+    mail:
+      from: Fundus <no-reply@example.com>
+      smtp:
+        host: smtp.example.com
+        user: fundus
+        password: ${env:PLATFORM_SMTP_PASSWORD}
+  sections:
+    products:
+      example:
+        logLevel: info
+secrets:
+  existingSecret: fundus-platform
+extraEnv:
+  - name: PLATFORM_SMTP_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: fundus-smtp
+        key: password
+replicaCount: 3
+imagePullSecrets:
+  - name: ghcr
+ingress:
+  enabled: true
+  className: nginx
+  extraHosts:
+    - fundus.example.org
+  tls:
+    enabled: true
+    secretName: fundus-tls
+products:
+  example:
+    origin: http://example-fundus-example:3000
+    secretRef:
+      name: example-platform-credentials
+      key: client-secret
+    plans:
+      - id: team
+        name: Team
+        trialDays: 30
+        limits:
+          seats: 25
+    webhooks:
+      - url: http://example-fundus-example:3000/webhooks/platform
+        eventTypes: ["user.deleted", "license.*"]
+        secretRef:
+          name: example-platform-credentials
+          key: webhook-secret

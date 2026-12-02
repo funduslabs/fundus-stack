@@ -1,0 +1,234 @@
+# Values of the fundus-platform chart. README.md describes every key; ADR
+# 0018 the decisions behind them. The defaults are for production: the
+# operator brings PostgreSQL, SpiceDB and Valkey and a Secret with the
+# platform's secrets. ci/evaluation-values.yaml runs everything in the
+# cluster instead.
+
+# Overrides the chart name in resource names.
+nameOverride: ""
+# Overrides `<release>-fundus-platform` as the name of the platform's resources.
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/funduslabs/fundus-platform
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # `sha256:…`; when set, the image is pulled by digest.
+  digest: ""
+  pullPolicy: IfNotPresent
+# The image is private until the move to public registries (ADR 0017, G-0015):
+# a docker-registry Secret for ghcr.io with a token that has `read:packages`.
+imagePullSecrets: []
+
+# Several replicas by default (ADR G-0011 §2.3); the platform is stateless.
+replicaCount: 2
+
+# fundus.config.yaml (ADR G-0011 §3), as a ConfigMap mounted read-only into
+# every platform container at /etc/fundus/fundus.config.yaml. `platform` is
+# merged over what the chart sets itself (connections, key rings,
+# telemetry, products; README: Configuration), so any key of the platform's
+# schema can be set or overridden here. Never put secrets here: reference
+# them as `${env:NAME}` or `${file:/path}` (README: Secrets).
+config:
+  platform:
+    tenancy:
+      # `single`: `baseUrl` is the one tenant; `multi`: every tenant is
+      # `<slug>.<baseDomain>` (ADR G-0011 §5).
+      mode: single
+    # Required in `single` mode: the URL people open; the Ingress serves its host.
+    baseUrl: ""
+    # Required in `multi` mode, e.g. `fundus.example.com`.
+    # baseDomain: ""
+    # Email addresses that sign in on the base host to create tenants.
+    operators: []
+    # mail:
+    #   from: Fundus <no-reply@example.com>
+    #   smtp:
+    #     host: smtp.example.com
+    #     port: 587
+    #     user: fundus
+    #     password: ${env:PLATFORM_SMTP_PASSWORD}
+    # spiceDb:
+    #   url: http://spicedb.spicedb.svc:8443
+    # http:
+    #   trustedProxies: []
+  # Further top-level sections of fundus.config.yaml, e.g. `products` with
+  # the `<slug>` sections of product charts, or `webhooks`. Copied as given.
+  sections: {}
+
+# The products of the installation (ADR G-0011 §3.4, ADR G-0012 §12), by
+# slug. A product chart fundus-<slug> adds its entry under
+# `fundus-platform.products.<slug>` (README: Adding a product). Rendered into
+# `platform.products` of fundus.config.yaml.
+products: {}
+#  example:
+#    origin: http://example-fundus-example:3000
+#    # Secret of its client credentials grant, from an existing Secret.
+#    secretRef:
+#      name: example-platform-credentials
+#      key: client-secret
+#    plans:
+#      - id: team
+#        name: Team
+#        trialDays: 30
+#        limits:
+#          seats: 25
+#    webhooks:
+#      - url: http://example-fundus-example:3000/webhooks/platform
+#        eventTypes: ["user.deleted", "license.*"]
+#        secretRef:
+#          name: example-platform-credentials
+#          key: webhook-secret
+
+secrets:
+  # Secret with the platform's secrets by key (README: Secrets). Required
+  # unless `generate` is on.
+  existingSecret: ""
+  # Evaluation only: the chart creates the Secret with random values and
+  # keeps them on upgrades. Needs the bundled PostgreSQL, SpiceDB and Valkey.
+  generate: false
+
+# Extra environment of the platform containers, e.g. secrets referenced in
+# `config` as `${env:NAME}`:
+#   - name: PLATFORM_SMTP_PASSWORD
+#     valueFrom:
+#       secretKeyRef: { name: smtp, key: password }
+extraEnv: []
+extraEnvFrom: []
+# Extra volumes, e.g. Secrets mounted as files and referenced as `${file:/path}`.
+extraVolumes: []
+extraVolumeMounts: []
+
+service:
+  type: ClusterIP
+  port: 3000
+
+# One Ingress for the tenant origins: the host of `baseUrl` in `single`
+# mode; `baseDomain` and `*.<baseDomain>` in `multi` mode, plus `extraHosts`
+# (e.g. verified custom domains).
+ingress:
+  enabled: false
+  className: ""
+  # Event streams (SSE) need unbuffered responses and long read timeouts;
+  # README: Ingress lists them for common controllers.
+  annotations: {}
+  extraHosts: []
+  tls:
+    enabled: false
+    # Secret with the certificate for every host of the Ingress.
+    secretName: ""
+
+# The Prometheus endpoint `GET /metrics` on a port of its own
+# (`platform.telemetry.prometheus`). It has no authentication: it listens on
+# the pod's addresses and is named on the Service only for scraping.
+metrics:
+  enabled: true
+  port: 9464
+  serviceMonitor:
+    # Needs the Prometheus Operator's CRDs.
+    enabled: false
+    interval: 30s
+    labels: {}
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# The platform is ready once migrated, the manifests read and the SpiceDB
+# schema written (/health/ready); /health/live checks only the process.
+startupProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  periodSeconds: 2
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Replicas on different nodes where possible; set [] to turn it off.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+terminationGracePeriodSeconds: 30
+
+# Bundled services for evaluation (ADR 0018): single instances without high
+# availability or backups. Production installations bring their own
+# (README: External services).
+postgresql:
+  enabled: false
+  image:
+    repository: postgres
+    tag: 18.7-alpine
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: ""
+  resources: {}
+
+spicedb:
+  enabled: false
+  image:
+    repository: authzed/spicedb
+    tag: v1.57.1
+  resources: {}
+
+valkey:
+  enabled: false
+  image:
+    repository: valkey/valkey
+    tag: 9.2.1-alpine
+  resources: {}
+
+# Catches every mail (sign-in codes, invitations); its web UI on port 8025.
+mailpit:
+  enabled: false
+  image:
+    repository: axllent/mailpit
+    tag: v1.34.0
+  resources: {}

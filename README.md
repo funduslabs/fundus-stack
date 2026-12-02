@@ -35,7 +35,10 @@ More are planned, see [docs/architecture.md](./docs/architecture.md).
 The platform (`apps/service-platform`) ships as the image
 `ghcr.io/funduslabs/fundus-platform`. To develop a product against it,
 run it locally with [`deploy/compose/`](./deploy/compose/README.md):
-`./generate-env.sh && docker compose up -d` in that folder.
+`./generate-env.sh && docker compose up -d` in that folder. On Kubernetes,
+install the Helm chart [`deploy/charts/fundus-platform/`](./deploy/charts/fundus-platform/README.md)
+(`oci://ghcr.io/funduslabs/charts/fundus-platform`), which product charts
+depend on.
 
 ## Development
 

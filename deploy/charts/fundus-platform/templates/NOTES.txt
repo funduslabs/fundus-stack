@@ -1,0 +1,23 @@
+The Fundus platform {{ .Chart.AppVersion }} runs with {{ .Values.replicaCount }} replicas.
+
+Inside the cluster: http://{{ include "fundus-platform.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+fundus.config.yaml: ConfigMap {{ include "fundus-platform.configMapName" . }}
+{{- if .Values.ingress.enabled }}
+Tenant hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }}
+{{- else }}
+
+Without an Ingress, reach it with:
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "fundus-platform.fullname" . }} 3000:{{ .Values.service.port }}
+{{- end }}
+{{- if .Values.mailpit.enabled }}
+
+Mails (sign-in codes, invitations) are in Mailpit:
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "fundus-platform.bundledName" (dict "root" . "service" "mailpit") }} 8025
+{{- end }}
+{{- if or .Values.postgresql.enabled .Values.spicedb.enabled .Values.valkey.enabled }}
+
+PostgreSQL, SpiceDB or Valkey run bundled: for evaluation only, without high
+availability or backups (README: External services).
+{{- end }}
+
+Next: README "First run" creates the first tenant.

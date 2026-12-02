@@ -1,0 +1,20 @@
+# Evaluation install, used by CI on kind (deploy/charts/fundus-platform/ci/
+# smoke-test.sh): everything in the cluster, generated secrets, one tenant
+# on http://localhost:3000 (a port-forward), Mailpit for sign-in codes.
+config:
+  platform:
+    baseUrl: http://localhost:3000
+    operators:
+      - operator@example.com
+    mail:
+      from: Fundus <no-reply@example.com>
+secrets:
+  generate: true
+postgresql:
+  enabled: true
+spicedb:
+  enabled: true
+valkey:
+  enabled: true
+mailpit:
+  enabled: true

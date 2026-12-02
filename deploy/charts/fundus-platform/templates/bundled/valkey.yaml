@@ -1,0 +1,75 @@
+{{- if .Values.valkey.enabled }}
+{{- $ctx := dict "root" . "service" "valkey" }}
+{{- $name := include "fundus-platform.bundledName" $ctx }}
+# Evaluation only: realtime fan-out between the replicas (pub/sub only,
+# nothing to keep). Every pod in the cluster can reach it, so it has a
+# password.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The `valkey` user of the Alpine image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: valkey
+          image: {{ printf "%s:%s" .Values.valkey.image.repository .Values.valkey.image.tag }}
+          args: ["valkey-server", "--save", "", "--appendonly", "no", "--requirepass", "$(VALKEY_PASSWORD)"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "fundus-platform.secretName" . }}, key: valkey-password }
+          ports:
+            - name: valkey
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket:
+              port: valkey
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          {{- with .Values.valkey.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: data
+          emptyDir: {}
+{{- end }}

@@ -9,7 +9,7 @@ It is a local subset of that topology: the platform runs with several
 replicas, so this setup shows that it is stateless and that its migrations
 are safe to run in parallel. PostgreSQL, SpiceDB and Valkey run as single
 instances without high availability; production installations use the
-Helm chart (planned) or their own managed services.
+[Helm chart](../charts/fundus-platform/README.md) with their own managed services.
 
 | Service    | What it is                                                                                 | Reached at                       |
 | ---------- | ------------------------------------------------------------------------------------------ | -------------------------------- |

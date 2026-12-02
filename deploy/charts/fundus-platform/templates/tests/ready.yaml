@@ -1,0 +1,28 @@
+# `helm test`: the platform is ready through its Service.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "fundus-platform.fullname" . }}-test-ready
+  labels:
+    {{- include "fundus-platform.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: ready
+      image: busybox:1.37.0
+      command: ["wget", "-q", "-O", "-", "http://{{ include "fundus-platform.fullname" . }}:{{ .Values.service.port }}/health/ready"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

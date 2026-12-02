@@ -1,0 +1,94 @@
+{{- if .Values.spicedb.enabled }}
+{{- if not .Values.postgresql.enabled }}
+{{- fail "spicedb.enabled needs postgresql.enabled: the bundled SpiceDB stores its relationships in the bundled PostgreSQL" }}
+{{- end }}
+{{- $ctx := dict "root" . "service" "spicedb" }}
+{{- $name := include "fundus-platform.bundledName" $ctx }}
+{{- $secret := include "fundus-platform.secretName" . }}
+{{- $image := printf "%s:%s" .Values.spicedb.image.repository .Values.spicedb.image.tag }}
+# Evaluation only: one SpiceDB on the bundled PostgreSQL (database
+# `spicedb`), so relationships survive a restart along with the platform's
+# tables. The platform writes its schema at start.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: http
+      port: 8443
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fundus-platform.bundledSelectorLabels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Retries until PostgreSQL is up; `head` is a no-op when migrated.
+        - name: migrate
+          image: {{ $image }}
+          args: ["datastore", "migrate", "head", "--skip-release-check"]
+          securityContext: &securityContext
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: SPICEDB_DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: spicedb-database-password }
+            - name: SPICEDB_DATASTORE_ENGINE
+              value: postgres
+            - name: SPICEDB_DATASTORE_CONN_URI
+              value: postgres://spicedb:$(SPICEDB_DATABASE_PASSWORD)@{{ include "fundus-platform.bundledName" (dict "root" . "service" "postgresql") }}:5432/spicedb?sslmode=disable
+      containers:
+        - name: spicedb
+          image: {{ $image }}
+          args: ["serve", "--http-enabled", "--skip-release-check", "--telemetry-endpoint="]
+          securityContext: *securityContext
+          env:
+            - name: SPICEDB_GRPC_PRESHARED_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: spicedb-preshared-key }
+            - name: SPICEDB_DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: spicedb-database-password }
+            - name: SPICEDB_DATASTORE_ENGINE
+              value: postgres
+            - name: SPICEDB_DATASTORE_CONN_URI
+              value: postgres://spicedb:$(SPICEDB_DATABASE_PASSWORD)@{{ include "fundus-platform.bundledName" (dict "root" . "service" "postgresql") }}:5432/spicedb?sslmode=disable
+          ports:
+            - name: http
+              containerPort: 8443
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          {{- with .Values.spicedb.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}

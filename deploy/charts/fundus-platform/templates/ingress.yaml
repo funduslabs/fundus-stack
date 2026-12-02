@@ -1,0 +1,40 @@
+{{- if .Values.ingress.enabled }}
+{{- $hosts := include "fundus-platform.ingressHosts" . | fromJsonArray }}
+# The tenant origins (ADR G-0011 §5.3): the host of baseUrl in single mode,
+# baseDomain and every subdomain of it in multi mode, plus extraHosts.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "fundus-platform.fullname" . }}
+  labels:
+    {{- include "fundus-platform.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - secretName: {{ required "ingress.tls.secretName is required when ingress.tls.enabled" .Values.ingress.tls.secretName }}
+      hosts:
+        {{- range $hosts }}
+        - {{ . | quote }}
+        {{- end }}
+  {{- end }}
+  rules:
+    {{- range $hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fundus-platform.fullname" $ }}
+                port:
+                  name: http
+    {{- end }}
+{{- end }}
