@@ -40,6 +40,12 @@ export type { ServerApplication } from "./interfaces/ServerApplication.ts";
 export type { ServerSettings } from "./interfaces/ServerSettings.ts";
 export type { TraceContext } from "./interfaces/TraceContext.ts";
 
+export { createTelemetry } from "./telemetry/createTelemetry.ts";
+export { telemetryConfigSchema } from "./telemetry/telemetryConfigSchema.ts";
+export type { Telemetry } from "./telemetry/interfaces/Telemetry.ts";
+export type { TelemetryConfig } from "./telemetry/interfaces/TelemetryConfig.ts";
+export type { TelemetryInput } from "./telemetry/interfaces/TelemetryInput.ts";
+
 export { createMemoryIdempotencyStore } from "./idempotency/createMemoryIdempotencyStore.ts";
 export { createValkeyIdempotencyStore } from "./idempotency/createValkeyIdempotencyStore.ts";
 export type { IdempotencyRecord } from "./interfaces/IdempotencyRecord.ts";

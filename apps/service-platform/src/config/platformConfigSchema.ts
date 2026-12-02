@@ -1,5 +1,6 @@
 import { durationSchema } from "@funduslabs/config";
 import { keyRingSchema } from "@funduslabs/secrets";
+import { telemetryConfigSchema } from "@funduslabs/server";
 import { z } from "zod";
 import { productConfigSchema } from "./productConfigSchema.ts";
 
@@ -71,6 +72,8 @@ export const platformConfigSchema = z
         trustedProxies: z.array(z.string().min(1)).default([]),
       })
       .prefault({}),
+    /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */
+    telemetry: telemetryConfigSchema,
     /** The operators of the installation: email addresses that sign in on the base host (ADR G-0012 §1.5). */
     operators: z
       .array(z.email())

@@ -37,6 +37,7 @@ Before(function (this: PlatformWorld) {
   if (environment === undefined) throw new Error("The test environment did not start.");
   environment.stubProduct.clear();
   environment.webhookReceiver.clear();
+  environment.otlpCollector.clear();
   initializeWorld(this, environment);
 });
 

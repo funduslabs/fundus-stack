@@ -1,4 +1,5 @@
 import type { MailpitEndpoint, PostgresEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@funduslabs/testing";
+import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 
 /**
  * What the test `fundus.config.yaml` points the service to.
@@ -16,4 +17,6 @@ export interface TestConfigInput {
   readonly stubProduct: { readonly url: string };
   /** Database of the service; the run's `platform` database when absent. */
   readonly database?: string;
+  /** The Prometheus port and the OTLP collector; no telemetry when absent (replicas). */
+  readonly telemetry?: TestTelemetryInput;
 }

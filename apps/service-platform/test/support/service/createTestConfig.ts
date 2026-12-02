@@ -27,7 +27,8 @@ function testKeyRingOf(key: string): Record<string, unknown> {
  * has its own address), small rate limits, a longest token lifetime, the
  * test products (`testProducts`) served by the stub product, short
  * durations so that expiry, key rotation
- * and retries can be tested by waiting, and response validation on.
+ * and retries can be tested by waiting, response validation on, and,
+ * when given, the Prometheus endpoint and an OTLP export every 200 ms.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
   const { postgres } = input;
@@ -43,6 +44,14 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       },
       spiceDb: { url: input.spiceDb.url, presharedKey: input.spiceDb.presharedKey },
       http: { validateResponses: true, trustedProxies: ["127.0.0.1", "::1"] },
+      ...(input.telemetry === undefined
+        ? {}
+        : {
+            telemetry: {
+              otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },
+              prometheus: { port: input.telemetry.prometheusPort, host: "127.0.0.1" },
+            },
+          }),
       operators: [harnessOperatorEmail, ...operatorPoolAddresses],
       mail: {
         from: "Fundus Test <no-reply@platform.test>",
