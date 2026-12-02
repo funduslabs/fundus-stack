@@ -30,7 +30,8 @@ pin.
    service account token).
 2. **`fundus.config.yaml` is a ConfigMap `<release>-fundus-config`**, mounted
    read-only into every platform container (G-0011 §3.2) and named after the
-   release only, so product charts in the same release mount the same file.
+   release only (at most 49 characters, so the name is never shortened), so
+   product charts in the same release mount the same file.
    The chart derives the connections, key rings, telemetry and products and
    merges `config.platform` over them; `config.sections` adds further
    top-level sections such as `products.<slug>`. A changed configuration
@@ -41,7 +42,9 @@ pin.
    (`secretRef`). Further secrets come in through `extraEnv` or as mounted
    files (`${file:/path}`). The chart never takes a secret value in its
    values: it fails to render when a credential key of the platform section
-   it knows (connections, SMTP password, key ring keys) is not a reference.
+   it knows (connections, SMTP password, OTLP headers, key ring keys) is not
+   a reference. CI checks that every `${env:NAME}` the configuration uses is
+   set by the Deployment.
 4. **Products register through values.** A product is an entry
    `products.<slug>` (`origin`, `secretRef`, `plans`, `webhooks` with a
    `secretRef` each); a map, so several values files can each add one.
@@ -60,10 +63,13 @@ pin.
    instances of PostgreSQL, SpiceDB (on that PostgreSQL), Valkey (with a
    password) and Mailpit (its inbox on the pod's loopback only), in the
    versions of the compose setup, with NetworkPolicies that admit only the
-   platform (and SpiceDB, for PostgreSQL). It can generate the Secret
-   (`secrets.generate`), keeping its values on upgrades and uninstall; that
-   needs Helm to read the cluster, so installations rendered without it
-   use `secrets.existingSecret`. These are templates of the chart, not third-party
+   platform (and SpiceDB and pods with `postgresql.clientPodLabels`, for
+   PostgreSQL); they take effect where the cluster's network plugin enforces
+   NetworkPolicy. It can generate the Secret
+   (`secrets.generate`), keeping its values on upgrades and uninstall and
+   failing rather than regenerating a missing or empty value of an
+   existing Secret; that needs Helm to read the cluster, so installations
+   rendered without it use `secrets.existingSecret`. These are templates of the chart, not third-party
    subcharts: no dependency on another vendor's chart catalogue and its
    images, and the same database layout as the compose setup.
 7. **Release.** The chart's `version` and `appVersion` follow the version of

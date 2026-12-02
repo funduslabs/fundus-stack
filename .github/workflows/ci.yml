@@ -98,7 +98,10 @@ jobs:
             config="$RUNNER_TEMP/$(basename "$values" -values.yaml).config.yaml"
             helm template fundus "$CHART" --values "$values" --show-only templates/configmap.yaml |
               yq '.data["fundus.config.yaml"]' > "$config"
-            pnpm --filter @funduslabs/service-platform config:check "$config"
+            # The variables the Deployment sets: every reference must be one.
+            env=$(helm template fundus "$CHART" --values "$values" --show-only templates/deployment.yaml |
+              yq '[.spec.template.spec.containers[0].env[].name] | join(",")')
+            pnpm --filter @funduslabs/service-platform config:check "$config" "$env"
           done
       - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
       - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1

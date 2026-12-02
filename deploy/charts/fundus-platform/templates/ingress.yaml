@@ -1,7 +1,7 @@
 {{- if .Values.ingress.enabled }}
 {{- $hosts := include "fundus-platform.ingressHosts" . | fromJsonArray }}
 # The tenant origins (ADR G-0011 §5.3): the host of baseUrl in single mode,
-# baseDomain and every subdomain of it in multi mode, plus extraHosts.
+# baseDomain and every subdomain of it in multi mode.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -18,7 +18,7 @@ spec:
   {{- end }}
   {{- if .Values.ingress.tls.enabled }}
   tls:
-    - secretName: {{ required "ingress.tls.secretName is required when ingress.tls.enabled" .Values.ingress.tls.secretName }}
+    - secretName: {{ required "ingress.tls.secretName is required when ingress.tls.enabled" .Values.ingress.tls.secretName | quote }}
       hosts:
         {{- range $hosts }}
         - {{ . | quote }}

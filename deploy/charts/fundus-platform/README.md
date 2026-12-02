@@ -18,6 +18,8 @@ depend on it ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/doc
 | Bundled services (optional)            | `…-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret |
 
 Needs Kubernetes 1.29 or later and Helm 3.8 or later (OCI charts), or Helm 4.
+Release names have at most 49 characters, so the ConfigMap keeps the name
+`<release>-fundus-config` that product charts mount.
 
 ## Install
 
@@ -182,10 +184,10 @@ change, the platform counts every client as the controller, so raise
 The chart never takes a secret value in its values. `fundus.config.yaml`
 holds references, filled from Secrets. The chart refuses to render when a
 credential key of `config.platform` (database URLs, `spiceDb.presharedKey`,
-`valkey.url`, `mail.smtp.password`, the keys of every key ring) is not a
-reference `${env:NAME}` or `${file:/path}`. Keys it does not know, such as
-`telemetry.otlp.headers`, product sections in `config.sections` and
-`extraEnv`, are not checked: reference secrets there too
+`valkey.url`, `mail.smtp.password`, `telemetry.otlp.headers`, the keys of
+every key ring) is not a reference `${env:NAME}` or `${file:/path}`. What it
+cannot classify, product sections in `config.sections` and `extraEnv`, is
+not checked: reference secrets there too
 (`valueFrom.secretKeyRef` in `extraEnv`).
 
 `secrets.existingSecret` names a Secret with these keys:

@@ -23,7 +23,10 @@ release name only, so product charts that depend on this chart mount the
 same file (README: Adding a product).
 */}}
 {{- define "fundus-platform.configMapName" -}}
-{{- printf "%s-fundus-config" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- if gt (len .Release.Name) 49 }}
+{{- fail "The release name may have at most 49 characters, so that the ConfigMap <release>-fundus-config keeps its name" }}
+{{- end }}
+{{- printf "%s-fundus-config" .Release.Name }}
 {{- end }}
 
 {{/* Secret with the platform's secrets: the operator's or the generated one. */}}
@@ -36,13 +39,19 @@ same file (README: Adding a product).
 {{- end }}
 
 {{/*
-`<fullname>-<suffix>`, with the full name shortened so that the suffix
-always fits in `.max` characters (63 unless given) and names stay distinct.
+`<fullname>-<suffix>` in at most `.max` characters (63 unless given). When
+it does not fit, the full name is shortened and a hash of it added, so that
+the suffix always stays and names stay distinct.
 */}}
 {{- define "fundus-platform.suffixed" -}}
-{{- $max := .max | default 63 }}
-{{- $base := include "fundus-platform.fullname" .root | trunc (int (sub (sub $max 1) (len .suffix))) | trimSuffix "-" }}
-{{- printf "%s-%s" $base .suffix }}
+{{- $max := int (.max | default 63) }}
+{{- $fullname := include "fundus-platform.fullname" .root }}
+{{- if le (add (len $fullname) (len .suffix) 1) $max }}
+{{- printf "%s-%s" $fullname .suffix }}
+{{- else }}
+{{- $base := $fullname | trunc (int (sub $max (add (len .suffix) 8))) | trimSuffix "-" }}
+{{- printf "%s-%s-%s" $base (sha256sum $fullname | trunc 6) .suffix }}
+{{- end }}
 {{- end }}
 
 {{/*
@@ -185,8 +194,11 @@ it, and `.Values.config.sections` beside it.
   "spiceDb.presharedKey" $platform.spiceDb.presharedKey
   "valkey.url" $platform.valkey.url
 }}
-{{- with dig "mail" "smtp" "password" nil $platform }}
-{{- $_ := set $secrets "mail.smtp.password" . }}
+{{- if hasKey (dig "mail" "smtp" dict $platform) "password" }}
+{{- $_ := set $secrets "mail.smtp.password" $platform.mail.smtp.password }}
+{{- end }}
+{{- range $header, $value := dig "telemetry" "otlp" "headers" dict $platform }}
+{{- $_ := set $secrets (printf "telemetry.otlp.headers.%s" $header) $value }}
 {{- end }}
 {{- range $ring := list "mfa" "webhooks" "signingKeys" }}
 {{- range $id, $key := dig $ring "encryptionKeys" "keys" dict $platform }}
@@ -219,7 +231,7 @@ Fails unless `.value` is a secret reference, `${env:NAME}` or
 `${file:/path}`: secrets never go into the ConfigMap (ADR G-0011 §3.3).
 */}}
 {{- define "fundus-platform.assertReference" -}}
-{{- if not (regexMatch "^\\$\\{(env|file):[^}]+\\}$" (toString .value)) }}
+{{- if not (regexMatch "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:/[^}]+)\\}$" (toString .value)) }}
 {{- fail (printf "%s must be a reference such as ${env:NAME} or ${file:/path}, never the secret itself (README: Secrets)" .path) }}
 {{- end }}
 {{- end }}
