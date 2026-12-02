@@ -204,6 +204,8 @@ async function renderWebhooks(input: {
           loaded: [],
           unavailable: [],
           i18n: createHostI18n(session.language),
+          // The webhook pages use the platform client, never the host's own fetch.
+          fetch: () => Promise.reject(new Error("The webhook pages do not use the host's fetch.")),
           signOut: vi.fn<() => void>(),
         }}
       >
