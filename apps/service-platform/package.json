@@ -48,6 +48,7 @@
     "drizzle-kit": "catalog:",
     "jsdom": "catalog:",
     "oxfmt": "catalog:",
+    "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "testcontainers": "catalog:",

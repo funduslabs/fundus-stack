@@ -13,7 +13,8 @@
     "organization": "Organisation",
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
     "productsAndLicenses": "Produkte und Lizenzen",
-    "applications": "Anwendungen"
+    "applications": "Anwendungen",
+    "myApplications": "Meine Anwendungen"
   },
   "home": {
     "title": "Willkommen, {{name}}",
@@ -33,8 +34,6 @@
     "description": "Unter dieser Adresse gibt es nichts, oder du darfst es nicht sehen."
   },
   "startup": {
-    "signedOutTitle": "Du bist abgemeldet",
-    "signedOutDescription": "Melde dich erneut an, um weiterzumachen.",
     "failedTitle": "Die Konsole konnte nicht starten",
     "failedDescription": "Die Plattform ist nicht erreichbar. Versuche es gleich noch einmal.",
     "retry": "Erneut versuchen"
@@ -426,5 +425,77 @@
     "clientId": "Client-ID: {{id}}",
     "redirectsTo": "Leitet weiter an {{hosts}}",
     "loadMoreFailed": "Weitere Anwendungen konnten nicht gelesen werden."
+  },
+  "signIn": {
+    "productName": "Fundus",
+    "loading": "Anmeldung läuft …",
+    "wrongCode": "Dieser Code ist nicht korrekt. Prüfen Sie ihn und versuchen Sie es erneut.",
+    "failed": "Zu viele falsche Codes. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
+    "expired": "Der Code ist abgelaufen. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
+    "gone": "Diese Anmeldung ist nicht mehr gültig. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
+    "rateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es dann erneut.",
+    "invalid": "Prüfen Sie Ihre Eingabe und versuchen Sie es erneut.",
+    "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal."
+  },
+  "consent": {
+    "loading": "Anfrage wird geladen …",
+    "loadFailed": "Die Anfrage konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+    "titleProduct": "{{client}} erlauben, in {{product}} in Ihrem Namen zu handeln?",
+    "descriptionProduct": "{{client}} kann dann in {{product}} alles tun, was Sie dort dürfen, in Ihrem Namen.",
+    "titleSignIn": "Mit Ihrem Konto bei {{client}} anmelden?",
+    "descriptionSignIn": "{{client}} erfährt, wer Sie sind. Es erhält keinen Zugriff auf Ihre Produkte.",
+    "application": "Anwendung",
+    "product": "Produkt",
+    "returnsTo": "Zurück zu",
+    "website": "Website",
+    "shares": "{{client}} erhält",
+    "claims": {
+      "openid": "Ihre Benutzer-ID",
+      "profile": "Ihren Namen",
+      "email": "Ihre E-Mail-Adresse"
+    },
+    "trust": "Erlauben Sie nur Anwendungen, die Sie gerade selbst verbunden haben und denen Sie vertrauen.",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "revokeHint": "Sie können das jederzeit unter „Meine Anwendungen“ widerrufen.",
+    "leaving": "Zurück zu {{client}} …",
+    "decideFailed": "Ihre Antwort konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "goneTitle": "Diese Anfrage ist nicht mehr gültig",
+    "decidedTitle": "Diese Anfrage wurde bereits beantwortet",
+    "startAgain": "Starten Sie die Verbindung in der Anwendung erneut."
+  },
+  "invitation": {
+    "title": "Ihrer Organisation beitreten",
+    "description": "Sie wurden zur Plattform Ihrer Organisation eingeladen. Geben Sie Ihren Namen ein, um die Einladung anzunehmen.",
+    "displayName": "Ihr Name",
+    "displayNameDescription": "Andere in Ihrer Organisation sehen diesen Namen.",
+    "accept": "Einladung annehmen",
+    "invalid": "Diese Einladung ist ungültig, abgelaufen oder wurde bereits verwendet. Bitten Sie um eine neue Einladung.",
+    "incompleteTitle": "Dieser Einladungslink ist unvollständig",
+    "incompleteDescription": "Öffnen Sie den Link aus Ihrer Einladungs-E-Mail erneut."
+  },
+  "myApplications": {
+    "title": "Meine Anwendungen",
+    "description": "Anwendungen, denen du erlaubt hast, in deinem Namen zu handeln, etwa KI-Assistenten und Code-Editoren. Widerrufe alle, die du nicht mehr nutzt.",
+    "application": "Anwendung",
+    "access": "Zugriff",
+    "actsIn": "Handelt in {{product}} in deinem Namen",
+    "signIn": "Meldet dich an",
+    "authorizedAt": "Erlaubt am",
+    "lastUsedAt": "Zuletzt genutzt",
+    "never": "Nie",
+    "actions": "Aktionen",
+    "blocked": "Gesperrt",
+    "revoke": "Widerrufen",
+    "revokeOne": "{{application}} widerrufen",
+    "confirmTitle": "{{application}} widerrufen?",
+    "confirmDescription": "{{application}} verliert sofort den Zugriff auf alle Produkte. Um sie wieder zu nutzen, musst du sie erneut erlauben.",
+    "cancel": "Abbrechen",
+    "revoked": "{{application}} wurde widerrufen.",
+    "revokeFailed": "Widerrufen ist fehlgeschlagen. Versuche es noch einmal.",
+    "loadFailed": "Deine Anwendungen konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
+    "empty": "Noch keine Anwendungen",
+    "emptyDescription": "Wenn du eine Anwendung mit einem Produkt verbindest, etwa einen KI-Assistenten, erscheint sie hier.",
+    "more": "Mehr anzeigen"
   }
 }

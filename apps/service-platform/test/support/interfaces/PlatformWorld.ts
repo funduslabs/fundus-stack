@@ -1,5 +1,6 @@
 import type { HttpExchange, MailMessage, ServiceProcess } from "@funduslabs/testing";
 import type { IWorld } from "@cucumber/cucumber";
+import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
@@ -51,6 +52,14 @@ export interface PlatformWorld extends IWorld {
   database?: string;
   /** Pages of the host the scenario opened in jsdom, the last one current, closed after it. */
   hostPages: HostPage[];
+  /** Real browsers (Chromium) of the scenario by principal alias, closed after it. */
+  browserContexts: Map<string, BrowserContext>;
+  /** The page the scenario used last in a real browser. */
+  browserPage?: Page;
+  /** URLs the real browsers were redirected to at the applications' redirect URI, oldest first. */
+  browserRedirects: string[];
+  /** Console errors and failed requests of the real browsers, oldest first. */
+  browserErrors: string[];
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
   /** Containers the scenario paused, resumed after it. */

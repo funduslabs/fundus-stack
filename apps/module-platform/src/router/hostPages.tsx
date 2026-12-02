@@ -3,6 +3,7 @@ import { createRoute } from "@tanstack/react-router";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { MANAGE_LICENSES, ProductsPage } from "../organization/ProductsPage.tsx";
+import { MyApplicationsPage } from "../pages/MyApplicationsPage.tsx";
 import { HomePage } from "../pages/HomePage.tsx";
 import { ServiceAccountPage } from "../pages/serviceAccounts/ServiceAccountPage.tsx";
 import { ServiceAccountsPage } from "../pages/serviceAccounts/ServiceAccountsPage.tsx";
@@ -138,5 +139,14 @@ export const hostPages: readonly HostPage[] = [
       label: (i18n) => i18n.t("shell.applications"),
       permission: MANAGE_APPLICATIONS,
     },
+  },
+  // In the user menu, not the sidebar: the user's own applications.
+  {
+    createRoute: (parentRoute) =>
+      createRoute({
+        getParentRoute: () => parentRoute,
+        path: "account/applications",
+        component: MyApplicationsPage,
+      }),
   },
 ];

@@ -2,6 +2,7 @@ import { FundusError, type FundusErrorCode } from "@funduslabs/core";
 import type { PlatformFetch } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
+import { createRequestId } from "./createRequestId.ts";
 import { createTraceparent } from "./createTraceparent.ts";
 
 /** Headers a module never sets: the session is the browser's, credentials are the platform's. */
@@ -34,7 +35,7 @@ export interface CreatePlatformFetchOptions {
   readonly send?: (request: Request) => Promise<Response>;
   /** Language of the SDK's own error messages. */
   readonly language?: Language;
-  /** A new request id; `crypto.randomUUID()` by default. */
+  /** A new request id; a random UUID by default. */
   readonly requestId?: () => string;
 }
 
@@ -50,7 +51,7 @@ export interface CreatePlatformFetchOptions {
 export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): PlatformFetch {
   const send = options.send ?? ((request: Request) => globalThis.fetch(request));
   const messages = MESSAGES[options.language ?? "en"];
-  const requestId = options.requestId ?? (() => crypto.randomUUID());
+  const requestId = options.requestId ?? createRequestId;
   return async (input, init) => {
     const url = toSameOriginUrl(input);
     // Checked before a Request exists: browsers drop Cookie and Proxy-Authorization silently.

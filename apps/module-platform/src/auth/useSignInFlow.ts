@@ -1,0 +1,272 @@
+import { FundusError } from "@funduslabs/core";
+import type { LoginAction, LoginStep, MfaSubmission } from "@funduslabs/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { HostI18n } from "../i18n/createHostI18n.ts";
+import type { SignInApi, SignInDocument } from "./signInApi.ts";
+
+/** Key of the sign-in in progress in `history.state`, so a reload resumes it. */
+const HISTORY_KEY = "fundusSignIn";
+
+/** How long an action stays off after a `429` without `Retry-After`. */
+const DEFAULT_RETRY_AFTER_SECONDS = 30;
+
+/** The sign-in in progress: its id and the address the code went to. */
+interface PendingSignIn {
+  readonly id: string;
+  readonly email: string;
+}
+
+export interface UseSignInFlowInput {
+  readonly api: SignInApi;
+  /** Seconds of the last `Retry-After`. */
+  readonly retryAfter: () => number | undefined;
+  readonly i18n: HostI18n;
+  /** Sign in even with a session (`prompt=login` of the authorization endpoint). */
+  readonly forceSignIn?: boolean;
+  /** A sign-in that already exists, e.g. from an accepted invitation. */
+  readonly initial?: SignInDocument;
+  /** The session exists: go to the return target. */
+  readonly onComplete: () => void;
+}
+
+/** What the `LoginScreen` gets; `step` is `undefined` while the flow resumes or completes. */
+export interface SignInFlow {
+  readonly step: LoginStep | undefined;
+  readonly error: string | undefined;
+  readonly pending: boolean;
+  readonly disabledActions: readonly LoginAction[];
+  readonly onEmailSubmit: (email: string) => Promise<void>;
+  readonly onEmailCodeSubmit: (code: string) => Promise<void>;
+  readonly onResendCode: () => Promise<void>;
+  readonly onMfaEnroll: (name: string) => Promise<void>;
+  readonly onMfaSubmit: (submission: MfaSubmission) => Promise<void>;
+  readonly onRecoveryCodesSaved: () => void;
+  readonly onRestart: () => void;
+}
+
+/**
+ * The host's side of the `LoginScreen` (ADR 0014 §2): calls the platform's
+ * `/auth/sign-ins` API and maps its status one to one to the screen's step.
+ * The sign-in's id and address are kept in `history.state`, so a reload
+ * resumes with `GET /auth/sign-ins/{id}`; the authenticator's URI and the
+ * recovery codes are kept in memory only and dropped once confirmed.
+ * Without a sign-in in progress and with a session, it completes at once,
+ * unless `forceSignIn`.
+ */
+export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
+  const { api, retryAfter, i18n, onComplete } = input;
+  const signIn = useRef<PendingSignIn | undefined>(undefined);
+  const [step, setStep] = useState<LoginStep | undefined>(undefined);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [pending, setPending] = useState(false);
+  const [disabledActions, setDisabledActions] = useState<readonly LoginAction[]>([]);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  const remember = useCallback((pendingSignIn: PendingSignIn | undefined) => {
+    signIn.current = pendingSignIn;
+    const { [HISTORY_KEY]: _dropped, ...state } = historyState();
+    history.replaceState(
+      pendingSignIn === undefined ? state : { ...state, [HISTORY_KEY]: pendingSignIn },
+      "",
+    );
+  }, []);
+
+  const restart = useCallback(
+    (message?: string) => {
+      remember(undefined);
+      setStep({ kind: "email" });
+      setError(message);
+    },
+    [remember],
+  );
+
+  /** Shows the step of the sign-in's status. */
+  const apply = useCallback(
+    (document: SignInDocument, email?: string) => {
+      const { id, attributes } = document.data;
+      const address = email ?? signIn.current?.email ?? attributes.email ?? "";
+      switch (attributes.status) {
+        case "code_sent":
+          remember({ id, email: address });
+          setStep({
+            kind: "email-code",
+            email: address,
+            resendAvailableAt: attributes.resendAvailableAt ?? null,
+            attemptsRemaining: attributes.attemptsRemaining,
+          });
+          return;
+        case "mfa_required":
+          remember({ id, email: address });
+          setStep({ kind: "mfa" });
+          return;
+        case "mfa_enrollment_required":
+          remember({ id, email: address });
+          // A wrong first code answers without the URI; the QR code stays until the enrolment ends.
+          setStep((current) => ({
+            kind: "mfa-enrollment",
+            otpauthUri:
+              document.meta?.secret ?? (current?.kind === "mfa-enrollment" ? current.otpauthUri : undefined),
+          }));
+          return;
+        case "completed": {
+          remember(undefined);
+          const recoveryCodes = document.meta?.recoveryCodes;
+          if (recoveryCodes !== undefined && recoveryCodes.length > 0) {
+            setStep({ kind: "recovery-codes", recoveryCodes });
+          } else {
+            setStep(undefined);
+            onComplete();
+          }
+          return;
+        }
+        case "failed":
+          restart(i18n.t("signIn.failed"));
+          return;
+        case "expired":
+          restart(i18n.t("signIn.expired"));
+          return;
+      }
+    },
+    [i18n, onComplete, remember, restart],
+  );
+
+  /** Reads the sign-in again after an answer that says it moved on; a gone sign-in starts again. */
+  const reread = useCallback(async () => {
+    const current = signIn.current;
+    if (current === undefined) return restart();
+    try {
+      apply(await api.read(current.id));
+    } catch {
+      restart(i18n.t("signIn.gone"));
+    }
+  }, [api, apply, i18n, restart]);
+
+  const disableFor = useCallback((action: LoginAction, seconds: number) => {
+    setDisabledActions((actions) => (actions.includes(action) ? actions : [...actions, action]));
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      setDisabledActions((actions) => actions.filter((other) => other !== action));
+    }, seconds * 1000);
+    timers.current.add(timer);
+  }, []);
+
+  /** Handles a failed call by operation and error code (ADR 0014 §2). */
+  const recover = useCallback(
+    async (failure: unknown, action: LoginAction) => {
+      if (!(failure instanceof FundusError)) return setError(i18n.t("signIn.unavailable"));
+      if (failure.status === 429) {
+        disableFor(action, retryAfter() ?? DEFAULT_RETRY_AFTER_SECONDS);
+        return setError(i18n.t("signIn.rateLimited"));
+      }
+      // The host's own retry went wrong: the attempt does not count.
+      if (failure.code === "idempotency_key_reused" || failure.code === "idempotency_key_in_use") {
+        return reread();
+      }
+      if (failure.status === 404 && signIn.current !== undefined) return restart(i18n.t("signIn.gone"));
+      if (failure.status === 422 && pointsToCode(failure)) {
+        setError(i18n.t("signIn.wrongCode"));
+        return reread();
+      }
+      if (failure.status === 409) return reread();
+      if (failure.status === 400 || failure.status === 422) return setError(i18n.t("signIn.invalid"));
+      return setError(i18n.t("signIn.unavailable"));
+    },
+    [disableFor, i18n, reread, restart, retryAfter],
+  );
+
+  const run = useCallback(
+    async (action: LoginAction, operation: (id: string) => Promise<SignInDocument>) => {
+      const current = signIn.current;
+      if (current === undefined) return restart(i18n.t("signIn.gone"));
+      setPending(true);
+      setError(undefined);
+      try {
+        apply(await operation(current.id));
+      } catch (failure) {
+        await recover(failure, action);
+      } finally {
+        setPending(false);
+      }
+    },
+    [apply, i18n, recover, restart],
+  );
+
+  // Resumes once: an existing sign-in, the one of this page's history, or a session.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void (async () => {
+      if (input.initial !== undefined) return apply(input.initial);
+      const saved = savedSignIn();
+      if (saved !== undefined) {
+        signIn.current = saved;
+        return reread();
+      }
+      if (input.forceSignIn !== true && (await api.hasSession())) return onComplete();
+      setStep({ kind: "email" });
+    })();
+  }, [api, apply, input.forceSignIn, input.initial, onComplete, reread]);
+
+  useEffect(() => {
+    const pendingTimers = timers.current;
+    return () => {
+      for (const timer of pendingTimers) clearTimeout(timer);
+    };
+  }, []);
+
+  return {
+    step,
+    error,
+    pending,
+    disabledActions,
+    onEmailSubmit: async (email) => {
+      setPending(true);
+      setError(undefined);
+      try {
+        apply(await api.start(email), email);
+      } catch (failure) {
+        await recover(failure, "submit");
+      } finally {
+        setPending(false);
+      }
+    },
+    onEmailCodeSubmit: (code) => run("submit", (id) => api.verifyEmailCode(id, code)),
+    onResendCode: () => run("resend", (id) => api.resendCode(id)),
+    onMfaEnroll: (name) => run("submit", (id) => api.enrollMfa(id, name)),
+    onMfaSubmit: (submission) => run("submit", (id) => api.verifyMfa(id, submission)),
+    onRecoveryCodesSaved: () => {
+      // The codes leave memory before the page does.
+      setStep(undefined);
+      onComplete();
+    },
+    onRestart: () => restart(),
+  };
+}
+
+/** Whether a `422` is about the entered code (a wrong code), not about the request. */
+function pointsToCode(error: FundusError): boolean {
+  const errors = (error.details?.["errors"] ?? []) as readonly { source?: { pointer?: unknown } }[];
+  return errors.some((entry) => {
+    const pointer = entry.source?.pointer;
+    return typeof pointer === "string" && /\/(code|recoveryCode)$/u.test(pointer);
+  });
+}
+
+function historyState(): Record<string, unknown> {
+  const state: unknown = history.state;
+  return typeof state === "object" && state !== null ? (state as Record<string, unknown>) : {};
+}
+
+/** Whether this history entry has a sign-in in progress, which a reload resumes. */
+export function hasSavedSignIn(): boolean {
+  return savedSignIn() !== undefined;
+}
+
+/** The sign-in this history entry started, if any. */
+function savedSignIn(): PendingSignIn | undefined {
+  const saved = historyState()[HISTORY_KEY];
+  if (typeof saved !== "object" || saved === null) return undefined;
+  const { id, email } = saved as Record<string, unknown>;
+  return typeof id === "string" && typeof email === "string" ? { id, email } : undefined;
+}

@@ -13,6 +13,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { authPageOf } from "./auth/authPaths.ts";
+import { renderAuthPage } from "./auth/renderAuthPage.tsx";
+import { signInPathFor } from "./auth/returnTargetOf.ts";
 import type { FederationRuntime } from "./bootstrap/loadProducts.ts";
 import { loadProducts } from "./bootstrap/loadProducts.ts";
 import { readProducts } from "./bootstrap/readProducts.ts";
@@ -51,8 +54,10 @@ const federation: FederationRuntime = {
 /**
  * Starts the console after sign-in (ADR G-0011 §4.4): reads the session and
  * the products the user may use, registers and loads their remotes, builds
- * the route tree once and renders the layout with the router. Without a
- * session, or when the platform or the route tree fails, it shows why. When
+ * the route tree once and renders the layout with the router. The screens
+ * before the console (sign-in, consent, invitation) start without it.
+ * Without a session it shows the sign-in, which returns to the address;
+ * when the platform or the route tree fails, it says so. When
  * license or access events arrive, or the periodic access check sees a
  * change, the page loads again, which discards the router, the query cache
  * and every remote's state.
@@ -61,18 +66,20 @@ export async function startHost(element: HTMLElement): Promise<void> {
   const root = createRoot(element);
   const browserLanguage = navigator.language;
   const fallbackLanguage = browserLanguage.toLowerCase().startsWith("de") ? "de" : "en";
+  const authPage = authPageOf(location.pathname);
+  if (authPage !== undefined) return renderAuthPage(root, authPage, fallbackLanguage);
   try {
     await start(root, createPlatformFetch({ language: fallbackLanguage }), browserLanguage);
   } catch (error) {
+    // Without a session: sign in here and come back to this address.
+    if (error instanceof FundusError && error.code === "unauthenticated") {
+      history.replaceState(null, "", signInPathFor(`${location.pathname}${location.search}${location.hash}`));
+      return renderAuthPage(root, "signIn", fallbackLanguage);
+    }
     console.error(error);
-    const signedOut = error instanceof FundusError && error.code === "unauthenticated";
     root.render(
       <StrictMode>
-        <StartupErrorPage
-          i18n={createHostI18n(fallbackLanguage)}
-          kind={signedOut ? "signedOut" : "failed"}
-          onRetry={() => location.reload()}
-        />
+        <StartupErrorPage i18n={createHostI18n(fallbackLanguage)} onRetry={() => location.reload()} />
       </StrictMode>,
     );
   }
