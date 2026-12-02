@@ -29,7 +29,7 @@ Feature: Organizations stay apart
 
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -59,7 +59,7 @@ Feature: Organizations stay apart
       <body>
       """
     When "alice" sends PATCH "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -75,7 +75,7 @@ Feature: Organizations stay apart
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
     When "alice" sends <method> "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -95,13 +95,24 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
       | POST   | /api/platform/v1/webhook/deliveries/{garyDelivery}/redeliver          |
 
+  Scenario Outline: The MFA apps of a user of another organization are not found
+    When "alice" sends POST "<path>" to tenant "acme"
+    Then the resource of the other organization is not found
+    And the response is the error "not_found"
+
+    Examples:
+      | path                                                                  |
+      | /api/platform/v1/organization/users/{gary.id}/mfa                     |
+      | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/codes   |
+      | /api/platform/v1/organization/users/{gary.id}/mfa/mfa_unknown/verify  |
+
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:
       """
       { "data": [ { "type": "users", "id": "{alice.id}" } ] }
       """
     When "alice" sends <method> "/api/platform/v1/organization/teams/{garyTeam.id}/relationships/members" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -115,7 +126,7 @@ Feature: Organizations stay apart
       { "data": [ { "type": "<type>", "id": "<id>" } ] }
       """
     When "alice" sends <method> "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -139,7 +150,7 @@ Feature: Organizations stay apart
       { "data": { "type": "<type>", "attributes": { "name": "stolen" } } }
       """
     When "alice" sends POST "<path>" to tenant "acme"
-    Then the response status is 404
+    Then the resource of the other organization is not found
     And the response is the error "not_found"
 
     Examples:
@@ -202,9 +213,9 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/invitations?filter[email]=gina.{scenario}@mail.test" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/sessions" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/mfa" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=none" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={garyRole.id}" to tenant "acme"
@@ -220,9 +231,9 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/organization/products?filter[licensed]=true" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/tokens" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/tokens" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response lists nothing of the other organization
 
   Scenario: Webhooks get only their own organization's events
     Given "gary" subscribed the webhook receiver of tenant "globex" to "organization.updated"

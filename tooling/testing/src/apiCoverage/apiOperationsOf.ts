@@ -12,6 +12,9 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
 interface OperationObject {
   readonly operationId?: string;
   readonly responses?: Readonly<Record<string, unknown>>;
+  readonly security?: readonly Readonly<Record<string, unknown>>[];
+  readonly servers?: readonly { readonly url?: string }[];
+  readonly "x-fundus-events"?: readonly string[];
 }
 
 /** The parts of a response object read here. */
@@ -21,7 +24,7 @@ interface ResponseObject {
 
 /**
  * The operations of a service's OpenAPI document with their documented
- * responses. Leaves out Nitro's own paths and component carriers (every
+ * responses, security requirements, servers and declared events. Leaves out Nitro's own paths and component carriers (every
  * path starting with `/_`), as the snapshot does (ADR G-0013 §1.7); every
  * other path Nitro lists is a route of the service and must be an
  * operation, so a route without `defineRouteMeta` fails here. `$ref`s of path items and responses are
@@ -65,6 +68,11 @@ export function apiOperationsOf(document: OpenApiDocument): readonly ApiOperatio
               responseOf(response),
             ]),
           ),
+          security: (operation.security ?? []).map((requirement) => Object.keys(requirement)),
+          servers: (operation.servers ?? []).flatMap((server) =>
+            server.url === undefined ? [] : [server.url],
+          ),
+          ...(operation["x-fundus-events"] === undefined ? {} : { events: operation["x-fundus-events"] }),
         };
       });
     });

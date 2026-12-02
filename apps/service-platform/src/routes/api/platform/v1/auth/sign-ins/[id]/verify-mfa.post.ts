@@ -94,6 +94,10 @@ defineRouteMeta({
       "sign_in.failed",
       "mfa_factor.activated",
       "recovery_codes.generated",
+      "operator_session.created",
+      "operator_sign_in.failed",
+      "operator_mfa_factor.activated",
+      "operator_recovery_codes.generated",
     ],
   },
 });

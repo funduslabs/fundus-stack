@@ -28,7 +28,7 @@ packages/               production → @funduslabs/<name>
 tooling/                development → @funduslabs/<name>
   tsconfig/             strict TypeScript configs
   build/                Rsbuild and Module Federation presets
-  testing/              service test setup, generic steps, API coverage gate; fake platform planned
+  testing/              service test setup, generic steps, API coverage gate, fake platform, contract test suite
   create-fundus/        `pnpm create fundus`, with templates/product and templates/plugin
 deploy/
   compose/              platform for local product development
@@ -212,14 +212,19 @@ should follow them too.
   "x-fundus-events" } })` as literals (references to zod schemas become
   `undefined`), so schemas are written twice, as zod and as OpenAPI. CI
   exports `/_openapi.json` to `openapi/v1.json` and fails on a diff;
-  responses are validated against zod in the test configuration.
+  responses are validated against zod in the test configuration. Every
+  operation that changes state (any method but `GET`, `HEAD`, `OPTIONS`)
+  lists the events it may write in `x-fundus-events`, `[]` when it changes
+  no state of a tenant; the contract tests fail otherwise.
 - **Layers.** `route handler → service → repository / client → mapper`;
   every function takes `(context, input)`. Only repositories touch tables.
 - **Testing.** No unit tests. Black-box Cucumber features through the public
   API (`features/<tag>/<operationId>.feature`), infrastructure in
   Testcontainers (`GenericContainer`), the service as a real process.
   Tests import nothing from `src/`. Gate: every operation × every
-  documented status of `/_openapi.json` hit by a scenario. Line
+  documented status of `/_openapi.json` hit by a scenario. Every service
+  runs the contract test suite of `@funduslabs/testing` (its `contract/`
+  features and `checkContractCoverage`). Line
   coverage (`NODE_V8_COVERAGE` + `c8`) is reported, not a gate. Time-based
   behaviour uses durations from `fundus.config.yaml`, never a test clock.
 - **Code.**

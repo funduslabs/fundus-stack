@@ -76,7 +76,12 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "public",
-    "x-fundus-events": ["session.created", "sign_in.failed"],
+    "x-fundus-events": [
+      "session.created",
+      "sign_in.failed",
+      "operator_session.created",
+      "operator_sign_in.failed",
+    ],
   },
 });
 

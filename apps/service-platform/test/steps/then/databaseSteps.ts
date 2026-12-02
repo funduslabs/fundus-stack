@@ -1,7 +1,8 @@
 /**
  * @file `Then` steps that inspect PostgreSQL (ADR G-0013 §3.8): the schema
- * the service migrated, its roles, row-level security, composite keys and
- * the outbox, and that tokens are stored hashed.
+ * the service migrated, its roles, the outbox under row-level security, and
+ * that tokens are stored hashed. Row-level security and composite keys of
+ * every tenant table are checked by the contract features.
  */
 import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@funduslabs/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
@@ -53,69 +54,12 @@ Then(
   },
 );
 
-Then(
-  "the application role is no superuser and cannot bypass row-level security",
-  async function (this: PlatformWorld) {
-    const [role] = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<{ superuser: boolean; bypassRls: boolean }[]>`
-        select rolsuper as superuser, rolbypassrls as "bypassRls" from pg_roles
-        where rolname = ${this.environment.postgres.application.user}`,
-    );
-    deepStrictEqual(role, { superuser: false, bypassRls: false });
-  },
-);
-
 Then("the application role cannot read the migration records", async function (this: PlatformWorld) {
   await rejects(
     useDatabase(applicationUrl(this), (sql) => sql`select * from platform.__drizzle_migrations`),
     /permission denied/u,
   );
 });
-
-Then(
-  "every table with a tenant_id column forces row-level security with the policy {string}",
-  async function (this: PlatformWorld, policy: string) {
-    const tables = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<{ name: string; enabled: boolean; forced: boolean; policies: string[] }[]>`
-          select c.relname as name, c.relrowsecurity as enabled, c.relforcerowsecurity as forced,
-            array(select polname::text from pg_policy where polrelid = c.oid) as policies
-          from pg_class c join pg_namespace n on n.oid = c.relnamespace
-          where n.nspname = 'platform' and c.relkind = 'r'
-            and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'tenant_id')`,
-    );
-    ok(tables.length > 0, "No table has a tenant_id column.");
-    for (const table of tables) {
-      ok(table.enabled && table.forced, `${table.name} does not force row-level security.`);
-      ok(table.policies.includes(policy), `${table.name} has no policy ${policy}.`);
-    }
-  },
-);
-
-Then(
-  "every primary and unique key of a table with a tenant_id column starts with tenant_id",
-  async function (this: PlatformWorld) {
-    const keys = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<{ table: string; key: string; firstColumn: string }[]>`
-          select c.relname as table, i.relname as key, a.attname as "firstColumn"
-          from pg_index x
-          join pg_class c on c.oid = x.indrelid
-          join pg_class i on i.oid = x.indexrelid
-          join pg_namespace n on n.oid = c.relnamespace
-          join pg_attribute a on a.attrelid = c.oid and a.attnum = x.indkey[0]
-          where n.nspname = 'platform' and (x.indisprimary or x.indisunique)
-            and exists (select 1 from pg_attribute t where t.attrelid = c.oid and t.attname = 'tenant_id')`,
-    );
-    ok(keys.length > 0, "No key of a tenant table was found.");
-    for (const key of keys)
-      equal(key.firstColumn, "tenant_id", `${key.table}.${key.key} does not start with tenant_id.`);
-  },
-);
 
 Then(
   "a transaction of tenant {string} sees {int} outbox message(s) of tenant {string}",

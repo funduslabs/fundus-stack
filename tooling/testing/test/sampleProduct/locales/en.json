@@ -1,0 +1,4 @@
+{
+  "notebooks": { "title": "Notebooks", "create": "New notebook", "empty": "No notebooks yet." },
+  "errors": { "notFound": "This notebook does not exist." }
+}

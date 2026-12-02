@@ -47,6 +47,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [],
+    "x-fundus-events": [],
     "x-fundus-permission": "public",
   },
 });

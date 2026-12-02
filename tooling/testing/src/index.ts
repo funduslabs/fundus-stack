@@ -4,7 +4,8 @@
  * process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, the API coverage gate, and the fake
- * platform a product's features run against, with its steps.
+ * platform a product's features run against, with its steps, and the
+ * contract test suite every service runs (ADR G-0011 §12).
  */
 export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
 export { createApiCallRecorder } from "./apiCoverage/createApiCallRecorder.ts";
@@ -87,6 +88,17 @@ export type { MailMessage } from "./interfaces/MailMessage.ts";
 export type { MailSearchInput } from "./mailpit/interfaces/MailSearchInput.ts";
 export type { MailpitSummary } from "./mailpit/interfaces/MailpitSummary.ts";
 
+export { checkContractCoverage } from "./contract/checkContractCoverage.ts";
+export type { ContractCoverage } from "./contract/interfaces/ContractCoverage.ts";
+export type { ContractCoverageInput } from "./contract/interfaces/ContractCoverageInput.ts";
+export type { ContractDatabase } from "./contract/interfaces/ContractDatabase.ts";
+export type { ContractModules } from "./contract/interfaces/ContractModules.ts";
+export type { ContractOutbox } from "./contract/interfaces/ContractOutbox.ts";
+export type { ContractService } from "./contract/interfaces/ContractService.ts";
+export type { ContractStepsInput } from "./contract/interfaces/ContractStepsInput.ts";
+export type { ContractWebhookEndpoint } from "./contract/interfaces/ContractWebhookEndpoint.ts";
+
+export { defineContractSteps } from "./steps/defineContractSteps.ts";
 export { defineFakePlatformSteps } from "./steps/defineFakePlatformSteps.ts";
 export { defineResponseSteps } from "./steps/defineResponseSteps.ts";
 export type { FakePlatformStepsInput } from "./interfaces/FakePlatformStepsInput.ts";

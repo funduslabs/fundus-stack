@@ -89,7 +89,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "public",
-    "x-fundus-events": ["mfa_factor.created"],
+    "x-fundus-events": ["mfa_factor.created", "operator_mfa_factor.created"],
   },
 });
 

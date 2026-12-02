@@ -1,0 +1,4 @@
+import { fileURLToPath } from "node:url";
+
+/** `tooling/testing/coverage/` (git-ignored): the saved OpenAPI document of the sample product and the contract records. */
+export const coverageDirectory = fileURLToPath(new URL("../../coverage", import.meta.url));
