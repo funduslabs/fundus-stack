@@ -5,21 +5,21 @@ secrets are encrypted with a key ring, external secrets are kept only as
 references and resolved at runtime, and logs never show a secret
 ([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md)).
 
-| Export                  | Purpose                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `keyRingSchema`         | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                     |
-| `createKeyRing`         | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                         |
-| `generateDataKey`       | A new data key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                     |
-| `encryptSecret`         | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                 |
-| `decryptSecret`         | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed` |
-| `needsReEncryption`     | Whether a ciphertext uses a key other than the active one                                                      |
-| `reEncryptSecret`       | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                     |
-| `parseSecretReference`  | `vault://<mount>/<path>#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else      |
-| `formatSecretReference` | A `SecretReference` back to its text                                                                           |
-| `secretReferenceSchema` | zod schema for a reference in configuration or API input                                                       |
-| `SecretProvider`        | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease  |
-| `createSecretResolver`  | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                            |
-| `redactSecrets`         | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`      |
+| Export                  | Purpose                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `keyRingSchema`         | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                              |
+| `createKeyRing`         | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                  |
+| `generateDataKey`       | A new data key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                              |
+| `encryptSecret`         | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                          |
+| `decryptSecret`         | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`          |
+| `needsReEncryption`     | Whether a ciphertext uses a key other than the active one                                                               |
+| `reEncryptSecret`       | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                              |
+| `parseSecretReference`  | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else |
+| `formatSecretReference` | A `SecretReference` back to its text                                                                                    |
+| `secretReferenceSchema` | zod schema for a reference in configuration or API input                                                                |
+| `SecretProvider`        | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease           |
+| `createSecretResolver`  | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                     |
+| `redactSecrets`         | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`               |
 
 ## Key ring and encryption
 
@@ -69,7 +69,8 @@ Rotate a key long before it has encrypted 2³² values (random IVs).
 
 Configuration and records hold references, never values. A `SecretProvider`
 per scheme resolves them at runtime (Vault and Azure Key Vault providers are
-separate modules).
+separate modules, e.g. [`@funduslabs/secrets-vault`](../secrets-vault/README.md)).
+A Vault reference may pin a KV v2 version: `vault://secret/mcp/github?version=3#token`.
 
 ```ts
 const resolver = createSecretResolver([vaultProvider, azureKeyVaultProvider]);

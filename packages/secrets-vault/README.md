@@ -1,0 +1,125 @@
+# @funduslabs/secrets-vault
+
+The HashiCorp Vault provider of
+[`@funduslabs/secrets`](../secrets/README.md): resolves `vault://`
+references at runtime over Vault's HTTP API, so security teams keep secrets
+in their own Vault and nothing is copied into a deployable's configuration
+([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md#amendment-the-vault-provider)).
+
+| Export                      | Purpose                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `vaultConfigSchema`         | zod schema of one Vault in `fundus.config.yaml`; parses to a `VaultConfig`               |
+| `createVaultSecretProvider` | The `SecretProvider` of `vault://` plus `readDynamicSecret`, `renewLease`, `revokeLease` |
+| `VaultSecretProvider`       | Its type                                                                                 |
+| `VaultConfig`               | Address, namespace, auth, tenants, mounts, `cacheTtl`, `timeout`                         |
+| `VaultAuthConfig`           | `token`, `approle` (`roleId`, `secretId`) or `kubernetes` (`role`, `jwtFile`)            |
+| `VaultMountConfig`          | `kind: kv \| dynamic`, optional `pathPrefix` with `{tenantId}`                           |
+| `DynamicSecret`             | Every field of a dynamic secret and its `VaultLease` (`id`, `renewable`, `expiresAt`)    |
+| `DynamicSecretPath`         | `{ mount, path }` of a dynamic secret, e.g. `database`, `creds/readonly`                 |
+| `RenewLeaseInput`           | `{ leaseId, increment? }`, increment in milliseconds                                     |
+| `RevokeLeaseInput`          | `{ leaseId }`                                                                            |
+
+## Configuration
+
+```yaml
+gateway:
+  vault:
+    address: https://vault.example.com:8200
+    namespace: platform # Vault Enterprise only
+    auth:
+      method: approle # or token, kubernetes
+      roleId: ${env:VAULT_ROLE_ID}
+      secretId: ${file:/run/secrets/vault-secret-id}
+    tenants: "*" # or a list of tenant ids
+    mounts:
+      secret: { kind: kv, pathPrefix: "fundus/{tenantId}/" }
+      database: { kind: dynamic }
+    cacheTtl: 30s # KV values; 0s turns the cache off
+    timeout: 10s
+```
+
+```ts
+const schema = z.object({ vault: vaultConfigSchema });
+const config = loadFundusConfig({ schema, section: "gateway" });
+const vault = createVaultSecretProvider(config.vault);
+const resolver = createSecretResolver([vault]);
+```
+
+- **Auth.** `token` uses the token as it is (renew it outside, or prefer
+  the others). `approle` logs in at `auth/<mount>/login` (`mount` defaults
+  to `approle`). `kubernetes` reads the service account token from
+  `jwtFile` (default
+  `/var/run/secrets/kubernetes.io/serviceaccount/token`) at every login.
+  The provider logs in again after 80 % of the token's lifetime, and once
+  more when Vault answers `403`.
+- **Only listed mounts are read.** A mount is `kv` (KV version 2) or
+  `dynamic` (an engine that issues leased secrets on `GET`, such as
+  `database` or `aws`).
+- **Tenants.** `tenants` names who may use this Vault. A `pathPrefix` such
+  as `fundus/{tenantId}/` limits each tenant to its own paths. Both are
+  checked before Vault is called, also for lease renewals and revocations.
+- **Transport.** HTTPS, or plain HTTP to `localhost` only (a Vault agent).
+  Redirects are refused, so the token never goes to another host; point
+  `address` at the active node or a load balancer that forwards.
+
+## KV v2
+
+```ts
+await resolver.resolve("vault://secret/fundus/ten_a/github#token", { tenantId: "ten_a" });
+// { value: "…", version: "4" }
+await resolver.resolve("vault://secret/fundus/ten_a/github?version=3#token", { tenantId: "ten_a" });
+```
+
+Values are kept in memory for `cacheTtl` per tenant, path and version, so
+a rotated secret shows up after at most that long.
+
+## Dynamic secrets
+
+Every read of a dynamic mount issues a **new** secret with its own lease.
+The caller decides how long it lives, for example per session or per
+call, and renews or revokes it:
+
+```ts
+const { data, lease } = await vault.readDynamicSecret(
+  { mount: "database", path: "creds/readonly" },
+  { tenantId },
+);
+// data.username and data.password belong to the same lease
+await vault.renewLease({ leaseId: lease.id, increment: 15 * 60_000 }, { tenantId });
+await vault.revokeLease({ leaseId: lease.id }, { tenantId });
+```
+
+`resolver.resolve("vault://database/creds/readonly#password", …)` works
+too and returns the `lease` with the value, but each call issues another
+secret: read a username and password pair with `readDynamicSecret`, never
+with two `resolve` calls. Nothing renews or revokes leases in the
+background; a lease the caller forgets ends at its TTL.
+
+The Vault policy needs `read` on the paths and `update` on
+`sys/leases/renew` and `sys/leases/revoke`.
+
+## Errors
+
+| Code                          | Status | When                                                                     |
+| ----------------------------- | ------ | ------------------------------------------------------------------------ |
+| `invalid_secret_reference`    | 400    | Malformed reference or path, or a version on a dynamic mount             |
+| `secret_forbidden`            | 403    | Tenant, mount or prefix not allowed, or Vault's policy refuses           |
+| `secret_not_found`            | 404    | No secret (or no such version) at the path                               |
+| `secret_field_missing`        | 404    | The secret has no such field (a dynamic secret's lease is revoked first) |
+| `secret_lease_invalid`        | 400    | Malformed lease id                                                       |
+| `secret_lease_invalid`        | 409    | Vault cannot renew the lease (revoked, expired, not renewable)           |
+| `secret_provider_auth_failed` | 502    | The login was refused or the Kubernetes token file is unreadable         |
+| `secret_provider_rejected`    | 502    | Vault rejected the request or answered unexpectedly                      |
+| `secret_provider_unavailable` | 503    | Vault unreachable, timed out, sealed or failing                          |
+
+Messages name the reference, or a lease by its path without the id. Vault's
+own error text, secret values and credentials never appear, and the
+provider logs nothing.
+
+## Tests
+
+`pnpm test` runs the tests against a fake Vault. `pnpm test:features` runs
+`*.containers.test.ts` against Vault in dev mode and PostgreSQL
+(`startVault`, `startPostgres` of `@funduslabs/testing`): KV reads,
+version pinning, caching, AppRole and token auth, and database credentials
+with renew and revoke.

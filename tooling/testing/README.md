@@ -7,6 +7,7 @@ A development package: services use it in `test/`, never in `src/`.
 | Export                                                         | Purpose                                                                                     |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `startPostgres`, `startSpiceDb`, `startValkey`, `startMailpit` | Containers with `GenericContainer`; images pinned in `containerImages`                      |
+| `startVault`                                                   | HashiCorp Vault in dev mode (KV v2 at `secret/`, root token in the endpoint)                |
 | `createServiceDatabase`                                        | A database with its owner role and an application role without `BYPASSRLS`                  |
 | `queryAsTenant`, `useDatabase`, `postgresUrl`                  | Queries as the application role in a tenant transaction, one-off connections, URLs          |
 | `startServiceProcess`, `stopProcess`                           | The service from its build output, with V8 coverage and source maps, live on `/health/live` |
