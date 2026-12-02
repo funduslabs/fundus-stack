@@ -4,7 +4,7 @@ import {
   type AuthMethod,
   type AuthProvider,
   definePolicy,
-  hasPasswordLogin,
+  emailCodeMethod,
   requireSession,
   type Session,
   ssoMethods,
@@ -42,19 +42,27 @@ describe("definePolicy", () => {
 describe("auth methods", () => {
   const methods: AuthMethod[] = [
     { type: "oidc", id: "entra", label: "Microsoft Entra ID" },
-    { type: "password" },
+    { type: "saml", id: "okta", label: "Okta" },
+    { type: "email-code", breakGlassOnly: true },
   ];
 
-  it("splits SSO and password methods", () => {
-    expect(ssoMethods(methods).map((m) => m.id)).toEqual(["entra"]);
-    expect(hasPasswordLogin(methods)).toBe(true);
+  it("splits SSO methods and the email code", () => {
+    expect(ssoMethods(methods).map((m) => m.id)).toEqual(["entra", "okta"]);
+    expect(emailCodeMethod(methods)).toEqual({ type: "email-code", breakGlassOnly: true });
+  });
+
+  it("has no email code for SSO-only lists", () => {
+    expect(emailCodeMethod(methods.slice(0, 2))).toBeUndefined();
+    expect(ssoMethods([{ type: "email-code" }])).toEqual([]);
   });
 });
 
 function session(expiresAt: string): Session {
   return {
     id: "ses_1",
-    authMethod: "password",
+    authMethod: "email-code",
+    mfa: false,
+    authenticatedAt: "2026-01-01T00:00:00Z",
     issuedAt: "2026-01-01T00:00:00Z",
     expiresAt,
     principal: { id: "usr_1", kind: "user", tenantId: "acme", roles: [] },
@@ -64,9 +72,6 @@ function session(expiresAt: string): Session {
 function provider(value: Session | null): AuthProvider {
   return {
     getSession: async () => value,
-    signInWithPassword: async () => {
-      throw new Error("not used");
-    },
     beginSso: async () => ({ redirectUrl: "" }),
     signOut: async () => {},
   };
