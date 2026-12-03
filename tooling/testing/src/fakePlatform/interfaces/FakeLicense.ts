@@ -12,4 +12,6 @@ export interface FakeLicense {
   readonly createdAt: string;
   /** When it last changed (RFC 3339). */
   updatedAt: string;
+  /** When it was set to `expired` (RFC 3339); `null` otherwise. */
+  expiredAt: string | null;
 }

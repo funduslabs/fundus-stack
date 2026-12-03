@@ -140,6 +140,16 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the response lists 1 resource
     And the response has the value "/data/0/attributes/endsAt"
 
+  Scenario: An expired license names when it expired and keeps no data after it
+    Given the license of "acme" is now expired
+    When the product calls GET "/api/platform/v1/organization/licenses" on the platform for "acme"
+    Then the response status is 200
+    And the response has the value "/data/0/attributes/expiredAt"
+    And the response has the value "/data/0/attributes/dataRetainedUntil"
+    When the license of "acme" is now active
+    And the product calls GET "/api/platform/v1/organization/licenses" on the platform for "acme"
+    Then the response value "/data/0/attributes/dataRetainedUntil" is "null"
+
   Scenario: Two tenants claiming one resource at the same time cannot both win
     When the products of "acme" and "globex" claim "notes/notebook:nbk_race" at the same time
     Then exactly one of the last two responses is 204
