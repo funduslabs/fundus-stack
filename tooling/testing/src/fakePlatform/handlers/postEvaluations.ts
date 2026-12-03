@@ -7,7 +7,10 @@ import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
-import { readJsonBody } from "../services/readJsonBody.ts";
+import { assertJsonContentType } from "../services/assertJsonContentType.ts";
+import { parseJsonObject } from "../services/parseJsonObject.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
+import { readBody } from "../services/readBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
 /** Most checks of one evaluation. */
@@ -29,7 +32,10 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
 export async function postEvaluations(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
-  const body = await readJsonBody(input.request);
+  readAuthzQuery(input.url, []);
+  const text = await readBody(input.request);
+  assertJsonContentType(input.request, text);
+  const body = parseJsonObject(text);
   const items = body["items"];
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
     throw new FundusError("invalid_request", `items must hold 1 to ${MAX_CHECKS} checks.`, {

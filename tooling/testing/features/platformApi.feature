@@ -89,6 +89,66 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 400
     And the response value "/errors/0/source/pointer" is "/updates/0/relationship/resource"
 
+  Scenario: A wildcard in a filter, a delete, a lookup or one update of a batch is refused
+    Given the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_w#reader@user:*" exists
+    Then SpiceDB has the relationship "notes/notebook:nbk_w#reader@user:*"
+    When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[subject]=user:*" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[subject]"
+    And SpiceDB has the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}"
+    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view&filter[subject]=user:*" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[subject]"
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [
+        {"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "owner", "subject": "user:{alice}"}},
+        {"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "reader", "subject": "service_account:*"}}
+      ]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/source/pointer" is "/updates/1/relationship/subject"
+    And SpiceDB has no relationship "notes/notebook:nbk_w#owner@user:{alice}"
+
+  Scenario: A repeated query parameter counts with its last value, as on the platform
+    Given the relationship "notes/notebook:nbk_r#tenant@tenant:{acme}" exists
+    When the product calls GET "/api/platform/v1/authz/relationships?filter[subject]=user:{alice}&filter[subject]=user:*" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[subject]"
+    When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[subject]=tenant:{acme}&filter[subject]=user:*" on the platform for "acme"
+    Then the response status is 400
+    And SpiceDB has the relationship "notes/notebook:nbk_r#tenant@tenant:{acme}"
+
+  Scenario: The authorisation API refuses what its API document does not declare
+    Given the relationship "notes/notebook:nbk_u#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_u#owner@user:{alice}" exists
+    When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[resourceID]=nbk_u&filter[relation]=owner" on the platform for "acme"
+    Then the response status is 400
+    And the response content type is "application/json"
+    And the response value "/errors/0/code" is "invalid_request"
+    And the response value "/errors/0/source/parameter" is "filter[resourceID]"
+    And SpiceDB has the relationship "notes/notebook:nbk_u#owner@user:{alice}"
+    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=Notes&filter[permission]=view&filter[subject]=user:{alice}" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[type]"
+    When the product calls GET "/api/platform/v1/authz/relationships?filter[resourceType]=Notes" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[resourceType]"
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform as "text/plain" for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}"}}]}
+      """
+    Then the response status is 415
+    And the response value "/errors/0/source/header" is "Content-Type"
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}", "expiresAt": "tomorrow"}}]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/expiresAt"
+    And SpiceDB has no relationship "notes/notebook:nbk_u#reader@user:{bob}"
+
   Scenario: The product reads only relationships of its namespace and tenant
     Given the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}" exists
     And the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists

@@ -2,6 +2,7 @@ import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { formatRelationship } from "../mappers/formatRelationship.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { toRelationshipObject } from "../mappers/toRelationshipObject.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { pageOf } from "../services/pageOf.ts";
@@ -18,15 +19,23 @@ import { sendJson } from "../services/sendJson.ts";
 export async function getRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
+  const url = readAuthzQuery(input.url, [
+    "filter[resourceType]",
+    "filter[resourceId]",
+    "filter[relation]",
+    "filter[subject]",
+    "page[size]",
+    "page[after]",
+  ]);
   const relationships = await askSpiceDb(() =>
     readTenantRelationships({
       state: input.state,
       tenantId: caller.tenantId,
-      query: input.url.searchParams,
+      query: url.searchParams,
       consistency,
     }),
   );
-  const page = pageOf({ items: relationships, keyOf: formatRelationship, url: input.url });
+  const page = pageOf({ items: relationships, keyOf: formatRelationship, url });
   sendJson(input.response, {
     status: 200,
     contentType: "application/json",

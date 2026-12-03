@@ -56,6 +56,9 @@ export async function routeFakeRequest(input: FakeRequest): Promise<void> {
       input.response.destroy();
       return;
     }
-    sendError(input.response, error);
+    // The authorisation API answers its errors as plain JSON, like its documents (G-0012 §6).
+    sendError(input.response, error, {
+      contentType: input.url.pathname.startsWith(`${PLATFORM_API}/authz/`) ? "application/json" : undefined,
+    });
   }
 }
