@@ -1,3 +1,5 @@
+// oxlint-disable-next-line import/no-unassigned-import -- sets the nonce before any module adds a style element
+import "./cspNonce.ts";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet
 import "@fontsource-variable/inter";
 // oxlint-disable-next-line import/no-unassigned-import -- font stylesheet

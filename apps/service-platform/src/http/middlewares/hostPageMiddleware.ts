@@ -29,21 +29,32 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Content Security Policy of the host page (ADR G-0016 §3.3): scripts,
- * styles and connections of the tenant origin only, no frames, no plugins.
+ * Placeholder in the host's `index.html` that each answer replaces with a
+ * fresh nonce. The host hands the nonce to the style elements its libraries
+ * add at runtime (Radix's scroll lock); see `cspNonce.ts` of module-platform.
  */
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+const NONCE_PLACEHOLDER = /__FUNDUS_CSP_NONCE__/gu;
+
+/**
+ * Content Security Policy of the host page (ADR G-0016 §3.3, G-0017): scripts,
+ * styles and connections of the tenant origin only, no frames, no plugins.
+ * Style elements made at runtime need the page's nonce; inline style
+ * attributes stay blocked.
+ */
+function contentSecurityPolicyOf(nonce: string): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    `style-src 'self' 'nonce-${nonce}'`,
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
 
 /** Headers of every answer of the host. */
 const SECURITY_HEADERS = {
@@ -69,7 +80,7 @@ function hostDirectoryOf(): string | undefined {
  * it answers `GET` and `HEAD` of every path outside the API, module assets
  * and the service's endpoints with a file of the host's build other than
  * HTML (files below `/static/` cached for good, as their names carry a
- * hash) or else `index.html` with the Content Security Policy, so the
+ * hash) or else `index.html` with a fresh nonce and the Content Security Policy, so the
  * host's router handles the path (`/notes/releases/v1.2` included). A
  * missing file with an extension below `/static/`, and every request when
  * the service has no host build, goes on to the routes.
@@ -99,10 +110,12 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
   // A missing file of the build is not found; every other path, `/static/reports` of a
   // product `static` too, is a page of the router.
   if (path.startsWith("/static/") && extension !== undefined) return next();
-  return answer(method, await readFile(join(directory, "index.html")), {
+  const nonce = createOpaqueToken();
+  const page = (await readFile(join(directory, "index.html"), "utf8")).replace(NONCE_PLACEHOLDER, nonce);
+  return answer(method, Buffer.from(page), {
     "content-type": CONTENT_TYPES["html"] ?? "text/html",
     "cache-control": "no-store",
-    "content-security-policy": CONTENT_SECURITY_POLICY,
+    "content-security-policy": contentSecurityPolicyOf(nonce),
     ...browserCookieFor(context.request),
   });
 };

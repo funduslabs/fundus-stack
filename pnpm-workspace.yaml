@@ -86,3 +86,9 @@ catalog:
   vitest: ^5.1.2
   yaml: ^2.9.1
   zod: ^4.6.7
+
+# sonner injects its CSS as a <style> element at import, which the host
+# page's Content Security Policy (style-src without 'unsafe-inline') blocks.
+# The host loads the same CSS from sonner/dist/styles.css instead.
+patchedDependencies:
+  sonner@2.0.8: patches/sonner@2.0.8.patch

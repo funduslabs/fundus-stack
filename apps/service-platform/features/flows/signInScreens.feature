@@ -22,6 +22,7 @@ Feature: Sign-in, consent and invitation screens in a real browser
     Given I remember a PKCE verifier as "v"
     When "bob" opens "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=first&resource={acmeOrigin}/api/notes/mcp/sales" of tenant "acme" in a real browser
     Then the real browser shows the heading "Sign in to Fundus"
+    And the real browser reported no Content Security Policy violation
     When "bob" signs in with the code from the email in the real browser
     Then the real browser shows the heading "Allow Claude to act as you in Notes?"
     And the real browser shows "127.0.0.1:7777"
