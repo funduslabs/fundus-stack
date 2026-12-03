@@ -3,8 +3,10 @@ Feature: The host page on the tenant origin
   origin every `GET` outside the API, module assets and the service's
   endpoints answers a file of the host's build or, for a path without an
   extension, its page with a Content Security Policy that allows scripts,
-  styles and connections of the tenant origin only (ADR G-0016 §3.3). The
-  router of the host handles the path. The API keeps its JSON answers.
+  styles and connections of the tenant origin only (ADR G-0016 §3.3). Style
+  elements that libraries add at runtime need the nonce the page carries; a
+  fresh one for every answer. The router of the host handles the path. The
+  API keeps its JSON answers.
 
   Background:
     Given a tenant "acme"
@@ -14,8 +16,16 @@ Feature: The host page on the tenant origin
     Then the response status is 200
     And the response content type is "text/html"
     And the response header "cache-control" is "no-store"
-    And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    And the response header "content-security-policy" matches "^default-src 'self'; script-src 'self'; style-src 'self' 'nonce-[\w-]{43}'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'$"
+    And the page carries the style nonce of its Content Security Policy
     And the response header "x-content-type-options" is "nosniff"
+
+  Scenario: Every answer has its own nonce
+    When I send GET "/notes/notebooks" to tenant "acme"
+    Then I remember the response header "content-security-policy" as "first"
+    When I send GET "/notes/notebooks" to tenant "acme"
+    Then I remember the response header "content-security-policy" as "second"
+    And the value "first" differs from the value "second"
 
   Scenario: The page binds the browser before its first sign-in request
     When I send GET "/sign-in" to tenant "acme"
@@ -29,7 +39,8 @@ Feature: The host page on the tenant origin
     When I send GET "/index.html" to tenant "acme"
     Then the response status is 200
     And the response content type is "text/html"
-    And the response header "content-security-policy" is "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    And the response header "content-security-policy" matches "^default-src 'self'; script-src 'self'; style-src 'self' 'nonce-[\w-]{43}'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'$"
+    And the page carries the style nonce of its Content Security Policy
 
   Scenario: A path with a dot is a page of the router
     When I send GET "/notes/releases/v1.2" to tenant "acme"

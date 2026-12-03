@@ -249,6 +249,11 @@ catalogs:
 
 pnpmfileChecksum: sha256-Xad2Dh6qHPzjroECE6PeTneHqRhLzLB0xVmRhxD8K+4=
 
+patchedDependencies:
+  sonner@2.0.8:
+    hash: 9b07b35a3cde09d14cb7bd8d48bfbe438b07a4127ed8a55223a333d8c47378a1
+    path: patches/sonner@2.0.8.patch
+
 importers:
 
   .:
@@ -342,7 +347,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       sonner:
         specifier: 'catalog:'
-        version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.0.8(patch_hash=9b07b35a3cde09d14cb7bd8d48bfbe438b07a4127ed8a55223a333d8c47378a1)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@funduslabs/build':
         specifier: workspace:*
@@ -1027,7 +1032,7 @@ importers:
         version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       sonner:
         specifier: 'catalog:'
-        version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.0.8(patch_hash=9b07b35a3cde09d14cb7bd8d48bfbe438b07a4127ed8a55223a333d8c47378a1)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
         version: 3.7.1
@@ -11682,7 +11687,7 @@ snapshots:
 
   smol-toml@1.9.1: {}
 
-  sonner@2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  sonner@2.0.8(patch_hash=9b07b35a3cde09d14cb7bd8d48bfbe438b07a4127ed8a55223a333d8c47378a1)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
