@@ -19,7 +19,9 @@ import type { FakePlatformState } from "./interfaces/FakePlatformState.ts";
 import type { FakePrincipal } from "./interfaces/FakePrincipal.ts";
 import type { IssuedToken } from "./interfaces/IssuedToken.ts";
 import { definitionsOf } from "./mappers/definitionsOf.ts";
+import { effectiveLicenseStatus } from "./mappers/effectiveLicenseStatus.ts";
 import { hasLicensedAccess } from "./mappers/hasLicensedAccess.ts";
+import { licenseExpiryOf } from "./mappers/licenseExpiryOf.ts";
 import { spiceDbPermissionOf } from "./mappers/spiceDbPermissionOf.ts";
 import { createFakeSigner } from "./services/createFakeSigner.ts";
 import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";
@@ -126,11 +128,14 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
     const now = new Date().toISOString();
+    const expiredAt =
+      status !== "expired" ? null : tenant.license?.status === "expired" ? tenant.license.expiredAt : now;
     if (tenant.license === undefined) {
-      tenant.license = { id: createId("lic"), status, createdAt: now, updatedAt: now };
+      tenant.license = { id: createId("lic"), status, createdAt: now, updatedAt: now, expiredAt };
     } else {
       tenant.license.status = status;
       tenant.license.updatedAt = now;
+      tenant.license.expiredAt = expiredAt;
     }
     await writeRelationships(state, {
       updates: [
@@ -168,6 +173,17 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       return { tenantId };
     },
     setLicenseStatus,
+    licenseOf: (tenantId) => {
+      const license = state.tenants.get(tenantId)?.license;
+      if (license === undefined) return undefined;
+      const expiredAt = licenseExpiryOf(license);
+      return {
+        id: license.id,
+        status: effectiveLicenseStatus(license),
+        expiredAt,
+        dataRetainedUntil: expiredAt,
+      };
+    },
     addPrincipal: async (principalInput) => {
       if (!state.tenants.has(principalInput.tenantId))
         throw new Error(`No organization ${principalInput.tenantId}.`);

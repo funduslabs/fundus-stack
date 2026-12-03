@@ -1,6 +1,7 @@
 import type { Relationship } from "@funduslabs/authz";
 import type { SpiceDbEndpoint } from "../../interfaces/SpiceDbEndpoint.ts";
 import type { FakeLicenseStatus } from "./FakeLicenseStatus.ts";
+import type { FakeLicenseSummary } from "./FakeLicenseSummary.ts";
 import type { FakeOrganization } from "./FakeOrganization.ts";
 import type { FakePermissionGrant } from "./FakePermissionGrant.ts";
 import type { FakePrincipal } from "./FakePrincipal.ts";
@@ -33,6 +34,8 @@ export interface FakePlatform {
   readonly addOrganization: (license?: FakeLicenseStatus) => Promise<FakeOrganization>;
   /** Changes the status of an organisation's license, creating it if needed. */
   readonly setLicenseStatus: (tenantId: string, status: FakeLicenseStatus) => Promise<void>;
+  /** An organisation's license of the product as the platform reports it now, or `undefined` without one. */
+  readonly licenseOf: (tenantId: string) => FakeLicenseSummary | undefined;
   /** Creates a user or service account of an organisation, with a token for the proxy. */
   readonly addPrincipal: (input: FakePrincipalInput) => Promise<FakePrincipal>;
   /** Gives a principal a tenant-wide permission (`<namespace>.<name>`), directly. */
