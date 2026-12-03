@@ -17,8 +17,12 @@ export function parseConsistency(header: string | string[] | undefined): Consist
   if (value.startsWith(AT_LEAST_AS_FRESH) && value.length > AT_LEAST_AS_FRESH.length) {
     return { kind: "atLeastAsFresh", zedToken: value.slice(AT_LEAST_AS_FRESH.length) };
   }
-  throw new FundusError("bad_request", "Fundus-Consistency must be full or at-least-as-fresh=<ZedToken>.", {
-    status: 400,
-    details: { source: { header: "Fundus-Consistency" } },
-  });
+  throw new FundusError(
+    "invalid_request",
+    "Fundus-Consistency must be full or at-least-as-fresh=<ZedToken>.",
+    {
+      status: 400,
+      details: { source: { header: "Fundus-Consistency" } },
+    },
+  );
 }

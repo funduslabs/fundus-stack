@@ -22,7 +22,7 @@ const BATCH_SIZE = 1000;
 export async function deleteRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   if (input.url.searchParams.get("filter[resourceType]") === null) {
-    throw new FundusError("bad_request", "filter[resourceType] is required.", {
+    throw new FundusError("invalid_request", "filter[resourceType] is required.", {
       status: 400,
       details: { source: { parameter: "filter[resourceType]" } },
     });

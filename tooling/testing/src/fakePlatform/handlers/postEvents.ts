@@ -24,10 +24,14 @@ export async function postEvents(input: FakeRequest): Promise<void> {
   const parsed = eventsCreateDocumentSchema.safeParse(await readJsonBody(input.request));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new FundusError("bad_request", `The body is not an EventsCreateDocument: ${issue?.message ?? ""}`, {
-      status: 400,
-      details: { source: { pointer: `/${issue?.path.join("/") ?? ""}` } },
-    });
+    throw new FundusError(
+      "invalid_request",
+      `The body is not an EventsCreateDocument: ${issue?.message ?? ""}`,
+      {
+        status: 400,
+        details: { source: { pointer: `/${issue?.path.join("/") ?? ""}` } },
+      },
+    );
   }
   const { id, attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;

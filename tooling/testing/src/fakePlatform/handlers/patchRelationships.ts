@@ -48,7 +48,7 @@ export async function patchRelationships(input: FakeRequest): Promise<void> {
   const key = Array.isArray(header) ? header[0] : header;
   if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
     throw new FundusError(
-      "bad_request",
+      "invalid_request",
       `Idempotency-Key has at most ${MAX_IDEMPOTENCY_KEY_LENGTH} characters.`,
       {
         status: 400,
@@ -135,7 +135,7 @@ async function writeTenantRelationships(
         updates.filter((update) => update.operation === "delete").map((update) => update.relationship),
       );
       for (const key of joining) {
-        const resource = parseObjectReference(key, "/updates");
+        const resource = parseObjectReference(key, { pointer: "/updates" });
         const owners = await readRelationships(state, {
           filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
           consistency: { kind: "full" },
@@ -177,7 +177,7 @@ function parseJson(text: string): Record<string, unknown> {
     parsed = undefined;
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new FundusError("bad_request", "The body is not a JSON object.", { status: 400 });
+    throw new FundusError("invalid_request", "The body is not a JSON object.", { status: 400 });
   }
   return parsed as Record<string, unknown>;
 }
@@ -185,7 +185,7 @@ function parseJson(text: string): Record<string, unknown> {
 /** The updates of the body; `400` when they are not 1 to 1000 valid updates. */
 function toUpdates(value: unknown): RelationshipUpdate[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
-    throw new FundusError("bad_request", `updates must hold 1 to ${MAX_UPDATES} updates.`, {
+    throw new FundusError("invalid_request", `updates must hold 1 to ${MAX_UPDATES} updates.`, {
       status: 400,
       details: { source: { pointer: "/updates" } },
     });
@@ -208,17 +208,21 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
     return {
       operation: operation as RelationshipUpdate["operation"],
       relationship: {
-        resource: parseObjectReference(relationship["resource"], `/updates/${index}/relationship/resource`),
+        resource: parseObjectReference(relationship["resource"], {
+          pointer: `/updates/${index}/relationship/resource`,
+        }),
         relation,
-        subject: parseSubjectReference(relationship["subject"], `/updates/${index}/relationship/subject`),
+        subject: parseSubjectReference(relationship["subject"], {
+          pointer: `/updates/${index}/relationship/subject`,
+        }),
       },
     };
   });
 }
 
-/** `400` `bad_request` at a pointer. */
+/** `400` `invalid_request` at a pointer. */
 function invalid(pointer: string, detail: string): FundusError {
-  return new FundusError("bad_request", detail, { status: 400, details: { source: { pointer } } });
+  return new FundusError("invalid_request", detail, { status: 400, details: { source: { pointer } } });
 }
 
 /** `403` `permission_not_held`. */

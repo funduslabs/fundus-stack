@@ -20,7 +20,8 @@ export async function readTenantRelationships(
   const resourceId = query.get("filter[resourceId]");
   const relation = query.get("filter[relation]");
   const subjectText = query.get("filter[subject]");
-  const subject = subjectText === null ? undefined : parseSubjectReference(subjectText, "filter[subject]");
+  const subject =
+    subjectText === null ? undefined : parseSubjectReference(subjectText, { parameter: "filter[subject]" });
   const types =
     resourceType === null ? definitionsOf(state.manifest.schema, state.namespace) : [resourceType];
   const read: StoredRelationship[] = [];

@@ -62,6 +62,33 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 400
     And the response value "/errors/0/code" is "invalid_request"
 
+  Scenario: A wildcard subject is refused, as on the platform
+    Given the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}" exists
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "reader", "subject": "user:*"}}]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/code" is "invalid_request"
+    And the response value "/errors/0/title" is "Bad Request"
+    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/subject"
+    And SpiceDB has no relationship "notes/notebook:nbk_w#reader@user:*"
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
+      """
+      {"items": [{"resource": "notes/notebook:nbk_w", "permission": "view", "subject": "service_account:*"}]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/source/pointer" is "/items/0/subject"
+    When the product calls GET "/api/platform/v1/authz/relationships?filter[subject]=user:*" on the platform for "acme"
+    Then the response status is 400
+    And the response value "/errors/0/source/parameter" is "filter[subject]"
+    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+      """
+      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:*", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      """
+    Then the response status is 400
+    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/resource"
+
   Scenario: The product reads only relationships of its namespace and tenant
     Given the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}" exists
     And the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists

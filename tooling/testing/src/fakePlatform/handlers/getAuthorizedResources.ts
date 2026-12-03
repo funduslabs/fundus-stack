@@ -23,14 +23,15 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
   const resourceType = query.get("filter[type]");
   const permission = query.get("filter[permission]");
   if (resourceType === null || permission === null) {
-    throw new FundusError("bad_request", "filter[type] and filter[permission] are required.", {
+    throw new FundusError("invalid_request", "filter[type] and filter[permission] are required.", {
       status: 400,
     });
   }
   const named = query.get("filter[subject]");
-  const subject = named === null ? caller.subject : parseSubjectReference(named, "filter[subject]");
+  const subject =
+    named === null ? caller.subject : parseSubjectReference(named, { parameter: "filter[subject]" });
   if (subject === undefined) {
-    throw new FundusError("bad_request", "The product credential must name filter[subject].", {
+    throw new FundusError("invalid_request", "The product credential must name filter[subject].", {
       status: 400,
     });
   }
