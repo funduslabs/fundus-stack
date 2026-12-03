@@ -18,6 +18,25 @@ When(
 );
 
 When(
+  "the product calls {word} {string} on the platform as {string} for {string} with:",
+  async function (
+    this: FakePlatformWorld,
+    method: string,
+    path: string,
+    contentType: string,
+    organization: string,
+    body: string,
+  ) {
+    const token = await requestProductCredential({
+      fakePlatform: this.fakePlatform,
+      clientSecret: sampleClientSecret,
+      tenantId: interpolate(`{${organization}}`, this.values),
+    });
+    await callPlatform(this, { method, path, token, body, headers: { "content-type": contentType } });
+  },
+);
+
+When(
   "the product calls {word} {string} on the platform for {string}",
   async function (this: FakePlatformWorld, method: string, path: string, organization: string) {
     const token = await requestProductCredential({

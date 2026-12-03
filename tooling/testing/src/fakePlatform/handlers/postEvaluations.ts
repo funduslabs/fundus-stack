@@ -7,7 +7,10 @@ import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
-import { readJsonBody } from "../services/readJsonBody.ts";
+import { assertJsonContentType } from "../services/assertJsonContentType.ts";
+import { parseJsonObject } from "../services/parseJsonObject.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
+import { readBody } from "../services/readBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
 /** Most checks of one evaluation. */
@@ -29,10 +32,13 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
 export async function postEvaluations(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
-  const body = await readJsonBody(input.request);
+  readAuthzQuery(input.url, []);
+  const text = await readBody(input.request);
+  assertJsonContentType(input.request, text);
+  const body = parseJsonObject(text);
   const items = body["items"];
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
-    throw new FundusError("bad_request", `items must hold 1 to ${MAX_CHECKS} checks.`, {
+    throw new FundusError("invalid_request", `items must hold 1 to ${MAX_CHECKS} checks.`, {
       status: 400,
       details: { source: { pointer: "/items" } },
     });
@@ -41,7 +47,7 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
     const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
     const permission = record["permission"];
     if (typeof permission !== "string" || !PERMISSION_PATTERN.test(permission)) {
-      throw new FundusError("bad_request", "permission must be a permission name.", {
+      throw new FundusError("invalid_request", "permission must be a permission name.", {
         status: 400,
         details: { source: { pointer: `/items/${index}/permission` } },
       });
@@ -49,15 +55,15 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
     const subject: SubjectReference | undefined =
       record["subject"] === undefined
         ? caller.subject
-        : parseSubjectReference(record["subject"], `/items/${index}/subject`);
+        : parseSubjectReference(record["subject"], { pointer: `/items/${index}/subject` });
     if (subject === undefined) {
-      throw new FundusError("bad_request", "The product credential must name the subject.", {
+      throw new FundusError("invalid_request", "The product credential must name the subject.", {
         status: 400,
         details: { source: { pointer: `/items/${index}/subject` } },
       });
     }
     return {
-      resource: parseObjectReference(record["resource"], `/items/${index}/resource`),
+      resource: parseObjectReference(record["resource"], { pointer: `/items/${index}/resource` }),
       permission,
       subject,
     };

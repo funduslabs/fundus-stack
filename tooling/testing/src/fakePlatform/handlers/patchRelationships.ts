@@ -12,6 +12,9 @@ import { serializeWrite } from "../services/serializeWrite.ts";
 import { assertOwnNamespace } from "../services/assertOwnNamespace.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
+import { assertJsonContentType } from "../services/assertJsonContentType.ts";
+import { parseJsonObject } from "../services/parseJsonObject.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { readBody } from "../services/readBody.ts";
 
 /** Most updates of one batch. */
@@ -25,6 +28,9 @@ const OPERATIONS: ReadonlySet<string> = new Set(["touch", "create", "delete"]);
 
 /** A relation name. */
 const RELATION_PATTERN = /^[a-z0-9_]+$/u;
+
+/** An RFC 3339 timestamp with an offset, as `expiresAt` of the platform's `Relationship`. */
+const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/u;
 
 /**
  * `PATCH /api/platform/v1/authz/relationships` (ADR G-0012 §6.3, §6.5): the
@@ -43,12 +49,14 @@ const RELATION_PATTERN = /^[a-z0-9_]+$/u;
 export async function patchRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const { state } = input;
+  readAuthzQuery(input.url, []);
   const text = await readBody(input.request);
+  assertJsonContentType(input.request, text);
   const header = input.request.headers["idempotency-key"];
   const key = Array.isArray(header) ? header[0] : header;
   if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
     throw new FundusError(
-      "bad_request",
+      "invalid_request",
       `Idempotency-Key has at most ${MAX_IDEMPOTENCY_KEY_LENGTH} characters.`,
       {
         status: 400,
@@ -109,7 +117,7 @@ async function writeTenantRelationships(
 ): Promise<string> {
   const { state } = input;
   const { caller } = request;
-  const updates = toUpdates(parseJson(request.text)["updates"]);
+  const updates = toUpdates(parseJsonObject(request.text)["updates"]);
   assertOwnNamespace({
     namespace: state.namespace,
     types: updates.map((update) => update.relationship.resource.type),
@@ -135,7 +143,7 @@ async function writeTenantRelationships(
         updates.filter((update) => update.operation === "delete").map((update) => update.relationship),
       );
       for (const key of joining) {
-        const resource = parseObjectReference(key, "/updates");
+        const resource = parseObjectReference(key, { pointer: "/updates" });
         const owners = await readRelationships(state, {
           filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
           consistency: { kind: "full" },
@@ -168,24 +176,10 @@ async function writeTenantRelationships(
   );
 }
 
-/** A request body as a JSON object; `400` when it is not one. */
-function parseJson(text: string): Record<string, unknown> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    parsed = undefined;
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new FundusError("bad_request", "The body is not a JSON object.", { status: 400 });
-  }
-  return parsed as Record<string, unknown>;
-}
-
 /** The updates of the body; `400` when they are not 1 to 1000 valid updates. */
 function toUpdates(value: unknown): RelationshipUpdate[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
-    throw new FundusError("bad_request", `updates must hold 1 to ${MAX_UPDATES} updates.`, {
+    throw new FundusError("invalid_request", `updates must hold 1 to ${MAX_UPDATES} updates.`, {
       status: 400,
       details: { source: { pointer: "/updates" } },
     });
@@ -205,20 +199,37 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
     if (typeof relation !== "string" || !RELATION_PATTERN.test(relation)) {
       throw invalid(`/updates/${index}/relationship/relation`, "relation must be a relation name.");
     }
+    const expiresAt = relationship["expiresAt"];
+    if (
+      expiresAt !== undefined &&
+      (typeof expiresAt !== "string" ||
+        !TIMESTAMP_PATTERN.test(expiresAt) ||
+        Number.isNaN(Date.parse(expiresAt)))
+    ) {
+      // Like the platform, a valid expiry is accepted and not applied.
+      throw invalid(
+        `/updates/${index}/relationship/expiresAt`,
+        "expiresAt must be a timestamp with an offset.",
+      );
+    }
     return {
       operation: operation as RelationshipUpdate["operation"],
       relationship: {
-        resource: parseObjectReference(relationship["resource"], `/updates/${index}/relationship/resource`),
+        resource: parseObjectReference(relationship["resource"], {
+          pointer: `/updates/${index}/relationship/resource`,
+        }),
         relation,
-        subject: parseSubjectReference(relationship["subject"], `/updates/${index}/relationship/subject`),
+        subject: parseSubjectReference(relationship["subject"], {
+          pointer: `/updates/${index}/relationship/subject`,
+        }),
       },
     };
   });
 }
 
-/** `400` `bad_request` at a pointer. */
+/** `400` `invalid_request` at a pointer. */
 function invalid(pointer: string, detail: string): FundusError {
-  return new FundusError("bad_request", detail, { status: 400, details: { source: { pointer } } });
+  return new FundusError("invalid_request", detail, { status: 400, details: { source: { pointer } } });
 }
 
 /** `403` `permission_not_held`. */

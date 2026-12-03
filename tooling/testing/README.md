@@ -161,7 +161,17 @@ cannot claim one resource at once, and a resource's `tenant` link is
 deleted last (`409` while other relationships of it remain); both are
 stricter than the platform today. Relationship writes honour `Idempotency-Key`. Reads without
 `Fundus-Consistency` are fully consistent (the platform minimizes latency),
-so a scenario sees what it just wrote. Errors the fake
+so a scenario sees what it just wrote. As on the platform, a wildcard
+(`user:*`) is no object or subject reference a product may send: a
+relationship's `resource` or `subject`, a check's `resource` or `subject`,
+or `filter[subject]` with one is `400` `invalid_request` with the `source`
+at fault (the platform writes wildcards only for its own relations; the
+step `the relationship … exists` may still seed one). The authorisation
+API also refuses an undeclared query parameter, takes the last value of a
+repeated one, checks `filter[resourceType]`, `filter[type]`,
+`filter[permission]` and `expiresAt` against the platform's patterns,
+wants request bodies as `application/json` (`415`), and answers its errors
+as `application/json` with the reason phrase as `title`. Errors the fake
 platform answers itself carry the header `x-fundus-fake-platform-error`,
 and the steps leave them out of the product's API coverage. Credentials of
 an organisation removed by `reset` no longer work.

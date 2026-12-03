@@ -3,6 +3,8 @@ import { FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
+import { assertQueryPattern } from "../services/assertQueryPattern.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
@@ -19,19 +21,25 @@ import { sendJson } from "../services/sendJson.ts";
 export async function getAuthorizedResources(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
-  const query = input.url.searchParams;
-  const resourceType = query.get("filter[type]");
-  const permission = query.get("filter[permission]");
-  if (resourceType === null || permission === null) {
-    throw new FundusError("bad_request", "filter[type] and filter[permission] are required.", {
-      status: 400,
-    });
-  }
+  const url = readAuthzQuery(input.url, [
+    "filter[type]",
+    "filter[permission]",
+    "filter[subject]",
+    "page[size]",
+    "page[after]",
+  ]);
+  const query = url.searchParams;
+  assertQueryPattern(query, { name: "filter[type]", pattern: /^[a-z0-9_/]+$/u, required: true });
+  assertQueryPattern(query, { name: "filter[permission]", pattern: /^[a-z0-9_]+$/u, required: true });
+  const resourceType = query.get("filter[type]") ?? "";
+  const permission = query.get("filter[permission]") ?? "";
   const named = query.get("filter[subject]");
-  const subject = named === null ? caller.subject : parseSubjectReference(named, "filter[subject]");
+  const subject =
+    named === null ? caller.subject : parseSubjectReference(named, { parameter: "filter[subject]" });
   if (subject === undefined) {
-    throw new FundusError("bad_request", "The product credential must name filter[subject].", {
+    throw new FundusError("invalid_request", "The product credential must name filter[subject].", {
       status: 400,
+      details: { source: { parameter: "filter[subject]" } },
     });
   }
   const ids = await askSpiceDb(async () => {
@@ -51,7 +59,7 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
     });
     return found.filter((_id, index) => inTenant[index] === true);
   });
-  const page = pageOf({ items: ids, keyOf: (id) => id, url: input.url });
+  const page = pageOf({ items: ids, keyOf: (id) => id, url });
   sendJson(input.response, {
     status: 200,
     contentType: "application/json",

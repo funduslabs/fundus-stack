@@ -2,6 +2,7 @@ import { readRelationships, type StoredRelationship } from "@funduslabs/authz";
 import { definitionsOf } from "../mappers/definitionsOf.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import type { TenantRelationshipsInput } from "../interfaces/TenantRelationshipsInput.ts";
+import { assertQueryPattern } from "./assertQueryPattern.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { objectsInTenant } from "./objectsInTenant.ts";
 
@@ -15,12 +16,14 @@ export async function readTenantRelationships(
   input: TenantRelationshipsInput,
 ): Promise<StoredRelationship[]> {
   const { state, query } = input;
+  assertQueryPattern(query, { name: "filter[resourceType]", pattern: /^[a-z0-9_/]+$/u, required: false });
   const resourceType = query.get("filter[resourceType]");
   if (resourceType !== null) assertOwnNamespace({ namespace: state.namespace, types: [resourceType] });
   const resourceId = query.get("filter[resourceId]");
   const relation = query.get("filter[relation]");
   const subjectText = query.get("filter[subject]");
-  const subject = subjectText === null ? undefined : parseSubjectReference(subjectText, "filter[subject]");
+  const subject =
+    subjectText === null ? undefined : parseSubjectReference(subjectText, { parameter: "filter[subject]" });
   const types =
     resourceType === null ? definitionsOf(state.manifest.schema, state.namespace) : [resourceType];
   const read: StoredRelationship[] = [];

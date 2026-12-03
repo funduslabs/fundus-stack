@@ -1,14 +1,19 @@
-import type { Relationship } from "@funduslabs/authz";
+import type { Relationship, SubjectReference } from "@funduslabs/authz";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
 
 /** `<type>:<id>#<relation>@<subject>`. */
 const RELATIONSHIP_PATTERN = /^([^#@]+)#([a-z0-9_]+)@(.+)$/u;
 
+/** A wildcard subject, `<type>:*`. */
+const WILDCARD_PATTERN = /^([a-z0-9_/]+):\*$/u;
+
 /**
  * Reads `<resource>#<relation>@<subject>`
  * (`notes/notebook:nbk_1#tenant@tenant:ten_1`) into a relationship; fails
- * when it is not one.
+ * when it is not one. For steps that write or read SpiceDB directly, the
+ * subject may be a wildcard (`user:*`), as the platform writes for its own
+ * relations; a product's API calls cannot send one.
  */
 export function parseRelationship(text: string): Relationship {
   const match = RELATIONSHIP_PATTERN.exec(text);
@@ -16,8 +21,15 @@ export function parseRelationship(text: string): Relationship {
     throw new Error(`${text} is not <resource>#<relation>@<subject>.`);
   }
   return {
-    resource: parseObjectReference(match[1], "/relationship"),
+    resource: parseObjectReference(match[1], { pointer: "/relationship" }),
     relation: match[2],
-    subject: parseSubjectReference(match[3], "/relationship"),
+    subject: parseStepSubject(match[3]),
   };
+}
+
+/** A subject reference, or a wildcard. */
+function parseStepSubject(text: string): SubjectReference {
+  const wildcard = WILDCARD_PATTERN.exec(text);
+  if (wildcard?.[1] !== undefined) return { type: wildcard[1], id: "*" };
+  return parseSubjectReference(text, { pointer: "/relationship" });
 }

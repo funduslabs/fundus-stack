@@ -17,7 +17,7 @@ export function pageOf<T>(input: PageInput<T>): FakePage<T> {
   const sizeParameter = input.url.searchParams.get("page[size]");
   const size = sizeParameter === null ? DEFAULT_PAGE_SIZE : Number(sizeParameter);
   if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) {
-    throw new FundusError("bad_request", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`, {
+    throw new FundusError("invalid_request", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`, {
       status: 400,
       details: { source: { parameter: "page[size]" } },
     });

@@ -1,11 +1,15 @@
 import { writeRelationships } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { assertQueryPattern } from "../services/assertQueryPattern.ts";
+import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { assertTenantLinksDroppedLast } from "../services/assertTenantLinksDroppedLast.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readTenantRelationships } from "../services/readTenantRelationships.ts";
 import { serializeWrite } from "../services/serializeWrite.ts";
+
+/** A definition name, as `filter[resourceType]` of the platform. */
+const TYPE_PATTERN = /^[a-z0-9_/]+$/u;
 
 /** Most updates of one SpiceDB write. */
 const BATCH_SIZE = 1000;
@@ -21,19 +25,20 @@ const BATCH_SIZE = 1000;
  */
 export async function deleteRelationships(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
-  if (input.url.searchParams.get("filter[resourceType]") === null) {
-    throw new FundusError("bad_request", "filter[resourceType] is required.", {
-      status: 400,
-      details: { source: { parameter: "filter[resourceType]" } },
-    });
-  }
+  const { searchParams: query } = readAuthzQuery(input.url, [
+    "filter[resourceType]",
+    "filter[resourceId]",
+    "filter[relation]",
+    "filter[subject]",
+  ]);
+  assertQueryPattern(query, { name: "filter[resourceType]", pattern: TYPE_PATTERN, required: true });
   const zedToken = await serializeWrite(input.state, () =>
     askSpiceDb(async () => {
       const doomed = (
         await readTenantRelationships({
           state: input.state,
           tenantId: caller.tenantId,
-          query: input.url.searchParams,
+          query,
           consistency: { kind: "full" },
         })
       ).map(({ resource, relation, subject }) => ({ resource, relation, subject }));
