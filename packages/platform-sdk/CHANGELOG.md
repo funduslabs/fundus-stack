@@ -1,5 +1,17 @@
 # @funduslabs/platform-sdk
 
+## 0.3.0
+
+### Minor Changes
+
+- c13e459: Manage service accounts: `serviceAccounts.create` (with an optional `idempotencyKey`), `update` and `delete` (with the `ETag` of the account as the caller read it, refused with `412` when it changed since), `serviceAccounts.tokens` (`list`, `page`, `create` with the secret shown once, `revoke`), and the roles and permissions given to an account directly (`roles`, `addRoles`, `removeRoles`, `permissions`, `addPermissions`, `removePermissions`). Read service accounts carry `ownerId`. React hooks `useServiceAccountTokens`, `useServiceAccountRoles` and `useServiceAccountPermissions`.
+- 1c1efb5: `webhookSubscriptions` and `webhookDeliveries`: the organisation's webhook subscriptions (list, get with `etag`, create and rotate the secret, shown once, update and delete with `If-Match`) and their delivery log with redelivery; React hooks `useWebhookSubscriptions`, `useWebhookSubscription` and `useWebhookDeliveries`.
+
+### Patch Changes
+
+- c0b0d2d: The types of the platform API document that enrolling an authenticator app again during a sign-in replaces the pending one and emits `mfa_factor.deleted`.
+- 97d2a97: Regenerated types: `addTeamMembers` documents `403` `permission_not_held` (no escalation through team membership).
+
 ## 0.2.3
 
 ### Patch Changes
