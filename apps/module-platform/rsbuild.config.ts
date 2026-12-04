@@ -6,20 +6,33 @@ import { defineConfig } from "@rsbuild/core";
  * singletons and registers no remotes; the host registers the products a
  * user may use at runtime. `pnpm dev` serves it on port 3100 and proxies
  * `/api/` to a running platform (`FUNDUS_PLATFORM_URL`, default
- * `http://localhost:3000`, the compose setup in `deploy/compose/`)
- * and `/_modules/<slug>/` to the dev servers of `FUNDUS_DEV_REMOTES`
- * (`mcp-gateway=http://localhost:3001,…`).
+ * `http://localhost:3000`, the compose setup in `deploy/compose/`),
+ * `/_modules/<slug>/` to the dev servers of `FUNDUS_DEV_REMOTES`
+ * (`mcp-gateway=http://localhost:3001,…`) and the module assets of every
+ * other product to the platform, which serves them as in production.
  */
+const platformUrl = process.env["FUNDUS_PLATFORM_URL"] ?? "http://localhost:3000";
+const devRemotes = devRemotesOf(process.env["FUNDUS_DEV_REMOTES"]);
+
 export default defineConfig(
   defineHostConfig(
-    { port: 3100, devRemotes: devRemotesOf(process.env["FUNDUS_DEV_REMOTES"]) },
+    { port: 3100, devRemotes },
     {
       root: import.meta.dirname,
       source: { entry: { index: "./src/index.tsx" } },
       html: { title: "Fundus", template: "./src/index.html" },
       output: { distPath: { root: "dist" }, cleanDistPath: true },
       server: {
-        proxy: { "/api": { target: process.env["FUNDUS_PLATFORM_URL"] ?? "http://localhost:3000" } },
+        proxy: {
+          "/api": { target: platformUrl },
+          // With the session cookie: the platform serves module assets only to a user who may use the product.
+          "/_modules": {
+            target: platformUrl,
+            pathFilter: (path) =>
+              path.startsWith("/_modules/") &&
+              !Object.keys(devRemotes).some((slug) => path.startsWith(`/_modules/${slug}/`)),
+          },
+        },
       },
     },
   ),
