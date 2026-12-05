@@ -54,28 +54,24 @@ deploy/
 docs/decisions/
 ```
 
-**`fundusplatform`** (private): everything that only runs in Fundus Cloud,
-plus strategy, discovery and the internal docs of every product (ADR G-0005).
+**`fundus-cloud`** (private): everything that only runs in Fundus Cloud
+([ADR G-0020](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0020-fundus-cloud-repository.md)).
 
 ```
-docs/                       strategy, Fundus Cloud
-discovery/                  conversation guide, problem log, interview notes
-projects/<slug>/            internal product docs: ideas, specs, editions
 apps/
-  service-<name>/           Cloud services, e.g. service-audit, service-compliance
+  module-<name>/            frontend of a commercial-only product
+  service-<name>/           its backend, or a Cloud service
 extensions/
   <target>-<name>/          plugin for one product, e.g. mcp-gateway-audit-tab
     module/                 UI plugin (Module Federation remote)
     service/                optional webhook consumer
-packages/                   private production libraries → @funduslabs/<name>
-tooling/                    private development helpers
+packages/                   private libraries → @funduslabs/<name>
 deploy/
-  environments/<env>/cloud.yaml   pinned versions of platform, products, extensions, services
-  charts/  infra/
-docs/decisions/
+  environments/<env>/       pinned versions and configuration per environment
+docs/                       Fundus Cloud, local decisions
 ```
 
-Dependencies point one way: `fundusplatform` → `fundus-<slug>` → `fundusstack`,
+Dependencies point one way: `fundus-cloud` → `fundus-<slug>` → `fundusstack`,
 always through published packages, images and contracts. Plugins depend on a
 product's `<slug>-contracts`, never on its apps.
 

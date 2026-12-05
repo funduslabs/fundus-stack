@@ -58,7 +58,7 @@ The branches every idea visits:
 - **Scope**: the smallest version worth building, and what is explicitly out.
 - **Placement**: could another Fundus product use it? Then it is a shared
   module and belongs in a `Stack: …` project, even if the user started in a
-  product project. Cloud-only? Then it belongs in a `fundusplatform` project
+  product project. Cloud-only? Then it belongs in a `fundus-cloud` project
   (ADR G-0004). Move the issue to the right project when the answer changes it.
 - **Contracts**: does it change `FundusEvent`, `Principal`/`Session`,
   `AuthMethod` or `FundusError`? Then it carries the `contract` label and
@@ -101,7 +101,7 @@ Show the issue exactly as it will be filed:
 Issues in `fundusstack` and `fundus-mcp-gateway` projects appear in comments
 on those public repositories: keep title and description public-safe,
 technical, free of customer names, pricing and Cloud plans. Confidential
-context goes into a `fundusplatform` issue linked as related.
+context goes into a `fundus-cloud` issue linked as related.
 
 Done when the user confirms the draft.
 
