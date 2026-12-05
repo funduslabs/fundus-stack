@@ -39,7 +39,7 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/`           | The platform: `module-platform` (the Module Federation host), `service-platform` (ADR G-0008)                                                                 |
 | `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server`, `platform-sdk`, `manifest`, `approvals`, `pseudonymization` |
-| `tooling/`        | Development packages: `tsconfig`, `build`, `testing`                                                                                                          |
+| `tooling/`        | Development packages: `tsconfig`, `build`, `testing`, `storybook`                                                                                             |
 | `deploy/`         | `compose/`: the platform for local product development (image `fundus-platform`, ADR 0017)                                                                    |
 | `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                                                                                     |
 | `.agents/skills/` | Step-by-step workflows (see below)                                                                                                                            |

@@ -1,31 +1,18 @@
 import { FundusError } from "@funduslabs/core";
-import {
-  createEventStream,
-  createPlatformFetch,
-  type PlatformFetch,
-  type PlatformToast,
-} from "@funduslabs/module-sdk";
-import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
-import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
-import { Toaster, toast, TooltipProvider } from "@funduslabs/ui";
+import { createPlatformFetch, type PlatformFetch } from "@funduslabs/module-sdk";
+import { toast } from "@funduslabs/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { authPageOf } from "./auth/authPaths.ts";
 import { renderAuthPage } from "./auth/renderAuthPage.tsx";
 import { signInPathFor } from "./auth/returnTargetOf.ts";
+import { bootHost } from "./bootstrap/bootHost.ts";
 import type { FederationRuntime } from "./bootstrap/loadProducts.ts";
-import { loadProducts } from "./bootstrap/loadProducts.ts";
-import { readProducts } from "./bootstrap/readProducts.ts";
-import { readSession } from "./bootstrap/readSession.ts";
 import { watchAccess } from "./bootstrap/watchAccess.ts";
-import { HostProvider } from "./host/HostContext.tsx";
+import { HostConsole } from "./host/HostConsole.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
 import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
-import { createHostRouter } from "./router/createHostRouter.tsx";
-import { FederationProvider } from "./slots/FederationContext.tsx";
 
 /**
  * Events after which the host checks access at once (ADR G-0016 §4.4):
@@ -90,16 +77,8 @@ export async function startHost(element: HTMLElement): Promise<void> {
 
 /** Reads the platform, loads the products and renders the console; throws when it cannot start. */
 async function start(root: Root, fetch: PlatformFetch, browserLanguage: string): Promise<void> {
-  const session = await readSession(fetch, browserLanguage);
-  const products = await readProducts(fetch);
-  const i18n = createHostI18n(session.language);
-  document.documentElement.lang = session.language;
-  const events = createEventStream({ tenantId: session.tenant.id });
-  const queryClient = new QueryClient();
-  const { router, loaded, unavailable } = createHostRouter({
-    ...(await loadProducts({ session, products, federation, events, toast: showToast })),
-    queryClient,
-  });
+  const host = await bootHost({ fetch, federation, browserLanguage });
+  const { session, products, unavailable, i18n, events } = host;
   for (const product of unavailable)
     console.warn(`${product.product.slug} is unavailable: ${product.reason}`);
   // jsdom and old browsers have no EventSource; the access check below still runs.
@@ -129,39 +108,9 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
       },
     );
   };
-  // The client of the hooks of `@funduslabs/platform-sdk/react` in the host's own pages.
-  const platformClient = createPlatformClient({
-    platformUrl: location.origin,
-    transport: moduleFetch(fetch),
-  });
   root.render(
     <StrictMode>
-      <HostProvider value={{ session, loaded, unavailable, i18n, fetch, signOut }}>
-        <FederationProvider runtime={federation}>
-          <QueryClientProvider client={queryClient}>
-            <PlatformClientProvider
-              client={platformClient}
-              tenantId={session.tenant.id}
-              principalId={session.principal.id}
-            >
-              <TooltipProvider>
-                <RouterProvider router={router} />
-                <Toaster />
-              </TooltipProvider>
-            </PlatformClientProvider>
-          </QueryClientProvider>
-        </FederationProvider>
-      </HostProvider>
+      <HostConsole host={host} signOut={signOut} />
     </StrictMode>,
   );
-}
-
-/** A module's toast in the host's toaster. */
-function showToast({ title, description, tone }: PlatformToast): void {
-  const options = description === undefined ? {} : { description };
-  if (tone === "success") toast.success(title, options);
-  else if (tone === "danger") toast.error(title, options);
-  else if (tone === "warning") toast.warning(title, options);
-  else if (tone === "info") toast.info(title, options);
-  else toast(title, options);
 }

@@ -25,6 +25,9 @@
     },
     "tooling/testing": {
       "entry": ["test/steps/**/*.ts"]
+    },
+    "tooling/storybook": {
+      "entry": ["test/fixtures/entry.js"]
     }
   }
 }

@@ -161,10 +161,14 @@ export function ProductsPage() {
         </Alert>
       )}
       {products.isPending ? (
-        <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label={i18n.t("licenses.loading")}>
+        <output
+          className="grid gap-4 md:grid-cols-2"
+          aria-busy="true"
+          aria-label={i18n.t("licenses.loading")}
+        >
           <Skeleton className="h-48" />
           <Skeleton className="h-48" />
-        </div>
+        </output>
       ) : products.isError ? (
         <Alert
           tone="danger"
