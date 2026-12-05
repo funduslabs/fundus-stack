@@ -67,7 +67,10 @@ describe("ModuleRoutesStory", () => {
     await mockApiLoader({ parameters: {} });
     const { test } = createModuleStoryRouter({ routes, product: { slug: "notes" } });
 
-    await expect(test.platform.fetch("/api/notes/v1/notebooks")).rejects.toThrow("is not served");
+    // MSW errors the request; depending on the runtime, the platform's fetch reports it as unreachable.
+    await expect(test.platform.fetch("/api/notes/v1/notebooks")).rejects.toThrow(
+      /is not served|could not be reached/u,
+    );
   });
 });
 
