@@ -187,6 +187,24 @@ authorisation API (`/authz/*`, plain JSON), protocol endpoints with their own
 standards (OIDC, OAuth, SSE, health, version) and product
 protocols such as MCP.
 
+## Frontends
+
+Every frontend app, the host `module-platform` and each product remote
+`module-<slug>`, has a Storybook with one story per route
+([G-0018](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0018-route-stories-with-mocked-apis.md);
+set-up in the README of `@funduslabs/storybook`):
+
+- The app's API is mocked with MSW handlers in `src/testing/`, built from
+  fixtures with the service's rules. Stories name them in
+  `parameters.mockApi.handlers`; Storybook, Vitest and end-to-end tests use
+  the same handlers.
+- `src/routes.stories.tsx` (title `Routes/…`) holds a story per route: a
+  remote's through `ModuleRoutesStory`, the host's through its real router.
+- Tests render every story with axe and assert
+  `uncoveredRoutes(router, storyPaths)` is `[]`; a request below `/api/`
+  that no handler answers fails.
+- End-to-end tests open a built Storybook at `iframe.html?id=<story-id>`.
+
 ## Services
 
 ([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md).) Every `apps/service-<slug>` follows these rules; packages
