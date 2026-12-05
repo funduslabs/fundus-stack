@@ -177,6 +177,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | Path                | Contents                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------- |
 | `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                      |
+| `src/host/`         | `HostConsole` (the providers and router of a booted host), host context and helpers          |
 | `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
 | `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
@@ -185,28 +186,17 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |
 | `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                      |
 | `src/access/`       | Assigning roles and permissions                                                              |
-| `src/organization/` | Organisation screens: products and licenses, applications                                    |
+| `src/organization/` | Organisation screens: products and licenses, applications, teams, roles, permissions         |
+| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`              |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
 | `src/i18n/`         | The host's English and German texts                                                          |
-| Path                | Contents                                                                                     |
-| ------------------- | -----------------------------------------------------------------------                      |
-| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                      |
-| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
-| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
-| `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
-| `src/pages/`        | Home, organisation screens, product unavailable, not found, errors                           |
-| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |
-| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                      |
-| `src/access/`       | Assigning roles and permissions                                                              |
-| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
-| `src/i18n/`         | The host's English and German texts                                                          |
-| `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                      |
 
 ## Development
 
 ```bash
 pnpm build                                   # dist/, served by service-platform
-pnpm test                                    # loading rules, layout, i18n, slots, screens, axe
+pnpm test                                    # loading rules, layout, i18n, slots, screens, stories, axe
+pnpm storybook                               # every route as a story on http://localhost:6008
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 ```
 
@@ -218,3 +208,29 @@ platform does). The end-to-end features in `apps/service-platform`
 (`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
 the real service and a sample remote; `features/flows/signInScreens.feature`
 drives the sign-in, consent and invitation screens in Chromium (Playwright).
+
+## Storybook
+
+Every route of the host is a story in `src/routes.stories.tsx` (with
+[`@funduslabs/storybook`](../../tooling/storybook)): the console boots as
+`startHost` boots it (`bootHost`, `HostConsole`), at the story's
+`parameters.route.path` in a memory history, so a page can be changed
+without the platform or a sign-in. The screens before the console and the
+startup error are stories too.
+
+- **Data.** MSW answers the platform API with `platformHandlers()` of
+  `src/testing/platformHandlers.ts`, in memory from
+  `src/testing/platformFixtures.ts` (shapes of the OpenAPI document of
+  `service-platform`): the owner `ADMIN` or a `MEMBER`, the directory,
+  teams, roles, service accounts, products and licenses, applications,
+  webhooks, sign-in and consent. Writes change the lists of their story. A
+  remote is not loaded: the sample product `notes` comes from
+  `src/testing/sampleProduct.tsx`, and `legacy` is unavailable.
+- **One story per route.** `src/stories.test.tsx` renders each story,
+  waits for `parameters.route.heading` and the page's reads, and runs axe;
+  it fails for a route of the router without a story (`uncoveredRoutes`). A
+  new page in `hostPages` needs a story there.
+- **End-to-end.** `pnpm build-storybook` writes `storybook-static/` with
+  MSW's worker; a test opens
+  `iframe.html?id=routes--<story>&viewMode=story` (`routes--users`) and
+  waits for the story's heading.

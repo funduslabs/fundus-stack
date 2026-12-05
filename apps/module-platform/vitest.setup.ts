@@ -1,3 +1,13 @@
+import { setupMockApi } from "@funduslabs/storybook/vitest";
+import { setProjectAnnotations } from "@storybook/react-vite";
+import preview from "./.storybook/preview.tsx";
+
+// Stories rendered in tests get the loaders of Storybook's preview.
+setProjectAnnotations(preview);
+
+// MSW's server answers the stories' `parameters.mockApi.handlers`; an unanswered request below `/api/` fails.
+setupMockApi();
+
 // Browser APIs that jsdom lacks but Radix and sonner use.
 class ResizeObserverStub {
   observe() {}

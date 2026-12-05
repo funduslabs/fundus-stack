@@ -1,5 +1,5 @@
 import type { Language } from "@funduslabs/module-sdk";
-import { StrictMode } from "react";
+import { type ReactElement, StrictMode } from "react";
 import type { Root } from "react-dom/client";
 import { createHostI18n } from "../i18n/createHostI18n.ts";
 import { AcceptInvitationPage } from "../pages/AcceptInvitationPage.tsx";
@@ -17,48 +17,73 @@ import { createSignInApi } from "./signInApi.ts";
  * with the new session.
  */
 export function renderAuthPage(root: Root, page: keyof typeof AUTH_PATHS, language: Language): void {
-  const i18n = createHostI18n(language);
+  // Read before the address bar loses the invitation's token.
+  const { hash } = location;
+  if (page === "acceptInvitation") dropHash();
+  const { title, element } = createAuthPage({ page, language, search: location.search, hash, leave });
   document.documentElement.lang = language;
-  document.title = i18n.t(`signIn.titles.${page}`);
+  document.title = title;
+  root.render(<StrictMode>{element}</StrictMode>);
+}
+
+export interface AuthPageInput {
+  readonly page: keyof typeof AUTH_PATHS;
+  readonly language: Language;
+  /** The query of the address: `returnTo` and `prompt` of the sign-in, `authorization` of the consent. */
+  readonly search: string;
+  /** The fragment of the address: `token` of an invitation link. */
+  readonly hash?: string;
+  /** Leaves the screen for a path or URL. */
+  readonly leave: (target: string) => void;
+}
+
+/**
+ * A screen without the console and its document title, built from the
+ * address's query and fragment; `renderAuthPage` renders it, stories render
+ * it at any address.
+ */
+export function createAuthPage(input: AuthPageInput): { title: string; element: ReactElement } {
+  const { page, language } = input;
+  const i18n = createHostI18n(language);
   const { fetch, retryAfter } = createAuthFetch(language);
   const api = createSignInApi(fetch);
-  const parameters = new URLSearchParams(location.search);
-  let content;
+  const parameters = new URLSearchParams(input.search);
+  let element: ReactElement;
   switch (page) {
     case "signIn":
-      content = (
+      element = (
         <SignInPage
           i18n={i18n}
           api={api}
           retryAfter={retryAfter}
           forceSignIn={parameters.get("prompt") === "login"}
-          onComplete={() => leave(returnTargetOf(parameters.get("returnTo")))}
+          onComplete={() => input.leave(returnTargetOf(parameters.get("returnTo")))}
         />
       );
       break;
     case "consent":
-      content = (
+      element = (
         <ConsentPage
           i18n={i18n}
           fetch={fetch}
           authorizationId={parameters.get("authorization")}
-          navigate={leave}
+          navigate={input.leave}
         />
       );
       break;
     case "acceptInvitation":
-      content = (
+      element = (
         <AcceptInvitationPage
           i18n={i18n}
           api={api}
           retryAfter={retryAfter}
-          token={takeInvitationToken()}
-          onComplete={() => leave("/")}
+          token={invitationTokenOf(input.hash ?? "")}
+          onComplete={() => input.leave("/")}
         />
       );
       break;
   }
-  root.render(<StrictMode>{content}</StrictMode>);
+  return { title: i18n.t(`signIn.titles.${page}`), element };
 }
 
 /** Leaves the screen with a full navigation. */
@@ -67,11 +92,15 @@ function leave(target: string): void {
 }
 
 /**
- * The token of the invitation link (`#token=…`), removed from the address
+ * Removes the fragment, the token of an invitation link, from the address
  * bar and the history at once, so it is not shared or kept by accident.
  */
-function takeInvitationToken(): string | undefined {
-  const token = new URLSearchParams(location.hash.slice(1)).get("token");
+function dropHash(): void {
   if (location.hash !== "") history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+}
+
+/** The token of an invitation link's fragment (`#token=…`). */
+function invitationTokenOf(hash: string): string | undefined {
+  const token = new URLSearchParams(hash.replace(/^#/u, "")).get("token");
   return token === null || token === "" ? undefined : token;
 }

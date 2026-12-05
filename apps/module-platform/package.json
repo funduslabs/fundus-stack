@@ -9,7 +9,9 @@
     "dev": "rsbuild dev",
     "build": "rsbuild build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "storybook": "storybook dev --port 6008",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",
@@ -32,16 +34,22 @@
   },
   "devDependencies": {
     "@funduslabs/build": "workspace:*",
+    "@funduslabs/storybook": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
+    "@storybook/addon-a11y": "catalog:",
+    "@storybook/react-vite": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "axe-core": "catalog:",
     "jsdom": "catalog:",
+    "msw": "catalog:",
+    "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }
