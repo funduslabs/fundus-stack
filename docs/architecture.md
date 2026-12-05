@@ -35,10 +35,10 @@ fundus-<slug>/          one repository per product, public or private, e.g. fund
   packages/             <slug>-contracts, <slug>-sdk (published)
   deploy/               open-source bundle
 
-fundusplatform/         private: Fundus Cloud products, extensions, cloud deployment, internal docs
+fundus-cloud/           private: Fundus Cloud products, extensions, cloud deployment
 ```
 
-Dependencies point one way: `fundusplatform` → `fundus-<slug>` → `fundusstack`.
+Dependencies point one way: `fundus-cloud` → `fundus-<slug>` → `fundusstack`.
 Products depend on **published** `@funduslabs/*` versions. During local
 development, link a sibling checkout (`pnpm link ../fundusstack/packages/<name>`).
 All repositories share the same tooling, `pnpm check`, Snyk and Renovate

@@ -20,12 +20,12 @@ Read first: `docs/architecture.md`, then `docs/conventions.md`.
 
 ## Repositories
 
-| Repository       | Contents                                                        |
-| ---------------- | --------------------------------------------------------------- |
-| `workspace`      | Development root: `repos.json`, global ADRs `G-NNNN`, org rules |
-| `fundusstack`    | Shared packages `@funduslabs/*`, stack conventions, local ADRs  |
-| `fundus-<slug>`  | One product: apps, product SDKs, public product docs, ADRs      |
-| `fundusplatform` | Private: Fundus Cloud services, extensions, cloud deployment    |
+| Repository      | Contents                                                       |
+| --------------- | -------------------------------------------------------------- |
+| `workspace`     | Private development root: `repos.json`, global ADRs, org rules |
+| `fundusstack`   | Shared packages `@funduslabs/*`, stack conventions, local ADRs |
+| `fundus-<slug>` | One product: apps, product SDKs, public product docs, ADRs     |
+| `fundus-cloud`  | Private: Fundus Cloud                                          |
 
 Products depend on published `@funduslabs/*` versions (ADR G-0005). Product
 planning and everything confidential happens outside the public repositories.
