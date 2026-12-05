@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/storybook",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Storybook for Fundus product remotes: every route of a module as a story, mounted as the host mounts it, with its API mocked by MSW in Storybook, Vitest and end-to-end tests.",
   "license": "Apache-2.0",
   "repository": {

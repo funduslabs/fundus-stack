@@ -1,5 +1,15 @@
 # @funduslabs/module-platform
 
+## 0.3.1
+
+### Patch Changes
+
+- 5447ea6: The host page no longer logs Content Security Policy violations. Each answer of the page carries a fresh nonce in `style-src` and in `<meta property="csp-nonce">`; the host hands it to the style elements that Radix's scroll lock adds when a dialog opens, so the lock works again. sonner no longer injects its CSS at runtime (a pnpm patch); the host loads the same rules from `sonner/dist/styles.css`. Inline style attributes stay blocked; the policy has no `'unsafe-inline'`.
+- 696571a: `pnpm dev` of the host now also forwards `/_modules/<slug>/` to the platform (`FUNDUS_PLATFORM_URL`) for every product without its own dev server in `FUNDUS_DEV_REMOTES`, with the session cookie. Before, such a product's console failed to load ("Failed to get manifest") when the host ran from source in front of a running platform.
+- 0642bb9: Every route of the host is a Storybook story (`pnpm storybook`, port 6008) with the platform API mocked by MSW; a test renders each story with axe and fails for a route without one. The console's start is split into `bootHost` and `HostConsole`, and the screens before the console into `createAuthPage`, so stories boot the same console at any address; `startHost` behaves as before.
+
+  The products and licenses page no longer puts `aria-label` on a plain element while it loads.
+
 ## 0.3.0
 
 ### Minor Changes
