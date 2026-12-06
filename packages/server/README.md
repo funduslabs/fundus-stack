@@ -1,7 +1,7 @@
 # @funduslabs/server
 
 The HTTP layer of a Fundus service on Nitro file routing and h3
-([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §2 and §7):
+(ADR G-0013 §2 and §7):
 the Nitro middlewares and error handler, the route middleware of an
 operation, the input readers and the response writer of route files, the
 JSON:API layer, health and version, the authentication of a product
@@ -255,8 +255,8 @@ product slug) keeps the records of services that share one Valkey apart.
 ## Product authentication with the platform JWT
 
 A product accepts only the JWT the platform mints for every forwarded
-request ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §6.7,
-[ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §4)
+request (ADR G-0011 §6.7,
+ADR G-0012 §4)
 and takes the tenant and the principal only from it.
 
 | Export                                  | Purpose                                                                                                                                             |

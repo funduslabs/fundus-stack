@@ -60,8 +60,7 @@ pnpm check:push   # the same without Cucumber features (pre-push hook; CI runs t
 | `pnpm storybook`                    | Storybook of `@funduslabs/ui` on port 6006 |
 | `pnpm changeset`                    | Records a change for the next release      |
 
-Conventions: [docs/conventions.md](./docs/conventions.md). Decisions: [docs/decisions/](./docs/decisions/README.md) (this repository) and the
-[global ADRs](https://github.com/funduslabs/workspace/blob/main/docs/decisions/README.md).
+Conventions: [docs/conventions.md](./docs/conventions.md). Architecture decisions are recorded in the internal `workspace` repository.
 
 ## License
 

@@ -2,7 +2,7 @@
 
 The platform monolith: identity, tenants, the authorisation API, the registry,
 webhooks and realtime events. It is built code first on Nitro file routing
-([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md)):
+(ADR G-0013):
 zod schemas in the modules validate every input and give the types, each
 operation is one route file, and Nitro produces the OpenAPI document from
 the routes' metadata. The exported snapshot
@@ -79,7 +79,7 @@ manifests and written the composed SpiceDB schema (retried every
 `durations.startRetry`).
 
 The image `fundus-platform` ([`Dockerfile`](./Dockerfile),
-[ADR 0017](../../docs/decisions/0017-platform-image.md)) is built from the
+ADR 0017) is built from the
 repository root and published to `ghcr.io/funduslabs/fundus-platform` for
 every version of this package. It runs as uid 1000, listens on `PORT`
 (3000), reads `FUNDUS_CONFIG` (`/etc/fundus/fundus.config.yaml`, mounted),

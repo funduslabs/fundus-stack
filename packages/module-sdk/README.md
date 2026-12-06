@@ -2,8 +2,8 @@
 
 The module contract of the Fundus host `module-platform` and every product
 remote `module-<slug>`
-([ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md) §4;
-[ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §4, §10).
+(ADR G-0016 §4;
+ADR G-0011 §4, §10).
 A module talks to the platform only through this package. It is a strict
 singleton: the host provides it, remotes never bundle a copy
 (`@funduslabs/build`).

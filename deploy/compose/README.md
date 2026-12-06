@@ -1,7 +1,7 @@
 # Compose setup of the platform
 
 The Fundus platform for local product development and end-to-end tests:
-the bundle of [ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
+the bundle of ADR G-0011
 §2.3 without products. One tenant (`single` mode) on
 `http://localhost:3000`, and Mailpit, which catches every mail.
 
@@ -41,7 +41,7 @@ To run a published image instead, set `FUNDUS_PLATFORM_IMAGE` in `.env`,
 e.g. `ghcr.io/funduslabs/fundus-platform:0.1.0`, pull it, and start without
 building, so that a failed pull is never replaced by a build of the
 checkout under the published name. The registry is private for now
-([ADR 0017](../../docs/decisions/0017-platform-image.md)): log in with a
+(ADR 0017): log in with a
 classic personal access token with `read:packages`.
 
 ```bash

@@ -3,8 +3,8 @@
 This document describes how the platform and every Fundus product are built.
 It is normative: MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. The
 decisions behind it are
-[ADR G-0008](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0008-platform-and-module-federation.md) and
-[ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md).
+ADR G-0008 and
+ADR G-0011.
 
 ## The idea
 
@@ -16,12 +16,12 @@ organisations**. Architecturally, three rules shape everything:
 2. **Together they work better.** Products share login, tenants, permissions,
    UI and an event format from this repository.
 3. **Open source provides extension points, Fundus Cloud plugs in.** Cloud-only
-   features are not built in public repositories ([ADR G-0004](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0004-open-source-and-cloud.md)).
+   features are not built in public repositories (ADR G-0004).
 
 ## Repositories
 
-([ADR G-0005](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0005-repository-per-product.md), amended by
-[ADR G-0008](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0008-platform-and-module-federation.md))
+(ADR G-0005, amended by
+ADR G-0008)
 
 ```
 fundusstack/            this repository (public): the platform and the building blocks
@@ -131,7 +131,7 @@ from `@funduslabs/config` and reads only its own section.
   credentials forwarded). Remotes are trusted code: the module rules are
   enforced by the build preset, lint and review.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
-  `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)): `manifestVersion`, id,
+  `@funduslabs/manifest`, ADR G-0016): `manifestVersion`, id,
   localized name and description, version, `requiredPlatformVersion`,
   `eventPrefix`, the module entry, navigation, permissions, SpiceDB schema
   fragment, event types, notification templates, `apiRoutes`, OAuth
@@ -176,7 +176,7 @@ from `@funduslabs/config` and reads only its own section.
   sign-in by a one-time email code, authenticator-app MFA, invitations and
   break-glass admins (ADR G-0012). No passwords are stored. `AuthMethod`,
   `Session` and the `LoginScreen` steps follow it
-  ([ADR 0014](decisions/0014-passwordless-authmethod-and-loginscreen.md)). The screens are
+  (ADR 0014). The screens are
   pages of `module-platform`: `/sign-in` (back to `returnTo`, a same-origin
   path), `/consent` of the OAuth authorization endpoint, `/invitations/accept`
   and "My applications" (`/account/applications`). Users belong to a
@@ -225,7 +225,7 @@ Every product MUST:
 
 - `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
   `actor`, `occurredAt`, `data` and an optional `audience`.
-- Usage by people is pseudonymised ([ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)): the actor is
+- Usage by people is pseudonymised (ADR 0013): the actor is
   `{ type: "user", id: "psn_…", pseudonymous: true }`, and neither `data`
   nor `audience` names the person. Each product keeps the encrypted mapping
   per tenant with `@funduslabs/pseudonymization`; re-identification needs a four-eyes approval, and
@@ -265,7 +265,7 @@ Every product MUST:
   the current license.
 - Platform event types keep their resource names without a prefix
   (`user.deleted`, `license.expired`); these namespaces are reserved and no
-  product slug may use one ([ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md), amended).
+  product slug may use one (ADR G-0014, amended).
 - Events with an `audience` reach matching browser sessions over SSE through
   Valkey. This channel may lose events; the UI refetches through the API.
 
@@ -303,7 +303,7 @@ Every product MUST:
 | `@funduslabs/authz`                   | available | SpiceDB HTTP API client of the platform, schema composition and fragment check                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `@funduslabs/events-server`           | available | Transactional outbox on the product's table, its dispatcher and delivery targets (platform event intake and authz API, Standard Webhooks), polling workers, Standard Webhooks sender and verifier                                                                                                                                                                                                                                                                                                                        |
 | `@funduslabs/manifest`                | available | Product manifest schema, validation and `defineManifest`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `@funduslabs/api-client`              | available | JSON:API client core of every SDK ([ADR 0018](./decisions/0018-jsonapi-client-core.md)): error answers as `FundusError` with `details.errors` and `retryAfter`, reading resources and pages, filter and list queries, page iteration, redirect-refusing `fetch`, module transport `moduleFetch`                                                                                                                                                                                                                          |
+| `@funduslabs/api-client`              | available | JSON:API client core of every SDK (ADR 0018): error answers as `FundusError` with `details.errors` and `retryAfter`, reading resources and pages, filter and list queries, page iteration, redirect-refusing `fetch`, module transport `moduleFetch`                                                                                                                                                                                                                                                                     |
 | `@funduslabs/platform-sdk`            | available | Client of the platform API: forwarded JWT and product credential (one cached token per tenant), `authz` (evaluations, lists, relationship writes with ZedTokens), `events.publish`, browser transport `moduleFetch`, read-only users, teams, applications, licenses, permissions and roles, service accounts with their tokens and direct roles and permissions (read and manage), webhook subscriptions and deliveries (create, change with `If-Match`, rotate the secret, redeliver), TanStack Query hooks in `/react` |
 | `@funduslabs/approvals`               | available | Approval requests with configurable four-eyes decisions; channels (Teams, Slack, ServiceNow) planned                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `@funduslabs/testing`                 | available | Development: containers, PostgreSQL roles and tenant queries, service process, HTTP and Mailpit helpers, generic steps, API coverage gate, fake platform for product features, contract test suite                                                                                                                                                                                                                                                                                                                       |
@@ -321,10 +321,10 @@ Every product MUST:
 
 The platform itself is not a package: `apps/module-platform` and
 `apps/service-platform` in this repository, published as the image
-`ghcr.io/funduslabs/fundus-platform` ([ADR 0017](./decisions/0017-platform-image.md);
+`ghcr.io/funduslabs/fundus-platform` (ADR 0017;
 [`deploy/compose/`](../deploy/compose/README.md) runs it locally) and the
 Helm chart `oci://ghcr.io/funduslabs/charts/fundus-platform`
-([ADR 0019](./decisions/0019-platform-helm-chart.md),
+(ADR 0019,
 [`deploy/charts/fundus-platform/`](../deploy/charts/fundus-platform/README.md)),
 which product charts depend on.
 
@@ -334,13 +334,13 @@ Changing one is a breaking change for every product and needs an ADR. Each of
 the planned ones gets its own ADR before it is implemented.
 
 - **Event envelope** (`FundusEvent` in `@funduslabs/core`): `id`, `type`
-  (`<event_prefix>.<snake_resource>_<past_tense>`, [ADR G-0014](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0014-event-type-names.md)), `source` (`fundus-<slug>`), `tenantId`,
-  `actor` (optionally `pseudonymous`, [ADR 0013](./decisions/0013-pseudonymization-and-the-pseudonymous-actor.md)), `occurredAt`, `data`, `audience` (planned).
+  (`<event_prefix>.<snake_resource>_<past_tense>`, ADR G-0014), `source` (`fundus-<slug>`), `tenantId`,
+  `actor` (optionally `pseudonymous`, ADR 0013), `occurredAt`, `data`, `audience` (planned).
 - **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
-- **Module contract** ([ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)): remote `fundus_<namespace>`,
+- **Module contract** (ADR G-0016): remote `fundus_<namespace>`,
   `./routes` with `defineRoutes`, `usePlatform`, shared singletons and the
   version policy.
-- **Manifest** (`manifestSchema` in `@funduslabs/manifest`, [ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)):
+- **Manifest** (`manifestSchema` in `@funduslabs/manifest`, ADR G-0016):
   `fundus-manifest.json`, its fields, validation rules and how the platform
   reads it. The registry and proxy check it; the platform serves module
   assets at `/_modules/` and gives the host navigation and slot fills
@@ -367,7 +367,7 @@ for a product's end-to-end and benchmark runs.
 ## Contract tests
 
 `@funduslabs/testing` ships the suite every service runs in CI (ADR G-0011
-§12, ADR G-0013 §3.8, [ADR 0020](./decisions/0020-contract-test-suite.md)): Cucumber features in its `contract/` folder that a
+§12, ADR G-0013 §3.8, ADR 0020): Cucumber features in its `contract/` folder that a
 service adds to its Cucumber paths, the steps behind them
 (`defineContractSteps`), and `checkContractCoverage`, a gate run after
 Cucumber. The features check the manifest and its SpiceDB fragment

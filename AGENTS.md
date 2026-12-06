@@ -41,7 +41,7 @@ next to this one, and its `AGENTS.md` holds the rules for all repositories.
 | `packages/`       | Production building blocks: `core` → `auth` → `ui`; `config`, `server`, `authz`, `events-server`, `platform-sdk`, `manifest`, `approvals`, `pseudonymization` |
 | `tooling/`        | Development packages: `tsconfig`, `build`, `testing`, `storybook`                                                                                             |
 | `deploy/`         | `compose/`: the platform for local product development (image `fundus-platform`, ADR 0017)                                                                    |
-| `docs/`           | Architecture, conventions, local ADRs (`docs/decisions/`)                                                                                                     |
+| `docs/`           | Architecture and conventions; ADRs are in the `workspace` vault (`docs/products/fundusstack/decisions/`)                                                      |
 | `.agents/skills/` | Step-by-step workflows (see below)                                                                                                                            |
 
 ## Reusable code becomes a module
@@ -83,8 +83,9 @@ navigation, tables, forms).
    start here.
 2. **Integrate through contracts, not imports.** Products talk via
    `FundusEvent`s and published SDKs, never by importing another product's app.
-3. **Decisions that span packages get a local ADR** in `docs/decisions/`;
-   decisions that span repositories get a global ADR in `workspace`.
+3. **Decisions that span packages get an ADR in the workspace vault**, in
+   `docs/products/fundusstack/decisions/` (workspace skill
+   `architecture-decision`), never in this repository. The ADRs cited in this repository (`ADR NNNN`, `ADR G-NNNN`) are being rewritten; until then they are kept read-only in `workspace/tmp/adrs/`.
 4. **Only open-source building blocks live here** (ADR G-0004). Cloud-only
    features are not built in public repositories; open-source code provides
    extension points (`AuthProvider`, `FundusEvent`) for them instead.
@@ -94,11 +95,12 @@ navigation, tables, forms).
 
 Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 
-| Skill                   | Use when                                                            |
-| ----------------------- | ------------------------------------------------------------------- |
-| `shared-package`        | Creating or extending a shared building block in `packages/`        |
-| `architecture-decision` | Changing an integration contract or making a cross-cutting decision |
-| `feature-idea`          | Sharpening a new feature idea and filing it in a Linear project     |
+| Skill            | Use when                                                        |
+| ---------------- | --------------------------------------------------------------- |
+| `shared-package` | Creating or extending a shared building block in `packages/`    |
+| `feature-idea`   | Sharpening a new feature idea and filing it in a Linear project |
+
+ADRs are written with the `architecture-decision` skill of the `workspace` repository.
 
 ## Rules
 
@@ -112,7 +114,7 @@ Follow the matching workflow in `.agents/skills/<name>/SKILL.md`:
 - Services are code-first on Nitro file routing (zod in code, one route
   file per operation, OpenAPI from `defineRouteMeta`), tested only with
   Cucumber features through their public API, and follow the code rules of
-  [ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) (summary in `docs/conventions.md`).
+  ADR G-0013 (summary in `docs/conventions.md`).
 - Code, comments, docs and commit messages in English.
 - Commit messages and PR titles follow Conventional Commits
   (`feat(auth): …`, `fix(core): …`); hooks and CI check them.

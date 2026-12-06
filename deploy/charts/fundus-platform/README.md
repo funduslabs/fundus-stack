@@ -1,11 +1,11 @@
 # Helm chart fundus-platform
 
 The Fundus platform on Kubernetes: the image `fundus-platform`
-(`apps/service-platform`, [ADR 0017](../../../docs/decisions/0017-platform-image.md))
+(`apps/service-platform`, ADR 0017)
 with several replicas, its `fundus.config.yaml`, and, for evaluation,
 PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts `fundus-<slug>`
-depend on it ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
-§2.3). Decisions: [ADR 0019](../../../docs/decisions/0019-platform-helm-chart.md).
+depend on it (ADR G-0011
+§2.3). Decisions: ADR 0019.
 
 | Resource                               | What it is                                                                                |
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Release names have at most 49 characters, so the ConfigMap keeps the name
 ## Install
 
 The chart and the image are private until the move to public registries
-([ADR G-0015](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0015-interim-github-packages-registry.md)):
+(ADR G-0015):
 log in with a classic personal access token with `read:packages`, and give
 the cluster the same token as an image pull secret.
 
@@ -113,7 +113,7 @@ The first tenant is created by an operator, as in the
 
 ## Configuration
 
-`fundus.config.yaml` ([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md)
+`fundus.config.yaml` (ADR G-0011
 §3) is rendered into the ConfigMap `<release>-fundus-config`. The chart sets
 these keys of the `platform` section itself:
 
@@ -177,7 +177,7 @@ addresses of the Ingress controller, so rate limits and logs see the
 client. It takes exact addresses for now; while the controller's addresses
 change, the platform counts every client as the controller, so raise
 `config.platform.rateLimits.requestsPerClient` accordingly
-([ADR 0019](../../../docs/decisions/0019-platform-helm-chart.md)).
+(ADR 0019).
 
 ## Secrets
 

@@ -5,7 +5,7 @@ The Azure Key Vault provider of
 references at runtime over Key Vault's REST API, so organisations on Azure
 keep secrets in their own vault and nothing is copied into a deployable's
 configuration
-([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md#amendment-the-azure-key-vault-provider)).
+(ADR 0015).
 Only secrets are read; Key Vault keys and certificates are out of scope.
 
 | Export                              | Purpose                                                                                 |

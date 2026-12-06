@@ -41,7 +41,7 @@ internal dependencies. A shared package never depends on a product.
 - Export everything public from `src/index.ts`; nothing else is public API.
 - Write tests for every exported function.
 - Changing an integration contract (`FundusEvent`, `Principal`, `Session`,
-  `AuthMethod`, `FundusError`)? Use the `architecture-decision` skill first.
+  `AuthMethod`, `FundusError`)? Use the `architecture-decision` skill of the `workspace` repository first.
 - Add a changeset (`pnpm changeset`): patch for fixes, minor for additions,
   major for breaking changes.
 

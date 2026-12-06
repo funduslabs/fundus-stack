@@ -1,8 +1,8 @@
 # module-platform
 
 The Module Federation host of the Fundus platform (`fundus_platform`,
-[ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §4;
-[ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md)).
+ADR G-0011 §4;
+ADR G-0016).
 It owns the router, the layout, the navigation, the product switcher and the
 plugin slots; every product's console runs inside it. It is not published as
 a package: `service-platform` serves its build on every tenant origin, from
