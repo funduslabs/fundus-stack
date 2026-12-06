@@ -10,7 +10,7 @@ that single sign-on, roles and permissions work the same everywhere.
   `oidc` and `saml`. The same list drives the backend and the shared
   `LoginScreen` in `@funduslabs/ui`. The platform stores no passwords
   (ADR G-0012), and MFA is a step the server decides, not a method
-  ([ADR 0014](../../docs/decisions/0014-passwordless-authmethod-and-loginscreen.md)).
+  (ADR 0014).
 - `SsoMethod`, `isSsoMethod()`, `ssoMethods()`, `emailCodeMethod()`: the SSO
   methods of a list of `AuthMethod`s and its `email-code` entry
 - `definePolicy()`, `Policy`, `PolicyDefinition`, `Permission`, `Grant`: RBAC with `resource:action` permissions and wildcards.
@@ -22,5 +22,5 @@ that single sign-on, roles and permissions work the same everywhere.
   `@funduslabs/identity` with the connector contract (ADR G-0011, ADR 0014)
 
 Login lives in the platform (`service-platform`), which implements OIDC on its
-own code ([ADR 0011](../../docs/decisions/0011-oauth-and-oidc-on-own-code.md));
-products never sign users in ([ADR 0003](../../docs/decisions/0003-shared-auth-and-ui.md)).
+own code (ADR 0011);
+products never sign users in (ADR 0003).

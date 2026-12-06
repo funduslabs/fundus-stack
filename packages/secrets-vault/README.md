@@ -4,7 +4,7 @@ The HashiCorp Vault provider of
 [`@funduslabs/secrets`](../secrets/README.md): resolves `vault://`
 references at runtime over Vault's HTTP API, so security teams keep secrets
 in their own Vault and nothing is copied into a deployable's configuration
-([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md#amendment-the-vault-provider)).
+(ADR 0015).
 
 | Export                      | Purpose                                                                                  |
 | --------------------------- | ---------------------------------------------------------------------------------------- |

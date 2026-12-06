@@ -1,7 +1,7 @@
 # @funduslabs/api-client
 
 The JSON:API client core every Fundus SDK builds its resources on
-([ADR 0018](../../docs/decisions/0018-jsonapi-client-core.md)):
+(ADR 0018):
 `@funduslabs/platform-sdk` and the product SDKs (`@funduslabs/mcp-gateway-sdk`, …).
 Each SDK sends its requests with `openapi-fetch` on the types generated from
 its service's OpenAPI document; this package reads the answers. Errors are

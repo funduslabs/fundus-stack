@@ -2,8 +2,8 @@
 
 Rsbuild and Module Federation 2.0 presets for the host `module-platform` and
 every product remote `module-<slug>`
-([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §1, §4;
-[ADR G-0016](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0016-module-contract-and-manifest-schema.md) §1, §3, §5).
+(ADR G-0011 §1, §4;
+ADR G-0016 §1, §3, §5).
 A development package: it belongs in `devDependencies`, next to `@rsbuild/core`.
 
 | Export                                               | Purpose                                                            |

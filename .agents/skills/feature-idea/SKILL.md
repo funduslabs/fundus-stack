@@ -47,7 +47,8 @@ A question that depends on another question still open belongs to a later
 round.
 
 Facts are your job: look them up in Linear, in `docs/architecture.md`,
-`docs/conventions.md`, `docs/decisions/` and the product's README. Decisions
+`docs/conventions.md`, the product's ADRs in the `workspace` vault
+(`docs/products/<slug>/decisions/`) and the product's README. Decisions
 are the user's: put each one to them.
 
 The branches every idea visits:

@@ -11,4 +11,4 @@ runs in Node and the browser.
 - `createLogger()`: structured JSON logging with child loggers (`Logger`,
   `LoggerOptions`, `LogLevel`, `LogFields`, `LogEntry`)
 - `createEvent()` / `FundusEvent`, `CreateEventInput`, `EventAudience`, `Actor`: the shared event envelope that products use to integrate;
-  `Actor.pseudonymous` marks a pseudonymised person ([ADR 0013](../../docs/decisions/0013-pseudonymization-and-the-pseudonymous-actor.md))
+  `Actor.pseudonymous` marks a pseudonymised person (ADR 0013)

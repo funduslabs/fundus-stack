@@ -1,9 +1,9 @@
 # @funduslabs/testing
 
 The black-box test setup of a Fundus service
-([ADR G-0013](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0013-code-first-services.md) §3)
+(ADR G-0013 §3)
 and the contract test suite every service runs
-([ADR G-0011](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0011-reference-architecture.md) §12).
+(ADR G-0011 §12).
 A development package: services use it in `test/`, never in `src/`.
 
 | Export                                                         | Purpose                                                                                                                                                                                                                                                         |
@@ -187,7 +187,7 @@ given, must belong to the fake platform alone. The package's own feature
 ## Contract tests
 
 The suite of ADR G-0011 §12 that every service runs in CI (ADR G-0013
-§3.8, [ADR 0020](../../docs/decisions/0020-contract-test-suite.md)): Cucumber features in the package's `contract/` folder, the steps
+§3.8, ADR 0020): Cucumber features in the package's `contract/` folder, the steps
 behind them, and a gate after Cucumber. A service adds the features that
 apply to it to its Cucumber paths, registers the steps once and runs the
 gate after Cucumber:

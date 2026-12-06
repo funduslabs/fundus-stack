@@ -1,6 +1,6 @@
 # @funduslabs/platform-sdk
 
-The client of the Fundus platform API for products ([ADR G-0012](https://github.com/funduslabs/workspace/blob/main/docs/decisions/G-0012-platform-api-and-access-model.md) §5, §6, §11):
+The client of the Fundus platform API for products (ADR G-0012 §5, §6, §11):
 hand-written and domain-shaped, on types generated with `openapi-typescript`
 from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Errors are `FundusError`s. The

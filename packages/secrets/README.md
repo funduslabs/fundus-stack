@@ -3,7 +3,7 @@
 Secrets and credentials of every Fundus deployable (ADR G-0011 §3.3): stored
 secrets are encrypted with a key ring, external secrets are kept only as
 references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth
-([ADR 0015](../../docs/decisions/0015-stored-secrets-and-secret-references.md)).
+(ADR 0015).
 
 | Export                        | Purpose                                                                                                                                                                                                                                               |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
