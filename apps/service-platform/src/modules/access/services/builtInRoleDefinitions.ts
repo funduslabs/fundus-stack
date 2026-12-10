@@ -4,7 +4,7 @@ import type { BuiltInRoleDefinition } from "../interfaces/BuiltInRoleDefinition.
 /**
  * Name, description and initial permissions of the built-in roles of a new
  * organization (ADR 0010): `owner` holds every permission and has no rows,
- * `admin` every platform permission but `manage_licenses`, `member` what
+ * `admin` every platform permission, `member` what
  * every active user may do.
  */
 export const builtInRoleDefinitions: readonly BuiltInRoleDefinition[] = [

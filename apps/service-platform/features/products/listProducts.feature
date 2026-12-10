@@ -50,8 +50,8 @@ Feature: List the products offered to the organization
     And the response matches the documented schema
 
   Scenario: Licensed and usable products are filtered, with their licenses
-    Given "alice" acquired "notes" in "acme"
-    And "alice" acquired "wiki" in "acme"
+    Given the organization "acme" has a license for "notes"
+    And the organization "acme" has a license for "wiki"
     And "alice" gave the permission "wiki.use" to "bob" in "acme"
     When "bob" sends GET "/api/platform/v1/organization/products?filter[licensed]=true&include=license" to tenant "acme"
     Then the response lists the resources "notes,wiki" in this order
@@ -68,7 +68,7 @@ Feature: List the products offered to the organization
     Then the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wonky" in this order
 
   Scenario: What the host loads of a product the caller may use
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
     When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
     Then the response lists the resources "notes" in this order
@@ -84,7 +84,7 @@ Feature: List the products offered to the organization
     And the response has no value "/data/0/attributes/slotFills/2"
 
   Scenario: A licensed product without the use permission gives the host nothing to load
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     When "bob" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/module" is "null"

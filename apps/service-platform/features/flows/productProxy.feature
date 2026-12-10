@@ -18,7 +18,7 @@ Feature: The proxy to products
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
 
   Scenario: A licensed caller with the use permission reaches the product with a JWT
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -117,11 +117,12 @@ Feature: The proxy to products
     And the stub product received no request for "/wiki/pages"
 
   Scenario: A license that expired refuses access, keeping the assignments
-    Given "alice" acquired "wiki" in "acme"
+    Given the organization "acme" has a license for "wiki"
     And "alice" gave the permission "wiki.use" to "bob" in "acme"
     When "bob" sends GET "/api/wiki/pages" to tenant "acme"
     Then the response status is 200
-    Given "alice" sends GET "/api/platform/v1/organization/licenses/{wiki.license}" to tenant "acme"
+    Given "olga" is signed in as an operator
+    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{wiki.license}"
     And I remember the response header "ETag" as "etag"
     And the request header "If-Match" is "{etag}"
     And the request header "Content-Type" is "application/vnd.api+json"
@@ -129,13 +130,13 @@ Feature: The proxy to products
       """
       { "data": { "type": "licenses", "id": "{wiki.license}", "attributes": { "status": "cancelled" } } }
       """
-    And "alice" sends PATCH "/api/platform/v1/organization/licenses/{wiki.license}" to tenant "acme"
+    And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/licenses/{wiki.license}"
     When "bob" sends GET "/api/wiki/pages" to tenant "acme"
     Then the response status is 403
     And the response is the error "product_not_licensed"
 
   Scenario: Products that cannot be served are unavailable
-    Given "alice" acquired "offline" in "acme"
+    Given the organization "acme" has a license for "offline"
     When "alice" sends GET "/api/offline/anything" to tenant "acme"
     Then the response status is 503
     And the response is the error "product_unavailable"
@@ -177,7 +178,7 @@ Feature: The proxy to products
     Then the response status is 401
 
   Scenario: Calls are limited per credential
-    Given "alice" acquired "wiki" in "acme"
+    Given the organization "acme" has a license for "wiki"
     When "alice" sends GET "/api/wiki/one" to tenant "acme"
     And "alice" sends GET "/api/wiki/two" to tenant "acme"
     And "alice" sends GET "/api/wiki/three" to tenant "acme"

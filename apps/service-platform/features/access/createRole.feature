@@ -27,9 +27,10 @@ Feature: Create a role
     And SpiceDB has the relationship "tenant:{acme.id}#role@role:{role}"
 
   Scenario: A role cannot contain a permission the creator does not hold
-    Given the request body is:
+    Given the organization "acme" has a license for "notes"
+    And the request body is:
       """
-      { "data": { "type": "roles", "attributes": { "name": "Buyers" }, "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "platform.manage_licenses" } ] } } } }
+      { "data": { "type": "roles", "attributes": { "name": "Buyers" }, "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "notes.use" } ] } } } }
       """
     When "carol" sends POST "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 403

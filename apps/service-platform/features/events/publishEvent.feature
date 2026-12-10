@@ -9,7 +9,7 @@ Feature: Deliver an event of a product
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
 
@@ -121,7 +121,7 @@ Feature: Deliver an event of a product
     And the response matches the documented schema
 
   Scenario: A product whose event prefix differs from its namespace delivers under its prefix
-    Given "alice" acquired "wiki" in "acme"
+    Given the organization "acme" has a license for "wiki"
     And the product "wiki" holds a credential for "acme"
     And "alice" subscribed the webhook receiver of tenant "acme" to "encyclopedia.*"
     And the request body is:

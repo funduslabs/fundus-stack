@@ -24,7 +24,7 @@ Feature: List roles
     And the response lists the resource "{Auditors.id}"
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=owner,member" to tenant "acme"
     Then the response lists 2 resources
-    When "alice" sends GET "/api/platform/v1/organization/roles?filter[permission]=platform.manage_licenses" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/roles?filter[permission]=notes.use" to tenant "acme"
     Then the response lists 1 resource
     And the response value "/data/0/attributes/builtIn" is "owner"
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[permission]=platform.unknown" to tenant "acme"

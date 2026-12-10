@@ -17,7 +17,7 @@ Feature: Tokens from the token endpoint
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
   Scenario: A product gets a credential on the base host with HTTP Basic

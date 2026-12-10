@@ -45,7 +45,7 @@ Feature: Claims about the signed-in user (OIDC UserInfo)
       | a personal access token | cli |
 
   Scenario: A token of a grant without openid is refused
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     And "alice" authorized the application "mcp" for "notes" in "acme"
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401

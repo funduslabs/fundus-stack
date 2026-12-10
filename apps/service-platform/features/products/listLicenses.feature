@@ -1,13 +1,14 @@
 Feature: List the organization's licenses
-  Members see the organization's licenses; a product reads those of its
+  Members see the organization's licenses, read-only: operators give and
+  change them (`/tenants/{id}/licenses`). A product reads those of its
   own product with its credential (`filter[product]=<slug>`), to learn
   plan, limits and usage, since the JWT carries no entitlements.
 
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
-    And "alice" acquired "wiki" in "acme"
+    And the organization "acme" has a trial license for "notes"
+    And the organization "acme" has a license for "wiki"
 
   Scenario: A member lists the licenses, oldest first, with their products
     When "bob" sends GET "/api/platform/v1/organization/licenses?include=product,acquiredBy" to tenant "acme"
@@ -36,6 +37,29 @@ Feature: List the organization's licenses
     And the response lists the resources "{notes.license}" in this order
     And the response value "/data/0/attributes/plan" is "team"
     And the response value "/data/0/attributes/limits/seats" is "5"
+
+  Scenario: An organization cannot acquire, change or cancel a license itself
+    Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "licenses", "relationships": { "product": { "data": { "type": "products", "id": "offline" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/licenses" to tenant "acme"
+    Then the response status is 405
+    And the response header "Allow" is "GET"
+    And the response is the error "method_not_allowed"
+    Given the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "status": "cancelled" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/licenses/{notes.license}" to tenant "acme"
+    Then the response status is 405
+    And the response header "Allow" is "GET"
+    And the response is the error "method_not_allowed"
+    When "alice" sends GET "/api/platform/v1/organization/licenses" to tenant "acme"
+    Then the response lists the resources "{notes.license},{wiki.license}" in this order
+    And the response value "/data/0/attributes/status" is "trial"
 
   Scenario: Only declared relationships can be included
     When "bob" sends GET "/api/platform/v1/organization/licenses?include=organization" to tenant "acme"

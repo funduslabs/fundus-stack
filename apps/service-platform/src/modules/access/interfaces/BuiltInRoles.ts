@@ -4,7 +4,7 @@
 export interface BuiltInRoles {
   /** `owner`: every permission, fixed. */
   readonly owner: string;
-  /** `admin`: every platform permission but `manage_licenses`. */
+  /** `admin`: every platform permission. */
   readonly admin: string;
   /** `member`: held by every active user. */
   readonly member: string;

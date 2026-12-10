@@ -10,7 +10,7 @@ Feature: Change relationships in a product's namespace
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/json"
 
@@ -99,7 +99,7 @@ Feature: Change relationships in a product's namespace
 
   Scenario: A resource or subject of another organization is refused
     Given an organization "globex" with the owner "gina"
-    And "gina" acquired "notes" in "globex"
+    And the organization "globex" has a license for "notes"
     And the product "notes" holds a credential for "globex"
     And the request body is:
       """

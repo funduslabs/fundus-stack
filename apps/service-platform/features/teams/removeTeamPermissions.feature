@@ -27,10 +27,11 @@ Feature: Take permissions from a team
     Then the response status is 404
 
   Scenario: A permission the caller does not hold cannot be taken
-    Given "alice" gave the permission "platform.manage_licenses" to the team "platform" in "acme"
+    Given the organization "acme" has a license for "notes"
+    And "alice" gave the permission "notes.use" to the team "platform" in "acme"
     And the request body is:
       """
-      { "data": [ { "type": "permissions", "id": "platform.manage_licenses" } ] }
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
       """
     When "carol" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 403

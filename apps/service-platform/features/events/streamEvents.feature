@@ -14,7 +14,7 @@ Feature: Stream realtime events
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the product "notes" holds a credential for "acme"
 
   Scenario: An event for the whole organization reaches every stream of it

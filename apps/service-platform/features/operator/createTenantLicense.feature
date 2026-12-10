@@ -68,7 +68,7 @@ Feature: Give a tenant a license
     And the webhook receiver receives a delivery of "license.trial_started" whose "/data/productId" is "wiki"
 
   Scenario: A tenant with a license of the product is a conflict
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     And the request body is:
       """
       { "data": { "type": "licenses", "relationships": { "product": { "data": { "type": "products", "id": "notes" } } } } }

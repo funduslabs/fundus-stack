@@ -22,7 +22,7 @@ Feature: Organizations stay apart
     And "gary" gave the role "garyRole" to the team "garyTeam" in "globex"
     And the organization "globex" has the service account "garyBot"
     And "gary" created the personal access token "garyCli" in "globex"
-    And "gary" acquired "notes" in "globex"
+    And the organization "globex" has a license for "notes"
     And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "webhook_subscription.created" as "garyHook"
     And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "webhook_subscription.created"
     And I remember the response value "/data/0/id" as "garyDelivery"
@@ -69,7 +69,6 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/invitations/{garyInvitation} | { "data": { "type": "invitations", "id": "{garyInvitation}", "attributes": { "status": "revoked" } } } |
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
-      | /api/platform/v1/organization/licenses/{notes.license} | { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "status": "cancelled" } } } |
       | /api/platform/v1/webhook/subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
 
   Scenario Outline: Deleting or acting on a resource of another organization is not found

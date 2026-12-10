@@ -749,11 +749,7 @@ export interface paths {
      */
     get: operations["listLicenses"];
     put?: never;
-    /**
-     * Acquire a product
-     * @description Self-service: takes effect at once. Starts a `trial` if the plan has trial days and the organization never had a trial of the product, else `active`. One license per organization and product: if one exists, 409 `license_exists`; renew it with PATCH instead. Billing is out of scope; a later extension may answer with `pending`. Needs `platform.manage_licenses` (404 otherwise). An unknown product or plan, or `trialEndsAt`, `endsAt` or `limits` (written by operators only), is 422.
-     */
-    post: operations["createLicense"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -774,11 +770,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /**
-     * Change the plan, convert a trial, cancel or renew
-     * @description `plan`: change the plan. `status: active` converts a trial, withdraws a cancellation before `endsAt` (`reactivated`) or renews an expired license (`activated`). `status: cancelled` ends access at `endsAt` (the trial end for trials); without one the license expires at once. `trialEndsAt`, `endsAt` and `limits` are written by operators only, and only operators suspend (403). A `suspended` license cannot be changed by the organization (409 `license_suspended`); cancelling an expired license is 409 `conflict`; other statuses and unknown plans are 422. Needs `platform.manage_licenses` (404 otherwise). Grants and product data are kept when access ends.
-     */
-    patch: operations["updateLicense"];
+    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/organization/permissions": {
@@ -5312,39 +5304,6 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  createLicense: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["LicensesCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
   getLicense: {
     parameters: {
       query?: {
@@ -5372,44 +5331,6 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  updateLicense: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Strong `ETag` of the resource. */
-        "If-Match": components["parameters"]["IfMatch"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["LicensesUpdateDocument"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      412: components["responses"]["PreconditionFailed"];
-      422: components["responses"]["Unprocessable"];
-      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };

@@ -106,7 +106,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect parameter "error" is "login_required"
 
   Scenario Outline: A product resource needs the license and notes.use (<resource>)
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/<resource>" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.slug}.platform.test/consent"

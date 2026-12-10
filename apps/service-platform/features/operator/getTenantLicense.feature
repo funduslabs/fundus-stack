@@ -5,15 +5,15 @@ Feature: Read a tenant's license
   Background:
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
 
   Scenario: An operator reads a license with its product
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}?include=product"
     Then the response status is 200
     And the response matches the documented schema
     And the response has the header "ETag"
-    And the response value "/data/attributes/source" is "self_service"
-    And the response value "/data/relationships/acquiredBy/data/id" is "{alice.id}"
+    And the response value "/data/attributes/source" is "operator"
+    And the response value "/data/relationships/acquiredBy/data" is "null"
     And the response value "/included/0/id" is "notes"
 
   Scenario: A license of another tenant is not found

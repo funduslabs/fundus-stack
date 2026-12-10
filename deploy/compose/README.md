@@ -87,9 +87,10 @@ address. Change both if the subnet clashes with a network of yours.
 
 In `single` mode the base URL is the one tenant (ADR G-0011 §5.2). An
 operator (an address in `platform.operators`, `operator@example.com` here)
-creates it once and invites its owner; the owner then acquires the products
-(ADR G-0012 §12.10). Until `module-platform` brings the screens, this is
-done through the API. Every mail is in Mailpit, `http://localhost:8025`.
+creates it once, invites its owner and gives it licenses of the products.
+Organizations never acquire or cancel licenses themselves, and nobody signs
+up: only operators create tenants and give licenses. This is done through
+the API. Every mail is in Mailpit, `http://localhost:8025`.
 The session cookies go to a temporary folder outside the checkout.
 
 ```bash
@@ -143,16 +144,16 @@ From then on the owner signs in with an email code like the operator, without
 one): `POST /auth/sign-ins`, then `verify-email-code` with the code from
 Mailpit.
 
-**4. The owner acquires a product.** This needs a product in
+**4. The operator gives the tenant a license.** This needs a product in
 `platform.products`: the shipped `fundus.config.yaml` lists none, so add
-one first ([Adding a product](#adding-a-product)). Every product listed is
-offered to the tenant; the owner holds `platform.manage_licenses`. A plan
-with `trialDays` starts a trial, any other an active license. Take the
-product id from the list.
+one first ([Adding a product](#adding-a-product)). Take the tenant id from
+the answer of step 2 and the product id from the list. Without
+`trialEndsAt` or `endsAt` the license is `active` and has no end.
 
 ```bash
+TENANT=ten_…
 curl -s -b "$JARS/owner" $API/organization/products
-curl -s -b "$JARS/owner" -H "$JSONAPI" $API/organization/licenses \
+curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants/$TENANT/licenses \
   -d '{"data":{"type":"licenses","relationships":{"product":{"data":{"type":"products","id":"<product id>"}}}}}'
 ```
 

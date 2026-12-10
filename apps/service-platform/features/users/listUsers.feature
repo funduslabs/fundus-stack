@@ -69,12 +69,13 @@ Feature: List users
     Given the organization "acme" has the admin "carol"
     And "alice" created the team "platform" in "acme"
     And "alice" added "carol" to the team "platform" in "acme"
-    And "alice" gave the permission "platform.manage_licenses" to "carol" in "acme"
+    And the organization "acme" has a license for "notes"
+    And "alice" gave the permission "notes.use" to "carol" in "acme"
     And I remember the admin role of "acme" as "adminRole"
     When "alice" sends GET "/api/platform/v1/organization/users?filter[id]={carol.id}&include=roles,permissions,teams" to tenant "acme"
     Then the response status is 200
     And the response value "/data/0/relationships/roles/data/0/id" is "{adminRole}"
-    And the response value "/data/0/relationships/permissions/data/0/id" is "platform.manage_licenses"
+    And the response value "/data/0/relationships/permissions/data/0/id" is "notes.use"
     And the response value "/data/0/relationships/teams/data/0/id" is "{platform.id}"
     And the response matches the documented schema
 

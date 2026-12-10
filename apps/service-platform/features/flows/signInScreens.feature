@@ -12,7 +12,7 @@ Feature: Sign-in, consent and invitation screens in a real browser
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
     And the application "Claude" is registered in "acme"

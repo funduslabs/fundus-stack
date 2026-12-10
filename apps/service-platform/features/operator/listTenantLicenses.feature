@@ -6,7 +6,7 @@ Feature: List a tenant's licenses
   Background:
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a trial license for "notes"
     And the request body is:
       """
       { "data": { "type": "licenses", "relationships": { "product": { "data": { "type": "products", "id": "wiki" } } } } }
@@ -31,7 +31,7 @@ Feature: List a tenant's licenses
       | filter                  | licenses         |
       | filter[product]=wiki    | {wiki.license}   |
       | filter[status]=trial    | {notes.license}  |
-      | filter[source]=operator | {wiki.license}   |
+      | filter[source]=operator | {notes.license},{wiki.license} |
 
   Scenario: Newest first with one per page, and the products included
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses?sort=-createdAt&page[size]=1&include=product&fields[licenses]=plan"
