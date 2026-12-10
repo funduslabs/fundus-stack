@@ -80,13 +80,11 @@ the same image `fundus-platform`.
      only in the dialog and never in the query cache; revoking); the roles
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`).
-   - `/organization/products` (`platform.manage_licenses` in the sidebar):
-     every product the installation offers with the organisation's license
-     (status, plan, dates, seats against the limit, other limits). Acquire
-     (plan choice; a trial when the plan has one and the organisation never
-     had one), activate a trial, change the plan, cancel (at the trial's or
-     the license's end, else at once) and renew; read-only for members
-     without the permission.
+   - `/organization/products` (`platform.manage_organization` in the
+     sidebar): every product the installation offers with the organisation's
+     license (status, plan, dates, seats against the limit, other limits),
+     read-only. Organisations never acquire, change or cancel licenses: only
+     operators give and change them.
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered

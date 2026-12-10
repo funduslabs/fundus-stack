@@ -5,6 +5,7 @@ import {
   SidebarGroup,
   SidebarItem,
   SidebarStack,
+  useInAppShellDrawer,
 } from "@funduslabs/ui";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -29,6 +30,8 @@ export function ShellSidebar() {
   const current = useFocusedProduct();
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const back = useLastPathOutsideOrganization(pathname, isOrganization);
+  // The mobile drawer has a title and a close button instead of the way back.
+  const inDrawer = useInAppShellDrawer();
   const products = current === undefined ? loaded.map(({ product }) => product) : [current];
   // Only the most specific entry is current, even where one entry's path lies below another's.
   const currentPath = currentPathOf(pathname, [
@@ -54,9 +57,11 @@ export function ShellSidebar() {
           {isOrganization ? (
             // The way back belongs to the organization's pages: closer to them and to the top.
             <div className="-mt-1 flex flex-col gap-2">
-              <SidebarGroup>
-                <BackItem path={back} />
-              </SidebarGroup>
+              {!inDrawer && (
+                <SidebarGroup>
+                  <BackItem path={back} />
+                </SidebarGroup>
+              )}
               {sectionsOf(hostNavigationOf("organization", session.permissions)).map(
                 ({ section, entries }) => (
                   <SidebarGroup

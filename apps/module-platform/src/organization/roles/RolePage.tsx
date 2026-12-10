@@ -81,6 +81,10 @@ function RoleDetails({ role }: { readonly role: EditableResource<RoleAttributes>
   return (
     <Page>
       <PageHeader
+        back={{
+          label: i18n.t("orgAccess.roles.title"),
+          link: <RouterLink to="/organization/roles" />,
+        }}
         breadcrumb={
           <Breadcrumb>
             <BreadcrumbList>

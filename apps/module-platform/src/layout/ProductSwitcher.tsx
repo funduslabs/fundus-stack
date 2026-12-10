@@ -33,9 +33,7 @@ export function ProductSwitcher() {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
-  const area = current
-    ? i18n.pick(current.name)
-    : i18n.t(isOrganization ? "shell.organization" : "shell.allProducts");
+  const area = useAreaName();
   const byName = (a: { product: HostProduct }, b: { product: HostProduct }) =>
     i18n.pick(a.product.name).localeCompare(i18n.pick(b.product.name), i18n.language);
   // The products the user can open first; those the host could not load below, after a line of their own.
@@ -50,7 +48,7 @@ export function ProductSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <AppShellTopBarItem aria-label={i18n.t("shell.switchProduct")}>
+        <AppShellTopBarItem aria-label={i18n.t("shell.switchProduct")} className="shrink">
           {/* Name and chevron turn like a rotating number plate when another product is selected. */}
           <FlipText value={area} order={order} className="gap-0.5">
             <span className="truncate">{area}</span>
@@ -89,4 +87,20 @@ export function ProductSwitcher() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** The name of what the top bar has selected: the product, "Organization" or "All products". */
+function useAreaName(): string {
+  const { i18n } = useHost();
+  const focused = useFocusedProduct();
+  const unavailableHere = useUnavailableProduct();
+  const current = focused ?? unavailableHere;
+  const pathname = useLocation({ select: (location) => location.pathname });
+  if (current) return i18n.pick(current.name);
+  return i18n.t(isActivePath(pathname, ORGANIZATION_PATH) ? "shell.organization" : "shell.allProducts");
+}
+
+/** The area's name as text, e.g. the title of the mobile navigation drawer. */
+export function AreaName() {
+  return useAreaName();
 }

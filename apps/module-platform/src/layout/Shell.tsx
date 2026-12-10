@@ -4,7 +4,7 @@ import { HostCommandMenu } from "../commands/HostCommandMenu.tsx";
 import { useHost } from "../host/HostContext.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductFocusProvider } from "./ProductFocus.tsx";
-import { ProductSwitcher } from "./ProductSwitcher.tsx";
+import { AreaName, ProductSwitcher } from "./ProductSwitcher.tsx";
 import { ShellSidebar } from "./ShellSidebar.tsx";
 import { useUnavailableProduct } from "./useCurrentProduct.ts";
 import { UserMenu } from "./UserMenu.tsx";
@@ -24,6 +24,7 @@ export function Shell() {
     <ProductFocusProvider>
       <AppShell
         sidebar={unavailable ? undefined : <ShellSidebar />}
+        navigationTitle={<AreaName />}
         topBar={
           <AppShellTopBar
             start={
@@ -39,7 +40,11 @@ export function Shell() {
             end={<UserMenu />}
           />
         }
-        labels={{ navigation: i18n.t("shell.navigation"), openNavigation: i18n.t("shell.openNavigation") }}
+        labels={{
+          navigation: i18n.t("shell.navigation"),
+          openNavigation: i18n.t("shell.openNavigation"),
+          closeNavigation: i18n.t("shell.closeNavigation"),
+        }}
       >
         <AppShellBody>
           <Outlet />

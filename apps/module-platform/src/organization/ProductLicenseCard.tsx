@@ -2,10 +2,8 @@ import type { License } from "@funduslabs/platform-sdk";
 import {
   Badge,
   type BadgeProps,
-  Button,
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   DescriptionList,
   type DescriptionListItem,
@@ -16,9 +14,6 @@ import { useHost } from "../host/HostContext.tsx";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { formatDate } from "./formatDate.ts";
 import type { LicenseStatus, OrganizationProduct } from "./interfaces.ts";
-
-/** What an administrator can do with a license in its status (ADR G-0012 §12). */
-export type LicenseAction = "acquire" | "activate" | "changePlan" | "cancel" | "renew";
 
 const statusTone: Readonly<Record<LicenseStatus | "none", NonNullable<BadgeProps["tone"]>>> = {
   none: "neutral",
@@ -31,49 +26,15 @@ const statusTone: Readonly<Record<LicenseStatus | "none", NonNullable<BadgeProps
 };
 
 /**
- * The actions of a license's status: acquire without one, activate
- * (convert) a trial, change the plan while it gives access and the product
- * has another plan, cancel a trial or an active license, renew a cancelled
- * or expired one. Suspended licenses are the operator's, pending ones wait
- * for an outside step: neither has actions.
- */
-function licenseActionsOf(product: OrganizationProduct): LicenseAction[] {
-  const { license } = product;
-  if (license === undefined) return ["acquire"];
-  const changePlan: LicenseAction[] = product.plans.length > 1 ? ["changePlan"] : [];
-  switch (license.status) {
-    case "trial":
-      return ["activate", ...changePlan, "cancel"];
-    case "active":
-      return [...changePlan, "cancel"];
-    case "cancelled":
-      return ["renew", ...changePlan];
-    case "expired":
-      return ["renew"];
-    default:
-      return [];
-  }
-}
-
-/**
  * A product and the organization's license of it: status, plan, dates,
- * seats used against the plan's limit and the other limits, and the
- * actions of the status for those who may manage licenses.
+ * seats used against the plan's limit and the other limits. Read-only:
+ * operators give and change licenses.
  */
-export function ProductLicenseCard({
-  product,
-  canManage,
-  onAction,
-}: {
-  product: OrganizationProduct;
-  canManage: boolean;
-  onAction: (action: LicenseAction) => void;
-}) {
+export function ProductLicenseCard({ product }: { product: OrganizationProduct }) {
   const { i18n } = useHost();
   const { license } = product;
   const status = license?.status ?? "none";
   const name = i18n.pick(product.name);
-  const actions = canManage ? licenseActionsOf(product) : [];
   return (
     <Card className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader
@@ -101,21 +62,6 @@ export function ProductLicenseCard({
           <p className="mt-4 text-sm text-fg-muted">{i18n.t("licenses.suspendedDescription")}</p>
         )}
       </CardContent>
-      {actions.length > 0 && (
-        <CardFooter className="flex flex-wrap justify-end gap-2">
-          {actions.map((action) => (
-            <Button
-              key={action}
-              size="sm"
-              variant={action === "cancel" || action === "changePlan" ? "secondary" : "primary"}
-              aria-label={i18n.t(`licenses.${action}Label`, { product: name })}
-              onClick={() => onAction(action)}
-            >
-              {i18n.t(`licenses.${action}`)}
-            </Button>
-          ))}
-        </CardFooter>
-      )}
     </Card>
   );
 }

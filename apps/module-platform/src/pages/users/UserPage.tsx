@@ -183,7 +183,16 @@ export function UserPage() {
 
   return (
     <Page>
-      <PageHeader breadcrumb={breadcrumb} title={name} description={attributes.email} actions={actions} />
+      <PageHeader
+        breadcrumb={breadcrumb}
+        back={{
+          label: i18n.t("users.title"),
+          link: <Link to="/organization/users" />,
+        }}
+        title={name}
+        description={attributes.email}
+        actions={actions}
+      />
       {managed && (
         <Alert tone="info" className="mb-6">
           {i18n.t("user.managed", { connector: attributes.managedBy })}

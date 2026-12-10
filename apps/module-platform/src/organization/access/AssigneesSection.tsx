@@ -1,15 +1,6 @@
 import type { Assignee } from "@funduslabs/platform-sdk";
 import { usePermissionAssignees, useRoleAssignees } from "@funduslabs/platform-sdk/react";
-import {
-  Badge,
-  Button,
-  DataTable,
-  type DataTableColumn,
-  IconButton,
-  Link,
-  PageSection,
-} from "@funduslabs/ui";
-import { Link as RouterLink } from "@tanstack/react-router";
+import { Badge, Button, DataTable, type DataTableColumn, IconButton, PageSection } from "@funduslabs/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
@@ -19,6 +10,7 @@ import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrg
 import { usePrincipalNames } from "../api/usePrincipalNames.ts";
 import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
+import { PrincipalLink } from "./PrincipalLink.tsx";
 import { InlineReadError } from "../InlineReadError.tsx";
 
 interface AssigneesSectionProps {
@@ -130,16 +122,7 @@ function assigneeColumns({
     {
       id: "name",
       header: i18n.t("orgAccess.name"),
-      cell: (assignee) =>
-        assignee.type === "teams" ? (
-          <Link asChild>
-            <RouterLink to={`/organization/teams/${encodeURIComponent(assignee.id)}`}>
-              {nameOf(assignee)}
-            </RouterLink>
-          </Link>
-        ) : (
-          nameOf(assignee)
-        ),
+      cell: (assignee) => <PrincipalLink principal={assignee} name={nameOf(assignee)} />,
     },
     {
       id: "type",

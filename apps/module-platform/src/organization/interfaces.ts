@@ -1,7 +1,7 @@
 import type { components, License } from "@funduslabs/platform-sdk";
 
 /** A plan of a product: id, name, trial days and limits, from fundus.config.yaml. */
-export type ProductPlan = components["schemas"]["ProductPlan"];
+type ProductPlan = components["schemas"]["ProductPlan"];
 
 /** Statuses of a license; `trial`, `active` and `cancelled` give access (ADR G-0012 §12). */
 export type LicenseStatus = NonNullable<License["status"]>;

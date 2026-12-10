@@ -135,6 +135,10 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
   return (
     <Page>
       <PageHeader
+        back={{
+          label: i18n.t("serviceAccounts.title"),
+          link: <Link to="/organization/service-accounts" />,
+        }}
         breadcrumb={
           <Breadcrumb>
             <BreadcrumbList>
