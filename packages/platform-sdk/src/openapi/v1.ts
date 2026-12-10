@@ -2814,6 +2814,24 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
+    ProductCommand: {
+      id: string;
+      label: components["schemas"]["LocalizedText"];
+      /**
+       * @description Absolute, below `/<slug>`.
+       * @example /notes/notebooks
+       */
+      path: string;
+      /**
+       * @description The host opens `path` with `?action=<action>`.
+       * @example create
+       */
+      action?: string;
+      /** @description A name of the `@funduslabs/ui` icon set. */
+      icon: string;
+      /** @description Further words the search matches. */
+      keywords?: components["schemas"]["LocalizedText"];
+    };
     /**
      * @description Payload of a product credential. Header: `alg: RS256`, `typ: at+jwt`
      *     (RFC 9068), `kid`. Like the product JWT it carries no scopes, roles or
@@ -2947,6 +2965,8 @@ export interface components {
       readonly module?: components["schemas"]["ProductModule"] | null;
       /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
       readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
+      /** @description The manifest's commands of the host's command menu the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
+      readonly commands?: components["schemas"]["ProductCommand"][];
       /** @description The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`. */
       readonly slotFills?: components["schemas"]["ProductSlotFill"][];
     };

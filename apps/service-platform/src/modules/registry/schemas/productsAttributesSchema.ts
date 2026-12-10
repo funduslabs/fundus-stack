@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { productCommandSchema } from "./productCommandSchema.ts";
 import { productModuleSchema } from "./productModuleSchema.ts";
 import { productNavigationEntrySchema } from "./productNavigationEntrySchema.ts";
 import { productPlanSchema } from "./productPlanSchema.ts";
@@ -59,6 +60,12 @@ export const productsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   navigation: z.array(productNavigationEntrySchema).optional(),
+  /**
+   * The commands of the host's command menu the caller may see.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  commands: z.array(productCommandSchema).optional(),
   /**
    * The slot fills the caller may see.
    *

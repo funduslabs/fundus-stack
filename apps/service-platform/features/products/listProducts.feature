@@ -9,9 +9,10 @@ Feature: List the products offered to the organization
   products, with their licenses on request. For a product the caller may
   use (`available`, licensed, `<namespace>.use` held) the list also says
   what the host loads (ADR G-0016 §6.3.5): the remote and its entry on the
-  tenant origin, the navigation entries and the slot fills whose permission
-  the caller holds; a fill needs its slot offered by an available product
-  (or the platform) in a version its `targetVersion` accepts.
+  tenant origin, the navigation entries, the commands of the command menu
+  and the slot fills whose permission the caller holds; a fill needs its
+  slot offered by an available product (or the platform) in a version its
+  `targetVersion` accepts.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -73,10 +74,12 @@ Feature: List the products offered to the organization
     Then the response lists the resources "notes" in this order
     And the response value "/data/0/attributes/module" is "{\"remoteName\":\"fundus_notes\",\"entry\":\"/_modules/notes/1.4.0/mf-manifest.json\"}"
     And the response value "/data/0/attributes/navigation" is "[{\"id\":\"notebooks\",\"label\":{\"en\":\"Notebooks\",\"de\":\"Notizbücher\"},\"path\":\"/notes/notebooks\",\"icon\":\"book\",\"children\":[]}]"
+    And the response value "/data/0/attributes/commands" is "[{\"id\":\"create-notebook\",\"label\":{\"en\":\"Create notebook\",\"de\":\"Notizbuch anlegen\"},\"path\":\"/notes/notebooks\",\"action\":\"create\",\"icon\":\"book\"}]"
     And the response value "/data/0/attributes/slotFills" is "[{\"slot\":\"platform.home.widgets\",\"expose\":\"./RecentNotes\",\"order\":1}]"
     And the response matches the documented schema
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true&fields[products]=navigation,slotFills" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true&fields[products]=navigation,commands,slotFills" to tenant "acme"
     Then the response value "/data/0/attributes/navigation/1/path" is "/notes/settings"
+    And the response value "/data/0/attributes/commands/1/path" is "/notes"
     And the response value "/data/0/attributes/slotFills/1/expose" is "./NoteAdmin"
     And the response has no value "/data/0/attributes/slotFills/2"
 
