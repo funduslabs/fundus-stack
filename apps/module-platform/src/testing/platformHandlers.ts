@@ -398,38 +398,13 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         query.get("include") === "license" ? { included: licenses.items } : {},
       );
     }),
-    ...collection(`${ORGANIZATION}/licenses`, licenses, ({ data }) => {
-      const slug = data?.relationships?.product?.data?.id as string;
-      const product = products.find((candidate) => candidate.id === slug);
-      if (product === undefined) return notFound();
-      if (licenseOf(slug) !== undefined) return refuse(409, "license_exists", "The product has a license.");
-      const plans = (product.attributes?.["plans"] ?? []) as {
-        id: string;
-        trialDays?: number | null;
-        limits?: object;
-      }[];
-      const plan = plans.find(
-        (candidate) => candidate.id === (data?.attributes?.plan ?? product.attributes?.["defaultPlan"]),
-      );
-      const trial = typeof plan?.trialDays === "number";
-      return {
-        resource: {
-          type: "licenses",
-          attributes: {
-            plan: plan?.id,
-            status: trial ? "trial" : "active",
-            source: "self_service",
-            trialEndsAt: trial
-              ? new Date(Date.now() + (plan?.trialDays ?? 0) * 86_400_000).toISOString()
-              : null,
-            endsAt: null,
-            limits: plan?.limits ?? {},
-            usage: { seats: 0 },
-            createdAt: new Date().toISOString(),
-          },
-          relationships: { product: { data: { type: "products", id: slug } } },
-        },
-      };
+    // Read-only: only operators give and change licenses.
+    http.get(`${ORGANIZATION}/licenses`, ({ request }) => list(licenses.items, request)),
+    http.get(`${ORGANIZATION}/licenses/:id`, ({ params }) => {
+      const found = licenses.find(String(params["id"]));
+      return found === undefined
+        ? notFound()
+        : document({ data: found }, { etag: licenses.etagOf(found.id) });
     }),
     ...collection(`${ORGANIZATION}/applications`, applications),
 

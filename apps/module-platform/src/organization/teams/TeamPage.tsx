@@ -78,6 +78,21 @@ export function TeamPage() {
   return (
     <Page>
       <PageHeader
+        back={{
+          label:
+            parentId === undefined
+              ? i18n.t("orgAccess.teams.title")
+              : (parentNames.get(parentId) ?? parentId),
+          link: (
+            <RouterLink
+              to={
+                parentId === undefined
+                  ? "/organization/teams"
+                  : `/organization/teams/${encodeURIComponent(parentId)}`
+              }
+            />
+          ),
+        }}
         breadcrumb={
           <Breadcrumb>
             <BreadcrumbList>

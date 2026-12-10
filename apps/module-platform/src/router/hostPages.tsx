@@ -2,7 +2,7 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { createRoute } from "@tanstack/react-router";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { ApplicationsPage, MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
-import { MANAGE_LICENSES, ProductsPage } from "../organization/ProductsPage.tsx";
+import { ProductsPage } from "../organization/ProductsPage.tsx";
 import { MyApplicationsPage } from "../pages/MyApplicationsPage.tsx";
 import { organizationPages } from "../organization/organizationPages.tsx";
 import { HomePage } from "../pages/HomePage.tsx";
@@ -141,7 +141,7 @@ export const hostPages: readonly HostPage[] = [
       path: "/organization/products",
       icon: "package",
       label: (i18n) => i18n.t("shell.productsAndLicenses"),
-      permission: MANAGE_LICENSES,
+      permission: "platform.manage_organization",
     },
   },
   {

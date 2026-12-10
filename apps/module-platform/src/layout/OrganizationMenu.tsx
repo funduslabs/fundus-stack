@@ -19,7 +19,7 @@ function Tenant({ name }: { name: string }) {
   return (
     <>
       <Avatar name={name} shape="square" size="md" />
-      <span className="truncate font-semibold" data-testid="tenant-name">
+      <span className="hidden truncate font-semibold sm:block" data-testid="tenant-name">
         {name}
       </span>
     </>

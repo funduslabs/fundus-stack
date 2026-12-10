@@ -26,6 +26,7 @@ import {
   EmptyState,
   Page,
   PageHeader,
+  type PageHeaderProps,
   Skeleton,
   toast,
 } from "@funduslabs/ui";
@@ -61,6 +62,10 @@ function WebhookDetail() {
   // with it that the platform showed only once.
   const [secret, setSecret] = useState<string>();
   const rotateButton = useRef<HTMLButtonElement>(null);
+  const back = {
+    label: i18n.t("webhooks.detail.back"),
+    link: <Link to={WEBHOOKS_PATH} />,
+  };
   const breadcrumb = (
     <Breadcrumb aria-label={i18n.t("webhooks.detail.back")}>
       <BreadcrumbList>
@@ -81,7 +86,7 @@ function WebhookDetail() {
     const missing = subscription.error instanceof FundusError && subscription.error.code === "not_found";
     content = (
       <Page>
-        <PageHeader breadcrumb={breadcrumb} title={i18n.t("webhooks.title")} />
+        <PageHeader breadcrumb={breadcrumb} back={back} title={i18n.t("webhooks.title")} />
         {missing ? (
           <EmptyState icon={<Webhook />} title={i18n.t("webhooks.detail.notFound")} />
         ) : (
@@ -102,7 +107,7 @@ function WebhookDetail() {
   } else if (subscription.data === undefined || subscriptionId === undefined) {
     content = (
       <Page aria-busy>
-        <PageHeader breadcrumb={breadcrumb} title={<Skeleton className="h-7 w-80" />} />
+        <PageHeader breadcrumb={breadcrumb} back={back} title={<Skeleton className="h-7 w-80" />} />
         <Skeleton className="h-40 w-full" />
       </Page>
     );
@@ -111,6 +116,7 @@ function WebhookDetail() {
       <WebhookOverview
         subscription={subscription.data}
         breadcrumb={breadcrumb}
+        back={back}
         rotateButton={rotateButton}
         onSecret={setSecret}
       />
@@ -127,11 +133,13 @@ function WebhookDetail() {
 function WebhookOverview({
   subscription,
   breadcrumb,
+  back,
   rotateButton,
   onSecret,
 }: {
   subscription: VersionedWebhookSubscription;
   breadcrumb: ReactNode;
+  back: NonNullable<PageHeaderProps["back"]>;
   rotateButton: RefObject<HTMLButtonElement | null>;
   /** Shows a new secret; held by the page so it outlives this view. */
   onSecret: (secret: string) => void;
@@ -248,6 +256,7 @@ function WebhookOverview({
     <Page>
       <PageHeader
         breadcrumb={breadcrumb}
+        back={back}
         title={<span className="break-all">{subscription.url}</span>}
         description={subscription.description}
         actions={actions}

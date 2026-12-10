@@ -39,6 +39,10 @@ export function PermissionPage() {
   return (
     <Page>
       <PageHeader
+        back={{
+          label: i18n.t("orgAccess.permissions.title"),
+          link: <RouterLink to="/organization/permissions" />,
+        }}
         breadcrumb={
           <Breadcrumb>
             <BreadcrumbList>

@@ -4,8 +4,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@funduslabs/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,8 +23,6 @@ export function UserMenu() {
         </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom" className="w-56">
-        <DropdownMenuLabel>{i18n.t("shell.signedInAs", { name })}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void navigate({ to: "/account/applications" })}>
           <AppWindow aria-hidden="true" /> {i18n.t("shell.myApplications")}
         </DropdownMenuItem>

@@ -19,11 +19,7 @@ export function HostCommandMenu() {
   const handleClick = () => setOpen(true);
   return (
     <>
-      <CommandMenuTrigger
-        label={i18n.t("commandMenu.open")}
-        className="w-full sm:w-full"
-        onClick={handleClick}
-      />
+      <CommandMenuTrigger label={i18n.t("commandMenu.open")} className="sm:w-full" onClick={handleClick} />
       <CommandMenu
         open={open}
         onOpenChange={setOpen}

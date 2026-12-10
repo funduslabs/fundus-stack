@@ -20,6 +20,7 @@ import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import type { HostI18n } from "../../i18n/createHostI18n.ts";
+import { PrincipalLink } from "../access/PrincipalLink.tsx";
 import { PrincipalPicker, principalKey } from "../access/PrincipalPicker.tsx";
 import { addTeamMembers, removeTeamMembers } from "../api/organizationWrites.ts";
 import { CHANGES, useOrganizationWrite, useWriteErrorToast } from "../api/useOrganizationWrite.ts";
@@ -183,7 +184,11 @@ function memberColumns({
   onRemove,
 }: MemberColumnsInput): DataTableColumn<TeamMember>[] {
   const columns: DataTableColumn<TeamMember>[] = [
-    { id: "name", header: i18n.t("orgAccess.name"), cell: nameOf },
+    {
+      id: "name",
+      header: i18n.t("orgAccess.name"),
+      cell: (member) => <PrincipalLink principal={member} name={nameOf(member)} />,
+    },
     {
       id: "type",
       header: i18n.t("orgAccess.assignees.type"),

@@ -5,8 +5,10 @@ import {
   DataTable,
   type DataTableColumn,
   IconButton,
+  Link,
   PageSection,
 } from "@funduslabs/ui";
+import { Link as RouterLink } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
@@ -124,6 +126,7 @@ function AccessTable({
   });
   const columns = accessColumns({
     i18n,
+    kind,
     teams: subject.type === "teams",
     removing: remove.isPending,
     ...(manage
@@ -172,6 +175,8 @@ function AccessTable({
 /** What the columns of an access table depend on. */
 interface AccessColumnsInput {
   readonly i18n: HostI18n;
+  /** Whether the rows are roles or permissions, whose pages their names link to. */
+  readonly kind: "roles" | "permissions";
   /** Whether the subject is a team, whose assignments may reach its subteams. */
   readonly teams: boolean;
   readonly removing: boolean;
@@ -182,6 +187,7 @@ interface AccessColumnsInput {
 /** The columns of an access table: name, id, reach (teams) and the remove action. */
 function accessColumns({
   i18n,
+  kind,
   teams,
   removing,
   onRemove,
@@ -192,7 +198,9 @@ function accessColumns({
       header: i18n.t("orgAccess.name"),
       cell: (row) => (
         <span className="flex flex-col">
-          <span className="font-medium">{row.name}</span>
+          <Link asChild className="font-medium">
+            <RouterLink to={`/organization/${kind}/${encodeURIComponent(row.id)}`}>{row.name}</RouterLink>
+          </Link>
           <span className="text-sm text-fg-muted">{row.detail}</span>
         </span>
       ),

@@ -22,7 +22,6 @@ const PLATFORM_PERMISSIONS = [
   ["platform.manage_service_accounts", "Manage service accounts"],
   ["platform.manage_applications", "Manage applications"],
   ["platform.manage_webhooks", "Manage webhooks"],
-  ["platform.manage_licenses", "Manage licenses"],
 ] as const;
 
 /** The owner of the organization: every `platform.*` permission and every product. */
@@ -386,7 +385,6 @@ export const roles: Schema<"Roles">[] = [
     "platform.manage_applications",
     "platform.manage_webhooks",
   ]),
-  role("rol_billing", "Billing", null, ["platform.manage_licenses"]),
   role("rol_notes_editor", "Notes editor", null, ["notes.use", "notes.manage_notebooks"]),
 ];
 
@@ -431,7 +429,6 @@ export const assignments: Assignment[] = [
     includeSubteams: true,
   },
   { subject: { type: "teams", id: "tea_support" }, kind: "roles", id: "rol_helpdesk" },
-  { subject: { type: "teams", id: "tea_finance" }, kind: "roles", id: "rol_billing" },
   { subject: { type: "teams", id: "tea_platform" }, kind: "roles", id: "rol_integrations" },
   {
     subject: { type: "teams", id: "tea_sales" },

@@ -23,6 +23,7 @@ import { formatDate } from "../../i18n/formatDate.ts";
 import { useHost } from "../../host/HostContext.tsx";
 import { useHolds } from "../../host/useHolds.ts";
 import { useReturnFocus } from "../../host/useReturnFocus.ts";
+import { PrincipalLink } from "../../organization/access/PrincipalLink.tsx";
 import { CreateServiceAccountDialog } from "./CreateServiceAccountDialog.tsx";
 import { ServiceAccountStatusBadge } from "./ServiceAccountStatusBadge.tsx";
 import { useUserNames } from "./useUserNames.ts";
@@ -67,9 +68,10 @@ export function ServiceAccountsPage() {
     {
       id: "owner",
       header: i18n.t("serviceAccounts.columns.owner"),
-      cell: (account) => (
-        <span className="text-fg-muted">{account.ownerId === undefined ? "" : nameOf(account.ownerId)}</span>
-      ),
+      cell: (account) =>
+        account.ownerId === undefined ? null : (
+          <PrincipalLink principal={{ type: "users", id: account.ownerId }} name={nameOf(account.ownerId)} />
+        ),
     },
     {
       id: "expiresAt",

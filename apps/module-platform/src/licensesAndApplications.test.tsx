@@ -33,8 +33,6 @@ interface StoredApplication {
 interface FakePlatformInput {
   licenses?: StoredLicense[];
   applications?: StoredApplication[];
-  /** The next acquisition is stored, but its answer is lost (503). */
-  loseAcquireAnswer?: boolean;
   /** Applications per page, with `links.next`; all in one page by default. */
   applicationPageSize?: number;
   /** The first request of a further page of applications fails (503). */
@@ -45,16 +43,14 @@ interface FakePlatformInput {
 
 /**
  * The organisation API of the platform in memory: products with their
- * licenses (`include=license`), acquiring (replayed per idempotency key),
- * changes with `ETag` and `If-Match`, and the applications, page by page.
+ * licenses (`include=license`), read-only, and the applications, page by
+ * page, changed with `ETag` and `If-Match`.
  * Records every change it was sent.
  */
 function fakePlatform(input: FakePlatformInput = {}) {
   const licenses = input.licenses ?? [];
   const applications = input.applications ?? [];
-  const acquisitions = new Map<string, StoredLicense>();
   const pageRequests: string[] = [];
-  let loseAcquireAnswer = input.loseAcquireAnswer === true;
   let failFurtherPage = input.failFurtherPageOnce === true;
   const changes: { method: string; path: string; body: unknown; headers: Record<string, string> }[] = [];
   const products = [
@@ -128,35 +124,6 @@ function fakePlatform(input: FakePlatformInput = {}) {
         links: { next: null },
       });
     }
-    if (request.method === "POST" && path === `${API}/licenses`) {
-      const { data } = body as { data: { attributes: { plan: string }; relationships: any } };
-      const product = data.relationships.product.data.id as string;
-      const key = request.headers.get("idempotency-key") ?? "";
-      const replayed = acquisitions.get(key);
-      if (replayed !== undefined)
-        return document({ data: licenseResource(replayed) }, 201, `"${replayed.version}"`);
-      if (licenses.some((license) => license.product === product)) return error(409, "license_exists");
-      const license: StoredLicense = {
-        id: `lic_${licenses.length + 1}`,
-        product,
-        attributes: {
-          plan: data.attributes.plan,
-          status: data.attributes.plan === "team" ? "trial" : "active",
-          trialEndsAt: data.attributes.plan === "team" ? "2027-01-15T00:00:00Z" : null,
-          endsAt: null,
-          limits: { seats: data.attributes.plan === "team" ? 5 : null },
-          usage: { seats: 0 },
-        },
-        version: 1,
-      };
-      licenses.push(license);
-      acquisitions.set(key, license);
-      if (loseAcquireAnswer) {
-        loseAcquireAnswer = false;
-        return error(503, "unavailable");
-      }
-      return document({ data: licenseResource(license) }, 201, `"${license.version}"`);
-    }
     const item = (records: (StoredLicense | StoredApplication)[], prefix: string) =>
       path.startsWith(prefix) ? records.find((record) => `${prefix}${record.id}` === path) : undefined;
     const license = item(licenses, `${API}/licenses/`) as StoredLicense | undefined;
@@ -165,6 +132,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
     if (record !== undefined) {
       const resource = () => (license === undefined ? applicationResource(record) : licenseResource(license));
       if (request.method === "GET") return document({ data: resource() }, 200, `"${record.version}"`);
+      if (license !== undefined) return error(405, "method_not_allowed");
       if (request.headers.get("if-match") !== `"${record.version}"`) return error(412, "precondition_failed");
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
       record.attributes = { ...record.attributes, ...attributes };
@@ -198,7 +166,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
 const owner: HostSession = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
   tenant: { id: "ten_1", name: "Kestrel Logistics" },
-  permissions: ["platform.manage_licenses", "platform.manage_applications"],
+  permissions: ["platform.manage_organization", "platform.manage_applications"],
   language: "en",
 };
 
@@ -274,216 +242,45 @@ describe("products and licenses", () => {
     expect(gateway.getByText("Enterprise")).toBeTruthy();
     expect(gateway.getByRole("progressbar", { name: "4 of 10 used" })).toBeTruthy();
     expect(gateway.getByText("servers")).toBeTruthy();
-    expect(gateway.getByRole("button", { name: "Cancel the license of MCP Gateway" })).toBeTruthy();
     const notes = within(
       screen.getByText("Notes", { selector: "h2" }).closest("[data-product]") as HTMLElement,
     );
     expect(notes.getByText("No license")).toBeTruthy();
-    expect(notes.getByRole("button", { name: "Acquire Notes" })).toBeTruthy();
   });
 
-  it("acquires a product on the chosen plan with an idempotency key", async () => {
-    const platform = fakePlatform();
-    await renderPage("/organization/products", platform);
-    fireEvent.click(await screen.findByRole("button", { name: "Acquire MCP Gateway" }));
-    const dialog = within(await screen.findByRole("dialog"));
-    expect(dialog.getByRole("radio", { name: "Team" }).getAttribute("aria-checked")).toBe("true");
-    expect(dialog.getByText("14-day trial for a first acquisition · Up to 5 seats")).toBeTruthy();
-    fireEvent.click(dialog.getByRole("radio", { name: "Enterprise" }));
-    fireEvent.click(dialog.getByRole("button", { name: "Acquire" }));
-    await waitFor(() => expect(within(gatewayCard()).getByText("Active")).toBeTruthy());
-    expect(platform.changes).toHaveLength(1);
-    expect(platform.changes[0]?.body).toEqual({
-      data: {
-        type: "licenses",
-        attributes: { plan: "enterprise" },
-        relationships: { product: { data: { type: "products", id: "mcp-gateway" } } },
-      },
-    });
-    expect(platform.changes[0]?.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/u);
-    expect(await screen.findByText("MCP Gateway acquired.")).toBeTruthy();
-  });
-
-  it("cancels a trial at its end, after asking, with the ETag it read", async () => {
+  it("never offers to acquire, change or cancel a license", async () => {
     const platform = fakePlatform({
       licenses: [
         {
           id: "lic_1",
           product: "mcp-gateway",
-          attributes: {
-            plan: "team",
-            status: "trial",
-            trialEndsAt: "2027-01-15T00:00:00Z",
-            usage: { seats: 1 },
-          },
-          version: 3,
-        },
-      ],
-    });
-    await renderPage("/organization/products", platform);
-    expect(await screen.findByRole("button", { name: "Activate the license of MCP Gateway" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel the license of MCP Gateway" }));
-    const dialog = within(await screen.findByRole("alertdialog"));
-    expect(dialog.getByText(/Access ends on Jan 15, 2027/u)).toBeTruthy();
-    fireEvent.click(dialog.getByRole("button", { name: "Cancel license" }));
-    await waitFor(() => expect(within(gatewayCard()).getByText("Cancelled")).toBeTruthy());
-    expect(platform.changes).toEqual([
-      expect.objectContaining({
-        method: "PATCH",
-        path: `${API}/licenses/lic_1`,
-        body: { data: { type: "licenses", id: "lic_1", attributes: { status: "cancelled" } } },
-        headers: expect.objectContaining({ "if-match": '"3"' }),
-      }),
-    ]);
-    expect(
-      within(gatewayCard()).getByRole("button", { name: "Renew the license of MCP Gateway" }),
-    ).toBeTruthy();
-  });
-
-  it("asks about the license as it is now, not as the page showed it", async () => {
-    const platform = fakePlatform({
-      licenses: [
-        {
-          id: "lic_1",
-          product: "mcp-gateway",
-          attributes: { plan: "team", status: "active", endsAt: "2027-03-01T00:00:00Z" },
+          attributes: { plan: "team", status: "trial", limits: { seats: 5 }, usage: { seats: 2 } },
           version: 1,
         },
       ],
     });
     await renderPage("/organization/products", platform);
-    await screen.findByRole("button", { name: "Cancel the license of MCP Gateway" });
-    // An operator makes the license open-ended after the page read it.
-    const stored = platform.licenses[0] as StoredLicense;
-    stored.attributes = { ...stored.attributes, endsAt: null };
-    stored.version = 2;
-    fireEvent.click(screen.getByRole("button", { name: "Cancel the license of MCP Gateway" }));
-    const dialog = within(await screen.findByRole("alertdialog"));
-    expect(dialog.getByText(/Access ends now/u)).toBeTruthy();
-    fireEvent.click(dialog.getByRole("button", { name: "Cancel license" }));
-    await waitFor(() => expect(platform.changes).toHaveLength(1));
-    expect(platform.changes[0]?.headers["if-match"]).toBe('"2"');
-  });
-
-  it("does not ask when the status changed since the page read it", async () => {
-    const platform = fakePlatform({
-      licenses: [
-        { id: "lic_1", product: "mcp-gateway", attributes: { plan: "team", status: "active" }, version: 1 },
-      ],
-    });
-    await renderPage("/organization/products", platform);
-    await screen.findByRole("button", { name: "Cancel the license of MCP Gateway" });
-    const stored = platform.licenses[0] as StoredLicense;
-    stored.attributes = { ...stored.attributes, status: "expired" };
-    fireEvent.click(screen.getByRole("button", { name: "Cancel the license of MCP Gateway" }));
-    expect(await screen.findByText(/Someone changed this in the meantime/u)).toBeTruthy();
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(platform.changes).toEqual([]);
-    await waitFor(() => expect(within(gatewayCard()).getByText("Expired")).toBeTruthy());
-  });
-
-  it("refuses a change when the license changed while the question was open", async () => {
-    const platform = fakePlatform({
-      licenses: [
-        { id: "lic_1", product: "mcp-gateway", attributes: { plan: "team", status: "active" }, version: 1 },
-      ],
-    });
-    await renderPage("/organization/products", platform);
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel the license of MCP Gateway" }));
-    const dialog = within(await screen.findByRole("alertdialog"));
-    (platform.licenses[0] as StoredLicense).version = 5;
-    fireEvent.click(dialog.getByRole("button", { name: "Cancel license" }));
-    expect(await screen.findByText(/Someone changed this in the meantime/u)).toBeTruthy();
-    expect(platform.licenses[0]?.attributes["status"]).toBe("active");
-  });
-
-  it("says that activating keeps an end the operator set", async () => {
-    await renderPage(
-      "/organization/products",
-      fakePlatform({
-        licenses: [
-          {
-            id: "lic_1",
-            product: "mcp-gateway",
-            attributes: { plan: "team", status: "trial", endsAt: "2027-06-30T00:00:00Z" },
-            version: 1,
-          },
-        ],
-      }),
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Activate the license of MCP Gateway" }));
-    const dialog = within(await screen.findByRole("alertdialog"));
-    expect(dialog.getByText(/active license until Jun 30, 2027/u)).toBeTruthy();
-  });
-
-  it("changes the plan with the ETag it read", async () => {
-    const platform = fakePlatform({
-      licenses: [
-        { id: "lic_1", product: "mcp-gateway", attributes: { plan: "team", status: "active" }, version: 4 },
-      ],
-    });
-    await renderPage("/organization/products", platform);
-    fireEvent.click(await screen.findByRole("button", { name: "Change the plan of MCP Gateway" }));
-    const dialog = within(await screen.findByRole("dialog"));
-    expect(dialog.getByRole("radio", { name: "Team" }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(dialog.getByRole("radio", { name: "Enterprise" }));
-    fireEvent.click(dialog.getByRole("button", { name: "Change plan" }));
-    await waitFor(() => expect(within(gatewayCard()).getByText("Enterprise")).toBeTruthy());
-    expect(platform.changes).toEqual([
-      expect.objectContaining({
-        method: "PATCH",
-        body: { data: { type: "licenses", id: "lic_1", attributes: { plan: "enterprise" } } },
-        headers: expect.objectContaining({ "if-match": '"4"' }),
-      }),
-    ]);
-  });
-
-  it("sends the same acquisition again when its answer was lost", async () => {
-    const platform = fakePlatform({ loseAcquireAnswer: true });
-    await renderPage("/organization/products", platform);
-    fireEvent.click(await screen.findByRole("button", { name: "Acquire MCP Gateway" }));
-    const dialog = within(await screen.findByRole("dialog"));
-    fireEvent.click(dialog.getByRole("radio", { name: "Enterprise" }));
-    fireEvent.click(dialog.getByRole("button", { name: "Acquire" }));
-    fireEvent.click(await dialog.findByRole("button", { name: "Try again" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(platform.changes).toHaveLength(2);
-    expect(platform.changes[1]?.body).toEqual(platform.changes[0]?.body);
-    expect(platform.changes[1]?.headers["idempotency-key"]).toBe(
-      platform.changes[0]?.headers["idempotency-key"],
-    );
-    expect(platform.licenses).toHaveLength(1);
-  });
-
-  it("gives focus back to the button that opened a question", async () => {
-    await renderPage(
-      "/organization/products",
-      fakePlatform({
-        licenses: [
-          { id: "lic_1", product: "mcp-gateway", attributes: { plan: "team", status: "active" }, version: 1 },
-        ],
-      }),
-    );
-    const button = await screen.findByRole("button", { name: "Cancel the license of MCP Gateway" });
-    button.focus();
-    fireEvent.click(button);
-    const dialog = within(await screen.findByRole("alertdialog"));
-    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(document.activeElement).toBe(button));
-  });
-
-  it("shows the licenses read-only without platform.manage_licenses", async () => {
-    await renderPage("/organization/products", fakePlatform(), { ...owner, permissions: [] });
     await screen.findByText("MCP Gateway", { selector: "h2" });
-    expect(screen.getByText(/You can see the licenses but not change them/u)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Acquire/u })).toBeNull();
+    expect(
+      screen.getByText(/Only the operator of this installation gives, changes and ends licenses/u),
+    ).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "Products" })).queryAllByRole("button")).toEqual([]);
+    expect(platform.changes).toEqual([]);
+  });
+
+  it("is only in the navigation of those who manage the organization", async () => {
+    await renderPage("/organization/products", fakePlatform());
+    expect(await screen.findByRole("link", { name: "Products and licenses" })).toBeTruthy();
+    cleanup();
+    await renderPage("/organization/products", fakePlatform(), { ...owner, permissions: [] });
     expect(screen.queryByRole("link", { name: "Products and licenses" })).toBeNull();
   });
 
   it("speaks German", async () => {
     await renderPage("/organization/products", fakePlatform(), { ...owner, language: "de" });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Produkte und Lizenzen");
-    expect(await screen.findByRole("button", { name: "MCP-Gateway erwerben" })).toBeTruthy();
+    expect(await screen.findByText("MCP-Gateway", { selector: "h2" })).toBeTruthy();
+    expect(screen.getByText(/Nur der Betreiber dieser Installation vergibt/u)).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {
