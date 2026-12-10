@@ -12,7 +12,8 @@ Feature: List the products offered to the organization
   tenant origin, the navigation entries, the commands of the command menu
   and the slot fills whose permission the caller holds; a fill needs its
   slot offered by an available product (or the platform) in a version its
-  `targetVersion` accepts.
+  `targetVersion` accepts. The list names where organizations ask for a
+  license (`licensing.salesEmail`) when the installation configures one.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -47,6 +48,7 @@ Feature: List the products offered to the organization
     And the response value "/data/6/attributes/status" is "unreachable"
     And the response value "/data/7/attributes/status" is "incompatible"
     And the response value "/data/9/attributes/status" is "incompatible"
+    And the response value "/meta/salesEmail" is "sales@example.com"
     And the response matches the documented schema
 
   Scenario: Licensed and usable products are filtered, with their licenses

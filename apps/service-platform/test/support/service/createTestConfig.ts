@@ -74,7 +74,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       tokens: { maxLifetime: "400d" },
-      licensing: { dataRetentionDays: 0 },
+      licensing: { dataRetentionDays: 0, salesEmail: "sales@example.com" },
       durations: {
         signInCode: "5s",
         signInCodeResend: "1s",

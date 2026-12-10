@@ -167,7 +167,23 @@ defineRouteMeta({
               data: { type: "array", items: { $ref: "#/components/schemas/Products" } },
               included: { type: "array", items: { type: "object" } },
               links: { $ref: "#/components/schemas/ListLinks" },
-              meta: { $ref: "#/components/schemas/ListMeta" },
+              meta: {
+                allOf: [
+                  { $ref: "#/components/schemas/ListMeta" },
+                  {
+                    type: "object",
+                    properties: {
+                      salesEmail: {
+                        type: "string",
+                        format: "email",
+                        description:
+                          "Where organizations ask for a license or a change of one (`licensing.salesEmail` of fundus.config.yaml); absent when not configured.",
+                        examples: ["sales@example.com"],
+                      },
+                    },
+                  },
+                ],
+              },
             },
           },
           ProductPlan: {

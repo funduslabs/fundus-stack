@@ -2970,7 +2970,14 @@ export interface components {
       data: components["schemas"]["Products"][];
       included?: Record<string, unknown>[];
       links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"];
+      meta?: components["schemas"]["ListMeta"] & {
+        /**
+         * Format: email
+         * @description Where organizations ask for a license or a change of one (`licensing.salesEmail` of fundus.config.yaml); absent when not configured.
+         * @example sales@example.com
+         */
+        salesEmail?: string;
+      };
     };
     ProtectedResourceMetadata: {
       /** @example https://acme.example.com/api/mcp-gateway/mcp/sales */
