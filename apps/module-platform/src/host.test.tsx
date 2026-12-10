@@ -220,7 +220,7 @@ describe("the layout", () => {
   it("shows the tenant, the user, the home page and the navigation of the manifests", async () => {
     await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
     expect(screen.getByTestId("tenant-name").textContent).toBe("Acme");
-    expect(screen.getByTestId("user-name").textContent).toBe("Ada");
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Account of Ada" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, Ada");
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const links = within(navigation)

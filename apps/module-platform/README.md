@@ -31,9 +31,9 @@ the same image `fundus-platform`.
 3. **Layout.** `AppShell` of `@funduslabs/ui`: the product switcher with the
    tenant's name, the host's own pages, one sidebar group per product with
    the navigation of its manifest (icons of the `@funduslabs/ui` icon set),
-   the user menu with sign-out, and the bar across the top with tenant and
-   product and, in its middle,
-   the command menu. English and German (i18next, the user's `locale`, else
+   and the bar across the top: tenant and product on the left, the command
+   menu in the middle, the user's avatar with applications and sign-out on
+   the right. English and German (i18next, the user's `locale`, else
    the browser's).
 4. **`usePlatform()`.** Each product's routes and slot fills get the
    platform object of their product: principal, tenant, product,

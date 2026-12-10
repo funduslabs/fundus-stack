@@ -2,7 +2,6 @@ import {
   NavigationIcon,
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarItem,
@@ -15,13 +14,11 @@ import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import type { HostPageGroup } from "../router/hostPages.tsx";
 import { isActivePath } from "./useCurrentProduct.ts";
 import { ProductSwitcher } from "./ProductSwitcher.tsx";
-import { UserMenu } from "./UserMenu.tsx";
 
 /**
  * The sidebar: the product switcher with the tenant's name, the host's
  * own pages, one group per loaded product with the navigation of its
- * manifest (only the entries the platform says the user may see), and the
- * user menu.
+ * manifest (only the entries the platform says the user may see).
  */
 export function ShellSidebar() {
   const { i18n, loaded, session } = useHost();
@@ -66,9 +63,6 @@ export function ShellSidebar() {
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarFooter>
-        <UserMenu />
-      </SidebarFooter>
     </Sidebar>
   );
 }
