@@ -9,7 +9,6 @@ import {
   NavigationIcon,
 } from "@funduslabs/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDown } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import { isActivePath } from "./useCurrentProduct.ts";
@@ -52,7 +51,6 @@ export function OrganizationMenu() {
         className="flex h-8 min-w-0 items-center gap-2 rounded-md px-1.5 text-start text-base hover:bg-hover focus-ring"
       >
         <Tenant name={name} />
-        <ChevronsUpDown className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
         <DropdownMenuLabel>{name}</DropdownMenuLabel>

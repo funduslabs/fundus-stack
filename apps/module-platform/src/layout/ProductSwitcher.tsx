@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@funduslabs/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";
 import { isActivePath, ORGANIZATION_PATH, useCurrentProduct } from "./useCurrentProduct.ts";
 
@@ -34,10 +34,10 @@ export function ProductSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={i18n.t("shell.switchProduct")}
-        className="flex h-8 min-w-0 items-center gap-2 rounded-md px-1.5 text-start text-base hover:bg-hover focus-ring"
+        className="flex h-8 min-w-0 items-center gap-0.5 rounded-md px-1.5 text-start text-base hover:bg-hover focus-ring"
       >
         <span className="truncate">{area}</span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+        <ChevronDown className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
         <DropdownMenuItem onSelect={() => void navigate({ to: "/" })}>
