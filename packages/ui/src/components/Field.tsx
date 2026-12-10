@@ -19,7 +19,7 @@ export function Label({ required = false, className, children, ...props }: Label
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        "inline-flex items-center gap-1 text-base font-medium text-fg select-none",
+        "inline-flex items-center gap-0.5 text-base font-medium text-fg select-none",
         "peer-disabled:text-fg-muted group-data-[disabled=true]/field:text-fg-muted",
         className,
       )}

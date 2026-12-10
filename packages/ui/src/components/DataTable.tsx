@@ -78,15 +78,15 @@ function nextSort(current: DataTableSort | null | undefined, columnId: string): 
 }
 
 export interface DataTableToolbarProps {
-  /** Filters and view controls, on the left. */
+  /** Filters and view controls (usually a `DataTableFilter`), on the right. */
   children?: ReactNode;
-  /** The search field, always on the right. */
+  /** The search field, always on the left. */
   search?: ReactNode;
   className?: string;
 }
 
 /**
- * The bar above a data table, outside its card: filters on the left, search
+ * The bar above a data table, outside its card: search on the left, filters
  * on the right. It sticks to the top of the page and tells the table header,
  * through `--data-table-toolbar-height` on its parent, to stick below it.
  */
@@ -113,8 +113,8 @@ export function DataTableToolbar({ children, search, className }: DataTableToolb
       data-slot="data-table-toolbar"
       className={cn("sticky top-0 z-20 -mt-3 flex flex-wrap items-center gap-2 bg-surface py-3", className)}
     >
-      {children}
-      {search && <div className="ml-auto">{search}</div>}
+      {search}
+      {children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

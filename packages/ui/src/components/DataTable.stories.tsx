@@ -5,9 +5,9 @@ import { Avatar } from "./Avatar.tsx";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { DataTable, type DataTableColumn, type DataTableSort, DataTableToolbar } from "./DataTable.tsx";
+import { DataTableFilter } from "./DataTableFilter.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { Input } from "./Input.tsx";
-import { SegmentedControl, SegmentedControlItem } from "./SegmentedControl.tsx";
 
 interface McpServer {
   id: string;
@@ -133,30 +133,54 @@ export const Default: Story = {
   },
 };
 
-/** Filters sit on the left, the search field always on the right. */
+/** The search field sits on the left, the filters on the right. */
 export const WithToolbar: Story = {
-  render: () => (
-    <div>
-      <DataTableToolbar
-        search={
-          <Input
-            size="sm"
-            type="search"
-            leading={<Search />}
-            aria-label="Search servers"
-            placeholder="Search servers"
-            className="w-64"
+  render: function Render() {
+    const [status, setStatus] = useState<string[]>(["healthy"]);
+    const [transport, setTransport] = useState<string[]>([]);
+    return (
+      <div>
+        <DataTableToolbar
+          search={
+            <Input
+              type="search"
+              leading={<Search />}
+              aria-label="Search servers"
+              placeholder="Search servers"
+              className="w-full sm:w-sm"
+            />
+          }
+        >
+          <DataTableFilter
+            groups={[
+              {
+                id: "status",
+                label: "Status",
+                options: [
+                  { value: "healthy", label: "Healthy" },
+                  { value: "degraded", label: "Degraded" },
+                  { value: "down", label: "Down" },
+                ],
+                value: status,
+                onValueChange: setStatus,
+              },
+              {
+                id: "transport",
+                label: "Transport",
+                options: [
+                  { value: "http", label: "Streamable HTTP" },
+                  { value: "sse", label: "SSE" },
+                ],
+                value: transport,
+                onValueChange: setTransport,
+              },
+            ]}
           />
-        }
-      >
-        <SegmentedControl aria-label="Filter servers" size="sm" defaultValue="all">
-          <SegmentedControlItem value="all">All</SegmentedControlItem>
-          <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
-        </SegmentedControl>
-      </DataTableToolbar>
-      <DataTable caption="MCP servers" columns={columns} rows={servers} getRowId={(server) => server.id} />
-    </div>
-  ),
+        </DataTableToolbar>
+        <DataTable caption="MCP servers" columns={columns} rows={servers} getRowId={(server) => server.id} />
+      </div>
+    );
+  },
 };
 
 export const Loading: Story = {

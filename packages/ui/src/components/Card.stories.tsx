@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, TriangleAlert } from "lucide-react";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Card, CardContent, CardFooter, CardHeader } from "./Card.tsx";
@@ -103,5 +103,24 @@ export const Notched: Story = {
         </Card>
       ))}
     </div>
+  ),
+};
+
+/** A tinted footer carries a notice about the whole card, edge to edge like a dialog footer. */
+export const WarningFooter: Story = {
+  render: () => (
+    <Card notched>
+      <CardHeader title="Legacy" description="A product whose version this platform does not support." />
+      <CardContent>
+        <div className="h-16" />
+      </CardContent>
+      <CardFooter tone="warning" className="items-start gap-3">
+        <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <div className="flex flex-col gap-0.5">
+          <p className="font-medium">This product cannot be loaded</p>
+          <p className="text-fg-muted">The operator of this installation can update it.</p>
+        </div>
+      </CardFooter>
+    </Card>
   ),
 };
