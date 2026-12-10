@@ -20,7 +20,7 @@ export interface CommandMenuItem {
   readonly description?: string;
   /** A name of the icon set (`NavigationIcon`); an unknown name shows a neutral circle. */
   readonly icon?: string;
-  /** Further words the search matches, e.g. `["add", "new"]`. */
+  /** Further words the search matches when typed in full, e.g. `["add", "new"]`. */
   readonly keywords?: readonly string[];
   /** Keys shown at the end of the item, e.g. `["G", "U"]`. Display only. */
   readonly shortcut?: readonly string[];
@@ -207,10 +207,22 @@ function normalized(text: string): string {
     .toLowerCase();
 }
 
-/** Whether every word of the search occurs in the item's label, description or keywords. */
+/** The words of a text, normalized: "Rollé access" → `["rolle", "access"]`. */
+function wordsOf(text: string): string[] {
+  return normalized(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+/**
+ * Whether every word of the search starts a word of the item's label or
+ * description, or is one of its keywords: "inv" finds "Invite user", "add"
+ * finds an item with the keyword "add", "ad" does not.
+ */
 function matches(item: CommandMenuItem, search: string): boolean {
-  const text = normalized([item.label, item.description ?? "", ...(item.keywords ?? [])].join(" "));
-  return normalized(search)
-    .split(/\s+/u)
-    .every((word) => text.includes(word));
+  const words = wordsOf(`${item.label} ${item.description ?? ""}`);
+  const keywords = new Set((item.keywords ?? []).flatMap(wordsOf));
+  return wordsOf(search).every(
+    (typed) => keywords.has(typed) || words.some((word) => word.startsWith(typed)),
+  );
 }

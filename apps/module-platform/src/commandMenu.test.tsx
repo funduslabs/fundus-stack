@@ -83,11 +83,31 @@ describe("the command menu", () => {
     await screen.findByRole("group", { name: "Roles" });
     expect(optionsOf("Users")).toEqual(["Adaada@acme.example"]);
     expect(optionsOf("Roles")[0]).toMatch(/^Admin/u);
-    // The actions match by their keywords ("add new").
-    expect(optionsOf("Actions")).toContain("Create team");
+    // The actions are filtered too: "ad" starts none of their words.
+    expect(screen.queryByRole("group", { name: "Actions" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Go to" })).toBeNull();
     fireEvent.click(screen.getByRole("option", { name: /^Admin/u }));
     expect(screen.queryByRole("dialog")).toBeNull();
     await screen.findByRole("heading", { level: 1, name: "Admin" });
+  });
+
+  it("filters the actions and pages by what the user types", async () => {
+    await boot(Home, "Welcome, Ada");
+    openWithKeyboard();
+    type("team");
+    expect(optionsOf("Actions")).toEqual(["Create team"]);
+    expect(optionsOf("Go to")).toEqual(["TeamsOrganization"]);
+    type("cre ser");
+    expect(optionsOf("Actions")).toEqual(["Create service account"]);
+    type("new");
+    expect(optionsOf("Actions")).toEqual([
+      "Invite user",
+      "Create team",
+      "Create role",
+      "Create service account",
+      "Create webhook",
+      "Create notebookNotes",
+    ]);
   });
 
   it("runs an action: opens the page and its dialog, once", async () => {

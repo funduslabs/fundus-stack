@@ -103,7 +103,8 @@ Components with props of their own export them as `<Name>Props` (`ButtonProps`, 
 takes data, not children: groups of items with a label, an optional
 description, icon (a name of the icon set), keywords and shortcut, and an
 `onSelect` that runs once the menu has closed and given focus back. It
-filters by the search itself; a group with `shouldFilter: false` holds
+filters by the search itself (each word typed starts a word of the label
+or description, or is a keyword in full); a group with `shouldFilter: false` holds
 results the app already searched for, e.g. on a server, with `loading`
 while they are on their way:
 

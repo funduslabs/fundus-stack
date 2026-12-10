@@ -57,7 +57,7 @@ describe("CommandMenu", () => {
     expect(options()).toEqual(["Invite user", "Users", "RolléAccess"]);
   });
 
-  it("filters by every word, ignoring case and diacritics, in label, description and keywords", () => {
+  it("filters by the starts of words in label and description and by whole keywords, ignoring case and diacritics", () => {
     render(<Menu groups={groups()} />);
     const input = screen.getByRole("combobox");
     fireEvent.change(input, { target: { value: "ROLLE acc" } });
@@ -65,6 +65,13 @@ describe("CommandMenu", () => {
     fireEvent.change(input, { target: { value: "add" } });
     expect(options()).toEqual(["Invite user"]);
     expect(screen.queryByRole("group", { name: "Go to" })).toBeNull();
+    // Neither the start of a keyword nor the middle of a word.
+    fireEvent.change(input, { target: { value: "ad" } });
+    expect(screen.queryByRole("option")).toBeNull();
+    fireEvent.change(input, { target: { value: "ser" } });
+    expect(screen.queryByRole("option")).toBeNull();
+    fireEvent.change(input, { target: { value: "inv" } });
+    expect(options()).toEqual(["Invite user"]);
     fireEvent.change(input, { target: { value: "xyz" } });
     expect(screen.getAllByText("No results.")).toHaveLength(2);
   });
