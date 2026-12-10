@@ -107,3 +107,19 @@ export const Settings: Story = {
     </div>
   ),
 };
+
+/** A page below another one: a back link to the parent above the title. */
+export const Detail: Story = {
+  render: () => (
+    <div className="min-h-dvh bg-surface">
+      <Page>
+        <PageHeader
+          back={{ label: "Users", link: <a href="#users" aria-label="Users" /> }}
+          title="Ada Lovelace"
+          description="ada.lovelace@acme.example"
+          actions={<Button>Deactivate</Button>}
+        />
+      </Page>
+    </div>
+  ),
+};

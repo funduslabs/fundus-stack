@@ -4,7 +4,7 @@ import { Children, type ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
 const avatarVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white",
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white bg-[#1b7250]",
   {
     variants: {
       size: {
@@ -23,30 +23,11 @@ const avatarVariants = cva(
   },
 );
 
-const palette = [
-  "bg-[#c23700]",
-  "bg-[#0262bf]",
-  "bg-[#1b7250]",
-  "bg-[#b75002]",
-  "bg-[#9734b5]",
-  "bg-[#c4001d]",
-  "bg-[#56566c]",
-  "bg-[#a80e78]",
-  "bg-[#7b5401]",
-  "bg-[#3d3d43]",
-] as const;
-
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const first = parts[0]?.[0] ?? "";
   const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "";
   return (first + last).toUpperCase();
-}
-
-function colorFor(name: string): string {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return palette[hash % palette.length] ?? palette[0];
 }
 
 export interface AvatarProps
@@ -56,12 +37,12 @@ export interface AvatarProps
   src?: string | undefined;
 }
 
-/** A picture of a user, team or service, falling back to coloured initials. */
+/** A picture of a user, team or service, falling back to initials on green. */
 export function Avatar({ name, src, size, shape, className, ...props }: AvatarProps) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn(avatarVariants({ size, shape }), colorFor(name), className)}
+      className={cn(avatarVariants({ size, shape }), className)}
       {...props}
     >
       {src && <AvatarPrimitive.Image src={src} alt={name} className="size-full object-cover" />}

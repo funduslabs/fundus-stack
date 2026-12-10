@@ -1,4 +1,6 @@
-import type { ComponentProps, ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Slot } from "radix-ui";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface PageProps extends ComponentProps<"div"> {
@@ -18,6 +20,8 @@ export interface PageHeaderProps extends Omit<ComponentProps<"div">, "title"> {
   actions?: ReactNode;
   /** Shown above the title, usually a `Breadcrumb`. */
   breadcrumb?: ReactNode;
+  /** A back link above the breadcrumb, for pages below another one: the parent page's name and a link to it (e.g. a router link without children). */
+  back?: { label: string; link: ReactElement };
 }
 
 /** The title block of a page. Renders the page's `<h1>`. */
@@ -26,12 +30,23 @@ export function PageHeader({
   description,
   actions,
   breadcrumb,
+  back,
   className,
   children,
   ...props
 }: PageHeaderProps) {
   return (
     <div data-slot="page-header" className={cn("mb-8 flex flex-col gap-3", className)} {...props}>
+      {back && (
+        <Slot.Root
+          data-slot="page-header-back"
+          className="inline-flex w-fit items-center gap-1 rounded-xs text-sm text-fg-muted hover:text-fg focus-ring [&_svg]:size-4"
+        >
+          <ArrowLeft aria-hidden="true" />
+          <Slot.Slottable>{back.link}</Slot.Slottable>
+          {back.label}
+        </Slot.Root>
+      )}
       {breadcrumb}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">

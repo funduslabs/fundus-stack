@@ -242,6 +242,7 @@ export {
   AppShellTopBarItem,
   type AppShellTopBarItemProps,
   type AppShellTopBarProps,
+  useInAppShellDrawer,
 } from "./layouts/AppShell.tsx";
 export { AuthLayout, type AuthLayoutProps } from "./layouts/AuthLayout.tsx";
 export {

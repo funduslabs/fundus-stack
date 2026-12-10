@@ -1,5 +1,5 @@
-import { PanelLeft } from "lucide-react";
-import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui";
+import { PanelLeft, X } from "lucide-react";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, type ReactNode, useContext, useState } from "react";
 import { overlayClasses } from "../components/Dialog.tsx";
 import { IconButton } from "../components/IconButton.tsx";
@@ -10,9 +10,15 @@ interface AppShellLabels {
   navigation: string;
   /** Button that opens the drawer on small screens. */
   openNavigation: string;
+  /** Button that closes the drawer. */
+  closeNavigation: string;
 }
 
-const defaultLabels: AppShellLabels = { navigation: "Navigation", openNavigation: "Open navigation" };
+const defaultLabels: AppShellLabels = {
+  navigation: "Navigation",
+  openNavigation: "Open navigation",
+  closeNavigation: "Close navigation",
+};
 
 interface AppShellContextValue {
   setMobileNavOpen: (open: boolean) => void;
@@ -25,6 +31,13 @@ interface AppShellContextValue {
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
 
+const AppShellDrawerContext = createContext(false);
+
+/** Whether the sidebar renders in the mobile drawer, which has a title and a close button of its own. */
+export function useInAppShellDrawer(): boolean {
+  return useContext(AppShellDrawerContext);
+}
+
 export interface AppShellProps extends ComponentProps<"div"> {
   /**
    * Usually a `Sidebar`. Static on wide screens, a drawer on small ones.
@@ -34,6 +47,8 @@ export interface AppShellProps extends ComponentProps<"div"> {
   sidebar?: ReactNode;
   /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
   topBar?: ReactNode;
+  /** Title at the top of the mobile drawer, e.g. the current area; `labels.navigation` by default. */
+  navigationTitle?: ReactNode;
   /** Controls the mobile drawer; uncontrolled when omitted. */
   mobileNavOpen?: boolean;
   onMobileNavOpenChange?: (open: boolean) => void;
@@ -48,6 +63,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
 export function AppShell({
   sidebar,
   topBar,
+  navigationTitle,
   mobileNavOpen,
   onMobileNavOpenChange,
   labels: labelOverrides,
@@ -87,14 +103,21 @@ export function AppShell({
                     if ((event.target as HTMLElement).closest("a[href]")) setOpen(false);
                   }}
                   className={cn(
-                    "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] surface-chassis border-r border-border shadow-dialog outline-none md:hidden",
+                    "fixed inset-y-0 left-0 z-50 flex w-72 flex-col max-w-[85vw] surface-chassis border-r border-border shadow-dialog outline-none md:hidden",
                     "data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left",
                   )}
                 >
-                  <VisuallyHidden.Root>
-                    <DialogPrimitive.Title>{labels.navigation}</DialogPrimitive.Title>
-                  </VisuallyHidden.Root>
-                  {sidebar}
+                  <div className="flex h-12 shrink-0 items-center justify-between gap-2 pr-3 pl-5">
+                    <DialogPrimitive.Title className="truncate text-md font-semibold text-fg">
+                      {navigationTitle ?? labels.navigation}
+                    </DialogPrimitive.Title>
+                    <DialogPrimitive.Close asChild>
+                      <IconButton label={labels.closeNavigation} icon={<X />} size="sm" />
+                    </DialogPrimitive.Close>
+                  </div>
+                  <div className="flex min-h-0 flex-1">
+                    <AppShellDrawerContext.Provider value={true}>{sidebar}</AppShellDrawerContext.Provider>
+                  </div>
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>
             </DialogPrimitive.Root>
@@ -159,7 +182,9 @@ export function AppShellTopBar({ start, center, end, className, ...props }: AppS
     <header
       data-slot="app-shell-top-bar"
       className={cn(
-        "rule-b grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] items-center gap-3 px-3 select-none",
+        // On narrow screens the middle shrinks to its content (e.g. a search icon) next to the end, and the start takes the rest.
+        // Wider, the sides keep their content's width: the middle is centred while there is room, else it moves aside.
+        "rule-b grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-3 select-none sm:grid-cols-[minmax(max-content,1fr)_minmax(0,32rem)_minmax(max-content,1fr)] sm:gap-3",
         className,
       )}
       {...props}
