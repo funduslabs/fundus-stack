@@ -181,7 +181,7 @@ types and by the permissions that show each entry:
   the page answers with `useRequestedAction` of `@funduslabs/module-sdk`
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
-- **Go to**: every page of the sidebar, the products' navigation included.
+- **Go to**: every page of the console: the host's pages and every product's navigation, whichever the sidebar shows.
 - **Account**: my applications and sign out.
 - **Search results**: from two characters on, users, teams, roles, service
   accounts, applications and webhooks the platform finds

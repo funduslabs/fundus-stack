@@ -162,8 +162,9 @@ from `@funduslabs/config` and reads only its own section.
   `@funduslabs/module-sdk`; manifest navigation icons name the icon set of
   `@funduslabs/ui` (`navigationIcons`).
 - The host's command menu (⌘K or Ctrl+K, `CommandMenu` of `@funduslabs/ui`)
-  lists every page of the sidebar, the platform's objects it finds and the
-  platform's actions. Products add actions through `commands` of their
+  in the middle of the console's top bar (`AppShellTopBar`) lists every
+  page of the console (the host's and every product's navigation), the
+  platform's objects it finds and the platform's actions. Products add actions through `commands` of their
   manifest: a command opens a page of the product with `?action=<action>`,
   which the page answers with `useRequestedAction` of
   `@funduslabs/module-sdk`, as the host's own pages do.
