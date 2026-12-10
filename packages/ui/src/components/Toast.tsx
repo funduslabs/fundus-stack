@@ -11,7 +11,7 @@ export type ToasterProps = Omit<SonnerProps, "toastOptions" | "icons" | "theme">
  * Portals into `document.body`, so toasts always sit at the edge of the
  * window, even when an ancestor creates a containing block (transform, filter).
  */
-export function Toaster({ position = "bottom-right", ...props }: ToasterProps) {
+export function Toaster({ position = "top-right", ...props }: ToasterProps) {
   return (
     <Portal.Root asChild>
       <div data-slot="toaster">

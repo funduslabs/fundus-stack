@@ -12,8 +12,9 @@ import {
   Link as UiLink,
   Page,
   PageHeader,
+  TableCellText,
 } from "@funduslabs/ui";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Plus } from "lucide-react";
 import { useState } from "react";
 import { errorText } from "../../api/errorText.ts";
@@ -32,6 +33,7 @@ import { useUserNames } from "./useUserNames.ts";
  */
 export function ServiceAccountsPage() {
   const { i18n, session } = useHost();
+  const navigate = useNavigate();
   const canManage = useHolds("platform.manage_service_accounts");
   const [creating, setCreating] = useState(false);
   const returnFocus = useReturnFocus();
@@ -44,14 +46,14 @@ export function ServiceAccountsPage() {
       id: "name",
       header: i18n.t("serviceAccounts.columns.name"),
       cell: (account) => (
-        <span className="flex flex-col">
-          <UiLink asChild className="self-start font-medium">
-            <Link to={`/organization/service-accounts/${account.id}`}>{account.name}</Link>
-          </UiLink>
-          {account.description !== undefined && account.description !== "" && (
-            <span className="text-sm text-fg-muted">{account.description}</span>
-          )}
-        </span>
+        <TableCellText
+          title={
+            <UiLink asChild>
+              <Link to={`/organization/service-accounts/${account.id}`}>{account.name}</Link>
+            </UiLink>
+          }
+          description={account.description}
+        />
       ),
     },
     {
@@ -105,12 +107,13 @@ export function ServiceAccountsPage() {
           {errorText(i18n, accounts.error)}
         </Alert>
       ) : (
-        <Card className="overflow-hidden">
+        <Card>
           <DataTable
             caption={i18n.t("serviceAccounts.caption", { tenant: session.tenant.name })}
             columns={columns}
             rows={rows}
             getRowId={(account) => account.id}
+            onRowClick={(account) => void navigate({ to: `/organization/service-accounts/${account.id}` })}
             loading={accounts.isPending}
             emptyState={
               <EmptyState

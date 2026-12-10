@@ -77,7 +77,7 @@ export function AssignmentEditor({
         <Table>
           <TableCaption className="sr-only">{labels.title}</TableCaption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead>{labels.name}</TableHead>
               {canManage && <TableHead className="w-12" aria-hidden="true" />}
             </TableRow>
@@ -96,6 +96,7 @@ export function AssignmentEditor({
                     <IconButton
                       label={labels.remove(item.label)}
                       icon={<X />}
+                      variant="danger-ghost"
                       size="sm"
                       disabled={busy}
                       onClick={() => onRemove(item)}

@@ -1,6 +1,14 @@
 import type { Role } from "@funduslabs/platform-sdk";
-import { Button, DataTable, type DataTableColumn, Link, Page, PageHeader } from "@funduslabs/ui";
-import { Link as RouterLink } from "@tanstack/react-router";
+import {
+  Button,
+  DataTable,
+  type DataTableColumn,
+  Link,
+  Page,
+  PageHeader,
+  TableCellText,
+} from "@funduslabs/ui";
+import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
@@ -18,6 +26,7 @@ import { RoleKindBadge } from "./RoleKindBadge.tsx";
  */
 export function RolesPage() {
   const { i18n } = useHost();
+  const navigate = useNavigate();
   const can = useCan();
   const [creating, setCreating] = useState(false);
   const roles = useAllRoles();
@@ -41,6 +50,7 @@ export function RolesPage() {
         columns={columns}
         rows={roles.data ?? []}
         getRowId={(role) => role.id}
+        onRowClick={(role) => void navigate({ to: `/organization/roles/${encodeURIComponent(role.id)}` })}
         loading={roles.isPending}
       />
       <RoleFormDialog mode="create" open={creating} onOpenChange={setCreating} />
@@ -55,14 +65,16 @@ function roleColumns(i18n: HostI18n): DataTableColumn<Role>[] {
       id: "name",
       header: i18n.t("orgAccess.name"),
       cell: (role) => (
-        <span className="flex flex-col">
-          <Link asChild>
-            <RouterLink to={`/organization/roles/${encodeURIComponent(role.id)}`}>
-              {role.name ?? role.id}
-            </RouterLink>
-          </Link>
-          <span className="text-sm text-fg-muted">{role.description}</span>
-        </span>
+        <TableCellText
+          title={
+            <Link asChild>
+              <RouterLink to={`/organization/roles/${encodeURIComponent(role.id)}`}>
+                {role.name ?? role.id}
+              </RouterLink>
+            </Link>
+          }
+          description={role.description}
+        />
       ),
     },
     { id: "kind", header: i18n.t("orgAccess.roles.kind"), cell: (role) => <RoleKindBadge role={role} /> },

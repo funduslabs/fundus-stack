@@ -6,7 +6,7 @@ import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Card } from "../../components/Card.tsx";
-import { DataTable, type DataTableColumn } from "../../components/DataTable.tsx";
+import { DataTable, type DataTableColumn, DataTableToolbar } from "../../components/DataTable.tsx";
 import { Input } from "../../components/Input.tsx";
 import { Pagination } from "../../components/Pagination.tsx";
 import { SegmentedControl, SegmentedControlItem } from "../../components/SegmentedControl.tsx";
@@ -73,8 +73,8 @@ export function AuditLogPage() {
           </Button>
         }
       />
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-3">
+      <DataTableToolbar
+        search={
           <Input
             size="sm"
             leading={<Search />}
@@ -82,30 +82,27 @@ export function AuditLogPage() {
             aria-label="Search audit log"
             className="w-72"
           />
-          <Select defaultValue="all">
-            <SelectTrigger size="sm" aria-label="Event type" className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All events</SelectItem>
-              <SelectItem value="tool_call">Tool calls</SelectItem>
-              <SelectItem value="approval">Approvals</SelectItem>
-              <SelectItem value="policy">Policy changes</SelectItem>
-            </SelectContent>
-          </Select>
-          <SegmentedControl
-            aria-label="Time range"
-            size="sm"
-            value={range}
-            onValueChange={setRange}
-            className="ml-auto"
-          >
-            <SegmentedControlItem value="1h">1h</SegmentedControlItem>
-            <SegmentedControlItem value="24h">24h</SegmentedControlItem>
-            <SegmentedControlItem value="7d">7d</SegmentedControlItem>
-            <SegmentedControlItem value="30d">30d</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
+        }
+      >
+        <Select defaultValue="all">
+          <SelectTrigger size="sm" aria-label="Event type" className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All events</SelectItem>
+            <SelectItem value="tool_call">Tool calls</SelectItem>
+            <SelectItem value="approval">Approvals</SelectItem>
+            <SelectItem value="policy">Policy changes</SelectItem>
+          </SelectContent>
+        </Select>
+        <SegmentedControl aria-label="Time range" size="sm" value={range} onValueChange={setRange}>
+          <SegmentedControlItem value="1h">1h</SegmentedControlItem>
+          <SegmentedControlItem value="24h">24h</SegmentedControlItem>
+          <SegmentedControlItem value="7d">7d</SegmentedControlItem>
+          <SegmentedControlItem value="30d">30d</SegmentedControlItem>
+        </SegmentedControl>
+      </DataTableToolbar>
+      <Card>
         <DataTable
           caption="Audit events"
           columns={columns}

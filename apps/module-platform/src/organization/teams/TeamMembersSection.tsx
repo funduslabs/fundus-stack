@@ -199,6 +199,7 @@ function memberColumns({
         <IconButton
           label={i18n.t("orgAccess.members.remove", { name: nameOf(member) })}
           icon={<X />}
+          variant="danger-ghost"
           size="sm"
           disabled={removing}
           onClick={() => onRemove(member)}

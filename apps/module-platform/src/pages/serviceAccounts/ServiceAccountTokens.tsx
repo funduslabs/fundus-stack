@@ -102,7 +102,7 @@ export function ServiceAccountTokens({
             cell: (token) => (
               <Button
                 size="sm"
-                variant="ghost"
+                variant="danger-ghost"
                 aria-label={i18n.t("serviceAccounts.tokens.revokeLabel", { name: token.name })}
                 onClick={(event) => {
                   returnFocus.remember(event.currentTarget);
@@ -139,7 +139,7 @@ export function ServiceAccountTokens({
       {tokens.isError ? (
         <Alert tone="danger">{errorText(i18n, tokens.error)}</Alert>
       ) : (
-        <Card className="overflow-hidden">
+        <Card>
           <DataTable
             caption={i18n.t("serviceAccounts.tokens.caption", { name: serviceAccount.name })}
             columns={columns}

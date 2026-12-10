@@ -1,10 +1,27 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
-/** Table primitives. For column definitions, sorting and selection use `DataTable`. */
+/**
+ * Table primitives. For column definitions, sorting and selection use `DataTable`.
+ *
+ * The header sticks to the top of the page while the table scrolls, below a
+ * `DataTableToolbar` if there is one. It draws the top edge of the card it
+ * sits in (border and rounded corners), so it keeps that edge while stuck.
+ * Put a table straight into a `Card` or a `rounded-xl border` box that does
+ * not clip its overflow: clipping stops the header from sticking and from
+ * drawing over the card's border. On narrow screens the table scrolls
+ * sideways instead, and the header does not stick.
+ */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      className={cn(
+        "relative w-full overflow-x-auto md:overflow-x-visible",
+        // Rounds the bottom corners inside the card; leaves the header room to draw over the card's border.
+        "[clip-path:inset(-1px_-1px_0_-1px_round_0_0_calc(var(--radius-xl)-1px)_calc(var(--radius-xl)-1px))]",
+      )}
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom border-collapse text-base", className)}
@@ -18,7 +35,15 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
+      className={cn(
+        // 1px lower than the toolbar's edge: the top border drawn below sits 1px above the header.
+        "sticky top-[calc(var(--data-table-toolbar-height,0px)+1px)] z-10",
+        // The card's top edge, on the card's border: background, border and rounded corners.
+        "before:absolute before:-inset-x-px before:-top-px before:bottom-0 before:-z-10 before:rounded-t-xl before:border before:border-b-0 before:border-border before:bg-[color-mix(in_oklab,var(--color-surface-sunken)_70%,var(--color-surface))]",
+        // Behind it, the page colour hides rows scrolling past the rounded corners.
+        "after:absolute after:-inset-x-px after:-top-px after:-z-20 after:h-(--radius-xl) after:bg-surface",
+        className,
+      )}
       {...props}
     />
   );
@@ -43,7 +68,7 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border-subtle transition-colors hover:bg-hover data-[state=selected]:bg-accent-subtle",
+        "border-b border-border-subtle transition-colors data-[state=selected]:bg-accent-subtle",
         className,
       )}
       {...props}
@@ -56,7 +81,8 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "label-caps h-10 bg-surface-sunken/70 px-3 text-start align-middle whitespace-nowrap first:pl-5 last:pr-5",
+        // The background comes from `TableHeader`; the inset shadow is the rule below the header.
+        "h-10 px-3 text-start align-middle text-xs font-medium whitespace-nowrap text-fg-muted shadow-[inset_0_-1px_0_var(--color-border)] first:pl-5 last:pr-5",
         className,
       )}
       {...props}
@@ -77,5 +103,29 @@ export function TableCell({ className, ...props }: ComponentProps<"td">) {
 export function TableCaption({ className, ...props }: ComponentProps<"caption">) {
   return (
     <caption data-slot="table-caption" className={cn("mt-3 text-sm text-fg-muted", className)} {...props} />
+  );
+}
+
+export interface TableCellTextProps {
+  /** The main text, often a link to the row's page. */
+  title: ReactNode;
+  /** A quieter line below, e.g. an email address or a description. Left out when empty. */
+  description?: ReactNode;
+  /** Cuts both lines off with an ellipsis instead of wrapping them, e.g. for URLs. */
+  truncate?: boolean;
+  className?: string;
+}
+
+/** A cell's main text with a quieter line below, e.g. a name and its email address. */
+export function TableCellText({ title, description, truncate = false, className }: TableCellTextProps) {
+  return (
+    <div data-slot="table-cell-text" className={cn("flex min-w-0 flex-col items-start", className)}>
+      <span className={cn("max-w-full leading-tight font-medium", truncate && "truncate")}>{title}</span>
+      {description !== undefined && description !== null && description !== "" && (
+        <span className={cn("max-w-full text-sm leading-tight text-fg-muted", truncate && "truncate")}>
+          {description}
+        </span>
+      )}
+    </div>
   );
 }

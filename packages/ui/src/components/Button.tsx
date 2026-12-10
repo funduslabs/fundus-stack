@@ -20,6 +20,8 @@ export const buttonVariants = cva(
         ghost:
           "border-transparent bg-transparent text-fg-muted hover:bg-hover hover:text-fg active:bg-active",
         danger: "border-transparent bg-danger text-white hover:bg-danger-hover",
+        "danger-ghost":
+          "border-transparent bg-transparent text-fg-muted hover:bg-danger-subtle hover:text-danger-fg active:bg-danger-subtle",
       },
       /*
        * The bottom padding is an optical correction: mixed-case labels on a
@@ -55,7 +57,8 @@ export interface ButtonProps
 
 /**
  * The basic action. `primary` for the one main action of a view, `secondary`
- * for everything else, `ghost` for toolbars, `danger` for destructive actions.
+ * for everything else, `ghost` for toolbars, `danger` for destructive actions and `danger-ghost`
+ * for quiet destructive actions, e.g. in a table row.
  */
 export function Button({
   variant,

@@ -76,6 +76,8 @@ export {
   type DataTableLabels,
   type DataTableProps,
   type DataTableSort,
+  DataTableToolbar,
+  type DataTableToolbarProps,
   type SortDirection,
 } from "./components/DataTable.tsx";
 export {
@@ -190,6 +192,8 @@ export {
   TableBody,
   TableCaption,
   TableCell,
+  TableCellText,
+  type TableCellTextProps,
   TableFooter,
   TableHead,
   TableHeader,

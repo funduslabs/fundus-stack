@@ -8,7 +8,10 @@ const meta = {
   component: Button,
   args: { children: "Create policy" },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "secondary", "ghost", "danger"] },
+    variant: {
+      control: "inline-radio",
+      options: ["primary", "secondary", "ghost", "danger", "danger-ghost"],
+    },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
 } satisfies Meta<typeof Button>;
@@ -20,6 +23,7 @@ export const Primary: Story = { args: { variant: "primary" } };
 export const Secondary: Story = { args: { variant: "secondary" } };
 export const Ghost: Story = { args: { variant: "ghost" } };
 export const Danger: Story = { args: { variant: "danger", children: "Revoke access" } };
+export const DangerGhost: Story = { args: { variant: "danger-ghost", children: "Revoke" } };
 
 export const Variants: Story = {
   render: () => (
@@ -28,6 +32,7 @@ export const Variants: Story = {
       <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="danger">Danger</Button>
+      <Button variant="danger-ghost">Danger ghost</Button>
     </div>
   ),
 };

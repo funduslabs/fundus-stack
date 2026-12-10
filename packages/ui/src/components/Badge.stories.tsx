@@ -52,6 +52,29 @@ export const StatusDots: Story = {
   ),
 };
 
+/** `animated`: active and invited ping, pending ticks, failed shakes. Off by default. */
+export const AnimatedDots: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge tone="success" dot animated>
+        Active
+      </Badge>
+      <Badge tone="info" dot animated>
+        Invited
+      </Badge>
+      <Badge tone="warning" dot animated>
+        Pending
+      </Badge>
+      <Badge tone="danger" dot animated>
+        Failed
+      </Badge>
+      <Badge tone="neutral" dot animated>
+        Deactivated
+      </Badge>
+    </div>
+  ),
+};
+
 export const WithIcon: Story = {
   render: () => (
     <Badge tone="accent">

@@ -369,6 +369,10 @@
   --animate-collapse-up: fui-collapse-up 150ms var(--ease-snappy);
   --animate-shimmer: fui-shimmer 1.6s ease-in-out infinite;
   --animate-led-pulse: fui-led-pulse 1.8s ease-in-out infinite;
+  /* Status dots of `Badge`: a ping for live or sent, a ticking turn for waiting, a shake for failed. */
+  --animate-led-ping: fui-led-ping 2s ease-out infinite;
+  --animate-led-tick: fui-led-tick 2.4s steps(8) infinite;
+  --animate-led-shake: fui-led-shake 4s ease-in-out infinite;
 
   @keyframes fui-fade-in {
     from {
@@ -465,6 +469,38 @@
   @keyframes fui-led-pulse {
     50% {
       opacity: 0.45;
+    }
+  }
+  @keyframes fui-led-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    80%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @keyframes fui-led-tick {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Only translates, so it composes with a `rotate-*` on the element. */
+  @keyframes fui-led-shake {
+    0%,
+    84%,
+    100% {
+      transform: translate(0);
+    }
+    87%,
+    93% {
+      transform: translate(-1px, 1px);
+    }
+    90%,
+    96% {
+      transform: translate(1px, -1px);
     }
   }
   @keyframes fui-shimmer {

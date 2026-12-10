@@ -24,6 +24,11 @@ const REFRESH_MS = { inFlight: 5_000, idle: 30_000 } as const;
 /** Tones of the delivery states. */
 const TONES = { pending: "info", succeeded: "success", failed: "warning", dead: "danger" } as const;
 
+/** States that still change: a pending delivery is sent, a failed one tried again. */
+function isInFlight(status: string | undefined): boolean {
+  return status === "pending" || status === "failed";
+}
+
 /**
  * The delivery log of one subscription: the deliveries the platform keeps
  * (30 days by default), newest first, with status, attempts and the last
@@ -38,7 +43,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
   const queryClient = useQueryClient();
   const deliveries = useWebhookDeliveries({ filter: { subscription: [subscriptionId] } });
   const rows = deliveries.data?.pages.flatMap((page) => page.items) ?? [];
-  const inFlight = rows.some((row) => row.status === "pending" || row.status === "failed");
+  const inFlight = rows.some((row) => isInFlight(row.status));
   const { refetch, isFetchingNextPage } = deliveries;
   useEffect(() => {
     const poll = () => {
@@ -98,7 +103,8 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
       cell: (row) => (
         <span className="flex flex-col items-start gap-1">
           {row.status !== undefined && (
-            <Badge tone={TONES[row.status]} dot>
+            // Only deliveries still on their way move: pending pings, failed ticks until the next attempt.
+            <Badge tone={TONES[row.status]} dot animated={isInFlight(row.status)}>
               {i18n.t(`webhooks.deliveries.status.${row.status}`)}
             </Badge>
           )}

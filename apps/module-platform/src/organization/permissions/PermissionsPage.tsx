@@ -8,8 +8,9 @@ import {
   PageHeader,
   PageSection,
   Spinner,
+  TableCellText,
 } from "@funduslabs/ui";
-import { Link as RouterLink } from "@tanstack/react-router";
+import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { useHost } from "../../host/HostContext.tsx";
 import type { HostI18n } from "../../i18n/createHostI18n.ts";
 import { groupPermissions } from "../access/groupPermissions.ts";
@@ -24,6 +25,7 @@ import { ReadFailure } from "../ReadFailure.tsx";
  */
 export function PermissionsPage() {
   const { i18n } = useHost();
+  const navigate = useNavigate();
   const namespaceName = useNamespaceName();
   const permissions = useAllPermissions();
   const columns = permissionColumns(i18n);
@@ -45,6 +47,9 @@ export function PermissionsPage() {
               columns={columns}
               rows={inNamespace}
               getRowId={(permission) => permission.id}
+              onRowClick={(permission) =>
+                void navigate({ to: `/organization/permissions/${encodeURIComponent(permission.id)}` })
+              }
             />
           </PageSection>
         ))
@@ -60,14 +65,16 @@ function permissionColumns(i18n: HostI18n): DataTableColumn<Permission>[] {
       id: "name",
       header: i18n.t("orgAccess.name"),
       cell: (permission) => (
-        <span className="flex flex-col">
-          <Link asChild>
-            <RouterLink to={`/organization/permissions/${encodeURIComponent(permission.id)}`}>
-              {permission.name ?? permission.id}
-            </RouterLink>
-          </Link>
-          <span className="text-sm text-fg-muted">{permission.description}</span>
-        </span>
+        <TableCellText
+          title={
+            <Link asChild>
+              <RouterLink to={`/organization/permissions/${encodeURIComponent(permission.id)}`}>
+                {permission.name ?? permission.id}
+              </RouterLink>
+            </Link>
+          }
+          description={permission.description}
+        />
       ),
     },
     { id: "id", header: i18n.t("orgAccess.id"), cell: (permission) => <Code>{permission.id}</Code> },

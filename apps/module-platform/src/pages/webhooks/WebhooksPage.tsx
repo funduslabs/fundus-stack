@@ -10,6 +10,7 @@ import {
   Link,
   Page,
   PageHeader,
+  TableCellText,
 } from "@funduslabs/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus, Webhook } from "lucide-react";
@@ -45,12 +46,15 @@ function Webhooks() {
       id: "endpoint",
       header: i18n.t("webhooks.columns.endpoint"),
       cell: (row) => (
-        <div className="flex min-w-0 flex-col">
-          <Link asChild className="truncate">
-            <RouterLink to={webhookPath(row.id)}>{row.url}</RouterLink>
-          </Link>
-          {row.description !== undefined && <span className="truncate text-fg-muted">{row.description}</span>}
-        </div>
+        <TableCellText
+          truncate
+          title={
+            <Link asChild>
+              <RouterLink to={webhookPath(row.id)}>{row.url}</RouterLink>
+            </Link>
+          }
+          description={row.description}
+        />
       ),
     },
     {
@@ -101,6 +105,7 @@ function Webhooks() {
           columns={columns}
           rows={rows}
           getRowId={(row) => row.id}
+          onRowClick={(row) => void navigate({ to: webhookPath(row.id) })}
           getRowLabel={(row) => row.url ?? row.id}
           loading={subscriptions.isPending}
           emptyState={

@@ -132,11 +132,11 @@ export function ServerDetailPage({ server }: { server: McpServer }) {
         </TabsContent>
 
         <TabsContent value="tools" className="pt-0">
-          <Card className="overflow-hidden">
+          <Card>
             <Table>
               <TableCaption className="sr-only">Tools of {server.name}</TableCaption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead>Tool</TableHead>
                   <TableHead>Description</TableHead>
                   <TableHead>Access</TableHead>

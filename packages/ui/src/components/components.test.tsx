@@ -165,6 +165,26 @@ describe("DataTable", () => {
     expect(onSelectedRowIdsChange).toHaveBeenCalledWith(new Set(["a", "b"]));
   });
 
+  it("opens a row on click, but not on a click on a control in it", () => {
+    const onRowClick = vi.fn<(row: Row) => void>();
+    render(
+      <DataTable
+        caption="Rows"
+        columns={[
+          ...columns,
+          { id: "action", header: "Action", cell: () => <button type="button">Act</button> },
+        ]}
+        rows={rows}
+        getRowId={(row) => row.id}
+        onRowClick={onRowClick}
+      />,
+    );
+    fireEvent.click(screen.getByText("beta"));
+    expect(onRowClick).toHaveBeenCalledWith(rows[1]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Act" })[0]!);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the empty state", () => {
     render(
       <DataTable

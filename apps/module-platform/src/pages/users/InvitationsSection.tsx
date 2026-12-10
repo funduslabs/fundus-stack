@@ -11,6 +11,7 @@ import {
   TableRow,
   toast,
 } from "@funduslabs/ui";
+import { Ban, Send } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { errorText, isHidden } from "../../api/errorText.ts";
 import { readDocument, writeDocument } from "../../api/platformDocuments.ts";
@@ -78,11 +79,11 @@ export function InvitationsSection() {
           {invitations.isPending ? i18n.t("common.loading") : i18n.t("invitations.none")}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="rounded-xl border border-border">
           <Table>
             <TableCaption className="sr-only">{i18n.t("invitations.title")}</TableCaption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead>{i18n.t("invitations.email")}</TableHead>
                 <TableHead>{i18n.t("invitations.invitedAt")}</TableHead>
                 <TableHead>{i18n.t("invitations.expiresAt")}</TableHead>
@@ -108,11 +109,12 @@ export function InvitationsSection() {
                         aria-label={i18n.t("invitations.resendFor", { email: attributes.email })}
                         onClick={() => resend.mutate(id)}
                       >
+                        <Send />
                         {i18n.t("invitations.resend")}
                       </Button>
                       <ConfirmButton
                         size="sm"
-                        variant="ghost"
+                        variant="danger-ghost"
                         tone="danger"
                         disabled={revoke.isPending}
                         aria-label={i18n.t("invitations.revokeFor", { email: attributes.email })}
@@ -121,6 +123,7 @@ export function InvitationsSection() {
                         confirm={i18n.t("invitations.revoke")}
                         onConfirm={() => revoke.mutate(id)}
                       >
+                        <Ban />
                         {i18n.t("invitations.revoke")}
                       </ConfirmButton>
                     </div>

@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   DataTable,
+  DataTableToolbar,
   type DataTableColumn,
   type DataTableSort,
   EmptyState,
@@ -16,8 +17,9 @@ import {
   PageHeader,
   SegmentedControl,
   SegmentedControlItem,
+  TableCellText,
 } from "@funduslabs/ui";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { errorText, isHidden } from "../../api/errorText.ts";
@@ -45,6 +47,7 @@ export function UsersPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<DataTableSort | null>({ columnId: "displayName", direction: "asc" });
+  const navigate = useNavigate();
   const search = useDeferredValue(query.trim());
   const users = useUsers({
     filter: {
@@ -61,15 +64,14 @@ export function UsersPage() {
       header: i18n.t("users.name"),
       sortable: true,
       cell: (user) => (
-        <div className="flex flex-col">
-          <Link
-            to={`/organization/users/${user.id}`}
-            className="self-start rounded-xs font-medium hover:underline focus-ring"
-          >
-            {user.displayName}
-          </Link>
-          <span className="text-sm text-fg-muted">{user.email}</span>
-        </div>
+        <TableCellText
+          title={
+            <Link to={`/organization/users/${user.id}`} className="rounded-xs hover:underline focus-ring">
+              {user.displayName}
+            </Link>
+          }
+          description={user.email}
+        />
       ),
     },
     {
@@ -121,20 +123,8 @@ export function UsersPage() {
         description={i18n.t("users.description", { tenant: session.tenant.name })}
         actions={canManage ? <InviteUserDialog /> : undefined}
       />
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-3">
-          <SegmentedControl
-            aria-label={i18n.t("users.filterStatus")}
-            size="sm"
-            value={status}
-            onValueChange={(value) => setStatus(value as StatusFilter)}
-          >
-            <SegmentedControlItem value="all">{i18n.t("users.statuses.all")}</SegmentedControlItem>
-            <SegmentedControlItem value="active">{i18n.t("users.statuses.active")}</SegmentedControlItem>
-            <SegmentedControlItem value="deactivated">
-              {i18n.t("users.statuses.deactivated")}
-            </SegmentedControlItem>
-          </SegmentedControl>
+      <DataTableToolbar
+        search={
           <Input
             size="sm"
             type="search"
@@ -145,7 +135,22 @@ export function UsersPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        </div>
+        }
+      >
+        <SegmentedControl
+          aria-label={i18n.t("users.filterStatus")}
+          size="sm"
+          value={status}
+          onValueChange={(value) => setStatus(value as StatusFilter)}
+        >
+          <SegmentedControlItem value="all">{i18n.t("users.statuses.all")}</SegmentedControlItem>
+          <SegmentedControlItem value="active">{i18n.t("users.statuses.active")}</SegmentedControlItem>
+          <SegmentedControlItem value="deactivated">
+            {i18n.t("users.statuses.deactivated")}
+          </SegmentedControlItem>
+        </SegmentedControl>
+      </DataTableToolbar>
+      <Card>
         {users.isError && rows.length === 0 ? (
           <Alert tone="danger" className="m-5">
             {errorText(i18n, users.error)}
@@ -156,6 +161,7 @@ export function UsersPage() {
             columns={columns}
             rows={rows}
             getRowId={(user) => user.id}
+            onRowClick={(user) => void navigate({ to: `/organization/users/${user.id}` })}
             getRowLabel={(user) => user.displayName ?? user.id}
             sort={sort}
             onSortChange={(next) => setSort(next !== null && !SORTABLE.has(next.columnId) ? sort : next)}

@@ -100,11 +100,11 @@ export function SettingsPage() {
           </Button>
         }
       >
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="rounded-xl border border-border">
           <Table>
             <TableCaption className="sr-only">API keys</TableCaption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Key</TableHead>
                 <TableHead>Created</TableHead>

@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   DataTable,
+  DataTableToolbar,
   type DataTableColumn,
   type DataTableSort,
   EmptyState,
@@ -241,18 +242,8 @@ function ApplicationsTable() {
   }
   return (
     <>
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-3">
-          <SegmentedControl
-            aria-label={i18n.t("applications.filterLabel")}
-            size="sm"
-            value={view}
-            onValueChange={(value) => setView(value as StatusView)}
-          >
-            <SegmentedControlItem value="all">{i18n.t("applications.all")}</SegmentedControlItem>
-            <SegmentedControlItem value="active">{i18n.t("applications.active")}</SegmentedControlItem>
-            <SegmentedControlItem value="blocked">{i18n.t("applications.blocked")}</SegmentedControlItem>
-          </SegmentedControl>
+      <DataTableToolbar
+        search={
           <Input
             size="sm"
             type="search"
@@ -265,7 +256,20 @@ function ApplicationsTable() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-        </div>
+        }
+      >
+        <SegmentedControl
+          aria-label={i18n.t("applications.filterLabel")}
+          size="sm"
+          value={view}
+          onValueChange={(value) => setView(value as StatusView)}
+        >
+          <SegmentedControlItem value="all">{i18n.t("applications.all")}</SegmentedControlItem>
+          <SegmentedControlItem value="active">{i18n.t("applications.active")}</SegmentedControlItem>
+          <SegmentedControlItem value="blocked">{i18n.t("applications.blocked")}</SegmentedControlItem>
+        </SegmentedControl>
+      </DataTableToolbar>
+      <Card>
         <DataTable
           caption={i18n.t("applications.caption")}
           columns={columns}

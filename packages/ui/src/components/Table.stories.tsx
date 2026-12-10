@@ -5,6 +5,7 @@ import {
   TableBody,
   TableCaption,
   TableCell,
+  TableCellText,
   TableFooter,
   TableHead,
   TableHeader,
@@ -56,12 +57,40 @@ export const Default: Story = {
         ))}
       </TableBody>
       <TableFooter>
-        <TableRow className="hover:bg-transparent">
+        <TableRow>
           <TableCell colSpan={2}>Total</TableCell>
           <TableCell className="text-end tabular-nums">18,402</TableCell>
           <TableCell className="text-end tabular-nums">214</TableCell>
         </TableRow>
       </TableFooter>
+    </Table>
+  ),
+};
+
+/** `TableCellText`: a name with a quieter line below, as in a directory. */
+export const WithCellText: Story = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Role</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <TableCellText title="Ada Lovelace" description="ada.lovelace@acme.example" />
+          </TableCell>
+          <TableCell>Owner</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>
+            <TableCellText title="Alan Turing" />
+          </TableCell>
+          <TableCell>Member</TableCell>
+        </TableRow>
+      </TableBody>
     </Table>
   ),
 };

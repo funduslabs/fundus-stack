@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Server } from "lucide-react";
+import { Search, Server } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Avatar } from "./Avatar.tsx";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
-import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { DataTable, type DataTableColumn, type DataTableSort, DataTableToolbar } from "./DataTable.tsx";
 import { EmptyState } from "./EmptyState.tsx";
+import { Input } from "./Input.tsx";
+import { SegmentedControl, SegmentedControlItem } from "./SegmentedControl.tsx";
 
 interface McpServer {
   id: string;
@@ -129,6 +131,32 @@ export const Default: Story = {
       />
     );
   },
+};
+
+/** Filters sit on the left, the search field always on the right. */
+export const WithToolbar: Story = {
+  render: () => (
+    <div>
+      <DataTableToolbar
+        search={
+          <Input
+            size="sm"
+            type="search"
+            leading={<Search />}
+            aria-label="Search servers"
+            placeholder="Search servers"
+            className="w-64"
+          />
+        }
+      >
+        <SegmentedControl aria-label="Filter servers" size="sm" defaultValue="all">
+          <SegmentedControlItem value="all">All</SegmentedControlItem>
+          <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
+        </SegmentedControl>
+      </DataTableToolbar>
+      <DataTable caption="MCP servers" columns={columns} rows={servers} getRowId={(server) => server.id} />
+    </div>
+  ),
 };
 
 export const Loading: Story = {

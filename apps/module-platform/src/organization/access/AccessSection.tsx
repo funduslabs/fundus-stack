@@ -219,6 +219,7 @@ function accessColumns({
         <IconButton
           label={i18n.t("orgAccess.grants.remove", { name: row.name })}
           icon={<X />}
+          variant="danger-ghost"
           size="sm"
           disabled={removing}
           onClick={() => onRemove(row)}

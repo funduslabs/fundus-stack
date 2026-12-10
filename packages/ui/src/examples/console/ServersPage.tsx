@@ -6,7 +6,12 @@ import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Card } from "../../components/Card.tsx";
-import { DataTable, type DataTableColumn, type DataTableSort } from "../../components/DataTable.tsx";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+  DataTableToolbar,
+} from "../../components/DataTable.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -124,12 +129,8 @@ export function ServersPage({ navigate }: { navigate: Navigate }) {
           </Button>
         }
       />
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-3">
-          <SegmentedControl aria-label="Filter servers" size="sm" value={view} onValueChange={setView}>
-            <SegmentedControlItem value="all">All</SegmentedControlItem>
-            <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
-          </SegmentedControl>
+      <DataTableToolbar
+        search={
           <Input
             size="sm"
             leading={<Search />}
@@ -139,10 +140,17 @@ export function ServersPage({ navigate }: { navigate: Navigate }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <Button size="sm" variant="ghost" className="ml-auto">
-            <ListFilter /> Display
-          </Button>
-        </div>
+        }
+      >
+        <SegmentedControl aria-label="Filter servers" size="sm" value={view} onValueChange={setView}>
+          <SegmentedControlItem value="all">All</SegmentedControlItem>
+          <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
+        </SegmentedControl>
+        <Button size="sm" variant="ghost">
+          <ListFilter /> Display
+        </Button>
+      </DataTableToolbar>
+      <Card>
         {selection.size > 0 && (
           <div className="flex items-center gap-2 border-b border-border-subtle bg-accent-subtle px-5 py-2 text-sm">
             <span className="font-medium text-accent-fg">{selection.size} selected</span>
@@ -159,6 +167,7 @@ export function ServersPage({ navigate }: { navigate: Navigate }) {
           columns={columns}
           rows={rows}
           getRowId={(server) => server.id}
+          onRowClick={(server) => navigate("server", server.id)}
           getRowLabel={(server) => server.name}
           sort={sort}
           onSortChange={setSort}

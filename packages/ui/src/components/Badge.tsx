@@ -4,24 +4,30 @@ import { cn } from "../lib/cn.ts";
 
 export const badgeVariants = cva(
   [
-    // Label look: monospaced capitals, slightly spaced. Capitals centre exactly, so no optical nudge.
-    "inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-2",
-    "font-label text-[0.6875rem] leading-4 font-normal tracking-[0.04em] uppercase",
+    // An outline tag with the brand's cut corner (ADR 0012); the right side leaves room for the cut.
+    "notch inline-flex h-[1.375rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-border bg-surface pr-2 [--notch:0.375rem]",
+    "text-sm leading-4 font-medium",
     "[&_svg]:shrink-0 [&_svg:not([data-slot=badge-dot])]:size-3",
   ],
   {
     variants: {
+      // Without a dot the label carries the tone; with one the dot does and the label stays neutral.
+      // Neutral sits in the "well" material (sunken fill, faint hairline), so inactive states recede.
       tone: {
-        neutral: "border-border bg-control text-fg-muted shadow-raised",
-        data: "border-data/20 bg-data-subtle text-data-fg",
-        accent: "border-accent/20 bg-accent-subtle text-accent-fg",
-        success: "border-success/25 bg-success-subtle text-success-fg",
-        warning: "border-warning/25 bg-warning-subtle text-warning-fg",
-        danger: "border-danger/25 bg-danger-subtle text-danger-fg",
-        info: "border-info/25 bg-info-subtle text-info-fg",
+        neutral: "border-border-subtle bg-surface-sunken text-fg-muted",
+        data: "text-data-fg",
+        accent: "text-accent-fg",
+        success: "text-success-fg",
+        warning: "text-warning-fg",
+        danger: "text-danger-fg",
+        info: "text-info-fg",
+      },
+      dot: {
+        true: "pl-1.5 text-fg",
+        false: "pl-2",
       },
     },
-    defaultVariants: { tone: "neutral" },
+    defaultVariants: { tone: "neutral", dot: false },
   },
 );
 
@@ -36,26 +42,55 @@ const dotColors = {
   info: "text-info",
 } as const;
 
+/**
+ * How the dot of a status moves with `animated`: live or sent (`success`, `info`)
+ * pings, waiting (`warning`) turns in ticks, failed (`danger`) shakes now and then.
+ * The failed dot is a diamond either way; reduced motion stops the motion.
+ */
+const dotMotion: Partial<Record<keyof typeof dotColors, "ping" | "tick" | "shake">> = {
+  success: "ping",
+  info: "ping",
+  warning: "tick",
+  danger: "shake",
+};
+
+/** A square pixel, drawn in SVG so it stays crisp on a fractional position. */
+function Pixel({ className }: { className?: string }) {
+  return (
+    <svg
+      data-slot="badge-dot"
+      viewBox="0 0 6 6"
+      shapeRendering="geometricPrecision"
+      className={cn("absolute inset-0 size-1.5", className)}
+    >
+      <rect width="6" height="6" rx="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 export interface BadgeProps extends ComponentProps<"span">, VariantProps<typeof badgeVariants> {
-  /** Shows a coloured status dot before the label. */
+  /** Shows a coloured status dot before the label; `danger` shows a diamond. */
   dot?: boolean;
+  /** Moves the dot by tone (see `dotMotion`). Off by default; use it where one status needs attention. */
+  animated?: boolean;
 }
 
 /** A compact label for status, counts or categories. */
-export function Badge({ tone, dot = false, className, children, ...props }: BadgeProps) {
+export function Badge({ tone, dot = false, animated = false, className, children, ...props }: BadgeProps) {
+  const motion = animated ? dotMotion[tone ?? "neutral"] : undefined;
   return (
-    <span data-slot="badge" className={cn(badgeVariants({ tone }), className)} {...props}>
+    <span data-slot="badge" className={cn(badgeVariants({ tone, dot }), className)} {...props}>
       {dot && (
-        // A square pixel, drawn in SVG so it stays crisp on a fractional position.
-        <svg
-          data-slot="badge-dot"
-          aria-hidden="true"
-          viewBox="0 0 6 6"
-          shapeRendering="geometricPrecision"
-          className={cn("size-1.5", dotColors[tone ?? "neutral"])}
-        >
-          <rect width="6" height="6" rx="0.5" fill="currentColor" />
-        </svg>
+        <span aria-hidden="true" className={cn("relative size-1.5 shrink-0", dotColors[tone ?? "neutral"])}>
+          {motion === "ping" && <Pixel className="animate-led-ping" />}
+          <Pixel
+            className={cn(
+              motion === "tick" && "animate-led-tick",
+              tone === "danger" && "scale-90 rotate-45",
+              motion === "shake" && "animate-led-shake",
+            )}
+          />
+        </span>
       )}
       {children}
     </span>

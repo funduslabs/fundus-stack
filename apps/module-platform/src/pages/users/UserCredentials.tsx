@@ -111,7 +111,7 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
             ? ({ id, attributes }) => (
                 <ConfirmButton
                   size="sm"
-                  variant="ghost"
+                  variant="danger-ghost"
                   tone="danger"
                   disabled={act.isPending}
                   aria-label={i18n.t("credentials.resetFor", { name: attributes.name })}
@@ -160,7 +160,7 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
                 attributes.current ? null : (
                   <ConfirmButton
                     size="sm"
-                    variant="ghost"
+                    variant="danger-ghost"
                     tone="danger"
                     disabled={act.isPending}
                     aria-label={i18n.t("credentials.endSessionFor", {
@@ -222,7 +222,7 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
             ? ({ id, attributes }) => (
                 <ConfirmButton
                   size="sm"
-                  variant="ghost"
+                  variant="danger-ghost"
                   tone="danger"
                   disabled={act.isPending}
                   aria-label={i18n.t("credentials.revokeTokenFor", { name: attributes.name })}
@@ -282,11 +282,11 @@ function CredentialSection<TAttributes>({
       ) : items.length === 0 ? (
         <p className="text-fg-muted">{query.isPending ? i18n.t("common.loading") : empty}</p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="rounded-xl border border-border">
           <Table>
             <TableCaption className="sr-only">{title}</TableCaption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 {columns.map((column) => (
                   <TableHead key={column}>{column}</TableHead>
                 ))}

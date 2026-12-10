@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import { Checkbox } from "./Checkbox.tsx";
 import { Skeleton } from "./Skeleton.tsx";
@@ -50,6 +50,11 @@ export interface DataTableProps<Row> {
   /** Enables row checkboxes. Controlled via `selectedRowIds`. */
   selectedRowIds?: ReadonlySet<string>;
   onSelectedRowIdsChange?: (ids: Set<string>) => void;
+  /**
+   * Opens a row: the whole row is clickable and highlights on hover. Keep a
+   * link or button to the same place in a cell for keyboard users.
+   */
+  onRowClick?: (row: Row) => void;
   loading?: boolean;
   loadingRowCount?: number;
   /** Shown instead of rows when `rows` is empty. */
@@ -60,9 +65,58 @@ export interface DataTableProps<Row> {
 
 const alignClasses = { start: "text-start", center: "text-center", end: "text-end" } as const;
 
+/** Clicks on a control inside the row, or that end a text selection, do not open the row. */
+function opensRow(event: MouseEvent<HTMLTableRowElement>): boolean {
+  if (!(event.target instanceof Element)) return true;
+  if (event.target.closest("a, button, input, select, textarea, label")) return false;
+  return !window.getSelection()?.toString();
+}
+
 function nextSort(current: DataTableSort | null | undefined, columnId: string): DataTableSort | null {
   if (current?.columnId !== columnId) return { columnId, direction: "asc" };
   return current.direction === "asc" ? { columnId, direction: "desc" } : null;
+}
+
+export interface DataTableToolbarProps {
+  /** Filters and view controls, on the left. */
+  children?: ReactNode;
+  /** The search field, always on the right. */
+  search?: ReactNode;
+  className?: string;
+}
+
+/**
+ * The bar above a data table, outside its card: filters on the left, search
+ * on the right. It sticks to the top of the page and tells the table header,
+ * through `--data-table-toolbar-height` on its parent, to stick below it.
+ */
+export function DataTableToolbar({ children, search, className }: DataTableToolbarProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const toolbar = ref.current;
+    const parent = toolbar?.parentElement;
+    if (!toolbar || !parent) return;
+    const publish = () =>
+      parent.style.setProperty("--data-table-toolbar-height", `${toolbar.offsetHeight}px`);
+    publish();
+    // The bar grows when its controls wrap on narrow screens.
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(publish);
+    observer?.observe(toolbar);
+    return () => {
+      observer?.disconnect();
+      parent.style.removeProperty("--data-table-toolbar-height");
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      data-slot="data-table-toolbar"
+      className={cn("sticky top-0 z-20 -mt-3 flex flex-wrap items-center gap-2 bg-surface py-3", className)}
+    >
+      {children}
+      {search && <div className="ml-auto">{search}</div>}
+    </div>
+  );
 }
 
 /**
@@ -80,6 +134,7 @@ export function DataTable<Row>({
   onSortChange,
   selectedRowIds,
   onSelectedRowIdsChange,
+  onRowClick,
   loading = false,
   loadingRowCount = 5,
   emptyState,
@@ -113,7 +168,7 @@ export function DataTable<Row>({
     <Table className={className} aria-busy={loading || undefined}>
       <TableCaption className={cn(!showCaption && "sr-only")}>{caption}</TableCaption>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
+        <TableRow>
           {selectable && (
             <TableHead className="w-12 pr-0">
               <Checkbox
@@ -159,7 +214,7 @@ export function DataTable<Row>({
         {loading ? (
           Array.from({ length: loadingRowCount }, (_, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- placeholder rows have no identity
-            <TableRow key={index} className="hover:bg-transparent">
+            <TableRow key={index}>
               {Array.from({ length: columnCount }, (_cell, cellIndex) => (
                 // oxlint-disable-next-line react/no-array-index-key -- placeholder cells have no identity
                 <TableCell key={cellIndex}>
@@ -169,7 +224,7 @@ export function DataTable<Row>({
             </TableRow>
           ))
         ) : rows.length === 0 ? (
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableCell colSpan={columnCount} className="h-auto py-10 text-center text-fg-muted">
               {emptyState ?? "No results"}
             </TableCell>
@@ -179,7 +234,18 @@ export function DataTable<Row>({
             const id = getRowId(row);
             const selected = selectedRowIds?.has(id) ?? false;
             return (
-              <TableRow key={id} data-state={selected ? "selected" : undefined}>
+              <TableRow
+                key={id}
+                data-state={selected ? "selected" : undefined}
+                className={cn(onRowClick && "cursor-pointer hover:bg-hover")}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        if (opensRow(event)) onRowClick(row);
+                      }
+                    : undefined
+                }
+              >
                 {selectable && (
                   <TableCell className="w-12 pr-0">
                     <Checkbox

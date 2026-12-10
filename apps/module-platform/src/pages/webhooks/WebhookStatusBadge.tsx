@@ -13,7 +13,8 @@ export function WebhookStatusBadge({ subscription }: { subscription: WebhookSubs
     );
   }
   return subscription.disabledReason === "consecutive_failures" ? (
-    <Badge tone="danger" dot>
+    // Shakes: the platform switched it off, and only an admin can switch it on again.
+    <Badge tone="danger" dot animated>
       {i18n.t("webhooks.status.disabledAfterFailures")}
     </Badge>
   ) : (
