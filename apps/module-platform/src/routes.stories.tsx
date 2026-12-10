@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
+import { userEvent, within } from "storybook/test";
 import { ADMIN, MEMBER } from "./testing/platformFixtures.ts";
 import { platformHandlers, type PlatformHandlersOptions } from "./testing/platformHandlers.ts";
 import { type RouteLoaded, routeLoader, type RouteParameter, RouteStory } from "./testing/RouteStory.tsx";
@@ -32,22 +33,62 @@ function at(route: RouteParameter, platform: PlatformHandlersOptions = {}): Stor
 
 const signedOut = { signedOut: true } as const;
 
+/**
+ * Opens the command menu as a user does, with Ctrl+K, types `search` and
+ * waits for the group `group` of what the platform found.
+ */
+function openCommandMenu(search = "", group?: string): NonNullable<Story["play"]> {
+  return async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.keyboard("{Control>}k{/Control}");
+    const input = await page.findByRole("combobox");
+    if (search !== "") await userEvent.type(input, search);
+    if (group !== undefined) await page.findByRole("group", { name: group }, { timeout: 3000 });
+  };
+}
+
 export const Home = at({ path: "/", heading: "Welcome, Ada" });
 export const HomeAsMember = at({ path: "/", heading: "Welcome, Bob" }, { persona: MEMBER });
 export const SampleProduct = at({ path: "/notes", heading: "Notebooks" });
+/** The product's command `create-notebook` (`?action=create`), answered with `useRequestedAction`. */
+export const SampleProductCommand = at({
+  path: "/notes?action=create",
+  heading: "Notebooks",
+  dialog: "Create notebook",
+});
 export const UnavailableProduct = at({ path: "/legacy", heading: "Legacy is unavailable" });
 export const NotFound = at({ path: "/no-such-page", heading: "Page not found" });
 
 export const Users = at({ path: "/organization/users", heading: "Users" });
 export const UsersAsMember = at({ path: "/organization/users", heading: "Users" }, { persona: MEMBER });
+export const InviteUser = at({
+  path: "/organization/users?action=invite",
+  heading: "Users",
+  dialog: "Invite a user",
+});
 export const User = at({ path: "/organization/users/usr_bob", heading: "Bob" });
 export const Teams = at({ path: "/organization/teams", heading: "Teams" });
+export const CreateTeam = at({
+  path: "/organization/teams?action=create",
+  heading: "Teams",
+  dialog: "Create a team",
+});
 export const Team = at({ path: "/organization/teams/tea_eng", heading: "Engineering" });
 export const Roles = at({ path: "/organization/roles", heading: "Roles" });
+export const CreateRole = at({
+  path: "/organization/roles?action=create",
+  heading: "Roles",
+  dialog: "Create a role",
+});
 export const Role = at({ path: "/organization/roles/rol_auditor", heading: "Auditor" });
 export const Permissions = at({ path: "/organization/permissions", heading: "Permissions" });
 export const Permission = at({ path: "/organization/permissions/notes.use", heading: "Use Notes" });
 export const ServiceAccounts = at({ path: "/organization/service-accounts", heading: "Service accounts" });
+export const CreateServiceAccount = at({
+  path: "/organization/service-accounts?action=create",
+  heading: "Service accounts",
+  dialog: "Create service account",
+});
 export const ServiceAccount = at({ path: "/organization/service-accounts/sac_ci", heading: "ci" });
 export const OrganizationSettings = at({ path: "/organization/settings", heading: "Organization settings" });
 export const OrganizationSettingsInGerman = at(
@@ -56,12 +97,39 @@ export const OrganizationSettingsInGerman = at(
 );
 export const ProductsAndLicenses = at({ path: "/organization/products", heading: "Products and licenses" });
 export const Applications = at({ path: "/organization/applications", heading: "Applications" });
+/** An application the command menu opens: its list, searched for its name. */
+export const ApplicationsSearched = at({
+  path: "/organization/applications?search=Claude",
+  heading: "Applications",
+});
 export const MyApplications = at({ path: "/account/applications", heading: "My applications" });
 export const Webhooks = at({ path: "/organization/webhooks", heading: "Webhooks" });
+export const CreateWebhook = at({
+  path: "/organization/webhooks?action=create",
+  heading: "Webhooks",
+  dialog: "Add webhook",
+});
 export const Webhook = at({
   path: "/organization/webhooks/whs_siem",
   heading: "https://siem.acme.example/fundus",
 });
+
+/** The command menu (⌘K or Ctrl+K): actions, pages and the account. */
+export const CommandMenu: Story = { ...at({ path: "/", heading: "Welcome, Ada" }), play: openCommandMenu() };
+/** Typing searches the platform: the user Ada and the role Admin, and the actions whose keywords say "add". */
+export const CommandMenuSearch: Story = {
+  ...at({ path: "/", heading: "Welcome, Ada" }),
+  play: openCommandMenu("ad", "Roles"),
+};
+/** A member sees no actions they may not take and searches only the directory. */
+export const CommandMenuAsMember: Story = {
+  ...at({ path: "/", heading: "Welcome, Bob" }, { persona: MEMBER }),
+  play: openCommandMenu("ca", "Users"),
+};
+export const CommandMenuInGerman: Story = {
+  ...at({ path: "/", heading: "Willkommen, Ada" }, { persona: { ...ADMIN, locale: "de" } }),
+  play: openCommandMenu("ad", "Benutzer"),
+};
 
 export const SignIn = at(
   { path: "/sign-in?returnTo=%2Forganization%2Fusers", heading: "Sign in to Fundus" },

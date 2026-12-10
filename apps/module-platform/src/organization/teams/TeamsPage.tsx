@@ -1,3 +1,4 @@
+import { useRequestedAction } from "@funduslabs/module-sdk";
 import { useTeams } from "@funduslabs/platform-sdk/react";
 import { Button, EmptyState, Field, Input, Page, PageHeader, Spinner } from "@funduslabs/ui";
 import { Plus, Users } from "lucide-react";
@@ -13,12 +14,14 @@ const MIN_SEARCH = 2;
 /**
  * The teams of the organisation as a tree: top-level teams, each with its
  * subteams on demand; a search lists matching teams at any depth. Holders
- * of `platform.manage_teams` create top-level teams here.
+ * of `platform.manage_teams` create top-level teams here, also with the
+ * command menu (`?action=create`).
  */
 export function TeamsPage() {
   const { i18n } = useHost();
   const can = useCan();
   const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(can(PLATFORM_PERMISSIONS.manageTeams)));
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
   const searching = deferredSearch.length >= MIN_SEARCH;

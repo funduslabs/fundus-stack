@@ -18,9 +18,11 @@ import {
   toast,
 } from "@funduslabs/ui";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppWindow, Lock, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHost } from "../host/HostContext.tsx";
+import { useDebounced } from "../host/useDebounced.ts";
 import { type Confirmation, ConfirmDialog } from "./ConfirmDialog.tsx";
 import { errorTextOf } from "./errorTextOf.ts";
 import { formatDate } from "./formatDate.ts";
@@ -72,6 +74,7 @@ function ApplicationsTable() {
   const queryClient = useQueryClient();
   const [view, setView] = useState<StatusView>("all");
   const [search, setSearch] = useState("");
+  useRequestedSearch(setSearch);
   const query = useDebounced(search.trim(), 300);
   const [sort, setSort] = useState<DataTableSort | null>({ columnId: "lastUsedAt", direction: "desc" });
   const [confirmation, setConfirmation] = useState<Confirmation>();
@@ -328,12 +331,24 @@ function identityOf(application: ApplicationAttributes): string {
   return JSON.stringify([application.status, application.clientName, application.redirectUris]);
 }
 
-/** `value` once it stopped changing for `delay` milliseconds. */
-function useDebounced(value: string, delay: number): string {
-  const [debounced, setDebounced] = useState(value);
+/**
+ * Hands `?search=<text>` to `onSearch` and removes it from the address: the
+ * command menu opens an application this way, as applications have no page
+ * of their own.
+ */
+function useRequestedSearch(onSearch: (search: string) => void): void {
+  const requested = useSearch({
+    strict: false,
+    select: (params: Record<string, unknown>) => params["search"],
+  });
+  const navigate = useNavigate();
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
+    if (requested === undefined) return;
+    onSearch(String(requested));
+    void navigate({
+      to: ".",
+      search: ({ search: _requested, ...rest }: Record<string, unknown>) => rest,
+      replace: true,
+    });
+  }, [requested, onSearch, navigate]);
 }

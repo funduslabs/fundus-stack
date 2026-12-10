@@ -11,7 +11,8 @@ import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import type { HostNavigationEntry } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
-import { hostPages, type HostPageGroup } from "../router/hostPages.tsx";
+import { hostNavigationOf } from "../router/hostNavigationOf.ts";
+import type { HostPageGroup } from "../router/hostPages.tsx";
 import { isActivePath } from "./useCurrentProduct.ts";
 import { ProductSwitcher } from "./ProductSwitcher.tsx";
 import { UserMenu } from "./UserMenu.tsx";
@@ -25,13 +26,7 @@ import { UserMenu } from "./UserMenu.tsx";
 export function ShellSidebar() {
   const { i18n, loaded, session } = useHost();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const held = new Set(session.permissions);
-  const pagesOf = (group: HostPageGroup) =>
-    hostPages
-      .flatMap((page) => (page.navigation === undefined ? [] : [page.navigation]))
-      .filter(
-        (entry) => entry.group === group && (entry.permission === undefined || held.has(entry.permission)),
-      );
+  const pagesOf = (group: HostPageGroup) => hostNavigationOf(group, session.permissions);
   const organization = pagesOf("organization");
   return (
     <Sidebar>

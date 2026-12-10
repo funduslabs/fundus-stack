@@ -133,7 +133,8 @@ from `@funduslabs/config` and reads only its own section.
 - Each product serves `<origin>/fundus-manifest.json` (schema in
   `@funduslabs/manifest`, ADR G-0016): `manifestVersion`, id,
   localized name and description, version, `requiredPlatformVersion`,
-  `eventPrefix`, the module entry, navigation, permissions, SpiceDB schema
+  `eventPrefix`, the module entry, navigation, command-menu commands,
+  permissions, SpiceDB schema
   fragment, event types, notification templates, `apiRoutes`, OAuth
   resources (paths, optionally with `{parameter}` segments such as
   `/mcp/{virtualServer}`, ADR 0011) and plugin slots; unknown members are
@@ -144,7 +145,8 @@ from `@funduslabs/config` and reads only its own section.
   loads their `./routes`, builds the route tree and starts the router. It
   reads them from `GET /organization/products?filter[usable]=true`, which
   gives each such product its remote (`fundus_<namespace>` and the entry
-  below `/_modules/`), the navigation and the slot fills the user may see;
+  below `/_modules/`), the navigation, the commands and the slot fills the
+  user may see;
   the image serves the host's build on every tenant origin
   ([`apps/module-platform`](../apps/module-platform/README.md)).
 - `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
@@ -159,6 +161,12 @@ from `@funduslabs/config` and reads only its own section.
   The platform's own slots (`platform.home.widgets`) are `PLATFORM_SLOTS` of
   `@funduslabs/module-sdk`; manifest navigation icons name the icon set of
   `@funduslabs/ui` (`navigationIcons`).
+- The host's command menu (⌘K or Ctrl+K, `CommandMenu` of `@funduslabs/ui`)
+  lists every page of the sidebar, the platform's objects it finds and the
+  platform's actions. Products add actions through `commands` of their
+  manifest: a command opens a page of the product with `?action=<action>`,
+  which the page answers with `useRequestedAction` of
+  `@funduslabs/module-sdk`, as the host's own pages do.
 
 ## Tenancy
 

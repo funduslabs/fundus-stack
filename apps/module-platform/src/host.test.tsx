@@ -5,7 +5,9 @@ import {
   type PlatformFetch,
   usePlatform,
 } from "@funduslabs/module-sdk";
-import { QueryClient } from "@tanstack/react-query";
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRoute, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
@@ -37,6 +39,7 @@ function product(slug: string, overrides: Partial<HostProduct> = {}): HostProduc
     status: "available",
     module: { remoteName: `fundus_${slug}`, entry: `/_modules/${slug}/1.0.0/mf-manifest.json` },
     navigation: [],
+    commands: [],
     slotFills: [],
     ...overrides,
   };
@@ -131,6 +134,8 @@ async function renderHost(input: {
     queryClient,
     history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
   });
+  const fetch = vi.fn<PlatformFetch>();
+  const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
   await act(async () => {
     render(
       <HostProvider
@@ -139,12 +144,16 @@ async function renderHost(input: {
           loaded,
           unavailable,
           i18n: createHostI18n(hostSession.language),
-          fetch: vi.fn<PlatformFetch>(),
+          fetch,
           signOut: vi.fn<() => void>(),
         }}
       >
         <FederationProvider runtime={federation}>
-          <RouterProvider router={router} />
+          <QueryClientProvider client={queryClient}>
+            <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+              <RouterProvider router={router} />
+            </PlatformClientProvider>
+          </QueryClientProvider>
         </FederationProvider>
       </HostProvider>,
     );

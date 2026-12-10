@@ -1,3 +1,4 @@
+import { useRequestedAction } from "@funduslabs/module-sdk";
 import type { Role } from "@funduslabs/platform-sdk";
 import { Button, DataTable, type DataTableColumn, Link, Page, PageHeader } from "@funduslabs/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
@@ -14,12 +15,14 @@ import { RoleKindBadge } from "./RoleKindBadge.tsx";
 /**
  * The roles of the organisation: the built-in `owner`, `admin` and
  * `member` first, then the custom roles. Holders of
- * `platform.manage_access` create custom roles here.
+ * `platform.manage_access` create custom roles here, also with the command
+ * menu (`?action=create`).
  */
 export function RolesPage() {
   const { i18n } = useHost();
   const can = useCan();
   const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(can(PLATFORM_PERMISSIONS.manageAccess)));
   const roles = useAllRoles();
   if (roles.isError) return <ReadFailure error={roles.error} />;
   const columns = roleColumns(i18n);

@@ -28,15 +28,16 @@ function sessionFingerprintOf(session: HostSession): string {
   return JSON.stringify([session.principal.id, session.tenant.id, [...session.permissions].toSorted()]);
 }
 
-/** Each product's module, navigation and slot fills. */
+/** Each product's module, navigation, commands and slot fills. */
 function productsFingerprintOf(products: readonly HostProduct[]): string {
   return JSON.stringify(
-    products.map(({ slug, version, status, module, navigation, slotFills }) => ({
+    products.map(({ slug, version, status, module, navigation, commands, slotFills }) => ({
       slug,
       version,
       status,
       module,
       navigation,
+      commands,
       slotFills,
     })),
   );

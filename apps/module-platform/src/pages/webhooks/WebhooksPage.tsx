@@ -1,3 +1,4 @@
+import { useRequestedAction } from "@funduslabs/module-sdk";
 import type { WebhookSubscription } from "@funduslabs/platform-sdk";
 import { useWebhookSubscriptions } from "@funduslabs/platform-sdk/react";
 import {
@@ -25,7 +26,8 @@ import { webhookPath } from "./webhooksPath.ts";
 /**
  * The organisation's webhook subscriptions (ADR G-0011 §8.6): endpoint,
  * event types and status, and adding one, whose signing secret is shown
- * once. Needs `platform.manage_webhooks`; without it the page is not found.
+ * once, also with the command menu (`?action=create`). Needs
+ * `platform.manage_webhooks`; without it the page is not found.
  */
 export function WebhooksPage() {
   const { session } = useHost();
@@ -37,6 +39,7 @@ function Webhooks() {
   const navigate = useNavigate();
   const subscriptions = useWebhookSubscriptions();
   const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(true));
   const addButton = useRef<HTMLButtonElement>(null);
   const [created, setCreated] = useState<{ id: string; secret: string }>();
   const rows = subscriptions.data?.pages.flatMap((page) => page.items) ?? [];

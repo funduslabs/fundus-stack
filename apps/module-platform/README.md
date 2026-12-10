@@ -16,8 +16,9 @@ the same image `fundus-platform`.
    (`GET /organization/products?filter[usable]=true`: license gives access
    and `<namespace>.use` held, ADR G-0012 §6.6, §12.5). The platform hands
    it, per product, the remote (`fundus_<namespace>`,
-   `/_modules/<slug>/<version>/mf-manifest.json`), the navigation and the
-   slot fills the user may see; product origins never reach the browser.
+   `/_modules/<slug>/<version>/mf-manifest.json`), the navigation, the
+   commands and the slot fills the user may see; product origins never
+   reach the browser.
 2. **Loading.** Registers the remotes of the `available` products with the
    Module Federation runtime (`registerRemotes`), loads each `./routes`
    (`defineRoutes` of `@funduslabs/module-sdk`), builds the product's
@@ -30,8 +31,9 @@ the same image `fundus-platform`.
 3. **Layout.** `AppShell` of `@funduslabs/ui`: the product switcher with the
    tenant's name, the host's own pages, one sidebar group per product with
    the navigation of its manifest (icons of the `@funduslabs/ui` icon set),
-   the user menu with sign-out, and the header with tenant and product.
-   English and German (i18next, the user's `locale`, else the browser's).
+   the user menu with sign-out, and the header with tenant and product and
+   the command menu. English and German (i18next, the user's `locale`, else
+   the browser's).
 4. **`usePlatform()`.** Each product's routes and slot fills get the
    platform object of their product: principal, tenant, product,
    permissions, `fetch` with the session cookie, `useEvents` over
@@ -162,6 +164,30 @@ Pages of the host below `/organization/` (ADR G-0012 §6.6), in
   `Idempotency-Key`, the same one for a retry of the same payload.
 - End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
 
+## Command menu
+
+The search button in the header, or ⌘K or Ctrl+K anywhere in the console,
+opens the command menu (`CommandMenu` of `@funduslabs/ui`, wired in
+[`src/commands/`](./src/commands/)). It offers, filtered by what the user
+types and by the permissions that show each entry:
+
+- **Actions**: the platform's own (`hostActions.ts`: invite user, create
+  team, role, service account, webhook) and the `commands` of the loaded
+  products' manifests. An action opens its page with `?action=<action>`;
+  the page answers with `useRequestedAction` of `@funduslabs/module-sdk`
+  and opens its dialog (`invite` on the users page, `create` on teams,
+  roles, service accounts and webhooks).
+- **Go to**: every page of the sidebar, the products' navigation included.
+- **Account**: my applications and sign out.
+- **Search results**: from two characters on, users, teams, roles, service
+  accounts, applications and webhooks the platform finds
+  (`entitySearches.ts`, five of each, only of the kinds whose permission the
+  user holds). Applications have no page of their own, so one opens its list
+  searched for its name (`?search=<name>`).
+
+A new action of the platform is an entry in `hostActions.ts` and a
+`useRequestedAction` call on its page.
+
 ## Adding a screen of the platform
 
 The host's own pages are listed in [`src/router/hostPages.tsx`](./src/router/hostPages.tsx):
@@ -181,6 +207,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
 | `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
+| `src/commands/`     | The command menu: its groups, the platform's actions and searches                            |
 | `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                     |
 | `src/pages/`        | Home, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |

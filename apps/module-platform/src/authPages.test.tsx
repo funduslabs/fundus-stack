@@ -1,5 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 import { createEventStream, createPlatformFetch } from "@funduslabs/module-sdk";
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -660,6 +662,8 @@ describe("my applications", () => {
       }),
     );
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const fetch = createPlatformFetch();
+    const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
     const { router, loaded, unavailable } = createHostRouter({
       ...(await loadProducts({
         session,
@@ -673,11 +677,11 @@ describe("my applications", () => {
     });
     await act(async () => {
       render(
-        <HostProvider
-          value={{ session, loaded, unavailable, i18n: en, signOut: () => {}, fetch: createPlatformFetch() }}
-        >
+        <HostProvider value={{ session, loaded, unavailable, i18n: en, signOut: () => {}, fetch }}>
           <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
+            <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+              <RouterProvider router={router} />
+            </PlatformClientProvider>
           </QueryClientProvider>
         </HostProvider>,
       );

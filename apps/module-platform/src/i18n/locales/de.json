@@ -16,6 +16,32 @@
     "applications": "Anwendungen",
     "myApplications": "Meine Anwendungen"
   },
+  "commandMenu": {
+    "open": "Suchen oder Befehl ausführen",
+    "title": "Befehlsmenü",
+    "placeholder": "Seiten, Benutzer, Teams … suchen oder Befehl eingeben",
+    "empty": "Keine Ergebnisse.",
+    "searching": "Suche läuft …",
+    "navigate": "zum Bewegen",
+    "select": "zum Auswählen",
+    "close": "zum Schließen",
+    "groups": {
+      "actions": "Aktionen",
+      "pages": "Gehe zu",
+      "account": "Konto"
+    },
+    "actions": {
+      "inviteUser": "Benutzer einladen",
+      "createTeam": "Team anlegen",
+      "createRole": "Rolle anlegen",
+      "createServiceAccount": "Servicekonto anlegen",
+      "createWebhook": "Webhook anlegen"
+    },
+    "keywords": {
+      "invite": "hinzufügen neu mitglied e-mail",
+      "create": "hinzufügen neu erstellen"
+    }
+  },
   "home": {
     "title": "Willkommen, {{name}}",
     "description": "Die Produkte von {{tenant}}, die du nutzen kannst.",

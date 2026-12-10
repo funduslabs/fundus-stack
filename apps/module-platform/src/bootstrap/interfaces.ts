@@ -27,6 +27,18 @@ export interface HostNavigationEntry {
   readonly children: readonly HostNavigationEntry[];
 }
 
+/** A command a product adds to the command menu, with its path below `/<slug>`. */
+interface HostCommand {
+  readonly id: string;
+  readonly label: LocalizedText;
+  readonly path: string;
+  /** Opens `path` with `?action=<action>`, which the product's page answers. */
+  readonly action?: string;
+  readonly icon: string;
+  /** Further words the search matches. */
+  readonly keywords?: LocalizedText;
+}
+
 /** What a product renders into a slot. */
 interface HostSlotFill {
   readonly slot: string;
@@ -44,6 +56,8 @@ export interface HostProduct {
   /** The remote; `null` when the platform does not let the host load it. */
   readonly module: { readonly remoteName: string; readonly entry: string } | null;
   readonly navigation: readonly HostNavigationEntry[];
+  /** The commands of its manifest the user may see. */
+  readonly commands: readonly HostCommand[];
   readonly slotFills: readonly HostSlotFill[];
 }
 
