@@ -3,7 +3,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   NavigationIcon,
@@ -53,7 +52,10 @@ export function OrganizationMenu() {
         <Tenant name={name} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
-        <DropdownMenuLabel>{name}</DropdownMenuLabel>
+        <div className="flex min-w-0 items-center gap-2.5 px-2.5 py-2">
+          <Avatar name={name} shape="square" size="lg" />
+          <span className="truncate text-md font-semibold">{name}</span>
+        </div>
         <DropdownMenuSeparator />
         {pages.map((entry) => (
           <DropdownMenuItem
