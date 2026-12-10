@@ -307,8 +307,8 @@ async function dialog() {
 }
 
 describe("navigation", () => {
-  it("shows the organisation screens to those who may read them", async () => {
-    await renderConsole({ path: "/", permissions: ADMIN });
+  it("shows the organisation screens to those who may read them, inside the organisation", async () => {
+    await renderConsole({ path: "/organization/teams", permissions: ADMIN });
     const navigation = within(screen.getByRole("navigation", { name: "Main" }));
     expect(navigation.getByRole("link", { name: "Teams" }).getAttribute("href")).toBe("/organization/teams");
     expect(navigation.getByRole("link", { name: "Roles" }).getAttribute("href")).toBe("/organization/roles");

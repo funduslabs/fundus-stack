@@ -459,12 +459,12 @@ describe("organization settings", () => {
 });
 
 describe("navigation", () => {
-  it("lists the organisation's pages the user holds the permission for", async () => {
-    await renderPage({ path: "/", permissions: ["platform.view_directory"], answers: {} });
+  it("lists the organisation's pages the user holds the permission for, inside the organisation", async () => {
+    await renderPage({ path: "/organization/users", permissions: ["platform.view_directory"], answers: {} });
     expect(screen.getByRole("link", { name: "Users" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Organization settings" })).toBeNull();
     cleanup();
-    await renderPage({ path: "/", permissions: ADMIN, answers: {} });
+    await renderPage({ path: "/organization/users", permissions: ADMIN, answers: {} });
     expect(screen.getByRole("link", { name: "Organization settings" })).toBeTruthy();
   });
 });

@@ -5,17 +5,19 @@ import type { HostNavigationEntry } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import type { HostPageGroup } from "../router/hostPages.tsx";
-import { isActivePath } from "./useCurrentProduct.ts";
+import { isActivePath, ORGANIZATION_PATH } from "./useCurrentProduct.ts";
 
 /**
  * The sidebar: the host's own pages, one group per loaded product with the navigation of its
- * manifest (only the entries the platform says the user may see).
+ * manifest (only the entries the platform says the user may see), and,
+ * below `/organization`, the organization's pages.
  */
 export function ShellSidebar() {
   const { i18n, loaded, session } = useHost();
   const pathname = useLocation({ select: (location) => location.pathname });
   const pagesOf = (group: HostPageGroup) => hostNavigationOf(group, session.permissions);
-  const organization = pagesOf("organization");
+  // The organization's pages only inside its area; elsewhere the product switcher offers them.
+  const organization = isActivePath(pathname, ORGANIZATION_PATH) ? pagesOf("organization") : [];
   return (
     <Sidebar>
       <SidebarContent aria-label={i18n.t("shell.mainNavigation")}>
