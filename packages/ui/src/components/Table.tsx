@@ -4,13 +4,14 @@ import { cn } from "../lib/cn.ts";
 /**
  * Table primitives. For column definitions, sorting and selection use `DataTable`.
  *
- * The header sticks to the top of the page while the table scrolls, below a
- * `DataTableToolbar` if there is one. It draws the top edge of the card it
- * sits in (border and rounded corners), so it keeps that edge while stuck.
- * Put a table straight into a `Card` or a `rounded-xl border` box that does
- * not clip its overflow: clipping stops the header from sticking and from
- * drawing over the card's border. On narrow screens the table scrolls
- * sideways instead, and the header does not stick.
+ * A table draws its own frame (border and rounded corners), so it looks the
+ * same on every page; put straight into a `Card`, it uses the card's frame
+ * instead. The header sticks to the top of the page while the table
+ * scrolls, below a `DataTableToolbar` if there is one, and draws the
+ * frame's top edge, so it keeps that edge while stuck. Do not put a table
+ * into a box that clips its overflow: clipping stops the header from
+ * sticking and from drawing over the frame. On narrow screens the table
+ * scrolls sideways instead, and the header does not stick.
  */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
@@ -18,8 +19,11 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
       data-slot="table-container"
       className={cn(
         "relative w-full overflow-x-auto md:overflow-x-visible",
-        // Rounds the bottom corners inside the card; leaves the header room to draw over the card's border.
-        "[clip-path:inset(-1px_-1px_0_-1px_round_0_0_calc(var(--radius-xl)-1px)_calc(var(--radius-xl)-1px))]",
+        // Its own frame, or none inside a card, whose frame it then uses.
+        "rounded-xl border border-border bg-surface [--table-radius:var(--radius-xl)]",
+        "in-data-[slot=card]:rounded-none in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent in-data-[slot=card]:[--table-radius:calc(var(--radius-xl)-1px)]",
+        // Rounds the bottom corners; leaves the header room to draw over the frame's border.
+        "[clip-path:inset(-1px_-1px_0_-1px_round_0_0_var(--table-radius)_var(--table-radius))]",
       )}
     >
       <table

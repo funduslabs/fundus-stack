@@ -1,18 +1,27 @@
 import { ChevronRight } from "lucide-react";
 import { Collapsible, Slot } from "radix-ui";
-import { type ComponentProps, createContext, type ReactNode, useContext, useId } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "../lib/cn.ts";
 
 /** Items inside a `SidebarGroup` render as list items; elsewhere (e.g. the footer) they do not. */
 const InListContext = createContext(false);
 
-/** Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face. */
+/** Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face; its text cannot be selected. */
 export function Sidebar({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sidebar"
       className={cn(
-        "flex h-full w-full min-w-0 flex-col gap-3 py-3 font-display text-base text-fg",
+        "flex h-full w-full min-w-0 flex-col gap-3 py-3 font-display text-base text-fg select-none",
         className,
       )}
       {...props}
@@ -44,6 +53,68 @@ export function SidebarContent({
       className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-1", className)}
       {...props}
     />
+  );
+}
+
+export interface SidebarStackProps {
+  /** How deep the content is, e.g. 0 for the main pages and 1 for a settings area opened from them. */
+  level: number;
+  children: ReactNode;
+}
+
+/** The level on top slides: the new one on a push, the old one on a pop. */
+const stackAnimations = {
+  push: { in: "z-1 animate-stack-push-in", out: "animate-stack-push-out" },
+  pop: { in: "animate-stack-pop-in", out: "z-1 animate-stack-pop-out" },
+} as const;
+
+/**
+ * The content of a `SidebarContent` as a navigation stack: when `level`
+ * grows, the new content slides in from the right over the old one, which
+ * moves a little to the left; when it shrinks, the other way round. Reduced
+ * motion swaps the content at once.
+ */
+export function SidebarStack({ level, children }: SidebarStackProps) {
+  const [leaving, setLeaving] = useState<{ level: number; content: ReactNode; direction: "push" | "pop" }>();
+  const shown = useRef({ level, children });
+  // Before the browser paints the new level: the old one, as last shown, slides out.
+  useLayoutEffect(() => {
+    const previous = shown.current;
+    if (previous.level === level) return;
+    setLeaving({
+      level: previous.level,
+      content: previous.children,
+      direction: level > previous.level ? "push" : "pop",
+    });
+  }, [level]);
+  // After the one above, so it still sees the content of the level before.
+  useLayoutEffect(() => {
+    shown.current = { level, children };
+  });
+  // Opaque, so the level on top covers the one below while they slide.
+  const layer = "flex flex-col gap-6 surface-chassis [grid-area:1/1]";
+  return (
+    <div data-slot="sidebar-stack" className="grid overflow-x-clip">
+      {leaving && (
+        <div
+          key={`leaving-${leaving.level}`}
+          aria-hidden="true"
+          inert
+          className={cn(layer, "pointer-events-none", stackAnimations[leaving.direction].out)}
+        >
+          {leaving.content}
+        </div>
+      )}
+      <div
+        key={level}
+        className={cn(layer, leaving && stackAnimations[leaving.direction].in)}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) setLeaving(undefined);
+        }}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -82,7 +153,7 @@ export function SidebarGroup({
       </ul>
     </InListContext.Provider>
   );
-  const labelClasses = "label-caps flex h-8 min-w-0 flex-1 items-center gap-1.5 px-3";
+  const labelClasses = "flex h-7 min-w-0 flex-1 items-center gap-1.5 px-3 text-sm font-medium text-fg-muted";
 
   if (collapsible && label) {
     return (
@@ -148,9 +219,12 @@ export function SidebarItem({
   const inList = useContext(InListContext);
   const Wrapper = inList ? "li" : "div";
   const classes = cn(
-    "flex h-9 w-full min-w-0 items-center gap-3 rounded-lg border border-transparent px-3 text-start text-base font-medium text-fg-muted",
-    "transition-[background-color,color,box-shadow] duration-100 hover:bg-hover hover:text-fg focus-ring-inset",
-    "aria-[current=page]:border-border aria-[current=page]:bg-selected aria-[current=page]:text-fg aria-[current=page]:shadow-selected",
+    "relative flex h-9 w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-transparent px-3 text-start text-base font-medium text-fg-muted",
+    "transition-[background-color,color,box-shadow,scale] duration-100 hover:bg-hover hover:text-fg active:scale-[0.99] active:bg-active focus-ring-inset",
+    // The current page is a key on the chassis: lighter fill, strong border, full-strength text and icon,
+    // and a bar in the accent along its left edge, clipped to the rounded corners.
+    "aria-[current=page]:border-border-strong aria-[current=page]:bg-surface aria-[current=page]:text-fg",
+    "aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-0 aria-[current=page]:before:left-0 aria-[current=page]:before:w-[3px] aria-[current=page]:before:bg-accent",
     "[&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:text-fg-muted aria-[current=page]:[&_svg]:text-fg",
     className,
   );

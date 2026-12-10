@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  ArrowLeft,
   Bot,
   ChevronsUpDown,
   CircleHelp,
@@ -11,8 +12,10 @@ import {
   Search,
   Server,
   Shield,
+  Settings,
   Users,
 } from "lucide-react";
+import { useState } from "react";
 import { Avatar } from "../components/Avatar.tsx";
 import { IconButton } from "../components/IconButton.tsx";
 import { KbdShortcut } from "../components/Kbd.tsx";
@@ -23,6 +26,7 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarItem,
+  SidebarStack,
 } from "./Sidebar.tsx";
 
 const meta = {
@@ -93,4 +97,50 @@ export const Default: Story = {
       </SidebarFooter>
     </Sidebar>
   ),
+};
+
+function StackedSidebar() {
+  const [inSettings, setInSettings] = useState(false);
+  return (
+    <Sidebar>
+      <SidebarContent>
+        <SidebarStack level={inSettings ? 1 : 0}>
+          {inSettings ? (
+            <>
+              <SidebarGroup>
+                <SidebarItem icon={<ArrowLeft />} onClick={() => setInSettings(false)}>
+                  Back
+                </SidebarItem>
+              </SidebarGroup>
+              <SidebarGroup label="Settings">
+                <SidebarItem href="#members" icon={<Users />} active>
+                  Members
+                </SidebarItem>
+                <SidebarItem href="#keys" icon={<KeyRound />}>
+                  API keys
+                </SidebarItem>
+              </SidebarGroup>
+            </>
+          ) : (
+            <SidebarGroup>
+              <SidebarItem href="#overview" icon={<LayoutDashboard />} active>
+                Overview
+              </SidebarItem>
+              <SidebarItem href="#servers" icon={<Server />}>
+                Servers
+              </SidebarItem>
+              <SidebarItem icon={<Settings />} onClick={() => setInSettings(true)}>
+                Settings
+              </SidebarItem>
+            </SidebarGroup>
+          )}
+        </SidebarStack>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+
+/** `SidebarStack`: "Settings" pushes a level onto the stack, "Back" pops it. */
+export const Stack: Story = {
+  render: () => <StackedSidebar />,
 };

@@ -27,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const Settings: Story = {
   render: () => (
     <div className="min-h-dvh bg-surface">
-      <Page width="narrow">
+      <Page>
         <Tabs defaultValue="general">
           <PageHeader
             breadcrumb={

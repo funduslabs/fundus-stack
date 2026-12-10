@@ -41,7 +41,7 @@ export function ServerDetailPage({ server }: { server: McpServer }) {
   );
 
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">

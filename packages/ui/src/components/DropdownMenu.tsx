@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import {
   menuContentClasses,
@@ -17,12 +17,22 @@ export const DropdownMenuGroup = MenuPrimitive.Group;
 export const DropdownMenuSub = MenuPrimitive.Sub;
 export const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
 
+/**
+ * The menu. Closed with the keyboard, it hands focus back to its trigger;
+ * closed with the pointer, it does not, since the browser would then show
+ * the trigger's focus ring as if the keyboard had been used.
+ */
 export function DropdownMenuContent({
   className,
   sideOffset = 4,
   collisionPadding = 8,
+  onPointerDown,
+  onPointerDownOutside,
+  onKeyDown,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof MenuPrimitive.Content>) {
+  const closedByPointer = useRef(false);
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
@@ -31,9 +41,26 @@ export function DropdownMenuContent({
         collisionPadding={collisionPadding}
         className={cn(
           menuContentClasses,
-          "max-h-(--radix-dropdown-menu-content-available-height)",
+          "max-h-(--radix-dropdown-menu-content-available-height) select-none",
           className,
         )}
+        onPointerDown={(event) => {
+          closedByPointer.current = true;
+          onPointerDown?.(event);
+        }}
+        onPointerDownOutside={(event) => {
+          closedByPointer.current = true;
+          onPointerDownOutside?.(event);
+        }}
+        onKeyDown={(event) => {
+          closedByPointer.current = false;
+          onKeyDown?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (closedByPointer.current) event.preventDefault();
+          closedByPointer.current = false;
+        }}
         {...props}
       />
     </MenuPrimitive.Portal>

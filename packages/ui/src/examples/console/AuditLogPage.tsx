@@ -63,7 +63,7 @@ export function AuditLogPage() {
   const [page, setPage] = useState(1);
   const [range, setRange] = useState("24h");
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         title="Audit log"
         description="Every decision and change, with tenant, actor and time. Retained for 400 days and streamed to your SIEM."

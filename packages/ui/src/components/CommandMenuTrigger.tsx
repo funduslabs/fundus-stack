@@ -56,7 +56,7 @@ export function CommandMenuTrigger({ label, shortcut, className, ...props }: Com
       aria-keyshortcuts={isApplePlatform() ? "Meta+K" : "Control+K"}
       className={cn(
         "inline-flex h-8 min-w-0 items-center gap-2 rounded-md border border-border bg-field px-2.5 text-sm text-fg-muted",
-        "transition-colors duration-100 hover:border-border-strong hover:text-fg focus-ring sm:w-64",
+        "transition-[border-color,color,scale] duration-100 hover:border-border-strong hover:text-fg active:scale-[0.99] focus-ring sm:w-64",
         className,
       )}
       {...props}

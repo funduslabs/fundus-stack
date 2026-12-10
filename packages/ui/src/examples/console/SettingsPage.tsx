@@ -21,7 +21,7 @@ import { apiKeys } from "./data.ts";
 
 export function SettingsPage() {
   return (
-    <Page width="default">
+    <Page>
       <PageHeader
         title="Settings"
         description="Configure how this tenant signs in, where its data lives and who can automate it."
@@ -100,31 +100,29 @@ export function SettingsPage() {
           </Button>
         }
       >
-        <div className="rounded-xl border border-border">
-          <Table>
-            <TableCaption className="sr-only">API keys</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Key</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Last used</TableHead>
+        <Table>
+          <TableCaption className="sr-only">API keys</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Key</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead>Last used</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {apiKeys.map((key) => (
+              <TableRow key={key.id}>
+                <TableCell className="font-medium">{key.name}</TableCell>
+                <TableCell>
+                  <span className="font-mono text-sm text-fg-muted">{key.prefix}••••••••••••</span>
+                </TableCell>
+                <TableCell className="text-fg-muted">{key.created}</TableCell>
+                <TableCell className="text-fg-muted">{key.lastUsed}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {apiKeys.map((key) => (
-                <TableRow key={key.id}>
-                  <TableCell className="font-medium">{key.name}</TableCell>
-                  <TableCell>
-                    <span className="font-mono text-sm text-fg-muted">{key.prefix}••••••••••••</span>
-                  </TableCell>
-                  <TableCell className="text-fg-muted">{key.created}</TableCell>
-                  <TableCell className="text-fg-muted">{key.lastUsed}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </PageSection>
 
       <PageSection

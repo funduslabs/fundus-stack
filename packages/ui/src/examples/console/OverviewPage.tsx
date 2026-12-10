@@ -81,7 +81,7 @@ function CallsChart() {
 
 export function OverviewPage({ navigate }: { navigate: Navigate }) {
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         title="Good afternoon, Ada"
         description="Here is what your agents did today and what needs your attention."

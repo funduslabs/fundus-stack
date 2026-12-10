@@ -4,7 +4,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "../c
 import { Button } from "../components/Button.tsx";
 import { CommandMenuTrigger } from "../components/CommandMenuTrigger.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
-import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./AppShell.tsx";
+import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar, AppShellTopBarItem } from "./AppShell.tsx";
 import { Page, PageHeader } from "./Page.tsx";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem } from "./Sidebar.tsx";
 
@@ -99,13 +99,13 @@ const page = (
   </AppShellBody>
 );
 
-/** A bar across the whole window: the app's name on the left, the search in the middle. */
+/** A bar across the whole window: the app's name on the left, as an `AppShellTopBarItem`, the search in the middle. */
 export const WithTopBar: Story = {
   args: {
     sidebar,
     topBar: (
       <AppShellTopBar
-        start={<span className="truncate px-1 text-base text-fg-muted">Acme Corp</span>}
+        start={<AppShellTopBarItem>Acme Corp</AppShellTopBarItem>}
         center={<CommandMenuTrigger label="Search or run a command" className="w-full sm:w-full" />}
         end={<Button size="sm">Help</Button>}
       />
@@ -117,4 +117,9 @@ export const WithTopBar: Story = {
 export const WithTopBarOnMobile: Story = {
   ...WithTopBar,
   globals: { viewport: { value: "mobile1" } },
+};
+
+/** No sidebar, e.g. for a page with nothing to navigate: the content fills the width, and there is no drawer. */
+export const WithoutSidebar: Story = {
+  args: { ...WithTopBar.args, sidebar: undefined },
 };

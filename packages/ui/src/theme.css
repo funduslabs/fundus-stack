@@ -357,6 +357,17 @@
   --animate-pop-out: fui-pop-out 100ms ease-in;
   --animate-dialog-in: fui-dialog-in 200ms var(--ease-snappy);
   --animate-dialog-out: fui-dialog-out 120ms ease-in;
+  /* FlipText: old and new text on two sides of a box that rolls over its horizontal axis, up or down. */
+  --animate-flip-out: fui-flip-out 420ms var(--ease-stack) both;
+  --animate-flip-in: fui-flip-in 420ms var(--ease-stack) both;
+  --animate-flip-out-down: fui-flip-out-down 420ms var(--ease-stack) both;
+  --animate-flip-in-down: fui-flip-in-down 420ms var(--ease-stack) both;
+  /* A sidebar level pushed onto or popped off a SidebarStack, as on a navigation stack. */
+  --ease-stack: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-stack-push-in: fui-stack-push-in 320ms var(--ease-stack) both;
+  --animate-stack-push-out: fui-stack-push-out 320ms var(--ease-stack) both;
+  --animate-stack-pop-in: fui-stack-pop-in 320ms var(--ease-stack) both;
+  --animate-stack-pop-out: fui-stack-pop-out 320ms var(--ease-stack) both;
   --animate-sheet-in-left: fui-sheet-in-left 240ms var(--ease-snappy);
   --animate-sheet-out-left: fui-sheet-out-left 160ms ease-in;
   --animate-sheet-in-right: fui-sheet-in-right 240ms var(--ease-snappy);
@@ -416,6 +427,69 @@
   @keyframes fui-sheet-out-left {
     to {
       transform: translateX(-100%);
+    }
+  }
+  /*
+   * Each side turns about the box's centre, half a line behind the text, so
+   * both stay joined at the edge like faces of one box; at rest the text
+   * sits where it would without the box. The side turning away darkens.
+   */
+  @keyframes fui-flip-out {
+    from {
+      transform: translateZ(-0.5lh) rotateX(0deg) translateZ(0.5lh);
+    }
+    to {
+      transform: translateZ(-0.5lh) rotateX(90deg) translateZ(0.5lh);
+      opacity: 0.3;
+    }
+  }
+  @keyframes fui-flip-in {
+    from {
+      transform: translateZ(-0.5lh) rotateX(-90deg) translateZ(0.5lh);
+      opacity: 0.3;
+    }
+    to {
+      transform: translateZ(-0.5lh) rotateX(0deg) translateZ(0.5lh);
+    }
+  }
+  @keyframes fui-flip-out-down {
+    from {
+      transform: translateZ(-0.5lh) rotateX(0deg) translateZ(0.5lh);
+    }
+    to {
+      transform: translateZ(-0.5lh) rotateX(-90deg) translateZ(0.5lh);
+      opacity: 0.3;
+    }
+  }
+  @keyframes fui-flip-in-down {
+    from {
+      transform: translateZ(-0.5lh) rotateX(90deg) translateZ(0.5lh);
+      opacity: 0.3;
+    }
+    to {
+      transform: translateZ(-0.5lh) rotateX(0deg) translateZ(0.5lh);
+    }
+  }
+  @keyframes fui-stack-push-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fui-stack-push-out {
+    to {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes fui-stack-pop-in {
+    from {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes fui-stack-pop-out {
+    to {
+      transform: translateX(100%);
     }
   }
   @keyframes fui-sheet-in-right {

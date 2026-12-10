@@ -1,26 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
-const widths = {
-  narrow: "max-w-2xl",
-  default: "max-w-5xl",
-  wide: "max-w-7xl",
-  full: "max-w-none",
-} as const;
-
 export interface PageProps extends ComponentProps<"div"> {
-  width?: keyof typeof widths;
+  /** @deprecated Ignored: every page is as wide as the window. */
+  width?: "narrow" | "default" | "wide" | "full";
 }
 
-/** Centred, padded content column inside `AppShellBody`. */
-export function Page({ width = "default", className, ...props }: PageProps) {
-  return (
-    <div
-      data-slot="page"
-      className={cn("mx-auto w-full px-5 py-8 md:px-10 md:py-10", widths[width], className)}
-      {...props}
-    />
-  );
+/** The padded content of a page inside `AppShellBody`, as wide as the window. */
+export function Page({ width: _width, className, ...props }: PageProps) {
+  return <div data-slot="page" className={cn("w-full px-5 py-8 md:px-10 md:py-10", className)} {...props} />;
 }
 
 export interface PageHeaderProps extends Omit<ComponentProps<"div">, "title"> {

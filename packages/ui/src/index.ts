@@ -197,6 +197,7 @@ export {
 } from "./components/Sheet.tsx";
 export { Skeleton } from "./components/Skeleton.tsx";
 export { Slider, type SliderProps } from "./components/Slider.tsx";
+export { FlipText, type FlipTextProps } from "./components/FlipText.tsx";
 export { Spinner, type SpinnerProps } from "./components/Spinner.tsx";
 export { StatusIndicator, type StatusIndicatorProps } from "./components/StatusIndicator.tsx";
 export { Switch, type SwitchProps } from "./components/Switch.tsx";
@@ -238,6 +239,8 @@ export {
   AppShellHeader,
   type AppShellProps,
   AppShellTopBar,
+  AppShellTopBarItem,
+  type AppShellTopBarItemProps,
   type AppShellTopBarProps,
 } from "./layouts/AppShell.tsx";
 export { AuthLayout, type AuthLayoutProps } from "./layouts/AuthLayout.tsx";
@@ -259,6 +262,8 @@ export {
   SidebarHeader,
   SidebarItem,
   type SidebarItemProps,
+  SidebarStack,
+  type SidebarStackProps,
 } from "./layouts/Sidebar.tsx";
 
 // Screens

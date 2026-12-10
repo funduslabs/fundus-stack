@@ -19,13 +19,19 @@ interface AppShellContextValue {
   labels: AppShellLabels;
   /** Whether a top bar holds the drawer's button, so the content header does not. */
   hasTopBar: boolean;
+  /** Whether there is a sidebar, and so a drawer to open at all. */
+  hasSidebar: boolean;
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
 
 export interface AppShellProps extends ComponentProps<"div"> {
-  /** Usually a `Sidebar`. Static on wide screens, a drawer on small ones. */
-  sidebar: ReactNode;
+  /**
+   * Usually a `Sidebar`. Static on wide screens, a drawer on small ones.
+   * Without one, e.g. on a page with nothing to navigate, the content fills
+   * the whole width and there is no drawer to open.
+   */
+  sidebar?: ReactNode;
   /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
   topBar?: ReactNode;
   /** Controls the mobile drawer; uncontrolled when omitted. */
@@ -50,6 +56,7 @@ export function AppShell({
   ...props
 }: AppShellProps) {
   const labels = { ...defaultLabels, ...labelOverrides };
+  const hasSidebar = sidebar !== undefined && sidebar !== null && sidebar !== false;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = mobileNavOpen ?? internalOpen;
   const setOpen = (next: boolean) => {
@@ -58,7 +65,9 @@ export function AppShell({
   };
 
   return (
-    <AppShellContext.Provider value={{ setMobileNavOpen: setOpen, labels, hasTopBar: topBar !== undefined }}>
+    <AppShellContext.Provider
+      value={{ setMobileNavOpen: setOpen, labels, hasTopBar: topBar !== undefined, hasSidebar }}
+    >
       <div
         data-slot="app-shell"
         className={cn("surface-chassis flex h-dvh w-full flex-col overflow-hidden text-fg", className)}
@@ -66,31 +75,38 @@ export function AppShell({
       >
         {topBar}
         <div className="flex min-h-0 flex-1">
-          <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>
+          {hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}
 
-          <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-            <DialogPrimitive.Portal>
-              <DialogPrimitive.Overlay className={cn(overlayClasses, "md:hidden")} />
-              <DialogPrimitive.Content
-                aria-describedby={undefined}
-                onClick={(event) => {
-                  if ((event.target as HTMLElement).closest("a[href]")) setOpen(false);
-                }}
-                className={cn(
-                  "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] surface-chassis border-r border-border shadow-dialog outline-none md:hidden",
-                  "data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left",
-                )}
-              >
-                <VisuallyHidden.Root>
-                  <DialogPrimitive.Title>{labels.navigation}</DialogPrimitive.Title>
-                </VisuallyHidden.Root>
-                {sidebar}
-              </DialogPrimitive.Content>
-            </DialogPrimitive.Portal>
-          </DialogPrimitive.Root>
+          {hasSidebar && (
+            <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+              <DialogPrimitive.Portal>
+                <DialogPrimitive.Overlay className={cn(overlayClasses, "md:hidden")} />
+                <DialogPrimitive.Content
+                  aria-describedby={undefined}
+                  onClick={(event) => {
+                    if ((event.target as HTMLElement).closest("a[href]")) setOpen(false);
+                  }}
+                  className={cn(
+                    "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] surface-chassis border-r border-border shadow-dialog outline-none md:hidden",
+                    "data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left",
+                  )}
+                >
+                  <VisuallyHidden.Root>
+                    <DialogPrimitive.Title>{labels.navigation}</DialogPrimitive.Title>
+                  </VisuallyHidden.Root>
+                  {sidebar}
+                </DialogPrimitive.Content>
+              </DialogPrimitive.Portal>
+            </DialogPrimitive.Root>
+          )}
 
           <main className="flex min-w-0 flex-1 flex-col">
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:border-l md:border-border">
+            <div
+              className={cn(
+                "flex min-h-0 flex-1 flex-col overflow-hidden bg-surface",
+                hasSidebar && "md:border-l md:border-border",
+              )}
+            >
               {children}
             </div>
           </main>
@@ -109,7 +125,7 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
       className={cn("rule-b flex h-13 shrink-0 items-center gap-2 px-4 md:px-5", className)}
       {...props}
     >
-      {shell && !shell.hasTopBar && (
+      {shell && shell.hasSidebar && !shell.hasTopBar && (
         <IconButton
           label={shell.labels.openNavigation}
           icon={<PanelLeft />}
@@ -143,13 +159,13 @@ export function AppShellTopBar({ start, center, end, className, ...props }: AppS
     <header
       data-slot="app-shell-top-bar"
       className={cn(
-        "rule-b grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] items-center gap-3 px-3",
+        "rule-b grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] items-center gap-3 px-3 select-none",
         className,
       )}
       {...props}
     >
       <div className="flex min-w-0 items-center gap-2">
-        {shell && (
+        {shell?.hasSidebar && (
           <IconButton
             label={shell.labels.openNavigation}
             icon={<PanelLeft />}
@@ -170,5 +186,47 @@ export function AppShellTopBar({ start, center, end, className, ...props }: AppS
 export function AppShellBody({ className, ...props }: ComponentProps<"div">) {
   return (
     <div data-slot="app-shell-body" className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />
+  );
+}
+
+export interface AppShellTopBarItemProps extends ComponentProps<"button"> {
+  /** `label` for text, e.g. a product switcher; `round` for an avatar. */
+  shape?: "label" | "round";
+}
+
+/**
+ * A button of the top bar, usually the trigger of a menu
+ * (`<DropdownMenuTrigger asChild>`). Pressed, only its inside shrinks and
+ * darkens: the button keeps its size, so a menu placed against it while it
+ * is pressed does not end up beside it once it is released.
+ */
+export function AppShellTopBarItem({
+  shape = "label",
+  className,
+  children,
+  ...props
+}: AppShellTopBarItemProps) {
+  return (
+    <button
+      type="button"
+      data-slot="app-shell-top-bar-item"
+      className={cn(
+        "group/item flex min-w-0 shrink-0 text-start text-base focus-ring",
+        shape === "label" ? "h-8 rounded-md" : "rounded-full",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-2 rounded-[inherit] transition-[background-color,opacity,scale] duration-100",
+          shape === "label"
+            ? "px-1.5 group-hover/item:bg-hover group-active/item:scale-[0.985] group-active/item:bg-active"
+            : "group-active/item:scale-[0.97] group-active/item:opacity-80",
+        )}
+      >
+        {children}
+      </span>
+    </button>
   );
 }

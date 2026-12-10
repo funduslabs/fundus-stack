@@ -29,7 +29,7 @@ export function PoliciesPage() {
   const selected = policies.find((policy) => policy.id === selectedId) ?? policies[0];
 
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         title="Policies"
         description="Rules that decide which agent may call which tool, when, and on whose behalf. Policies are evaluated in order; the first forbid wins."

@@ -1,13 +1,16 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "./Button.tsx";
 import { CopyButton } from "./CopyButton.tsx";
 import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./DropdownMenu.tsx";
 import { Field } from "./Field.tsx";
+import { FlipText } from "./FlipText.tsx";
 import { Input } from "./Input.tsx";
 import { NavigationIcon, isNavigationIconName } from "./NavigationIcon.tsx";
 import { Pagination } from "./Pagination.tsx";
 import { Switch } from "./Switch.tsx";
+import { SidebarStack } from "../layouts/Sidebar.tsx";
 import { cn } from "../lib/cn.ts";
 
 afterEach(cleanup);
@@ -211,5 +214,90 @@ describe("CopyButton", () => {
     expect(writeText).toHaveBeenCalledWith("srv_123");
     expect(onCopied).toHaveBeenCalledWith("srv_123");
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+});
+
+describe("SidebarStack", () => {
+  it("slides the old level out and the new one in, in the direction of the change", () => {
+    const { container, rerender } = render(<SidebarStack level={0}>Products</SidebarStack>);
+    const layers = () => [...container.querySelectorAll("[data-slot=sidebar-stack] > div")];
+    expect(layers()).toHaveLength(1);
+    rerender(<SidebarStack level={1}>Organization</SidebarStack>);
+    const [leaving, entering] = layers();
+    expect(leaving?.textContent).toBe("Products");
+    expect(leaving?.getAttribute("aria-hidden")).toBe("true");
+    expect(leaving?.className).toContain("animate-stack-push-out");
+    expect(entering?.className).toContain("animate-stack-push-in");
+    // jsdom has no AnimationEvent, so React listens for the prefixed event.
+    fireEvent(entering!, new Event("webkitAnimationEnd", { bubbles: true }));
+    expect(layers()).toHaveLength(1);
+    rerender(<SidebarStack level={0}>Products</SidebarStack>);
+    expect(layers()[0]?.className).toContain("animate-stack-pop-out");
+  });
+});
+
+/** A menu with one item, for the focus tests. */
+function Menu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>Product</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Notes</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+describe("DropdownMenu", () => {
+  it("hands focus back to its trigger when closed with the keyboard", async () => {
+    render(<Menu />);
+    const trigger = screen.getByRole("button", { name: "Product" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const item = await screen.findByRole("menuitem", { name: "Notes" });
+    fireEvent.keyDown(item, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("does not, so the trigger shows no focus ring, when closed with the pointer", async () => {
+    render(<Menu />);
+    const trigger = screen.getByRole("button", { name: "Product" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const item = await screen.findByRole("menuitem", { name: "Notes" });
+    fireEvent.pointerDown(item);
+    fireEvent.click(item);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(document.activeElement).not.toBe(trigger);
+  });
+});
+
+/** The sides of a `FlipText`: the leaving one, if any, then the shown one. */
+const layers = (container: HTMLElement) => [...container.querySelectorAll("[data-slot=flip-text] > span")];
+
+describe("FlipText", () => {
+  it("turns the old text away and the new one in, reading only the new one", () => {
+    const { container, rerender } = render(<FlipText value="Notes" />);
+    expect(container.textContent).toBe("Notes");
+    rerender(<FlipText value="Connector" />);
+    const [leaving, entering] = container.querySelectorAll("[data-slot=flip-text] > span");
+    expect(leaving?.textContent).toBe("Notes");
+    expect(leaving?.getAttribute("aria-hidden")).toBe("true");
+    expect(leaving?.className).toContain("animate-flip-out");
+    expect(entering?.className).toContain("animate-flip-in");
+    // jsdom has no AnimationEvent, so React listens for the prefixed event.
+    fireEvent(leaving!, new Event("webkitAnimationEnd", { bubbles: true }));
+    expect(container.textContent).toBe("Connector");
+  });
+
+  it("turns down from above to an earlier item of its list, and up from below to a later one", () => {
+    const { container, rerender } = render(<FlipText value="Notes" order={2} />);
+    rerender(<FlipText value="All products" order={0} />);
+    expect(layers(container)[1]?.className).toContain("animate-flip-in-down");
+    fireEvent(layers(container)[0]!, new Event("webkitAnimationEnd", { bubbles: true }));
+    rerender(<FlipText value="Connector" order={1} />);
+    expect(layers(container)[1]?.className).toContain("animate-flip-in");
+    expect(layers(container)[1]?.className).not.toContain("down");
   });
 });

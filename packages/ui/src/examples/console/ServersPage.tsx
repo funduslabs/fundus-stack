@@ -119,7 +119,7 @@ export function ServersPage({ navigate }: { navigate: Navigate }) {
   ];
 
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         title="Servers"
         description="MCP servers whose tools agents can use, and how they are doing."

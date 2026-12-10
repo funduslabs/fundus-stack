@@ -7,19 +7,22 @@ import { Spinner } from "./Spinner.tsx";
 export const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap border font-medium",
-    "transition-[background-color,border-color,color] duration-100 ease-out",
+    "transition-[background-color,border-color,color,scale] duration-100 ease-out active:scale-[0.985]",
+    // A button that opens a menu or popover keeps its size: the popup is placed against it while it is pressed.
+    "[&[aria-haspopup]]:active:scale-100",
     "focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
-        primary: "border-transparent bg-primary text-on-primary hover:bg-primary-hover",
+        primary:
+          "border-transparent bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-hover",
         secondary:
           "border-border bg-control text-fg hover:border-border-strong hover:bg-control-hover active:bg-active",
         ghost:
           "border-transparent bg-transparent text-fg-muted hover:bg-hover hover:text-fg active:bg-active",
-        danger: "border-transparent bg-danger text-white hover:bg-danger-hover",
+        danger: "border-transparent bg-danger text-white hover:bg-danger-hover active:bg-danger-hover",
         "danger-ghost":
           "border-transparent bg-transparent text-fg-muted hover:bg-danger-subtle hover:text-danger-fg active:bg-danger-subtle",
       },
