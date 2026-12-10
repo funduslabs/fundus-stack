@@ -4,7 +4,9 @@
     "navigation": "Navigation",
     "openNavigation": "Navigation öffnen",
     "backTo": "Zurück zu {{name}}",
-    "home": "Start",
+    "home": "Übersicht",
+    "allProducts": "Alle Produkte",
+    "backToOverview": "Zurück zur Übersicht",
     "switchProduct": "Produkt wechseln",
     "products": "Produkte",
     "unavailable": "Nicht verfügbar",
@@ -16,7 +18,13 @@
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
     "productsAndLicenses": "Produkte und Lizenzen",
     "applications": "Anwendungen",
-    "myApplications": "Meine Anwendungen"
+    "myApplications": "Meine Anwendungen",
+    "sections": {
+      "directory": "Verzeichnis",
+      "access": "Zugriff",
+      "integrations": "Integrationen",
+      "settings": "Einstellungen"
+    }
   },
   "commandMenu": {
     "open": "Suchen oder Befehl ausführen",
@@ -46,11 +54,11 @@
   },
   "home": {
     "title": "Willkommen, {{name}}",
-    "description": "Die Produkte von {{tenant}}, die du nutzen kannst.",
     "open": "{{product}} öffnen",
     "noProducts": "Noch keine Produkte",
     "noProductsDescription": "Bitte eine Administratorin oder einen Administrator deiner Organisation um Zugriff auf ein Produkt.",
-    "unavailableDescription": "Dieses Produkt kann gerade nicht geladen werden."
+    "unavailableDescription": "Dieses Produkt kann gerade nicht geladen werden.",
+    "pages": "Seiten von {{product}}"
   },
   "orgAccess": {
     "name": "Name",
@@ -83,7 +91,6 @@
     },
     "teams": {
       "title": "Teams",
-      "description": "Teams fassen Benutzer und Servicekonten zusammen. Rollen und Berechtigungen eines Teams gelten für seine Mitglieder und, mit Unterteams, für die Mitglieder jedes Unterteams.",
       "search": "Teams suchen",
       "create": "Team anlegen",
       "createTitle": "Team anlegen",
@@ -125,7 +132,6 @@
     },
     "roles": {
       "title": "Rollen",
-      "description": "Eine Rolle ist eine benannte Menge von Berechtigungen. Owner, Admin und Member sind eingebaut; Member hat jeder aktive Benutzer.",
       "kind": "Art",
       "builtIn": "Eingebaut",
       "custom": "Eigene",
@@ -149,7 +155,6 @@
     },
     "permissions": {
       "title": "Berechtigungen",
-      "description": "Was in der Organisation vergeben werden kann: die Berechtigungen der Plattform und, je Produkt, seine Nutzung und die Berechtigungen seines Manifests.",
       "details": "Details",
       "namespace": "Plattform oder Produkt"
     },
@@ -259,7 +264,6 @@
   },
   "users": {
     "title": "Benutzer",
-    "description": "Die Personen von {{tenant}}, ihr Status und wie sie sich anmelden.",
     "name": "Name",
     "status": "Status",
     "statuses": {
@@ -371,7 +375,6 @@
   },
   "organization": {
     "title": "Organisationseinstellungen",
-    "description": "Name, Sprache und Anmelderegeln Ihrer Organisation.",
     "readOnly": "Nur Administratoren der Organisation können diese Einstellungen ändern.",
     "general": "Allgemein",
     "name": "Name",
@@ -401,7 +404,6 @@
   },
   "serviceAccounts": {
     "title": "Dienstkonten",
-    "description": "Konten für Automatisierung, etwa CI-Pipelines oder Agenten, mit eigenen Rollen, Berechtigungen und API-Tokens.",
     "create": "Dienstkonto erstellen",
     "caption": "Dienstkonten von {{tenant}}",
     "columns": {
@@ -507,7 +509,6 @@
   },
   "licenses": {
     "title": "Produkte und Lizenzen",
-    "description": "Die Produkte dieser Installation und die Lizenzen von {{tenant}}.",
     "list": "Produkte",
     "loading": "Produkte werden geladen",
     "loadFailed": "Die Produkte konnten nicht gelesen werden.",
@@ -574,7 +575,6 @@
   },
   "applications": {
     "title": "Anwendungen",
-    "description": "OAuth-Anwendungen wie MCP-Clients, die sich bei {{tenant}} registriert haben. Eine gesperrte Anwendung verliert sofort ihren Zugriff.",
     "caption": "OAuth-Anwendungen",
     "name": "Name",
     "status": "Status",
@@ -669,7 +669,6 @@
   },
   "myApplications": {
     "title": "Meine Anwendungen",
-    "description": "Anwendungen, denen du erlaubt hast, in deinem Namen zu handeln, etwa KI-Assistenten und Code-Editoren. Widerrufe alle, die du nicht mehr nutzt.",
     "application": "Anwendung",
     "access": "Zugriff",
     "actsIn": "Handelt in {{product}} in deinem Namen",
@@ -693,7 +692,6 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "description": "Endpunkte Ihrer Organisation, die ihre Ereignisse erhalten, zum Beispiel ein SIEM. Die Plattform signiert jede Zustellung.",
     "add": "Webhook hinzufügen",
     "list": "Webhook-Abonnements",
     "loadFailed": "Die Webhooks konnten nicht geladen werden.",

@@ -31,10 +31,7 @@ export function PermissionsPage() {
   const columns = permissionColumns(i18n);
   return (
     <Page>
-      <PageHeader
-        title={i18n.t("orgAccess.permissions.title")}
-        description={i18n.t("orgAccess.permissions.description")}
-      />
+      <PageHeader title={i18n.t("orgAccess.permissions.title")} />
       {permissions.isError ? (
         <ReadFailure error={permissions.error} />
       ) : permissions.data === undefined ? (

@@ -1,4 +1,10 @@
-import { type HostPageGroup, type HostPageNavigation, hostPages } from "./hostPages.tsx";
+import {
+  HOST_PAGE_SECTIONS,
+  type HostPageGroup,
+  type HostPageNavigation,
+  type HostPageSection,
+  hostPages,
+} from "./hostPages.tsx";
 
 /**
  * The sidebar entries of the host's pages in a group whose permission the
@@ -14,4 +20,18 @@ export function hostNavigationOf(group: HostPageGroup, permissions: readonly str
       (entry) =>
         entry.group === group && (entry.permission === undefined || permissions.includes(entry.permission)),
     );
+}
+
+/**
+ * Entries by section, in the order of `HOST_PAGE_SECTIONS`, leaving out
+ * empty sections; entries without a section come last.
+ * @param entries Entries of `hostNavigationOf`.
+ * @returns The sections with their entries.
+ */
+export function sectionsOf(
+  entries: readonly HostPageNavigation[],
+): { section: HostPageSection | undefined; entries: HostPageNavigation[] }[] {
+  return [...HOST_PAGE_SECTIONS, undefined]
+    .map((section) => ({ section, entries: entries.filter((entry) => entry.section === section) }))
+    .filter((group) => group.entries.length > 0);
 }

@@ -13,6 +13,7 @@ export const webhookPages: readonly HostPage[] = [
     navigation: {
       id: "webhooks",
       group: "organization",
+      section: "integrations",
       path: WEBHOOKS_PATH,
       icon: "webhook",
       label: (i18n) => i18n.t("webhooks.title"),

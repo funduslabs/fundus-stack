@@ -25,10 +25,16 @@ const PLATFORM_PERMISSIONS = [
   ["platform.manage_licenses", "Manage licenses"],
 ] as const;
 
-/** The owner of the organization: every `platform.*` permission and both products. */
+/** The owner of the organization: every `platform.*` permission and every product. */
 export const ADMIN: Persona = {
   userId: "usr_ada",
-  permissions: [...PLATFORM_PERMISSIONS.map(([id]) => id), "notes.use", "legacy.use"],
+  permissions: [
+    ...PLATFORM_PERMISSIONS.map(([id]) => id),
+    "notes.use",
+    "legacy.use",
+    "mcp_gateway.use",
+    "connector.use",
+  ],
 };
 
 /** A member: the directory and the sample product, nothing to manage. */
@@ -47,11 +53,11 @@ function daysAgo(days: number, hour = 9): string {
 
 export const organization: Schema<"Organizations"> = {
   type: "organizations",
-  id: "ten_acme",
+  id: "ten_kestrel",
   attributes: {
-    name: "Acme",
-    slug: "acme",
-    host: "acme.fundus.example",
+    name: "Kestrel Logistics",
+    slug: "kestrel",
+    host: "kestrel.fundus.example",
     status: "active",
     defaultLocale: "en",
     settings: { security: { mfaRequired: false } },
@@ -65,7 +71,7 @@ function user(id: string, displayName: string, attributes: Schema<"UsersAttribut
     type: "users",
     id,
     attributes: {
-      email: `${displayName.toLowerCase()}@acme.example`,
+      email: `${displayName.toLowerCase()}@kestrel.example`,
       displayName,
       locale: "en",
       status: "active",
@@ -153,7 +159,7 @@ const directoryUsers = DIRECTORY.map((name, index) => {
   const handle = handleOf(name);
   const deactivated = index % 11 === 7;
   return user(`usr_${handle.replace(".", "_")}`, name, {
-    email: `${handle}@acme.example`,
+    email: `${handle}@kestrel.example`,
     locale: index % 4 === 1 ? "de" : "en",
     status: deactivated ? "deactivated" : "active",
     mfaEnabled: index % 5 !== 3,
@@ -183,7 +189,7 @@ export const invitations: Schema<"Invitations">[] = [
     type: "invitations",
     id: "inv_dave",
     attributes: {
-      email: "dave@acme.example",
+      email: "dave@kestrel.example",
       status: "pending",
       expiresAt: "2026-12-12T09:00:00Z",
       createdAt: "2026-12-05T09:00:00Z",
@@ -194,7 +200,7 @@ export const invitations: Schema<"Invitations">[] = [
       type: "invitations",
       id: `inv_${handle.replace(".", "_")}`,
       attributes: {
-        email: `${handle}@acme.example`,
+        email: `${handle}@kestrel.example`,
         status: "pending",
         expiresAt: daysAgo(-7 + index),
         createdAt: daysAgo(index + 1),
@@ -534,8 +540,22 @@ export const products: Schema<"Products">[] = [
         {
           id: "notebooks",
           label: { en: "Notebooks", de: "Notizbücher" },
-          path: "/notes",
+          path: "/notes/notebooks",
           icon: "book",
+          children: [],
+        },
+        {
+          id: "shared",
+          label: { en: "Shared with me", de: "Mit mir geteilt" },
+          path: "/notes/shared",
+          icon: "users",
+          children: [],
+        },
+        {
+          id: "templates",
+          label: { en: "Templates", de: "Vorlagen" },
+          path: "/notes/templates",
+          icon: "files",
           children: [],
         },
       ],
@@ -543,7 +563,7 @@ export const products: Schema<"Products">[] = [
         {
           id: "create-notebook",
           label: { en: "Create notebook", de: "Notizbuch anlegen" },
-          path: "/notes",
+          path: "/notes/notebooks",
           action: "create",
           icon: "book",
           keywords: { en: "add new", de: "neu hinzufügen" },
@@ -584,7 +604,68 @@ export const products: Schema<"Products">[] = [
       ],
       defaultPlan: "team",
       module: { remoteName: "fundus_mcp_gateway", entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json" },
-      navigation: [],
+      navigation: [
+        {
+          id: "servers",
+          label: { en: "Servers", de: "Server" },
+          path: "/mcp-gateway/servers",
+          icon: "server",
+          children: [],
+        },
+        {
+          id: "connections",
+          label: { en: "Connections", de: "Verbindungen" },
+          path: "/mcp-gateway/connections",
+          icon: "plug",
+          children: [],
+        },
+        {
+          id: "policies",
+          label: { en: "Policies", de: "Richtlinien" },
+          path: "/mcp-gateway/policies",
+          icon: "shield-check",
+          children: [],
+        },
+        {
+          id: "audit-log",
+          label: { en: "Audit log", de: "Audit-Log" },
+          path: "/mcp-gateway/audit-log",
+          icon: "scroll-text",
+          children: [],
+        },
+      ],
+      commands: [],
+      slotFills: [],
+    },
+  },
+  {
+    type: "products",
+    id: "connector",
+    attributes: {
+      name: "Connector",
+      description: "Brings the organization's data to its agents.",
+      version: "0.3.0",
+      status: "available",
+      localizedName: { en: "Connector", de: "Connector" },
+      plans: [{ id: "standard", name: "Standard", trialDays: 30, limits: { seats: 25 } }],
+      defaultPlan: "standard",
+      module: { remoteName: "fundus_connector", entry: "/_modules/connector/0.3.0/mf-manifest.json" },
+      navigation: [
+        {
+          id: "sources",
+          label: { en: "Sources", de: "Quellen" },
+          path: "/connector/sources",
+          icon: "database",
+          children: [],
+        },
+        {
+          id: "syncs",
+          label: { en: "Syncs", de: "Synchronisationen" },
+          path: "/connector/syncs",
+          icon: "history",
+          children: [],
+        },
+      ],
       commands: [],
       slotFills: [],
     },
@@ -624,6 +705,38 @@ export const licenses: Schema<"Licenses">[] = [
     },
     relationships: { product: { data: { type: "products", id: LEGACY } } },
   },
+  {
+    type: "licenses",
+    id: "lic_mcp_gateway",
+    attributes: {
+      plan: "enterprise",
+      status: "active",
+      source: "self_service",
+      trialEndsAt: null,
+      endsAt: null,
+      limits: { seats: null, servers: 100 },
+      usage: { seats: 31 },
+      createdAt: CREATED,
+      updatedAt: CREATED,
+    },
+    relationships: { product: { data: { type: "products", id: "mcp-gateway" } } },
+  },
+  {
+    type: "licenses",
+    id: "lic_connector",
+    attributes: {
+      plan: "standard",
+      status: "trial",
+      source: "self_service",
+      trialEndsAt: "2027-01-09T00:00:00Z",
+      endsAt: null,
+      limits: { seats: 25 },
+      usage: { seats: 12 },
+      createdAt: CREATED,
+      updatedAt: CREATED,
+    },
+    relationships: { product: { data: { type: "products", id: "connector" } } },
+  },
 ];
 
 export const applications: Schema<"Applications">[] = [
@@ -661,7 +774,7 @@ export const applications: Schema<"Applications">[] = [
       ["app_vscode", "VS Code", "https://code.example.com"],
       ["app_zed", "Zed", "https://zed.example.dev"],
       ["app_raycast", "Raycast", "https://raycast.example.com"],
-      ["app_n8n", "n8n workflows", "https://n8n.acme.example"],
+      ["app_n8n", "n8n workflows", "https://n8n.kestrel.example"],
       ["app_obsidian", "Obsidian sync", null],
       ["app_cli", "Fundus CLI", null],
       ["app_test", "Test client", null],
@@ -726,7 +839,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     type: "webhook-subscriptions",
     id: "whs_siem",
     attributes: {
-      url: "https://siem.acme.example/fundus",
+      url: "https://siem.kestrel.example/fundus",
       description: "SIEM",
       eventTypes: ["notes.*", "user.*"],
       status: "active",
@@ -739,7 +852,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     type: "webhook-subscriptions",
     id: "whs_chat",
     attributes: {
-      url: "https://chat.acme.example/hooks/fundus",
+      url: "https://chat.kestrel.example/hooks/fundus",
       description: "Chat notifications",
       eventTypes: ["license.*"],
       status: "disabled",
@@ -750,10 +863,10 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   },
   ...(
     [
-      ["whs_datalake", "https://ingest.datalake.acme.example/events", "Data lake", ["*"]],
-      ["whs_hr", "https://hr.acme.example/api/fundus", "HR system", ["user.*", "team.*"]],
-      ["whs_billing", "https://billing.acme.example/webhooks", "Billing", ["license.*"]],
-      ["whs_audit", "https://audit.acme.example/collect", "Audit archive", ["*"]],
+      ["whs_datalake", "https://ingest.datalake.kestrel.example/events", "Data lake", ["*"]],
+      ["whs_hr", "https://hr.kestrel.example/api/fundus", "HR system", ["user.*", "team.*"]],
+      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["license.*"]],
+      ["whs_audit", "https://audit.kestrel.example/collect", "Audit archive", ["*"]],
     ] as const
   ).map(([id, url, description, eventTypes], index): Schema<"WebhookSubscriptions"> => ({
     type: "webhook-subscriptions",

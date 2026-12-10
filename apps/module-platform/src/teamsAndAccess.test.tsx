@@ -269,7 +269,7 @@ async function renderConsole(input: {
   const platform = fakePlatform(input.permissions);
   const session: HostSession = {
     principal: { id: "usr_ada", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    tenant: { id: "ten_1", name: "Kestrel Logistics" },
     permissions: input.permissions,
     language: input.language ?? "en",
   };

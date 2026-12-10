@@ -5,7 +5,7 @@ import { watchAccess } from "./bootstrap/watchAccess.ts";
 
 const session: HostSession = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Acme" },
+  tenant: { id: "ten_1", name: "Kestrel Logistics" },
   permissions: ["notes.use"],
   language: "en",
 };
@@ -36,7 +36,7 @@ function platform(state: { permissions: string[]; products: HostProduct[]; error
       });
     }
     if (path === "/api/platform/v1/organization") {
-      return Response.json({ data: { id: "ten_1", attributes: { name: "Acme" } } });
+      return Response.json({ data: { id: "ten_1", attributes: { name: "Kestrel Logistics" } } });
     }
     return Response.json({
       data: state.products.map((product) => ({

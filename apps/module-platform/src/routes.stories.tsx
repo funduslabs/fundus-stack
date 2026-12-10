@@ -8,8 +8,8 @@ import { type RouteLoaded, routeLoader, type RouteParameter, RouteStory } from "
 /**
  * Every route of the host as a story: the console booted as `startHost`
  * boots it, at `parameters.route.path`, against the in-memory platform API
- * of `src/testing/` (MSW), with the sample product `notes` loaded and
- * `legacy` unavailable. `stories.test.tsx` renders each one and fails for
+ * of `src/testing/` (MSW), with the sample product `notes` and the mock
+ * products `mcp-gateway` and `connector` loaded and `legacy` unavailable. `stories.test.tsx` renders each one and fails for
  * a route without a story. End-to-end tests open
  * `iframe.html?id=routes--<story>&viewMode=story` and wait for
  * `parameters.route.heading`.
@@ -49,13 +49,25 @@ function openCommandMenu(search = "", group?: string): NonNullable<Story["play"]
 
 export const Home = at({ path: "/", heading: "Welcome, Ada" });
 export const HomeAsMember = at({ path: "/", heading: "Welcome, Bob" }, { persona: MEMBER });
+/** A product's own address only leads to its first page. */
 export const SampleProduct = at({ path: "/notes", heading: "Notebooks" });
+export const SampleProductNotebooks = at({ path: "/notes/notebooks", heading: "Notebooks" });
 /** The product's command `create-notebook` (`?action=create`), answered with `useRequestedAction`. */
 export const SampleProductCommand = at({
-  path: "/notes?action=create",
+  path: "/notes/notebooks?action=create",
   heading: "Notebooks",
   dialog: "Create notebook",
 });
+export const SampleProductShared = at({ path: "/notes/shared", heading: "Shared with me" });
+export const SampleProductTemplates = at({ path: "/notes/templates", heading: "Templates" });
+export const McpGateway = at({ path: "/mcp-gateway", heading: "Servers" });
+export const McpGatewayServers = at({ path: "/mcp-gateway/servers", heading: "Servers" });
+export const McpGatewayConnections = at({ path: "/mcp-gateway/connections", heading: "Connections" });
+export const McpGatewayPolicies = at({ path: "/mcp-gateway/policies", heading: "Policies" });
+export const McpGatewayAuditLog = at({ path: "/mcp-gateway/audit-log", heading: "Audit log" });
+export const Connector = at({ path: "/connector", heading: "Sources" });
+export const ConnectorSources = at({ path: "/connector/sources", heading: "Sources" });
+export const ConnectorSyncs = at({ path: "/connector/syncs", heading: "Syncs" });
 export const UnavailableProduct = at({ path: "/legacy", heading: "Legacy is unavailable" });
 export const NotFound = at({ path: "/no-such-page", heading: "Page not found" });
 
@@ -111,7 +123,7 @@ export const CreateWebhook = at({
 });
 export const Webhook = at({
   path: "/organization/webhooks/whs_siem",
-  heading: "https://siem.acme.example/fundus",
+  heading: "https://siem.kestrel.example/fundus",
 });
 
 /** The command menu (⌘K or Ctrl+K): actions, pages and the account. */

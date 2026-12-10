@@ -133,7 +133,7 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
   const never = i18n.t("serviceAccounts.never");
 
   return (
-    <Page width="wide">
+    <Page>
       <PageHeader
         breadcrumb={
           <Breadcrumb>

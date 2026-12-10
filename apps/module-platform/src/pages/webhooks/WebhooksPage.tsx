@@ -85,11 +85,7 @@ function Webhooks() {
   );
   return (
     <Page>
-      <PageHeader
-        title={i18n.t("webhooks.title")}
-        description={i18n.t("webhooks.description")}
-        actions={add}
-      />
+      <PageHeader title={i18n.t("webhooks.title")} actions={add} />
       {subscriptions.isError ? (
         <Alert
           tone="danger"

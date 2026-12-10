@@ -25,7 +25,7 @@ afterEach(cleanup);
 
 const session: HostSession = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Acme" },
+  tenant: { id: "ten_1", name: "Kestrel Logistics" },
   permissions: ["notes.use"],
   language: "en",
 };
@@ -217,16 +217,20 @@ describe("loading products", () => {
 });
 
 describe("the layout", () => {
-  it("shows the tenant, the user and, on the home page, the host's main pages", async () => {
+  it("shows the tenant, the user and, on the overview, its page and every product's pages", async () => {
     await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
-    expect(screen.getByTestId("tenant-name").textContent).toBe("Acme");
+    expect(screen.getByTestId("tenant-name").textContent).toBe("Kestrel Logistics");
     expect(within(screen.getByRole("banner")).getByRole("button", { name: "Account of Ada" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, Ada");
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const links = within(navigation)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
-    expect(links).toEqual([["Home", "/"]]);
+    expect(links).toEqual([
+      ["Overview", "/"],
+      ["Notebooks", "/notes/notebooks"],
+      ["Shared", "/notes/shared"],
+    ]);
     const cards = screen.getByRole("list", { name: "Products" });
     expect(within(cards).getByRole("link", { name: "Open Notes" }).getAttribute("href")).toBe("/notes");
     expect(within(cards).getByText("Unavailable")).toBeTruthy();
@@ -239,13 +243,14 @@ describe("the layout", () => {
     expect(current.getAttribute("aria-current")).toBe("page");
   });
 
-  it("shows only the navigation of the product the user is in", async () => {
+  it("keeps every product's navigation on a product's page until the switcher focuses the product", async () => {
     await renderHost({ products: [notes], path: "/notes/notebooks" });
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const links = within(navigation)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
     expect(links).toEqual([
+      ["Overview", "/"],
       ["Notebooks", "/notes/notebooks"],
       ["Shared", "/notes/shared"],
     ]);
@@ -254,7 +259,7 @@ describe("the layout", () => {
   it("speaks German", async () => {
     await renderHost({ products: [notes], language: "de" });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Willkommen, Ada");
-    expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Übersicht" })).toBeTruthy();
     expect(await screen.findByText("Neueste Notizen")).toBeTruthy();
     cleanup();
     await renderHost({ products: [notes], language: "de", path: "/notes/notebooks" });
@@ -312,7 +317,7 @@ describe("reading the platform", () => {
         relationships: { effectivePermissions: { data: [{ type: "permissions", id: "notes.use" }] } },
       },
     },
-    "/api/platform/v1/organization": { data: { id: "ten_1", attributes: { name: "Acme" } } },
+    "/api/platform/v1/organization": { data: { id: "ten_1", attributes: { name: "Kestrel Logistics" } } },
     "/api/platform/v1/organization/products?filter[usable]=true&page[size]=100": {
       data: [
         {
@@ -337,7 +342,7 @@ describe("reading the platform", () => {
     const read = await readSession(fetch, "en-US");
     expect(read).toEqual({
       principal: { id: "usr_1", type: "user", displayName: "Ada" },
-      tenant: { id: "ten_1", name: "Acme" },
+      tenant: { id: "ten_1", name: "Kestrel Logistics" },
       permissions: ["notes.use"],
       language: "de",
     });

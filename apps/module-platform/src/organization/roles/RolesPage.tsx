@@ -39,7 +39,6 @@ export function RolesPage() {
     <Page>
       <PageHeader
         title={i18n.t("orgAccess.roles.title")}
-        description={i18n.t("orgAccess.roles.description")}
         actions={
           can(PLATFORM_PERMISSIONS.manageAccess) && (
             <Button variant="primary" onClick={() => setCreating(true)}>

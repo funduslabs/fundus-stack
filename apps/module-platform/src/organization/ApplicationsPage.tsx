@@ -51,11 +51,8 @@ const SORTABLE = new Set(["clientName", "registeredAt", "lastUsedAt"]);
 export function ApplicationsPage() {
   const { i18n, session } = useHost();
   return (
-    <Page width="wide">
-      <PageHeader
-        title={i18n.t("applications.title")}
-        description={i18n.t("applications.description", { tenant: session.tenant.name })}
-      />
+    <Page>
+      <PageHeader title={i18n.t("applications.title")} />
       {session.permissions.includes(MANAGE_APPLICATIONS) ? (
         <ApplicationsTable />
       ) : (

@@ -150,11 +150,8 @@ export function ProductsPage() {
   };
 
   return (
-    <Page width="wide">
-      <PageHeader
-        title={i18n.t("licenses.title")}
-        description={i18n.t("licenses.description", { tenant: session.tenant.name })}
-      />
+    <Page>
+      <PageHeader title={i18n.t("licenses.title")} />
       {!canManage && (
         <Alert tone="info" className="mb-6">
           {i18n.t("licenses.readOnly")}

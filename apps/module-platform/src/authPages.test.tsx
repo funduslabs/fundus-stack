@@ -620,7 +620,7 @@ describe("accepting an invitation", () => {
 describe("my applications", () => {
   const session: HostSession = {
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    tenant: { id: "ten_1", name: "Kestrel Logistics" },
     permissions: [],
     language: "en",
   };

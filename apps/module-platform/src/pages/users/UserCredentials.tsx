@@ -282,31 +282,29 @@ function CredentialSection<TAttributes>({
       ) : items.length === 0 ? (
         <p className="text-fg-muted">{query.isPending ? i18n.t("common.loading") : empty}</p>
       ) : (
-        <div className="rounded-xl border border-border">
-          <Table>
-            <TableCaption className="sr-only">{title}</TableCaption>
-            <TableHeader>
-              <TableRow>
-                {columns.map((column) => (
-                  <TableHead key={column}>{column}</TableHead>
-                ))}
-                {action && <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  {row(item).map((cell, index) => (
-                    <TableCell key={columns[index]} className={index === 0 ? "font-medium" : "text-fg-muted"}>
-                      {cell}
-                    </TableCell>
-                  ))}
-                  {action && <TableCell className="text-end">{action(item)}</TableCell>}
-                </TableRow>
+        <Table>
+          <TableCaption className="sr-only">{title}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              {columns.map((column) => (
+                <TableHead key={column}>{column}</TableHead>
               ))}
-            </TableBody>
-          </Table>
-        </div>
+              {action && <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
+                {row(item).map((cell, index) => (
+                  <TableCell key={columns[index]} className={index === 0 ? "font-medium" : "text-fg-muted"}>
+                    {cell}
+                  </TableCell>
+                ))}
+                {action && <TableCell className="text-end">{action(item)}</TableCell>}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
       {query.isFetchNextPageError && (
         <Alert tone="danger" className="mt-3">

@@ -197,7 +197,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
 
 const owner: HostSession = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Acme" },
+  tenant: { id: "ten_1", name: "Kestrel Logistics" },
   permissions: ["platform.manage_licenses", "platform.manage_applications"],
   language: "en",
 };

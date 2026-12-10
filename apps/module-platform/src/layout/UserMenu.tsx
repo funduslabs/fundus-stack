@@ -1,4 +1,5 @@
 import {
+  AppShellTopBarItem,
   Avatar,
   DropdownMenu,
   DropdownMenuContent,
@@ -18,11 +19,10 @@ export function UserMenu() {
   const name = session.principal.displayName;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={i18n.t("shell.userMenu", { name })}
-        className="shrink-0 rounded-full focus-ring"
-      >
-        <Avatar name={name} size="lg" />
+      <DropdownMenuTrigger asChild>
+        <AppShellTopBarItem shape="round" aria-label={i18n.t("shell.userMenu", { name })}>
+          <Avatar name={name} size="lg" />
+        </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom" className="w-56">
         <DropdownMenuLabel>{i18n.t("shell.signedInAs", { name })}</DropdownMenuLabel>

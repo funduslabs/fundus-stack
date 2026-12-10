@@ -26,8 +26,9 @@ export const organizationPages: readonly HostPage[] = [
     navigation: {
       id: "teams",
       group: "organization",
+      section: "directory",
       path: "/organization/teams",
-      icon: "users",
+      icon: "network",
       label: (i18n) => i18n.t("orgAccess.teams.title"),
       permission: PLATFORM_PERMISSIONS.viewDirectory,
     },
@@ -38,6 +39,7 @@ export const organizationPages: readonly HostPage[] = [
     navigation: {
       id: "roles",
       group: "organization",
+      section: "access",
       path: "/organization/roles",
       icon: "shield",
       label: (i18n) => i18n.t("orgAccess.roles.title"),
@@ -50,6 +52,7 @@ export const organizationPages: readonly HostPage[] = [
     navigation: {
       id: "permissions",
       group: "organization",
+      section: "access",
       path: "/organization/permissions",
       icon: "key",
       label: (i18n) => i18n.t("orgAccess.permissions.title"),

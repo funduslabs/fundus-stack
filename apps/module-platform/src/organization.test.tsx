@@ -58,7 +58,7 @@ function user(id: string, attributes: Record<string, unknown> = {}) {
     type: "users",
     id,
     attributes: {
-      email: `${id}@acme.test`,
+      email: `${id}@kestrel.test`,
       displayName: id === "usr_ada" ? "Ada" : "Bob",
       locale: "en",
       status: "active",
@@ -78,9 +78,9 @@ const organization = {
   type: "organizations",
   id: "ten_1",
   attributes: {
-    name: "Acme",
-    slug: "acme",
-    host: "acme.example.com",
+    name: "Kestrel Logistics",
+    slug: "kestrel",
+    host: "kestrel.example.com",
     status: "active",
     defaultLocale: "en",
     settings: { security: { mfaRequired: false } },
@@ -94,7 +94,7 @@ const invitationsList = {
       type: "invitations",
       id: "inv_1",
       attributes: {
-        email: "carol@acme.test",
+        email: "carol@kestrel.test",
         status: "pending",
         expiresAt: "2026-12-09T09:00:00Z",
         createdAt: "2026-12-02T09:00:00Z",
@@ -112,7 +112,7 @@ async function renderPage(input: {
 }) {
   const session: HostSession = {
     principal: { id: "usr_ada", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    tenant: { id: "ten_1", name: "Kestrel Logistics" },
     permissions: input.permissions,
     language: input.language ?? "en",
   };
@@ -172,7 +172,7 @@ describe("users", () => {
     );
     expect(screen.getByRole("heading", { level: 1, name: "Users" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Invite user" })).toBeTruthy();
-    expect(await screen.findByText("carol@acme.test")).toBeTruthy();
+    expect(await screen.findByText("carol@kestrel.test")).toBeTruthy();
     expect(received.find((request) => request.path.startsWith(`${API}/users?`))?.path).toContain(
       "sort=displayName",
     );
@@ -237,7 +237,7 @@ describe("users", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Invite user" }));
     const dialog = await screen.findByRole("dialog", { name: "Invite a user" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: /Email/u }), {
-      target: { value: "carol@acme.test" },
+      target: { value: "carol@kestrel.test" },
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Send invitation" }));
     expect(await within(dialog).findByText("This address already has a pending invitation.")).toBeTruthy();
@@ -245,7 +245,7 @@ describe("users", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     const posts = received.filter((request) => request.method === "POST");
     expect(posts[1]?.body).toEqual({
-      data: { type: "invitations", attributes: { email: "carol@acme.test" } },
+      data: { type: "invitations", attributes: { email: "carol@kestrel.test" } },
     });
     expect(posts[0]?.headers.get("idempotency-key")).not.toEqual(posts[1]?.headers.get("idempotency-key"));
   });
@@ -265,7 +265,9 @@ describe("users", () => {
         [`PATCH ${API}/invitations/inv_1`]: { status: 200, body: { data: invitationsList.data[0] } },
       },
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Revoke the invitation to carol@acme.test" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Revoke the invitation to carol@kestrel.test" }),
+    );
     const confirm = await screen.findByRole("alertdialog", { name: "Revoke this invitation?" });
     fireEvent.click(within(confirm).getByRole("button", { name: "Revoke" }));
     await waitFor(() => expect(received.some((request) => request.method === "PATCH")).toBe(true));
@@ -388,7 +390,7 @@ describe("pages of a collection", () => {
           {
             ...invitationsList.data[0],
             id,
-            attributes: { ...invitationsList.data[0]!.attributes, email: `${id}@acme.test` },
+            attributes: { ...invitationsList.data[0]!.attributes, email: `${id}@kestrel.test` },
           },
         ],
         links: { next },
@@ -406,8 +408,8 @@ describe("pages of a collection", () => {
       },
     });
     fireEvent.click(await screen.findByRole("button", { name: "Show more invitations" }));
-    expect(await screen.findByText("inv_2@acme.test")).toBeTruthy();
-    expect(screen.getByText("inv_1@acme.test")).toBeTruthy();
+    expect(await screen.findByText("inv_2@kestrel.test")).toBeTruthy();
+    expect(screen.getByText("inv_1@kestrel.test")).toBeTruthy();
     const second = received.find((request) => request.path.includes("page%5Bafter%5D=c1"));
     // The filter and sort of the first request, not those of the link.
     expect(second?.path).toContain("filter%5Bstatus%5D=pending");
@@ -428,7 +430,7 @@ describe("organization settings", () => {
       },
     });
     const name = await screen.findByRole("textbox", { name: /Name/u });
-    fireEvent.change(name, { target: { value: "Acme Corp" } });
+    fireEvent.change(name, { target: { value: "Kestrel Freight" } });
     fireEvent.click(screen.getByRole("radio", { name: "German" }));
     fireEvent.click(screen.getByRole("switch", { name: /Require an authenticator app/u }));
     await expectAccessible();
@@ -440,7 +442,11 @@ describe("organization settings", () => {
       data: {
         type: "organizations",
         id: "ten_1",
-        attributes: { name: "Acme Corp", defaultLocale: "de", settings: { security: { mfaRequired: true } } },
+        attributes: {
+          name: "Kestrel Freight",
+          defaultLocale: "de",
+          settings: { security: { mfaRequired: true } },
+        },
       },
     });
   });

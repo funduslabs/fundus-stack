@@ -79,60 +79,58 @@ export function InvitationsSection() {
           {invitations.isPending ? i18n.t("common.loading") : i18n.t("invitations.none")}
         </p>
       ) : (
-        <div className="rounded-xl border border-border">
-          <Table>
-            <TableCaption className="sr-only">{i18n.t("invitations.title")}</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{i18n.t("invitations.email")}</TableHead>
-                <TableHead>{i18n.t("invitations.invitedAt")}</TableHead>
-                <TableHead>{i18n.t("invitations.expiresAt")}</TableHead>
-                <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>
+        <Table>
+          <TableCaption className="sr-only">{i18n.t("invitations.title")}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{i18n.t("invitations.email")}</TableHead>
+              <TableHead>{i18n.t("invitations.invitedAt")}</TableHead>
+              <TableHead>{i18n.t("invitations.expiresAt")}</TableHead>
+              <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map(({ id, attributes }) => (
+              <TableRow key={id}>
+                <TableCell className="font-medium">{attributes.email}</TableCell>
+                <TableCell className="text-fg-muted">
+                  {formatDateTime(i18n.language, attributes.createdAt)}
+                </TableCell>
+                <TableCell className="text-fg-muted">
+                  {formatDateTime(i18n.language, attributes.expiresAt)}
+                </TableCell>
+                <TableCell className="text-end">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={resend.isPending}
+                      aria-label={i18n.t("invitations.resendFor", { email: attributes.email })}
+                      onClick={() => resend.mutate(id)}
+                    >
+                      <Send />
+                      {i18n.t("invitations.resend")}
+                    </Button>
+                    <ConfirmButton
+                      size="sm"
+                      variant="danger-ghost"
+                      tone="danger"
+                      disabled={revoke.isPending}
+                      aria-label={i18n.t("invitations.revokeFor", { email: attributes.email })}
+                      title={i18n.t("invitations.revokeTitle")}
+                      description={i18n.t("invitations.revokeDescription", { email: attributes.email })}
+                      confirm={i18n.t("invitations.revoke")}
+                      onConfirm={() => revoke.mutate(id)}
+                    >
+                      <Ban />
+                      {i18n.t("invitations.revoke")}
+                    </ConfirmButton>
+                  </div>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map(({ id, attributes }) => (
-                <TableRow key={id}>
-                  <TableCell className="font-medium">{attributes.email}</TableCell>
-                  <TableCell className="text-fg-muted">
-                    {formatDateTime(i18n.language, attributes.createdAt)}
-                  </TableCell>
-                  <TableCell className="text-fg-muted">
-                    {formatDateTime(i18n.language, attributes.expiresAt)}
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={resend.isPending}
-                        aria-label={i18n.t("invitations.resendFor", { email: attributes.email })}
-                        onClick={() => resend.mutate(id)}
-                      >
-                        <Send />
-                        {i18n.t("invitations.resend")}
-                      </Button>
-                      <ConfirmButton
-                        size="sm"
-                        variant="danger-ghost"
-                        tone="danger"
-                        disabled={revoke.isPending}
-                        aria-label={i18n.t("invitations.revokeFor", { email: attributes.email })}
-                        title={i18n.t("invitations.revokeTitle")}
-                        description={i18n.t("invitations.revokeDescription", { email: attributes.email })}
-                        confirm={i18n.t("invitations.revoke")}
-                        onConfirm={() => revoke.mutate(id)}
-                      >
-                        <Ban />
-                        {i18n.t("invitations.revoke")}
-                      </ConfirmButton>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
       {invitations.isFetchNextPageError && (
         <Alert tone="danger" className="mt-3">

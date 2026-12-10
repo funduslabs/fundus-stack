@@ -1,64 +1,91 @@
 import {
+  AppShellTopBarItem,
   Badge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  FlipText,
 } from "@funduslabs/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
+import { Fragment } from "react";
+import type { HostProduct } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
-import { isActivePath, ORGANIZATION_PATH, useCurrentProduct } from "./useCurrentProduct.ts";
+import { useFocusedProduct, useFocusProduct } from "./ProductFocus.tsx";
+import { isActivePath, ORGANIZATION_PATH, useUnavailableProduct } from "./useCurrentProduct.ts";
 
 /**
  * The product switcher in the top bar, after the organization menu: the
- * current product, "Home" or, in the organization's area, "Organization";
- * its menu lists the home page and every product the user may use, those
- * the host could not load marked as unavailable.
+ * product it focused (`ProductFocus.tsx`), "All products" or, in the organization's area,
+ * "Organization"; its menu lists "All products" (the overview) and every
+ * product the user may use by name, those the host could not load marked
+ * as unavailable and listed last, after a line of their own.
  */
 export function ProductSwitcher() {
   const { i18n, loaded, unavailable } = useHost();
-  const current = useCurrentProduct();
+  // A product that could not be loaded is selected while its page is open; it cannot be focused.
+  const focused = useFocusedProduct();
+  const unavailableHere = useUnavailableProduct();
+  const current = focused ?? unavailableHere;
+  const focus = useFocusProduct();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const area = current
     ? i18n.pick(current.name)
-    : i18n.t(isActivePath(pathname, ORGANIZATION_PATH) ? "shell.organization" : "shell.home");
-  const products = [
-    ...loaded.map(({ product }) => ({ product, available: true })),
-    ...unavailable.map(({ product }) => ({ product, available: false })),
-  ].toSorted((a, b) => i18n.pick(a.product.name).localeCompare(i18n.pick(b.product.name), i18n.language));
+    : i18n.t(isOrganization ? "shell.organization" : "shell.allProducts");
+  const byName = (a: { product: HostProduct }, b: { product: HostProduct }) =>
+    i18n.pick(a.product.name).localeCompare(i18n.pick(b.product.name), i18n.language);
+  // The products the user can open first; those the host could not load below, after a line of their own.
+  const groups = [
+    loaded.map(({ product }) => ({ product, available: true })).toSorted(byName),
+    unavailable.map(({ product }) => ({ product, available: false })).toSorted(byName),
+  ].filter((group) => group.length > 0);
+  // Where the label's entry stands in the menu, so it turns towards it: the organization's area
+  // (from the menu left of it) above "All products", the products below in the menu's order.
+  const productIndex = groups.flat().findIndex((entry) => entry.product.slug === current?.slug);
+  const order = current ? productIndex + 1 : isOrganization ? -1 : 0;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={i18n.t("shell.switchProduct")}
-        className="flex h-8 min-w-0 items-center gap-0.5 rounded-md px-1.5 text-start text-base hover:bg-hover focus-ring"
-      >
-        <span className="truncate">{area}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+      <DropdownMenuTrigger asChild>
+        <AppShellTopBarItem aria-label={i18n.t("shell.switchProduct")}>
+          {/* Name and chevron turn like a rotating number plate when another product is selected. */}
+          <FlipText value={area} order={order} className="gap-0.5">
+            <span className="truncate">{area}</span>
+            <ChevronDown className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+          </FlipText>
+        </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/" })}>
-          {i18n.t("shell.home")}
+        <DropdownMenuItem
+          onSelect={() => {
+            focus(undefined);
+            void navigate({ to: "/" });
+          }}
+          aria-current={current === undefined && !isOrganization ? "page" : undefined}
+        >
+          {i18n.t("shell.allProducts")}
         </DropdownMenuItem>
-        {products.length > 0 && (
-          <>
+        {groups.map((group) => (
+          <Fragment key={group[0]?.available ? "available" : "unavailable"}>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>{i18n.t("shell.products")}</DropdownMenuLabel>
-            {products.map(({ product, available }) => (
+            {group.map(({ product, available }) => (
               <DropdownMenuItem
                 key={product.slug}
-                onSelect={() => void navigate({ to: `/${product.slug}` })}
+                onSelect={() => {
+                  if (available) focus(product.slug);
+                  void navigate({ to: `/${product.slug}` });
+                }}
                 aria-current={current?.slug === product.slug ? "page" : undefined}
               >
                 <span className="flex-1 truncate">{i18n.pick(product.name)}</span>
                 {!available && <Badge tone="warning">{i18n.t("shell.unavailable")}</Badge>}
               </DropdownMenuItem>
             ))}
-          </>
-        )}
+          </Fragment>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

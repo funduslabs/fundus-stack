@@ -96,12 +96,8 @@ export function ServiceAccountsPage() {
   );
 
   return (
-    <Page width="wide">
-      <PageHeader
-        title={i18n.t("serviceAccounts.title")}
-        description={i18n.t("serviceAccounts.description")}
-        actions={createButton}
-      />
+    <Page>
+      <PageHeader title={i18n.t("serviceAccounts.title")} actions={createButton} />
       {accounts.isError ? (
         <Alert
           tone="danger"

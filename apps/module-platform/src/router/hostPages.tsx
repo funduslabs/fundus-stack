@@ -16,10 +16,17 @@ import { webhookPages } from "../pages/webhooks/webhookPages.tsx";
 /** Groups of the host's own pages in the sidebar. */
 export type HostPageGroup = "main" | "organization";
 
+/** The sections of the organization's pages, in the order the sidebar shows them. */
+export const HOST_PAGE_SECTIONS = ["directory", "access", "integrations", "settings"] as const;
+
+export type HostPageSection = (typeof HOST_PAGE_SECTIONS)[number];
+
 /** The sidebar entry of a host page. */
 export interface HostPageNavigation {
   readonly id: string;
   readonly group: HostPageGroup;
+  /** Within the organization's pages, the section the entry is listed in. */
+  readonly section?: HostPageSection;
   /** Absolute path, e.g. `/organization/users`. */
   readonly path: string;
   /** A name of the `@funduslabs/ui` icon set. */
@@ -48,7 +55,13 @@ export const hostPages: readonly HostPage[] = [
   {
     createRoute: (parentRoute) =>
       createRoute({ getParentRoute: () => parentRoute, path: "/", component: HomePage }),
-    navigation: { id: "home", group: "main", path: "/", icon: "home", label: (i18n) => i18n.t("shell.home") },
+    navigation: {
+      id: "home",
+      group: "main",
+      path: "/",
+      icon: "layout-dashboard",
+      label: (i18n) => i18n.t("shell.home"),
+    },
   },
   {
     createRoute: (parentRoute) =>
@@ -56,6 +69,7 @@ export const hostPages: readonly HostPage[] = [
     navigation: {
       id: "users",
       group: "organization",
+      section: "directory",
       path: "/organization/users",
       icon: "users",
       label: (i18n) => i18n.t("users.title"),
@@ -81,6 +95,7 @@ export const hostPages: readonly HostPage[] = [
     navigation: {
       id: "service-accounts",
       group: "organization",
+      section: "directory",
       path: "/organization/service-accounts",
       icon: "bot",
       label: (i18n) => i18n.t("serviceAccounts.title"),
@@ -105,6 +120,7 @@ export const hostPages: readonly HostPage[] = [
     navigation: {
       id: "organization-settings",
       group: "organization",
+      section: "settings",
       path: "/organization/settings",
       icon: "building",
       label: (i18n) => i18n.t("organization.title"),
@@ -121,6 +137,7 @@ export const hostPages: readonly HostPage[] = [
     navigation: {
       id: "products",
       group: "organization",
+      section: "settings",
       path: "/organization/products",
       icon: "package",
       label: (i18n) => i18n.t("shell.productsAndLicenses"),
@@ -137,6 +154,7 @@ export const hostPages: readonly HostPage[] = [
     navigation: {
       id: "applications",
       group: "organization",
+      section: "integrations",
       path: "/organization/applications",
       icon: "app-window",
       label: (i18n) => i18n.t("shell.applications"),

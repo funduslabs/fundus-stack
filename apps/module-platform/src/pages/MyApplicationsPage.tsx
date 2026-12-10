@@ -143,7 +143,7 @@ export function MyApplicationsPage() {
 
   return (
     <Page>
-      <PageHeader title={i18n.t("myApplications.title")} description={i18n.t("myApplications.description")} />
+      <PageHeader title={i18n.t("myApplications.title")} />
       {applications.isError ? (
         <Alert tone="danger" role="alert">
           {i18n.t("myApplications.loadFailed")}

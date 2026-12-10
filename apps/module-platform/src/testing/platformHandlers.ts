@@ -254,7 +254,7 @@ function signIn(status: string, meta?: Record<string, unknown>) {
       type: "sign-ins",
       id: "sgn_story",
       attributes: {
-        email: "ada@acme.example",
+        email: "ada@kestrel.example",
         principalType: "user",
         status,
         attemptsRemaining: 5,
@@ -350,7 +350,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.post(`${API}/auth/sign-ins/:id/verify-email-code`, () => signIn("completed")),
     http.post(`${API}/auth/sign-ins/:id/enroll-mfa`, () =>
       signIn("mfa_enrollment_required", {
-        secret: "otpauth://totp/Fundus:ada@acme.example?secret=JBSWY3DPEHPK3PXP&issuer=Fundus",
+        secret: "otpauth://totp/Fundus:ada@kestrel.example?secret=JBSWY3DPEHPK3PXP&issuer=Fundus",
       }),
     ),
     http.post(`${API}/auth/sign-ins/:id/verify-mfa`, () => signIn("completed")),

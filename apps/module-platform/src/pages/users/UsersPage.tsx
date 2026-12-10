@@ -117,12 +117,8 @@ export function UsersPage() {
   }
 
   return (
-    <Page width="wide">
-      <PageHeader
-        title={i18n.t("users.title")}
-        description={i18n.t("users.description", { tenant: session.tenant.name })}
-        actions={canManage ? <InviteUserDialog /> : undefined}
-      />
+    <Page>
+      <PageHeader title={i18n.t("users.title")} actions={canManage ? <InviteUserDialog /> : undefined} />
       <DataTableToolbar
         search={
           <Input

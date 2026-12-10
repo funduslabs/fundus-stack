@@ -35,7 +35,6 @@ export function TeamsPage() {
     <Page>
       <PageHeader
         title={i18n.t("orgAccess.teams.title")}
-        description={i18n.t("orgAccess.teams.description")}
         actions={
           can(PLATFORM_PERMISSIONS.manageTeams) && (
             <Button variant="primary" onClick={() => setCreating(true)}>

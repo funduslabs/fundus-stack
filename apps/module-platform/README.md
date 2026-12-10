@@ -29,15 +29,16 @@ the same image `fundus-platform`.
    unavailable; it never stops the others. Products the user may not use
    are never loaded and their paths are not found.
 3. **Layout.** `AppShell` of `@funduslabs/ui`: a sidebar for what the top
-   bar has selected (on a product's pages its manifest's navigation, with
-   icons of the `@funduslabs/ui` icon set; below `/organization` a link back
-   to where the user came from and the organization's pages; elsewhere the
-   host's main pages), and the bar across the top: the
+   bar has selected (under "All products" the overview and every product's
+   navigation, also on a product's pages reached by a link; for a product
+   chosen in the product switcher only its navigation; below `/organization`
+   a link back to where the user came from and the organization's pages in sections;
+   icons of the `@funduslabs/ui` icon set), and the bar across the top: the
    organization menu (the tenant, with the organization's pages) and the
-   product switcher (the current product or "Home") on the left, the command
-   menu in the middle, the user's avatar with applications and sign-out on
-   the right. English and German (i18next, the user's `locale`, else
-   the browser's).
+   product switcher (the chosen product or "All products") on the left, the
+   command menu in the middle, the user's avatar with applications and
+   sign-out on the right. English and German (i18next, the user's `locale`,
+   else the browser's).
 4. **`usePlatform()`.** Each product's routes and slot fills get the
    platform object of their product: principal, tenant, product,
    permissions, `fetch` with the session cookie, `useEvents` over
@@ -204,23 +205,23 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 
 ## Layout
 
-| Path                | Contents                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                      |
-| `src/host/`         | `HostConsole` (the providers and router of a booted host), host context and helpers          |
-| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
-| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
-| `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                               |
-| `src/commands/`     | The command menu: its groups, the platform's actions and searches                            |
-| `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                     |
-| `src/pages/`        | Home, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
-| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                             |
-| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                      |
-| `src/access/`       | Assigning roles and permissions                                                              |
-| `src/organization/` | Organisation screens: products and licenses, applications, teams, roles, permissions         |
-| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`              |
-| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                   |
-| `src/i18n/`         | The host's English and German texts                                                          |
+| Path                | Contents                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                          |
+| `src/host/`         | `HostConsole` (the providers and router of a booted host), host context and helpers              |
+| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                       |
+| `src/router/`       | Root and layout routes, the route tree, the host's own pages                                     |
+| `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                                   |
+| `src/commands/`     | The command menu: its groups, the platform's actions and searches                                |
+| `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                         |
+| `src/pages/`        | Overview, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
+| `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                                 |
+| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                          |
+| `src/access/`       | Assigning roles and permissions                                                                  |
+| `src/organization/` | Organisation screens: products and licenses, applications, teams, roles, permissions             |
+| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`                  |
+| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                       |
+| `src/i18n/`         | The host's English and German texts                                                              |
 
 ## Development
 

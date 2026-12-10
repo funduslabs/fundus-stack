@@ -185,7 +185,7 @@ async function renderWebhooks(input: {
 }) {
   const session: HostSession = {
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    tenant: { id: "ten_1", name: "Kestrel Logistics" },
     permissions: input.permissions ?? ["platform.manage_webhooks"],
     language: input.language ?? "en",
   };

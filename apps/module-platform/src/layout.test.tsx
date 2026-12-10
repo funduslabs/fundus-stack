@@ -5,7 +5,7 @@ import * as routeStories from "./routes.stories.tsx";
 
 afterEach(cleanup);
 
-const { Home, HomeAsMember, OrganizationSettings } = composeStories(routeStories);
+const { Home, HomeAsMember, OrganizationSettings, UnavailableProduct } = composeStories(routeStories);
 
 /** Boots the console of a route story and waits for its page. */
 async function boot(Story: typeof Home, heading: string) {
@@ -40,57 +40,113 @@ function itemsOf(menu: HTMLElement): string[] {
 describe("the top bar", () => {
   it("has an organization menu with the organization's pages and a product switcher with the products", async () => {
     await boot(Home, "Welcome, Ada");
-    expect(sidebarLinks()).toEqual(["Home"]);
-    expect(itemsOf(openMenu("Organization Acme"))).toEqual([
+    expect(sidebarLinks()).toEqual([
+      "Overview",
+      "Notebooks",
+      "Shared with me",
+      "Templates",
+      "Servers",
+      "Connections",
+      "Policies",
+      "Audit log",
+      "Sources",
+      "Syncs",
+    ]);
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
+    ).toBe("All products");
+    expect(itemsOf(openMenu("Organization Kestrel Logistics"))).toEqual([
       "Users",
       "Teams",
+      "Service accounts",
       "Roles",
       "Permissions",
-      "Service accounts",
-      "Organization settings",
-      "Products and licenses",
       "Applications",
       "Webhooks",
+      "Organization settings",
+      "Products and licenses",
     ]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    expect(itemsOf(openMenu("Switch product"))).toEqual(["Home", "LegacyUnavailable", "Notes"]);
+    expect(itemsOf(openMenu("Switch product"))).toEqual([
+      "All products",
+      "Connector",
+      "MCP Gateway",
+      "Notes",
+      "LegacyUnavailable",
+    ]);
+  });
+
+  it("keeps 'All products' when a link opens a product's page", async () => {
+    await boot(Home, "Welcome, Ada");
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Templates" }),
+    );
+    await screen.findByRole("heading", { level: 1, name: "Templates" });
+    expect(sidebarLinks()).toContain("Servers");
+    // Only the page itself is current, not "Notebooks" at /notes, whose path lies above it.
+    const current = within(screen.getByRole("navigation", { name: "Main" }))
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page")
+      .map((link) => link.textContent);
+    expect(current).toEqual(["Templates"]);
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
+    ).toBe("All products");
+  });
+
+  it("shows no sidebar on an unavailable product's page, and selects the product in the switcher", async () => {
+    await boot(UnavailableProduct, "Legacy is unavailable");
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
+    ).toBe("Legacy");
+    const legacy = within(openMenu("Switch product")).getByRole("menuitem", { name: /^Legacy/u });
+    expect(legacy.getAttribute("aria-current")).toBe("page");
   });
 
   it("offers a member only the organization's pages they may see", async () => {
     await boot(HomeAsMember, "Welcome, Bob");
-    expect(itemsOf(openMenu("Organization Acme"))).toEqual(["Users", "Teams"]);
+    expect(itemsOf(openMenu("Organization Kestrel Logistics"))).toEqual(["Users", "Teams"]);
   });
 
   it("shows, inside the organization, a way back and only the organization's pages, and the switcher names it", async () => {
     await boot(OrganizationSettings, "Organization settings");
     expect(sidebarLinks()).toEqual([
-      "Back to Home",
+      "Back to the overview",
       "Users",
       "Teams",
+      "Service accounts",
       "Roles",
       "Permissions",
-      "Service accounts",
-      "Organization settings",
-      "Products and licenses",
       "Applications",
       "Webhooks",
+      "Organization settings",
+      "Products and licenses",
     ]);
     expect(
       within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
     ).toBe("Organization");
+    const sections = within(screen.getByRole("navigation", { name: "Main" }))
+      .getAllByRole("list")
+      .map((list) => list.getAttribute("aria-labelledby"))
+      .filter((id) => id !== null)
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings"]);
   });
 
   it("leads back from the organization to the product the user came from", async () => {
     await boot(Home, "Welcome, Ada");
     fireEvent.click(
-      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Home" }),
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Overview" }),
     );
     expect(itemsOf(openMenu("Switch product"))).toContain("Notes");
     fireEvent.click(screen.getByRole("menuitem", { name: "Notes" }));
     await screen.findByRole("link", { name: "Notebooks" });
-    expect(sidebarLinks()).toEqual(["Notebooks"]);
-    fireEvent.click(within(openMenu("Organization Acme")).getByRole("menuitem", { name: "Teams" }));
+    expect(sidebarLinks()).toEqual(["Notebooks", "Shared with me", "Templates"]);
+    fireEvent.click(
+      within(openMenu("Organization Kestrel Logistics")).getByRole("menuitem", { name: "Teams" }),
+    );
     const back = await screen.findByRole("link", { name: "Back to Notes" });
-    expect(back.getAttribute("href")).toBe("/notes");
+    expect(back.getAttribute("href")).toBe("/notes/notebooks");
   });
 });

@@ -160,7 +160,7 @@ async function renderScreens(input: { path: string; permissions?: string[]; lang
   const platform = inMemoryPlatform();
   const session: HostSession = {
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    tenant: { id: "ten_1", name: "Kestrel Logistics" },
     permissions: input.permissions ?? ADMIN,
     language: input.language ?? "en",
   };
@@ -215,7 +215,7 @@ describe("service account screens", () => {
   it("lists the service accounts with status and owner and is accessible", async () => {
     await renderScreens({ path: "/organization/service-accounts" });
 
-    const table = await screen.findByRole("table", { name: "Service accounts of Acme" });
+    const table = await screen.findByRole("table", { name: "Service accounts of Kestrel Logistics" });
     expect(within(table).getByRole("link", { name: "ci" }).getAttribute("href")).toBe(
       "/organization/service-accounts/sac_1",
     );
@@ -353,7 +353,7 @@ describe("service account screens", () => {
     fireEvent.click(within(confirm).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/organization/service-accounts"));
-    const table = await screen.findByRole("table", { name: "Service accounts of Acme" });
+    const table = await screen.findByRole("table", { name: "Service accounts of Kestrel Logistics" });
     await waitFor(() => expect(within(table).queryByRole("link", { name: "nightly" })).toBeNull());
   });
 

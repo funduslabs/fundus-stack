@@ -56,7 +56,7 @@ export function OrganizationSettingsPage() {
   });
   return (
     <Page>
-      <PageHeader title={i18n.t("organization.title")} description={i18n.t("organization.description")} />
+      <PageHeader title={i18n.t("organization.title")} />
       {organization.isError ? (
         <Alert tone="danger">{errorText(i18n, organization.error)}</Alert>
       ) : organization.isPending ? (

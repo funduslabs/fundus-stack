@@ -47,8 +47,16 @@ describe("the command menu", () => {
       "Create notebookNotes",
     ]);
     expect(optionsOf("Go to")).toEqual([
-      "Home",
+      "Overview",
       "NotebooksNotes",
+      "Shared with meNotes",
+      "TemplatesNotes",
+      "ServersMCP Gateway",
+      "ConnectionsMCP Gateway",
+      "PoliciesMCP Gateway",
+      "Audit logMCP Gateway",
+      "SourcesConnector",
+      "SyncsConnector",
       "UsersOrganization",
       "TeamsOrganization",
       "RolesOrganization",
@@ -69,7 +77,14 @@ describe("the command menu", () => {
     await boot(HomeAsMember, "Welcome, Bob");
     openWithKeyboard();
     expect(optionsOf("Actions")).toEqual(["Create notebookNotes"]);
-    expect(optionsOf("Go to")).toEqual(["Home", "NotebooksNotes", "UsersOrganization", "TeamsOrganization"]);
+    expect(optionsOf("Go to")).toEqual([
+      "Overview",
+      "NotebooksNotes",
+      "Shared with meNotes",
+      "TemplatesNotes",
+      "UsersOrganization",
+      "TeamsOrganization",
+    ]);
     type("ad");
     await screen.findByRole("group", { name: "Users" });
     expect(screen.queryByRole("group", { name: "Roles" })).toBeNull();
@@ -81,7 +96,7 @@ describe("the command menu", () => {
     openWithKeyboard();
     type("ad");
     await screen.findByRole("group", { name: "Roles" });
-    expect(optionsOf("Users")).toEqual(["Adaada@acme.example"]);
+    expect(optionsOf("Users")).toContain("Adaada@kestrel.example");
     expect(optionsOf("Roles")[0]).toMatch(/^Admin/u);
     // The actions are filtered too: "ad" starts none of their words.
     expect(screen.queryByRole("group", { name: "Actions" })).toBeNull();

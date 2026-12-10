@@ -4,7 +4,9 @@
     "navigation": "Navigation",
     "openNavigation": "Open navigation",
     "backTo": "Back to {{name}}",
-    "home": "Home",
+    "home": "Overview",
+    "allProducts": "All products",
+    "backToOverview": "Back to the overview",
     "switchProduct": "Switch product",
     "products": "Products",
     "unavailable": "Unavailable",
@@ -16,7 +18,13 @@
     "signOutFailed": "Signing out failed. Try again.",
     "productsAndLicenses": "Products and licenses",
     "applications": "Applications",
-    "myApplications": "My applications"
+    "myApplications": "My applications",
+    "sections": {
+      "directory": "Directory",
+      "access": "Access",
+      "integrations": "Integrations",
+      "settings": "Settings"
+    }
   },
   "commandMenu": {
     "open": "Search or run a command",
@@ -46,11 +54,11 @@
   },
   "home": {
     "title": "Welcome, {{name}}",
-    "description": "The products of {{tenant}} you can use.",
     "open": "Open {{product}}",
     "noProducts": "No products yet",
     "noProductsDescription": "Ask an administrator of your organization for access to a product.",
-    "unavailableDescription": "This product cannot be loaded right now."
+    "unavailableDescription": "This product cannot be loaded right now.",
+    "pages": "Pages of {{product}}"
   },
   "orgAccess": {
     "name": "Name",
@@ -83,7 +91,6 @@
     },
     "teams": {
       "title": "Teams",
-      "description": "Teams group users and service accounts. Roles and permissions given to a team reach its members, and with subteams included, the members of every subteam.",
       "search": "Search teams",
       "create": "Create team",
       "createTitle": "Create a team",
@@ -125,7 +132,6 @@
     },
     "roles": {
       "title": "Roles",
-      "description": "A role is a named set of permissions. Owner, admin and member are built in; member is held by every active user.",
       "kind": "Kind",
       "builtIn": "Built-in",
       "custom": "Custom",
@@ -149,7 +155,6 @@
     },
     "permissions": {
       "title": "Permissions",
-      "description": "What can be given in the organization: the platform's permissions and, for each product, using it and the permissions of its manifest.",
       "details": "Details",
       "namespace": "Platform or product"
     },
@@ -259,7 +264,6 @@
   },
   "users": {
     "title": "Users",
-    "description": "The people of {{tenant}}, their status and how they sign in.",
     "name": "Name",
     "status": "Status",
     "statuses": {
@@ -371,7 +375,6 @@
   },
   "organization": {
     "title": "Organization settings",
-    "description": "Name, language and sign-in rules of your organization.",
     "readOnly": "Only administrators of the organization can change these settings.",
     "general": "General",
     "name": "Name",
@@ -401,7 +404,6 @@
   },
   "serviceAccounts": {
     "title": "Service accounts",
-    "description": "Accounts for automation, such as CI pipelines or agents, with their own roles, permissions and API tokens.",
     "create": "Create service account",
     "caption": "Service accounts of {{tenant}}",
     "columns": {
@@ -507,7 +509,6 @@
   },
   "licenses": {
     "title": "Products and licenses",
-    "description": "The products of this installation and the licenses of {{tenant}}.",
     "list": "Products",
     "loading": "Loading products",
     "loadFailed": "The products could not be read.",
@@ -574,7 +575,6 @@
   },
   "applications": {
     "title": "Applications",
-    "description": "OAuth applications, such as MCP clients, that registered themselves with {{tenant}}. Blocking one ends its access at once.",
     "caption": "OAuth applications",
     "name": "Name",
     "status": "Status",
@@ -669,7 +669,6 @@
   },
   "myApplications": {
     "title": "My applications",
-    "description": "Applications you allowed to act as you, such as AI assistants and code editors. Revoke any you no longer use.",
     "application": "Application",
     "access": "Access",
     "actsIn": "Acts as you in {{product}}",
@@ -693,7 +692,6 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "description": "Endpoints of your organization that receive its events, for example a SIEM. The platform signs every delivery.",
     "add": "Add webhook",
     "list": "Webhook subscriptions",
     "loadFailed": "The webhooks could not be loaded.",
