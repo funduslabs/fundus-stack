@@ -3,6 +3,7 @@
     "mainNavigation": "Main",
     "navigation": "Navigation",
     "openNavigation": "Open navigation",
+    "backTo": "Back to {{name}}",
     "home": "Home",
     "switchProduct": "Switch product",
     "products": "Products",
@@ -10,11 +11,38 @@
     "userMenu": "Account of {{name}}",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {{name}}",
+    "organizationMenu": "Organization {{name}}",
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "productsAndLicenses": "Products and licenses",
     "applications": "Applications",
     "myApplications": "My applications"
+  },
+  "commandMenu": {
+    "open": "Search or run a command",
+    "title": "Command menu",
+    "placeholder": "Search pages, users, teams… or type a command",
+    "empty": "No results.",
+    "searching": "Searching…",
+    "navigate": "to navigate",
+    "select": "to select",
+    "close": "to close",
+    "groups": {
+      "actions": "Actions",
+      "pages": "Go to",
+      "account": "Account"
+    },
+    "actions": {
+      "inviteUser": "Invite user",
+      "createTeam": "Create team",
+      "createRole": "Create role",
+      "createServiceAccount": "Create service account",
+      "createWebhook": "Create webhook"
+    },
+    "keywords": {
+      "invite": "add new member email",
+      "create": "add new"
+    }
   },
   "home": {
     "title": "Welcome, {{name}}",

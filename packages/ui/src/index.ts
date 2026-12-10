@@ -54,6 +54,19 @@ export {
   CommandShortcut,
 } from "./components/Command.tsx";
 export {
+  CommandMenu,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+  type CommandMenuLabels,
+  type CommandMenuProps,
+} from "./components/CommandMenu.tsx";
+export {
+  commandMenuShortcutKeys,
+  CommandMenuTrigger,
+  type CommandMenuTriggerProps,
+  useCommandMenuShortcut,
+} from "./components/CommandMenuTrigger.tsx";
+export {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
@@ -219,7 +232,14 @@ export {
 export { Code, Heading, type HeadingProps, Text, type TextProps } from "./components/Typography.tsx";
 
 // Layouts
-export { AppShell, AppShellBody, AppShellHeader, type AppShellProps } from "./layouts/AppShell.tsx";
+export {
+  AppShell,
+  AppShellBody,
+  AppShellHeader,
+  type AppShellProps,
+  AppShellTopBar,
+  type AppShellTopBarProps,
+} from "./layouts/AppShell.tsx";
 export { AuthLayout, type AuthLayoutProps } from "./layouts/AuthLayout.tsx";
 export {
   Page,

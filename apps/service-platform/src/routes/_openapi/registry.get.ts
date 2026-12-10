@@ -46,6 +46,13 @@ defineRouteMeta({
                 items: { $ref: "#/components/schemas/ProductNavigationEntry" },
                 readOnly: true,
               },
+              commands: {
+                type: "array",
+                description:
+                  "The manifest's commands of the host's command menu the caller may see, with paths below `/<slug>`; empty when `module` is `null`.",
+                items: { $ref: "#/components/schemas/ProductCommand" },
+                readOnly: true,
+              },
               slotFills: {
                 type: "array",
                 description:
@@ -90,6 +97,29 @@ defineRouteMeta({
               },
               icon: { type: "string", description: "A name of the `@funduslabs/ui` icon set." },
               children: { type: "array", items: { $ref: "#/components/schemas/ProductNavigationEntry" } },
+            },
+          },
+          ProductCommand: {
+            type: "object",
+            required: ["id", "label", "path", "icon"],
+            properties: {
+              id: { type: "string" },
+              label: { $ref: "#/components/schemas/LocalizedText" },
+              path: {
+                type: "string",
+                description: "Absolute, below `/<slug>`.",
+                examples: ["/notes/notebooks"],
+              },
+              action: {
+                type: "string",
+                description: "The host opens `path` with `?action=<action>`.",
+                examples: ["create"],
+              },
+              icon: { type: "string", description: "A name of the `@funduslabs/ui` icon set." },
+              keywords: {
+                $ref: "#/components/schemas/LocalizedText",
+                description: "Further words the search matches.",
+              },
             },
           },
           ProductSlotFill: {

@@ -17,7 +17,7 @@ import { webhookPages } from "../pages/webhooks/webhookPages.tsx";
 export type HostPageGroup = "main" | "organization";
 
 /** The sidebar entry of a host page. */
-interface HostPageNavigation {
+export interface HostPageNavigation {
   readonly id: string;
   readonly group: HostPageGroup;
   /** Absolute path, e.g. `/organization/users`. */

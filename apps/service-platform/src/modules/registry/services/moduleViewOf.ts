@@ -3,6 +3,7 @@ import { heldPermissionIds } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
 import type {
+  ProductCommandView,
   ProductModuleView,
   ProductNavigationView,
   ProductSlotFillView,
@@ -15,11 +16,14 @@ import { platformSlots } from "./platformSlots.ts";
 /** A navigation entry of a manifest, with or without children. */
 type ManifestNavigationItem = ProductManifest["navigation"][number];
 
+/** A command of a manifest. */
+type ManifestCommand = ProductManifest["commands"][number];
+
 /**
  * What the host may load of a product (ADR G-0016 §6.3.5), or `undefined`
  * when it may load nothing: the product must be `available`, the
  * organization's license must give access and the caller must hold
- * `<namespace>.use`. Navigation entries and slot fills are kept only when
+ * `<namespace>.use`. Navigation entries, commands and slot fills are kept only when
  * the caller holds their permission (default `use`), in one SpiceDB bulk
  * check; a fill also needs its slot offered by an `available` product
  * whose version satisfies `targetVersion`, or by the platform (ADR G-0016
@@ -36,6 +40,7 @@ export async function moduleViewOf(
   const permissionOf = (name: string | undefined): string => `${product.namespace}.${name ?? "use"}`;
   const named = [
     ...manifest.navigation.flatMap((entry) => [entry, ...(entry.children ?? [])]),
+    ...manifest.commands,
     ...manifest.slots.fills,
   ].map((item) => permissionOf(item.permission));
   const held = await heldPermissionIds(context, { permissionIds: [permissionOf("use"), ...named] });
@@ -52,6 +57,14 @@ export async function moduleViewOf(
         ? entry.children.filter(visible).map(navigationOf)
         : [],
   });
+  const commandOf = (command: ManifestCommand): ProductCommandView => ({
+    id: command.id,
+    label: command.label,
+    path: command.path === "/" ? `/${product.slug}` : `/${product.slug}${command.path}`,
+    ...(command.action === undefined ? {} : { action: command.action }),
+    icon: command.icon,
+    ...(command.keywords === undefined ? {} : { keywords: command.keywords }),
+  });
   const slotFills: ProductSlotFillView[] = manifest.slots.fills
     .filter((fill) => visible(fill) && slotAccepts(context, product, fill))
     .map((fill) => ({
@@ -66,6 +79,7 @@ export async function moduleViewOf(
       entry: `/_modules/${product.slug}/${manifest.version}${manifest.module.entry}`,
     },
     navigation: manifest.navigation.filter(visible).map(navigationOf),
+    commands: manifest.commands.filter(visible).map(commandOf),
     slotFills,
   };
 }

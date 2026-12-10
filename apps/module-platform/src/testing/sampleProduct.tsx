@@ -1,13 +1,33 @@
-import { defineRoutes, usePlatform } from "@funduslabs/module-sdk";
-import { Page, PageHeader } from "@funduslabs/ui";
+import { defineRoutes, usePlatform, useRequestedAction } from "@funduslabs/module-sdk";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Page,
+  PageHeader,
+} from "@funduslabs/ui";
 import { createRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import type { FederationRuntime } from "../bootstrap/loadProducts.ts";
 
+/** The notebooks; the command `create-notebook` of the manifest opens its create dialog. */
 function NotebooksPage() {
   const { i18n } = usePlatform();
+  const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(true));
   return (
     <Page>
       <PageHeader title={i18n.t("notebooks")} description={i18n.t("description")} />
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent closeLabel={i18n.t("close")}>
+          <DialogHeader>
+            <DialogTitle>{i18n.t("create")}</DialogTitle>
+            <DialogDescription>{i18n.t("createDescription")}</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </Page>
   );
 }
@@ -22,11 +42,21 @@ const notesRoutes = defineRoutes(
   (parentRoute) => [createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage })],
   {
     translations: {
-      en: { notebooks: "Notebooks", description: "A page of the sample product.", recent: "Recent notes" },
+      en: {
+        notebooks: "Notebooks",
+        description: "A page of the sample product.",
+        recent: "Recent notes",
+        create: "Create notebook",
+        createDescription: "The sample product opened this dialog for its command.",
+        close: "Close",
+      },
       de: {
         notebooks: "Notizbücher",
         description: "Eine Seite des Beispielprodukts.",
         recent: "Neueste Notizen",
+        create: "Notizbuch anlegen",
+        createDescription: "Das Beispielprodukt hat diesen Dialog für seinen Befehl geöffnet.",
+        close: "Schließen",
       },
     },
   },

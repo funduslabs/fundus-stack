@@ -22,7 +22,7 @@ const base = {
 
 /**
  * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
- * `notes` has a navigation entry and a fill of the platform's home page
+ * `notes` has a navigation entry, a command and a fill of the platform's home page
  * only for holders of `notes.manage`, and fills a slot `wiki` offers, but
  * for a version of `wiki` that is not the one served; `wiki` emits events under the prefix `encyclopedia`, not its namespace;
  * `legacy` needs a platform major version that does not exist; `wonky`
@@ -43,6 +43,23 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     navigation: [
       { id: "notebooks", label: { en: "Notebooks", de: "Notizbücher" }, path: "/notebooks", icon: "book" },
       { id: "settings", label: text("Settings"), path: "/settings", icon: "settings", permission: "manage" },
+    ],
+    commands: [
+      {
+        id: "create-notebook",
+        label: { en: "Create notebook", de: "Notizbuch anlegen" },
+        path: "/notebooks",
+        action: "create",
+        icon: "book",
+      },
+      {
+        id: "reindex",
+        label: text("Reindex"),
+        path: "/",
+        action: "reindex",
+        icon: "zap",
+        permission: "manage",
+      },
     ],
     slots: {
       offers: [],

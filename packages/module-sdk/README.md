@@ -13,6 +13,7 @@ singleton: the host provides it, remotes never bundle a copy
 | `defineRoutes(createRoutes, { translations })`                                                                                                                                                                                                                                  | The default export of a remote's `./routes`                                                                         |
 | `usePlatform()`                                                                                                                                                                                                                                                                 | The platform object in components                                                                                   |
 | `useEvents(type, handler)`                                                                                                                                                                                                                                                      | `usePlatform().useEvents(type, handler)`                                                                            |
+| `useRequestedAction(action, onRequest)`                                                                                                                                                                                                                                         | Answers a command of the command menu (`?action=<action>`) once                                                     |
 | `PLATFORM_SLOTS`, `PlatformSlot`                                                                                                                                                                                                                                                | The slots `module-platform` offers (`platform.home.widgets`); fills of them set `targetVersion` to a platform range |
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                                                                                                                 | `en` and `de`                                                                                                       |
 | `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                                                                                                      | `context.platform` and `context.queryClient` in loaders; the route `createRoutes` receives                          |
@@ -103,6 +104,23 @@ of the first JSON:API error object, the status, every error object in
 `details.errors` and the seconds of `Retry-After` in `details.retryAfter`; an answer without an error document gets the code of its
 status and a translated message, a platform it cannot reach `unavailable`
 (`503`). `@funduslabs/platform-sdk` passes these errors through unchanged.
+
+### Commands
+
+The host's command menu (⌘K or Ctrl+K) lists the product's navigation and
+the `commands` of its manifest. A command opens a page of the product with
+`?action=<action>`; the page answers it with `useRequestedAction`, which
+calls the function once and removes the parameter from the address:
+
+```tsx
+import { useRequestedAction } from "@funduslabs/module-sdk";
+
+function ServersPage() {
+  const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(true));
+  return <CreateServerDialog open={creating} onOpenChange={setCreating} />;
+}
+```
 
 Modules MUST NOT read or write cookies, `localStorage`, `sessionStorage`,
 IndexedDB or tokens, call `window.fetch`, open connections, register service

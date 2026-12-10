@@ -10,6 +10,9 @@ export function useCurrentProduct(): HostProduct | undefined {
   return [...loaded, ...unavailable].map((entry) => entry.product).find((product) => product.slug === slug);
 }
 
+/** The area of the organization's pages: users, teams, roles, settings and so on. */
+export const ORGANIZATION_PATH = "/organization";
+
 /** Whether `path` is the current page or, unless it is `/`, one of its ancestors. */
 export function isActivePath(pathname: string, path: string): boolean {
   if (path === "/") return pathname === "/";

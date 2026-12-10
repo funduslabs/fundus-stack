@@ -18,6 +18,8 @@ export interface RouteParameter {
   readonly path: string;
   /** The page's level-1 heading once its data has loaded; tests and end-to-end runs wait for it. */
   readonly heading: string;
+  /** The name of the dialog the address opens (`?action=…`); tests wait for it too. */
+  readonly dialog?: string;
   /** The browser's language: of the screens before the console, and of a user without a `locale`. */
   readonly language?: Language;
 }

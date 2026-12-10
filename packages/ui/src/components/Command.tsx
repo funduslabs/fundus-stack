@@ -109,20 +109,31 @@ export interface CommandDialogProps extends ComponentProps<typeof DialogPrimitiv
   /** Hint at the bottom, e.g. keyboard instructions. */
   footer?: ReactNode;
   commandProps?: ComponentProps<typeof CommandPrimitive>;
+  /** Props of the dialog panel, e.g. `onCloseAutoFocus`; `className` is merged. */
+  contentProps?: Omit<ComponentProps<typeof DialogPrimitive.Content>, "children" | "asChild">;
 }
 
 /** A command palette in a dialog, usually opened with ⌘K. */
-export function CommandDialog({ title, footer, commandProps, children, ...props }: CommandDialogProps) {
+export function CommandDialog({
+  title,
+  footer,
+  commandProps,
+  contentProps,
+  children,
+  ...props
+}: CommandDialogProps) {
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={overlayClasses} />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          {...contentProps}
           className={cn(
             "fixed top-[14vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-[40rem] -translate-x-1/2 overflow-hidden",
             "rounded-xl border border-border bg-surface-raised shadow-dialog outline-none",
             "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
+            contentProps?.className,
           )}
         >
           <VisuallyHidden.Root>

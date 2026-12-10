@@ -64,12 +64,12 @@ Missing faces fall back to Inter and then the system font.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `navigationIcons` that manifests name) |
 | Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                                                                                                               |
-| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `Toaster`, `toast`                                                                                                                                                      |
+| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`                                                                                                                 |
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                            |
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                 |
-| Layouts      | `AppShell`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
+| Layouts      | `AppShell`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                         |
 | Screens      | `LoginScreen`, `loginScreenLabels`                                                                                                                                                                                                                                                         |
-| Utilities    | `cn`, `buttonVariants`, `badgeVariants`                                                                                                                                                                                                                                                    |
+| Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                               |
 
 Compound components export their parts:
 
@@ -96,8 +96,38 @@ Compound components export their parts:
 Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
 `SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
-`PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction` and
-`MfaSubmission`.
+`PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction`,
+`MfaSubmission`, `CommandMenuGroup`, `CommandMenuItem` and `CommandMenuLabels`.
+
+`CommandMenu` is the command palette of a console, opened by
+`CommandMenuTrigger` and by ⌘K or Ctrl+K (`useCommandMenuShortcut`). It
+takes data, not children: groups of items with a label, an optional
+description, icon (a name of the icon set), keywords and shortcut, and an
+`onSelect` that runs once the menu has closed and given focus back. It
+filters by the search itself (each word typed starts a word of the label
+or description, or is a keyword in full); a group with `shouldFilter: false` holds
+results the app already searched for, e.g. on a server, with `loading`
+while they are on their way:
+
+```tsx
+const [open, setOpen] = useState(false);
+const [search, setSearch] = useState("");
+useCommandMenuShortcut(() => setOpen((current) => !current));
+
+<CommandMenuTrigger label={t("search")} onClick={() => setOpen(true)} />
+<CommandMenu
+  open={open}
+  onOpenChange={setOpen}
+  search={search}
+  onSearchChange={setSearch}
+  loading={users.isFetching}
+  groups={[
+    { id: "pages", heading: t("goTo"), items: pages },
+    { id: "users", heading: t("users"), shouldFilter: false, items: foundUsers },
+  ]}
+  labels={{ title: t("commandMenu"), placeholder: t("searchOrCommand") }} // English by default
+/>;
+```
 
 ```tsx
 import { LoginScreen, loginScreenLabels, type LoginStep } from "@funduslabs/ui";

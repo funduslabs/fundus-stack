@@ -8,7 +8,7 @@ import type { ProductModuleView } from "../interfaces/ProductModuleView.ts";
  * manifest says, in English (the slug as name until one was read), its status, its
  * plans from the configuration, the linkage of the organization's
  * license (`null` without one) and, for a product the caller may use, what
- * the host loads (`module`, `navigation`, `slotFills`; `null` and empty
+ * the host loads (`module`, `navigation`, `commands`, `slotFills`; `null` and empty
  * otherwise).
  */
 export function toProductResource(
@@ -36,6 +36,7 @@ export function toProductResource(
       ...(manifest === undefined ? {} : { localizedName: manifest.name }),
       module: moduleView?.module ?? null,
       navigation: moduleView?.navigation ?? [],
+      commands: moduleView?.commands ?? [],
       slotFills: moduleView?.slotFills ?? [],
     },
     relationships: {

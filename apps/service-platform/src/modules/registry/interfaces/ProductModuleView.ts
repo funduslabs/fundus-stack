@@ -10,6 +10,8 @@ export interface ProductModuleView {
   readonly module: { readonly remoteName: string; readonly entry: string };
   /** Navigation entries with paths below `/<slug>`. */
   readonly navigation: readonly ProductNavigationView[];
+  /** Commands of the host's command menu, with paths below `/<slug>`. */
+  readonly commands: readonly ProductCommandView[];
   /** Fills of slots the product renders into. */
   readonly slotFills: readonly ProductSlotFillView[];
 }
@@ -22,6 +24,18 @@ export interface ProductNavigationView {
   readonly path: string;
   readonly icon: string;
   readonly children: readonly ProductNavigationView[];
+}
+
+/** One command the caller may see. */
+export interface ProductCommandView {
+  readonly id: string;
+  readonly label: LocalizedText;
+  /** Absolute, below `/<slug>`. */
+  readonly path: string;
+  /** The host opens `path` with `?action=<action>`. */
+  readonly action?: string;
+  readonly icon: string;
+  readonly keywords?: LocalizedText;
 }
 
 /** One slot fill the caller may see. */

@@ -17,21 +17,31 @@ const LOADING = '[aria-busy="true"], [data-slot="skeleton"], [data-slot="spinner
 const composed = composeStories(routeStories);
 const stories = Object.entries(composed);
 
+/** Until the page's reads have answered. */
+const settled = () => waitFor(() => expect(document.querySelector(LOADING)).toBeNull(), { timeout: 5000 });
+
 /**
  * Every story is a test: it must render its page's heading once the data
- * has loaded, and axe must find no WCAG 2.2 AA violations. Colour contrast
+ * has loaded (behind the dialog its address opens, if any), run its `play`
+ * function, and axe must find no WCAG 2.2 AA violations. Colour contrast
  * cannot be measured in jsdom; the Storybook a11y panel checks it in a real
  * browser.
  */
 describe("the route stories", () => {
   for (const [name, Story] of stories) {
     it(`${name} renders accessibly`, async () => {
-      const { heading } = Story.parameters["route"] as RouteParameter;
+      const { heading, dialog } = Story.parameters["route"] as RouteParameter;
       await Story.load();
       render(<Story />);
-      await screen.findByRole("heading", { level: 1, name: heading }, { timeout: 5000 });
-      // Until the page's reads have answered.
-      await waitFor(() => expect(document.querySelector(LOADING)).toBeNull(), { timeout: 5000 });
+      // A modal dialog hides the page from assistive technology.
+      const hidden = dialog !== undefined;
+      await screen.findByRole("heading", { level: 1, name: heading, hidden }, { timeout: 5000 });
+      if (dialog !== undefined) await screen.findByRole("dialog", { name: dialog }, { timeout: 5000 });
+      await settled();
+      if (Story.play !== undefined) {
+        await Story.play({ canvasElement: document.body });
+        await settled();
+      }
       const { violations } = await axe.run(document.body, {
         runOnly: {
           type: "tag",

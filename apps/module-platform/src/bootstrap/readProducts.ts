@@ -12,6 +12,7 @@ interface ProductResource {
     readonly localizedName?: HostProduct["name"];
     readonly module?: HostProduct["module"];
     readonly navigation?: HostProduct["navigation"];
+    readonly commands?: HostProduct["commands"];
     readonly slotFills?: HostProduct["slotFills"];
   };
 }
@@ -28,8 +29,8 @@ const FIRST_PAGE = "/api/platform/v1/organization/products?filter[usable]=true&p
 /**
  * The products whose license gives the tenant access and whose
  * `<namespace>.use` the user holds (ADR G-0012 §6.6, §12.5), with what the
- * platform lets the host load of each: the remote, the navigation and slot
- * fills the user may see (ADR G-0016 §6.3.5). The host never sees a
+ * platform lets the host load of each: the remote, the navigation, commands
+ * and slot fills the user may see (ADR G-0016 §6.3.5). The host never sees a
  * product origin or manifest URL.
  */
 export async function readProducts(fetch: PlatformFetch): Promise<HostProduct[]> {
@@ -52,6 +53,7 @@ function toHostProduct({ id, attributes }: ProductResource): HostProduct {
     status: attributes.status,
     module: attributes.module ?? null,
     navigation: attributes.navigation ?? [],
+    commands: attributes.commands ?? [],
     slotFills: attributes.slotFills ?? [],
   };
 }

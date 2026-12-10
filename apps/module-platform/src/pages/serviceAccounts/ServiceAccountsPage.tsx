@@ -1,5 +1,6 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
+import { useRequestedAction } from "@funduslabs/module-sdk";
 import type { ServiceAccount } from "@funduslabs/platform-sdk";
 import { useServiceAccounts } from "@funduslabs/platform-sdk/react";
 import {
@@ -29,13 +30,15 @@ import { useUserNames } from "./useUserNames.ts";
 /**
  * `/organization/service-accounts`: the service accounts of the
  * organisation (ADR G-0012 §3, §8) with status, owner and expiry, and
- * creating one for whoever holds `platform.manage_service_accounts`.
+ * creating one for whoever holds `platform.manage_service_accounts`, also
+ * with the command menu (`?action=create`).
  */
 export function ServiceAccountsPage() {
   const { i18n, session } = useHost();
   const navigate = useNavigate();
   const canManage = useHolds("platform.manage_service_accounts");
   const [creating, setCreating] = useState(false);
+  useRequestedAction("create", () => setCreating(canManage));
   const returnFocus = useReturnFocus();
   const accounts = useServiceAccounts({ sort: "name" });
   const { nameOf } = useUserNames();

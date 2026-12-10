@@ -5,7 +5,9 @@ import {
   type PlatformFetch,
   usePlatform,
 } from "@funduslabs/module-sdk";
-import { QueryClient } from "@tanstack/react-query";
+import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
+import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRoute, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
@@ -37,6 +39,7 @@ function product(slug: string, overrides: Partial<HostProduct> = {}): HostProduc
     status: "available",
     module: { remoteName: `fundus_${slug}`, entry: `/_modules/${slug}/1.0.0/mf-manifest.json` },
     navigation: [],
+    commands: [],
     slotFills: [],
     ...overrides,
   };
@@ -131,6 +134,8 @@ async function renderHost(input: {
     queryClient,
     history: createMemoryHistory({ initialEntries: [input.path ?? "/"] }),
   });
+  const fetch = vi.fn<PlatformFetch>();
+  const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
   await act(async () => {
     render(
       <HostProvider
@@ -139,12 +144,16 @@ async function renderHost(input: {
           loaded,
           unavailable,
           i18n: createHostI18n(hostSession.language),
-          fetch: vi.fn<PlatformFetch>(),
+          fetch,
           signOut: vi.fn<() => void>(),
         }}
       >
         <FederationProvider runtime={federation}>
-          <RouterProvider router={router} />
+          <QueryClientProvider client={queryClient}>
+            <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+              <RouterProvider router={router} />
+            </PlatformClientProvider>
+          </QueryClientProvider>
         </FederationProvider>
       </HostProvider>,
     );
@@ -208,20 +217,16 @@ describe("loading products", () => {
 });
 
 describe("the layout", () => {
-  it("shows the tenant, the user, the home page and the navigation of the manifests", async () => {
+  it("shows the tenant, the user and, on the home page, the host's main pages", async () => {
     await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
     expect(screen.getByTestId("tenant-name").textContent).toBe("Acme");
-    expect(screen.getByTestId("user-name").textContent).toBe("Ada");
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Account of Ada" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, Ada");
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const links = within(navigation)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
-    expect(links).toEqual([
-      ["Home", "/"],
-      ["Notebooks", "/notes/notebooks"],
-      ["Shared", "/notes/shared"],
-    ]);
+    expect(links).toEqual([["Home", "/"]]);
     const cards = screen.getByRole("list", { name: "Products" });
     expect(within(cards).getByRole("link", { name: "Open Notes" }).getAttribute("href")).toBe("/notes");
     expect(within(cards).getByText("Unavailable")).toBeTruthy();
@@ -234,11 +239,26 @@ describe("the layout", () => {
     expect(current.getAttribute("aria-current")).toBe("page");
   });
 
+  it("shows only the navigation of the product the user is in", async () => {
+    await renderHost({ products: [notes], path: "/notes/notebooks" });
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const links = within(navigation)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Notebooks", "/notes/notebooks"],
+      ["Shared", "/notes/shared"],
+    ]);
+  });
+
   it("speaks German", async () => {
     await renderHost({ products: [notes], language: "de" });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Willkommen, Ada");
-    expect(screen.getByRole("link", { name: "Notizbücher" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
     expect(await screen.findByText("Neueste Notizen")).toBeTruthy();
+    cleanup();
+    await renderHost({ products: [notes], language: "de", path: "/notes/notebooks" });
+    expect(screen.getByRole("link", { name: "Notizbücher" })).toBeTruthy();
   });
 
   it("says a product is unavailable instead of loading it", async () => {

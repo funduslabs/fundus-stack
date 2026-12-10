@@ -11,7 +11,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppWindow, LogOut } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";
 
-/** The signed-in user at the foot of the sidebar, with their applications and sign-out. */
+/** The signed-in user's avatar at the right of the top bar, with their applications and sign-out. */
 export function UserMenu() {
   const { i18n, session, signOut } = useHost();
   const navigate = useNavigate();
@@ -20,14 +20,11 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={i18n.t("shell.userMenu", { name })}
-        className="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-start hover:bg-hover focus-ring"
+        className="shrink-0 rounded-full focus-ring"
       >
-        <Avatar name={name} size="sm" />
-        <span className="min-w-0 flex-1 truncate font-medium" data-testid="user-name">
-          {name}
-        </span>
+        <Avatar name={name} size="lg" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="top" className="w-56">
+      <DropdownMenuContent align="end" side="bottom" className="w-56">
         <DropdownMenuLabel>{i18n.t("shell.signedInAs", { name })}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void navigate({ to: "/account/applications" })}>

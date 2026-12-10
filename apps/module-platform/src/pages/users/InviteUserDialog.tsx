@@ -1,3 +1,4 @@
+import { useRequestedAction } from "@funduslabs/module-sdk";
 import {
   Button,
   Dialog,
@@ -24,7 +25,8 @@ import { useHost } from "../../host/HostContext.tsx";
  * Invites someone by email (`POST /organization/invitations`,
  * `platform.manage_users`). The platform sends the mail; the address shows
  * up in the pending invitations. Refusals (already a member, already
- * invited) are shown at the field.
+ * invited) are shown at the field. The command menu opens it with
+ * `?action=invite`.
  */
 export function InviteUserDialog() {
   const { i18n, fetch } = useHost();
@@ -32,6 +34,7 @@ export function InviteUserDialog() {
   const key = useScopedQueryKey();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  useRequestedAction("invite", () => setOpen(true));
   const input = useRef<HTMLInputElement>(null);
   const invite = useMutation({
     mutationFn: (address: string) =>

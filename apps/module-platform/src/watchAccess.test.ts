@@ -17,6 +17,7 @@ const notes: HostProduct = {
   status: "available",
   module: { remoteName: "fundus_notes", entry: "/_modules/notes/1.0.0/mf-manifest.json" },
   navigation: [],
+  commands: [],
   slotFills: [],
 };
 

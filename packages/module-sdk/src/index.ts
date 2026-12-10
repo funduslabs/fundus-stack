@@ -29,6 +29,7 @@ export type {
 export { isLanguage, type Language, SUPPORTED_LANGUAGES } from "./languages.ts";
 export { PLATFORM_SLOTS, type PlatformSlot } from "./platformSlots.ts";
 export { useEvents, usePlatform } from "./PlatformContext.tsx";
+export { useRequestedAction } from "./useRequestedAction.ts";
 
 // The host side: only module-platform uses these. They live in the root
 // entry because a host provides the shared singleton only when it imports it.
