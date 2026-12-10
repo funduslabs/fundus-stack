@@ -40,10 +40,11 @@ Feature: Update a role
     And the response header "ETag" is "{etag}"
 
   Scenario: A permission the caller does not hold cannot be added
-    Given the request header "If-Match" is "{etag}"
+    Given the organization "acme" has a license for "notes"
+    And the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "roles", "id": "{Leads.id}", "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "platform.manage_licenses" } ] } } } }
+      { "data": { "type": "roles", "id": "{Leads.id}", "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "notes.use" } ] } } } }
       """
     When "carol" sends PATCH "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
     Then the response status is 403

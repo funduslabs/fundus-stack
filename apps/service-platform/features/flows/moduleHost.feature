@@ -13,13 +13,12 @@ Feature: The host loads the products a user may use
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the member "carol"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
   Scenario: A licensed user with the use permission sees the product and its pages
     When "bob" opens "/" of tenant "acme" in the browser
     Then the page shows the heading "Welcome, bob"
-    And the page shows "The products of acme you can use."
     And the page has the link "Notebooks" to "/notes/notebooks"
     And the page has the link "Open Notes" to "/notes"
     And the page has no link to "/notes/settings"

@@ -5,8 +5,8 @@ Feature: Get a product license
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
-    And "alice" acquired "wiki" in "acme"
+    And the organization "acme" has a trial license for "notes"
+    And the organization "acme" has a license for "wiki"
 
   Scenario: A member reads a license with its product
     When "bob" sends GET "/api/platform/v1/organization/licenses/{notes.license}?include=product" to tenant "acme"

@@ -29,7 +29,8 @@ Feature: Delete a role
     Then the response status is 404
 
   Scenario: A role with a permission the caller does not hold cannot be deleted
-    Given "alice" created the role "Buyers" with the permissions "platform.manage_licenses" in "acme"
+    Given the organization "acme" has a license for "notes"
+    And "alice" created the role "Buyers" with the permissions "notes.use" in "acme"
     And the request header "If-Match" is "*"
     When "carol" sends DELETE "/api/platform/v1/organization/roles/{Buyers.id}" to tenant "acme"
     Then the response status is 403

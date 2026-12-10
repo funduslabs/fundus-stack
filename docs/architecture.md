@@ -173,11 +173,13 @@ from `@funduslabs/config` and reads only its own section.
 
 - Tenants are logical: shared tables with a `tenant_id` column.
 - `single` mode (open-source default) creates one tenant and its admin on
-  install. `multi` mode allows tenant sign-up. Both are the same code.
+  install. In `multi` mode operators create tenants; there is no sign-up.
+  Both are the same code.
 - Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
   the tenant from the `Host` header.
-- Tenants acquire product licenses themselves; tenant admins decide who uses
-  a product through its `<namespace>.use` permission (ADR G-0012 §6.6, §12).
+- Only operators give, change and end product licenses; tenants never
+  acquire or cancel one themselves. Tenant admins decide who uses a licensed
+  product through its `<namespace>.use` permission (ADR G-0012 §6.6).
 
 ## Identity and requests
 

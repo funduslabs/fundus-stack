@@ -3,6 +3,7 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
 import { toProductPrincipalUpdates } from "../mappers/toProductPrincipalUpdates.ts";
+import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
 
 /**
@@ -44,6 +45,7 @@ async function writeChanged(
 ): Promise<void> {
   const schema = schemaOf(products);
   if (schema === context.registry.schema) return;
+  await deleteRetiredRelationships(context);
   await writeSchema(context, schema);
   const updates = toProductPrincipalUpdates(products);
   if (updates.length > 0) await writeRelationships(context, { updates });

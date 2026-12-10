@@ -8,7 +8,7 @@ Feature: Change, suspend or lift the suspension of a tenant's license
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a trial license for "notes"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}"
     And I remember the response header "ETag" as "etag"

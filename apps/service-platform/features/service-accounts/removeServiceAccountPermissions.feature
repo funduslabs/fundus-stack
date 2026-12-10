@@ -6,7 +6,8 @@ Feature: Take permissions from a service account
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the admin "carol"
-    And the organization "acme" has the service account "robot" with the permissions "platform.view_directory,platform.manage_licenses"
+    And the organization "acme" has a license for "notes"
+    And the organization "acme" has the service account "robot" with the permissions "platform.view_directory,notes.use"
 
   Scenario: An owner takes a permission from a service account
     Given "alice" subscribed the webhook receiver of tenant "acme" to "permission.unassigned"
@@ -23,7 +24,7 @@ Feature: Take permissions from a service account
   Scenario: A permission the caller does not hold cannot be taken
     Given the request body is:
       """
-      { "data": [ { "type": "permissions", "id": "platform.manage_licenses" } ] }
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
       """
     When "carol" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 403

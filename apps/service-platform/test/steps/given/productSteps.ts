@@ -1,25 +1,33 @@
 /**
- * @file `Given` steps of the registry: licenses an organization acquired,
+ * @file `Given` steps of the registry: licenses an operator gave an organization,
  * product credentials, the product JWT a product forwards, and failing
  * deliveries to a product.
  */
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { acquireThroughApi } from "../../support/registry/acquireThroughApi.ts";
 import { createProductCredentialThroughApi } from "../../support/registry/createProductCredentialThroughApi.ts";
+import { giveLicenseThroughApi } from "../../support/registry/giveLicenseThroughApi.ts";
 import { productWebhookPathOf } from "../../support/registry/productWebhookPathOf.ts";
 
 Given(
-  "{string} acquired {string} in {string}",
-  async function (this: PlatformWorld, principal: string, product: string, tenant: string) {
-    await acquireThroughApi(this, { principal, product, tenant });
+  "the organization {string} has a license for {string}",
+  async function (this: PlatformWorld, tenant: string, product: string) {
+    await giveLicenseThroughApi(this, { tenant, product });
   },
 );
 
 Given(
-  "{string} acquired {string} on the plan {string} in {string}",
-  async function (this: PlatformWorld, principal: string, product: string, plan: string, tenant: string) {
-    await acquireThroughApi(this, { principal, product, plan, tenant });
+  "the organization {string} has a trial license for {string}",
+  async function (this: PlatformWorld, tenant: string, product: string) {
+    const trialEndsAt = new Date(Date.now() + 14 * 86_400_000).toISOString();
+    await giveLicenseThroughApi(this, { tenant, product, trialEndsAt });
+  },
+);
+
+Given(
+  "the organization {string} has a license for {string} on the plan {string}",
+  async function (this: PlatformWorld, tenant: string, product: string, plan: string) {
+    await giveLicenseThroughApi(this, { tenant, product, plan });
   },
 );
 

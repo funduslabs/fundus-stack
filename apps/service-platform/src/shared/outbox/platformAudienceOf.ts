@@ -22,7 +22,7 @@ const ADMIN_PERMISSION_OF_NAMESPACE: Readonly<Record<string, TenantPermission>> 
   application: "platform.manage_applications",
   authorized_application: "platform.manage_applications",
   webhook_subscription: "platform.manage_webhooks",
-  license: "platform.manage_licenses",
+  license: "platform.manage_organization",
   organization: "platform.manage_organization",
   tenant: "platform.manage_organization",
 };

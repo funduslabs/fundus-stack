@@ -7,7 +7,7 @@ Feature: Get a product
     And the organization "acme" has the member "bob"
 
   Scenario: A member reads a product and its license
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a trial license for "notes"
     When "bob" sends GET "/api/platform/v1/organization/products/notes?include=license" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "notes"

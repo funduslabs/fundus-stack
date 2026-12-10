@@ -11,8 +11,8 @@ Feature: An MCP client acts as a user in a product
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" acquired "notes" in "acme"
-    And "alice" acquired "wiki" in "acme"
+    And the organization "acme" has a license for "notes"
+    And the organization "acme" has a license for "wiki"
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 

@@ -10,7 +10,7 @@ Feature: Admins forward events to their own endpoints in the console
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And the product "notes" holds a credential for "acme"
 
   Scenario: An owner subscribes the webhook receiver to a product's events, sees the delivery and redelivers it

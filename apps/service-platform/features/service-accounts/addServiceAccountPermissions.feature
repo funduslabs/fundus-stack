@@ -22,9 +22,10 @@ Feature: Give permissions to a service account
     Then the response lists 3 resources
 
   Scenario: A permission the caller does not hold cannot be given
-    Given the request body is:
+    Given the organization "acme" has a license for "notes"
+    And the request body is:
       """
-      { "data": [ { "type": "permissions", "id": "platform.manage_licenses" } ] }
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
       """
     When "carol" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 403
@@ -50,7 +51,7 @@ Feature: Give permissions to a service account
     Then the response status is 409
     And the response is the error "product_not_licensed"
     And the response matches the documented schema
-    Given "alice" acquired "notes" in "acme"
+    Given the organization "acme" has a license for "notes"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "notes.use" } ] }

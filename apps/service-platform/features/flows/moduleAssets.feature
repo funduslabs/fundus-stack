@@ -14,7 +14,7 @@ Feature: Module assets on the tenant origin
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the member "carol"
-    And "alice" acquired "notes" in "acme"
+    And the organization "acme" has a license for "notes"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
   Scenario: A user with the use permission gets a file of the accepted version
