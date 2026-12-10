@@ -156,6 +156,13 @@ async function expectAccessible() {
   expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 }
 
+/** Opens the table's filter menu and checks the option `name`. */
+async function pickFilter(name: string) {
+  fireEvent.keyDown(screen.getByRole("button", { name: "Filter" }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitemcheckbox", { name }));
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+}
+
 describe("users", () => {
   it("lists users and, for an admin, the invite button and pending invitations", async () => {
     const { received } = await renderPage({
@@ -206,7 +213,7 @@ describe("users", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name or email" }), {
       target: { value: "bo" },
     });
-    fireEvent.click(screen.getByRole("radio", { name: "Deactivated" }));
+    await pickFilter("Deactivated");
     await waitFor(() =>
       expect(
         received.some(

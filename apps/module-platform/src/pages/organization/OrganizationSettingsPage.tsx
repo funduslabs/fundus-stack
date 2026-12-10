@@ -121,7 +121,11 @@ function OrganizationSettingsForm({ organization }: { organization: ReadDocument
           {i18n.t("organization.readOnly")}
         </Alert>
       )}
-      <PageSection layout="split" title={i18n.t("organization.general")} description={attributes.host}>
+      <PageSection
+        layout="split"
+        title={i18n.t("organization.general")}
+        description={i18n.t("organization.generalDescription")}
+      >
         <div className="flex flex-col gap-5">
           <Field
             label={i18n.t("organization.name")}
@@ -134,6 +138,12 @@ function OrganizationSettingsForm({ organization }: { organization: ReadDocument
               maxLength={120}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
             />
+          </Field>
+          <Field
+            label={i18n.t("organization.address")}
+            description={i18n.t("organization.addressDescription")}
+          >
+            <Input value={attributes.host} readOnly />
           </Field>
           <Fieldset legend={i18n.t("organization.defaultLocale")}>
             <RadioGroup

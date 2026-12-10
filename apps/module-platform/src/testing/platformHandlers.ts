@@ -392,11 +392,10 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
           },
         };
       });
-      return list(
-        withLicenses,
-        request,
-        query.get("include") === "license" ? { included: licenses.items } : {},
-      );
+      return list(withLicenses, request, {
+        ...(query.get("include") === "license" ? { included: licenses.items } : {}),
+        meta: { salesEmail: "sales@example.com" },
+      });
     }),
     // Read-only: only operators give and change licenses.
     http.get(`${ORGANIZATION}/licenses`, ({ request }) => list(licenses.items, request)),

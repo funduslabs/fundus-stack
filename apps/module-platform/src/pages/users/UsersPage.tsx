@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   DataTable,
+  DataTableFilter,
   DataTableToolbar,
   type DataTableColumn,
   type DataTableSort,
@@ -15,8 +16,7 @@ import {
   Input,
   Page,
   PageHeader,
-  SegmentedControl,
-  SegmentedControlItem,
+  StatusIndicator,
   TableCellText,
 } from "@funduslabs/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -30,14 +30,14 @@ import { InviteUserDialog } from "./InviteUserDialog.tsx";
 import { userStatusTone } from "./userStatusTone.ts";
 
 /** Statuses the list can be filtered by. */
-type StatusFilter = "all" | "active" | "deactivated";
+const STATUSES = ["active", "deactivated"] as const;
 
 /** Columns the platform sorts users by (`sort` of `GET /organization/users`). */
 const SORTABLE = new Set(["displayName", "email", "lastSignInAt"]);
 
 /**
  * The users of the organisation (`platform.view_directory`): search, a
- * status filter, sorting on the server and one more page at a time. With
+ * status filter, whether they sign in with an authenticator app, sorting on the server and one more page at a time. With
  * `platform.manage_users` also the invite button and the pending
  * invitations. Whatever the API does not answer is not shown.
  */
@@ -45,14 +45,14 @@ export function UsersPage() {
   const { i18n, session } = useHost();
   const canManage = session.permissions.includes("platform.manage_users");
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<StatusFilter>("all");
+  const [statuses, setStatuses] = useState<string[]>([]);
   const [sort, setSort] = useState<DataTableSort | null>({ columnId: "displayName", direction: "asc" });
   const navigate = useNavigate();
   const search = useDeferredValue(query.trim());
   const users = useUsers({
     filter: {
       ...(search.length >= 2 ? { search } : {}),
-      ...(status === "all" ? {} : { status: [status] }),
+      ...(statuses.length === 0 ? {} : { status: statuses as (typeof STATUSES)[number][] }),
     },
     ...(sort === null ? {} : { sort: `${sort.direction === "desc" ? "-" : ""}${sort.columnId}` }),
   });
@@ -86,11 +86,7 @@ export function UsersPage() {
     {
       id: "mfa",
       header: i18n.t("users.mfa"),
-      cell: (user) => (
-        <span className="text-fg-muted">
-          {i18n.t(user.mfaEnabled === true ? "users.mfaOn" : "users.mfaOff")}
-        </span>
-      ),
+      cell: (user) => <MfaStatus enabled={user.mfaEnabled === true} />,
     },
     {
       id: "lastSignInAt",
@@ -122,29 +118,32 @@ export function UsersPage() {
       <DataTableToolbar
         search={
           <Input
-            size="sm"
             type="search"
             leading={<Search />}
             placeholder={i18n.t("users.search")}
             aria-label={i18n.t("users.search")}
-            className="w-64"
+            className="w-full sm:w-sm"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         }
       >
-        <SegmentedControl
-          aria-label={i18n.t("users.filterStatus")}
-          size="sm"
-          value={status}
-          onValueChange={(value) => setStatus(value as StatusFilter)}
-        >
-          <SegmentedControlItem value="all">{i18n.t("users.statuses.all")}</SegmentedControlItem>
-          <SegmentedControlItem value="active">{i18n.t("users.statuses.active")}</SegmentedControlItem>
-          <SegmentedControlItem value="deactivated">
-            {i18n.t("users.statuses.deactivated")}
-          </SegmentedControlItem>
-        </SegmentedControl>
+        <DataTableFilter
+          groups={[
+            {
+              id: "status",
+              label: i18n.t("users.status"),
+              options: STATUSES.map((value) => ({ value, label: i18n.t(`users.statuses.${value}`) })),
+              value: statuses,
+              onValueChange: setStatuses,
+            },
+          ]}
+          labels={{
+            trigger: i18n.t("filters.trigger"),
+            clear: i18n.t("filters.clear"),
+            remove: (group) => i18n.t("filters.remove", { group }),
+          }}
+        />
       </DataTableToolbar>
       <Card>
         {users.isError && rows.length === 0 ? (
@@ -192,5 +191,19 @@ export function UsersPage() {
       </Card>
       {canManage && <InvitationsSection />}
     </Page>
+  );
+}
+
+/** Whether a user signs in with an authenticator app as well as the email code. */
+export function MfaStatus({ enabled }: { enabled: boolean }) {
+  const { i18n } = useHost();
+  return (
+    <StatusIndicator
+      tone={enabled ? "success" : "neutral"}
+      size="sm"
+      className={enabled ? undefined : "text-fg-muted"}
+    >
+      {i18n.t(enabled ? "users.mfaOn" : "users.mfaOff")}
+    </StatusIndicator>
   );
 }

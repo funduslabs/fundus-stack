@@ -14,7 +14,7 @@ Feature: Licenses and applications on the organisation screens of the host
     When "alice" opens "/organization/products" of tenant "acme" in the browser
     Then the page shows the heading "Products and licenses"
     And the page has the link "Products and licenses" to "/organization/products"
-    And the page shows "Only the operator of this installation gives, changes and ends licenses."
+    And the page shows "Only the operator of this installation can grant or change a license."
     And the page shows "Trial"
     And the page has no control "Acquire Notes"
     And the page has no control "Cancel the license of Notes"
@@ -45,7 +45,7 @@ Feature: Licenses and applications on the organisation screens of the host
     Given the organization "acme" has the member "bob"
     And the application "mcp" is registered in "acme"
     When "bob" opens "/organization/products" of tenant "acme" in the browser
-    Then the page shows "Only the operator of this installation gives, changes and ends licenses."
+    Then the page shows "Only the operator of this installation can grant or change a license."
     And the page has no link to "/organization/products"
     When "bob" opens "/organization/applications" of tenant "acme" in the browser
     Then the page shows "You may not manage applications"
