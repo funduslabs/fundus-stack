@@ -154,6 +154,8 @@ export const platformConfigSchema = z
       .object({
         /** Days a tenant's product data is kept after its license expired (`dataRetainedUntil`). */
         dataRetentionDays: z.number().int().nonnegative().default(90),
+        /** Where organizations ask for a license or a change of one; the console offers to write to it. Unset: no such offer. */
+        salesEmail: z.email().optional(),
       })
       .prefault({}),
     /** Limits of passwordless sign-in. */

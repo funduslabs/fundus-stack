@@ -10,5 +10,5 @@ export const productsListDocumentSchema = z.object({
   data: z.array(productsSchema),
   included: z.array(z.record(z.string(), z.unknown())).optional(),
   links: listLinksSchema.optional(),
-  meta: listMetaSchema.optional(),
+  meta: listMetaSchema.extend({ salesEmail: z.email().optional() }).optional(),
 });
