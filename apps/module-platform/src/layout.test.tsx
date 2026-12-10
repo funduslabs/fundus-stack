@@ -5,7 +5,7 @@ import * as routeStories from "./routes.stories.tsx";
 
 afterEach(cleanup);
 
-const { Home, OrganizationSettings } = composeStories(routeStories);
+const { Home, HomeAsMember, OrganizationSettings } = composeStories(routeStories);
 
 /** Boots the console of a route story and waits for its page. */
 async function boot(Story: typeof Home, heading: string) {
@@ -21,28 +21,27 @@ function sidebarLinks(): string[] {
     .map((link) => link.textContent ?? "");
 }
 
-/** Opens the product switcher in the top bar. */
-function openSwitcher() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "Switch product" }), {
+/** Opens a menu of the top bar by its button's name; the menu has the same name. */
+function openMenu(name: string) {
+  fireEvent.pointerDown(within(screen.getByRole("banner")).getByRole("button", { name }), {
     button: 0,
     ctrlKey: false,
   });
-  return screen.getByRole("menu", { name: "Switch product" });
+  return screen.getByRole("menu", { name });
 }
 
-describe("the organization's pages", () => {
-  it("are in the product switcher, not in the sidebar, outside the organization", async () => {
+/** The texts of a menu's items. */
+function itemsOf(menu: HTMLElement): string[] {
+  return within(menu)
+    .getAllByRole("menuitem")
+    .map((item) => item.textContent ?? "");
+}
+
+describe("the top bar", () => {
+  it("has an organization menu with the organization's pages and a product switcher with the products", async () => {
     await boot(Home, "Welcome, Ada");
     expect(sidebarLinks()).toEqual(["Home", "Notebooks"]);
-    const menu = openSwitcher();
-    expect(
-      within(menu)
-        .getAllByRole("menuitem")
-        .map((item) => item.textContent),
-    ).toEqual([
-      "Home",
-      "LegacyUnavailable",
-      "Notes",
+    expect(itemsOf(openMenu("Organization Acme"))).toEqual([
       "Users",
       "Teams",
       "Roles",
@@ -53,14 +52,21 @@ describe("the organization's pages", () => {
       "Applications",
       "Webhooks",
     ]);
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(itemsOf(openMenu("Switch product"))).toEqual(["Home", "LegacyUnavailable", "Notes"]);
   });
 
-  it("are in the sidebar inside the organization, which the switcher names", async () => {
+  it("offers a member only the organization's pages they may see", async () => {
+    await boot(HomeAsMember, "Welcome, Bob");
+    expect(itemsOf(openMenu("Organization Acme"))).toEqual(["Users", "Teams"]);
+  });
+
+  it("shows the organization's pages in the sidebar inside the organization, which the switcher names", async () => {
     await boot(OrganizationSettings, "Organization settings");
     expect(sidebarLinks()).toContain("Organization settings");
     expect(sidebarLinks()).toContain("Users");
     expect(
       within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
-    ).toContain("Organization");
+    ).toBe("Organization");
   });
 });

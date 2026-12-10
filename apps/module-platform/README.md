@@ -31,9 +31,9 @@ the same image `fundus-platform`.
 3. **Layout.** `AppShell` of `@funduslabs/ui`: a sidebar with the host's
    own pages and one group per product with the navigation of its manifest
    (icons of the `@funduslabs/ui` icon set), plus the organization's pages
-   below `/organization` only, and the bar across the top: the product
-   switcher (tenant and current product or the organization; its menu also
-   lists the organization's pages) on the left, the command
+   below `/organization` only, and the bar across the top: the
+   organization menu (the tenant, with the organization's pages) and the
+   product switcher (the current product or "Home") on the left, the command
    menu in the middle, the user's avatar with applications and sign-out on
    the right. English and German (i18next, the user's `locale`, else
    the browser's).
@@ -209,7 +209,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/host/`         | `HostConsole` (the providers and router of a booted host), host context and helpers          |
 | `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                   |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages                                 |
-| `src/layout/`       | Shell, sidebar, product switcher, user menu                                                  |
+| `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                               |
 | `src/commands/`     | The command menu: its groups, the platform's actions and searches                            |
 | `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                     |
 | `src/pages/`        | Home, sign-in, consent, invitation, my applications, organisation screens, not found, errors |

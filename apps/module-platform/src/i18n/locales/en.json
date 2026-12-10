@@ -10,6 +10,7 @@
     "userMenu": "Account of {{name}}",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {{name}}",
+    "organizationMenu": "Organization {{name}}",
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "productsAndLicenses": "Products and licenses",

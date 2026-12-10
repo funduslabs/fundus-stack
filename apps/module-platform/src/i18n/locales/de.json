@@ -10,6 +10,7 @@
     "userMenu": "Konto von {{name}}",
     "signOut": "Abmelden",
     "signedInAs": "Angemeldet als {{name}}",
+    "organizationMenu": "Organisation {{name}}",
     "organization": "Organisation",
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
     "productsAndLicenses": "Produkte und Lizenzen",
