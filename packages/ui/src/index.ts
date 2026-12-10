@@ -54,6 +54,19 @@ export {
   CommandShortcut,
 } from "./components/Command.tsx";
 export {
+  CommandMenu,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+  type CommandMenuLabels,
+  type CommandMenuProps,
+} from "./components/CommandMenu.tsx";
+export {
+  commandMenuShortcutKeys,
+  CommandMenuTrigger,
+  type CommandMenuTriggerProps,
+  useCommandMenuShortcut,
+} from "./components/CommandMenuTrigger.tsx";
+export {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
