@@ -4,7 +4,7 @@ import { useHost } from "../host/HostContext.tsx";
 import { useCommandGroups } from "./useCommandGroups.ts";
 
 /**
- * The console's command menu and the header button that opens it; ⌘K or
+ * The console's command menu and the search button in the top bar that opens it; ⌘K or
  * Ctrl+K opens and closes it anywhere in the console. It goes to every page
  * of the sidebar, opens users, teams, roles, service accounts, applications
  * and webhooks the platform finds, and runs the platform's actions and the
@@ -19,7 +19,11 @@ export function HostCommandMenu() {
   const handleClick = () => setOpen(true);
   return (
     <>
-      <CommandMenuTrigger label={i18n.t("commandMenu.open")} className="ml-auto" onClick={handleClick} />
+      <CommandMenuTrigger
+        label={i18n.t("commandMenu.open")}
+        className="w-full sm:w-full"
+        onClick={handleClick}
+      />
       <CommandMenu
         open={open}
         onOpenChange={setOpen}

@@ -31,7 +31,8 @@ the same image `fundus-platform`.
 3. **Layout.** `AppShell` of `@funduslabs/ui`: the product switcher with the
    tenant's name, the host's own pages, one sidebar group per product with
    the navigation of its manifest (icons of the `@funduslabs/ui` icon set),
-   the user menu with sign-out, and the header with tenant and product and
+   the user menu with sign-out, and the bar across the top with tenant and
+   product and, in its middle,
    the command menu. English and German (i18next, the user's `locale`, else
    the browser's).
 4. **`usePlatform()`.** Each product's routes and slot fills get the
@@ -166,7 +167,7 @@ Pages of the host below `/organization/` (ADR G-0012 §6.6), in
 
 ## Command menu
 
-The search button in the header, or ⌘K or Ctrl+K anywhere in the console,
+The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
 opens the command menu (`CommandMenu` of `@funduslabs/ui`, wired in
 [`src/commands/`](./src/commands/)). It offers, filtered by what the user
 types and by the permissions that show each entry:

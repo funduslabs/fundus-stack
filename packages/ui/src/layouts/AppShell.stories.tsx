@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Inbox, LayoutDashboard, Server, Settings, Shield } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "../components/Breadcrumb.tsx";
 import { Button } from "../components/Button.tsx";
+import { CommandMenuTrigger } from "../components/CommandMenuTrigger.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
-import { AppShell, AppShellBody, AppShellHeader } from "./AppShell.tsx";
+import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./AppShell.tsx";
 import { Page, PageHeader } from "./Page.tsx";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem } from "./Sidebar.tsx";
 
@@ -87,5 +88,33 @@ export const Default: Story = {
 
 export const Mobile: Story = {
   ...Default,
+  globals: { viewport: { value: "mobile1" } },
+};
+
+const page = (
+  <AppShellBody>
+    <Page>
+      <PageHeader title="Overview" description="What is happening across your tenants." />
+    </Page>
+  </AppShellBody>
+);
+
+/** A bar across the whole window: the app's name on the left, the search in the middle. */
+export const WithTopBar: Story = {
+  args: {
+    sidebar,
+    topBar: (
+      <AppShellTopBar
+        start={<span className="truncate px-1 text-base text-fg-muted">Acme Corp</span>}
+        center={<CommandMenuTrigger label="Search or run a command" className="w-full sm:w-full" />}
+        end={<Button size="sm">Help</Button>}
+      />
+    ),
+    children: page,
+  },
+};
+
+export const WithTopBarOnMobile: Story = {
+  ...WithTopBar,
   globals: { viewport: { value: "mobile1" } },
 };
