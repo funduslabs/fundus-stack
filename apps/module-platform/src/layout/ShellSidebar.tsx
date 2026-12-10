@@ -1,11 +1,4 @@
-import {
-  NavigationIcon,
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-} from "@funduslabs/ui";
+import { NavigationIcon, Sidebar, SidebarContent, SidebarGroup, SidebarItem } from "@funduslabs/ui";
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import type { HostNavigationEntry } from "../bootstrap/interfaces.ts";
@@ -13,11 +6,9 @@ import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import type { HostPageGroup } from "../router/hostPages.tsx";
 import { isActivePath } from "./useCurrentProduct.ts";
-import { ProductSwitcher } from "./ProductSwitcher.tsx";
 
 /**
- * The sidebar: the product switcher with the tenant's name, the host's
- * own pages, one group per loaded product with the navigation of its
+ * The sidebar: the host's own pages, one group per loaded product with the navigation of its
  * manifest (only the entries the platform says the user may see).
  */
 export function ShellSidebar() {
@@ -27,9 +18,6 @@ export function ShellSidebar() {
   const organization = pagesOf("organization");
   return (
     <Sidebar>
-      <SidebarHeader>
-        <ProductSwitcher />
-      </SidebarHeader>
       <SidebarContent aria-label={i18n.t("shell.mainNavigation")}>
         <SidebarGroup>
           {pagesOf("main").map((entry) => (
