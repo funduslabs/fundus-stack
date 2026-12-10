@@ -40,7 +40,7 @@ function itemsOf(menu: HTMLElement): string[] {
 describe("the top bar", () => {
   it("has an organization menu with the organization's pages and a product switcher with the products", async () => {
     await boot(Home, "Welcome, Ada");
-    expect(sidebarLinks()).toEqual(["Home", "Notebooks"]);
+    expect(sidebarLinks()).toEqual(["Home"]);
     expect(itemsOf(openMenu("Organization Acme"))).toEqual([
       "Users",
       "Teams",
@@ -61,12 +61,36 @@ describe("the top bar", () => {
     expect(itemsOf(openMenu("Organization Acme"))).toEqual(["Users", "Teams"]);
   });
 
-  it("shows the organization's pages in the sidebar inside the organization, which the switcher names", async () => {
+  it("shows, inside the organization, a way back and only the organization's pages, and the switcher names it", async () => {
     await boot(OrganizationSettings, "Organization settings");
-    expect(sidebarLinks()).toContain("Organization settings");
-    expect(sidebarLinks()).toContain("Users");
+    expect(sidebarLinks()).toEqual([
+      "Back to Home",
+      "Users",
+      "Teams",
+      "Roles",
+      "Permissions",
+      "Service accounts",
+      "Organization settings",
+      "Products and licenses",
+      "Applications",
+      "Webhooks",
+    ]);
     expect(
       within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
     ).toBe("Organization");
+  });
+
+  it("leads back from the organization to the product the user came from", async () => {
+    await boot(Home, "Welcome, Ada");
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Home" }),
+    );
+    expect(itemsOf(openMenu("Switch product"))).toContain("Notes");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Notes" }));
+    await screen.findByRole("link", { name: "Notebooks" });
+    expect(sidebarLinks()).toEqual(["Notebooks"]);
+    fireEvent.click(within(openMenu("Organization Acme")).getByRole("menuitem", { name: "Teams" }));
+    const back = await screen.findByRole("link", { name: "Back to Notes" });
+    expect(back.getAttribute("href")).toBe("/notes");
   });
 });

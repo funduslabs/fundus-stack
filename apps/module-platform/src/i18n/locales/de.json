@@ -3,6 +3,7 @@
     "mainNavigation": "Hauptnavigation",
     "navigation": "Navigation",
     "openNavigation": "Navigation öffnen",
+    "backTo": "Zurück zu {{name}}",
     "home": "Start",
     "switchProduct": "Produkt wechseln",
     "products": "Produkte",

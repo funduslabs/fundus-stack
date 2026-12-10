@@ -1,59 +1,79 @@
 import { NavigationIcon, Sidebar, SidebarContent, SidebarGroup, SidebarItem } from "@funduslabs/ui";
 import { Link, useLocation } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import { ArrowLeft } from "lucide-react";
+import { type ReactElement, useState } from "react";
 import type { HostNavigationEntry } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf } from "../router/hostNavigationOf.ts";
 import type { HostPageGroup } from "../router/hostPages.tsx";
-import { isActivePath, ORGANIZATION_PATH } from "./useCurrentProduct.ts";
+import { isActivePath, ORGANIZATION_PATH, useCurrentProduct } from "./useCurrentProduct.ts";
 
 /**
- * The sidebar: the host's own pages, one group per loaded product with the navigation of its
- * manifest (only the entries the platform says the user may see), and,
- * below `/organization`, the organization's pages.
+ * The sidebar, for what the top bar has selected: on a product's pages that
+ * product's navigation (only the entries the platform says the user may
+ * see), in the organization's area a link back to where the user came from
+ * and the organization's pages, elsewhere the host's main pages.
  */
 export function ShellSidebar() {
-  const { i18n, loaded, session } = useHost();
+  const { i18n, session } = useHost();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const pagesOf = (group: HostPageGroup) => hostNavigationOf(group, session.permissions);
-  // The organization's pages only inside its area; elsewhere the product switcher offers them.
-  const organization = isActivePath(pathname, ORGANIZATION_PATH) ? pagesOf("organization") : [];
+  const current = useCurrentProduct();
+  const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
+  const back = useLastPathOutsideOrganization(pathname, isOrganization);
+  const pagesOf = (group: HostPageGroup) =>
+    hostNavigationOf(group, session.permissions).map((entry) => (
+      <NavigationItem
+        key={entry.id}
+        path={entry.path}
+        icon={entry.icon}
+        label={entry.label(i18n)}
+        active={isActivePath(pathname, entry.path)}
+      />
+    ));
   return (
     <Sidebar>
       <SidebarContent aria-label={i18n.t("shell.mainNavigation")}>
-        <SidebarGroup>
-          {pagesOf("main").map((entry) => (
-            <NavigationItem
-              key={entry.id}
-              path={entry.path}
-              icon={entry.icon}
-              label={entry.label(i18n)}
-              active={isActivePath(pathname, entry.path)}
-            />
-          ))}
-        </SidebarGroup>
-        {loaded.map(({ product }) =>
-          product.navigation.length === 0 ? null : (
-            <SidebarGroup key={product.slug} label={i18n.pick(product.name)} data-product={product.slug}>
-              {product.navigation.flatMap((entry) => navigationItemsOf(entry, pathname, i18n.pick))}
+        {isOrganization ? (
+          <>
+            <SidebarGroup>
+              <BackItem path={back} />
             </SidebarGroup>
-          ),
-        )}
-        {organization.length > 0 && (
-          <SidebarGroup label={i18n.t("shell.organization")}>
-            {organization.map((entry) => (
-              <NavigationItem
-                key={entry.id}
-                path={entry.path}
-                icon={entry.icon}
-                label={entry.label(i18n)}
-                active={isActivePath(pathname, entry.path)}
-              />
-            ))}
+            <SidebarGroup label={i18n.t("shell.organization")}>{pagesOf("organization")}</SidebarGroup>
+          </>
+        ) : current === undefined ? (
+          <SidebarGroup>{pagesOf("main")}</SidebarGroup>
+        ) : (
+          <SidebarGroup label={i18n.pick(current.name)} data-product={current.slug}>
+            {current.navigation.flatMap((entry) => navigationItemsOf(entry, pathname, i18n.pick))}
           </SidebarGroup>
         )}
       </SidebarContent>
     </Sidebar>
+  );
+}
+
+/**
+ * The last path the user was on outside the organization's area, `/` if
+ * none: where the sidebar's back link leads. Kept while the shell stays
+ * mounted.
+ */
+function useLastPathOutsideOrganization(pathname: string, isOrganization: boolean): string {
+  const [last, setLast] = useState(isOrganization ? "/" : pathname);
+  // Updated while rendering, so the link is right on the first page inside the organization.
+  if (!isOrganization && last !== pathname) setLast(pathname);
+  return last;
+}
+
+/** "Back to Notes" or "Back to Home": leaves the organization's area for `path`. */
+function BackItem({ path }: { path: string }) {
+  const { i18n, loaded, unavailable } = useHost();
+  const slug = path.split("/")[1];
+  const product = [...loaded, ...unavailable].find((entry) => entry.product.slug === slug)?.product;
+  const name = product ? i18n.pick(product.name) : i18n.t("shell.home");
+  return (
+    <SidebarItem asChild icon={<ArrowLeft />}>
+      <Link to={path}>{i18n.t("shell.backTo", { name })}</Link>
+    </SidebarItem>
   );
 }
 

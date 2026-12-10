@@ -217,7 +217,7 @@ describe("loading products", () => {
 });
 
 describe("the layout", () => {
-  it("shows the tenant, the user, the home page and the navigation of the manifests", async () => {
+  it("shows the tenant, the user and, on the home page, the host's main pages", async () => {
     await renderHost({ products: [notes, product("legacy", { status: "incompatible", module: null })] });
     expect(screen.getByTestId("tenant-name").textContent).toBe("Acme");
     expect(within(screen.getByRole("banner")).getByRole("button", { name: "Account of Ada" })).toBeTruthy();
@@ -226,11 +226,7 @@ describe("the layout", () => {
     const links = within(navigation)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
-    expect(links).toEqual([
-      ["Home", "/"],
-      ["Notebooks", "/notes/notebooks"],
-      ["Shared", "/notes/shared"],
-    ]);
+    expect(links).toEqual([["Home", "/"]]);
     const cards = screen.getByRole("list", { name: "Products" });
     expect(within(cards).getByRole("link", { name: "Open Notes" }).getAttribute("href")).toBe("/notes");
     expect(within(cards).getByText("Unavailable")).toBeTruthy();
@@ -243,11 +239,26 @@ describe("the layout", () => {
     expect(current.getAttribute("aria-current")).toBe("page");
   });
 
+  it("shows only the navigation of the product the user is in", async () => {
+    await renderHost({ products: [notes], path: "/notes/notebooks" });
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const links = within(navigation)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Notebooks", "/notes/notebooks"],
+      ["Shared", "/notes/shared"],
+    ]);
+  });
+
   it("speaks German", async () => {
     await renderHost({ products: [notes], language: "de" });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Willkommen, Ada");
-    expect(screen.getByRole("link", { name: "Notizbücher" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
     expect(await screen.findByText("Neueste Notizen")).toBeTruthy();
+    cleanup();
+    await renderHost({ products: [notes], language: "de", path: "/notes/notebooks" });
+    expect(screen.getByRole("link", { name: "Notizbücher" })).toBeTruthy();
   });
 
   it("says a product is unavailable instead of loading it", async () => {

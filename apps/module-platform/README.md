@@ -28,10 +28,11 @@ the same image `fundus-platform`.
    match), `unreachable`, or whose remote fails to load is shown as
    unavailable; it never stops the others. Products the user may not use
    are never loaded and their paths are not found.
-3. **Layout.** `AppShell` of `@funduslabs/ui`: a sidebar with the host's
-   own pages and one group per product with the navigation of its manifest
-   (icons of the `@funduslabs/ui` icon set), plus the organization's pages
-   below `/organization` only, and the bar across the top: the
+3. **Layout.** `AppShell` of `@funduslabs/ui`: a sidebar for what the top
+   bar has selected (on a product's pages its manifest's navigation, with
+   icons of the `@funduslabs/ui` icon set; below `/organization` a link back
+   to where the user came from and the organization's pages; elsewhere the
+   host's main pages), and the bar across the top: the
    organization menu (the tenant, with the organization's pages) and the
    product switcher (the current product or "Home") on the left, the command
    menu in the middle, the user's avatar with applications and sign-out on
