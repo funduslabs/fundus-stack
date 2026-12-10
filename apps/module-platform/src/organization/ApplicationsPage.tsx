@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   DataTable,
+  DataTableFilter,
   DataTableToolbar,
   type DataTableColumn,
   type DataTableSort,
@@ -14,8 +15,6 @@ import {
   Input,
   Page,
   PageHeader,
-  SegmentedControl,
-  SegmentedControlItem,
   toast,
 } from "@funduslabs/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,7 +33,8 @@ type ApplicationAttributes = Omit<Application, "id">;
 /** The permission to see, block and unblock the organization's OAuth applications (ADR G-0012 §7.4). */
 export const MANAGE_APPLICATIONS = "platform.manage_applications";
 
-type StatusView = "all" | "active" | "blocked";
+/** Statuses the list can be filtered by. */
+const STATUSES = ["active", "blocked"] as const;
 
 /** Columns the platform sorts by (`sort` of `GET /organization/applications`). */
 const SORTABLE = new Set(["clientName", "registeredAt", "lastUsedAt"]);
@@ -70,7 +70,7 @@ function ApplicationsTable() {
   const { i18n, fetch } = useHost();
   const { tenantId, principalId } = usePlatformClient();
   const queryClient = useQueryClient();
-  const [view, setView] = useState<StatusView>("all");
+  const [statuses, setStatuses] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   useRequestedSearch(setSearch);
   const query = useDebounced(search.trim(), 300);
@@ -78,7 +78,7 @@ function ApplicationsTable() {
   const [confirmation, setConfirmation] = useState<Confirmation>();
   const latestAction = useRef(0);
   const filter: ApplicationFilter = {
-    ...(view === "all" ? {} : { status: [view] }),
+    ...(statuses.length === 0 ? {} : { status: statuses as (typeof STATUSES)[number][] }),
     // The platform searches from two characters on.
     ...(query.length >= 2 ? { search: query } : {}),
   };
@@ -88,7 +88,7 @@ function ApplicationsTable() {
     ...(sort === null ? {} : { sort: `${sort.direction === "desc" ? "-" : ""}${sort.columnId}` }),
   });
   const rows = applications.data?.pages.flatMap((page) => page.items) ?? [];
-  const filtered = view !== "all" || query.length >= 2;
+  const filtered = statuses.length > 0 || query.length >= 2;
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: platformQueryKey({ tenantId, principalId }, "applications") });
@@ -245,29 +245,34 @@ function ApplicationsTable() {
       <DataTableToolbar
         search={
           <Input
-            size="sm"
             type="search"
             leading={<Search />}
             placeholder={i18n.t("applications.search")}
             // Focus goes here when a change removed the row whose button opened a question.
             data-return-focus
             aria-label={i18n.t("applications.search")}
-            className="w-56"
+            className="w-full sm:w-sm"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         }
       >
-        <SegmentedControl
-          aria-label={i18n.t("applications.filterLabel")}
-          size="sm"
-          value={view}
-          onValueChange={(value) => setView(value as StatusView)}
-        >
-          <SegmentedControlItem value="all">{i18n.t("applications.all")}</SegmentedControlItem>
-          <SegmentedControlItem value="active">{i18n.t("applications.active")}</SegmentedControlItem>
-          <SegmentedControlItem value="blocked">{i18n.t("applications.blocked")}</SegmentedControlItem>
-        </SegmentedControl>
+        <DataTableFilter
+          groups={[
+            {
+              id: "status",
+              label: i18n.t("applications.status"),
+              options: STATUSES.map((value) => ({ value, label: i18n.t(`applications.${value}`) })),
+              value: statuses,
+              onValueChange: setStatuses,
+            },
+          ]}
+          labels={{
+            trigger: i18n.t("filters.trigger"),
+            clear: i18n.t("filters.clear"),
+            remove: (group) => i18n.t("filters.remove", { group }),
+          }}
+        />
       </DataTableToolbar>
       <Card>
         <DataTable

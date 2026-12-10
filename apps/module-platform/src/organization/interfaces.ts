@@ -11,7 +11,16 @@ export interface OrganizationProduct {
   readonly slug: string;
   readonly name: Readonly<Record<string, string>>;
   readonly description: string;
+  /** Whether the platform can serve the product: `incompatible` versions and `unreachable` products cannot be loaded. */
+  readonly status: "available" | "incompatible" | "unreachable";
   readonly plans: readonly ProductPlan[];
   readonly defaultPlan: string | undefined;
   readonly license: License | undefined;
+}
+
+/** The products offered to the organization and where it asks for a license, if the installation says. */
+export interface OrganizationProducts {
+  readonly products: readonly OrganizationProduct[];
+  /** `licensing.salesEmail` of the installation. */
+  readonly salesEmail: string | undefined;
 }

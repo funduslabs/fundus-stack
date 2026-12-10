@@ -32,6 +32,8 @@ interface StoredApplication {
 
 interface FakePlatformInput {
   licenses?: StoredLicense[];
+  /** `meta.salesEmail` of the products. */
+  salesEmail?: string;
   applications?: StoredApplication[];
   /** Applications per page, with `links.next`; all in one page by default. */
   applicationPageSize?: number;
@@ -72,6 +74,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
       attributes: {
         name: "Notes",
         description: "",
+        status: "incompatible",
         plans: [{ id: "basic", name: "Basic" }],
         defaultPlan: "basic",
       },
@@ -122,6 +125,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
         }),
         included: licenses.map(licenseResource),
         links: { next: null },
+        ...(input.salesEmail === undefined ? {} : { meta: { salesEmail: input.salesEmail } }),
       });
     }
     const item = (records: (StoredLicense | StoredApplication)[], prefix: string) =>
@@ -214,6 +218,13 @@ async function renderPage(
 const gatewayCard = () =>
   screen.getByText("MCP Gateway", { selector: "h2" }).closest("[data-product]") as HTMLElement;
 
+/** Opens the table's filter menu and checks the option `name`. */
+async function pickFilter(name: string) {
+  fireEvent.keyDown(screen.getByRole("button", { name: "Filter" }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitemcheckbox", { name }));
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+}
+
 describe("products and licenses", () => {
   it("lists the products with their licenses, seats and limits", async () => {
     await renderPage(
@@ -262,10 +273,32 @@ describe("products and licenses", () => {
     await renderPage("/organization/products", platform);
     await screen.findByText("MCP Gateway", { selector: "h2" });
     expect(
-      screen.getByText(/Only the operator of this installation gives, changes and ends licenses/u),
+      screen.getByText(/Only the operator of this installation can grant or change a license/u),
     ).toBeTruthy();
     expect(within(screen.getByRole("list", { name: "Products" })).queryAllByRole("button")).toEqual([]);
     expect(platform.changes).toEqual([]);
+  });
+
+  it("warns about products the console cannot load", async () => {
+    await renderPage("/organization/products", fakePlatform());
+    const notes = within(
+      (await screen.findByText("Notes", { selector: "h2" })).closest("[data-product]") as HTMLElement,
+    );
+    expect(notes.getByText("This product cannot be loaded")).toBeTruthy();
+    expect(notes.getByText(/does not support the installed version/u)).toBeTruthy();
+    expect(within(gatewayCard()).queryByText("This product cannot be loaded")).toBeNull();
+  });
+
+  it("offers to write to sales only when the installation names an address", async () => {
+    await renderPage("/organization/products", fakePlatform({ salesEmail: "sales@example.com" }));
+    await screen.findByText("MCP Gateway", { selector: "h2" });
+    expect(screen.getByRole("link", { name: "Contact sales" }).getAttribute("href")).toBe(
+      "mailto:sales@example.com",
+    );
+    cleanup();
+    await renderPage("/organization/products", fakePlatform());
+    await screen.findByText("MCP Gateway", { selector: "h2" });
+    expect(screen.queryByRole("link", { name: "Contact sales" })).toBeNull();
   });
 
   it("is only in the navigation of those who manage the organization", async () => {
@@ -280,7 +313,7 @@ describe("products and licenses", () => {
     await renderPage("/organization/products", fakePlatform(), { ...owner, language: "de" });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Produkte und Lizenzen");
     expect(await screen.findByText("MCP-Gateway", { selector: "h2" })).toBeTruthy();
-    expect(screen.getByText(/Nur der Betreiber dieser Installation vergibt/u)).toBeTruthy();
+    expect(screen.getByText(/Nur der Betreiber dieser Installation kann Lizenzen vergeben/u)).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {
@@ -418,7 +451,8 @@ describe("applications", () => {
     const native = structuredClone(mcpClient);
     native.attributes = { ...native.attributes, redirectUris: ["com.example.app:/oauth/callback"] };
     await renderPage("/organization/applications", fakePlatform({ applications: [native] }));
-    fireEvent.click(await screen.findByRole("radio", { name: "Active" }));
+    await screen.findByRole("button", { name: "Filter" });
+    await pickFilter("Active");
     const button = await screen.findByRole("button", { name: "Block Claude Desktop" });
     expect(screen.getByText("Redirects to com.example.app:")).toBeTruthy();
     button.focus();
@@ -445,7 +479,7 @@ describe("applications", () => {
     );
     await screen.findByText("Old client");
     expect(screen.getByText("Never")).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: "Blocked" }));
+    await pickFilter("Blocked");
     expect(await screen.findByText("Old client")).toBeTruthy();
     expect(screen.queryByText("Claude Desktop")).toBeNull();
   });

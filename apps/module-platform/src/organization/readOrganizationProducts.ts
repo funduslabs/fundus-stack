@@ -1,6 +1,6 @@
 import type { PlatformFetch } from "@funduslabs/module-sdk";
 import type { components, License } from "@funduslabs/platform-sdk";
-import type { OrganizationProduct } from "./interfaces.ts";
+import type { OrganizationProducts, OrganizationProduct } from "./interfaces.ts";
 
 type ProductsListDocument = components["schemas"]["ProductsListDocument"];
 type Licenses = components["schemas"]["Licenses"];
@@ -11,14 +11,16 @@ const FIRST_PAGE = "/api/platform/v1/organization/products?include=license&page[
 /**
  * Every product the installation offers the organization and the
  * organization's license of each (`GET /organization/products?include=license`):
- * one request per 100 products. Licenses are read by members of the
- * organization; changing them needs `platform.manage_licenses`.
+ * one request per 100 products, and where the organization asks for a
+ * license, when the installation names it. Licenses are read by members of
+ * the organization; only operators give and change them.
  */
 export async function readOrganizationProducts(
   fetch: PlatformFetch,
   signal?: AbortSignal,
-): Promise<OrganizationProduct[]> {
+): Promise<OrganizationProducts> {
   const products: OrganizationProduct[] = [];
+  let salesEmail: string | undefined;
   const read = new Set<string>();
   let next: string | null | undefined = FIRST_PAGE;
   // A link already read would loop forever; the platform never repeats one.
@@ -29,6 +31,7 @@ export async function readOrganizationProducts(
       ...(signal === undefined ? {} : { signal }),
     });
     const page = (await response.json()) as ProductsListDocument;
+    salesEmail ??= page.meta?.salesEmail;
     const licenses = new Map(
       (page.included ?? []).flatMap((resource) => {
         const license = resource as Partial<Licenses>;
@@ -43,6 +46,7 @@ export async function readOrganizationProducts(
         slug: id,
         name: attributes.localizedName ?? { en: attributes.name ?? id },
         description: attributes.description ?? "",
+        status: attributes.status ?? "available",
         plans: attributes.plans ?? [],
         defaultPlan: attributes.defaultPlan,
         license: licenseId === undefined ? undefined : licenses.get(licenseId),
@@ -50,5 +54,5 @@ export async function readOrganizationProducts(
     }
     next = page.links?.next;
   }
-  return products;
+  return { products, salesEmail };
 }

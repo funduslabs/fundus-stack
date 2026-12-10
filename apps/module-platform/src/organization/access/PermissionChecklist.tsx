@@ -39,8 +39,10 @@ export function PermissionChecklist({
                 description={
                   <>
                     {permission.description}
-                    {permission.description ? " " : ""}
-                    <Code>{permission.id}</Code>
+                    {/* The id on its own line, clear of the text above. */}
+                    <span className={permission.description ? "mt-1.5 block" : "block"}>
+                      <Code>{permission.id}</Code>
+                    </span>
                   </>
                 }
                 disabled={disabled || isLocked}

@@ -4,11 +4,13 @@ import {
   type BadgeProps,
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   DescriptionList,
   type DescriptionListItem,
   Progress,
 } from "@funduslabs/ui";
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useHost } from "../host/HostContext.tsx";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
@@ -27,16 +29,23 @@ const statusTone: Readonly<Record<LicenseStatus | "none", NonNullable<BadgeProps
 
 /**
  * A product and the organization's license of it: status, plan, dates,
- * seats used against the plan's limit and the other limits. Read-only:
- * operators give and change licenses.
+ * seats used against the plan's limit and the other limits, and a warning
+ * when the console cannot load the product. Read-only: operators give and
+ * change licenses.
  */
 export function ProductLicenseCard({ product }: { product: OrganizationProduct }) {
-  const { i18n } = useHost();
+  const { i18n, unavailable } = useHost();
   const { license } = product;
+  const loadProblem =
+    product.status === "available"
+      ? unavailable.some((entry) => entry.product.slug === product.slug)
+        ? "failed"
+        : undefined
+      : product.status;
   const status = license?.status ?? "none";
   const name = i18n.pick(product.name);
   return (
-    <Card className="flex h-full flex-col" data-product={product.slug}>
+    <Card notched className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader
         titleAs="h2"
         title={name}
@@ -52,16 +61,35 @@ export function ProductLicenseCard({ product }: { product: OrganizationProduct }
           </Badge>
         }
       />
-      <CardContent className="flex-1">
+      <CardContent className="flex flex-1 flex-col gap-4">
         {license === undefined ? (
           <p className="text-fg-muted">{i18n.t("licenses.noLicense")}</p>
         ) : (
           <DescriptionList items={detailsOf(product, license, i18n)} />
         )}
         {license?.status === "suspended" && (
-          <p className="mt-4 text-sm text-fg-muted">{i18n.t("licenses.suspendedDescription")}</p>
+          <p className="text-sm text-fg-muted">{i18n.t("licenses.suspendedDescription")}</p>
         )}
       </CardContent>
+      {loadProblem !== undefined && (
+        <CardFooter tone="warning" className="items-start gap-3">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <p className="font-medium">{i18n.t("licenses.cannotLoad.title")}</p>
+            <p className="text-fg-muted">
+              {/* What happened, and on its own line what can be done. */}
+              <span className="block">{i18n.t(`licenses.cannotLoad.${loadProblem}`)}</span>
+              <span className="block">
+                {i18n.t(
+                  loadProblem === "incompatible"
+                    ? "licenses.cannotLoad.updateHint"
+                    : "licenses.cannotLoad.retryHint",
+                )}
+              </span>
+            </p>
+          </div>
+        </CardFooter>
+      )}
     </Card>
   );
 }

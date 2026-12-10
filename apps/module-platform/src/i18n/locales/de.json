@@ -267,17 +267,15 @@
     "name": "Name",
     "status": "Status",
     "statuses": {
-      "all": "Alle",
       "active": "Aktiv",
       "deactivated": "Deaktiviert"
     },
-    "mfa": "Authenticator-App",
-    "mfaOn": "Eingerichtet",
-    "mfaOff": "Nicht eingerichtet",
+    "mfa": "Zweistufige Anmeldung",
+    "mfaOn": "Authenticator-App",
+    "mfaOff": "Nur E-Mail-Code",
     "lastSignIn": "Letzte Anmeldung",
     "hiddenTitle": "Kein Zugriff auf Benutzer",
     "hidden": "Bitten Sie eine Administratorin oder einen Administrator Ihrer Organisation um Zugriff auf das Verzeichnis.",
-    "filterStatus": "Nach Status filtern",
     "search": "Nach Name oder E-Mail suchen",
     "sortBy": "Nach {{column}} sortieren",
     "empty": "Keine Benutzer gefunden",
@@ -377,8 +375,11 @@
     "title": "Organisationseinstellungen",
     "readOnly": "Nur Administratoren der Organisation können diese Einstellungen ändern.",
     "general": "Allgemein",
+    "generalDescription": "Wie Ihre Organisation ihren Mitgliedern angezeigt wird und in welcher Sprache neue Mitglieder starten.",
     "name": "Name",
     "nameRequired": "Geben Sie einen Namen ein.",
+    "address": "Adresse",
+    "addressDescription": "Hier melden sich die Mitglieder an. Nur der Betreiber dieser Installation kann sie ändern.",
     "defaultLocale": "Standardsprache",
     "security": "Anmeldung",
     "securityDescription": "Gilt für alle, die sich mit einem E-Mail-Code anmelden.",
@@ -509,7 +510,8 @@
   },
   "licenses": {
     "title": "Produkte und Lizenzen",
-    "description": "Die Produkte, die Ihre Organisation nutzen darf. Nur der Betreiber dieser Installation vergibt, ändert und beendet Lizenzen.",
+    "description": "Die Produkte, die Ihrer Organisation zur Verfügung stehen, und die Lizenz für jedes davon. Nur der Betreiber dieser Installation kann Lizenzen vergeben oder ändern.",
+    "contactSales": "Vertrieb kontaktieren",
     "list": "Produkte",
     "loading": "Produkte werden geladen",
     "loadFailed": "Die Produkte konnten nicht gelesen werden.",
@@ -537,6 +539,14 @@
     "yes": "Ja",
     "no": "Nein",
     "suspendedDescription": "Der Betreiber dieser Installation hat die Lizenz gesperrt. Nur er kann die Sperre aufheben.",
+    "cannotLoad": {
+      "title": "Dieses Produkt kann nicht geladen werden",
+      "incompatible": "Diese Plattform unterstützt die installierte Version dieses Produkts nicht.",
+      "unreachable": "Die Plattform erreicht dieses Produkt gerade nicht.",
+      "failed": "Die Konsole konnte dieses Produkt nicht laden.",
+      "updateHint": "Der Betreiber dieser Installation kann es aktualisieren.",
+      "retryHint": "Versuchen Sie es später erneut oder wenden Sie sich an den Betreiber dieser Installation."
+    },
     "submitFailed": "Es kam keine Antwort, daher ist unklar, ob es geklappt hat. Versuchen Sie es erneut: Dieselbe Anfrage wird gesendet und nie doppelt ausgeführt."
   },
   "applications": {
@@ -550,8 +560,6 @@
     "actions": "Aktionen",
     "active": "Aktiv",
     "blocked": "Gesperrt",
-    "all": "Alle",
-    "filterLabel": "Anwendungen anzeigen",
     "search": "Nach Namen suchen",
     "sortBy": "Nach {{column}} sortieren",
     "loadMore": "Mehr anzeigen",
@@ -759,5 +767,10 @@
       "redeliverFailed": "Das Ereignis konnte nicht erneut zugestellt werden."
     },
     "never": "—"
+  },
+  "filters": {
+    "trigger": "Filter",
+    "clear": "Filter zurücksetzen",
+    "remove": "Filter {{group}} entfernen"
   }
 }

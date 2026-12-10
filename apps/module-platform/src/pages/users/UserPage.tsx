@@ -28,6 +28,7 @@ import { useScopedQueryKey } from "../../api/useScopedQueryKey.ts";
 import { ConfirmButton } from "../../components/ConfirmButton.tsx";
 import { useHost } from "../../host/HostContext.tsx";
 import { formatDateTime } from "../../i18n/formatDateTime.ts";
+import { MfaStatus } from "./UsersPage.tsx";
 import { UserCredentials } from "./UserCredentials.tsx";
 import { userStatusTone } from "./userStatusTone.ts";
 
@@ -219,7 +220,7 @@ export function UserPage() {
             {
               key: "mfa",
               term: i18n.t("users.mfa"),
-              details: i18n.t(attributes.mfaEnabled === true ? "users.mfaOn" : "users.mfaOff"),
+              details: <MfaStatus enabled={attributes.mfaEnabled === true} />,
             },
             {
               key: "lastSignIn",

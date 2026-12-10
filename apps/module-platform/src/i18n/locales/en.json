@@ -267,17 +267,15 @@
     "name": "Name",
     "status": "Status",
     "statuses": {
-      "all": "All",
       "active": "Active",
       "deactivated": "Deactivated"
     },
-    "mfa": "Authenticator app",
-    "mfaOn": "Set up",
-    "mfaOff": "Not set up",
+    "mfa": "Two-step sign-in",
+    "mfaOn": "Authenticator app",
+    "mfaOff": "Email code only",
     "lastSignIn": "Last sign-in",
     "hiddenTitle": "No access to users",
     "hidden": "Ask an administrator of your organization for access to the directory.",
-    "filterStatus": "Filter by status",
     "search": "Search by name or email",
     "sortBy": "Sort by {{column}}",
     "empty": "No users found",
@@ -377,8 +375,11 @@
     "title": "Organization settings",
     "readOnly": "Only administrators of the organization can change these settings.",
     "general": "General",
+    "generalDescription": "How your organization appears to its members, and the language new members start with.",
     "name": "Name",
     "nameRequired": "Enter a name.",
+    "address": "Address",
+    "addressDescription": "Members sign in here. Only the operator of this installation can change it.",
     "defaultLocale": "Default language",
     "security": "Sign-in",
     "securityDescription": "Applies to everyone who signs in with an email code.",
@@ -509,7 +510,8 @@
   },
   "licenses": {
     "title": "Products and licenses",
-    "description": "The products your organization may use. Only the operator of this installation gives, changes and ends licenses.",
+    "description": "The products available to your organization and the license for each. Only the operator of this installation can grant or change a license.",
+    "contactSales": "Contact sales",
     "list": "Products",
     "loading": "Loading products",
     "loadFailed": "The products could not be read.",
@@ -537,6 +539,14 @@
     "yes": "Yes",
     "no": "No",
     "suspendedDescription": "The operator of this installation suspended the license. Only the operator can lift it.",
+    "cannotLoad": {
+      "title": "This product cannot be loaded",
+      "incompatible": "This platform does not support the installed version of this product.",
+      "unreachable": "The platform cannot reach this product right now.",
+      "failed": "The console could not load this product.",
+      "updateHint": "The operator of this installation can update it.",
+      "retryHint": "Try again later or ask the operator of this installation."
+    },
     "submitFailed": "There was no answer, so this may or may not have happened. Try again: the same request is sent, and it never happens twice."
   },
   "applications": {
@@ -550,8 +560,6 @@
     "actions": "Actions",
     "active": "Active",
     "blocked": "Blocked",
-    "all": "All",
-    "filterLabel": "Show applications",
     "search": "Search by name",
     "sortBy": "Sort by {{column}}",
     "loadMore": "Show more",
@@ -759,5 +767,10 @@
       "redeliverFailed": "The event could not be delivered again."
     },
     "never": "—"
+  },
+  "filters": {
+    "trigger": "Filter",
+    "clear": "Clear filters",
+    "remove": "Remove the filter {{group}}"
   }
 }
