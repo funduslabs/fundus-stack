@@ -42,6 +42,18 @@ const full = {
       children: [{ id: "general", label: text("General"), path: "/settings/general", icon: "cog" }],
     },
   ],
+  commands: [
+    {
+      id: "create-notebook",
+      label: { en: "Create notebook", de: "Notizbuch anlegen" },
+      path: "/notebooks",
+      action: "create",
+      icon: "book",
+      keywords: { en: "add new", de: "neu hinzufügen" },
+      permission: "manage_notes",
+    },
+    { id: "archive", label: text("Archive"), path: "/archive", icon: "archive" },
+  ],
   permissions: [
     { name: "manage_notes", label: text("Manage notes"), description: text("Create and delete notes") },
   ],
@@ -93,6 +105,7 @@ describe("manifestSchema", () => {
     expect(manifestSchema.parse(minimal)).toEqual({
       ...minimal,
       navigation: [],
+      commands: [],
       permissions: [],
       schema: "",
       events: [],
@@ -201,6 +214,26 @@ describe("validateManifest", () => {
     ]);
     const nested = [{ ...navigation[10], children: [{ ...entries(1, "x")[0], children: [] }] }];
     expect(problemsOf({ ...minimal, navigation: nested })).toEqual(["navigation.0.children.0"]);
+  });
+
+  it("checks commands: their format, declared permissions, unique ids and at most 20", () => {
+    const command = { id: "c", label: text("C"), path: "/c", icon: "box" };
+    expect(
+      problemsOf({
+        ...minimal,
+        commands: [
+          { ...command, action: "Create" },
+          { ...command, path: "/c?action=create" },
+        ],
+      }),
+    ).toEqual(["commands.0.action", "commands.1.path"]);
+    expect(problemsOf({ ...minimal, commands: [{ ...command, permission: "edit" }, command] })).toEqual([
+      "commands.0.permission",
+      "commands.1.id",
+    ]);
+    const many = Array.from({ length: 21 }, (_value, index) => ({ ...command, id: `c${index}` }));
+    expect(validateManifest({ ...minimal, commands: many.slice(1) }).ok).toBe(true);
+    expect(problemsOf({ ...minimal, commands: many })).toEqual(["commands"]);
   });
 
   it("checks the placeholders of notification templates", () => {

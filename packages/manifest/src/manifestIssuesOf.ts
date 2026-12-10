@@ -6,11 +6,14 @@ import { placeholdersOf } from "./placeholdersOf.ts";
 /** At most this many navigation entries, children included (ADR G-0016 §6). */
 const MAX_NAVIGATION_ENTRIES = 20;
 
+/** At most this many commands. */
+const MAX_COMMANDS = 20;
+
 /**
  * The rules of ADR G-0016 §6.1 that span several members of a manifest
  * whose members are each valid: event types under `eventPrefix`, every
  * referenced permission declared, unique names and ids, at most 20
- * navigation entries, no two API routes for the same prefix and method,
+ * navigation entries and 20 commands, no two API routes for the same prefix and method,
  * offered slots under the product's slug, `targetVersion` on fills of
  * other products' slots, and notification templates that only use listed
  * events and fields.
@@ -20,6 +23,7 @@ export function manifestIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
     ...eventIssuesOf(manifest),
     ...permissionIssuesOf(manifest),
     ...navigationIssuesOf(manifest),
+    ...commandIssuesOf(manifest),
     ...apiRouteIssuesOf(manifest),
     ...slotIssuesOf(manifest),
     ...notificationIssuesOf(manifest),
@@ -54,6 +58,9 @@ function permissionIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
         undeclared(child.permission, ["navigation", index, "children", childIndex, "permission"]),
       ),
     ]),
+    ...manifest.commands.flatMap((command, index) =>
+      undeclared(command.permission, ["commands", index, "permission"]),
+    ),
     ...manifest.apiRoutes.flatMap((route, index) =>
       undeclared(route.permission, ["apiRoutes", index, "permission"]),
     ),
@@ -78,6 +85,17 @@ function navigationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
       ? [{ path: ["navigation"], message: `must have at most ${MAX_NAVIGATION_ENTRIES} entries.` }]
       : []),
     ...entries.flatMap((entry, index) => repeated(ids, index, entry.path)),
+  ];
+}
+
+/** Too many commands, and repeated ids. */
+function commandIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
+  const ids = manifest.commands.map((command) => command.id);
+  return [
+    ...(ids.length > MAX_COMMANDS
+      ? [{ path: ["commands"], message: `must have at most ${MAX_COMMANDS} entries.` }]
+      : []),
+    ...ids.flatMap((_id, index) => repeated(ids, index, ["commands", index, "id"])),
   ];
 }
 

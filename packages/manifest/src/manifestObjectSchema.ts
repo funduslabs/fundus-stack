@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiRouteSchema } from "./schemas/apiRouteSchema.ts";
+import { commandSchema } from "./schemas/commandSchema.ts";
 import { eventPrefixSchema } from "./schemas/eventPrefixSchema.ts";
 import { eventTypeSchema } from "./schemas/eventTypeSchema.ts";
 import { localizedTextSchema } from "./schemas/localizedTextSchema.ts";
@@ -40,6 +41,8 @@ export const manifestObjectSchema = z.strictObject({
   }),
   /** Sidebar entries, rendered before the remote loads. */
   navigation: z.array(navigationEntrySchema).default([]),
+  /** Entries of the host's command menu, besides the navigation (which it lists anyway). */
+  commands: z.array(commandSchema).default([]),
   /** Tenant-wide permissions besides `<namespace>.use`. */
   permissions: z.array(permissionSchema).default([]),
   /** SpiceDB schema fragment; every definition is named `<namespace>/…`. */
