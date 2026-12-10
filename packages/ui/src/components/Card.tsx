@@ -66,14 +66,23 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
   return <div data-slot="card-content" className={cn("px-5 py-2 last:pb-5", className)} {...props} />;
 }
 
-export function CardFooter({ className, ...props }: ComponentProps<"div">) {
+const footerTones = {
+  neutral: "rule-t bg-surface-sunken/60",
+  warning: "border-t border-warning/30 bg-warning-subtle [&>svg]:text-warning",
+  danger: "border-t border-danger/25 bg-danger-subtle [&>svg]:text-danger",
+} as const;
+
+export interface CardFooterProps extends ComponentProps<"div"> {
+  /** `warning` and `danger` tint the footer, for a notice about the whole card, like a dialog footer. */
+  tone?: keyof typeof footerTones;
+}
+
+/** The bottom strip of a card, edge to edge: actions, or a notice about the card. */
+export function CardFooter({ tone = "neutral", className, ...props }: CardFooterProps) {
   return (
     <div
       data-slot="card-footer"
-      className={cn(
-        "rule-t mt-2 flex items-center gap-2 rounded-b-xl bg-surface-sunken/60 px-5 py-3.5",
-        className,
-      )}
+      className={cn("mt-4 flex items-center gap-2 rounded-b-xl px-5 py-3.5", footerTones[tone], className)}
       {...props}
     />
   );

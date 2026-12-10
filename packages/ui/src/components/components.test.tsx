@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "./Button.tsx";
 import { CopyButton } from "./CopyButton.tsx";
 import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { DataTableFilter } from "./DataTableFilter.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./DropdownMenu.tsx";
 import { Field } from "./Field.tsx";
 import { FlipText } from "./FlipText.tsx";
@@ -199,6 +200,36 @@ describe("DataTable", () => {
       />,
     );
     expect(screen.getByText("Nothing here")).toBeTruthy();
+  });
+});
+
+describe("DataTableFilter", () => {
+  const statuses = (value: string[], onValueChange: (value: string[]) => void) => ({
+    id: "status",
+    label: "Status",
+    options: [
+      { value: "active", label: "Active" },
+      { value: "blocked", label: "Blocked" },
+    ],
+    value,
+    onValueChange,
+  });
+
+  it("adds a picked value and keeps the menu open", async () => {
+    const onValueChange = vi.fn<(value: string[]) => void>();
+    render(<DataTableFilter groups={[statuses(["active"], onValueChange)]} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Filter" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Blocked" }));
+    expect(onValueChange).toHaveBeenCalledWith(["active", "blocked"]);
+    expect(screen.getByRole("menu")).toBeTruthy();
+  });
+
+  it("shows a chip per filtering group that removes its filter", () => {
+    const onValueChange = vi.fn<(value: string[]) => void>();
+    render(<DataTableFilter groups={[statuses(["active", "blocked"], onValueChange)]} />);
+    expect(screen.getByText("Active, Blocked")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove the filter Status" }));
+    expect(onValueChange).toHaveBeenCalledWith([]);
   });
 });
 

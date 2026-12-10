@@ -5,7 +5,7 @@ import { cn } from "../lib/cn.ts";
 export const badgeVariants = cva(
   [
     // An outline tag with the brand's cut corner (ADR 0012); the right side leaves room for the cut.
-    "notch inline-flex h-[1.375rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-border bg-surface pr-2 [--notch:0.375rem]",
+    "notch inline-flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-border bg-surface pr-2 [--notch:0.375rem]",
     "text-sm leading-4 font-medium",
     "[&_svg]:shrink-0 [&_svg:not([data-slot=badge-dot])]:size-3",
   ],

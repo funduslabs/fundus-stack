@@ -33,6 +33,7 @@ export {
   Card,
   CardContent,
   CardFooter,
+  type CardFooterProps,
   CardHeader,
   type CardHeaderProps,
   type CardProps,
@@ -93,6 +94,13 @@ export {
   type DataTableToolbarProps,
   type SortDirection,
 } from "./components/DataTable.tsx";
+export {
+  DataTableFilter,
+  type DataTableFilterGroup,
+  type DataTableFilterLabels,
+  type DataTableFilterOption,
+  type DataTableFilterProps,
+} from "./components/DataTableFilter.tsx";
 export {
   DescriptionList,
   type DescriptionListItem,
