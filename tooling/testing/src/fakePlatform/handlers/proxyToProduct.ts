@@ -38,9 +38,9 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * caller's proxy token (`401` without a known one), the organisation's
  * license (`403` `product_not_licensed`), `<namespace>.use` and the
  * permission of the matching `apiRoutes` rule with the longest prefix (`403` `permission_missing`), then
- * the request goes to the product below the slug with a fresh product JWT
- * as bearer token and its own trace context, request id and forwarding
- * headers, and the answer comes back as it is. A client that goes away
+ * the request goes to the product below the slug, over a new connection,
+ * with a fresh product JWT as bearer token and its own trace context,
+ * request id and forwarding headers, and the answer comes back as it is. A client that goes away
  * cancels the request to the product, or prevents it when it left during
  * the checks.
  */
@@ -103,7 +103,8 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   headers["x-forwarded-host"] = input.request.headers.host ?? "";
   headers["x-forwarded-proto"] = "http";
   await new Promise<void>((resolve, reject) => {
-    const outgoing = httpRequest(target, { method, headers }, (incoming) => {
+    // A connection of its own: a kept-alive one the product closes while it is reused fails the call.
+    const outgoing = httpRequest(target, { method, headers, agent: false }, (incoming) => {
       input.response.writeHead(incoming.statusCode ?? 502, incoming.headers);
       incoming.pipe(input.response);
       incoming.on("end", resolve);

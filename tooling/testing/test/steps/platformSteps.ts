@@ -1,4 +1,4 @@
-import { strictEqual } from "node:assert/strict";
+import { notStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { interpolate, type FakePlatformWorld } from "../../src/index.ts";
 import { callPlatform } from "../support/callPlatform.ts";
@@ -116,6 +116,21 @@ When(
       });
     });
     await Promise.all(claims);
+  },
+);
+
+Then(
+  "the last two responses came over different connections to the product",
+  function (this: FakePlatformWorld) {
+    const connections = this.exchanges
+      .slice(-2)
+      .map((exchange) => exchange.response.headers["x-sample-connection"]);
+    strictEqual(connections.length, 2, "Two responses are needed.");
+    ok(
+      connections.every((connection) => connection !== undefined),
+      "Both responses must come from the product.",
+    );
+    notStrictEqual(connections[0], connections[1], `Both came over the connection ${connections[0]}.`);
   },
 );
 
