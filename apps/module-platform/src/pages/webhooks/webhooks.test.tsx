@@ -311,7 +311,7 @@ describe("webhook screens", () => {
           {
             status: "422",
             code: "validation_failed",
-            detail: "The organization holds no license of mcp-gateway.",
+            detail: "The product mcp-gateway is not enabled.",
             source: { pointer: "/data/attributes/eventTypes/1" },
           },
         ],

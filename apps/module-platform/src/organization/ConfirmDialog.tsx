@@ -25,7 +25,7 @@ export interface Confirmation {
 }
 
 /**
- * Asks before a change of a license or an application (`AlertDialog` of
+ * Asks before a change of an application (`AlertDialog` of
  * `@funduslabs/ui`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
  */

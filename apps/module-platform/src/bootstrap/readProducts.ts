@@ -27,7 +27,7 @@ interface ProductsDocument {
 const FIRST_PAGE = "/api/platform/v1/organization/products?filter[usable]=true&page[size]=100";
 
 /**
- * The products whose license gives the tenant access and whose
+ * The products that are enabled for the tenant and whose
  * `<namespace>.use` the user holds (ADR G-0012 §6.6, §12.5), with what the
  * platform lets the host load of each: the remote, the navigation, commands
  * and slot fills the user may see (ADR G-0016 §6.3.5). The host never sees a

@@ -24,7 +24,7 @@ import { PLATFORM_PERMISSIONS, useCan } from "../useCan.ts";
  * A permission: its label, description and namespace, and who holds it
  * directly (`platform.view_access`), with the actions to give it and take
  * it back (`platform.manage_access`; the API refuses what the user does
- * not hold and products without a license).
+ * not hold and products that are not enabled).
  */
 export function PermissionPage() {
   const { i18n } = useHost();

@@ -17,13 +17,6 @@ afterEach(cleanup);
 const API = "/api/platform/v1/organization";
 const JSON_API = "application/vnd.api+json";
 
-interface StoredLicense {
-  id: string;
-  product: string;
-  attributes: Record<string, unknown>;
-  version: number;
-}
-
 interface StoredApplication {
   id: string;
   attributes: Record<string, unknown>;
@@ -31,9 +24,8 @@ interface StoredApplication {
 }
 
 interface FakePlatformInput {
-  licenses?: StoredLicense[];
-  /** `meta.salesEmail` of the products. */
-  salesEmail?: string;
+  /** The slugs of the products that are enabled for the organisation. */
+  enabled?: string[];
   applications?: StoredApplication[];
   /** Applications per page, with `links.next`; all in one page by default. */
   applicationPageSize?: number;
@@ -44,13 +36,13 @@ interface FakePlatformInput {
 }
 
 /**
- * The organisation API of the platform in memory: products with their
- * licenses (`include=license`), read-only, and the applications, page by
+ * The organisation API of the platform in memory: products and whether
+ * each is enabled, read-only, and the applications, page by
  * page, changed with `ETag` and `If-Match`.
  * Records every change it was sent.
  */
 function fakePlatform(input: FakePlatformInput = {}) {
-  const licenses = input.licenses ?? [];
+  const enabled = input.enabled ?? [];
   const applications = input.applications ?? [];
   const pageRequests: string[] = [];
   let failFurtherPage = input.failFurtherPageOnce === true;
@@ -62,11 +54,6 @@ function fakePlatform(input: FakePlatformInput = {}) {
         name: "MCP Gateway",
         description: "Governs the MCP tools of agents.",
         localizedName: { en: "MCP Gateway", de: "MCP-Gateway" },
-        plans: [
-          { id: "team", name: "Team", trialDays: 14, limits: { seats: 5 } },
-          { id: "enterprise", name: "Enterprise", limits: { seats: null, servers: 100 } },
-        ],
-        defaultPlan: "team",
       },
     },
     {
@@ -75,8 +62,6 @@ function fakePlatform(input: FakePlatformInput = {}) {
         name: "Notes",
         description: "",
         status: "incompatible",
-        plans: [{ id: "basic", name: "Basic" }],
-        defaultPlan: "basic",
       },
     },
   ];
@@ -90,12 +75,6 @@ function fakePlatform(input: FakePlatformInput = {}) {
       status,
       headers: { "content-type": JSON_API },
     });
-  const licenseResource = (license: StoredLicense) => ({
-    type: "licenses",
-    id: license.id,
-    attributes: license.attributes,
-    relationships: { product: { data: { type: "products", id: license.product } } },
-  });
   const applicationResource = (application: StoredApplication) => ({
     type: "applications",
     id: application.id,
@@ -110,38 +89,26 @@ function fakePlatform(input: FakePlatformInput = {}) {
       changes.push({ method: request.method, path, body, headers: Object.fromEntries(request.headers) });
     }
     if (request.method === "GET" && path === `${API}/products`) {
-      // The screen reads the licenses with the products.
-      if (url.searchParams.get("include") !== "license") return error(400, "bad_request");
       return document({
-        data: products.map((product) => {
-          const license = licenses.find((candidate) => candidate.product === product.id);
-          return {
-            type: "products",
-            ...product,
-            relationships: {
-              license: { data: license === undefined ? null : { type: "licenses", id: license.id } },
-            },
-          };
-        }),
-        included: licenses.map(licenseResource),
+        data: products.map((product) => ({
+          type: "products",
+          id: product.id,
+          attributes: { ...product.attributes, enabled: enabled.includes(product.id) },
+        })),
         links: { next: null },
-        ...(input.salesEmail === undefined ? {} : { meta: { salesEmail: input.salesEmail } }),
       });
     }
-    const item = (records: (StoredLicense | StoredApplication)[], prefix: string) =>
-      path.startsWith(prefix) ? records.find((record) => `${prefix}${record.id}` === path) : undefined;
-    const license = item(licenses, `${API}/licenses/`) as StoredLicense | undefined;
-    const application = item(applications, `${API}/applications/`) as StoredApplication | undefined;
-    const record = license ?? application;
-    if (record !== undefined) {
-      const resource = () => (license === undefined ? applicationResource(record) : licenseResource(license));
-      if (request.method === "GET") return document({ data: resource() }, 200, `"${record.version}"`);
-      if (license !== undefined) return error(405, "method_not_allowed");
-      if (request.headers.get("if-match") !== `"${record.version}"`) return error(412, "precondition_failed");
+    const application = applications.find((candidate) => `${API}/applications/${candidate.id}` === path);
+    if (application !== undefined) {
+      if (request.method === "GET") {
+        return document({ data: applicationResource(application) }, 200, `"${application.version}"`);
+      }
+      if (request.headers.get("if-match") !== `"${application.version}"`)
+        return error(412, "precondition_failed");
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
-      record.attributes = { ...record.attributes, ...attributes };
-      record.version += 1;
-      return document({ data: resource() }, 200, `"${record.version}"`);
+      application.attributes = { ...application.attributes, ...attributes };
+      application.version += 1;
+      return document({ data: applicationResource(application) }, 200, `"${application.version}"`);
     }
     if (request.method === "GET" && path === `${API}/applications`) {
       const status = url.searchParams.get("filter[status]");
@@ -164,7 +131,7 @@ function fakePlatform(input: FakePlatformInput = {}) {
     }
     return error(404, "not_found");
   };
-  return { send, changes, licenses, applications, pageRequests };
+  return { send, changes, applications, pageRequests };
 }
 
 const owner: HostSession = {
@@ -225,62 +192,33 @@ async function pickFilter(name: string) {
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
 }
 
-describe("products and licenses", () => {
-  it("lists the products with their licenses, seats and limits", async () => {
-    await renderPage(
-      "/organization/products",
-      fakePlatform({
-        licenses: [
-          {
-            id: "lic_1",
-            product: "mcp-gateway",
-            attributes: {
-              plan: "enterprise",
-              status: "active",
-              endsAt: null,
-              limits: { seats: 10, servers: 100 },
-              usage: { seats: 4 },
-            },
-            version: 1,
-          },
-        ],
-      }),
-    );
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Products and licenses");
+describe("products", () => {
+  it("marks every product as enabled or not enabled", async () => {
+    await renderPage("/organization/products", fakePlatform({ enabled: ["mcp-gateway"] }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Products");
     await screen.findByText("MCP Gateway", { selector: "h2" });
     const gateway = within(gatewayCard());
-    expect(gateway.getByText("Active")).toBeTruthy();
-    expect(gateway.getByText("Enterprise")).toBeTruthy();
-    expect(gateway.getByRole("progressbar", { name: "4 of 10 used" })).toBeTruthy();
-    expect(gateway.getByText("servers")).toBeTruthy();
+    expect(gateway.getByText("Enabled")).toBeTruthy();
+    expect(gateway.queryByText(/Contact us/u)).toBeNull();
     const notes = within(
       screen.getByText("Notes", { selector: "h2" }).closest("[data-product]") as HTMLElement,
     );
-    expect(notes.getByText("No license")).toBeTruthy();
+    expect(notes.getByText("Not enabled")).toBeTruthy();
+    expect(notes.getByText(/Contact us to enable it/u)).toBeTruthy();
   });
 
-  it("never offers to acquire, change or cancel a license", async () => {
-    const platform = fakePlatform({
-      licenses: [
-        {
-          id: "lic_1",
-          product: "mcp-gateway",
-          attributes: { plan: "team", status: "trial", limits: { seats: 5 }, usage: { seats: 2 } },
-          version: 1,
-        },
-      ],
-    });
+  it("shows no plan, seat, limit or date, and never offers to change anything", async () => {
+    const platform = fakePlatform({ enabled: ["mcp-gateway"] });
     await renderPage("/organization/products", platform);
     await screen.findByText("MCP Gateway", { selector: "h2" });
-    expect(
-      screen.getByText(/Only the operator of this installation can grant or change a license/u),
-    ).toBeTruthy();
-    expect(within(screen.getByRole("list", { name: "Products" })).queryAllByRole("button")).toEqual([]);
+    const list = within(screen.getByRole("list", { name: "Products" }));
+    expect(list.queryAllByRole("button")).toEqual([]);
+    expect(list.queryByText(/plan|seat|limit|trial|license/iu)).toBeNull();
     expect(platform.changes).toEqual([]);
   });
 
-  it("warns about products the console cannot load", async () => {
-    await renderPage("/organization/products", fakePlatform());
+  it("warns about enabled products the console cannot load", async () => {
+    await renderPage("/organization/products", fakePlatform({ enabled: ["mcp-gateway", "notes"] }));
     const notes = within(
       (await screen.findByText("Notes", { selector: "h2" })).closest("[data-product]") as HTMLElement,
     );
@@ -289,47 +227,35 @@ describe("products and licenses", () => {
     expect(within(gatewayCard()).queryByText("This product cannot be loaded")).toBeNull();
   });
 
-  it("offers to write to sales only when the installation names an address", async () => {
-    await renderPage("/organization/products", fakePlatform({ salesEmail: "sales@example.com" }));
-    await screen.findByText("MCP Gateway", { selector: "h2" });
-    expect(screen.getByRole("link", { name: "Contact sales" }).getAttribute("href")).toBe(
-      "mailto:sales@example.com",
-    );
-    cleanup();
+  it("does not warn about a product that is not enabled", async () => {
     await renderPage("/organization/products", fakePlatform());
-    await screen.findByText("MCP Gateway", { selector: "h2" });
-    expect(screen.queryByRole("link", { name: "Contact sales" })).toBeNull();
+    const notes = within(
+      (await screen.findByText("Notes", { selector: "h2" })).closest("[data-product]") as HTMLElement,
+    );
+    expect(notes.queryByText("This product cannot be loaded")).toBeNull();
   });
 
   it("is only in the navigation of those who manage the organization", async () => {
     await renderPage("/organization/products", fakePlatform());
-    expect(await screen.findByRole("link", { name: "Products and licenses" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "Products" })).toBeTruthy();
     cleanup();
     await renderPage("/organization/products", fakePlatform(), { ...owner, permissions: [] });
-    expect(screen.queryByRole("link", { name: "Products and licenses" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Products" })).toBeNull();
   });
 
   it("speaks German", async () => {
-    await renderPage("/organization/products", fakePlatform(), { ...owner, language: "de" });
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Produkte und Lizenzen");
+    await renderPage("/organization/products", fakePlatform({ enabled: ["mcp-gateway"] }), {
+      ...owner,
+      language: "de",
+    });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Produkte");
     expect(await screen.findByText("MCP-Gateway", { selector: "h2" })).toBeTruthy();
-    expect(screen.getByText(/Nur der Betreiber dieser Installation kann Lizenzen vergeben/u)).toBeTruthy();
+    expect(screen.getByText("Aktiviert")).toBeTruthy();
+    expect(screen.getByText("Nicht aktiviert")).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {
-    await renderPage(
-      "/organization/products",
-      fakePlatform({
-        licenses: [
-          {
-            id: "lic_1",
-            product: "mcp-gateway",
-            attributes: { plan: "team", status: "trial", limits: { seats: 5 }, usage: { seats: 2 } },
-            version: 1,
-          },
-        ],
-      }),
-    );
+    await renderPage("/organization/products", fakePlatform({ enabled: ["mcp-gateway"] }));
     await screen.findByText("MCP Gateway", { selector: "h2" });
     const { violations } = await axe.run(document.body, { rules: { "color-contrast": { enabled: false } } });
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`)).toEqual([]);

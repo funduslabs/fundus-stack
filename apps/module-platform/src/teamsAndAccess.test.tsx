@@ -20,7 +20,6 @@ const CATALOGUE = [
   { id: "platform.manage_teams", name: "Manage teams", namespace: "platform" },
   { id: "platform.view_access", name: "View access", namespace: "platform" },
   { id: "platform.manage_access", name: "Manage access", namespace: "platform" },
-  { id: "platform.manage_licenses", name: "Manage licenses", namespace: "platform" },
   { id: "mcp_gateway.use", name: "Use MCP Gateway", namespace: "mcp_gateway" },
 ] as const;
 

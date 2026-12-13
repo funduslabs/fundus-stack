@@ -16,7 +16,6 @@
     "organizationMenu": "Organisation {{name}}",
     "organization": "Organisation",
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
-    "productsAndLicenses": "Produkte und Lizenzen",
     "applications": "Anwendungen",
     "myApplications": "Meine Anwendungen",
     "sections": {
@@ -76,7 +75,7 @@
     "retry": "Erneut versuchen",
     "errors": {
       "permission_not_held": "Du kannst nur Zugriff vergeben, den du selbst hast. Frag jemanden, der ihn hat.",
-      "product_not_licensed": "Die Organisation hat noch keine Lizenz für dieses Produkt.",
+      "product_not_enabled": "Dieses Produkt ist für die Organisation nicht aktiviert.",
       "managed_externally": "Ein verbundenes Verzeichnis verwaltet das; ändere es dort.",
       "built_in_role": "Eingebaute Rollen lassen sich so nicht ändern.",
       "precondition_failed": "Jemand anderes hat das inzwischen geändert. Lade die Seite neu und versuch es noch einmal.",
@@ -508,37 +507,17 @@
       "failed": "Das hat nicht funktioniert. Versuchen Sie es erneut."
     }
   },
-  "licenses": {
-    "title": "Produkte und Lizenzen",
-    "description": "Die Produkte, die Ihrer Organisation zur Verfügung stehen, und die Lizenz für jedes davon. Nur der Betreiber dieser Installation kann Lizenzen vergeben oder ändern.",
-    "contactSales": "Vertrieb kontaktieren",
+  "productOverview": {
+    "title": "Produkte",
+    "description": "Die Produkte dieser Installation und ob jedes für Ihre Organisation aktiviert ist. Nur der Betreiber dieser Installation kann ein Produkt aktivieren oder deaktivieren.",
     "list": "Produkte",
     "loading": "Produkte werden geladen",
     "loadFailed": "Die Produkte konnten nicht gelesen werden.",
     "noProducts": "Keine Produkte konfiguriert",
     "noProductsDescription": "Der Betreiber dieser Installation trägt die Produkte in fundus.config.yaml ein.",
-    "noLicense": "Ihre Organisation hat keine Lizenz für dieses Produkt.",
-    "status": {
-      "none": "Keine Lizenz",
-      "pending": "Ausstehend",
-      "trial": "Testphase",
-      "active": "Aktiv",
-      "cancelled": "Gekündigt",
-      "expired": "Abgelaufen",
-      "suspended": "Gesperrt"
-    },
-    "plan": "Plan",
-    "trialEndsAt": "Testphase endet",
-    "endsAt": "Zugriff endet",
-    "expiredAt": "Abgelaufen",
-    "dataRetainedUntil": "Daten aufbewahrt bis",
-    "seats": "Plätze",
-    "seatsUsed": "{{used}} von {{limit}} belegt",
-    "seatsUnlimited": "{{used}} belegt, ohne Limit",
-    "unlimited": "Kein Limit",
-    "yes": "Ja",
-    "no": "Nein",
-    "suspendedDescription": "Der Betreiber dieser Installation hat die Lizenz gesperrt. Nur er kann die Sperre aufheben.",
+    "enabled": "Aktiviert",
+    "notEnabled": "Nicht aktiviert",
+    "notEnabledDescription": "Ihre Organisation kann dieses Produkt noch nicht nutzen. Kontaktieren Sie uns, um es zu aktivieren.",
     "cannotLoad": {
       "title": "Dieses Produkt kann nicht geladen werden",
       "incompatible": "Diese Plattform unterstützt die installierte Version dieses Produkts nicht.",
@@ -546,8 +525,7 @@
       "failed": "Die Konsole konnte dieses Produkt nicht laden.",
       "updateHint": "Der Betreiber dieser Installation kann es aktualisieren.",
       "retryHint": "Versuchen Sie es später erneut oder wenden Sie sich an den Betreiber dieser Installation."
-    },
-    "submitFailed": "Es kam keine Antwort, daher ist unklar, ob es geklappt hat. Versuchen Sie es erneut: Dieselbe Anfrage wird gesendet und nie doppelt ausgeführt."
+    }
   },
   "applications": {
     "title": "Anwendungen",
@@ -701,7 +679,7 @@
       "eventTypes": "Ereignistypen",
       "eventTypesDescription": "Einer pro Zeile. Ein Namensraum mit .* wie mcp_gateway.* umfasst alle seine Ereignisse, * umfasst alle Ereignisse.",
       "eventTypesMissing": "Geben Sie mindestens einen Ereignistyp ein.",
-      "eventTypeRefused": "{{eventType}} kann nicht abonniert werden. Verwenden Sie einen Ereignistyp, einen Namensraum mit .* oder *, eines Produkts, für das Ihre Organisation eine Lizenz hat.",
+      "eventTypeRefused": "{{eventType}} kann nicht abonniert werden. Verwenden Sie einen Ereignistyp, einen Namensraum mit .* oder *, eines Produkts, das für Ihre Organisation aktiviert ist.",
       "cancel": "Abbrechen",
       "submit": "Webhook erstellen",
       "failed": "Der Webhook konnte nicht erstellt werden."

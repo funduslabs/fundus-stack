@@ -63,7 +63,7 @@ describe("the command menu", () => {
       "PermissionsOrganization",
       "Service accountsOrganization",
       "Organization settingsOrganization",
-      "Products and licensesOrganization",
+      "ProductsOrganization",
       "ApplicationsOrganization",
       "WebhooksOrganization",
     ]);
