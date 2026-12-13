@@ -275,8 +275,9 @@ Every product MUST:
   (`platform.products[].webhooks`: URL, event types with wildcards, secret by
   reference), for example to `user.deleted` (pseudonymise the user) and
   `product.enabled` (the product was enabled for a tenant). A product
-  receives the events of tenants that have it enabled, and the `product.*`
-  events about itself only.
+  receives the events of tenants that have it enabled, the `product.*`
+  events about itself only, and `user.deleted` also while it is not enabled
+  (it keeps its data).
 - **How the platform reaches a product's receiver** (the exception to "only
   reachable through the platform", decided for FUN-37): the platform posts
   directly to the receiver URL on the product's origin from
