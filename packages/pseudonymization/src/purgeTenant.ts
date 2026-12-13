@@ -5,7 +5,7 @@ import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 
 /**
- * Tenant purge on `license.data_purge_due` (ADR 0013 §5.5), first step, in
+ * Tenant purge when the product deletes the data of a tenant for good (ADR 0013 §5.5), first step, in
  * the product's transaction: marks the key versions row purged (creating it
  * if needed, which waits for a first use in flight), so every later
  * operation of the tenant fails with `tenant_purged`, and deletes the
