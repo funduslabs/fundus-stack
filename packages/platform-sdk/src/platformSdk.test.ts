@@ -269,7 +269,7 @@ describe("product credential", () => {
   it("maps a refused grant to FundusError and does not cache it", async () => {
     platform.answer(TOKEN, () => ({
       status: 400,
-      body: { error: "invalid_target", error_description: "no license of this product for the tenant" },
+      body: { error: "invalid_target", error_description: "this product is not enabled for the tenant" },
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
@@ -761,7 +761,6 @@ describe("organization resources", () => {
       ["teams", "tea_1"],
       ["service-accounts", "sac_1"],
       ["applications", "app_1"],
-      ["licenses", "lic_1"],
       ["permissions", "mcp_gateway.use"],
       ["roles", "rol_1"],
     ] as const;
@@ -778,26 +777,11 @@ describe("organization resources", () => {
       client.teams.get("tea_1"),
       client.serviceAccounts.get("sac_1"),
       client.applications.get("app_1"),
-      client.licenses.get("lic_1"),
       client.permissions.get("mcp_gateway.use"),
       client.roles.get("rol_1"),
     ]);
 
     expect(read).toEqual(kinds.map(([type, id]) => ({ id, name: type })));
-  });
-
-  it("lists the licenses of one product", async () => {
-    platform.answer(`${ORGANIZATION}/licenses`, () => ({
-      status: 200,
-      body: { data: [resource("licenses", "lic_1", { plan: "team", status: "trial", usage: { seats: 3 } })] },
-    }));
-
-    const licenses = await collect(productClient().licenses.list({ filter: { product: ["mcp-gateway"] } }));
-
-    expect(licenses).toEqual([{ id: "lic_1", plan: "team", status: "trial", usage: { seats: 3 } }]);
-    expect(requestsTo(`${ORGANIZATION}/licenses`)[0]?.url.searchParams.get("filter[product]")).toBe(
-      "mcp-gateway",
-    );
   });
 
   it("lists service accounts, applications, permissions and roles", async () => {

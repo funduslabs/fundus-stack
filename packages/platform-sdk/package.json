@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/platform-sdk",
   "version": "0.4.0",
-  "description": "Client of the Fundus platform API: server and browser transports, authorisation, event delivery, directory, licenses, applications, permissions and roles, and TanStack Query hooks.",
+  "description": "Client of the Fundus platform API: server and browser transports, authorisation, event delivery, directory, applications, permissions and roles, and TanStack Query hooks.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

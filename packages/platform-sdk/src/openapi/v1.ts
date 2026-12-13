@@ -49,7 +49,7 @@ export interface paths {
      *     set by the proxy on the resource itself (not on paths below it), so
      *     clients find this document (MCP authorization).
      *     The document is the same for every tenant except the host; it does
-     *     not reveal whether the organization holds a license for the product.
+     *     not reveal whether the product is enabled for the organization.
      */
     get: operations["getProtectedResourceMetadata"];
     put?: never;
@@ -111,7 +111,7 @@ export interface paths {
     put?: never;
     /**
      * Approve or deny a pending authorization
-     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the license and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
+     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
      */
     post: operations["decideAuthorization"];
     delete?: never;
@@ -187,8 +187,7 @@ export interface paths {
      *     3. `resource` names at most one product resource declared by a
      *        manifest (RFC 8707). Without `resource`, `scope` must contain
      *        `openid` (sign-in with Fundus).
-     *     4. With `resource`: the organization holds an active license for the
-     *        product (`trial`, `active` or `cancelled` before `endsAt`) and the
+     *     4. With `resource`: the product is enabled for the organization and the
      *        user holds `<namespace>.use`; otherwise `error=access_denied`.
      *     5. Consent: per user, application and product for `resource`, and
      *        per user and application for sign-in (`openid`). A remembered
@@ -327,7 +326,7 @@ export interface paths {
      *       (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.
      *       A refresh fails with `invalid_grant` once the user is deactivated,
      *       the consent revoked, the application blocked, or, for a product
-     *       resource, the license ended or `<namespace>.use` withdrawn.
+     *       resource, the product disabled or `<namespace>.use` withdrawn.
      *     - **`client_credentials`**: products only (ADR G-0012 §5.2), see
      *       `ClientCredentialsRequest`.
      *
@@ -736,43 +735,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/organization/licenses": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the organization's product licenses
-     * @description Products read their plan, limits and usage here with their credential (`filter[product]=<slug>`); the JWT carries no entitlements.
-     */
-    get: operations["listLicenses"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/licenses/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get a product license */
-    get: operations["getLicense"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/platform/v1/organization/permissions": {
     parameters: {
       query?: never;
@@ -838,8 +800,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List the products offered to the organization
-     * @description Every product configured in fundus.config.yaml is offered to every organization; organizations acquire one with `POST /organization/licenses`.
+     * List the products of the installation
+     * @description Every product configured in fundus.config.yaml with whether it is enabled for the organization. The owner and the admins see all products; everybody else only the products they may use.
      */
     get: operations["listProducts"];
     put?: never;
@@ -1000,7 +962,7 @@ export interface paths {
     put?: never;
     /**
      * Give permissions to a service account
-     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).
+     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).
      */
     post: operations["addServiceAccountPermissions"];
     /**
@@ -1171,7 +1133,7 @@ export interface paths {
     put?: never;
     /**
      * Give permissions to a team
-     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
+     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.
      */
     post: operations["addTeamPermissions"];
     /**
@@ -1422,7 +1384,7 @@ export interface paths {
     put?: never;
     /**
      * Give permissions to a user
-     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).
+     * @description Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).
      */
     post: operations["addUserPermissions"];
     /**
@@ -1593,51 +1555,6 @@ export interface paths {
     patch: operations["updateTenant"];
     trace?: never;
   };
-  "/api/platform/v1/tenants/{id}/licenses": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List a tenant's licenses
-     * @description An unknown tenant has no licenses (an empty list).
-     */
-    get: operations["listTenantLicenses"];
-    put?: never;
-    /**
-     * Give a tenant a license
-     * @description Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`): a `trial` until `trialEndsAt` when one is given, else `active`. `limits` overrides the plan's. An unknown product or plan, or a date that does not lie in the future, is 422; an unknown tenant 404. 409 `license_exists` if the tenant has one; change it with PATCH instead.
-     */
-    post: operations["createTenantLicense"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/tenants/{id}/licenses/{licenseId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get a tenant's license */
-    get: operations["getTenantLicense"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Change, suspend or lift the suspension of a license
-     * @description `status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant.
-     */
-    patch: operations["updateTenantLicense"];
-    trace?: never;
-  };
   "/api/platform/v1/tenants/{id}/reset-owner-access": {
     parameters: {
       query?: never;
@@ -1730,7 +1647,7 @@ export interface paths {
     put?: never;
     /**
      * Subscribe an endpoint to events
-     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs a license of it that gives access (422). Events of a product are delivered only while its license gives access, also to `*`.
+     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
      */
     post: operations["createWebhookSubscription"];
     delete?: never;
@@ -2134,10 +2051,7 @@ export interface components {
      *     tenant host, `resource` may be omitted and defaults to that tenant;
      *     naming another tenant there is `invalid_target`.
      *
-     *     Issued only while the tenant holds a license of the product in any
-     *     status, including `expired` and `suspended`, so the product can still
-     *     handle the end of a license and the purge of the tenant's data
-     *     (ADR G-0012 §12). Products cache one credential per tenant until
+     *     Issued only while the product is enabled for the tenant. Products cache one credential per tenant until
      *     shortly before `exp`.
      */
     ClientCredentialsRequest: {
@@ -2435,119 +2349,6 @@ export interface components {
         n: string;
         e: string;
       }[];
-    };
-    Licenses: {
-      /** @constant */
-      type: "licenses";
-      id: components["schemas"]["Id"];
-      attributes: components["schemas"]["LicensesAttributes"];
-      links?: {
-        self?: string;
-      };
-      relationships?: {
-        /** @description Links to `organizations` (operators: `tenants`, same id). */
-        organization?: components["schemas"]["ToOne"];
-        /** @description Links to `products`. */
-        product?: components["schemas"]["ToOne"];
-        /** @description Links to `users`, `service-accounts`. */
-        acquiredBy?: components["schemas"]["ToOne"];
-      };
-    };
-    LicensesAttributes: {
-      /** @description Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`. */
-      plan?: string;
-      /**
-       * @description `trial`, `active` and `cancelled` (until `endsAt`) give access. `suspended` is set and lifted by operators only. `pending` is reserved for an acquisition waiting for an outside step (for example a later payment); v1 never produces it, but clients must accept it.
-       * @enum {string}
-       */
-      status?: "pending" | "trial" | "active" | "cancelled" | "expired" | "suspended";
-      /**
-       * @description Who created the license.
-       * @enum {string}
-       */
-      readonly source?: "self_service" | "operator";
-      /** @description End of the trial; the license expires then unless it was made `active`. Set or extended by operators only. */
-      trialEndsAt?: components["schemas"]["Timestamp"] | null;
-      /** @description When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only. */
-      endsAt?: components["schemas"]["Timestamp"] | null;
-      readonly cancelledAt?: components["schemas"]["Timestamp"] | null;
-      readonly expiredAt?: components["schemas"]["Timestamp"] | null;
-      /** @description Set on expiry (`licensing.dataRetentionDays`). Afterwards `license.data_purge_due` is emitted and products may delete the organization's data. */
-      readonly dataRetainedUntil?: components["schemas"]["Timestamp"] | null;
-      /** @description The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific. */
-      limits?: {
-        /** @description Null: no seat limit. */
-        seats?: number | null;
-      } & {
-        [key: string]: number | string | boolean | null;
-      };
-      readonly usage?: {
-        /** @description Distinct active users who hold the product's `<namespace>.use`, directly, through a role or through a team. */
-        seats?: number;
-      };
-      readonly createdAt?: components["schemas"]["Timestamp"];
-      readonly updatedAt?: components["schemas"]["Timestamp"];
-    };
-    LicensesCreateDocument: {
-      data: {
-        /** @constant */
-        type: "licenses";
-        attributes?: {
-          /** @description Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`. */
-          plan?: string;
-          /** @description End of the trial; the license expires then unless it was made `active`. Set or extended by operators only. */
-          trialEndsAt?: components["schemas"]["Timestamp"] | null;
-          /** @description When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only. */
-          endsAt?: components["schemas"]["Timestamp"] | null;
-          /** @description The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific. */
-          limits?: {
-            /** @description Null: no seat limit. */
-            seats?: number | null;
-          } & {
-            [key: string]: number | string | boolean | null;
-          };
-        };
-        relationships: {
-          product: components["schemas"]["ToOne"];
-        };
-      };
-    };
-    LicensesDocument: {
-      data: components["schemas"]["Licenses"];
-      included?: Record<string, unknown>[];
-    };
-    LicensesListDocument: {
-      data: components["schemas"]["Licenses"][];
-      included?: Record<string, unknown>[];
-      links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"];
-    };
-    LicensesUpdateDocument: {
-      data: {
-        /** @constant */
-        type: "licenses";
-        id: components["schemas"]["Id"];
-        attributes: {
-          /** @description Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`. */
-          plan?: string;
-          /**
-           * @description `trial`, `active` and `cancelled` (until `endsAt`) give access. `suspended` is set and lifted by operators only. `pending` is reserved for an acquisition waiting for an outside step (for example a later payment); v1 never produces it, but clients must accept it.
-           * @enum {string}
-           */
-          status?: "pending" | "trial" | "active" | "cancelled" | "expired" | "suspended";
-          /** @description End of the trial; the license expires then unless it was made `active`. Set or extended by operators only. */
-          trialEndsAt?: components["schemas"]["Timestamp"] | null;
-          /** @description When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only. */
-          endsAt?: components["schemas"]["Timestamp"] | null;
-          /** @description The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific. */
-          limits?: {
-            /** @description Null: no seat limit. */
-            seats?: number | null;
-          } & {
-            [key: string]: number | string | boolean | null;
-          };
-        };
-      };
     };
     ListLinks: {
       self?: string;
@@ -2901,21 +2702,6 @@ export interface components {
       icon: string;
       children: components["schemas"]["ProductNavigationEntry"][];
     };
-    /** @description A plan from fundus.config.yaml. Configuration data only: no prices. */
-    ProductPlan: {
-      /** @example team */
-      id: string;
-      name: string;
-      /** @description Days of the first trial; null: no trial. */
-      trialDays?: number | null;
-      /** @description Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific. */
-      limits?: {
-        /** @description Null: no seat limit. */
-        seats?: number | null;
-      } & {
-        [key: string]: number | string | boolean | null;
-      };
-    };
     ProductSlotFill: {
       /** @description `<slug>.<view>.<place>`. */
       slot: string;
@@ -2936,10 +2722,6 @@ export interface components {
       links?: {
         self?: string;
       };
-      relationships?: {
-        /** @description Links to `licenses`. */
-        license?: components["schemas"]["ToOne"];
-      };
     };
     ProductsAttributes: {
       readonly name?: string;
@@ -2949,12 +2731,11 @@ export interface components {
       readonly status?: "available" | "incompatible" | "unreachable";
       /** @description Declares OAuth protected resource paths in its manifest. */
       readonly oauthResource?: boolean;
-      readonly plans?: components["schemas"]["ProductPlan"][];
-      /** @description Plan id used when an acquisition names none. */
-      readonly defaultPlan?: string;
+      /** @description Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it. */
+      readonly enabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
-      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product whose license gives access and whose `<namespace>.use` the caller holds; `null` otherwise and in products included with licenses. */
+      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise. */
       readonly module?: components["schemas"]["ProductModule"] | null;
       /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
       readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
@@ -2965,20 +2746,11 @@ export interface components {
     };
     ProductsDocument: {
       data: components["schemas"]["Products"];
-      included?: Record<string, unknown>[];
     };
     ProductsListDocument: {
       data: components["schemas"]["Products"][];
-      included?: Record<string, unknown>[];
       links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"] & {
-        /**
-         * Format: email
-         * @description Where organizations ask for a license or a change of one (`licensing.salesEmail` of fundus.config.yaml); absent when not configured.
-         * @example sales@example.com
-         */
-        salesEmail?: string;
-      };
+      meta?: components["schemas"]["ListMeta"];
     };
     ProtectedResourceMetadata: {
       /** @example https://acme.example.com/api/mcp-gateway/mcp/sales */
@@ -3160,7 +2932,7 @@ export interface components {
         roles?: components["schemas"]["ToMany"];
         /** @description Links to `permissions` given directly; manage with `relationships/permissions`. */
         permissions?: components["schemas"]["ToMany"];
-        /** @description Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access. */
+        /** @description Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant. */
         readonly effectivePermissions?: components["schemas"]["ToMany"];
       };
     };
@@ -3620,7 +3392,7 @@ export interface components {
         roles?: components["schemas"]["ToMany"];
         /** @description Links to `permissions` given directly; manage with `relationships/permissions`. */
         permissions?: components["schemas"]["ToMany"];
-        /** @description Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access. */
+        /** @description Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant. */
         readonly effectivePermissions?: components["schemas"]["ToMany"];
       };
     };
@@ -4379,11 +4151,11 @@ export interface operations {
        *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` for anything but a product) |
        *     | `unsupported_grant_type` | any other `grant_type` |
        *     | `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |
-       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or holds no license of the product in any status |
+       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or has not enabled the product |
        *
-       *     For product credentials, an unknown tenant and a tenant without
-       *     the product's license are the same `invalid_target`, with the
-       *     `error_description` "no license of this product for the tenant".
+       *     For product credentials, an unknown tenant and a tenant that has
+       *     not enabled the product are the same `invalid_target`, with the
+       *     `error_description` "this product is not enabled for the tenant".
        */
       400: {
         headers: {
@@ -5277,74 +5049,6 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
-  listLicenses: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated values match any. */
-        "filter[product]"?: string;
-        /** @description Comma-separated values match any. */
-        "filter[status]"?: string;
-        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
-        sort?: string;
-        /** @description Relationships: `product`, `acquiredBy`. */
-        include?: string;
-        "fields[licenses]"?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getLicense: {
-    parameters: {
-      query?: {
-        /** @description Relationships: `product`, `acquiredBy`. */
-        include?: string;
-        "fields[licenses]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
   listPermissions: {
     parameters: {
       query?: {
@@ -5447,12 +5151,10 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
-        "filter[licensed]"?: boolean;
+        "filter[enabled]"?: boolean;
         "filter[usable]"?: boolean;
         /** @description Comma-separated, `-` for descending. Fields: `name`. */
         sort?: string;
-        /** @description Relationships: `license`. */
-        include?: string;
         "fields[products]"?: string;
       };
       header?: never;
@@ -5478,8 +5180,6 @@ export interface operations {
   getProduct: {
     parameters: {
       query?: {
-        /** @description Relationships: `license`. */
-        include?: string;
         "fields[products]"?: string;
       };
       header?: never;
@@ -7386,152 +7086,6 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
-      412: components["responses"]["PreconditionFailed"];
-      422: components["responses"]["Unprocessable"];
-      428: components["responses"]["PreconditionRequired"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  listTenantLicenses: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated values match any. */
-        "filter[product]"?: string;
-        /** @description Comma-separated values match any. */
-        "filter[status]"?: string;
-        /** @description Comma-separated values match any. */
-        "filter[source]"?: string;
-        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
-        sort?: string;
-        /** @description Relationships: `product`. */
-        include?: string;
-        "fields[licenses]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  createTenantLicense: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["LicensesCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getTenantLicense: {
-    parameters: {
-      query?: {
-        /** @description Relationships: `product`. */
-        include?: string;
-        "fields[licenses]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-        licenseId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  updateTenantLicense: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Strong `ETag` of the resource. */
-        "If-Match": components["parameters"]["IfMatch"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-        licenseId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["LicensesUpdateDocument"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["LicensesDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];

@@ -1,7 +1,6 @@
 import type { ApplicationsResource } from "./ApplicationsResource.ts";
 import type { AuthzResource } from "./AuthzResource.ts";
 import type { EventsResource } from "./EventsResource.ts";
-import type { LicensesResource } from "./LicensesResource.ts";
 import type { PermissionsResource } from "./PermissionsResource.ts";
 import type { RolesResource } from "./RolesResource.ts";
 import type { ServiceAccountsResource } from "./ServiceAccountsResource.ts";
@@ -24,8 +23,6 @@ export interface PlatformClient {
   readonly serviceAccounts: ServiceAccountsResource;
   /** OAuth applications (MCP clients), `/organization/applications`. */
   readonly applications: ApplicationsResource;
-  /** Product licenses, `/organization/licenses`. */
-  readonly licenses: LicensesResource;
   /** Permissions and their assignees, `/organization/permissions`. */
   readonly permissions: PermissionsResource;
   /** Roles and their assignees, `/organization/roles`. */

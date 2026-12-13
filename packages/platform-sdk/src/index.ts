@@ -4,7 +4,7 @@
  * `service-platform/openapi/v1.json`, with the server transports (forwarded
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
- * licenses, applications, permissions and roles, the management of
+ * applications, permissions and roles, the management of
  * service accounts and their tokens, and its webhooks. React hooks:
  * `@funduslabs/platform-sdk/react`.
  */
@@ -38,9 +38,6 @@ export type { DirectAssignment } from "./interfaces/DirectAssignment.ts";
 export type { EvaluateInput } from "./interfaces/EvaluateInput.ts";
 export type { EventsResource } from "./interfaces/EventsResource.ts";
 export type { IdempotentRequestOptions } from "./interfaces/IdempotentRequestOptions.ts";
-export type { License } from "./interfaces/License.ts";
-export type { LicenseFilter } from "./interfaces/LicenseFilter.ts";
-export type { LicensesResource } from "./interfaces/LicensesResource.ts";
 export type { ListRelationshipsInput } from "./interfaces/ListRelationshipsInput.ts";
 export type { ListResourcesInput } from "./interfaces/ListResourcesInput.ts";
 export type { NewApiToken } from "./interfaces/NewApiToken.ts";
