@@ -99,6 +99,13 @@
       "when": 1797178650070,
       "tag": "0013_tenant_address",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797187078139,
+      "tag": "0014_enabled_products",
+      "breakpoints": true
     }
   ]
 }

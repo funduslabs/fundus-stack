@@ -4,7 +4,7 @@
 # role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
 # PLATFORM_MFA_ENCRYPTION_KEY, PLATFORM_WEBHOOK_ENCRYPTION_KEY and
 # PLATFORM_SIGNING_KEY_ENCRYPTION_KEY (each `openssl rand -base64 32`).
-# Products are listed under `products` (slug, origin, plans, webhooks: the
+# Products are listed under `products` (slug, origin, webhooks: the
 # subscribers the platform delivers its events to); none locally.
 platform:
   logLevel: debug

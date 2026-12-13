@@ -1,8 +1,8 @@
 Feature: The host loads the products a user may use
   `module-platform` is the only Module Federation host (ADR G-0011 §4,
   ADR G-0016). The service serves it on every tenant origin. After sign-in
-  it reads the session and the products whose license gives the
-  organization access and whose `<namespace>.use` the user holds, registers
+  it reads the session and the products that are enabled for the
+  organization and whose `<namespace>.use` the user holds, registers
   their remotes, loads each `./routes` below `/_modules/<slug>/<version>/`
   and builds the route tree once. The layout shows the tenant, the user, a
   product switcher and the navigation of the manifests; products the user
@@ -13,10 +13,10 @@ Feature: The host loads the products a user may use
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the member "carol"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
-  Scenario: A licensed user with the use permission sees the product and its pages
+  Scenario: A user with the use permission sees the product and its pages
     When "bob" opens "/" of tenant "acme" in the browser
     Then the page shows the heading "Welcome, bob"
     And the page has the link "Notebooks" to "/notes/notebooks"
@@ -58,7 +58,7 @@ Feature: The host loads the products a user may use
     Then the page shows the heading "Page not found"
     And the stub product received no request below "/notes/module/"
 
-  Scenario: Without a license nobody loads the product
+  Scenario: Without the product enabled nobody loads it
     Given an organization "globex" with the owner "dave"
     When "dave" opens "/" of tenant "globex" in the browser
     Then the page shows "No products yet"

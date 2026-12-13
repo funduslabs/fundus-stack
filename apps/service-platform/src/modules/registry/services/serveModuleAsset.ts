@@ -6,7 +6,7 @@ import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { ModuleAssetInput } from "../interfaces/ModuleAssetInput.ts";
 import { moduleAssetContentTypeOf } from "../mappers/moduleAssetContentTypeOf.ts";
-import { hasLicensedAccess } from "./hasLicensedAccess.ts";
+import { isProductEnabled } from "./isProductEnabled.ts";
 import { productCallError } from "./productCallError.ts";
 
 /** Response headers of the product passed on: what lets the browser revalidate. */
@@ -19,8 +19,8 @@ const PASSED_REQUEST_HEADERS = ["if-none-match", "if-modified-since"] as const;
  * Serves a file of a product's module on the tenant origin (ADR G-0016
  * §3.3): only for the accepted version of an `available` product (`404`
  * otherwise, also for a file type other than JavaScript, CSS, JSON, fonts
- * and images), only when the organization's license gives access (`403`
- * `product_not_licensed`) and the caller holds `<namespace>.use` (`403`
+ * and images), only when the product is enabled for the tenant (`404`, the
+ * same answer) and the caller holds `<namespace>.use` (`403`
  * `permission_missing`). It fetches `<origin>/module/<version>/<path>`
  * with the same method, without cookies, credentials or the query,
  * following no redirect, and passes on `200` and `304` with the media
@@ -41,8 +41,8 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   ) {
     throw new FundusError("not_found", "No such module file.", { status: 404 });
   }
-  if (!(await hasLicensedAccess(context, { tenantId: requestTenantOf(context).id, product: product.slug }))) {
-    throw productCallError("product_not_licensed", `The organization holds no license of ${product.slug}.`);
+  if (!(await isProductEnabled(context, { tenantId: requestTenantOf(context).id, product: product.slug }))) {
+    throw new FundusError("not_found", "No such module file.", { status: 404 });
   }
   if (!(await holdsPermission(context, { permissionId: `${product.namespace}.use` }))) {
     throw productCallError(

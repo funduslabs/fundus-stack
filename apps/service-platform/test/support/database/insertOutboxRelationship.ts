@@ -11,7 +11,7 @@ import { parseRelationship } from "../spiceDb/parseRelationship.ts";
 export async function insertOutboxRelationship(input: OutboxRelationshipInput): Promise<void> {
   const payload = {
     kind: "relationshipWrite",
-    updates: [{ operation: "touch", relationship: parseRelationship(input.relationship) }],
+    updates: [{ operation: input.operation ?? "touch", relationship: parseRelationship(input.relationship) }],
   };
   await useDatabase(input.url, (sql) =>
     sql.begin(async (transaction) => {

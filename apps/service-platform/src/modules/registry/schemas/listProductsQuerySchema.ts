@@ -17,20 +17,16 @@ export const listProductsQuerySchema = z.object({
    */
   "page[before]": z.string().optional(),
   /**
-   * Only products whose license gives access (`trial`, `active`, `cancelled`).
+   * Only products that are enabled for the organization (or, `false`, only those that are not).
    */
-  "filter[licensed]": z.stringbool().optional(),
+  "filter[enabled]": z.stringbool().optional(),
   /**
-   * Only licensed products whose `<namespace>.use` the caller holds; what the host loads.
+   * Only enabled products whose `<namespace>.use` the caller holds (or, `false`, the others); what the host loads.
    */
   "filter[usable]": z.stringbool().optional(),
   /**
    * Comma-separated, `-` for descending. Fields: `name`.
    */
   sort: z.string().optional(),
-  /**
-   * Relationships: `license`.
-   */
-  include: z.string().optional(),
   "fields[products]": z.string().optional(),
 });

@@ -4,7 +4,6 @@
  * namespaces. The registry module keeps them current.
  */
 export { createProductRegistry } from "./createProductRegistry.ts";
-export { defaultPlanOf } from "./defaultPlanOf.ts";
 export { findRegisteredProduct } from "./findRegisteredProduct.ts";
 export type { ProductConfig } from "./interfaces/ProductConfig.ts";
 export type { ProductManifest } from "./interfaces/ProductManifest.ts";

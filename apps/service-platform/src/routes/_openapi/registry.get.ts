@@ -22,10 +22,10 @@ defineRouteMeta({
                 description: "Declares OAuth protected resource paths in its manifest.",
                 readOnly: true,
               },
-              plans: { type: "array", items: { $ref: "#/components/schemas/ProductPlan" }, readOnly: true },
-              defaultPlan: {
-                type: "string",
-                description: "Plan id used when an acquisition names none.",
+              enabled: {
+                type: "boolean",
+                description:
+                  "Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.",
                 readOnly: true,
               },
               localizedName: {
@@ -35,7 +35,7 @@ defineRouteMeta({
               },
               module: {
                 description:
-                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product whose license gives access and whose `<namespace>.use` the caller holds; `null` otherwise and in products included with licenses.",
+                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise.",
                 oneOf: [{ $ref: "#/components/schemas/ProductModule" }, { type: "null" }],
                 readOnly: true,
               },
@@ -144,12 +144,6 @@ defineRouteMeta({
               id: { type: "string", description: "The product slug." },
               attributes: { $ref: "#/components/schemas/ProductsAttributes" },
               links: { type: "object", properties: { self: { type: "string" } } },
-              relationships: {
-                type: "object",
-                properties: {
-                  license: { $ref: "#/components/schemas/ToOne", description: "Links to `licenses`." },
-                },
-              },
             },
           },
           ProductsDocument: {
@@ -157,7 +151,6 @@ defineRouteMeta({
             required: ["data"],
             properties: {
               data: { $ref: "#/components/schemas/Products" },
-              included: { type: "array", items: { type: "object" } },
             },
           },
           ProductsListDocument: {
@@ -165,48 +158,8 @@ defineRouteMeta({
             required: ["data"],
             properties: {
               data: { type: "array", items: { $ref: "#/components/schemas/Products" } },
-              included: { type: "array", items: { type: "object" } },
               links: { $ref: "#/components/schemas/ListLinks" },
-              meta: {
-                allOf: [
-                  { $ref: "#/components/schemas/ListMeta" },
-                  {
-                    type: "object",
-                    properties: {
-                      salesEmail: {
-                        type: "string",
-                        format: "email",
-                        description:
-                          "Where organizations ask for a license or a change of one (`licensing.salesEmail` of fundus.config.yaml); absent when not configured.",
-                        examples: ["sales@example.com"],
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-          },
-          ProductPlan: {
-            type: "object",
-            required: ["id", "name"],
-            description: "A plan from fundus.config.yaml. Configuration data only: no prices.",
-            properties: {
-              id: { type: "string", examples: ["team"] },
-              name: { type: "string" },
-              trialDays: {
-                type: ["integer", "null"],
-                minimum: 1,
-                description: "Days of the first trial; null: no trial.",
-              },
-              limits: {
-                type: "object",
-                description:
-                  "Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific.",
-                properties: {
-                  seats: { type: ["integer", "null"], minimum: 0, description: "Null: no seat limit." },
-                },
-                additionalProperties: { type: ["integer", "string", "boolean", "null"] },
-              },
+              meta: { $ref: "#/components/schemas/ListMeta" },
             },
           },
         },

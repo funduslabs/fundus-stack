@@ -25,7 +25,7 @@ import { tokenResponseOf } from "./tokenResponseOf.ts";
  * The refresh token grant with rotation (OAuth 2.1 §4.3.1): the refresh
  * token must be known, unexpired, not revoked and issued to this
  * application; a `resource` must be the grant's. The user must be active
- * and, for a product, still licensed and hold `<namespace>.use`; otherwise
+ * and, for a product, still enabled for the tenant and hold `<namespace>.use`; otherwise
  * `invalid_grant`. A refresh token presented after it was rotated revokes
  * the grant. Issues a new access and refresh token, and a new ID token
  * with `openid`.

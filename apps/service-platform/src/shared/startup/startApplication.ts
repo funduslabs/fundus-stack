@@ -13,7 +13,8 @@ import { retryStartStep } from "./retryStartStep.ts";
  * Starts what runs beside the HTTP server: migrates the database and checks
  * the application role, then starts the outbox dispatcher and the modules'
  * workers (webhook deliveries) and reads the
- * products' manifests and writes the composed SpiceDB schema (both start
+ * products' manifests, writes the composed SpiceDB schema and brings the
+ * tenants' enabled products and SpiceDB together (both start
  * steps retried until they succeed), then reads the manifests again every
  * `durations.manifestRefresh`. The server answers meanwhile;
  * `/health/ready` fails until both steps are done.
@@ -42,7 +43,10 @@ export function startApplication(context: ApplicationContext, input: StartInput)
         name: "SpiceDB schema and products",
         step: context.start.spiceDbSchema,
         signal,
-        run: () => input.refreshProducts(context),
+        run: async () => {
+          await input.refreshProducts(context);
+          await input.syncEnabledProducts(context);
+        },
       }),
     )
     .then(() => refreshPeriodically(context, { input, signal }));

@@ -10,7 +10,7 @@ Feature: Admins build teams and give them access in the console
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
 
   Scenario: An owner creates a team
     When "alice" opens "/organization/teams" of tenant "acme" in the browser

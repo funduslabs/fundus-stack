@@ -22,7 +22,7 @@ const ADMIN_PERMISSION_OF_NAMESPACE: Readonly<Record<string, TenantPermission>> 
   application: "platform.manage_applications",
   authorized_application: "platform.manage_applications",
   webhook_subscription: "platform.manage_webhooks",
-  license: "platform.manage_organization",
+  product: "platform.manage_organization",
   organization: "platform.manage_organization",
   tenant: "platform.manage_organization",
 };
@@ -43,7 +43,7 @@ const API_TOKEN_PREFIX = "apt_";
  * The audience of a platform event of a tenant: whoever
  * administers what it is about (`permission` on the tenant: users and
  * invitations, teams, access, service accounts, applications, webhooks,
- * licenses, the organization), and the users, service accounts and teams
+ * enabled products, the organization), and the users, service accounts and teams
  * it is about (`userId`, `serviceAccountId`, `ownerId`, `principalId`,
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,
  * sign-ins and authenticator apps). Events of another namespace and of the

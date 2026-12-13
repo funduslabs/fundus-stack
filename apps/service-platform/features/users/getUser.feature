@@ -52,7 +52,7 @@ Feature: Get a user
     Given the organization "acme" has the admin "carol"
     And "alice" created the team "platform" in "acme"
     And "alice" added "carol" to the team "platform" in "acme"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "carol" in "acme"
     And I remember the admin role of "acme" as "adminRole"
     When "alice" sends GET "/api/platform/v1/organization/users/{carol.id}?include=roles,permissions,effectivePermissions,teams,unknown" to tenant "acme"

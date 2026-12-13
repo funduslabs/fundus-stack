@@ -2,8 +2,7 @@ Feature: Tokens from the token endpoint
   Products get a credential for one tenant with the client credentials
   grant: `client_id` is the slug, the secret is the one configured for
   it, and the tenant is named in `resource` (on a tenant host it defaults
-  to that tenant). The tenant must hold a license of the product in any
-  status. The credential is a JWT with `aud: platform` and
+  to that tenant). The product must be enabled for the tenant. The credential is a JWT with `aud: platform` and
   `sub: product:<slug>`, valid five minutes. Applications get no product
   credential.
 
@@ -17,7 +16,7 @@ Feature: Tokens from the token endpoint
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
   Scenario: A product gets a credential on the operator address with HTTP Basic
@@ -41,9 +40,15 @@ Feature: Tokens from the token endpoint
     And the response matches the documented schema
     And I remember the response value "/access_token" as "credential"
     Given "notes" uses the bearer token "{credential}"
-    When "notes" sends GET "/api/platform/v1/organization/licenses?filter[product]=notes" to tenant "acme"
+    And the request header "Content-Type" is "application/json"
+    And the request header "Fundus-Consistency" is "full"
+    And the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] }
+      """
+    When "notes" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response lists the resources "{notes.license}" in this order
+    And the response value "/results/0/allowed" is "true"
 
   Scenario: On the tenant host the tenant is the host's, with the secret in the body
     Given the request body is:
@@ -54,7 +59,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the access token claim "tenantId" is "{acme.id}"
 
-  Scenario: A tenant without a license of the product gets no credential
+  Scenario: A tenant that has not enabled the product gets no credential
     Given an organization "globex" with the owner "gina"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -64,11 +69,22 @@ Feature: Tokens from the token endpoint
     When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
-    And the response value "/error_description" is "no license of this product for the tenant"
+    And the response value "/error_description" is "this product is not enabled for the tenant"
     And the response header "Cache-Control" is "no-store"
     And the response matches the documented schema
 
-  Scenario: An unknown tenant looks like one without a license
+  Scenario: A product that is disabled again gets no credential
+    Given the product "notes" is not enabled any more for the organization "acme"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_target"
+
+  Scenario: An unknown tenant looks like one that has not enabled the product
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """

@@ -20,7 +20,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Give permissions to a service account",
     description:
-      "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).",
+      "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     requestBody: {

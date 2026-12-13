@@ -5,8 +5,8 @@ import type { RegisteredProduct } from "../../../shared/products/index.ts";
 /**
  * The SpiceDB schema for these products: the base schema with the
  * permissions of every product whose manifest is known and their
- * fragments, and a `licensed_<namespace>` relation for every configured
- * product, so licenses can be written before a manifest was ever read.
+ * fragments, and an `enabled_<namespace>` relation for every configured
+ * product, so a product can be enabled before a manifest was ever read.
  */
 export function schemaOf(products: readonly RegisteredProduct[]): string {
   const known = products.filter((product) => product.manifest !== undefined);

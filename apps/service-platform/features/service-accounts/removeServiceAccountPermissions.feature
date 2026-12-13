@@ -6,7 +6,7 @@ Feature: Take permissions from a service account
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the admin "carol"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory,notes.use"
 
   Scenario: An owner takes a permission from a service account

@@ -1,0 +1,25 @@
+import { FundusError } from "@funduslabs/core";
+import { findCatalogPermission } from "../../../shared/authorization/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { isProductEnabled } from "../../registry/index.ts";
+
+/**
+ * Throws `409` `product_not_enabled` when one of the permissions to give
+ * belongs to a product that is not enabled for the organization. The
+ * permissions of a product that is enabled again later are given then.
+ */
+export async function assertProductsEnabled(
+  context: RequestContext,
+  permissionIds: readonly string[],
+): Promise<void> {
+  const tenantId = requestTenantOf(context).id;
+  const products = new Set(permissionIds.flatMap((id) => findCatalogPermission(context, id)?.product ?? []));
+  for (const product of products) {
+    if (!(await isProductEnabled(context, { tenantId, product }))) {
+      throw new FundusError("product_not_enabled", `The product ${product} is not enabled.`, {
+        status: 409,
+      });
+    }
+  }
+}

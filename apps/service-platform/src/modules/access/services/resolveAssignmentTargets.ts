@@ -5,7 +5,7 @@ import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
 import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
 import type { Role } from "../interfaces/Role.ts";
 import { findRoleRows } from "../repositories/findRoleRows.ts";
-import { assertProductsLicensed } from "./assertProductsLicensed.ts";
+import { assertProductsEnabled } from "./assertProductsEnabled.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 import { loadRoles } from "./loadRoles.ts";
 import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
@@ -18,7 +18,7 @@ import { validationError } from "./validationError.ts";
  * `meta.includeSubteams` is for teams only (`422`), and the built-in
  * `member` cannot be given or taken, since every active user holds it
  * (`409` `built_in_role`). Product permissions are given only with a
- * license of the product in any status (`409` `product_not_licensed`). Returns the targets with what they confer.
+ * product being enabled for the organization (`409` `product_not_enabled`). Returns the targets with what they confer.
  */
 export async function resolveAssignmentTargets(
   context: RequestContext,
@@ -40,7 +40,7 @@ export async function resolveAssignmentTargets(
       return false;
     });
     if (input.unknown === "refuse")
-      await assertProductsLicensed(
+      await assertProductsEnabled(
         context,
         targets.map((target) => target.id),
       );

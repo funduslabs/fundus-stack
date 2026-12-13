@@ -4,12 +4,12 @@ Feature: Deliver an event of a product
   type must be one the product's accepted manifest declares under its
   event prefix (which may differ from its namespace), and
   the id from the product's outbox makes retries idempotent. Accepted
-  events are forwarded to the organization's webhooks while its license
-  of the product gives access.
+  events are forwarded to the organization's webhooks while the product is
+  enabled for it.
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
 
@@ -62,18 +62,9 @@ Feature: Deliver an event of a product
       | { "type": "user", "pseudonymous": true }                                      |
       | { "type": "user", "id": "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", "act": "app_1", "pseudonymous": true } |
 
-  Scenario: Events of a product whose license gives no access reach no webhook
-    Given "olga" is signed in as an operator
-    And "alice" subscribed the webhook receiver of tenant "acme" to "*"
-    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}"
-    And I remember the response header "ETag" as "etag"
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "licenses", "id": "{notes.license}", "attributes": { "status": "suspended" } } }
-      """
-    And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/licenses/{notes.license}"
-    And the response status is 200
+  Scenario: Events of a product that is not enabled any more reach no webhook, and again once it is enabled
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "*"
+    And the product "notes" is not enabled any more for the organization "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
@@ -81,8 +72,16 @@ Feature: Deliver an event of a product
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201
-    And the webhook receiver receives a delivery of "license.suspended"
     And the webhook receiver receives no delivery of "notes.notebook_created"
+    Given the product "notes" is enabled for the organization "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "events", "id": "evt_again{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_2" } } } }
+      """
+    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 201
+    And the webhook receiver receives a delivery of "notes.notebook_created" whose "/id" is "evt_again{scenario}"
 
   Scenario: A retried delivery is recognised and not forwarded again
     Given "alice" subscribed the webhook receiver of tenant "acme" to "notes.notebook_archived"
@@ -121,7 +120,7 @@ Feature: Deliver an event of a product
     And the response matches the documented schema
 
   Scenario: A product whose event prefix differs from its namespace delivers under its prefix
-    Given the organization "acme" has a license for "wiki"
+    Given the product "wiki" is enabled for the organization "acme"
     And the product "wiki" holds a credential for "acme"
     And "alice" subscribed the webhook receiver of tenant "acme" to "encyclopedia.*"
     And the request body is:

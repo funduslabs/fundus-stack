@@ -45,7 +45,7 @@ Feature: Add users or service accounts to a team
 
   Scenario: Nobody adds members to a team that confers more than they hold
     Given the organization "acme" has the admin "carol"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to the team "platform" in "acme"
     And the request body is:
       """

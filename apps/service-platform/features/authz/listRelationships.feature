@@ -55,7 +55,7 @@ Feature: List relationships
     Then the response status is 429
 
   Scenario: A product reads only its own namespace
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/json"
     And the request body is:

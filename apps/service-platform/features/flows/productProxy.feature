@@ -2,7 +2,8 @@ Feature: The proxy to products
   Every request to `/api/<slug>/…` of a product goes through the platform
   (ADR G-0011 §6.6): the tenant comes from the host, the caller
   authenticates with a session, personal access token or API token, the
-  organization's license must give access and the caller must hold
+  product must be enabled for the organization (else `404`, the answer of a
+  product that does not exist) and the caller must hold
   `<namespace>.use` and the permission of the matching API route rule
   with the longest prefix (on segment boundaries); a path that is not in
   normalized form is refused with `400` first (ADR G-0016 §6.1.7). The
@@ -18,9 +19,9 @@ Feature: The proxy to products
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
 
-  Scenario: A licensed caller with the use permission reaches the product with a JWT
+  Scenario: A caller with the use permission reaches the product with a JWT
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
     And the request header "traceparent" is "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
     And the request header "X-Request-Id" is "req_proxy{scenario}"
@@ -110,33 +111,53 @@ Feature: The proxy to products
       | /api/notes/admin%5csettings    |
       | /api/notes/%61dmin/settings    |
 
-  Scenario: A product the organization holds no license of is refused
+  Scenario: A product that is not enabled answers like one that does not exist
     When "alice" sends GET "/api/wiki/pages" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "product_not_licensed"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response value "/errors/0/detail" is "No product is called wiki."
     And the stub product received no request for "/wiki/pages"
+    When "alice" sends GET "/api/nonexistent/pages" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response value "/errors/0/detail" is "No product is called nonexistent."
 
-  Scenario: A license that expired refuses access, keeping the assignments
-    Given the organization "acme" has a license for "wiki"
+  Scenario: A product that is not enabled is not found even when it is not available
+    When "alice" sends GET "/api/offline/anything" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: A product that is enabled for another organization is not found here
+    Given an organization "globex" with the owner "gina"
+    And the product "wiki" is enabled for the organization "globex"
+    When "alice" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 404
+    And the stub product received no request for "/wiki/pages"
+    When "gina" sends GET "/api/wiki/pages" to tenant "globex"
+    Then the response status is 200
+
+  Scenario: A product that is disabled refuses access, keeping the assignments
+    Given the product "wiki" is enabled for the organization "acme"
     And "alice" gave the permission "wiki.use" to "bob" in "acme"
     When "bob" sends GET "/api/wiki/pages" to tenant "acme"
     Then the response status is 200
-    Given "olga" is signed in as an operator
-    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/licenses/{wiki.license}"
-    And I remember the response header "ETag" as "etag"
-    And the request header "If-Match" is "{etag}"
-    And the request header "Content-Type" is "application/vnd.api+json"
-    And the request body is:
-      """
-      { "data": { "type": "licenses", "id": "{wiki.license}", "attributes": { "status": "cancelled" } } }
-      """
-    And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/licenses/{wiki.license}"
+    Given the product "wiki" is not enabled any more for the organization "acme"
     When "bob" sends GET "/api/wiki/pages" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "product_not_licensed"
+    Then the response status is 404
+    And the response is the error "not_found"
+    When "alice" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 404
+    Given the product "wiki" is enabled for the organization "acme"
+    When "bob" sends GET "/api/wiki/pages" to tenant "acme"
+    Then the response status is 200
 
   Scenario: Products that cannot be served are unavailable
-    Given the organization "acme" has a license for "offline"
+    Given the product "offline" is enabled for the organization "acme"
+    And the product "legacy" is enabled for the organization "acme"
+    And the product "ungated" is enabled for the organization "acme"
+    And the product "copycat" is enabled for the organization "acme"
+    And the product "moved" is enabled for the organization "acme"
+    And the product "garbled" is enabled for the organization "acme"
     When "alice" sends GET "/api/offline/anything" to tenant "acme"
     Then the response status is 503
     And the response is the error "product_unavailable"
@@ -178,7 +199,7 @@ Feature: The proxy to products
     Then the response status is 401
 
   Scenario: Calls are limited per credential
-    Given the organization "acme" has a license for "wiki"
+    Given the product "wiki" is enabled for the organization "acme"
     When "alice" sends GET "/api/wiki/one" to tenant "acme"
     And "alice" sends GET "/api/wiki/two" to tenant "acme"
     And "alice" sends GET "/api/wiki/three" to tenant "acme"

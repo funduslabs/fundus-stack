@@ -88,10 +88,8 @@ address. Change both if the subnet clashes with a network of yours.
 There is no tenancy mode: a tenant has the address it is created with. An
 operator (an address in `platform.operators`, `operator@example.com` here),
 who signs in at the operator address `operator.localhost:3000`, creates the
-tenant, invites its owner and gives it licenses of the products.
-Organizations never acquire or cancel licenses themselves, and nobody signs
-up: only operators create tenants and give licenses. This is done through
-the API. Every mail is in Mailpit, `http://localhost:8025`.
+tenant and invites its owner. Nobody signs up: only operators create
+tenants. This is done through the API. Every mail is in Mailpit, `http://localhost:8025`.
 The session cookies go to a temporary folder outside the checkout.
 
 ```bash
@@ -147,17 +145,17 @@ From then on the owner signs in with an email code like the operator, without
 one): `POST $TENANT_API/auth/sign-ins`, then `verify-email-code` with the code from
 Mailpit.
 
-**4. The operator gives the tenant a license.** This needs a product in
-`platform.products`: the shipped `fundus.config.yaml` lists none, so add
-one first ([Adding a product](#adding-a-product)). Take the tenant id from
-the answer of step 2 and the product id from the list. Without
-`trialEndsAt` or `endsAt` the license is `active` and has no end.
+**4. Every installed product is enabled for the tenant.** This needs a product
+in `platform.products`: the shipped `fundus.config.yaml` lists none, so add
+one first ([Adding a product](#adding-a-product)). A product is either enabled
+for a tenant or not. A platform without operators enables every installed
+product for every tenant it holds at each start, so once the tenant exists,
+remove `platform.operators` from `fundus.config.yaml` and recreate the
+`platform` service. The endpoints for operators to enable and disable single
+products are separate work. The owner reads which products are enabled:
 
 ```bash
-TENANT=ten_…
 curl -s -b "$JARS/owner" $TENANT_API/organization/products
-curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants/$TENANT/licenses \
-  -d '{"data":{"type":"licenses","relationships":{"product":{"data":{"type":"products","id":"<product id>"}}}}}'
 ```
 
 ## Adding a product
@@ -166,7 +164,7 @@ A product joins the installation through `fundus.config.yaml` and the
 environment; the commented `example` in `fundus.config.yaml` shows every
 part (ADR G-0011 §3.4, ADR G-0012 §12).
 
-1. **`{ slug, origin }`** under `platform.products`, with its `plans`:
+1. **`{ slug, origin }`** under `platform.products`:
    replace `products: []` with a list like the commented `example`. The
    platform reads `<origin>/fundus-manifest.json` at start and every minute;
    the product is `available` once its manifest fits. A product running on
@@ -190,4 +188,4 @@ part (ADR G-0011 §3.4, ADR G-0012 §12).
 Then `docker compose up -d --force-recreate platform`. Requests to
 `http://localhost:3000/api/<slug>/…` reach the product through the
 platform's proxy, with a product JWT for the signed-in principal, once the
-tenant holds a license.
+product is enabled for the tenant.

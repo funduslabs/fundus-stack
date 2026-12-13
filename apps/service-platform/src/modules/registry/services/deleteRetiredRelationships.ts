@@ -3,12 +3,14 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 
 /**
  * SpiceDB names of platform permissions that are gone: `platform_manage_licenses`,
- * since only operators manage licenses.
+ * since licenses are gone: products are enabled per tenant.
  */
 const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
 
 /**
- * Deletes the relationships of retired platform permissions, given
+ * Deletes the relationships of retired platform permissions and of the
+ * relations `licensed_<namespace>`, which `enabled_<namespace>` replaced
+ * (`syncEnabledProducts` writes those again at the start), given
  * directly (`tenant#assigned_<permission>`) or contained in a role
  * (`role#<permission>`). SpiceDB refuses a schema without a relation
  * that relationships still use, so this runs before the schema is written.
@@ -17,6 +19,9 @@ const RETIRED_PERMISSIONS = ["platform_manage_licenses"] as const;
  */
 export async function deleteRetiredRelationships(context: ApplicationContext): Promise<void> {
   const stored = await readSchema(context).catch(() => "");
+  for (const [, relation] of stored.matchAll(/relation (licensed_\w+):/g)) {
+    await deleteRelationships(context, { filter: { resourceType: "tenant", relation: relation ?? "" } });
+  }
   for (const permission of RETIRED_PERMISSIONS) {
     if (stored.includes(`relation assigned_${permission}:`)) {
       await deleteRelationships(context, {

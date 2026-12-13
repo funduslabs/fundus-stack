@@ -2,7 +2,12 @@ import { FundusError } from "@funduslabs/core";
 import { isNormalizedPath } from "@funduslabs/manifest";
 import type { Middleware } from "nitro/h3";
 import type { Principal } from "../../modules/identity/index.ts";
-import { authorizeProductCall, forwardToProduct, mintProductJwt } from "../../modules/registry/index.ts";
+import {
+  authorizeProductCall,
+  forwardToProduct,
+  isProductEnabled,
+  mintProductJwt,
+} from "../../modules/registry/index.ts";
 import { resourceMetadataChallengeOf } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
@@ -26,9 +31,10 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * authenticates the session cookie, personal access token, API token or
  * an OAuth access token of a grant for this product (`401`, with
  * `resource_metadata` on a path a manifest declares as an OAuth resource),
- * refuses unknown products (`404`), applies the product's rate
+ * refuses unknown products and products that are not enabled for the tenant
+ * (`404`, the same answer), applies the product's rate
  * limits per tenant and per credential (`429`), checks availability,
- * license, `<namespace>.use` and the route permission (`503`, `403`),
+ * `<namespace>.use` and the route permission (`503`, `403`),
  * mints the product JWT and forwards the request with the trace context
  * and request id. The access log, outside, records it like any request.
  * Every other request, `/api/platform/…` included, goes on to the routes,
@@ -65,8 +71,10 @@ export const proxyMiddleware: Middleware = async (event, next) => {
   }
   const caller: RequestContext = { ...tenanted, principal };
   const product = findRegisteredProduct(caller, slug);
-  if (product === undefined)
+  // A product that is not enabled for the tenant answers exactly like one that does not exist.
+  if (product === undefined || !(await isProductEnabled(caller, { tenantId: tenant.id, product: slug }))) {
     throw new FundusError("not_found", `No product is called ${slug}.`, { status: 404 });
+  }
   const windowMs = caller.config.durations.rateLimitWindow;
   await enforceRateLimit(caller, {
     policy: "tenant",

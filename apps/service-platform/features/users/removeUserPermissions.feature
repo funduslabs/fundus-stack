@@ -41,7 +41,7 @@ Feature: Take permissions from a user
     Then the response status is 201
 
   Scenario: A permission the caller does not hold cannot be taken
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
     And the request body is:
       """

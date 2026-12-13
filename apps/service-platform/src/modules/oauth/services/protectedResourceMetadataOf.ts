@@ -9,7 +9,7 @@ import { findOAuthResource } from "./findOAuthResource.ts";
 /**
  * The Protected Resource Metadata (RFC 9728) of a product path a manifest
  * declares as an OAuth resource; the same for every tenant except the
- * host, whether or not the organization holds a license. Another path is
+ * host, whether or not the product is enabled for the organization. Another path is
  * `404`.
  */
 export function protectedResourceMetadataOf(

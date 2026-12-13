@@ -5,8 +5,8 @@ import type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";
 /**
  * Whether the request's principal holds a permission of the catalogue by
  * id in the request's tenant, product permissions included
- * (`notes.use` is `tenant#notes_use`, true only while the license gives
- * access).
+ * (`notes.use` is `tenant#notes_use`, true only while the product is
+ * enabled).
  */
 export async function holdsPermission(context: RequestContext, input: PermissionIdInput): Promise<boolean> {
   const tenant = context.tenant;

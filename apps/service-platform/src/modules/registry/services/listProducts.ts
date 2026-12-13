@@ -1,39 +1,34 @@
 import { pageRowsInMemory, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
-import { hasTenantPermission, holdsPermission } from "../../../shared/authorization/index.ts";
+import { hasTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
-import { licenseGivesAccess } from "../mappers/licenseGivesAccess.ts";
-import { licenseStatusOf } from "../mappers/licenseStatusOf.ts";
 import { productSortValueOf } from "../mappers/productSortValueOf.ts";
+import { isProductUsable } from "./isProductUsable.ts";
 import { productViewsOf } from "./productViewsOf.ts";
+import { usableProductsOf } from "./usableProductsOf.ts";
 
 /**
- * Lists the products offered to the organization (every configured
- * product, ADR G-0012 §12.1) with its licenses, by name: members see
- * them, for others the list is empty. `filter[licensed]` keeps products
- * whose license gives access (or, `false`, the others); `filter[usable]`
- * those licensed whose `<namespace>.use` the caller holds (or the others).
+ * Lists the products of the installation by name, each with whether it is
+ * enabled for the organization: every product for the owner and the admins,
+ * only the usable ones for everybody else, and nothing for a caller who is
+ * no member. `filter[enabled]` keeps the enabled products (or, `false`, the
+ * others); `filter[usable]` those the caller may use (`isProductUsable`),
+ * or the others.
  */
 export async function listProducts(
   context: RequestContext,
   query: ListProductsQuery,
 ): Promise<ListPage<ProductView>> {
   const member = await hasTenantPermission(context, { permission: "member" });
-  const now = new Date();
-  const views = member ? await productViewsOf(context) : [];
-  const licensed = (view: ProductView): boolean =>
-    view.license !== undefined && licenseGivesAccess(licenseStatusOf(view.license, now));
-  const usable = async (view: ProductView): Promise<boolean> =>
-    licensed(view) &&
-    view.product.manifest !== undefined &&
-    (await holdsPermission(context, { permissionId: `${view.product.namespace}.use` }));
+  const views = member ? await usableProductsOf(context, await productViewsOf(context)) : [];
   const kept = await Promise.all(
     views.map(
       async (view) =>
-        (query["filter[licensed]"] === undefined || licensed(view) === query["filter[licensed]"]) &&
-        (query["filter[usable]"] === undefined || (await usable(view)) === query["filter[usable]"]),
+        (query["filter[enabled]"] === undefined || view.enabled === query["filter[enabled]"]) &&
+        (query["filter[usable]"] === undefined ||
+          (await isProductUsable(context, view)) === query["filter[usable]"]),
     ),
   );
   const rows = views.filter((_view, index) => kept[index] === true);

@@ -44,19 +44,13 @@ platform:
       active: k1
       keys:
         k1: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}
-  # The products of the installation (README: Adding a product). Every
-  # product listed is offered to the tenant, which acquires a license itself.
+  # The products of the installation (README: Adding a product). A platform
+  # without operators enables every product listed for the tenant at each start.
   products: []
   #  - slug: example
   #    origin: http://host.docker.internal:4000
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
-  #    plans:
-  #      - id: team
-  #        name: Team
-  #        trialDays: 30
-  #        limits:
-  #          seats: 25
   #    webhooks:
   #      - url: http://host.docker.internal:4000/webhooks/platform
-  #        eventTypes: ["user.deleted", "license.*"]
+  #        eventTypes: ["user.deleted", "product.*"]
   #        secret: ${env:EXAMPLE_PRODUCT_WEBHOOK_SECRET}

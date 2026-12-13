@@ -6,7 +6,7 @@ Feature: A suspended tenant serves nothing
   Background:
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
     And I remember the response header "ETag" as "etag"
     And the request header "If-Match" is "{etag}"

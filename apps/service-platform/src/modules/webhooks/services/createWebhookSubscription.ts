@@ -10,7 +10,7 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { CreatedWebhookSubscription } from "../interfaces/CreatedWebhookSubscription.ts";
 import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhookSubscriptionInput.ts";
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
-import { assertLicensedEventTypes } from "./assertLicensedEventTypes.ts";
+import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
@@ -27,7 +27,7 @@ export async function createWebhookSubscription(
   const tenantId = requestTenantOf(context).id;
   await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   assertWebhookTarget(context, input);
-  await assertLicensedEventTypes(context, { tenantId, eventTypes: input.eventTypes });
+  await assertEnabledEventTypes(context, { tenantId, eventTypes: input.eventTypes });
   const secret = createWebhookSecret();
   const status = input.status ?? "active";
   const subscription = await withTenantTransaction(context, {

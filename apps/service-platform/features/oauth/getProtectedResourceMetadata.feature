@@ -4,7 +4,7 @@ Feature: Protected Resource Metadata
   path with a `{parameter}` segment (the stub's `/mcp/{virtualServer}`)
   is one resource per value, and `resource` is exactly the URL the client
   calls (RFC 9728 §3.3). The document is the same whether or not the
-  organization holds a license.
+  product is enabled for the organization.
 
   Background:
     Given an organization "acme" with the owner "alice"

@@ -8,6 +8,8 @@ import type { BackgroundWorkerStarter } from "./BackgroundWorkerStarter.ts";
 export interface StartInput {
   /** Reads the products' manifests and writes the composed SpiceDB schema (registry); repeated every `durations.manifestRefresh`. */
   readonly refreshProducts: (context: ApplicationContext) => Promise<void>;
+  /** Brings the tenants' enabled products and SpiceDB together once, after the first `refreshProducts` of this start (registry). */
+  readonly syncEnabledProducts: (context: ApplicationContext) => Promise<void>;
   /** Workers started with the outbox dispatcher once the database is migrated (webhook deliveries). */
   readonly workers: readonly BackgroundWorkerStarter[];
 }

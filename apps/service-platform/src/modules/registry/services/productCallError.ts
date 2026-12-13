@@ -1,12 +1,8 @@
 import { FundusError } from "@funduslabs/core";
 
 /**
- * The `403` of a product call the organization or the caller may not make
- * (`product_not_licensed`, `permission_missing`).
+ * The `403` of a product call the caller may not make (`permission_missing`).
  */
-export function productCallError(
-  code: "product_not_licensed" | "permission_missing",
-  detail: string,
-): FundusError {
+export function productCallError(code: "permission_missing", detail: string): FundusError {
   return new FundusError(code, detail, { status: 403 });
 }

@@ -20,7 +20,7 @@ Feature: Traces and request metrics
 
   Scenario: Products get the request span as the parent of their own
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"
     When "alice" sends GET "/api/notes/traced" to tenant "acme"
     Then the response status is 200
@@ -36,7 +36,7 @@ Feature: Traces and request metrics
 
   Scenario: Server errors are counted with their error type
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And I remember the Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502

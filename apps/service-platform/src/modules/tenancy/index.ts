@@ -14,6 +14,7 @@ export type { Tenant } from "./interfaces/Tenant.ts";
 export { findTenantByHost } from "./repositories/findTenantByHost.ts";
 export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";
 export { findTenantById } from "./repositories/findTenantById.ts";
+export { listTenantIds } from "./repositories/listTenantIds.ts";
 export { getOrganizationQuerySchema } from "./schemas/getOrganizationQuerySchema.ts";
 export { organizationsDocumentSchema } from "./schemas/organizationsDocumentSchema.ts";
 export { createTenantHeadersSchema } from "./schemas/createTenantHeadersSchema.ts";

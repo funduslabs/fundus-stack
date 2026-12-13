@@ -5,7 +5,7 @@ Feature: List the applications a user has authorised
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the application "Claude" is registered in "acme"
     And the application "Cursor" is registered in "acme"
     And "alice" signed in to the application "Claude" with the scope "openid email" in "acme"

@@ -65,8 +65,8 @@ Feature: OAuth stays inside its organization
     Then the response status is 200
 
   Scenario: A templated resource and its tokens stay with their organization
-    Given the organization "acme" has a license for "notes"
-    And the organization "globex" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "notes" is enabled for the organization "globex"
     And "gary" authorized the application "garyApp" for "notes" in "globex"
     And the application "acmeApp" is registered in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={acmeApp.clientId}&redirect_uri={acmeApp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=s&resource=http://{globex.host}/api/notes/mcp/sales" to tenant "acme"
