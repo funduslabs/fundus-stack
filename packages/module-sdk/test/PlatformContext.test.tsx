@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useEvents, usePlatform } from "./index.ts";
-import { createTestPlatform, TestPlatformProvider } from "./testing/index.ts";
+import { useEvents, usePlatform } from "@funduslabs/module-sdk";
+import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
 
 function Greeting() {
   const { i18n, principal, permissions } = usePlatform();

@@ -1,5 +1,6 @@
 import { FundusError } from "@funduslabs/core";
-import { createPlatformFetch, type Language } from "@funduslabs/module-sdk";
+import type { Language } from "@funduslabs/module-sdk";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { useState } from "react";
 import { action } from "storybook/actions";

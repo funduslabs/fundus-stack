@@ -1,4 +1,4 @@
-import { PlatformProvider } from "@funduslabs/module-sdk";
+import { PlatformProvider } from "@funduslabs/module-sdk/host";
 import { Alert } from "@funduslabs/ui";
 import { Component, type ComponentType, createElement, type ReactNode, Suspense, use, useMemo } from "react";
 import type { LoadedProduct } from "../bootstrap/interfaces.ts";

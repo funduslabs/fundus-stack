@@ -1,0 +1,57 @@
+import { SDK_BRANDS } from "../constants/SDK_BRANDS.ts";
+import { checkExtensionPoint } from "./checkExtensionPoint.ts";
+import { checkPlugin } from "./checkPlugin.ts";
+import { fieldOf } from "./fieldOf.ts";
+import { hasBrand } from "./hasBrand.ts";
+
+/** A slug: lowercase words separated by hyphens; `platform` is the host's. */
+const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+
+/** A semantic version. */
+const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u;
+
+/**
+ * Why the export of a module is not a module configuration of this instance
+ * of the SDK with valid fields.
+ * @param value The default export of the module's `./module`.
+ * @returns The reason, or `undefined` for a valid configuration.
+ */
+export function checkModuleFields(value: unknown): string | undefined {
+  if (!hasBrand(value, SDK_BRANDS.module))
+    return "the export is not a defineModule result of the shared module SDK";
+  const slug = fieldOf(value, "slug");
+  if (typeof slug !== "string" || !SLUG.test(slug) || slug === "platform") return "the slug is not valid";
+  const version = fieldOf(value, "version");
+  if (typeof version !== "string" || !SEMVER.test(version)) return "the version is not a semantic version";
+  if (typeof fieldOf(value, "platform") !== "string") return "the module has no platform range";
+  const isEnabled = fieldOf(value, "isEnabled");
+  if (isEnabled !== undefined && typeof isEnabled !== "function") return "isEnabled is not a function";
+  return (
+    checkList(fieldOf(value, "extensionPoints"), "extensionPoints", checkExtensionPoint) ??
+    checkList(fieldOf(value, "plugins"), "plugins", checkPlugin) ??
+    checkList(fieldOf(value, "listeners"), "listeners", checkListener)
+  );
+}
+
+/** Why `list` is neither missing nor a list of valid entries. */
+function checkList(
+  list: unknown,
+  name: string,
+  checkEntry: (entry: unknown) => string | undefined,
+): string | undefined {
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list)) return `${name} is not a list`;
+  for (const entry of list) {
+    const reason = checkEntry(entry);
+    if (reason !== undefined) return reason;
+  }
+  return undefined;
+}
+
+/** Why `value` is not a listener. */
+function checkListener(value: unknown): string | undefined {
+  if (typeof value !== "object" || value === null || typeof fieldOf(value, "load") !== "function") {
+    return "a listener has no load function";
+  }
+  return undefined;
+}

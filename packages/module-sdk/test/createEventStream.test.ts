@@ -1,6 +1,6 @@
 import type { FundusEvent } from "@funduslabs/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEventStream } from "./createEventStream.ts";
+import { createEventStream } from "@funduslabs/module-sdk/host";
 
 class FakeEventSource {
   static instances: FakeEventSource[] = [];

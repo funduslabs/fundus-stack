@@ -1,6 +1,6 @@
 import { FundusError } from "@funduslabs/core";
 import { describe, expect, it, vi } from "vitest";
-import { createPlatformFetch } from "./createPlatformFetch.ts";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 
 function recorder(answer: (request: Request) => Response = () => Response.json({ data: [] })) {
   const sent: Request[] = [];

@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/testing/index.ts"],
+  entry: ["src/index.ts", "src/host.ts", "src/testing/index.ts"],
   format: "esm",
   platform: "browser",
   // Tests are not part of the published package.

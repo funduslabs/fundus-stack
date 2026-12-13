@@ -34,14 +34,21 @@ export type TranslationSource =
 /** The resources of the product's i18n namespace, in every supported language. */
 export type ModuleTranslations = Readonly<Record<Language, TranslationSource>>;
 
+/** @deprecated Removed with FUN-210, together with `defineRoutes`. */
 export interface DefineRoutesOptions {
   readonly translations: ModuleTranslations;
 }
 
-/** Creates the module's routes as children of the host's `/<slug>` route. */
+/**
+ * Creates the module's routes as children of the host's `/<slug>` route.
+ * @deprecated Removed with FUN-210: use `ICreateModuleRoutes`, the value of `platformRoutes`.
+ */
 export type CreateModuleRoutes = (parentRoute: ModuleParentRoute) => readonly AnyRoute[];
 
-/** What `./routes` default-exports: the result of `defineRoutes`. */
+/**
+ * What `./routes` default-exports: the result of `defineRoutes`.
+ * @deprecated Removed with FUN-210, together with `defineRoutes`.
+ */
 export interface ModuleRoutes {
   readonly createRoutes: CreateModuleRoutes;
   readonly translations: ModuleTranslations;

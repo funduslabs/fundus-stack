@@ -1,4 +1,4 @@
-import { createPlatformFetch } from "@funduslabs/module-sdk";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { uncoveredRoutes } from "@funduslabs/storybook";
 import { composeStories } from "@storybook/react-vite";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";

@@ -24,7 +24,7 @@ packages/               production → @funduslabs/<name>
   approvals/            approval requests with four-eyes decisions
   manifest/             product manifest schema and validation
   platform-sdk/         client of the platform API: transports, authz, events
-  module-sdk/           what a product module uses: defineRoutes(), usePlatform()
+  module-sdk/           what a module uses: defineModule(), definePlugin(), usePlugin(), usePlatform(); the host side in /host
   plugin-sdk/           what a UI plugin uses: defineUiPlugin()
 tooling/                development → @funduslabs/<name>
   tsconfig/             strict TypeScript configs

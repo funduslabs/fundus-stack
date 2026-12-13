@@ -1,4 +1,5 @@
-import { createPlatformFetch, type Language, type PlatformFetch } from "@funduslabs/module-sdk";
+import type { Language, PlatformFetch } from "@funduslabs/module-sdk";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 
 /** The platform's `fetch` for the screens before the console, and the last `Retry-After`. */
 export interface AuthFetch {

@@ -1,4 +1,5 @@
-import { createModuleRoute, type ModuleRoutes, type TranslationResource } from "@funduslabs/module-sdk";
+import type { ModuleRoutes, TranslationResource } from "@funduslabs/module-sdk";
+import { createModuleRoute } from "@funduslabs/module-sdk/host";
 import {
   createTestPlatform,
   type CreateTestPlatformOptions,

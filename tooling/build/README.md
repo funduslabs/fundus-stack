@@ -86,8 +86,8 @@ load instead of running against the wrong React. Its entry may import the
 singletons directly (`experiments.asyncStartup`). The configuration fails
 when a singleton is not installed, except those in `optionalSingletons`.
 Module Federation provides only the singletons the host's build imports, so
-the host imports `@funduslabs/module-sdk` itself (its host helpers
-`createPlatform` and `createModuleRoute` are in the root entry for that).
+the host imports the root entry `@funduslabs/module-sdk` itself, not only
+its host helpers in `@funduslabs/module-sdk/host`.
 
 In development it proxies `/_modules/<slug>/` to each dev server in
 `devRemotes`, so the browser stays on one origin as in production. Like the

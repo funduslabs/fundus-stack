@@ -1,6 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
-import { defineRoutes, isModuleRoutes } from "./defineRoutes.ts";
+import { defineRoutes } from "@funduslabs/module-sdk";
+import { isModuleRoutes } from "@funduslabs/module-sdk/host";
 
 const translations = { en: { title: "Servers" }, de: () => Promise.resolve({ title: "Server" }) };
 

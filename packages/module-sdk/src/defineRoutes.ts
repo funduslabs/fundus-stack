@@ -21,6 +21,8 @@ const defined = new WeakSet<object>();
  * The host calls `createRoutes` once with the route it created for `/<slug>`.
  * Paths are relative to it; components load lazily. Defining the routes has
  * no side effects: nothing runs until the host calls it.
+ * @deprecated Removed with FUN-210: a module default-exports `defineModule`
+ * from `./module`, and its pages are plugins of `platformRoutes`.
  */
 export function defineRoutes(createRoutes: CreateModuleRoutes, options: DefineRoutesOptions): ModuleRoutes {
   if (typeof createRoutes !== "function") {
@@ -41,7 +43,10 @@ export function defineRoutes(createRoutes: CreateModuleRoutes, options: DefineRo
   return routes;
 }
 
-/** Whether `value` is what `defineRoutes` of this (shared) SDK returned. */
+/**
+ * Whether `value` is what `defineRoutes` of this (shared) SDK returned.
+ * @deprecated Removed with FUN-210, together with `defineRoutes`.
+ */
 export function isModuleRoutes(value: unknown): value is ModuleRoutes {
   return typeof value === "object" && value !== null && defined.has(value);
 }

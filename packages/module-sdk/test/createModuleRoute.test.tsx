@@ -10,9 +10,9 @@ import {
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defineRoutes, type ModuleRouterContext, usePlatform } from "../index.ts";
-import { createTestPlatform } from "../testing/index.ts";
-import { createModuleRoute } from "./createModuleRoute.tsx";
+import { defineRoutes, type ModuleRouterContext, usePlatform } from "@funduslabs/module-sdk";
+import { createTestPlatform } from "@funduslabs/module-sdk/testing";
+import { createModuleRoute } from "@funduslabs/module-sdk/host";
 
 // TanStack Router restores the scroll position, which jsdom does not implement.
 beforeAll(() => {
