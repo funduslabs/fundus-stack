@@ -29,7 +29,7 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
       webhooks: [
         {
           url: `${stubProductUrl}${productWebhookPathOf("wiki")}`,
-          eventTypes: ["user.deleted", "product.*"],
+          eventTypes: ["user.deleted", "user.deactivated", "product.*"],
           secret: productWebhookSecretOf("wiki"),
         },
       ],
