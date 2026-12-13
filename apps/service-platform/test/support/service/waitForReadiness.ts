@@ -1,16 +1,16 @@
 import { waitUntil } from "@funduslabs/testing";
 import { probeReadiness } from "./probeReadiness.ts";
 
-/** How long a service may take to become ready, in milliseconds. */
+/** How long a service may take to become ready, in milliseconds, unless the caller says otherwise. */
 const READY_TIMEOUT_MS = 30_000;
 
 /**
  * Waits until the service on the port is ready: migrations applied and the
- * SpiceDB schema written.
+ * SpiceDB schema written and the enabled products brought together with it.
  */
-export async function waitForReadiness(port: number): Promise<void> {
+export async function waitForReadiness(port: number, timeoutMs = READY_TIMEOUT_MS): Promise<void> {
   await waitUntil(() => probeReadiness(port), {
-    timeoutMs: READY_TIMEOUT_MS,
+    timeoutMs,
     description: `the service on port ${port} to become ready`,
   });
 }
