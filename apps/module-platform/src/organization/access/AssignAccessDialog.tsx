@@ -41,7 +41,7 @@ interface AssignAccessDialogProps {
  * Gives roles or permissions to a user, team or service account. Teams
  * choose whether the assignment also reaches the members of their
  * subteams. The API refuses what the user does not hold (no escalation)
- * and products without a license; the dialog shows its refusal.
+ * and products that are not enabled; the dialog shows its refusal.
  */
 export function AssignAccessDialog(props: AssignAccessDialogProps) {
   const { i18n } = useHost();

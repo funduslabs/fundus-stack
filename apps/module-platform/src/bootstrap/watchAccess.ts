@@ -46,8 +46,8 @@ function productsFingerprintOf(products: readonly HostProduct[]): string {
 /**
  * Checks access again every minute while the page is visible and when it
  * becomes visible (ADR G-0016 §4.4): realtime events do not reach every
- * user whose access changed (a role changed by an admin, a license
- * cancelled by its manager) and may be lost. `onChange` runs once when the
+ * user whose access changed (a role changed by an admin, a product disabled by
+ * an operator) and may be lost. `onChange` runs once when the
  * session or tenant is gone (`401`, `404`), the permissions differ (even
  * if the products cannot be read) or the products differ. Other failures
  * are ignored until the next check; a check that takes longer than 15 s no

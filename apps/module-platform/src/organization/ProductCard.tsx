@@ -1,0 +1,64 @@
+import { Badge, Card, CardContent, CardFooter, CardHeader } from "@funduslabs/ui";
+import { TriangleAlert } from "lucide-react";
+import { useHost } from "../host/HostContext.tsx";
+import type { OrganizationProduct } from "./interfaces.ts";
+
+/**
+ * A product of the installation and whether it is enabled for the
+ * organization, with a warning when the console cannot load an enabled
+ * product. Read-only: operators enable and disable products.
+ */
+export function ProductCard({ product }: { product: OrganizationProduct }) {
+  const { i18n, unavailable } = useHost();
+  const loadProblem = !product.enabled
+    ? undefined
+    : product.status !== "available"
+      ? product.status
+      : unavailable.some((entry) => entry.product.slug === product.slug)
+        ? "failed"
+        : undefined;
+  const name = i18n.pick(product.name);
+  return (
+    <Card notched className="flex h-full flex-col" data-product={product.slug}>
+      <CardHeader
+        titleAs="h2"
+        title={name}
+        description={
+          product.description === "" ? undefined : (
+            // The platform describes products in English only so far.
+            <span lang={i18n.language === "en" ? undefined : "en"}>{product.description}</span>
+          )
+        }
+        actions={
+          <Badge tone={product.enabled ? "success" : "neutral"} dot>
+            {i18n.t(product.enabled ? "productOverview.enabled" : "productOverview.notEnabled")}
+          </Badge>
+        }
+      />
+      {!product.enabled && (
+        <CardContent className="flex flex-1 flex-col gap-4">
+          <p className="text-fg-muted">{i18n.t("productOverview.notEnabledDescription")}</p>
+        </CardContent>
+      )}
+      {loadProblem !== undefined && (
+        <CardFooter tone="warning" className="items-start gap-3">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <p className="font-medium">{i18n.t("productOverview.cannotLoad.title")}</p>
+            <p className="text-fg-muted">
+              {/* What happened, and on its own line what can be done. */}
+              <span className="block">{i18n.t(`productOverview.cannotLoad.${loadProblem}`)}</span>
+              <span className="block">
+                {i18n.t(
+                  loadProblem === "incompatible"
+                    ? "productOverview.cannotLoad.updateHint"
+                    : "productOverview.cannotLoad.retryHint",
+                )}
+              </span>
+            </p>
+          </div>
+        </CardFooter>
+      )}
+    </Card>
+  );
+}

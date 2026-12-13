@@ -526,12 +526,8 @@ export const products: Schema<"Products">[] = [
       description: "Notebooks for the whole organization.",
       version: "1.0.0",
       status: "available",
+      enabled: true,
       localizedName: { en: "Notes", de: "Notizen" },
-      plans: [
-        { id: "basic", name: "Basic", trialDays: 14, limits: { seats: 10 } },
-        { id: "business", name: "Business", trialDays: null, limits: { seats: null } },
-      ],
-      defaultPlan: "basic",
       module: { remoteName: "fundus_notes", entry: "/_modules/notes/1.0.0/mf-manifest.json" },
       navigation: [
         {
@@ -577,9 +573,8 @@ export const products: Schema<"Products">[] = [
       description: "A product whose version this platform does not support.",
       version: "0.9.0",
       status: "incompatible",
+      enabled: true,
       localizedName: { en: "Legacy", de: "Altsystem" },
-      plans: [{ id: "standard", name: "Standard", trialDays: 30, limits: { seats: 5 } }],
-      defaultPlan: "standard",
       module: null,
       navigation: [],
       commands: [],
@@ -594,12 +589,8 @@ export const products: Schema<"Products">[] = [
       description: "Governs the MCP tools of agents.",
       version: "1.4.0",
       status: "available",
+      enabled: true,
       localizedName: { en: "MCP Gateway", de: "MCP-Gateway" },
-      plans: [
-        { id: "team", name: "Team", trialDays: 14, limits: { seats: 5 } },
-        { id: "enterprise", name: "Enterprise", limits: { seats: null, servers: 100 } },
-      ],
-      defaultPlan: "team",
       module: { remoteName: "fundus_mcp_gateway", entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json" },
       navigation: [
         {
@@ -643,9 +634,8 @@ export const products: Schema<"Products">[] = [
       description: "Brings the organization's data to its agents.",
       version: "0.3.0",
       status: "available",
+      enabled: true,
       localizedName: { en: "Connector", de: "Connector" },
-      plans: [{ id: "standard", name: "Standard", trialDays: 30, limits: { seats: 25 } }],
-      defaultPlan: "standard",
       module: { remoteName: "fundus_connector", entry: "/_modules/connector/0.3.0/mf-manifest.json" },
       navigation: [
         {
@@ -666,73 +656,6 @@ export const products: Schema<"Products">[] = [
       commands: [],
       slotFills: [],
     },
-  },
-];
-
-export const licenses: Schema<"Licenses">[] = [
-  {
-    type: "licenses",
-    id: "lic_notes",
-    attributes: {
-      plan: "basic",
-      status: "active",
-      source: "self_service",
-      trialEndsAt: null,
-      endsAt: null,
-      limits: { seats: 60 },
-      usage: { seats: 48 },
-      createdAt: CREATED,
-      updatedAt: CREATED,
-    },
-    relationships: { product: { data: { type: "products", id: NOTES } } },
-  },
-  {
-    type: "licenses",
-    id: "lic_legacy",
-    attributes: {
-      plan: "standard",
-      status: "trial",
-      source: "self_service",
-      trialEndsAt: "2027-01-15T00:00:00Z",
-      endsAt: null,
-      limits: { seats: 5 },
-      usage: { seats: 1 },
-      createdAt: CREATED,
-      updatedAt: CREATED,
-    },
-    relationships: { product: { data: { type: "products", id: LEGACY } } },
-  },
-  {
-    type: "licenses",
-    id: "lic_mcp_gateway",
-    attributes: {
-      plan: "enterprise",
-      status: "active",
-      source: "self_service",
-      trialEndsAt: null,
-      endsAt: null,
-      limits: { seats: null, servers: 100 },
-      usage: { seats: 31 },
-      createdAt: CREATED,
-      updatedAt: CREATED,
-    },
-    relationships: { product: { data: { type: "products", id: "mcp-gateway" } } },
-  },
-  {
-    type: "licenses",
-    id: "lic_connector",
-    attributes: {
-      plan: "standard",
-      status: "trial",
-      source: "self_service",
-      trialEndsAt: "2027-01-09T00:00:00Z",
-      endsAt: null,
-      limits: { seats: 25 },
-      usage: { seats: 12 },
-      createdAt: CREATED,
-      updatedAt: CREATED,
-    },
-    relationships: { product: { data: { type: "products", id: "connector" } } },
   },
 ];
 
@@ -851,7 +774,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     attributes: {
       url: "https://chat.kestrel.example/hooks/fundus",
       description: "Chat notifications",
-      eventTypes: ["license.*"],
+      eventTypes: ["product.*"],
       status: "disabled",
       disabledReason: "consecutive_failures",
       createdAt: CREATED,
@@ -862,7 +785,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     [
       ["whs_datalake", "https://ingest.datalake.kestrel.example/events", "Data lake", ["*"]],
       ["whs_hr", "https://hr.kestrel.example/api/fundus", "HR system", ["user.*", "team.*"]],
-      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["license.*"]],
+      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["product.*"]],
       ["whs_audit", "https://audit.kestrel.example/collect", "Audit archive", ["*"]],
     ] as const
   ).map(([id, url, description, eventTypes], index): Schema<"WebhookSubscriptions"> => ({

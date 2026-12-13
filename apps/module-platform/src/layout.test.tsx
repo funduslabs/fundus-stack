@@ -64,7 +64,7 @@ describe("the top bar", () => {
       "Applications",
       "Webhooks",
       "Organization settings",
-      "Products and licenses",
+      "Products",
     ]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     expect(itemsOf(openMenu("Switch product"))).toEqual([
@@ -121,7 +121,7 @@ describe("the top bar", () => {
       "Applications",
       "Webhooks",
       "Organization settings",
-      "Products and licenses",
+      "Products",
     ]);
     expect(
       within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,

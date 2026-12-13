@@ -235,9 +235,6 @@ function subList(path: string, itemsOf: (parentId: string) => Resource[] | undef
 /** The product's namespace: its slug with `_` for `-`. */
 const namespaceOf = (slug: string) => slug.replaceAll("-", "_");
 
-/** License states that give access. */
-const GIVES_ACCESS = new Set(["trial", "active", "cancelled"]);
-
 /** A direct assignment as the resource identifier of `relationships/roles` or `/permissions`. */
 function linkageOf(assignment: Assignment): Linkage {
   return {
@@ -270,7 +267,7 @@ function signIn(status: string, meta?: Record<string, unknown>) {
  * The platform API below `/api/platform/v1` as MSW handlers, in memory
  * from `platformFixtures.ts`: the session of a persona, the organisation's
  * directory, teams, roles, permissions and assignments, service accounts
- * and their tokens, products and licenses, applications, webhooks, and the
+ * and their tokens, products, applications, webhooks, and the
  * screens before the console (sign-in, consent, invitation). Writes change
  * the lists they belong to, so each call starts from the fixtures again;
  * an unknown id is a JSON:API `404`.
@@ -287,7 +284,6 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const permissions = new Store(copyOf(fixtures.permissions), "permission");
   const serviceAccounts = new Store(copyOf(fixtures.serviceAccounts), "sac");
   const products = copyOf(fixtures.products);
-  const licenses = new Store(copyOf(fixtures.licenses), "lic");
   const applications = new Store(copyOf(fixtures.applications), "app");
   const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "whs");
   const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "whd");
@@ -316,14 +312,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       },
     };
   };
-  const licenseOf = (slug: string) =>
-    licenses.items.find(
-      (license) => (license.relationships?.["product"]?.data as { id?: string })?.id === slug,
-    );
-  const usable = (product: Resource) => {
-    const status = licenseOf(product.id)?.attributes?.["status"];
-    return GIVES_ACCESS.has(String(status)) && persona.permissions.includes(`${namespaceOf(product.id)}.use`);
-  };
+  const usable = (product: Resource) =>
+    product.attributes?.["enabled"] === true &&
+    persona.permissions.includes(`${namespaceOf(product.id)}.use`);
   const assigneesOf = (kind: Assignment["kind"], id: string): Linkage[] =>
     assignments
       .filter((assignment) => assignment.kind === kind && assignment.id === id)
@@ -382,28 +373,14 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.get(`${ORGANIZATION}/products`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       if (query.get("filter[usable]") === "true") return list(products.filter(usable), request);
-      const withLicenses = products.map((product) => {
-        const license = licenseOf(product.id);
-        return {
+      // The overview of the owner and the admins: every product, marked as enabled or not, with nothing to load.
+      return list(
+        products.map((product) => ({
           ...product,
           attributes: { ...product.attributes, module: null, navigation: [], slotFills: [] },
-          relationships: {
-            license: { data: license === undefined ? null : { type: "licenses", id: license.id } },
-          },
-        };
-      });
-      return list(withLicenses, request, {
-        ...(query.get("include") === "license" ? { included: licenses.items } : {}),
-        meta: { salesEmail: "sales@example.com" },
-      });
-    }),
-    // Read-only: only operators give and change licenses.
-    http.get(`${ORGANIZATION}/licenses`, ({ request }) => list(licenses.items, request)),
-    http.get(`${ORGANIZATION}/licenses/:id`, ({ params }) => {
-      const found = licenses.find(String(params["id"]));
-      return found === undefined
-        ? notFound()
-        : document({ data: found }, { etag: licenses.etagOf(found.id) });
+        })),
+        request,
+      );
     }),
     ...collection(`${ORGANIZATION}/applications`, applications),
 

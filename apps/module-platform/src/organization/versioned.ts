@@ -27,9 +27,9 @@ export async function readVersioned<TAttributes>(
 }
 
 export interface PatchVersionedInput {
-  /** The resource's path, e.g. `/api/platform/v1/organization/licenses/lic_1`. */
+  /** The resource's path, e.g. `/api/platform/v1/organization/applications/app_1`. */
   readonly path: string;
-  /** The resource type, `licenses` or `applications`. */
+  /** The resource type, `applications`. */
   readonly type: string;
   readonly id: string;
   /** The `ETag` of the state the user decided on. */

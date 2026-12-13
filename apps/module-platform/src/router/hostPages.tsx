@@ -140,7 +140,7 @@ export const hostPages: readonly HostPage[] = [
       section: "settings",
       path: "/organization/products",
       icon: "package",
-      label: (i18n) => i18n.t("shell.productsAndLicenses"),
+      label: (i18n) => i18n.t("shell.products"),
       permission: "platform.manage_organization",
     },
   },

@@ -17,12 +17,12 @@ import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
 
 /**
  * Events after which the host checks access at once (ADR G-0016 §4.4):
- * license and access changes, as far as the platform delivers them to this
+ * enablement and access changes, as far as the platform delivers them to this
  * session. Admins receive them for the changes they make themselves, so the
  * page loads again only when the check sees that this user's access changed.
  */
 const ACCESS_EVENTS = [
-  "license.*",
+  "product.*",
   "permission.assigned",
   "permission.unassigned",
   "role.assigned",
@@ -49,7 +49,7 @@ const federation: FederationRuntime = {
  * before the console (sign-in, consent, invitation) start without it.
  * Without a session it shows the sign-in, which returns to the address;
  * when the platform or the route tree fails, it says so. When
- * license or access events arrive, or the periodic access check sees a
+ * product or access events arrive, or the periodic access check sees a
  * change, the page loads again, which discards the router, the query cache
  * and every remote's state.
  */

@@ -13,7 +13,7 @@ the same image `fundus-platform`.
 1. **Bootstrap after sign-in.** Reads the user, the tenant and the
    effective permissions (`GET /auth/me?include=effectivePermissions`,
    `GET /organization`) and the products the user may use
-   (`GET /organization/products?filter[usable]=true`: license gives access
+   (`GET /organization/products?filter[usable]=true`: the product is enabled
    and `<namespace>.use` held, ADR G-0012 §6.6, §12.5). The platform hands
    it, per product, the remote (`fundus_<namespace>`,
    `/_modules/<slug>/<version>/mf-manifest.json`), the navigation, the
@@ -53,7 +53,7 @@ the same image `fundus-platform`.
    products or an ended session, the page loads again, which discards the
    router, the query cache and every remote's state (ADR G-0016 §4.4). The
    check runs every minute while visible, when the page becomes visible and
-   at once on license and access events (`license.*`, permission, role and
+   at once on product and access events (`product.*`, permission, role and
    team membership changes); admins receive those for their own changes,
    which reload only when their own access changed. `session.revoked`
    loads the page again at once. Events alone do not reach every affected
@@ -81,10 +81,9 @@ the same image `fundus-platform`.
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`).
    - `/organization/products` (`platform.manage_organization` in the
-     sidebar): every product the installation offers with the organisation's
-     license (status, plan, dates, seats against the limit, other limits),
-     read-only. Organisations never acquire, change or cancel licenses: only
-     operators give and change them.
+     sidebar): every product the installation offers, marked as enabled or not
+     enabled for the organisation, read-only. Organisations never enable or
+     disable a product: only operators do.
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered
@@ -111,7 +110,7 @@ the same image `fundus-platform`.
    is a 404, shown as not found). Writes send the `ETag` of the answer shown
    in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate
    excepted).
-   License and application changes read the resource again with its `ETag`
+   Application changes read the resource again with its `ETag`
    just before they ask, so the question describes that state (when access
    ends, for example) and the change is sent against it; only the latest
    click may ask. When the answer to an acquisition is lost, its dialog
@@ -150,7 +149,7 @@ Pages of the host below `/organization/` (ADR G-0012 §6.6), in
 - **The API decides.** Controls are shown by the session's permissions
   (`platform.manage_teams`, `platform.manage_access`), only as a
   convenience. Refusals of the API (no escalation `permission_not_held`,
-  `product_not_licensed`, a change made meanwhile `412`, …) are shown in
+  `product_not_enabled`, a change made meanwhile `412`, …) are shown in
   the dialog or a toast in the page's language.
 - **Assignments** go to users, teams (with or without `includeSubteams`)
   and service accounts, from the team page (`AccessSection`, reusable for
@@ -216,7 +215,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                                 |
 | `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                          |
 | `src/access/`       | Assigning roles and permissions                                                                  |
-| `src/organization/` | Organisation screens: products and licenses, applications, teams, roles, permissions             |
+| `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                          |
 | `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`                  |
 | `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                       |
 | `src/i18n/`         | The host's English and German texts                                                              |
@@ -252,7 +251,7 @@ startup error are stories too.
   `src/testing/platformHandlers.ts`, in memory from
   `src/testing/platformFixtures.ts` (shapes of the OpenAPI document of
   `service-platform`): the owner `ADMIN` or a `MEMBER`, the directory,
-  teams, roles, service accounts, products and licenses, applications,
+  teams, roles, service accounts, products, applications,
   webhooks, sign-in and consent. Writes change the lists of their story. A
   remote is not loaded: the sample product `notes` comes from
   `src/testing/sampleProduct.tsx`, and `legacy` is unavailable.

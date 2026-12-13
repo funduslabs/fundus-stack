@@ -107,7 +107,7 @@ export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
   { persona: { ...ADMIN, locale: "de" } },
 );
-export const ProductsAndLicenses = at({ path: "/organization/products", heading: "Products and licenses" });
+export const Products = at({ path: "/organization/products", heading: "Products" });
 export const Applications = at({ path: "/organization/applications", heading: "Applications" });
 /** An application the command menu opens: its list, searched for its name. */
 export const ApplicationsSearched = at({
