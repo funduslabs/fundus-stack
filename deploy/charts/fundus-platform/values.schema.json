@@ -100,17 +100,6 @@
         "platform": {
           "type": "object",
           "properties": {
-            "tenancy": {
-              "type": "object",
-              "properties": {
-                "mode": {
-                  "enum": ["single", "multi"]
-                }
-              }
-            },
-            "baseUrl": {
-              "type": "string"
-            },
             "baseDomain": {
               "type": "string"
             },
@@ -126,6 +115,9 @@
                   "description": "Set by the chart from metrics.enabled and metrics.port."
                 }
               }
+            },
+            "operatorAddress": {
+              "type": "string"
             }
           }
         },
@@ -257,6 +249,12 @@
             "secretName": {
               "type": "string"
             }
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }

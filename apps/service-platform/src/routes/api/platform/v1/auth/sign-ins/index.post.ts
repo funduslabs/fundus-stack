@@ -25,14 +25,14 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Start a sign-in: send a one-time code by email",
     description:
-      "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+      "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
@@ -64,7 +64,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createSignIn",
-      servers: ["tenantHost", "baseHost"],
+      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency(),

@@ -22,7 +22,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * cookie, a bearer token (a platform JWT for `productJwt`, an OAuth access
  * token `foat_…` for `oauthAccessToken`, else a personal access token or
  * API token) on a tenant host, or the operator session
- * cookie on the base host. `undefined` when there is none. A credential
+ * cookie on the operator address. `undefined` when there is none. A credential
  * of another tenant is not found in this tenant.
  */
 export async function authenticateCredential(
@@ -65,7 +65,7 @@ async function authenticateBearer(
   return schemes.has("bearerToken") ? authenticateToken(context, { tenant, token }) : undefined;
 }
 
-/** The operator of a `fundus_operator_session` cookie on the base host. */
+/** The operator of a `fundus_operator_session` cookie on the operator address. */
 async function authenticateOperatorSession(
   context: RequestContext,
   schemes: ReadonlySet<string>,

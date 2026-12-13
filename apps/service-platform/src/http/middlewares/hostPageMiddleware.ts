@@ -8,8 +8,8 @@ import { browserCookieName } from "../../modules/identity/index.ts";
 import { createOpaqueToken } from "../../shared/crypto/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { rawPathOf } from "../rawPathOf.ts";
-import { classifyHost } from "./classifyHost.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
+import { isOperatorHost } from "../../shared/isOperatorHost.ts";
 
 /** Paths the host never answers: the API, module assets and the service's own endpoints. */
 const RESERVED_PATH = /^\/(?:api|_modules|_openapi|\.well-known|health)(?:[/.]|$)|^\/version$/u;
@@ -93,8 +93,7 @@ export const hostPageMiddleware: Middleware = async (event, next) => {
     return next();
   }
   const context = readRequestContext(event);
-  const host = classifyHost(context.config, context.url.hostname).kind;
-  if ((host !== "tenant" && host !== "single") || !isNormalizedPath(rawPathOf(event))) return next();
+  if (isOperatorHost(context.config, context.url.host) || !isNormalizedPath(rawPathOf(event))) return next();
   await hostTenantOf(context);
   const file = resolve(directory, `.${path}`);
   const name = path.slice(path.lastIndexOf("/") + 1);

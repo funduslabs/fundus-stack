@@ -36,7 +36,7 @@ Feature: The proxy to products
     And the platform JWT claim "sub" is "{bob.id}"
     And the platform JWT claim "principalType" is "user"
     And the platform JWT claim "tenantId" is "{acme.id}"
-    And the platform JWT claim "iss" is "http://{acme.slug}.platform.test/"
+    And the platform JWT claim "iss" is "http://{acme.host}/"
     And the platform JWT expires 60 seconds after it was issued
     And the stub product request header "x-request-id" is "req_proxy{scenario}"
     And the stub product request header "traceparent" starts with "00-0af7651916cd43dd8448eb211c80319c-"
@@ -159,7 +159,7 @@ Feature: The proxy to products
     Then the response status is 504
     And the response is the error "gateway_timeout"
 
-  Scenario: Unknown products, the base host and missing credentials are refused
+  Scenario: Unknown products, the operator address and missing credentials are refused
     When "alice" sends GET "/api/crm/contacts" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"

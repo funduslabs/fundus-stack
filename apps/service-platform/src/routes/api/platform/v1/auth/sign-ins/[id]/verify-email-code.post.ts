@@ -27,14 +27,14 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Verify the code from the email",
     description:
-      "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+      "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
@@ -90,7 +90,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "verifySignInEmailCode",
-      servers: ["tenantHost", "baseHost"],
+      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency({ replay: "conflict" }),

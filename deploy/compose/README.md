@@ -2,8 +2,8 @@
 
 The Fundus platform for local product development and end-to-end tests:
 the bundle of ADR G-0011
-§2.3 without products. One tenant (`single` mode) on
-`http://localhost:3000`, and Mailpit, which catches every mail.
+§2.3 without products. One tenant on `http://localhost:3000`, the operators on
+`http://operator.localhost:3000`, and Mailpit, which catches every mail.
 
 It is a local subset of that topology: the platform runs with several
 replicas, so this setup shows that it is stateless and that its migrations
@@ -85,16 +85,18 @@ address. Change both if the subnet clashes with a network of yours.
 
 ## First run
 
-In `single` mode the base URL is the one tenant (ADR G-0011 §5.2). An
-operator (an address in `platform.operators`, `operator@example.com` here)
-creates it once, invites its owner and gives it licenses of the products.
+There is no tenancy mode: a tenant has the address it is created with. An
+operator (an address in `platform.operators`, `operator@example.com` here),
+who signs in at the operator address `operator.localhost:3000`, creates the
+tenant, invites its owner and gives it licenses of the products.
 Organizations never acquire or cancel licenses themselves, and nobody signs
 up: only operators create tenants and give licenses. This is done through
 the API. Every mail is in Mailpit, `http://localhost:8025`.
 The session cookies go to a temporary folder outside the checkout.
 
 ```bash
-API=http://localhost:3000/api/platform/v1
+API=http://operator.localhost:3000/api/platform/v1      # operators
+TENANT_API=http://localhost:3000/api/platform/v1        # the tenant created in step 2
 JSONAPI='content-type: application/vnd.api+json'
 JARS=$(mktemp -d)   # rm -r "$JARS" when done
 ```
@@ -122,11 +124,12 @@ curl -s -c "$JARS/operator" -b "$JARS/operator" -H "$JSONAPI" $API/auth/sign-ins
   -d '{"data":{"type":"mfa-codes","attributes":{"code":"654321"}}}'
 ```
 
-**2. The operator creates the tenant and invites its owner.**
+**2. The operator creates the tenant and invites its owner.** The tenant is
+reached at its `host`, here `localhost:3000`:
 
 ```bash
 curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants \
-  -d '{"data":{"type":"tenants","attributes":{"name":"Acme","slug":"acme","ownerEmail":"owner@example.com"}}}'
+  -d '{"data":{"type":"tenants","attributes":{"name":"Acme","slug":"acme","host":"localhost:3000","ownerEmail":"owner@example.com"}}}'
 ```
 
 **3. The owner accepts the invitation.** The mail "You are invited to Acme"
@@ -134,14 +137,14 @@ links to `…/invitations/accept#token=<token>`, a screen of
 `module-platform`; post the token instead. Accepting signs the owner in.
 
 ```bash
-curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/json' $API/auth/invitations/accept \
+curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/json' $TENANT_API/auth/invitations/accept \
   -d '{"token":"<token>","displayName":"Olivia Owner"}'
-curl -s -b "$JARS/owner" $API/auth/me
+curl -s -b "$JARS/owner" $TENANT_API/auth/me
 ```
 
 From then on the owner signs in with an email code like the operator, without
 `principalType` (and without an authenticator app unless the tenant requires
-one): `POST /auth/sign-ins`, then `verify-email-code` with the code from
+one): `POST $TENANT_API/auth/sign-ins`, then `verify-email-code` with the code from
 Mailpit.
 
 **4. The operator gives the tenant a license.** This needs a product in
@@ -152,7 +155,7 @@ the answer of step 2 and the product id from the list. Without
 
 ```bash
 TENANT=ten_…
-curl -s -b "$JARS/owner" $API/organization/products
+curl -s -b "$JARS/owner" $TENANT_API/organization/products
 curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants/$TENANT/licenses \
   -d '{"data":{"type":"licenses","relationships":{"product":{"data":{"type":"products","id":"<product id>"}}}}}'
 ```

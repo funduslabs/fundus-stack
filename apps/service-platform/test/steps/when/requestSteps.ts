@@ -1,6 +1,6 @@
 /**
  * @file `When` steps that send a request to the service: anonymously or as
- * a principal, to the base host or a tenant host. Paths are full paths
+ * a principal, to the operator address or a tenant host. Paths are full paths
  * (`/api/platform/v1/...`, `/.well-known/...`); `{name}` is replaced by a
  * remembered value. Also: requests started without waiting for the answer,
  * a GET repeated until a value is reached, and waiting for time-based

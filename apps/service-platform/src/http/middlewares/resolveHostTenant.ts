@@ -1,35 +1,30 @@
 import { FundusError } from "@funduslabs/core";
-import { findSingleTenant, findTenantBySlug, type Tenant } from "../../modules/tenancy/index.ts";
+import { findTenantByHost, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
-import { classifyHost } from "./classifyHost.ts";
 import type { ServerVariable } from "./interfaces/ServerVariable.ts";
+import { isOperatorHost } from "../../shared/isOperatorHost.ts";
 
 /**
  * Resolves the tenant from the `Host` header (ADR G-0011 §5.3) and checks
  * that an operation served on `servers` is served on that host. Returns the
- * active tenant of a tenant host (in `single` mode, when the operation is
- * served on tenant hosts) and `undefined` on the base host. An unknown
- * host, an unknown or suspended tenant or an operation of the other host is
- * `404` `not_found`; a suspended tenant's origin serves nothing until an
- * operator reactivates it.
+ * active tenant whose stored address is the host, and `undefined` on the
+ * operator address. An unknown host, an unknown or suspended tenant or an
+ * operation of the other kind of host is `404` `not_found`; a suspended
+ * tenant's origin serves nothing until an operator reactivates it.
  */
 export async function resolveHostTenant(
   context: RequestContext,
   servers: readonly ServerVariable[],
 ): Promise<Tenant | undefined> {
-  const host = classifyHost(context.config, context.url.hostname);
-  if (host.kind === "tenant" && servers.includes("tenantHost")) {
-    const tenant = await findTenantBySlug(context, { slug: host.slug });
-    if (tenant?.status !== "active") throw notServedHere(context);
-    return tenant;
+  const host = context.url.host.toLowerCase();
+  if (isOperatorHost(context.config, host)) {
+    if (servers.includes("operatorHost")) return undefined;
+    throw notServedHere(context);
   }
-  if (host.kind === "base" && servers.includes("baseHost")) return undefined;
-  if (host.kind === "single") {
-    const tenant = await findSingleTenant(context);
-    if (tenant?.status === "active" && servers.includes("tenantHost")) return tenant;
-    if (servers.includes("baseHost")) return undefined;
-  }
-  throw notServedHere(context);
+  if (!servers.includes("tenantHost")) throw notServedHere(context);
+  const tenant = await findTenantByHost(context, { host });
+  if (tenant?.status !== "active") throw notServedHere(context);
+  return tenant;
 }
 
 /** The `404` for a host that does not serve the operation. */

@@ -16,10 +16,10 @@ defineRouteMeta({
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [{ name: "fields[sessions]", in: "query", schema: { type: "string" } }],
@@ -45,7 +45,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "getCurrentSession",
-      servers: ["tenantHost", "baseHost"],
+      servers: ["tenantHost", "operatorHost"],
       security: [["sessionCookie"], ["operatorSession"]],
     }),
     operationResponses({

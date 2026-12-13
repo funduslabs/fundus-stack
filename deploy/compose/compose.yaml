@@ -91,7 +91,7 @@ services:
     deploy:
       replicas: ${PLATFORM_REPLICAS:-2}
     environment:
-      FUNDUS_BASE_URL: http://localhost:${FUNDUS_PORT:-3000}
+      FUNDUS_OPERATOR_ADDRESS: operator.localhost:${FUNDUS_PORT:-3000}
       PLATFORM_DATABASE_URL: postgres://platform_app:${PLATFORM_DATABASE_APP_PASSWORD}@postgres:5432/fundus
       PLATFORM_DATABASE_OWNER_URL: postgres://platform_owner:${PLATFORM_DATABASE_OWNER_PASSWORD}@postgres:5432/fundus
       SPICEDB_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY}

@@ -12,8 +12,8 @@ Feature: Protected Resource Metadata
   Scenario: A declared resource names the tenant issuer
     When I send GET "/.well-known/oauth-protected-resource/api/notes/mcp" to tenant "acme"
     Then the response status is 200
-    And the response value "/resource" is "http://{acme.slug}.platform.test/api/notes/mcp"
-    And the response value "/authorization_servers" is "[\"http://{acme.slug}.platform.test/\"]"
+    And the response value "/resource" is "http://{acme.host}/api/notes/mcp"
+    And the response value "/authorization_servers" is "[\"http://{acme.host}/\"]"
     And the response value "/bearer_methods_supported" is "[\"header\"]"
     And the response value "/resource_name" is "Notes"
     And the response header "Cache-Control" is "public, max-age=1"
@@ -22,8 +22,8 @@ Feature: Protected Resource Metadata
   Scenario Outline: A templated resource names exactly the called URL (<path>)
     When I send GET "/.well-known/oauth-protected-resource/<path>" to tenant "acme"
     Then the response status is 200
-    And the response value "/resource" is "http://{acme.slug}.platform.test/<path>"
-    And the response value "/authorization_servers" is "[\"http://{acme.slug}.platform.test/\"]"
+    And the response value "/resource" is "http://{acme.host}/<path>"
+    And the response value "/authorization_servers" is "[\"http://{acme.host}/\"]"
     And the response value "/resource_name" is "Notes"
     And the response matches the documented schema
 

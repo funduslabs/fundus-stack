@@ -31,15 +31,15 @@ replicaCount: 2
 # them as `${env:NAME}` or `${file:/path}` (README: Secrets).
 config:
   platform:
-    tenancy:
-      # `single`: `baseUrl` is the one tenant; `multi`: every tenant is
-      # `<slug>.<baseDomain>` (ADR G-0011 §5).
-      mode: single
-    # Required in `single` mode: the URL people open; the Ingress serves its host.
-    baseUrl: ""
-    # Required in `multi` mode, e.g. `fundus.example.com`.
-    # baseDomain: ""
-    # Email addresses that sign in on the base host to create tenants.
+    # There is no tenancy mode: every tenant stores its full address.
+    # The address of the operators, `host` or `host:port`: a domain of its own
+    # that belongs to no tenant. Without it, or without `operators`, nothing
+    # answers there and the tenant endpoints answer 404.
+    # operatorAddress: operator.fundus-ops.example.com
+    # The domain an operator completes the first part of a tenant's address
+    # with: `acme` becomes `acme.<baseDomain>`.
+    # baseDomain: fundus.example.com
+    # Email addresses that sign in on the operator address to create tenants.
     operators: []
     # mail:
     #   from: Fundus <no-reply@example.com>
@@ -103,10 +103,12 @@ service:
   type: ClusterIP
   port: 3000
 
-# One Ingress for the tenant origins: the host of `baseUrl` in `single`
-# mode; `baseDomain` and `*.<baseDomain>` in `multi` mode.
+# One Ingress for the addresses of the tenants (`hosts`) and the operator
+# address (`config.platform.operatorAddress`).
 ingress:
   enabled: false
+  # The addresses of the tenants; wildcards allowed, e.g. `*.fundus.example.com`.
+  hosts: []
   className: ""
   # Event streams (SSE) need unbuffered responses and long read timeouts;
   # README: Ingress lists them for common controllers.

@@ -22,11 +22,11 @@ export async function closeRealBrowser(): Promise<void> {
 
 /**
  * The origin of a tenant as the service sees a browser's requests: its
- * host and the service's port, over HTTP. Issuers and `resource` URLs
+ * host, which carries the service's port, over HTTP. Issuers and `resource` URLs
  * use it.
  */
 export function serviceOriginOf(world: PlatformWorld, tenant: string): string {
-  return `http://${requireTenant(world, tenant).host}:${world.environment.service.port}`;
+  return `http://${requireTenant(world, tenant).host}`;
 }
 
 /**

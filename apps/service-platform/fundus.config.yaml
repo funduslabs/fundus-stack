@@ -8,9 +8,10 @@
 # subscribers the platform delivers its events to); none locally.
 platform:
   logLevel: debug
-  tenancy:
-    mode: multi
-  baseDomain: platform.localhost
+  # The operators sign in at their own address; a tenant created with just a
+  # slug is reached at `<slug>.platform.localhost:3000`.
+  operatorAddress: operator.localhost:3000
+  baseDomain: platform.localhost:3000
   database:
     url: ${env:PLATFORM_DATABASE_URL}
     ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}

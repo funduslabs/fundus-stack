@@ -15,6 +15,10 @@ export interface TestConfigInput {
   readonly valkey: ValkeyEndpoint;
   /** The stub product, the origin of the test products. */
   readonly stubProduct: { readonly url: string };
+  /** Port of the service under test: tenant addresses and the operator address carry it, as `localhost:3000` does. */
+  readonly servicePort: number;
+  /** `no-operators`: no operator is configured; `no-address`: operators, but no operator address. All configured when absent. */
+  readonly operatorSetup?: "no-operators" | "no-address";
   /** Database of the service; the run's `platform` database when absent. */
   readonly database?: string;
   /** The Prometheus port and the OTLP collector; no telemetry when absent (replicas). */

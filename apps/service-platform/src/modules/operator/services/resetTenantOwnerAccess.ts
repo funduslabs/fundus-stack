@@ -6,7 +6,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { ownerRoleIdOf } from "../../access/index.ts";
 import { findUserByEmail, inviteUser, sendInvitationMail } from "../../directory/index.ts";
 import { resetUserCredentials } from "../../identity/index.ts";
-import { readTenant, type Tenant, tenantHostOf } from "../../tenancy/index.ts";
+import { readTenant, type Tenant } from "../../tenancy/index.ts";
 import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
 import type { OwnerAccessResetInput } from "../interfaces/OwnerAccessResetInput.ts";
 import type { OwnerInvitationInput } from "../interfaces/OwnerInvitationInput.ts";
@@ -70,7 +70,7 @@ export async function resetTenantOwnerAccess(
     await sendInvitationMail(context, {
       to: email,
       organizationName: tenant.name,
-      host: tenantHostOf(context, tenant),
+      host: tenant.host,
       token: reset.token,
     }).catch((error: unknown) => {
       context.logger.error("owner invitation mail failed", {

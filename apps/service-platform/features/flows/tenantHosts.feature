@@ -1,8 +1,9 @@
 Feature: Tenant hosts
-  The tenant comes from the `Host` header: `<slug>.<baseDomain>` is a
-  tenant host, `baseDomain` the base host without a tenant. An operation is
-  answered only on the hosts its `servers` list; an unknown tenant or host
-  is a 404 before authentication.
+  Every tenant stores its full address, and the tenant of a request is the
+  one whose address is the `Host` header. The operator address belongs to no
+  tenant. There is no tenancy mode: one tenant or many is data. An operation
+  is answered only on the hosts its `servers` list; an unknown host is a
+  404 before authentication.
 
   Scenario: A tenant host of an existing tenant reaches the operation
     Given an organization "acme" with the owner "alice"
@@ -16,7 +17,7 @@ Feature: Tenant hosts
     Then the response status is 404
     And the response is the error "not_found"
 
-  Scenario: A tenant operation is not found on the base host
+  Scenario: A tenant operation is not found on the operator address
     When I send GET "/api/platform/v1/organization"
     Then the response status is 404
     And the response is the error "not_found"
@@ -27,7 +28,7 @@ Feature: Tenant hosts
     Then the response status is 404
     And the response is the error "not_found"
 
-  Scenario: An operator operation reaches the base host
+  Scenario: An operator operation reaches the operator address
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 200
@@ -37,3 +38,79 @@ Feature: Tenant hosts
     When I send GET "/api/platform/v1/auth/sign-ins/sgn_abc123"
     Then the response status is 404
     And the response is the error "not_found"
+
+  Scenario: Two tenants at unrelated addresses each have their own issuer
+    Given a tenant "acme" at the address "intranet-{scenario}.acme.example:{servicePort}"
+    And a tenant "globex" at the address "sso-{scenario}.globex.example:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
+    Then the response status is 200
+    And the response value "/issuer" is "http://intranet-{scenario}.acme.example:{servicePort}/"
+    When I send GET "/.well-known/oauth-authorization-server" to tenant "globex"
+    Then the response status is 200
+    And the response value "/issuer" is "http://sso-{scenario}.globex.example:{servicePort}/"
+
+  Scenario: The address of a tenant is what the operator sees and nothing else reaches it
+    Given a tenant "acme" at the address "intranet-{scenario}.acme.example:{servicePort}"
+    And "olga" is signed in as an operator
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
+    Then the response status is 200
+    And the response value "/data/attributes/host" is "intranet-{scenario}.acme.example:{servicePort}"
+    Given the request header "Host" is "{acme.slug}.platform.test:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: The address of a tenant cannot be the operator address
+    Given "olga" is signed in as an operator
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Bad", "slug": "bad-{scenario}", "host": "platform.test:{servicePort}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "host_taken"
+    And the error source pointer is "/data/attributes/host"
+
+  Scenario: No tenant shares the host name of the operators on another port
+    Given "olga" is signed in as an operator
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Bad", "slug": "bad-{scenario}", "host": "platform.test:1234", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "host_taken"
+
+  Scenario: The tenant endpoints answer nowhere while no operators are configured
+    Given a tenant "acme"
+    And the service runs without operators
+    When I send GET "/api/platform/v1/tenants" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    Given the request header "Host" is "platform.test:{servicePort}"
+    When I send GET "/api/platform/v1/tenants"
+    Then the response status is 404
+    And the response is the error "not_found"
+    Given the request header "Host" is "platform.test:{servicePort}"
+    And the request body is:
+      """
+      { "data": { "type": "sign-ins", "attributes": { "email": "operator@example.com", "principalType": "operator" } } }
+      """
+    When I send POST "/api/platform/v1/auth/sign-ins"
+    Then the response status is 404
+    And the response is the error "not_found"
+
+  Scenario: The tenant endpoints answer nowhere while no operator address is configured
+    Given a tenant "acme"
+    And the service runs without an operator address
+    When I send GET "/api/platform/v1/tenants" to tenant "acme"
+    Then the response status is 404
+    Given the request header "Host" is "platform.test:{servicePort}"
+    When I send GET "/api/platform/v1/tenants"
+    Then the response status is 404
+
+  Scenario: A tenant is still served at its address while no operators are configured
+    Given an organization "acme" with the owner "alice"
+    And the service runs without operators
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 200

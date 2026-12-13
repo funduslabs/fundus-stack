@@ -3,7 +3,7 @@
   "info": {
     "title": "Fundus platform API",
     "version": "1.0.0",
-    "description": "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the base host (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `400` `invalid_request` for query parameters, headers or a request body that do not match this document (one error object per problem, with `source.parameter`, `source.header` or `source.pointer`), `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
+    "description": "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the operator address (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `400` `invalid_request` for query parameters, headers or a request body that do not match this document (one error object per problem, with `source.parameter`, `source.header` or `source.pointer`), `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
   },
   "servers": [
     {
@@ -615,10 +615,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host: products read the JWKS here (an internal address must reach the service with the base host as `Host`).",
+            "url": "https://{operatorHost}",
+            "description": "Operator address: products read the JWKS here, or at the address of any tenant (an internal address must reach the service with one of them as `Host`).",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -856,10 +856,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host and the internal service address: products get credentials for any tenant here, naming it in `resource`.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address: products get credentials for any tenant here, naming it in `resource`.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1003,10 +1003,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1072,10 +1072,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1226,7 +1226,7 @@
         },
         "operationId": "createSignIn",
         "summary": "Start a sign-in: send a one-time code by email",
-        "description": "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+        "description": "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1237,10 +1237,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1301,7 +1301,7 @@
         },
         "operationId": "getSignIn",
         "summary": "Get the state of a sign-in",
-        "description": "Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the base host.",
+        "description": "Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the operator address.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1312,10 +1312,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1380,7 +1380,7 @@
         },
         "operationId": "enrollSignInMfa",
         "summary": "Enrol an authenticator app during sign-in",
-        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1391,10 +1391,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1482,7 +1482,7 @@
         },
         "operationId": "resendSignInCode",
         "summary": "Send a new email code",
-        "description": "Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the base host.",
+        "description": "Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the operator address.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1493,10 +1493,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1549,7 +1549,7 @@
         },
         "operationId": "verifySignInEmailCode",
         "summary": "Verify the code from the email",
-        "description": "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+        "description": "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1560,10 +1560,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -1665,7 +1665,7 @@
         },
         "operationId": "verifySignInMfa",
         "summary": "Verify an authenticator code or a recovery code",
-        "description": "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+        "description": "Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1676,10 +1676,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8205,10 +8205,10 @@
         "summary": "List tenants",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8262,13 +8262,13 @@
         },
         "operationId": "createTenant",
         "summary": "Create a tenant and invite its owner",
-        "description": "In `single` mode the operator creates the one tenant once; every later creation is 409.",
+        "description": "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8338,10 +8338,10 @@
         "summary": "Get a tenant",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8404,10 +8404,10 @@
         "description": "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything.",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8522,10 +8522,10 @@
         "description": "An unknown tenant has no licenses (an empty list).",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8588,10 +8588,10 @@
         "description": "Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`): a `trial` until `trialEndsAt` when one is given, else `active`. `limits` overrides the plan's. An unknown product or plan, or a date that does not lie in the future, is 422; an unknown tenant 404. 409 `license_exists` if the tenant has one; change it with PATCH instead.",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8677,10 +8677,10 @@
         "summary": "Get a tenant's license",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8754,10 +8754,10 @@
         "description": "`status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant.",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -8836,10 +8836,10 @@
         "description": "For a tenant whose owners can no longer sign in: deletes the MFA factors and recovery codes of the owner with this email and revokes their sessions, or, if no user has the address, invites it as a new owner. A user with the address who is no active owner is 409 `not_owner`. The event carries the `reason` and is also delivered to the tenant's webhooks.",
         "servers": [
           {
-            "url": "https://{baseHost}",
-            "description": "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -9647,10 +9647,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host and the internal service address, where probes call it.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address, where probes call it.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -9763,10 +9763,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host and the internal service address, where probes call it.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address, where probes call it.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -9828,10 +9828,10 @@
             }
           },
           {
-            "url": "https://{baseHost}",
-            "description": "Base host and the internal service address.",
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address.",
             "variables": {
-              "baseHost": {
+              "operatorHost": {
                 "default": "example.com"
               }
             }
@@ -11008,7 +11008,7 @@
       },
       "ClientCredentialsRequest": {
         "type": "object",
-        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the base host and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
+        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
         "required": ["grant_type"],
         "properties": {
           "grant_type": {
@@ -12302,11 +12302,12 @@
           },
           "slug": {
             "type": "string",
-            "description": "Subdomain label of the organization's host.",
+            "description": "Short name of the organization, a DNS label.",
             "readOnly": true
           },
           "host": {
             "type": "string",
+            "description": "The full address of the organization.",
             "readOnly": true
           },
           "status": {
@@ -12728,7 +12729,7 @@
         "properties": {
           "iss": {
             "type": "string",
-            "description": "The tenant issuer `https://<tenant-host>/`, also when requested on the base host.",
+            "description": "The tenant issuer `https://<tenant-host>/`, also when requested on the operator address.",
             "examples": ["https://acme.example.com/"]
           },
           "aud": {
@@ -13913,7 +13914,7 @@
             "type": "string",
             "enum": ["user", "operator"],
             "default": "user",
-            "description": "`operator` signs in an operator: only on the base host and only for addresses in `platform.operators`; MFA is always required."
+            "description": "`operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required."
           },
           "status": {
             "type": "string",
@@ -13973,7 +13974,7 @@
                     "type": "string",
                     "enum": ["user", "operator"],
                     "default": "user",
-                    "description": "`operator` signs in an operator: only on the base host and only for addresses in `platform.operators`; MFA is always required."
+                    "description": "`operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required."
                   }
                 },
                 "required": ["email"]
@@ -14313,10 +14314,11 @@
           "slug": {
             "type": "string",
             "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
-            "description": "Subdomain label of the tenant origin."
+            "description": "Short name of the tenant, a DNS label; unique in the installation."
           },
           "host": {
             "type": "string",
+            "description": "The full address of the tenant, `host` or `host:port`.",
             "readOnly": true
           },
           "status": {
@@ -14391,7 +14393,12 @@
                   "slug": {
                     "type": "string",
                     "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
-                    "description": "Subdomain label of the tenant origin."
+                    "description": "Short name of the tenant, a DNS label; unique in the installation."
+                  },
+                  "host": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "description": "The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`."
                   },
                   "status": {
                     "type": "string",
@@ -15256,7 +15263,7 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "fundus_operator_session",
-        "description": "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the base host."
+        "description": "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the operator address."
       },
       "productJwt": {
         "type": "http",

@@ -22,7 +22,7 @@ export async function listTenantsHandler(
     status: 200,
     document: createCollectionDocument({
       resources: page.rows.map((tenant) =>
-        applySparseFieldsets({ resource: toTenantResource(context, tenant), fieldsets }),
+        applySparseFieldsets({ resource: toTenantResource(tenant), fieldsets }),
       ),
       url: context.url,
       ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),

@@ -93,6 +93,6 @@ Feature: Module assets on the tenant origin
     Then the response status is 400
     And the response is the error "invalid_request"
 
-  Scenario: The base host serves no module files
+  Scenario: The operator address serves no module files
     When "bob" sends GET "/_modules/notes/1.4.0/mf-manifest.json"
     Then the response status is 404

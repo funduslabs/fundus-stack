@@ -12,7 +12,7 @@ const DEFAULT_CONTENT_TYPE = "application/vnd.api+json";
 
 /**
  * Sends the request of a `When` step to the service: to the tenant's host
- * (or the base host, or a `Host` the scenario set), from the principal's
+ * (or the operator address, or a `Host` the scenario set), from the principal's
  * client (or the scenario's own, "I") with its cookies, and with the
  * pending headers and body. Records the exchange in the world and clears
  * the pending request.
@@ -39,7 +39,7 @@ export async function sendScenarioRequest(
     ...otherPendingHeaders,
   };
   const exchange = await sendClientRequest({
-    port: world.environment.service.port,
+    port: world.servicePort ?? world.environment.service.port,
     client: principal?.client ?? world.client,
     request: {
       method: input.method,

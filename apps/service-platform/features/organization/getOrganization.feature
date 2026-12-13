@@ -13,7 +13,7 @@ Feature: Get your organization
     And the response value "/data/type" is "organizations"
     And the response value "/data/id" is "{acme.id}"
     And the response value "/data/attributes/slug" is "{acme.slug}"
-    And the response value "/data/attributes/host" is "{acme.slug}.platform.test"
+    And the response value "/data/attributes/host" is "{acme.host}"
     And the response value "/data/attributes/status" is "active"
     And the response has the header "ETag"
     And the response matches the documented schema
@@ -33,7 +33,7 @@ Feature: Get your organization
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
-  Scenario: The base host has no organization
+  Scenario: The operator address has no organization
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/organization"
     Then the response status is 404

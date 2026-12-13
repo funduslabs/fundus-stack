@@ -3,7 +3,7 @@ Feature: Start a sign-in
   `status: code_sent`, whether or not the address can sign in, so accounts
   cannot be enumerated. The sign-in is bound to the browser that started it
   by an interaction cookie. Users sign in on their tenant host, operators
-  on the base host with `principalType: operator`.
+  on the operator address with `principalType: operator`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -34,7 +34,7 @@ Feature: Start a sign-in
     And the response value "/data/attributes/status" is "code_sent"
     And the response value "/data/attributes/attemptsRemaining" is "5"
 
-  Scenario: An operator signs in on the base host
+  Scenario: An operator signs in on the operator address
     Given "olga" is an operator
     And the request body is:
       """
@@ -58,7 +58,7 @@ Feature: Start a sign-in
     And the error source pointer is "/data/attributes/principalType"
     And the response matches the documented schema
 
-  Scenario: A user cannot sign in on the base host
+  Scenario: A user cannot sign in on the operator address
     Given the request body is:
       """
       { "data": { "type": "sign-ins", "attributes": { "email": "{alice.email}" } } }

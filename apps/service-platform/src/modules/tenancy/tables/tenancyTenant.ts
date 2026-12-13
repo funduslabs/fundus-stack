@@ -12,8 +12,14 @@ export const tenancyTenant = platformSchema.table(
   {
     /** Globally unique id (`ten_…`); `tenantId` everywhere else. */
     id: text("id").primaryKey(),
-    /** Subdomain label of the tenant origin, `<slug>.<baseDomain>`. */
+    /** Short name of the tenant: a DNS label, unique in the installation. */
     slug: text("slug").notNull(),
+    /**
+     * The full address of the tenant, `host` or `host:port` as in the `Host`
+     * header, unique in the installation. The tenant of a request is found by
+     * it, and the issuer of the tenant is derived from it.
+     */
+    host: text("host").notNull(),
     /** Display name. */
     name: text("name").notNull(),
     /** `active` or `suspended` (by operators). */
@@ -34,5 +40,8 @@ export const tenancyTenant = platformSchema.table(
     /** When the tenant was last changed. */
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [uniqueIndex("tenancy_tenant_slug").on(table.slug)],
+  (table) => [
+    uniqueIndex("tenancy_tenant_slug").on(table.slug),
+    uniqueIndex("tenancy_tenant_host").on(table.host),
+  ],
 );

@@ -12,11 +12,11 @@ import type { AccessTokenInput } from "./AccessTokenInput.ts";
 
 /**
  * A running fake platform: the platform as a product sees it (ADR G-0012
- * §4, §5, §6, §12.8), in `single` tenancy mode on 127.0.0.1, with one
+ * §4, §5, §6, §12.8), on 127.0.0.1, with one
  * product, test organisations and principals, and a real SpiceDB.
  */
 export interface FakePlatform {
-  /** Base URL (`http://127.0.0.1:<port>`): the product's `platformUrl` and `issuers.baseUrl` (mode `single`). */
+  /** Base URL (`http://127.0.0.1:<port>`): the product's `platformUrl`, and the issuer of every tenant is `<url>/`. */
   readonly url: string;
   /** Port on 127.0.0.1. */
   readonly port: number;

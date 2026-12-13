@@ -6,6 +6,7 @@ import { tenancyTenant } from "../tables/tenancyTenant.ts";
 export const tenantColumns = {
   id: tenancyTenant.id,
   slug: tenancyTenant.slug,
+  host: tenancyTenant.host,
   name: tenancyTenant.name,
   status: tenancyTenant.status,
   defaultLocale: tenancyTenant.defaultLocale,

@@ -2,7 +2,7 @@ import type { SessionCredential } from "./SessionCredential.ts";
 
 /**
  * An operator of the installation (an address in `platform.operators`),
- * on the base host. Belongs to no tenant.
+ * on the operator address. Belongs to no tenant.
  */
 export interface OperatorPrincipal {
   /** Kind of principal. */

@@ -11,7 +11,7 @@ import { findApplication } from "../repositories/findApplication.ts";
  * revocation endpoint: a public client sends only `client_id`; a
  * confidential one its secret with HTTP Basic or in the body, compared
  * with the stored hash in constant time. Anything else is `401`
- * `invalid_client`. Applications live in tenants, so the base host knows
+ * `invalid_client`. Applications live in tenants, so the operator address knows
  * none.
  */
 export async function authenticateClient(

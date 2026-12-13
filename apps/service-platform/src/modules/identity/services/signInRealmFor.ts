@@ -5,7 +5,7 @@ import { servesOperators } from "./servesOperators.ts";
 
 /**
  * The realm a new sign-in of the principal type belongs to on this host:
- * users sign in on a tenant host, operators on the base host. Anything
+ * users sign in on a tenant host, operators on the operator address. Anything
  * else is `422` on `principalType`.
  */
 export function signInRealmFor(context: RequestContext, principalType: "user" | "operator"): SignInRealm {

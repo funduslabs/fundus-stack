@@ -6,7 +6,7 @@ import type { TestClient } from "./TestClient.ts";
  * in again when its session nears its end.
  */
 export interface HarnessOperator {
-  /** Its browser; holds the operator session cookie for the base host. */
+  /** Its browser; holds the operator session cookie for the operator address. */
   readonly client: TestClient;
   /** Its authenticator app, after the first sign-in. */
   authenticator?: AuthenticatorApp;

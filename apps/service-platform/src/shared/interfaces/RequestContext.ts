@@ -13,7 +13,7 @@ import type { ApplicationContext } from "./ApplicationContext.ts";
 export interface RequestContext extends ApplicationContext, RequestFields {
   /** Logger that adds `requestId` and `traceId` to every line. */
   readonly logger: RequestFields["logger"];
-  /** The tenant of a tenant host, set by `servesServers`; absent on the base host. */
+  /** The tenant of a tenant host, set by `servesServers`; absent on the operator address. */
   readonly tenant?: Tenant;
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
   readonly principal?: Principal;

@@ -69,11 +69,11 @@ Feature: OAuth stays inside its organization
     And the organization "globex" has a license for "notes"
     And "gary" authorized the application "garyApp" for "notes" in "globex"
     And the application "acmeApp" is registered in "acme"
-    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={acmeApp.clientId}&redirect_uri={acmeApp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=s&resource=http://{globex.slug}.platform.test/api/notes/mcp/sales" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={acmeApp.clientId}&redirect_uri={acmeApp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=s&resource=http://{globex.host}/api/notes/mcp/sales" to tenant "acme"
     Then the redirect parameter "error" is "invalid_target"
     Given "garyApp" uses the bearer token "{garyApp.accessToken}"
     When "garyApp" sends GET "/api/notes/mcp/sales" to tenant "acme"
     Then the response status is 401
-    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource/api/notes/mcp/sales\""
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.host}/.well-known/oauth-protected-resource/api/notes/mcp/sales\""
     When "garyApp" sends GET "/api/notes/mcp/sales" to tenant "globex"
     Then the response status is 200

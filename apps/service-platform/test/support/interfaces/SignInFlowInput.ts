@@ -10,7 +10,7 @@ export interface SignInFlowInput {
   readonly environment: TestEnvironment;
   /** The browser signing in; gets the session cookie. */
   readonly client: TestClient;
-  /** Tenant host for users, base host for operators. */
+  /** Tenant host for users, operator address for operators. */
   readonly host: string;
   /** The address. */
   readonly email: string;

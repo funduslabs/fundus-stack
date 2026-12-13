@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hostAddressSchema } from "../../../shared/schemas/hostAddressSchema.ts";
 
 /**
  * The OpenAPI component `TenantsCreateDocument`.
@@ -9,9 +10,13 @@ export const tenantsCreateDocumentSchema = z.object({
     attributes: z.object({
       name: z.string().min(1).max(120),
       /**
-       * Subdomain label of the tenant origin.
+       * Short name of the tenant, a DNS label; unique in the installation.
        */
       slug: z.string().regex(new RegExp("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", "u")),
+      /**
+       * The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`.
+       */
+      host: hostAddressSchema.optional(),
       /**
        * Changed by operators only.
        */

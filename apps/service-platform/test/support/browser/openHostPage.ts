@@ -26,7 +26,7 @@ export async function openHostPage(
   const client =
     input.principal === undefined ? world.client : requirePrincipal(world, input.principal).client;
   const tenant = requireTenant(world, input.tenant);
-  const origin = `http://${tenant.host}:${world.environment.service.port}`;
+  const origin = `http://${tenant.host}`;
   const errors: string[] = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => errors.push(error.message));

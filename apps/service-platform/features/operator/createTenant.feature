@@ -1,5 +1,5 @@
 Feature: Create a tenant
-  `POST /tenants` creates a tenant on the base host with an operator
+  `POST /tenants` creates a tenant on the operator address with an operator
   session and mails the owner invitation. The slug is the subdomain of the
   tenant's origin and unique.
 
@@ -33,7 +33,7 @@ Feature: Create a tenant
           "attributes": {
             "name": "Initech",
             "slug": "initech-{scenario}",
-            "host": "initech-{scenario}.platform.test",
+            "host": "initech-{scenario}.platform.test:{servicePort}",
             "status": "active",
             "defaultLocale": "de",
             "settings": { "serviceAccounts": { "onOwnerDeactivated": "suspend" }, "security": { "mfaRequired": false } }
@@ -42,7 +42,7 @@ Feature: Create a tenant
       }
       """
     And "peter" receives a mail with the subject "You are invited to Initech"
-    And the mail contains "https://initech-{scenario}.platform.test/invitations/accept#token="
+    And the mail contains "https://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
 
   Scenario: A slug that is taken is a conflict
     Given a tenant "acme"

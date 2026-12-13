@@ -6,8 +6,10 @@ import type { TenantSettings } from "./TenantSettings.ts";
 export interface Tenant {
   /** Globally unique id (`ten_…`), the `tenantId` of rows, events and tokens. */
   readonly id: string;
-  /** Subdomain label of the tenant origin. */
+  /** Short name of the tenant: a DNS label. */
   readonly slug: string;
+  /** The full address of the tenant, `host` or `host:port`: where the tenant is reached and what its issuer is made of. */
+  readonly host: string;
   /** Display name. */
   readonly name: string;
   /** `active` or `suspended`. */

@@ -9,7 +9,7 @@ import { productSecretOf } from "./productSecretOf.ts";
 
 /**
  * Gets a product credential the way a product does: the client
- * credentials grant on the base host with HTTP Basic and the tenant named
+ * credentials grant on the operator address with HTTP Basic and the tenant named
  * in `resource`. The product becomes a principal under its slug that
  * sends the credential as bearer token; it is remembered as
  * `{<product>.credential}`.

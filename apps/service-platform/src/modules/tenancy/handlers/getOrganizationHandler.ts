@@ -14,7 +14,7 @@ export async function getOrganizationHandler(
 ): Promise<OperationResult> {
   return createResourceResult({
     status: 200,
-    resource: toOrganizationResource(context, await readOrganization(context)),
+    resource: toOrganizationResource(await readOrganization(context)),
     fieldsets: parseFieldsets(input.query),
   });
 }

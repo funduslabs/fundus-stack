@@ -15,5 +15,5 @@ export async function updateOrganizationHandler(
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toOrganizationResource(context, tenant) });
+  return createResourceResult({ status: 200, resource: toOrganizationResource(tenant) });
 }

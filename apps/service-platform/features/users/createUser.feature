@@ -39,7 +39,7 @@ Feature: Create a user
     And the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{carol.id}"
     And the webhook receiver receives a delivery of "team.member_added" whose "/data/memberId" is "{carol.id}"
     And "carol" receives a mail with the subject "Welcome to acme"
-    And the mail contains "https://{acme.slug}.platform.test/sign-in"
+    And the mail contains "https://{acme.host}/sign-in"
     When "alice" sends GET "/api/platform/v1/organization/teams/{eng.id}/relationships/members" to tenant "acme"
     Then the response lists the resource "{carol.id}"
 

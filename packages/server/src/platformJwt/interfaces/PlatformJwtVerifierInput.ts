@@ -1,21 +1,21 @@
 import type { PlatformIssuers } from "./PlatformIssuers.ts";
 
 /**
- * What {@link createPlatformJwtVerifier} needs: which issuers the platform
- * signs as, where its JWKS is read and the product slug.
+ * What {@link createPlatformJwtVerifier} needs: how to find the issuer of a
+ * tenant, where the platform's JWKS is read and the product slug.
  */
 export interface PlatformJwtVerifierInput {
-  /** The issuers the platform signs as. */
+  /** How to find the issuer of the tenant a token names. */
   readonly issuers: PlatformIssuers;
   /** The product slug; `aud` must equal it. */
   readonly audience: string;
   /**
    * URL the JWKS is read at, `/api/platform/v1/auth/oauth/jwks` there,
-   * never a URL the token names; defaults to `issuers.baseUrl`. The
-   * platform serves the JWKS only on its base host and its tenant hosts, so
-   * another address (e.g. inside the cluster) must reach it with that host.
+   * never a URL the token names. The platform serves the JWKS only on its
+   * operator address and its tenant addresses, so another address (e.g.
+   * inside the cluster) must reach it with one of them as `Host`.
    */
-  readonly platformUrl?: string;
+  readonly platformUrl: string;
   /**
    * How long the JWKS is used before it is read again, in milliseconds
    * (default 5 minutes). Must not exceed the platform's

@@ -23,7 +23,7 @@ const platformWorldOf = (world: ExchangeWorld): PlatformWorld => world as Platfo
 /**
  * The options of the contract test suite of `@funduslabs/testing` for the
  * platform: operations served on a tenant host are called on the host of
- * a tenant the contract features create, all others on the base host; the
+ * a tenant the contract features create, all others on the operator address; the
  * schema `platform` with its global tables, the outbox and the internal
  * modules in `src/modules`.
  */
@@ -42,13 +42,14 @@ export const platformContractOptions: ContractStepsInput = {
   },
   service: (world) => {
     const platform = platformWorldOf(world);
+    const operatorAddress = `${testBaseHost}:${platform.environment.service.port}`;
     return {
       port: platform.environment.service.port,
-      host: testBaseHost,
+      host: operatorAddress,
       hostOf: (operation: ApiOperation) =>
         operation.servers.includes(TENANT_HOST_SERVER)
           ? requireTenant(platform, CONTRACT_TENANT).host
-          : testBaseHost,
+          : operatorAddress,
     };
   },
   database: (world) => ({

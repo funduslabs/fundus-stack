@@ -16,14 +16,14 @@ Feature: Start an authorization (code flow with PKCE)
     When I send GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&login_hint=alice%40example.com" to tenant "acme"
     Then the response status is 302
     And the response header "Cache-Control" is "no-store"
-    And the response redirects to "http://{acme.slug}.platform.test/sign-in"
+    And the response redirects to "http://{acme.host}/sign-in"
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&login_hint=alice%40example.com"
     And the redirect parameter "login_hint" is "alice@example.com"
 
   Scenario: A signed-in user without a consent goes to the consent screen
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20email&nonce=n&state=s-1" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/consent"
+    And the response redirects to "http://{acme.host}/consent"
     And the redirect has the parameter "authorization"
     And the response matches the documented schema
 
@@ -34,24 +34,24 @@ Feature: Start an authorization (code flow with PKCE)
     And the response redirects to "http://127.0.0.1:7777/callback"
     And the redirect has the parameter "code"
     And the redirect parameter "state" is "s +1"
-    And the redirect parameter "iss" is "http://{acme.slug}.platform.test/"
+    And the redirect parameter "iss" is "http://{acme.host}/"
 
   Scenario: prompt=consent asks again
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&prompt=consent" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/consent"
+    And the response redirects to "http://{acme.host}/consent"
 
   Scenario: More claims than consented ask again
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20profile&nonce=n" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/consent"
+    And the response redirects to "http://{acme.host}/consent"
 
   Scenario: prompt=login sends a signed-in user to the sign-in screen without asking again on return
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&prompt=login" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/sign-in"
+    And the response redirects to "http://{acme.host}/sign-in"
     And the redirect parameter "prompt" is "login"
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n"
 
@@ -59,7 +59,7 @@ Feature: Start an authorization (code flow with PKCE)
     When 2 seconds pass
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&max_age=1" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/sign-in"
+    And the response redirects to "http://{acme.host}/sign-in"
     And the redirect parameter "prompt" is "login"
     And the redirect parameter "returnTo" is "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri=http%3A%2F%2F127.0.0.1%3A7777%2Fcallback&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n"
 
@@ -73,7 +73,7 @@ Feature: Start an authorization (code flow with PKCE)
   Scenario: Parameters the API does not list are ignored
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n&ui_locales=de&display=page" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/consent"
+    And the response redirects to "http://{acme.host}/consent"
 
   Scenario Outline: Errors after the client check go back to the application (<error>)
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=s-2&<parameters>" to tenant "acme"
@@ -82,7 +82,7 @@ Feature: Start an authorization (code flow with PKCE)
     And the redirect parameter "error" is "<error>"
     And the redirect has the parameter "error_description"
     And the redirect parameter "state" is "s-2"
-    And the redirect parameter "iss" is "http://{acme.slug}.platform.test/"
+    And the redirect parameter "iss" is "http://{acme.host}/"
     And the redirect has no parameter "code"
 
     Examples:
@@ -90,14 +90,14 @@ Feature: Start an authorization (code flow with PKCE)
       | scope=openid%20admin&nonce=n                                               | invalid_scope    |
       | scope=email                                                                | invalid_scope    |
       | scope=openid                                                               | invalid_request  |
-      | resource=http://{acme.slug}.platform.test/api/notes/other                  | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales/tools        | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp/..hidden           | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/x/../mcp/sales         | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp/%2573ales          | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales%23           | invalid_target   |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp                    | access_denied    |
-      | resource=http://{acme.slug}.platform.test/api/notes/mcp/sales              | access_denied    |
+      | resource=http://{acme.host}/api/notes/other                  | invalid_target   |
+      | resource=http://{acme.host}/api/notes/mcp/sales/tools        | invalid_target   |
+      | resource=http://{acme.host}/api/notes/mcp/..hidden           | invalid_target   |
+      | resource=http://{acme.host}/api/notes/x/../mcp/sales         | invalid_target   |
+      | resource=http://{acme.host}/api/notes/mcp/%2573ales          | invalid_target   |
+      | resource=http://{acme.host}/api/notes/mcp/sales%23           | invalid_target   |
+      | resource=http://{acme.host}/api/notes/mcp                    | access_denied    |
+      | resource=http://{acme.host}/api/notes/mcp/sales              | access_denied    |
       | scope=openid&nonce=n&prompt=none                                           | consent_required |
 
   Scenario: prompt=none without a session is login_required
@@ -107,9 +107,9 @@ Feature: Start an authorization (code flow with PKCE)
 
   Scenario Outline: A product resource needs the license and notes.use (<resource>)
     Given the organization "acme" has a license for "notes"
-    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/<resource>" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/<resource>" to tenant "acme"
     Then the response status is 302
-    And the response redirects to "http://{acme.slug}.platform.test/consent"
+    And the response redirects to "http://{acme.host}/consent"
 
     Examples:
       | resource            |

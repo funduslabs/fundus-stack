@@ -16,5 +16,5 @@ export async function resetTenantOwnerAccessHandler(
     tenantId: input.path.id,
     ...input.body.data.attributes,
   });
-  return createResourceResult({ status: 200, resource: toTenantResource(context, tenant) });
+  return createResourceResult({ status: 200, resource: toTenantResource(tenant) });
 }

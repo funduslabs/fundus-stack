@@ -7,7 +7,7 @@ Feature: Get a pending authorization for the consent screen
     And the organization "acme" has a license for "notes"
     And the application "Claude" is registered in "acme"
     And I remember a PKCE verifier as "v"
-    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20email&nonce=n&resource=http://{acme.slug}.platform.test/api/notes/mcp" to tenant "acme"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20email&nonce=n&resource=http://{acme.host}/api/notes/mcp" to tenant "acme"
     And I remember the redirect parameter "authorization" as "authorization"
 
   Scenario: The consent screen reads the application, product and claims

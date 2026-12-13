@@ -38,7 +38,7 @@ const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "
 /**
  * Starts the fake platform for one product's black-box tests (ADR G-0013
  * §3): an HTTP server on 127.0.0.1 that plays the platform as the product
- * sees it, in `single` tenancy mode, backed by a real SpiceDB with the base
+ * sees it, with one issuer for every tenant, backed by a real SpiceDB with the base
  * schema and the product's fragment. It serves the JWKS, the client
  * credentials grant for the product credential, the authorisation API
  * (`/authz/*`), `POST /events` (recorded for assertions),

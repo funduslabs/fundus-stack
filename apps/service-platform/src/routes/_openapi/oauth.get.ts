@@ -323,7 +323,7 @@ defineRouteMeta({
           ClientCredentialsRequest: {
             type: "object",
             description:
-              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the base host and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
+              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
             required: ["grant_type"],
             properties: {
               grant_type: { const: "client_credentials" },
@@ -392,7 +392,7 @@ defineRouteMeta({
               iss: {
                 type: "string",
                 description:
-                  "The tenant issuer `https://<tenant-host>/`, also when requested on the base host.",
+                  "The tenant issuer `https://<tenant-host>/`, also when requested on the operator address.",
                 examples: ["https://acme.example.com/"],
               },
               aud: { const: "platform" },

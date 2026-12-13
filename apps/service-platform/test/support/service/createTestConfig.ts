@@ -20,8 +20,9 @@ function testKeyRingOf(key: string): Record<string, unknown> {
 }
 
 /**
- * The test `fundus.config.yaml` of the service, as an object: `multi`
- * tenancy on the test base host, the PostgreSQL roles, SpiceDB and Mailpit
+ * The test `fundus.config.yaml` of the service, as an object: the operator
+ * address and the base domain on the test operator address and the port of the
+ * service, the PostgreSQL roles, SpiceDB and Mailpit
  * of the run, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from 127.0.0.1 (every test client
  * has its own address), small rate limits, a longest token lifetime, the
@@ -36,8 +37,10 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
   return {
     platform: {
       logLevel: "info",
-      tenancy: { mode: "multi" },
-      baseDomain: testBaseHost,
+      ...(input.operatorSetup === "no-address"
+        ? {}
+        : { operatorAddress: `${testBaseHost}:${input.servicePort}` }),
+      baseDomain: `${testBaseHost}:${input.servicePort}`,
       database: {
         url: postgresUrl({ endpoint: postgres, role: postgres.application, database }),
         ownerUrl: postgresUrl({ endpoint: postgres, role: postgres.owner, database }),
@@ -52,7 +55,8 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
               prometheus: { port: input.telemetry.prometheusPort, host: "127.0.0.1" },
             },
           }),
-      operators: [harnessOperatorEmail, ...operatorPoolAddresses],
+      operators:
+        input.operatorSetup === "no-operators" ? [] : [harnessOperatorEmail, ...operatorPoolAddresses],
       mail: {
         from: "Fundus Test <no-reply@platform.test>",
         // nodemailer resolves host names through DNS, which does not know `localhost` everywhere.

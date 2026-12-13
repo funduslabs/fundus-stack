@@ -33,7 +33,7 @@ export async function updateOrganization(
       if (current === undefined) throw new Error(`Tenant ${tenantId} vanished during the update.`);
       assertIfMatch({
         ifMatch: input.ifMatch,
-        currentEtag: computeEtag(toOrganizationResource(context, current)),
+        currentEtag: computeEtag(toOrganizationResource(current)),
       });
       const changes = organizationChangesOf(current, input.document.data.attributes);
       const changed = Object.keys(changes);

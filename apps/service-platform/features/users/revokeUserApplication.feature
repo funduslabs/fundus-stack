@@ -17,7 +17,7 @@ Feature: Revoke an application's access and its tokens
     Then the response status is 401
     Given I remember a PKCE verifier as "v"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
-    Then the response redirects to "http://{acme.slug}.platform.test/consent"
+    Then the response redirects to "http://{acme.host}/consent"
 
   Scenario: An admin revokes a member's application; a member cannot
     Given the organization "acme" has the member "bob"

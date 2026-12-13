@@ -24,8 +24,16 @@ const PLATFORM_URL = "http://service-platform:3000";
 /** The JWKS URL the verifier must read, and only it. */
 const JWKS_URL = `${PLATFORM_URL}/api/platform/v1/auth/oauth/jwks`;
 
-/** A tenant issuer of the `multi` installation on `https://fundus.test`. */
+/** The issuer of the tenant `ten_1`. */
 const ACME_ISSUER = "https://acme.fundus.test/";
+
+/** The issuer of the tenant `ten_2`, an address unrelated to the first. */
+const GLOBEX_ISSUER = "https://intranet.globex.example/";
+
+/** The tenants of the installation and their issuers; a tenant has any address, no tenancy mode. */
+const ISSUERS: PlatformJwtVerifierInput["issuers"] = {
+  issuerOf: (tenantId) => ({ ten_1: ACME_ISSUER, ten_2: GLOBEX_ISSUER })[tenantId],
+};
 
 /** A signing key of the fake platform: its private key and its public JWK with `kid`. */
 interface TestKey {
@@ -89,11 +97,11 @@ function createFakeJwks(keys: JWK[]): FakeJwks {
   return fake;
 }
 
-/** Creates the verifier of the `gateway` product on the `multi` installation `https://fundus.test`. */
+/** Creates the verifier of the `gateway` product on an installation with the tenants `ten_1` and `ten_2`. */
 function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput> = {}): PlatformJwtVerifier {
   return createPlatformJwtVerifier({
     platformUrl: PLATFORM_URL,
-    issuers: { mode: "multi", baseUrl: "https://fundus.test" },
+    issuers: ISSUERS,
     audience: "gateway",
     jwksMaxAgeMs: 60_000,
     jwksRefreshIntervalMs: 10_000,
@@ -184,35 +192,46 @@ describe("createPlatformJwtVerifier", () => {
     expect(jwks.reads).toBe(2);
   });
 
-  it("refuses issuers that are not a tenant of the configured platform", async () => {
+  it("accepts the issuer of each tenant, whatever its address", async () => {
     const key = await createKey("k1");
     const verify = createVerifier(createFakeJwks([key.jwk]));
-    const issuers = [
-      "https://attacker.test/",
-      "https://acme.fundus.test.attacker.test/",
-      "https://a.b.fundus.test/",
-      "http://acme.fundus.test/",
-      "https://acme.fundus.test:8443/",
-      "https://acme.fundus.test",
-      "https://fundus.test/",
+    const acme = await signToken(key, { claims: { iss: ACME_ISSUER, tenantId: "ten_1" } });
+    const globex = await signToken(key, { claims: { iss: GLOBEX_ISSUER, tenantId: "ten_2" } });
+    expect((await verify(acme)).status).toBe("valid");
+    expect((await verify(globex)).status).toBe("valid");
+  });
+
+  it("refuses an issuer that does not belong to the tenant of the token", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const tokens = [
+      // the issuer of another tenant of the installation
+      { iss: GLOBEX_ISSUER, tenantId: "ten_1" },
+      { iss: ACME_ISSUER, tenantId: "ten_2" },
+      // addresses that only look like the issuer
+      { iss: "https://attacker.test/", tenantId: "ten_1" },
+      { iss: "https://acme.fundus.test.attacker.test/", tenantId: "ten_1" },
+      { iss: "http://acme.fundus.test/", tenantId: "ten_1" },
+      { iss: "https://acme.fundus.test:8443/", tenantId: "ten_1" },
+      { iss: "https://acme.fundus.test", tenantId: "ten_1" },
+      // a tenant the installation does not have
+      { iss: ACME_ISSUER, tenantId: "ten_unknown" },
     ];
-    const results = await Promise.all(
-      issuers.map(async (iss) => verify(await signToken(key, { claims: { iss } }))),
-    );
+    const results = await Promise.all(tokens.map(async (claims) => verify(await signToken(key, { claims }))));
     expect(results).toEqual(
-      issuers.map(() => ({ status: "invalid", reason: "the issuer is not the platform" })),
+      tokens.map(() => ({ status: "invalid", reason: "the issuer is not the issuer of the tenant" })),
     );
   });
 
-  it("accepts only the base URL's origin in single mode", async () => {
+  it("is unavailable while the issuer of the tenant cannot be found out", async () => {
     const key = await createKey("k1");
     const verify = createVerifier(createFakeJwks([key.jwk]), {
-      issuers: { mode: "single", baseUrl: "https://fundus.example.com/app" },
+      issuers: { issuerOf: () => Promise.reject(new Error("platform unreachable")) },
     });
-    const own = await signToken(key, { claims: { iss: "https://fundus.example.com/" } });
-    expect((await verify(own)).status).toBe("valid");
-    const tenant = await signToken(key, { claims: { iss: "https://acme.fundus.example.com/" } });
-    expect(await verify(tenant)).toMatchObject({ status: "invalid" });
+    expect(await verify(await signToken(key))).toEqual({
+      status: "unavailable",
+      reason: "platform unreachable",
+    });
   });
 
   it("requires aud to be the product slug", async () => {
@@ -395,21 +414,6 @@ describe("createPlatformJwtVerifier", () => {
     throwing = false;
     vi.advanceTimersByTime(1_000);
     expect((await verify(await signToken(key))).status).toBe("valid");
-  });
-
-  it("reads the JWKS from the base URL of the issuers by default", async () => {
-    const key = await createKey("k1");
-    const fetched: string[] = [];
-    const verify = createPlatformJwtVerifier({
-      issuers: { mode: "multi", baseUrl: "https://fundus.test" },
-      audience: "gateway",
-      fetchJson: async (url) => {
-        fetched.push(url.href);
-        return { keys: [key.jwk] };
-      },
-    });
-    expect((await verify(await signToken(key))).status).toBe("valid");
-    expect(fetched).toEqual(["https://fundus.test/api/platform/v1/auth/oauth/jwks"]);
   });
 });
 

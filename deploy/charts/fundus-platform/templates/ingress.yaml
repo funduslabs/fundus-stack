@@ -1,7 +1,9 @@
 {{- if .Values.ingress.enabled }}
 {{- $hosts := include "fundus-platform.ingressHosts" . | fromJsonArray }}
-# The tenant origins (ADR G-0011 §5.3): the host of baseUrl in single mode,
-# baseDomain and every subdomain of it in multi mode.
+{{- if not $hosts }}
+{{- fail "ingress.hosts is required when ingress.enabled: the addresses of the tenants" }}
+{{- end }}
+# The addresses of the tenants (`ingress.hosts`) and the operator address.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

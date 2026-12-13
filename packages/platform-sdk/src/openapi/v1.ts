@@ -417,7 +417,7 @@ export interface paths {
     put?: never;
     /**
      * Start a sign-in: send a one-time code by email
-     * @description Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.
+     * @description Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["createSignIn"];
     delete?: never;
@@ -435,7 +435,7 @@ export interface paths {
     };
     /**
      * Get the state of a sign-in
-     * @description Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the base host.
+     * @description Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the operator address.
      */
     get: operations["getSignIn"];
     put?: never;
@@ -457,7 +457,7 @@ export interface paths {
     put?: never;
     /**
      * Enrol an authenticator app during sign-in
-     * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.
+     * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["enrollSignInMfa"];
     delete?: never;
@@ -477,7 +477,7 @@ export interface paths {
     put?: never;
     /**
      * Send a new email code
-     * @description Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the base host.
+     * @description Only in `code_sent` (409 otherwise). Sends a new 6-digit code; the previous code stops working and `expiresAt` restarts at 10 minutes. `attemptsRemaining` is not reset, so resending does not buy guesses. At most 3 resends per sign-in and one every 30 seconds (`resendAvailableAt`; 429 with `Retry-After` before). Answers like `POST /auth/sign-ins`, whether or not the address can sign in. Bound to the browser that started the sign-in. For `principalType: operator` the same operation works on the operator address.
      */
     post: operations["resendSignInCode"];
     delete?: never;
@@ -497,7 +497,7 @@ export interface paths {
     put?: never;
     /**
      * Verify the code from the email
-     * @description Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.
+     * @description Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifySignInEmailCode"];
     delete?: never;
@@ -517,7 +517,7 @@ export interface paths {
     put?: never;
     /**
      * Verify an authenticator code or a recovery code
-     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.
+     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.recoveryCodes`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifySignInMfa"];
     delete?: never;
@@ -1563,7 +1563,7 @@ export interface paths {
     put?: never;
     /**
      * Create a tenant and invite its owner
-     * @description In `single` mode the operator creates the one tenant once; every later creation is 409.
+     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.
      */
     post: operations["createTenant"];
     delete?: never;
@@ -2130,7 +2130,7 @@ export interface components {
      *     `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
      *     platform API of that tenant). Products know the `tenantId` from the
      *     JWT and events, not the tenant host, so the URN is accepted on every
-     *     host, including the base host and the internal service address. On a
+     *     host, including the operator address and the internal service address. On a
      *     tenant host, `resource` may be omitted and defaults to that tenant;
      *     naming another tenant there is `invalid_target`.
      *
@@ -2657,8 +2657,9 @@ export interface components {
     /** @description The customer's view of its tenant: same id, without the operator fields. */
     OrganizationsAttributes: {
       name?: string;
-      /** @description Subdomain label of the organization's host. */
+      /** @description Short name of the organization, a DNS label. */
       readonly slug?: string;
+      /** @description The full address of the organization. */
       readonly host?: string;
       /**
        * @description Changed by operators only.
@@ -2842,7 +2843,7 @@ export interface components {
      */
     ProductCredentialClaims: {
       /**
-       * @description The tenant issuer `https://<tenant-host>/`, also when requested on the base host.
+       * @description The tenant issuer `https://<tenant-host>/`, also when requested on the operator address.
        * @example https://acme.example.com/
        */
       iss: string;
@@ -3281,7 +3282,7 @@ export interface components {
       /** Format: email */
       email?: string;
       /**
-       * @description `operator` signs in an operator: only on the base host and only for addresses in `platform.operators`; MFA is always required.
+       * @description `operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required.
        * @default user
        * @enum {string}
        */
@@ -3310,7 +3311,7 @@ export interface components {
           /** Format: email */
           email: string;
           /**
-           * @description `operator` signs in an operator: only on the base host and only for addresses in `platform.operators`; MFA is always required.
+           * @description `operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required.
            * @default user
            * @enum {string}
            */
@@ -3439,8 +3440,9 @@ export interface components {
     /** @description The operator's view of an organization, as a tenant. */
     TenantsAttributes: {
       name?: string;
-      /** @description Subdomain label of the tenant origin. */
+      /** @description Short name of the tenant, a DNS label; unique in the installation. */
       slug?: string;
+      /** @description The full address of the tenant, `host` or `host:port`. */
       readonly host?: string;
       /**
        * @description Changed by operators only.
@@ -3479,8 +3481,10 @@ export interface components {
         type: "tenants";
         attributes: {
           name: string;
-          /** @description Subdomain label of the tenant origin. */
+          /** @description Short name of the tenant, a DNS label; unique in the installation. */
           slug: string;
+          /** @description The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`. */
+          host?: string;
           /**
            * @description Changed by operators only.
            * @enum {string}

@@ -4,6 +4,6 @@
 export interface StartSignInInput {
   /** The address as entered. */
   readonly email: string;
-  /** `user`, or `operator` on the base host. */
+  /** `user`, or `operator` on the operator address. */
   readonly principalType: "user" | "operator";
 }

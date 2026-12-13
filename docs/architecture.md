@@ -112,7 +112,9 @@ from `@funduslabs/config` and reads only its own section.
   Content Security Policy is `script-src 'self'`.
 - Webhook subscribers are listed per deployable; the platform's are listed
   per product (`webhooks` of a product).
-- `tenancy.mode` is `single` or `multi`.
+- There is no tenancy mode. `operatorAddress` is the domain of its own where
+  operators sign in; `baseDomain` only completes the first part of a tenant's
+  address. Every tenant stores its full address.
 - Secrets are never in the file, only referenced (`${env:NAME}` or a file path).
   Stored secrets are encrypted with a key ring of `@funduslabs/secrets`.
 
@@ -172,9 +174,9 @@ from `@funduslabs/config` and reads only its own section.
 ## Tenancy
 
 - Tenants are logical: shared tables with a `tenant_id` column.
-- `single` mode (open-source default) creates one tenant and its admin on
-  install. In `multi` mode operators create tenants; there is no sign-up.
-  Both are the same code.
+- One tenant or many is data, not a mode: the same code serves a self-hosted
+  installation with one tenant and Fundus Cloud with many. Operators create
+  tenants at the operator address; there is no sign-up.
 - Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
   the tenant from the `Host` header.
 - Only operators give, change and end product licenses; tenants never
@@ -400,7 +402,7 @@ operation that declares events never wrote one to the outbox.
 - No login of its own; reachable only through the platform
 - Multi-tenancy from day one, following the isolation rules above
 - A `FundusEvent` for every state change, delivered through the outbox
-- Works in `single` and `multi` tenancy mode and with several replicas
+- Works with one tenant or many and with several replicas
 - i18n (at least English and German), WCAG 2.2 AA
 - Passes the contract test suite
 - Apache-2.0 license

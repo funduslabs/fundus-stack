@@ -6,6 +6,8 @@
 set -eu
 
 base="http://localhost:${FUNDUS_PORT:-3000}"
+# The operators have an address of their own; the proxy answers on every host.
+operator_host="operator.localhost:${FUNDUS_PORT:-3000}"
 mailpit="http://localhost:${MAILPIT_PORT:-8025}"
 operator="operator@example.com"
 
@@ -49,7 +51,7 @@ curl -sf "$base/version"
 echo
 
 echo "Starting a sign-in for $operator"
-curl -sf -o /dev/null -H "content-type: application/vnd.api+json" "$base/api/platform/v1/auth/sign-ins" \
+curl -sf -o /dev/null -H "Host: $operator_host" -H "content-type: application/vnd.api+json" "$base/api/platform/v1/auth/sign-ins" \
   -d "{\"data\":{\"type\":\"sign-ins\",\"attributes\":{\"email\":\"$operator\",\"principalType\":\"operator\"}}}"
 
 has_code() {

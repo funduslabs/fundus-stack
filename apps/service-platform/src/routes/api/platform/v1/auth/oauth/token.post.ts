@@ -19,10 +19,10 @@ defineRouteMeta({
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host and the internal service address: products get credentials for any tenant here, naming it in `resource`.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address and the internal service address: products get credentials for any tenant here, naming it in `resource`.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     requestBody: {
@@ -117,7 +117,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "token",
-      servers: ["tenantHost", "baseHost"],
+      servers: ["tenantHost", "operatorHost"],
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
     }),

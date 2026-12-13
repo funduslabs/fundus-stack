@@ -38,7 +38,7 @@ Feature: Break-glass reset of a tenant owner's access
     Then the response status is 200
     And the webhook receiver receives a delivery of "tenant.owner_access_reset" whose "/data/reason" is "Every owner has left the company"
     And "nora" receives a mail with the subject "You are invited to acme"
-    And the mail contains "https://{acme.slug}.platform.test/invitations/accept#token="
+    And the mail contains "https://{acme.host}/invitations/accept#token="
 
   Scenario: A user who is no owner is a conflict
     Given the organization "acme" has the member "bob"
