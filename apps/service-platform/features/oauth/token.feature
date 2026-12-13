@@ -416,6 +416,24 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
 
+  Scenario: A refresh fails once the product is not enabled any more, and the permission of the user stays
+    Given the organization "acme" has the member "bob"
+    And "alice" gave the permission "notes.use" to "bob" in "acme"
+    And the application "mcp" is registered in "acme"
+    And "bob" authorized the application "mcp" for "notes" in "acme"
+    And the product "notes" is not enabled any more for the organization "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={mcp.clientId}&refresh_token={mcp.refreshToken}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_grant"
+    When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
+    Then the response status is 200
+    And the response lists the resources "notes.use" in this order
+
   Scenario Outline: A confidential application authenticates with its secret (<method>)
     Given the application "app" is registered in "acme" with "<method>"
     And "alice" signed in to the application "app" with the scope "openid" in "acme"
