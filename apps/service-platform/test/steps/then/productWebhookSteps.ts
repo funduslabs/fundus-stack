@@ -20,6 +20,36 @@ const DELIVERY_TIMEOUT_MS = 10_000;
 /** How long the stub product is watched for a delivery that must not come. */
 const ABSENCE_WAIT_MS = 1_500;
 
+/** Waits for a signed delivery of an event type whose value at a pointer is the expected one. */
+async function receiveSignedDelivery(
+  world: PlatformWorld,
+  input: {
+    readonly product: string;
+    readonly eventType: string;
+    readonly pointer: string;
+    readonly expected: string;
+    readonly timeoutMs: number;
+  },
+): Promise<void> {
+  const { product, eventType, pointer } = input;
+  const wanted = interpolate(input.expected, world.values);
+  const secret = productWebhookSecretOf(product);
+  world.lastProductRequest = await waitUntil(
+    () =>
+      productDeliveriesOf(world, { product, eventType }).find((delivery) => {
+        const value = readJsonPointer(JSON.parse(delivery.body), pointer);
+        return (
+          (typeof value === "string" ? value : JSON.stringify(value)) === wanted &&
+          verifyWebhookSignature({ secret, headers: delivery.headers, body: delivery.body })
+        );
+      }),
+    {
+      timeoutMs: input.timeoutMs,
+      description: `a signed delivery of ${eventType} with ${pointer} ${wanted} to ${product}`,
+    },
+  );
+}
+
 Then(
   "the product {string} receives a signed delivery of {string} whose {string} is {string}",
   async function (
@@ -29,22 +59,30 @@ Then(
     pointer: string,
     expected: string,
   ) {
-    const wanted = interpolate(expected, this.values);
-    const secret = productWebhookSecretOf(product);
-    this.lastProductRequest = await waitUntil(
-      () =>
-        productDeliveriesOf(this, { product, eventType }).find((delivery) => {
-          const value = readJsonPointer(JSON.parse(delivery.body), pointer);
-          return (
-            (typeof value === "string" ? value : JSON.stringify(value)) === wanted &&
-            verifyWebhookSignature({ secret, headers: delivery.headers, body: delivery.body })
-          );
-        }),
-      {
-        timeoutMs: DELIVERY_TIMEOUT_MS,
-        description: `a signed delivery of ${eventType} with ${pointer} ${wanted} to ${product}`,
-      },
-    );
+    await receiveSignedDelivery(this, {
+      product,
+      eventType,
+      pointer,
+      expected,
+      timeoutMs: DELIVERY_TIMEOUT_MS,
+    });
+  },
+);
+
+// For events that queue behind those of every tenant the run created so far, such as the ones a start
+// without operators emits when it enables the installed products for all of them.
+Then(
+  "the product {string} receives a signed delivery of {string} whose {string} is {string} within {int} seconds",
+  { timeout: 200_000 },
+  async function (
+    this: PlatformWorld,
+    product: string,
+    eventType: string,
+    pointer: string,
+    expected: string,
+    seconds: number,
+  ) {
+    await receiveSignedDelivery(this, { product, eventType, pointer, expected, timeoutMs: seconds * 1_000 });
   },
 );
 
