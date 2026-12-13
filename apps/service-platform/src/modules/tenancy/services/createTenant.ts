@@ -81,8 +81,15 @@ function hostOf(context: RequestContext, input: CreateTenantInput): string {
       { status: 422, details: { source: { pointer: "/data/attributes/host" } } },
     );
   }
-  if (host === operatorAddress) throw hostTaken(host);
+  // Cookies do not stop at a port: no tenant may share the host name of the operators.
+  if (operatorAddress !== undefined && hostnameOf(host) === hostnameOf(operatorAddress))
+    throw hostTaken(host);
   return host;
+}
+
+/** The host name of an address, without its port. */
+function hostnameOf(address: string): string {
+  return address.split(":")[0] ?? address;
 }
 
 /** The `409` for an address another tenant or the operators use. */

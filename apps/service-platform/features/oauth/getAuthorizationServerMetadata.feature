@@ -15,6 +15,6 @@ Feature: Authorization Server Metadata
     And the response header "Cache-Control" is "public, max-age=1"
     And the response matches the documented schema
 
-  Scenario: The base host has no issuer
+  Scenario: The operator address has no issuer
     When I send GET "/.well-known/oauth-authorization-server"
     Then the response status is 404

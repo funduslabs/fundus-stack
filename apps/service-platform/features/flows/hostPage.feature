@@ -68,7 +68,7 @@ Feature: The host page on the tenant origin
     Then the response status is 404
     And the response is the error "not_found"
 
-  Scenario: The base host serves no host page
+  Scenario: The operator address serves no host page
     When I send GET "/notes"
     Then the response status is 404
 

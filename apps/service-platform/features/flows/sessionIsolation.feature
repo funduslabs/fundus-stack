@@ -1,7 +1,7 @@
 Feature: Sessions stay with their tenant
   A session belongs to the tenant it was signed in to: its cookie is
   host-only, and a session of tenant A sent to tenant B is not found there
-  and so is `401`. Operator sessions work only on the base host, and a
+  and so is `401`. Operator sessions work only on the operator address, and a
   sign-in started on one tenant cannot be continued on another.
 
   Background:
@@ -47,7 +47,7 @@ Feature: Sessions stay with their tenant
     When "olga" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
 
-  Scenario Outline: The base host answers nothing about a session without one
+  Scenario Outline: The operator address answers nothing about a session without one
     Given the request header "Host" is "platform.test:{servicePort}"
     When I send <method> "/api/platform/v1/auth/sessions/current"
     Then the response status is 401

@@ -20,7 +20,7 @@ Feature: Tokens from the token endpoint
     And the organization "acme" has a license for "notes"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
-  Scenario: A product gets a credential on the base host with HTTP Basic
+  Scenario: A product gets a credential on the operator address with HTTP Basic
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """
@@ -88,7 +88,7 @@ Feature: Tokens from the token endpoint
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
 
-  Scenario: The base host needs the tenant named
+  Scenario: The operator address needs the tenant named
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """

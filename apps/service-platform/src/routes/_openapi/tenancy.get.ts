@@ -3,7 +3,7 @@ import { answerNotFound } from "../../http/answerNotFound.ts";
 
 /** The pattern of an address: DNS labels with an optional port (`hostAddressSchema`). */
 const HOST_PATTERN =
-  "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$";
+  "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[1-9][0-9]{0,4})?$";
 
 // The OpenAPI components only the operations of the module `tenancy` use
 // (see `components.get.ts`); zod twins in `src/modules/tenancy/schemas/`.

@@ -33,7 +33,7 @@ Feature: Get your organization
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
-  Scenario: The base host has no organization
+  Scenario: The operator address has no organization
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/organization"
     Then the response status is 404

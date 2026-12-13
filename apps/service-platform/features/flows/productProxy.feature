@@ -159,7 +159,7 @@ Feature: The proxy to products
     Then the response status is 504
     And the response is the error "gateway_timeout"
 
-  Scenario: Unknown products, the base host and missing credentials are refused
+  Scenario: Unknown products, the operator address and missing credentials are refused
     When "alice" sends GET "/api/crm/contacts" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"

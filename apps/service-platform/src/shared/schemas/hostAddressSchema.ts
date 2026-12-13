@@ -8,4 +8,5 @@ import { z } from "zod";
 export const hostAddressSchema = z
   .string()
   .max(253)
-  .regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$/u);
+  .regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[1-9][0-9]{0,4})?$/u)
+  .refine((address) => Number(address.split(":")[1] ?? 1) <= 65_535, "The port must be at most 65535.");

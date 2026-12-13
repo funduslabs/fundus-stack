@@ -6,6 +6,6 @@ export interface ScenarioSignInInput {
   readonly alias: string;
   /** `user` or `operator`. */
   readonly principalType: "user" | "operator";
-  /** Alias of the tenant for users; absent for the base host. */
+  /** Alias of the tenant for users; absent for the operator address. */
   readonly tenant?: string;
 }

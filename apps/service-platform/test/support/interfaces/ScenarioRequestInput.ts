@@ -7,7 +7,7 @@ export interface ScenarioRequestInput {
   readonly method: string;
   /** Path and query string; `{name}` is replaced by a remembered value. */
   readonly path: string;
-  /** Alias of the tenant whose host receives the request; the base host when absent. */
+  /** Alias of the tenant whose host receives the request; the operator address when absent. */
   readonly tenant?: string;
   /** Alias of the principal whose headers are sent; anonymous when absent. */
   readonly principal?: string;

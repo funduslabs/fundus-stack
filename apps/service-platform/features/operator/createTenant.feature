@@ -1,5 +1,5 @@
 Feature: Create a tenant
-  `POST /tenants` creates a tenant on the base host with an operator
+  `POST /tenants` creates a tenant on the operator address with an operator
   session and mails the owner invitation. The slug is the subdomain of the
   tenant's origin and unique.
 

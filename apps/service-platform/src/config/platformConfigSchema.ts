@@ -24,6 +24,20 @@ const proxyDurationSchema = z.number().min(1, "Must be at least 1ms.").max(240_0
 export const platformConfigSchema = z.object({
   /** Minimum level of the JSON log lines. */
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  /** Removed: there is no tenancy mode. A leftover key stops the start instead of being ignored. */
+  tenancy: z
+    .never({
+      error:
+        "platform.tenancy is gone: there is no tenancy mode. Set platform.operatorAddress; every tenant has its own address.",
+    })
+    .optional(),
+  /** Removed: every tenant stores its own address. */
+  baseUrl: z
+    .never({
+      error:
+        "platform.baseUrl is gone: every tenant stores its address. Set platform.operatorAddress for the operators.",
+    })
+    .optional(),
   /**
    * The address of the operators (`host` or `host:port`): a domain of its own that
    * belongs to no tenant, not a subdomain next to them. Operators sign in and manage

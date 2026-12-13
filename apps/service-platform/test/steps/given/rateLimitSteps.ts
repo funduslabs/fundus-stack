@@ -1,7 +1,7 @@
 /**
  * @file `Given` steps that use up the per-client rate limit, so that the
  * next request of the client is `429`. The limit is small in the test
- * configuration; the requests go to a public operation on the base host.
+ * configuration; the requests go to a public operation on the operator address.
  */
 import { Given } from "@cucumber/cucumber";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";

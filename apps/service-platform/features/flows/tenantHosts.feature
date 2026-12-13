@@ -71,6 +71,16 @@ Feature: Tenant hosts
     And the response is the error "host_taken"
     And the error source pointer is "/data/attributes/host"
 
+  Scenario: No tenant shares the host name of the operators on another port
+    Given "olga" is signed in as an operator
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Bad", "slug": "bad-{scenario}", "host": "platform.test:1234", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "host_taken"
+
   Scenario: The tenant endpoints answer nowhere while no operators are configured
     Given a tenant "acme"
     And the service runs without operators

@@ -1,6 +1,6 @@
 Feature: Read the current session
   `GET /auth/sessions/current` shows the session of the request: a user's
-  session on the tenant host, an operator's on the base host.
+  session on the tenant host, an operator's on the operator address.
 
   Scenario: A user reads the session
     Given an organization "acme" with the owner "alice"
@@ -27,7 +27,7 @@ Feature: Read the current session
       { "data": { "attributes": { "mfa": false } } }
       """
 
-  Scenario: An operator reads the session on the base host
+  Scenario: An operator reads the session on the operator address
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/auth/sessions/current"
     Then the response status is 200
