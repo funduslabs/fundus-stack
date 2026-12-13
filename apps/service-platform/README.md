@@ -248,6 +248,10 @@ steps (ADR G-0013 §3.8); scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
+**Parallel workers** (`cucumber.mjs`): Cucumber runs one worker per CPU
+core, at most four, and each worker starts its own environment.
+`CUCUMBER_PARALLEL` overrides the number.
+
 **API coverage gate** (`test/coverage/checkApiCoverage.ts`, with
 `checkApiCoverage` of `@funduslabs/testing`): once the service runs,
 `startEnvironment` saves its `/_openapi.json` to `coverage/openapi.json`
@@ -264,7 +268,7 @@ counted, there is no exception list). The report also lists statuses
 received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
 
-**Contract tests** (ADR G-0011 §12): `cucumber.json` adds the contract
+**Contract tests** (ADR G-0011 §12): `cucumber.mjs` adds the contract
 features of `@funduslabs/testing` that apply to the platform
 (`authentication`, `dataIsolation`, `events`, `moduleBoundaries`,
 `system`; the manifest, webhook-receiving and localization features are

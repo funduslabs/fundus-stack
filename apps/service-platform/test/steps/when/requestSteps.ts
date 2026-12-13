@@ -9,6 +9,7 @@
 import { interpolate, readJsonPointer, waitUntil } from "@funduslabs/testing";
 import { setTimeout as sleep } from "node:timers/promises";
 import { When } from "@cucumber/cucumber";
+import { createTestClient } from "../../support/createTestClient.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
@@ -68,14 +69,21 @@ When(
     expected: string,
   ) {
     const wanted = interpolate(expected, this.values);
+    // Polls from an address of its own, so they do not use up the principal's rate limit.
+    const { clientAddress } = createTestClient();
     await waitUntil(
       async () => {
-        const exchange = await sendScenarioRequest(this, { method: "GET", path, tenant, principal });
+        const exchange = await sendScenarioRequest(this, {
+          method: "GET",
+          path,
+          tenant,
+          principal,
+          clientAddress,
+        });
         const value = readJsonPointer(exchange.response.json, pointer);
         return (typeof value === "string" ? value : JSON.stringify(value)) === wanted ? exchange : undefined;
       },
-      // Every poll counts against the principal's rate limit (20 per minute in tests).
-      { timeoutMs: 20_000, intervalMs: 1_000, description: `${pointer} of GET ${path} to be ${wanted}` },
+      { timeoutMs: 20_000, intervalMs: 100, description: `${pointer} of GET ${path} to be ${wanted}` },
     );
   },
 );

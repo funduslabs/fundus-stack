@@ -11,4 +11,6 @@ export interface ScenarioRequestInput {
   readonly tenant?: string;
   /** Alias of the principal whose headers are sent; anonymous when absent. */
   readonly principal?: string;
+  /** Client address to send from instead of the principal's (same cookies); for polling. */
+  readonly clientAddress?: string;
 }
