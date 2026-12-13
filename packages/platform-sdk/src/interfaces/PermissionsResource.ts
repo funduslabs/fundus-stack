@@ -5,7 +5,7 @@ import type { Permission } from "./Permission.ts";
 import type { PermissionFilter } from "./PermissionFilter.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
 
-/** The permissions of the platform and the enabled products, `/organization/permissions`. */
+/** The permissions of the platform and every installed product, `/organization/permissions`. */
 export interface PermissionsResource extends ListOperations<ListInput<PermissionFilter>, Permission> {
   /** `GET /organization/permissions/{id}`, e.g. `mcp_gateway.use`. */
   readonly get: (id: string, options?: RequestOptions) => Promise<Permission>;
