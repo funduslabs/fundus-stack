@@ -1,5 +1,11 @@
 # @funduslabs/testing
 
+## 0.5.2
+
+### Patch Changes
+
+- ac315f1: `saveOpenApiDocument` writes through a temporary file, so parallel Cucumber workers never read a half-written document.
+
 ## 0.5.1
 
 ### Patch Changes
