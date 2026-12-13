@@ -29,6 +29,13 @@ Feature: A product runs against the fake platform
     Then the response status is 200
     And the response value "/data/attributes/principalType" is "service_account"
 
+  Scenario: The proxy opens a new connection to the product for every call
+    # A kept-alive connection the product closes while the proxy reuses it would fail the call with 502.
+    When "alice" calls GET "/me" on "notes"
+    And "alice" calls GET "/me" on "notes"
+    Then the response status is 200
+    And the last two responses came over different connections to the product
+
   Scenario: Without the use permission the proxy refuses the call
     Given "bob" is a user of "acme"
     When "bob" calls GET "/me" on "notes"

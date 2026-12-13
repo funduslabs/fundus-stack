@@ -224,8 +224,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   });
 
   /**
-   * Continues the caller's trace in `traceresponse`, answers public routes,
-   * else verifies the caller's product JWT, then answers.
+   * Continues the caller's trace in `traceresponse`, names the connection
+   * the request came over in `x-sample-connection` (its client port),
+   * answers public routes, else verifies the caller's product JWT, then
+   * answers.
    */
   const handle = async (incoming: IncomingMessage, response: ServerResponse): Promise<void> => {
     const chunks: Buffer[] = [];
@@ -239,6 +241,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       TRACEPARENT_PATTERN.exec(String(incoming.headers.traceparent ?? ""))?.[1] ??
       randomBytes(16).toString("hex");
     response.setHeader("traceresponse", `00-${traceId}-${randomBytes(8).toString("hex")}-01`);
+    response.setHeader("x-sample-connection", String(incoming.socket.remotePort));
     const publicAnswer = await answerPublic(request);
     if (publicAnswer !== undefined) {
       send(response, publicAnswer);
