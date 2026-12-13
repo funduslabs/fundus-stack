@@ -4,7 +4,7 @@ import { checkPermission } from "@funduslabs/authz";
 import { createId, FundusError } from "@funduslabs/core";
 import { isNormalizedPath } from "@funduslabs/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
-import { hasLicensedAccess } from "../mappers/hasLicensedAccess.ts";
+import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { spiceDbPermissionOf } from "../mappers/spiceDbPermissionOf.ts";
 import { mintProductJwt } from "../services/mintProductJwt.ts";
 import { routePermissionOf } from "../services/routePermissionOf.ts";
@@ -36,7 +36,8 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): a path
  * not in normalized form as sent (`400`, ADR G-0016 §6.1.7), the
  * caller's proxy token (`401` without a known one), the organisation's
- * license (`403` `product_not_licensed`), `<namespace>.use` and the
+ * product enabled for the organisation (`404`, the answer for a product
+ * that does not exist), `<namespace>.use` and the
  * permission of the matching `apiRoutes` rule with the longest prefix (`403` `permission_missing`), then
  * the request goes to the product below the slug, over a new connection,
  * with a fresh product JWT as bearer token and its own trace context,
@@ -55,14 +56,8 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   if (issued === undefined || principal === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }
-  if (!hasLicensedAccess(state.tenants.get(principal.tenantId))) {
-    throw new FundusError(
-      "product_not_licensed",
-      `The organization holds no license of ${state.manifest.id}.`,
-      {
-        status: 403,
-      },
-    );
+  if (!hasEnabledProduct(state.tenants.get(principal.tenantId))) {
+    throw new FundusError("not_found", `No product is called ${state.manifest.id}.`, { status: 404 });
   }
   const method = input.request.method ?? "GET";
   const needed = [

@@ -5,8 +5,8 @@ Feature: The sample product keeps organizations apart
   addresses a notebook by path was probed.
 
   Background:
-    Given the organization "acme" holds a license of "notes"
-    And the organization "globex" holds a license of "notes"
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "notes" is enabled for the organization "globex"
     And "alice" is a user of "acme"
     And "alice" holds the permission "notes.use"
     And "gary" is a user of "globex"

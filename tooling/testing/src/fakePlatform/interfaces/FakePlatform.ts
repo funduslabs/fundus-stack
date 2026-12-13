@@ -1,7 +1,5 @@
 import type { Relationship } from "@funduslabs/authz";
 import type { SpiceDbEndpoint } from "../../interfaces/SpiceDbEndpoint.ts";
-import type { FakeLicenseStatus } from "./FakeLicenseStatus.ts";
-import type { FakeLicenseSummary } from "./FakeLicenseSummary.ts";
 import type { FakeOrganization } from "./FakeOrganization.ts";
 import type { FakePermissionGrant } from "./FakePermissionGrant.ts";
 import type { FakePrincipal } from "./FakePrincipal.ts";
@@ -30,12 +28,12 @@ export interface FakePlatform {
   readonly spiceDb: SpiceDbEndpoint;
   /** Sets where the proxy forwards `/api/<slug>/…` to. */
   readonly setProductUrl: (url: string) => void;
-  /** Creates an organisation (tenant), with a license of the product in the given status or none. */
-  readonly addOrganization: (license?: FakeLicenseStatus) => Promise<FakeOrganization>;
-  /** Changes the status of an organisation's license, creating it if needed. */
-  readonly setLicenseStatus: (tenantId: string, status: FakeLicenseStatus) => Promise<void>;
-  /** An organisation's license of the product as the platform reports it now, or `undefined` without one. */
-  readonly licenseOf: (tenantId: string) => FakeLicenseSummary | undefined;
+  /** Creates an organisation (tenant), with the product enabled or, by default, not enabled. */
+  readonly addOrganization: (enabled?: boolean) => Promise<FakeOrganization>;
+  /** Enables or disables the product for an organisation. */
+  readonly setProductEnabled: (tenantId: string, enabled: boolean) => Promise<void>;
+  /** Whether the product is enabled for an organisation now. */
+  readonly isProductEnabled: (tenantId: string) => boolean;
   /** Creates a user or service account of an organisation, with a token for the proxy. */
   readonly addPrincipal: (input: FakePrincipalInput) => Promise<FakePrincipal>;
   /** Gives a principal a tenant-wide permission (`<namespace>.<name>`), directly. */

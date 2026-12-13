@@ -38,8 +38,6 @@ export type { VaultEndpoint } from "./interfaces/VaultEndpoint.ts";
 
 export { startFakePlatform } from "./fakePlatform/startFakePlatform.ts";
 export type { AccessTokenInput } from "./fakePlatform/interfaces/AccessTokenInput.ts";
-export type { FakeLicenseStatus } from "./fakePlatform/interfaces/FakeLicenseStatus.ts";
-export type { FakeLicenseSummary } from "./fakePlatform/interfaces/FakeLicenseSummary.ts";
 export type { FakeOrganization } from "./fakePlatform/interfaces/FakeOrganization.ts";
 export type { FakePermissionGrant } from "./fakePlatform/interfaces/FakePermissionGrant.ts";
 export type { FakePlatform } from "./fakePlatform/interfaces/FakePlatform.ts";

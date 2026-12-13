@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { readBody } from "../services/readBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
@@ -20,7 +21,7 @@ const NO_STORE = { "cache-control": "no-store" };
  * grant only (ADR G-0012 §5.2): `client_secret_basic` with the product
  * slug and secret (`401` `invalid_client` otherwise), the tenant as
  * `resource=urn:fundus:tenant:<id>`, issued only for an organisation that
- * holds a license of the product in any status (`400` `invalid_target`).
+ * has enabled the product (`400` `invalid_target`).
  * Errors follow RFC 6749 §5.2.
  */
 export async function postToken(input: FakeRequest): Promise<void> {
@@ -51,12 +52,12 @@ export async function postToken(input: FakeRequest): Promise<void> {
   }
   const tenantId = TENANT_RESOURCE.exec(form.get("resource") ?? "")?.[1];
   const tenant = tenantId === undefined ? undefined : state.tenants.get(tenantId);
-  if (tenant?.license === undefined) {
+  if (tenant === undefined || !hasEnabledProduct(tenant)) {
     sendJson(response, {
       status: 400,
       contentType: "application/json",
       headers: NO_STORE,
-      body: { error: "invalid_target", error_description: "no license of this product for the tenant" },
+      body: { error: "invalid_target", error_description: "this product is not enabled for the tenant" },
     });
     return;
   }

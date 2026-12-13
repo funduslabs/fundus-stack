@@ -174,15 +174,6 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       const [, method, id = ""] = notebook;
       return method === "GET" ? readNotebook(claims, id) : deleteNotebook(claims, id);
     }
-    if (route === "GET /license") {
-      const licenses = [];
-      for await (const license of asProduct(claims.tenantId).licenses.list({
-        filter: { product: ["notes"] },
-      })) {
-        licenses.push({ type: "licenses", id: license.id, attributes: { status: license.status } });
-      }
-      return { status: 200, body: { data: licenses } };
-    }
     if (route === "GET /admin/stats")
       return { status: 200, body: { data: { type: "stats", id: claims.tenantId } } };
     return NOT_FOUND;

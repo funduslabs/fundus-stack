@@ -108,14 +108,6 @@ export const sampleOpenApiDocument = {
         responses: { "204": { description: "Deleted" }, "401": ERROR, "404": ERROR },
       },
     },
-    "/license": {
-      get: {
-        operationId: "getLicense",
-        tags: ["licenses"],
-        security: PRODUCT_JWT,
-        responses: { "200": { description: "Licenses", ...DOCUMENT }, "401": ERROR },
-      },
-    },
     "/admin/stats": {
       get: {
         operationId: "getStats",

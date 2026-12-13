@@ -2,7 +2,6 @@ import { FundusError } from "@funduslabs/core";
 import { deleteRelationships } from "../handlers/deleteRelationships.ts";
 import { getAuthorizedResources } from "../handlers/getAuthorizedResources.ts";
 import { getJwks } from "../handlers/getJwks.ts";
-import { getLicenses } from "../handlers/getLicenses.ts";
 import { getRelationships } from "../handlers/getRelationships.ts";
 import { patchRelationships } from "../handlers/patchRelationships.ts";
 import { postEvaluations } from "../handlers/postEvaluations.ts";
@@ -28,7 +27,6 @@ const OPERATIONS: Readonly<Record<string, (input: FakeRequest) => Promise<void>>
   [`PATCH ${PLATFORM_API}/authz/relationships`]: patchRelationships,
   [`DELETE ${PLATFORM_API}/authz/relationships`]: deleteRelationships,
   [`POST ${PLATFORM_API}/events`]: postEvents,
-  [`GET ${PLATFORM_API}/organization/licenses`]: getLicenses,
 };
 
 /**
