@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PlatformToast } from "../interfaces/Platform.ts";
-import type { PlatformEventStream } from "./createEventStream.ts";
-import { createPlatform, type CreatePlatformInput } from "./createPlatform.ts";
+import type { PlatformToast } from "@funduslabs/module-sdk";
+import {
+  createPlatform,
+  type CreatePlatformInput,
+  type PlatformEventStream,
+} from "@funduslabs/module-sdk/host";
 
 const events: PlatformEventStream = { subscribe: () => () => {}, close: () => {} };
 

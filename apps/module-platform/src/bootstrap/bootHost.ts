@@ -1,9 +1,5 @@
-import {
-  createEventStream,
-  type PlatformEventStream,
-  type PlatformFetch,
-  type PlatformToast,
-} from "@funduslabs/module-sdk";
+import type { PlatformFetch, PlatformToast } from "@funduslabs/module-sdk";
+import { createEventStream, type PlatformEventStream } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch, type PlatformClient } from "@funduslabs/platform-sdk";
 import { toast } from "@funduslabs/ui";
 import { QueryClient } from "@tanstack/react-query";

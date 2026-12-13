@@ -1,5 +1,6 @@
 import { FundusError } from "@funduslabs/core";
-import { createPlatformFetch, type PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@funduslabs/module-sdk";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { toast } from "@funduslabs/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { StrictMode } from "react";

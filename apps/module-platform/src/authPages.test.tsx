@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { createEventStream, createPlatformFetch } from "@funduslabs/module-sdk";
+import { createEventStream, createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

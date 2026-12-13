@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/module-sdk",
   "version": "0.4.0",
-  "description": "The module contract of Fundus product remotes: defineRoutes, usePlatform, useEvents and i18n, the host side of it, and a test provider.",
+  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, usePlatform and i18n, the host side of it in /host, and a test provider.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -15,6 +15,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./host": "./src/host.ts",
     "./testing": "./src/testing/index.ts"
   },
   "publishConfig": {
@@ -22,6 +23,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./host": {
+        "types": "./dist/host.d.ts",
+        "default": "./dist/host.js"
       },
       "./testing": {
         "types": "./dist/testing/index.d.ts",
@@ -38,7 +43,8 @@
   },
   "dependencies": {
     "@funduslabs/core": "workspace:^",
-    "i18next": "catalog:"
+    "i18next": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@funduslabs/tsconfig": "workspace:*",

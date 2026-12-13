@@ -1,4 +1,5 @@
-import { isOwnOriginPath, type PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@funduslabs/module-sdk";
+import { isOwnOriginPath } from "@funduslabs/module-sdk/host";
 import {
   Alert,
   AlertDialog,

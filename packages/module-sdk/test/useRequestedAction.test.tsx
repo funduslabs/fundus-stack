@@ -8,7 +8,7 @@ import {
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { useRequestedAction } from "./index.ts";
+import { useRequestedAction } from "@funduslabs/module-sdk";
 
 afterEach(cleanup);
 

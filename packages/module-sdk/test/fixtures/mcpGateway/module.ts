@@ -1,0 +1,24 @@
+// The example configuration of the vault note "Module SDK", apart from the
+// listeners (the event bus is not part of the module SDK yet) and with the
+// platform range, which the build preset does not set yet.
+import { defineModule, definePlugin, platformNavigationItems, platformRoutes } from "@funduslabs/module-sdk";
+import { serverTabs } from "./extensionPoints/serverTabs.ts";
+
+export default defineModule({
+  slug: "mcp-gateway",
+  version: "1.4.0",
+  // Set by the build preset once it exists (FUN-204), by hand until then.
+  platform: "^0.5",
+  isEnabled: ({ permissions }) => permissions.has("mcp-gateway.use"),
+  extensionPoints: [serverTabs],
+  plugins: [
+    definePlugin(platformRoutes, {
+      load: () => import("./routes/moduleRoutes.ts").then((file) => file.moduleRoutes),
+    }),
+    definePlugin(platformNavigationItems, {
+      order: 10,
+      isEnabled: ({ permissions }) => permissions.has("mcp-gateway.approve_servers"),
+      meta: { label: { en: "Approvals", de: "Freigaben" }, icon: "check", path: "/approvals" },
+    }),
+  ],
+});

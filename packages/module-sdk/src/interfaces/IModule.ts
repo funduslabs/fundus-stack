@@ -1,0 +1,29 @@
+import type { IExtensionPoint } from "./IExtensionPoint.ts";
+import type { IIsEnabled } from "./IIsEnabled.ts";
+import type { IModuleListener } from "./IModuleListener.ts";
+import type { IPlugin } from "./IPlugin.ts";
+
+/**
+ * The module configuration: the default export of a module's `./module`, the
+ * only thing the host uses of it.
+ */
+export interface IModule {
+  /** Identity of the module; equals the slug of its registration, `x-` for a customer module. */
+  readonly slug: string;
+  /** Semver of the module, shown to admins. */
+  readonly version: string;
+  /**
+   * Semver range of the platform (`^3.2`) the module supports. The build preset
+   * (FUN-204) will set it from the installed module SDK; until then the module
+   * sets it by hand.
+   */
+  readonly platform: string;
+  /** Whether the module is active for the current user; active for everyone without it. */
+  readonly isEnabled?: IIsEnabled;
+  /** The extension points this module offers. */
+  readonly extensionPoints?: readonly IExtensionPoint[];
+  /** The plugins this module provides. */
+  readonly plugins?: readonly IPlugin[];
+  /** Events the module reacts to, also while none of its pages is open. */
+  readonly listeners?: readonly IModuleListener[];
+}

@@ -1,10 +1,5 @@
-import {
-  createEventStream,
-  defineRoutes,
-  PLATFORM_SLOTS,
-  type PlatformFetch,
-  usePlatform,
-} from "@funduslabs/module-sdk";
+import { defineRoutes, PLATFORM_SLOTS, type PlatformFetch, usePlatform } from "@funduslabs/module-sdk";
+import { createEventStream } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
