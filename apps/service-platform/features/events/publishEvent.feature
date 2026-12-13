@@ -156,6 +156,7 @@ Feature: Deliver an event of a product
       | encyclopedia.page_published |
       | notes.notebook_copied |
       | user.deactivated      |
+      | user.deleted          |
 
   Scenario: A product forwarding its caller's JWT does not deliver events
     Given "alice" sends GET "/api/notes/items" to tenant "acme"

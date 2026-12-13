@@ -3,8 +3,11 @@ Feature: Deliver platform events to products
   lists in `fundus.config.yaml` (`products[].webhooks`): signed Standard
   Webhooks posted to the product's origin, at least once, with retries and
   the event id as `webhook-id`. A product gets the events of tenants that
-  have it enabled, and the `product.*` events about itself only. The test
-  product `wiki` subscribes to `user.deleted` and `product.*`.
+  have it enabled, and the `product.*` events about itself only. The one
+  exception is `user.deleted` of the platform, which every installed product
+  gets whether or not it is enabled, because it keeps the data of the user.
+  The test product `wiki` subscribes to `user.deleted`, `user.deactivated`
+  and `product.*`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -21,7 +24,7 @@ Feature: Deliver platform events to products
     And the product delivery value "/tenantId" is "{acme.id}"
     And the product delivery header "webhook-id" is the event id
 
-  Scenario: A product that is disabled again receives no more events, and receives them again once it is enabled
+  Scenario: A product that is disabled again still receives user.deleted
     Given the product "wiki" is enabled for the organization "acme"
     And the product "wiki" is not enabled any more for the organization "acme"
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
@@ -29,15 +32,38 @@ Feature: Deliver platform events to products
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 204
-    And the product "wiki" receives no delivery of "user.deleted" for tenant "acme"
-    Given the product "wiki" is enabled for the organization "acme"
-    And the organization "acme" has the member "carol"
+    And the product "wiki" receives a signed delivery of "user.deleted" whose "/data/userId" is "{bob.id}"
+    And the product delivery value "/tenantId" is "{acme.id}"
+
+  Scenario: A product that is not enabled receives user.deleted and no other event, and all of them again once it is enabled
+    Given the organization "acme" has the member "carol"
+    And the organization "acme" has the member "dave"
+    And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    And I remember the response header "ETag" as "etag"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{bob.id}", "attributes": { "status": "deactivated" } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And "alice" sends GET "/api/platform/v1/organization/users/{carol.id}" to tenant "acme"
     And I remember the response header "ETag" as "carolEtag"
     And the request header "If-Match" is "{carolEtag}"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{carol.id}" to tenant "acme"
     Then the response status is 204
     And the product "wiki" receives a signed delivery of "user.deleted" whose "/data/userId" is "{carol.id}"
+    And the product "wiki" receives no delivery of "user.deactivated" for tenant "acme"
+    Given the product "wiki" is enabled for the organization "acme"
+    And "alice" sends GET "/api/platform/v1/organization/users/{dave.id}" to tenant "acme"
+    And I remember the response header "ETag" as "daveEtag"
+    And the request header "If-Match" is "{daveEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{dave.id}", "attributes": { "status": "deactivated" } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/users/{dave.id}" to tenant "acme"
+    Then the response status is 200
+    And the product "wiki" receives a signed delivery of "user.deactivated" whose "/data/userId" is "{dave.id}"
 
   Scenario: A platform without operators enables every installed product at its start and tells each product about itself only
     Given the service runs without operators
@@ -71,7 +97,7 @@ Feature: Deliver platform events to products
     And the product "wiki" receives 3 deliveries of "user.deleted" with the same webhook-id
     And the product "wiki" receives exactly 3 deliveries of "user.deleted"
 
-  Scenario: A tenant that does not have the product enabled sends it nothing
+  Scenario: A tenant that does not have the product enabled sends it user.deleted and no other event
     Given an organization "globex" with the owner "carol"
     And the organization "globex" has the member "dave"
     And the product "wiki" is enabled for the organization "globex"
@@ -79,12 +105,20 @@ Feature: Deliver platform events to products
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
     And the request header "If-Match" is "{etag}"
-    And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{bob.id}", "attributes": { "status": "deactivated" } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And "carol" sends GET "/api/platform/v1/organization/users/{dave.id}" to tenant "globex"
     And I remember the response header "ETag" as "globexEtag"
     And the request header "If-Match" is "{globexEtag}"
-    When "carol" sends DELETE "/api/platform/v1/organization/users/{dave.id}" to tenant "globex"
-    Then the response status is 204
-    And the product "wiki" receives a signed delivery of "user.deleted" whose "/data/userId" is "{dave.id}"
-    And the product "wiki" receives no delivery of "user.deleted" for tenant "acme"
+    And the request body is:
+      """
+      { "data": { "type": "users", "id": "{dave.id}", "attributes": { "status": "deactivated" } } }
+      """
+    When "carol" sends PATCH "/api/platform/v1/organization/users/{dave.id}" to tenant "globex"
+    Then the response status is 200
+    And the product "wiki" receives a signed delivery of "user.deactivated" whose "/data/userId" is "{dave.id}"
+    And the product "wiki" receives no delivery of "user.deactivated" for tenant "acme"
     And the product "wiki" receives no delivery of "product.enabled" for tenant "acme"
