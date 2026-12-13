@@ -50,7 +50,7 @@ const UNAUTHENTICATED: SampleAnswer = {
  * features see it. Public: `/_openapi.json`, `/fundus-manifest.json`,
  * health, version and the Standard Webhooks endpoint `POST
  * /webhooks/platform`; with a product JWT: `GET /me`, `POST /notebooks`,
- * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`, `GET /license`
+ * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`
  * and `GET /admin/stats`.
  */
 export async function startSampleProduct(input: SampleProductInput): Promise<SampleProduct> {
