@@ -190,3 +190,50 @@ Then(
     );
   },
 );
+
+/** The events of a type in the outbox of a tenant, by id (an event is queued once per event target), with the product each is about. */
+async function eventsOfTypeIn(
+  world: PlatformWorld,
+  input: { readonly tenant: string; readonly type: string },
+): Promise<{ id: string; productId: string | null }[]> {
+  const tenantId = requireTenant(world, input.tenant).id;
+  const rows = await useDatabase(
+    superuserUrl(world),
+    (sql) =>
+      sql<
+        { id: string; productId: string | null }[]
+      >`select distinct payload->'event'->>'id' as id, payload->'event'->'data'->>'productId' as "productId" from platform.outbox_message where tenant_id = ${tenantId} and payload->'event'->>'type' = ${input.type}`,
+  );
+  return [...rows];
+}
+
+Then(
+  "the outbox of tenant {string} holds no {string} event",
+  async function (this: PlatformWorld, tenant: string, type: string) {
+    deepStrictEqual(await eventsOfTypeIn(this, { tenant, type }), []);
+  },
+);
+
+Then(
+  "the outbox of tenant {string} holds exactly one {string} event about each of the products {string}",
+  async function (this: PlatformWorld, tenant: string, type: string, list: string) {
+    const products = list.split(",").map((name) => name.trim());
+    const events = await eventsOfTypeIn(this, { tenant, type });
+    deepStrictEqual(events.map((event) => event.productId).sort(), [...products].sort());
+  },
+);
+
+Then(
+  "the tenant {string} has {int} enabled products",
+  async function (this: PlatformWorld, tenant: string, count: number) {
+    const tenantId = requireTenant(this, tenant).id;
+    const [row] = await useDatabase(
+      superuserUrl(this),
+      (sql) =>
+        sql<
+          { count: number }[]
+        >`select count(*)::int as count from platform.registry_enabled_product where tenant_id = ${tenantId}`,
+    );
+    equal(row?.count, count);
+  },
+);

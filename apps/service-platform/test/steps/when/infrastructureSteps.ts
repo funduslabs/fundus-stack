@@ -24,29 +24,55 @@ When("{word} answers again", async function (this: PlatformWorld, dependency: st
   this.pausedContainers = this.pausedContainers.filter((paused) => paused !== container);
 });
 
+/**
+ * Starts replicas of the service on the scenario's database (the run's
+ * when it created none) at the same time; with `operatorSetup` they run
+ * without operators, so each enables every installed product at its start.
+ */
+async function startReplicas(
+  world: PlatformWorld,
+  input: { readonly count: number; readonly operatorSetup?: "no-operators" },
+): Promise<void> {
+  const { environment } = world;
+  const first = world.replicas.length + 1;
+  const names = Array.from(
+    { length: input.count },
+    (_value, index) => `replica-${world.scenarioId}-${first + index}`,
+  );
+  const started = await Promise.all(
+    names.map(async (name) =>
+      startService({
+        name,
+        port: await findFreePort(),
+        configFile: writeTestConfig({
+          ...environment,
+          servicePort: environment.service.port,
+          ...(input.operatorSetup === undefined ? {} : { operatorSetup: input.operatorSetup }),
+          ...(world.database === undefined ? {} : { database: world.database }),
+          directory: environment.runDirectory,
+          fileName: `${name}.yaml`,
+        }),
+        runDirectory: environment.runDirectory,
+        v8CoverageDirectory: environment.v8CoverageDirectory,
+      }),
+    ),
+  );
+  world.replicas.push(...started);
+}
+
 When(
   "{int} replicas of the service start on that database at the same time",
   { timeout: 60_000 },
   async function (this: PlatformWorld, count: number) {
-    const { environment } = this;
-    const names = Array.from({ length: count }, (_value, index) => `replica-${this.scenarioId}-${index + 1}`);
-    this.replicas = await Promise.all(
-      names.map(async (name) =>
-        startService({
-          name,
-          port: await findFreePort(),
-          configFile: writeTestConfig({
-            ...environment,
-            servicePort: environment.service.port,
-            ...(this.database === undefined ? {} : { database: this.database }),
-            directory: environment.runDirectory,
-            fileName: `${name}.yaml`,
-          }),
-          runDirectory: environment.runDirectory,
-          v8CoverageDirectory: environment.v8CoverageDirectory,
-        }),
-      ),
-    );
+    await startReplicas(this, { count });
+  },
+);
+
+When(
+  "{int} replicas of the service without operators start on that database at the same time",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, count: number) {
+    await startReplicas(this, { count, operatorSetup: "no-operators" });
   },
 );
 
