@@ -5,7 +5,7 @@ import type { PermissionFilter } from "../interfaces/PermissionFilter.ts";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import { usePlatformList } from "./usePlatformList.ts";
 
-/** The permissions of the platform and the enabled products, page by page (`GET /organization/permissions`). */
+/** The permissions of the platform and every installed product, page by page (`GET /organization/permissions`). */
 export function usePermissions(
   input?: ListInput<PermissionFilter>,
 ): UseInfiniteQueryResult<InfiniteData<PlatformPage<Permission>, string | undefined>> {

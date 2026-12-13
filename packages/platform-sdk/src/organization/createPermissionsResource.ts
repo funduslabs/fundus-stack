@@ -15,7 +15,7 @@ import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import type { Permission } from "../interfaces/Permission.ts";
 import type { PermissionsResource } from "../interfaces/PermissionsResource.ts";
 
-/** The permissions of the platform and the enabled products (`/organization/permissions`) and their assignees, read-only. */
+/** The permissions of the platform and every installed product (`/organization/permissions`) and their assignees, read-only. */
 export function createPermissionsResource(api: PlatformApi): PermissionsResource {
   const operation = "GET /organization/permissions";
   const assigneesOperation = "GET /organization/permissions/{id}/relationships/assignees";
