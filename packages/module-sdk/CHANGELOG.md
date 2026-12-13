@@ -1,5 +1,11 @@
 # @funduslabs/module-sdk
 
+## 0.4.0
+
+### Minor Changes
+
+- eae74e7: New `useRequestedAction(action, onRequest)`: a page answers a command of the host's command menu (`?action=<action>`, from `commands` of the manifest) by calling `onRequest` once, for example to open its create dialog, and the parameter is removed from the address so going back or reloading does not repeat it.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,34 @@
 # @funduslabs/module-platform
 
+## 0.4.0
+
+### Minor Changes
+
+- 6fe33f4: The console has a command menu: the search in the middle of a new bar across the top of the console, or ⌘K or Ctrl+K anywhere, opens it. The product switcher moved from the top of the sidebar to the left of that bar (replacing the tenant and product in the header above the page), next to a new organization menu with the organization's pages, which the sidebar now shows only below `/organization`, after a link back to where the user came from. The sidebar shows only what the top bar has selected: a product's navigation on its pages, the host's main pages elsewhere; the user menu from the foot of the sidebar to its right, as an avatar. It goes to every page of the sidebar (the products' navigation included), searches the platform for users, teams, roles, service accounts, applications and webhooks and opens what it finds, runs the platform's actions (invite user, create team, role, service account or webhook) and the products' `commands`, and offers the account (my applications, sign out). It shows only what the user's permissions allow and speaks English and German.
+
+  An action opens its page with `?action=<action>` and the page opens its dialog: `?action=invite` on the users page, `?action=create` on the teams, roles, service accounts and webhooks pages. `?search=<text>` fills the search of the applications page. Every such address has a route story.
+
+- abf8a66: Organizations no longer manage their own licenses: only operators give, change and end them (`/tenants/{id}/licenses`). `POST /organization/licenses` and `PATCH /organization/licenses/{id}` are gone, and so is the permission `platform.manage_licenses`; a migration removes it from every role, and the platform deletes its SpiceDB relationships before it writes the new schema. License events go to the holders of `platform.manage_organization`. The platform SDK's OpenAPI types lose the two operations. In the console, "Products and licenses" is read-only and shown to those who manage the organization: no acquiring, plan changes, cancelling or renewing.
+
+### Patch Changes
+
+- 4ce1232: Avatars are always green. `PageHeader` takes `back`, a link to the parent page shown above the breadcrumb, and every detail page of the console has one. On narrow screens the top bar's command menu trigger is an icon, the organization shows only its avatar and the product name shrinks; on wider ones the search moves aside instead of being squeezed when the start needs the room. The mobile navigation drawer has a visible title and a close button (`navigationTitle`, `labels.closeNavigation`, `useInAppShellDrawer`), and the console's sidebar leaves out its back link there. The user menu lists only its options. Names of users, teams, service accounts, roles and permissions in tables link to their pages.
+- dc0d34f: Products and licenses: notched cards in one column up to wide screens, clearer copy, a "Contact sales" button when the installation names a sales address, and a footer on cards whose product cannot be loaded, saying why and what to do. Users and applications are filtered with a filter menu instead of a segmented control, with the search on the left at the size of the other searches. The users table shows two-step sign-in as a status ("Authenticator app" or "Email code only"). Organization settings describe the General section and show the address as a read-only field. Permission ids sit on their own line in permission lists.
+- 8c5db3b: The filters and search field of the users and applications tables sit above the table, with the search on the right. Destructive buttons in table rows (revoke, reset, end session, remove) turn light red on hover, and Resend and Revoke of an invitation carry icons. A click anywhere on a row of the users, roles, permissions, service accounts and webhooks tables opens it. The table header and the search bar stay visible while scrolling. The name cells of the users, roles, permissions, service accounts and webhooks tables share one layout with the subline closer to the name. Badges are outline tags with the cut corner. The status dot of a failed status is a diamond. On the webhook pages, deliveries still on their way move (pending pings, failed ticks until the next attempt) and a webhook switched off after failures shakes. Teams has its own sidebar icon, a tree, instead of the users icon. Every page is as wide as the window. The page headers lose their descriptions below the title. The start page is the overview across all products: the product switcher calls it "All products", its sidebar lists the pages of every product under the product's name, and each product's card links to its pages. A link into a product keeps "All products"; only choosing a product in the switcher narrows the sidebar to it. Entering the organization's area slides its sidebar in over the products, and leaving it slides it back out. The organization's pages are grouped into Directory, Access, Integrations and Settings, in the sidebar under headings and in the organization menu between lines. The product switcher's label and chevron turn like a rotating number plate when another product is selected. The page of a product that cannot be loaded has no sidebar, and the product switcher shows that product as selected.
+- Updated dependencies [9cfcc8d]
+- Updated dependencies [4ce1232]
+- Updated dependencies [eae74e7]
+- Updated dependencies [abf8a66]
+- Updated dependencies [f92a536]
+- Updated dependencies [ac6d715]
+- Updated dependencies [29e4a1d]
+- Updated dependencies [6c125f1]
+- Updated dependencies [76c0cda]
+- Updated dependencies [8c5db3b]
+  - @funduslabs/ui@1.2.0
+  - @funduslabs/module-sdk@0.4.0
+  - @funduslabs/platform-sdk@0.4.0
+
 ## 0.3.1
 
 ### Patch Changes
