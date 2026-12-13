@@ -3,8 +3,8 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
   forwarded product JWT, as the real platform allows it.
 
   Background:
-    Given the organization "acme" holds a license of "notes"
-    And the organization "globex" holds a license of "notes"
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "notes" is enabled for the organization "globex"
     And "alice" is a user of "acme"
     And "bob" is a user of "acme"
 
@@ -217,25 +217,11 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
       {"tenantId": "{acme}", "data": {"notebookId": "nbk_1"}}
       """
 
-  Scenario: A cancelled license keeps access until its end and is filtered by status
-    Given the license of "acme" is now cancelled
-    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=active" on the platform for "acme"
-    Then the response status is 200
-    And the response lists 0 resources
-    When the product calls GET "/api/platform/v1/organization/licenses?filter[status]=trial,%20cancelled" on the platform for "acme"
-    Then the response status is 200
-    And the response lists 1 resource
-    And the response has the value "/data/0/attributes/endsAt"
-
-  Scenario: An expired license names when it expired and keeps no data after it
-    Given the license of "acme" is now expired
-    When the product calls GET "/api/platform/v1/organization/licenses" on the platform for "acme"
-    Then the response status is 200
-    And the response has the value "/data/0/attributes/expiredAt"
-    And the response has the value "/data/0/attributes/dataRetainedUntil"
-    When the license of "acme" is now active
-    And the product calls GET "/api/platform/v1/organization/licenses" on the platform for "acme"
-    Then the response value "/data/0/attributes/dataRetainedUntil" is "null"
+  Scenario: A product that is not enabled gets no credential
+    Given the product "notes" is not enabled for the organization "initech"
+    Then the product gets no credential for "initech"
+    Given the product is not enabled any more for the organization "acme"
+    Then the product gets no credential for "acme"
 
   Scenario: Two tenants claiming one resource at the same time cannot both win
     When the products of "acme" and "globex" claim "notes/notebook:nbk_race" at the same time

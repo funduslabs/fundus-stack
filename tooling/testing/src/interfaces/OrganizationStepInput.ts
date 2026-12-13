@@ -1,5 +1,3 @@
-import type { FakeLicenseStatus } from "../fakePlatform/interfaces/FakeLicenseStatus.ts";
-
 /**
  * An organisation a step creates.
  */
@@ -8,6 +6,6 @@ export interface OrganizationStepInput {
   readonly name: string;
   /** The product the step names; must be the one under test. */
   readonly product: string;
-  /** The status of its license; none when absent. */
-  readonly license?: FakeLicenseStatus;
+  /** Whether the product is enabled for it; not enabled when absent. */
+  readonly enabled?: boolean;
 }

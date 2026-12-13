@@ -12,16 +12,13 @@ import {
 import { createId } from "@funduslabs/core";
 import { namespaceOf, validateManifest } from "@funduslabs/manifest";
 import { startSpiceDb } from "../containers/startSpiceDb.ts";
-import type { FakeLicenseStatus } from "./interfaces/FakeLicenseStatus.ts";
 import type { FakePlatform } from "./interfaces/FakePlatform.ts";
 import type { FakePlatformInput } from "./interfaces/FakePlatformInput.ts";
 import type { FakePlatformState } from "./interfaces/FakePlatformState.ts";
 import type { FakePrincipal } from "./interfaces/FakePrincipal.ts";
 import type { IssuedToken } from "./interfaces/IssuedToken.ts";
 import { definitionsOf } from "./mappers/definitionsOf.ts";
-import { effectiveLicenseStatus } from "./mappers/effectiveLicenseStatus.ts";
-import { hasLicensedAccess } from "./mappers/hasLicensedAccess.ts";
-import { licenseExpiryOf } from "./mappers/licenseExpiryOf.ts";
+import { hasEnabledProduct } from "./mappers/hasEnabledProduct.ts";
 import { spiceDbPermissionOf } from "./mappers/spiceDbPermissionOf.ts";
 import { createFakeSigner } from "./services/createFakeSigner.ts";
 import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";
@@ -42,9 +39,9 @@ const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "
  * schema and the product's fragment. It serves the JWKS, the client
  * credentials grant for the product credential, the authorisation API
  * (`/authz/*`), `POST /events` (recorded for assertions),
- * `GET /organization/licenses`, and the proxy for `/api/<slug>/…`, which
- * checks license and permissions and forwards to the product with a fresh
- * product JWT. The manifest must be valid and its fragment follow ADR
+ * and the proxy for `/api/<slug>/…`, which answers `404` for an
+ * organisation that has not enabled the product, checks permissions and
+ * forwards to the product with a fresh product JWT. The manifest must be valid and its fragment follow ADR
  * G-0011 §7.2, as the platform demands.
  */
 export async function startFakePlatform(input: FakePlatformInput): Promise<FakePlatform> {
@@ -86,7 +83,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     }),
   );
   const product = { type: "product", id: manifest.id };
-  /** Every user and service account is a principal of the product, reached while a license gives access. */
+  /** Every user and service account is a principal of the product, reached while the product is enabled for the organisation. */
   const productPrincipals: Relationship[] = ["user", "service_account"].map((type) => ({
     resource: product,
     relation: "principal",
@@ -116,34 +113,20 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     }
   };
 
-  /** The relationship that gives the organisation access to the product while its license does. */
-  const licensedRelationship = (tenantId: string): Relationship => ({
+  /** The relationship that gives the organisation access to the product while it is enabled. */
+  const enabledRelationship = (tenantId: string): Relationship => ({
     resource: { type: "tenant", id: tenantId },
-    relation: `licensed_${namespace}`,
+    relation: `enabled_${namespace}`,
     subject: product,
   });
 
-  /** Sets a license status and keeps the access relationship in step with it. */
-  const setLicenseStatus = async (tenantId: string, status: FakeLicenseStatus): Promise<void> => {
+  /** Enables or disables the product for an organisation and keeps the access relationship in step with it. */
+  const setProductEnabled = async (tenantId: string, enabled: boolean): Promise<void> => {
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
-    const now = new Date().toISOString();
-    const expiredAt =
-      status !== "expired" ? null : tenant.license?.status === "expired" ? tenant.license.expiredAt : now;
-    if (tenant.license === undefined) {
-      tenant.license = { id: createId("lic"), status, createdAt: now, updatedAt: now, expiredAt };
-    } else {
-      tenant.license.status = status;
-      tenant.license.updatedAt = now;
-      tenant.license.expiredAt = expiredAt;
-    }
+    tenant.enabled = enabled;
     await writeRelationships(state, {
-      updates: [
-        {
-          operation: hasLicensedAccess(tenant) ? "touch" : "delete",
-          relationship: licensedRelationship(tenantId),
-        },
-      ],
+      updates: [{ operation: enabled ? "touch" : "delete", relationship: enabledRelationship(tenantId) }],
     });
   };
 
@@ -166,24 +149,14 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     setProductUrl: (productUrl) => {
       state.productUrl = productUrl;
     },
-    addOrganization: async (license) => {
+    addOrganization: async (enabled = false) => {
       const tenantId = createId("ten");
-      state.tenants.set(tenantId, { id: tenantId });
-      if (license !== undefined) await setLicenseStatus(tenantId, license);
+      state.tenants.set(tenantId, { id: tenantId, enabled: false });
+      if (enabled) await setProductEnabled(tenantId, true);
       return { tenantId };
     },
-    setLicenseStatus,
-    licenseOf: (tenantId) => {
-      const license = state.tenants.get(tenantId)?.license;
-      if (license === undefined) return undefined;
-      const expiredAt = licenseExpiryOf(license);
-      return {
-        id: license.id,
-        status: effectiveLicenseStatus(license),
-        expiredAt,
-        dataRetainedUntil: expiredAt,
-      };
-    },
+    setProductEnabled,
+    isProductEnabled: (tenantId) => hasEnabledProduct(state.tenants.get(tenantId)),
     addPrincipal: async (principalInput) => {
       if (!state.tenants.has(principalInput.tenantId))
         throw new Error(`No organization ${principalInput.tenantId}.`);

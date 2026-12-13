@@ -77,6 +77,21 @@ When(
   },
 );
 
+Then(
+  "the product gets no credential for {string}",
+  async function (this: FakePlatformWorld, organization: string) {
+    const refusal = await requestProductCredential({
+      fakePlatform: this.fakePlatform,
+      clientSecret: sampleClientSecret,
+      tenantId: interpolate(`{${organization}}`, this.values),
+    }).then(
+      (token) => `A credential was issued: ${token}`,
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    );
+    ok(refusal.startsWith("No credential: 400") && refusal.includes("invalid_target"), refusal);
+  },
+);
+
 Given(
   "{int} notebooks of {string} exist",
   async function (this: FakePlatformWorld, count: number, organization: string) {

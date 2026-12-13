@@ -4,7 +4,6 @@ import { isDeepStrictEqual } from "node:util";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { readRelationships, type Relationship } from "@funduslabs/authz";
 import { createId } from "@funduslabs/core";
-import type { FakeLicenseStatus } from "../fakePlatform/interfaces/FakeLicenseStatus.ts";
 import type { FakePrincipal } from "../fakePlatform/interfaces/FakePrincipal.ts";
 import type { ReceivedPlatformEvent } from "../fakePlatform/interfaces/ReceivedPlatformEvent.ts";
 import { fakePlatformErrorHeader } from "../fakePlatform/services/fakePlatformErrorHeader.ts";
@@ -25,19 +24,9 @@ const DEFAULT_EVENT_TIMEOUT_MS = 10_000;
 /** How long `the platform received no event` watches for a late delivery, in milliseconds. */
 const QUIET_PERIOD_MS = 500;
 
-/** The license statuses a step may name. */
-const LICENSE_STATUSES: ReadonlySet<string> = new Set([
-  "pending",
-  "trial",
-  "active",
-  "cancelled",
-  "expired",
-  "suspended",
-]);
-
 /**
  * Registers the generic steps of a product's features against the fake
- * platform: organisations with or without a license, users and service
+ * platform: organisations with the product enabled or not, users and service
  * accounts with permissions, relationships in SpiceDB, calls of the
  * product through the proxy as a principal (optionally through an
  * application, `act`), and assertions on the events the product delivered
@@ -49,30 +38,30 @@ export function defineFakePlatformSteps(input: FakePlatformStepsInput = {}): voi
   const eventTimeoutMs = input.eventTimeoutMs ?? DEFAULT_EVENT_TIMEOUT_MS;
 
   Given(
-    "the organization {string} holds a license of {string}",
-    async function (this: FakePlatformWorld, name: string, product: string) {
-      await addOrganization(this, { name, product, license: "active" });
+    "the product {string} is enabled for the organization {string}",
+    async function (this: FakePlatformWorld, product: string, name: string) {
+      await addOrganization(this, { name, product, enabled: true });
     },
   );
 
   Given(
-    "the organization {string} holds a(n) {word} license of {string}",
-    async function (this: FakePlatformWorld, name: string, status: string, product: string) {
-      await addOrganization(this, { name, product, license: licenseStatusOf(status) });
-    },
-  );
-
-  Given(
-    "the organization {string} holds no license of {string}",
-    async function (this: FakePlatformWorld, name: string, product: string) {
+    "the product {string} is not enabled for the organization {string}",
+    async function (this: FakePlatformWorld, product: string, name: string) {
       await addOrganization(this, { name, product });
     },
   );
 
   Given(
-    "the license of {string} is now {word}",
-    async function (this: FakePlatformWorld, name: string, status: string) {
-      await this.fakePlatform.setLicenseStatus(requireOrganization(this, name), licenseStatusOf(status));
+    "the product is not enabled any more for the organization {string}",
+    async function (this: FakePlatformWorld, name: string) {
+      await this.fakePlatform.setProductEnabled(requireOrganization(this, name), false);
+    },
+  );
+
+  Given(
+    "the product is enabled again for the organization {string}",
+    async function (this: FakePlatformWorld, name: string) {
+      await this.fakePlatform.setProductEnabled(requireOrganization(this, name), true);
     },
   );
 
@@ -174,7 +163,7 @@ export function defineFakePlatformSteps(input: FakePlatformStepsInput = {}): voi
 /** Creates a named organisation, after checking that the step names the product under test. */
 async function addOrganization(world: FakePlatformWorld, input: OrganizationStepInput): Promise<void> {
   requireProduct(world, input.product);
-  const organization = await world.fakePlatform.addOrganization(input.license);
+  const organization = await world.fakePlatform.addOrganization(input.enabled);
   world.organizations.set(input.name, organization);
   world.values.set(input.name, organization.tenantId);
 }
@@ -300,10 +289,4 @@ function requirePrincipal(world: FakePlatformWorld, name: string): FakePrincipal
   const principal = world.principals.get(name);
   ok(principal, `No user or service account is called ${name}.`);
   return principal;
-}
-
-/** A license status a step names. */
-function licenseStatusOf(status: string): FakeLicenseStatus {
-  ok(LICENSE_STATUSES.has(status), `${status} is not a license status.`);
-  return status as FakeLicenseStatus;
 }

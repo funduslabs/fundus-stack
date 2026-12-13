@@ -22,7 +22,7 @@ export const sampleContractOptions: ContractStepsInput = {
       port: product.port,
       host: `127.0.0.1:${product.port}`,
       validToken: async () => {
-        const organization = await fakePlatform.addOrganization("active");
+        const organization = await fakePlatform.addOrganization(true);
         const principal = await fakePlatform.addPrincipal({ tenantId: organization.tenantId, type: "user" });
         return fakePlatform.mintProductJwt({ principalId: principal.id });
       },

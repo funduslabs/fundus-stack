@@ -97,14 +97,13 @@ is the product's `platformUrl`, and the product verifies with
 `tenantId`. Products must keep organisations apart by `tenantId`. It serves what a product uses
 (ADR G-0012):
 
-| Endpoint                                     | Behaviour                                                                                                                                                                                                                                                             |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/platform/v1/auth/oauth/jwks`       | One RS256 key                                                                                                                                                                                                                                                         |
-| `POST /api/platform/v1/auth/oauth/token`     | Client credentials only: `client_secret_basic` with slug and secret, `resource=urn:fundus:tenant:<id>`, only for an organisation with a license in any status; a 5-minute JWT (`aud: platform`, `typ: at+jwt`)                                                        |
-| `/api/platform/v1/authz/*`                   | Evaluations, resources and relationships on a real SpiceDB with the base schema (`composeSchema`) and the manifest's fragment; tenant and namespace rules as on the platform                                                                                          |
-| `POST /api/platform/v1/events`               | Product credential only; type declared in the manifest (`422`); `201`, `200` for a repeat, `409` for other content; recorded with `tenantId` and `source` from the token                                                                                              |
-| `GET /api/platform/v1/organization/licenses` | The organisation's license of the product                                                                                                                                                                                                                             |
-| `/api/<slug>/…`                              | The proxy: a principal's token (`401`), license (`403 product_not_licensed`), `<namespace>.use` and the `apiRoutes` rule with the longest prefix (`403 permission_missing`); a non-normalized path is `400`, then the product below the slug with a fresh product JWT |
+| Endpoint                                 | Behaviour                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/platform/v1/auth/oauth/jwks`   | One RS256 key                                                                                                                                                                                                                                                                                                           |
+| `POST /api/platform/v1/auth/oauth/token` | Client credentials only: `client_secret_basic` with slug and secret, `resource=urn:fundus:tenant:<id>`, only for an organisation that has enabled the product (`400 invalid_target` otherwise); a 5-minute JWT (`aud: platform`, `typ: at+jwt`)                                                                         |
+| `/api/platform/v1/authz/*`               | Evaluations, resources and relationships on a real SpiceDB with the base schema (`composeSchema`) and the manifest's fragment; tenant and namespace rules as on the platform                                                                                                                                            |
+| `POST /api/platform/v1/events`           | Product credential only; type declared in the manifest (`422`); `201`, `200` for a repeat, `409` for other content; recorded with `tenantId` and `source` from the token                                                                                                                                                |
+| `/api/<slug>/…`                          | The proxy: a principal's token (`401`), the product enabled for the organisation (`404`, as for a product that does not exist), `<namespace>.use` and the `apiRoutes` rule with the longest prefix (`403 permission_missing`); a non-normalized path is `400`, then the product below the slug with a fresh product JWT |
 
 The product JWT carries exactly the claims of G-0012 §4 (`iss`, `aud`,
 `sub`, `principalType`, `tenantId`, `act` for an application, `jti`, `iat`,
@@ -122,7 +121,7 @@ await fakePlatform.reset();
 
 `startFakePlatform` starts its own SpiceDB container unless given one
 (`spiceDb`), validates the manifest and its fragment like the platform,
-and offers `addOrganization`, `setLicenseStatus`, `addPrincipal`,
+and offers `addOrganization`, `setProductEnabled`, `isProductEnabled`, `addPrincipal`,
 `grantPermission`, `issueAccessToken`, `writeRelationships`,
 `mintProductJwt` and `receivedEvents` for steps of the product's own.
 `reset` forgets everything and deletes every relationship.
@@ -131,10 +130,10 @@ and offers `addOrganization`, `setLicenseStatus`, `addPrincipal`,
 standing for the id of a named organisation, principal or application:
 
 ```gherkin
-Given the organization "acme" holds a license of "notes"
-Given the organization "globex" holds an expired license of "notes"
-Given the organization "initech" holds no license of "notes"
-Given the license of "acme" is now cancelled
+Given the product "notes" is enabled for the organization "acme"
+Given the product "notes" is not enabled for the organization "initech"
+Given the product is not enabled any more for the organization "acme"
+Given the product is enabled again for the organization "acme"
 Given "alice" is a user of "acme"
 Given "robot" is a service account of "acme"
 Given "alice" holds the permission "notes.use"
@@ -177,8 +176,7 @@ and the steps leave them out of the product's API coverage. Credentials of
 an organisation removed by `reset` no longer work.
 
 Deliberate simplifications: principals hold permissions only when granted
-directly (no roles or teams), licenses have one plan and no limits (a
-cancelled one keeps access until `endsAt`, 30 days later), there is one
+directly (no roles or teams), there is one
 product, and the proxy has no rate limits or timeouts. `spiceDb`, when
 given, must belong to the fake platform alone. The package's own feature
 (`features/fakePlatform.feature`) runs a sample product, written with

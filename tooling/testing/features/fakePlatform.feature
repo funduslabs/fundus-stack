@@ -4,7 +4,7 @@ Feature: A product runs against the fake platform
   Its features call it through the fake platform's proxy.
 
   Background:
-    Given the organization "acme" holds a license of "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And "alice" is a user of "acme"
     And "alice" holds the permission "notes.use"
 
@@ -43,20 +43,21 @@ Feature: A product runs against the fake platform
     And the response value "/errors/0/code" is "permission_missing"
     And the response has the header "x-fundus-fake-platform-error"
 
-  Scenario: Without a license that gives access the proxy refuses the call
-    Given the organization "globex" holds an expired license of "notes"
-    And "carol" is a user of "globex"
-    And "carol" holds the permission "notes.use"
-    When "carol" calls GET "/me" on "notes"
-    Then the response status is 403
-    And the response value "/errors/0/code" is "product_not_licensed"
+  Scenario: A product that is not enabled any more answers like one that does not exist
+    Given the product is not enabled any more for the organization "acme"
+    When "alice" calls GET "/me" on "notes"
+    Then the response status is 404
+    And the response value "/errors/0/code" is "not_found"
+    When the product is enabled again for the organization "acme"
+    And "alice" calls GET "/me" on "notes"
+    Then the response status is 200
 
-  Scenario: An organization without a license is refused as well
-    Given the organization "initech" holds no license of "notes"
+  Scenario: An organization that has not enabled the product is refused as well
+    Given the product "notes" is not enabled for the organization "initech"
     And "dave" is a user of "initech"
     When "dave" calls GET "/me" on "notes"
-    Then the response status is 403
-    And the response value "/errors/0/code" is "product_not_licensed"
+    Then the response status is 404
+    And the response value "/errors/0/code" is "not_found"
 
   Scenario: A route rule of the manifest demands its permission
     When "alice" calls GET "/admin/stats" on "notes"
@@ -81,7 +82,7 @@ Feature: A product runs against the fake platform
       """
 
   Scenario: Authorisation answers stay inside the caller's organization
-    Given the organization "globex" holds a license of "notes"
+    Given the product "notes" is enabled for the organization "globex"
     And "erin" is a user of "globex"
     And "erin" holds the permission "notes.use"
     And the relationship "notes/notebook:nbk_acme1#tenant@tenant:{acme}" exists
@@ -93,10 +94,3 @@ Feature: A product runs against the fake platform
     Then the response status is 200
     And the response lists 0 resources
     And SpiceDB has no relationship "notes/notebook:nbk_acme1#owner@user:{erin}"
-
-  Scenario: The product reads its license with its credential
-    Given the license of "acme" is now trial
-    When "alice" calls GET "/license" on "notes"
-    Then the response status is 200
-    And the response value "/data/0/attributes/status" is "trial"
-    And the platform received no event "notes.notebook_created"
