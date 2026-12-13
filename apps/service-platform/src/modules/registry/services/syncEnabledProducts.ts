@@ -9,8 +9,11 @@ import { enableProducts } from "./enableProducts.ts";
 /** The actor of the events of what the platform enables at its start. */
 const START_ACTOR = { type: "system", id: "platform" } as const;
 
-/** Relationships written to SpiceDB in one call. */
-const WRITE_BATCH_SIZE = 500;
+/** Relationships written to SpiceDB in one call (SpiceDB takes at most 1000 updates). */
+const WRITE_BATCH_SIZE = 1000;
+
+/** Tenants worked on at once, below the size of the connection pool. */
+const TENANT_CONCURRENCY = 6;
 
 /**
  * Brings the tenants' enabled products and SpiceDB together after the
@@ -28,23 +31,28 @@ export async function syncEnabledProducts(
 ): Promise<void> {
   const installed = context.registry.products.map((product) => product.slug);
   const selfHosted = context.config.operators.length === 0;
-  let pending: Relationship[] = [];
-  for (const tenantId of input.tenantIds) {
-    const enabled = selfHosted
-      ? await enableProducts(context, { tenantId, products: installed, actor: START_ACTOR })
-      : await withTenantTransaction(context, {
-          tenantId,
-          work: (transaction) => findEnabledProducts(transaction),
-        });
-    for (const row of enabled) {
-      if (installed.includes(row.product))
-        pending.push(toEnabledRelationship({ tenantId, product: row.product }));
+  const queue = [...input.tenantIds];
+  const pending: Relationship[] = [];
+  const flush = async (): Promise<void> => {
+    while (pending.length >= WRITE_BATCH_SIZE) await write(context, pending.splice(0, WRITE_BATCH_SIZE));
+  };
+  const worker = async (): Promise<void> => {
+    for (let tenantId = queue.shift(); tenantId !== undefined; tenantId = queue.shift()) {
+      const enabled = selfHosted
+        ? await enableProducts(context, { tenantId, products: installed, actor: START_ACTOR })
+        : await withTenantTransaction(context, {
+            tenantId,
+            work: (transaction) => findEnabledProducts(transaction),
+          });
+      for (const row of enabled) {
+        if (installed.includes(row.product)) {
+          pending.push(toEnabledRelationship({ tenantId, product: row.product }));
+        }
+      }
+      await flush();
     }
-    if (pending.length >= WRITE_BATCH_SIZE) {
-      await write(context, pending);
-      pending = [];
-    }
-  }
+  };
+  await Promise.all(Array.from({ length: TENANT_CONCURRENCY }, worker));
   await write(context, pending);
 }
 

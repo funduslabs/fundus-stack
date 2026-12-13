@@ -77,17 +77,18 @@ async function startServiceWithOperatorSetup(
     v8CoverageDirectory: environment.v8CoverageDirectory,
   });
   world.replicas.push(service);
-  await waitForReadiness(service.port);
+  // The first start without operators enables every installed product for every tenant the run created so far.
+  await waitForReadiness(service.port, 120_000);
   world.servicePort = service.port;
 }
 
-Given("the service runs without operators", { timeout: 60_000 }, async function (this: PlatformWorld) {
+Given("the service runs without operators", { timeout: 150_000 }, async function (this: PlatformWorld) {
   await startServiceWithOperatorSetup(this, "no-operators");
 });
 
 Given(
   "the service runs without an operator address",
-  { timeout: 60_000 },
+  { timeout: 150_000 },
   async function (this: PlatformWorld) {
     await startServiceWithOperatorSetup(this, "no-address");
   },
