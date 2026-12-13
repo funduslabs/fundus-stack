@@ -8,4 +8,6 @@ export interface WriteTestConfigInput extends TestConfigInput {
   readonly directory: string;
   /** File name; `fundus.config.yaml` when absent. */
   readonly fileName?: string;
+  /** A setting to add to the config, as the path of its keys from the top (a number is an index of a list) and its value. */
+  readonly setting?: { readonly path: readonly string[]; readonly value: unknown };
 }
