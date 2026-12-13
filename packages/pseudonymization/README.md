@@ -151,7 +151,7 @@ reason, so it cannot pair a person with a pseudonym.
 // On user.deleted (signature verified, tenant from the event):
 await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.userId });
 
-// On license.data_purge_due of this product, after checking the current license:
+// When this product deletes the data of a tenant for good:
 const { keyVersions } = await pseudonymizer.purgeTenant({ sql, tenantId }); // commit this transaction
 await destroyKeys(tenantId, keyVersions); // each version the key store holds
 await pseudonymizer.finishTenantPurge({ sql, tenantId }); // in a new transaction: purges the journal

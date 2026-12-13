@@ -31,7 +31,7 @@ export interface Pseudonymizer {
   /** After a restore, before serving: deletes restored rows of subjects the journal lists. */
   replayErasureJournal(input: TenantWorkInput): Promise<JournalReplay>;
   /**
-   * On `license.data_purge_due`: fences the tenant, deletes the mapping and
+   * When the product deletes the data of a tenant for good: fences the tenant, deletes the mapping and
    * names the key versions to destroy; the journal stays.
    */
   purgeTenant(input: TenantWorkInput): Promise<TenantPurge>;
