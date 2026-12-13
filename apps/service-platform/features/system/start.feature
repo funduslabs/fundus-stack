@@ -31,3 +31,25 @@ Feature: Start against empty infrastructure
       | platform.products.0.defaultPlan  | defaultPlan is gone                                          |
       | platform.tenancy                 | platform.tenancy is gone                                     |
       | platform.baseUrl                 | platform.baseUrl is gone                                     |
+
+  Scenario: A platform with operators started on a database that has tenants enables no product by itself
+    Given an empty database
+    And a tenant "acme"
+    When 1 replicas of the service start on that database at the same time
+    Then every replica becomes ready
+    Given the tenant "acme" is a tenant of the database too
+    When 1 replicas of the service start on that database at the same time
+    Then every replica becomes ready
+    And the tenant "acme" has 0 enabled products
+    And the outbox of tenant "acme" holds no "product.enabled" event
+
+  Scenario: Replicas without operators that start together enable each product once for a tenant
+    Given an empty database
+    And a tenant "acme"
+    When 1 replicas of the service start on that database at the same time
+    Then every replica becomes ready
+    Given the tenant "acme" is a tenant of the database too
+    When 2 replicas of the service without operators start on that database at the same time
+    Then every replica becomes ready
+    And the tenant "acme" has 10 enabled products
+    And the outbox of tenant "acme" holds exactly one "product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"
