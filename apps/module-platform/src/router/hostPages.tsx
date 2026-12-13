@@ -48,7 +48,7 @@ export interface HostPage {
 
 /**
  * The host's own pages. Further screens of the platform (users, teams,
- * licenses, webhooks, …) are added here; their paths must not be a product
+ * products, webhooks, …) are added here; their paths must not be a product
  * slug, which the registry never configures for `organization` or `account`.
  */
 export const hostPages: readonly HostPage[] = [
