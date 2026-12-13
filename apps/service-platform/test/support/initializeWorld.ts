@@ -32,6 +32,7 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.exchanges = [];
   world.replicas = [];
   delete world.servicePort;
+  delete world.startFailure;
   world.pausedContainers = [];
   world.eventStreams = new Map();
   world.hostPages = [];

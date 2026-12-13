@@ -16,3 +16,18 @@ Feature: Start against empty infrastructure
     Then every replica becomes ready
     And every migration was applied once
     And the schema "platform" has the tables "outbox_message, tenancy_tenant"
+
+  Scenario Outline: A configuration with the removed setting <setting> stops the start with a message
+    When the service is started with the setting "<setting>" set to "x"
+    Then the service did not start
+    And its log says "Invalid configuration"
+    And its log says "<message>"
+
+    Examples:
+      | setting                          | message                                                      |
+      | platform.licensing               | platform.licensing is gone                                   |
+      | platform.durations.licenseSweep  | platform.durations.licenseSweep is gone                      |
+      | platform.products.0.plans        | plans are gone                                               |
+      | platform.products.0.defaultPlan  | defaultPlan is gone                                          |
+      | platform.tenancy                 | platform.tenancy is gone                                     |
+      | platform.baseUrl                 | platform.baseUrl is gone                                     |

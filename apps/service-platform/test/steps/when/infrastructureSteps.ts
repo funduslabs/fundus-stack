@@ -93,3 +93,31 @@ Given(
     await startServiceWithOperatorSetup(this, "no-address");
   },
 );
+
+When(
+  "the service is started with the setting {string} set to {string}",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, path: string, value: string) {
+    const { environment } = this;
+    const name = `setting-${this.scenarioId}`;
+    try {
+      const service = await startService({
+        name,
+        port: await findFreePort(),
+        configFile: writeTestConfig({
+          ...environment,
+          servicePort: environment.service.port,
+          ...(this.database === undefined ? {} : { database: this.database }),
+          directory: environment.runDirectory,
+          fileName: `${name}.yaml`,
+          setting: { path: path.split("."), value },
+        }),
+        runDirectory: environment.runDirectory,
+        v8CoverageDirectory: environment.v8CoverageDirectory,
+      });
+      this.replicas.push(service);
+    } catch (error) {
+      this.startFailure = error instanceof Error ? error.message : String(error);
+    }
+  },
+);

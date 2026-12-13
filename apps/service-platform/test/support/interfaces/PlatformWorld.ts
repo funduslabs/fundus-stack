@@ -62,6 +62,8 @@ export interface PlatformWorld extends IWorld {
   browserErrors: string[];
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
+  /** Why the service the scenario tried to start did not start: its error with the log. */
+  startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */
   servicePort?: number;
   /** Containers the scenario paused, resumed after it. */
