@@ -27,14 +27,14 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Enrol an authenticator app during sign-in",
     description:
-      "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the base host and emits the `operator_`-prefixed event types.",
+      "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
@@ -103,7 +103,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "enrollSignInMfa",
-      servers: ["tenantHost", "baseHost"],
+      servers: ["tenantHost", "operatorHost"],
       security: [],
     }),
     idempotency({ replay: "conflict" }),

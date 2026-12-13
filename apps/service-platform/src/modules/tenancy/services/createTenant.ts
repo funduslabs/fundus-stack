@@ -9,21 +9,20 @@ import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
 import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantCreation } from "../interfaces/TenantCreation.ts";
-import { tenantHostOf } from "../mappers/tenantHostOf.ts";
-import { findSingleTenant } from "../repositories/findSingleTenant.ts";
+import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
- * `tenant.created`, then mails the invitation. A taken slug is `409` `slug_taken`; a
- * `single` mode installation has exactly one tenant: the operator creates
- * it once, every later creation is `409`.
+ * `tenant.created`, then mails the invitation. The tenant is reached at
+ * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
+ * taken slug is `409` `slug_taken`, a taken address, the operator address
+ * included, `409` `host_taken`; an address that neither the input nor
+ * `baseDomain` gives is `422`.
  */
 export async function createTenant(context: RequestContext, input: CreateTenantInput): Promise<Tenant> {
-  if (context.config.tenancy.mode === "single" && (await findSingleTenant(context)) !== undefined) {
-    throw new FundusError("conflict", "A single mode installation has exactly one tenant.", { status: 409 });
-  }
+  const host = hostOf(context, input);
   const tenantId = createId("ten");
   const creation = await withTenantTransaction(context, {
     tenantId,
@@ -31,12 +30,13 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
       const tenant = await insertTenant(transaction, {
         id: tenantId,
         slug: input.slug,
+        host,
         name: input.name,
         status: input.status ?? "active",
         defaultLocale: input.defaultLocale ?? "en",
         settings: settingsWithDefaults(input.settings),
       });
-      if (tenant === undefined) return { kind: "slug_taken" };
+      if (tenant === undefined) return { kind: "taken" };
       const roles = await createBuiltInRoles(context, { transaction });
       const invited = await inviteUser(context, {
         transaction,
@@ -53,15 +53,44 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
       return { kind: "created", tenant, invitationToken: invited.token };
     },
   });
-  if (creation.kind === "slug_taken") {
-    throw new FundusError("slug_taken", `The slug ${input.slug} is taken.`, {
-      status: 409,
-      details: { source: { pointer: "/data/attributes/slug" } },
-    });
+  if (creation.kind === "taken") {
+    if ((await findTenantBySlug(context, input.slug)) !== undefined) {
+      throw new FundusError("slug_taken", `The slug ${input.slug} is taken.`, {
+        status: 409,
+        details: { source: { pointer: "/data/attributes/slug" } },
+      });
+    }
+    throw hostTaken(host);
   }
   await applyQueuedRelationships(context, { tenantId });
   await mailOwnerInvitation(context, { ...creation, ownerEmail: input.ownerEmail });
   return creation.tenant;
+}
+
+/**
+ * The address of the new tenant: the `host` the operator entered, or the
+ * slug completed with `baseDomain`. The operator address belongs to no tenant.
+ */
+function hostOf(context: RequestContext, input: CreateTenantInput): string {
+  const { baseDomain, operatorAddress } = context.config;
+  const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
+  if (host === undefined) {
+    throw new FundusError(
+      "validation_failed",
+      "The tenant needs an address: send host, or configure platform.baseDomain to complete the slug.",
+      { status: 422, details: { source: { pointer: "/data/attributes/host" } } },
+    );
+  }
+  if (host === operatorAddress) throw hostTaken(host);
+  return host;
+}
+
+/** The `409` for an address another tenant or the operators use. */
+function hostTaken(host: string): FundusError {
+  return new FundusError("host_taken", `The address ${host} is taken.`, {
+    status: 409,
+    details: { source: { pointer: "/data/attributes/host" } },
+  });
 }
 
 /** Mails the owner invitation; a failure is logged, the invitation can be sent again. */
@@ -69,7 +98,7 @@ async function mailOwnerInvitation(context: RequestContext, input: OwnerInvitati
   await sendInvitationMail(context, {
     to: input.ownerEmail,
     organizationName: input.tenant.name,
-    host: tenantHostOf(context, input.tenant),
+    host: input.tenant.host,
     token: input.invitationToken,
   }).catch((error: unknown) => {
     context.logger.error("owner invitation mail failed", {

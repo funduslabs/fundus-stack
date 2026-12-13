@@ -6,8 +6,10 @@ import type { TenantSettings } from "./TenantSettings.ts";
 export interface NewTenant {
   /** Id, `ten_…`. */
   readonly id: string;
-  /** Subdomain label. */
+  /** Short name: a DNS label. */
   readonly slug: string;
+  /** The full address, `host` or `host:port`. */
+  readonly host: string;
   /** Display name. */
   readonly name: string;
   /** `active` or `suspended`. */

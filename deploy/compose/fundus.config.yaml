@@ -1,14 +1,13 @@
-# fundus.config.yaml of the compose setup (ADR G-0011 §3): one tenant on
-# http://localhost:3000 (`single` mode, ADR G-0011 §5.2). Mounted read-only
+# fundus.config.yaml of the compose setup (ADR G-0011 §3): the operators on
+# http://operator.localhost:3000, one tenant on http://localhost:3000, which
+# the operator creates (README: First run). Mounted read-only
 # into every platform replica. Secrets are never written here: every
 # `${env:NAME}` comes from the container's environment (compose.yaml, .env).
 platform:
   logLevel: info
-  tenancy:
-    mode: single
-  # The address of the proxy (FUNDUS_PORT in compose.yaml); invitation links
-  # and the token issuer use it.
-  baseUrl: ${env:FUNDUS_BASE_URL}
+  # The address of the operators: a domain of its own, on the port of the
+  # proxy (FUNDUS_PORT in compose.yaml). Tenants have addresses of their own.
+  operatorAddress: ${env:FUNDUS_OPERATOR_ADDRESS}
   database:
     url: ${env:PLATFORM_DATABASE_URL}
     ownerUrl: ${env:PLATFORM_DATABASE_OWNER_URL}
@@ -20,7 +19,7 @@ platform:
     # X-Forwarded-For names the client for rate limits and logs.
     trustedProxies:
       - 10.89.250.10
-  # Who may sign in on the base host to create the tenant (README: First run).
+  # Who may sign in on the operator address to create the tenant (README: First run).
   operators:
     - operator@example.com
   mail:

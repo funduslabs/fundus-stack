@@ -3,7 +3,7 @@ The Fundus platform {{ .Chart.AppVersion }} runs with {{ .Values.replicaCount }}
 Inside the cluster: http://{{ include "fundus-platform.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
 fundus.config.yaml: ConfigMap {{ include "fundus-platform.configMapName" . }}
 {{- if .Values.ingress.enabled }}
-Tenant hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }}
+Hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }}
 {{- else }}
 
 Without an Ingress, reach it with:

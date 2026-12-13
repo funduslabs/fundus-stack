@@ -38,6 +38,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const configFile = writeTestConfig({
     ...containers,
     stubProduct,
+    servicePort,
     telemetry: { prometheusPort, otlpEndpoint: otlpCollector.url },
     directory: runDirectory,
   });

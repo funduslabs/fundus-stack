@@ -4,7 +4,7 @@ import { hashToken } from "../shared/crypto/index.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
 
 /**
- * Who an `Idempotency-Key` belongs to: the tenant (or the base host) and
+ * Who an `Idempotency-Key` belongs to: the tenant (or the operator address) and
  * the principal, or, for public operations, the client address and the
  * browser (its `fundus_browser` cookie, which the host page sets before the
  * first sign-in request). A stored sign-in answer, which may carry the

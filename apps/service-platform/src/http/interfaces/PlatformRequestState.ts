@@ -6,7 +6,7 @@ import type { Tenant } from "../../modules/tenancy/index.ts";
  * a file route, for `readRequestContext`.
  */
 export interface PlatformRequestState {
-  /** The tenant of a tenant host, set by `servesServers`; absent on the base host. */
+  /** The tenant of a tenant host, set by `servesServers`; absent on the operator address. */
   tenant?: Tenant;
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
   principal?: Principal;

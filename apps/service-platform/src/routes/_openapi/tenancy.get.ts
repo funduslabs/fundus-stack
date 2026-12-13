@@ -1,6 +1,10 @@
 import { defineHandler, defineRouteMeta } from "nitro";
 import { answerNotFound } from "../../http/answerNotFound.ts";
 
+/** The pattern of an address: DNS labels with an optional port (`hostAddressSchema`). */
+const HOST_PATTERN =
+  "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$";
+
 // The OpenAPI components only the operations of the module `tenancy` use
 // (see `components.get.ts`); zod twins in `src/modules/tenancy/schemas/`.
 defineRouteMeta({
@@ -17,10 +21,10 @@ defineRouteMeta({
               name: { type: "string", minLength: 1, maxLength: 120 },
               slug: {
                 type: "string",
-                description: "Subdomain label of the organization's host.",
+                description: "Short name of the organization, a DNS label.",
                 readOnly: true,
               },
-              host: { type: "string", readOnly: true },
+              host: { type: "string", description: "The full address of the organization.", readOnly: true },
               status: {
                 type: "string",
                 enum: ["active", "suspended"],
@@ -149,7 +153,14 @@ defineRouteMeta({
                       slug: {
                         type: "string",
                         pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
-                        description: "Subdomain label of the tenant origin.",
+                        description: "Short name of the tenant, a DNS label; unique in the installation.",
+                      },
+                      host: {
+                        type: "string",
+                        maxLength: 253,
+                        pattern: HOST_PATTERN,
+                        description:
+                          "The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`.",
                       },
                       status: {
                         type: "string",

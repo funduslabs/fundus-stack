@@ -1,5 +1,4 @@
 import { decodeProtectedHeader, jwtVerify } from "jose";
-import { createIssuerCheck } from "./createIssuerCheck.ts";
 import { createJwksCache } from "./createJwksCache.ts";
 import { fetchJsonDocument } from "./fetchJsonDocument.ts";
 import type { PlatformJwtVerification } from "./interfaces/PlatformJwtVerification.ts";
@@ -23,18 +22,16 @@ const CLOCK_TOLERANCE_SECONDS = 5;
 /**
  * Creates the verifier of the platform JWT a product receives with every
  * request (ADR G-0011 §6.7, ADR G-0012 §4). It trusts only the configured
- * platform: the keys come from its JWKS (`platformUrl`, by default the
- * base URL of `issuers`), cached (see
- * `jwksMaxAgeMs`, `jwksRefreshIntervalMs`); `iss` must be one of the
- * platform's tenant issuers, `aud` the product slug, `typ` `JWT`, the
+ * platform: the keys come from its JWKS (`platformUrl`), cached (see
+ * `jwksMaxAgeMs`, `jwksRefreshIntervalMs`); `iss` must be the issuer of the
+ * tenant `tenantId` names (`issuers`), `aud` the product slug, `typ` `JWT`, the
  * signature RS256 by a listed key, and the token current and issued for
  * at most 60 seconds, with `sub`, `principalType`, `tenantId`, `jti` and
  * `iat`. Never throws.
  */
 export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): PlatformJwtVerifier {
-  const isPlatformIssuer = createIssuerCheck(input.issuers);
   const jwks = createJwksCache({
-    url: new URL(platformJwksPath, input.platformUrl ?? input.issuers.baseUrl),
+    url: new URL(platformJwksPath, input.platformUrl),
     fetchJson: input.fetchJson ?? fetchJsonDocument,
     maxAgeMs: input.jwksMaxAgeMs ?? DEFAULT_JWKS_MAX_AGE_MS,
     refreshIntervalMs: input.jwksRefreshIntervalMs ?? DEFAULT_JWKS_REFRESH_INTERVAL_MS,
@@ -57,8 +54,10 @@ export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): Plat
       });
       const claims = platformJwtClaimsSchema.safeParse(payload);
       if (!claims.success) return { status: "invalid", reason: "the claims are not those of a platform JWT" };
-      if (!isPlatformIssuer(claims.data.iss))
-        return { status: "invalid", reason: "the issuer is not the platform" };
+      const issuer = await issuerOf(input.issuers, claims.data.tenantId);
+      if (issuer.status === "unavailable") return issuer;
+      if (claims.data.iss !== issuer.issuer)
+        return { status: "invalid", reason: "the issuer is not the issuer of the tenant" };
       if (claims.data.aud !== input.audience)
         return { status: "invalid", reason: "the audience is not this product" };
       if (claims.data.exp - claims.data.iat > MAX_LIFETIME_SECONDS) {
@@ -69,4 +68,19 @@ export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): Plat
       return { status: "invalid", reason: error instanceof Error ? error.message : String(error) };
     }
   };
+}
+
+/** The issuer of a tenant, or `unavailable` when the lookup failed. */
+async function issuerOf(
+  issuers: PlatformJwtVerifierInput["issuers"],
+  tenantId: string,
+): Promise<
+  | { readonly status: "found"; readonly issuer: string | undefined }
+  | { readonly status: "unavailable"; readonly reason: string }
+> {
+  try {
+    return { status: "found", issuer: await issuers.issuerOf(tenantId) };
+  } catch (error) {
+    return { status: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+  }
 }

@@ -36,7 +36,7 @@ Feature: The proxy to products
     And the platform JWT claim "sub" is "{bob.id}"
     And the platform JWT claim "principalType" is "user"
     And the platform JWT claim "tenantId" is "{acme.id}"
-    And the platform JWT claim "iss" is "http://{acme.slug}.platform.test/"
+    And the platform JWT claim "iss" is "http://{acme.host}/"
     And the platform JWT expires 60 seconds after it was issued
     And the stub product request header "x-request-id" is "req_proxy{scenario}"
     And the stub product request header "traceparent" starts with "00-0af7651916cd43dd8448eb211c80319c-"

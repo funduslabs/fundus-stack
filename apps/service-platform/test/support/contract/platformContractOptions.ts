@@ -42,13 +42,14 @@ export const platformContractOptions: ContractStepsInput = {
   },
   service: (world) => {
     const platform = platformWorldOf(world);
+    const operatorAddress = `${testBaseHost}:${platform.environment.service.port}`;
     return {
       port: platform.environment.service.port,
-      host: testBaseHost,
+      host: operatorAddress,
       hostOf: (operation: ApiOperation) =>
         operation.servers.includes(TENANT_HOST_SERVER)
           ? requireTenant(platform, CONTRACT_TENANT).host
-          : testBaseHost,
+          : operatorAddress,
     };
   },
   database: (world) => ({

@@ -9,7 +9,7 @@ import { z } from "zod";
  * `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
  * platform API of that tenant). Products know the `tenantId` from the
  * JWT and events, not the tenant host, so the URN is accepted on every
- * host, including the base host and the internal service address. On a
+ * host, including the operator address and the internal service address. On a
  * tenant host, `resource` may be omitted and defaults to that tenant;
  * naming another tenant there is `invalid_target`.
  *

@@ -21,7 +21,9 @@ export async function sendClientRequest(input: ClientRequestInput): Promise<Http
       ...input.request.headers,
     },
   };
-  const response = await sendHttpRequest({ port: input.port, ...request });
+  // A bare host name is the address of the service: tenants and operators are reached at `host:port`.
+  const wireHost = request.host.includes(":") ? request.host : `${request.host}:${input.port}`;
+  const response = await sendHttpRequest({ port: input.port, ...request, host: wireHost });
   storeCookies(client, request.host, response.cookies);
   const operation = recordApiCall({ method: request.method, path: request.path, status: response.status });
   return { request, response, ...(operation === undefined ? {} : { operation }) };

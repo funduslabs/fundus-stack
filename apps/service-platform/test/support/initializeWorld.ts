@@ -19,6 +19,7 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.principals = new Map();
   world.values = new Map([
     ["scenario", world.scenarioId],
+    ["servicePort", String(environment.service.port)],
     ["webhookReceiver", webhookReceiverUrlOf(environment, world.scenarioId)],
     [
       "webhookReceiverByName",
@@ -30,6 +31,7 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
   world.replicas = [];
+  delete world.servicePort;
   world.pausedContainers = [];
   world.eventStreams = new Map();
   world.hostPages = [];

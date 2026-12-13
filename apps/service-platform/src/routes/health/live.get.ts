@@ -11,9 +11,9 @@ defineRouteMeta({
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
-        description: "Base host and the internal service address, where probes call it.",
-        variables: { baseHost: { default: "example.com" } },
+        url: "https://{operatorHost}",
+        description: "Operator address and the internal service address, where probes call it.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     responses: {

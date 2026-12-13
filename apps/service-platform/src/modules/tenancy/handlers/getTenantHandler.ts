@@ -15,7 +15,7 @@ export async function getTenantHandler(
   const tenant = await readTenant(context, { tenantId: input.path.id });
   return createResourceResult({
     status: 200,
-    resource: toTenantResource(context, tenant),
+    resource: toTenantResource(tenant),
     fieldsets: parseFieldsets(input.query),
   });
 }

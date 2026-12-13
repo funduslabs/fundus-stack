@@ -26,10 +26,10 @@ defineRouteMeta({
       "`status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant.",
     servers: [
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [
@@ -79,7 +79,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "updateTenantLicense",
-      servers: ["baseHost"],
+      servers: ["operatorHost"],
       security: [["operatorSession"]],
     }),
     operationResponses({

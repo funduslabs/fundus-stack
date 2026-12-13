@@ -16,5 +16,5 @@ export async function updateTenantHandler(
     document: input.body,
     ifMatch: input.headers["if-match"],
   });
-  return createResourceResult({ status: 200, resource: toTenantResource(context, tenant) });
+  return createResourceResult({ status: 200, resource: toTenantResource(tenant) });
 }

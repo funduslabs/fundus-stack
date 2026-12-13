@@ -15,14 +15,14 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Get the state of a sign-in",
     description:
-      "Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the base host.",
+      "Lets the login screen resume after a reload: `status`, `attemptsRemaining`, `expiresAt` and `resendAvailableAt`. Only the browser that started the sign-in reads it (interaction cookie); any other client gets 404. Before the email code is verified the state reveals nothing about the address: an address that cannot sign in shows the same `code_sent`. For `principalType: operator` the same operation reads an operator sign-in on the operator address.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [
@@ -46,7 +46,11 @@ defineRouteMeta({
 /** `GET /auth/sign-ins/{id}`: Get the state of a sign-in. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "getSignIn", servers: ["tenantHost", "baseHost"], security: [] }),
+    ...operationMiddleware({
+      operationId: "getSignIn",
+      servers: ["tenantHost", "operatorHost"],
+      security: [],
+    }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: signInsDocumentSchema, headers: ["ETag"] },
     }),

@@ -48,7 +48,7 @@ Feature: Sessions stay with their tenant
     Then the response status is 401
 
   Scenario Outline: The base host answers nothing about a session without one
-    Given the request header "Host" is "platform.test"
+    Given the request header "Host" is "platform.test:{servicePort}"
     When I send <method> "/api/platform/v1/auth/sessions/current"
     Then the response status is 401
     And the response is the error "unauthenticated"
@@ -59,6 +59,6 @@ Feature: Sessions stay with their tenant
       | DELETE |
 
   Scenario: A user session does not reach the operator operations
-    Given the request header "Host" is "platform.test"
+    Given the request header "Host" is "platform.test:{servicePort}"
     When "alice" sends GET "/api/platform/v1/tenants"
     Then the response status is 401

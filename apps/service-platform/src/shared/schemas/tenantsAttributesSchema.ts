@@ -9,10 +9,12 @@ import { timestampSchema } from "./timestampSchema.ts";
 export const tenantsAttributesSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   /**
-   * Subdomain label of the tenant origin.
+   * Short name of the tenant, a DNS label; unique in the installation.
    */
   slug: z.string().regex(new RegExp("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", "u")).optional(),
   /**
+   * The full address of the tenant, `host` or `host:port`.
+   *
    * Read-only: set by the server, ignored in requests.
    */
   host: z.string().optional(),

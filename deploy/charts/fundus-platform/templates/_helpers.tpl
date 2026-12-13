@@ -208,15 +208,6 @@ it, and `.Values.config.sections` beside it.
 {{- range $path := keys $secrets | sortAlpha }}
 {{- include "fundus-platform.assertReference" (dict "path" (printf "config.platform.%s" $path) "value" (get $secrets $path)) }}
 {{- end }}
-{{- $mode := dig "tenancy" "mode" "single" $platform }}
-{{- if eq $mode "single" }}
-{{- $_ := required "config.platform.baseUrl is required in single mode" $platform.baseUrl }}
-{{- else }}
-{{- $_ := required "config.platform.baseDomain is required in multi mode" $platform.baseDomain }}
-{{- if not $platform.baseUrl }}
-{{- $_ := unset $platform "baseUrl" }}
-{{- end }}
-{{- end }}
 {{- $_ := required "config.platform.spiceDb.url is required unless spicedb.enabled" $platform.spiceDb.url }}
 {{- $config := deepCopy (.Values.config.sections | default dict) }}
 {{- if hasKey $config "platform" }}
@@ -236,14 +227,19 @@ Fails unless `.value` is a secret reference, `${env:NAME}` or
 {{- end }}
 {{- end }}
 
-{{/* The tenant hosts the Ingress serves. */}}
+{{/*
+The hosts the Ingress serves: the addresses of the tenants (`ingress.hosts`,
+wildcards allowed) and the host name of the operator address, a domain of its
+own that belongs to no tenant. Ports are not part of an Ingress host.
+*/}}
 {{- define "fundus-platform.ingressHosts" -}}
-{{- $platform := .Values.config.platform }}
 {{- $hosts := list }}
-{{- if eq (dig "tenancy" "mode" "single" $platform) "multi" }}
-{{- $hosts = list $platform.baseDomain (printf "*.%s" $platform.baseDomain) }}
-{{- else }}
-{{- $hosts = list (urlParse $platform.baseUrl).hostname }}
+{{- range .Values.ingress.hosts }}
+{{- $hosts = append $hosts (first (splitList ":" .)) }}
 {{- end }}
-{{- toJson $hosts }}
+{{- $operatorAddress := dig "operatorAddress" "" .Values.config.platform }}
+{{- if $operatorAddress }}
+{{- $hosts = append $hosts (first (splitList ":" $operatorAddress)) }}
+{{- end }}
+{{- toJson (uniq $hosts) }}
 {{- end }}

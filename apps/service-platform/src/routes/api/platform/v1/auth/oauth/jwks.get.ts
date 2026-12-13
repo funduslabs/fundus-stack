@@ -13,10 +13,10 @@ defineRouteMeta({
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host: products read the JWKS here (an internal address must reach the service with the base host as `Host`).",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address: products read the JWKS here, or at the address of any tenant (an internal address must reach the service with one of them as `Host`).",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     responses: {
@@ -34,7 +34,7 @@ defineRouteMeta({
 /** `GET /auth/oauth/jwks`: Signing keys of product JWTs, product credentials and ID tokens. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "getJwks", servers: ["tenantHost", "baseHost"], security: [] }),
+    ...operationMiddleware({ operationId: "getJwks", servers: ["tenantHost", "operatorHost"], security: [] }),
     operationResponses({
       "200": { contentType: "application/jwk-set+json", schema: jwksSchema, headers: ["Cache-Control"] },
     }),

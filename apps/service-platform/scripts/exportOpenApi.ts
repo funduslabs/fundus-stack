@@ -43,7 +43,7 @@ const UNUSED_KEY = Buffer.alloc(32).toString("base64");
 /**
  * The top-level server of the snapshot instead of Nitro's local one. Every
  * operation states its own hosts (`https://{tenantHost}` or
- * `https://{baseHost}`), and its path already holds the prefix such as
+ * `https://{operatorHost}`), and its path already holds the prefix such as
  * `/api/platform/v1`; the default is the tenant host.
  */
 const SERVERS = [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }];

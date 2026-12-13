@@ -91,10 +91,10 @@ platform: for a product the platform is another party, and the fake keeps
 the suite fast and independent of platform changes (the real
 `fundus-platform` image is for end-to-end and benchmark runs). It is an
 HTTP server on 127.0.0.1 with one issuer, `<url>/`, shared by all the
-organisations of a run (unlike `single` mode, which has one tenant): its URL
+organisations of a run: its URL
 is the product's `platformUrl`, and the product verifies with
-`createPlatformJwtVerifier` in mode `single` on it. Products must keep
-organisations apart by `tenantId`, as in `multi` mode. It serves what a product uses
+`createPlatformJwtVerifier`, whose `issuers.issuerOf` returns that issuer for every
+`tenantId`. Products must keep organisations apart by `tenantId`. It serves what a product uses
 (ADR G-0012):
 
 | Endpoint                                     | Behaviour                                                                                                                                                                                                                                                             |

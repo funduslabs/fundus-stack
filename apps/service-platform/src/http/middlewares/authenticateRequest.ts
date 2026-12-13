@@ -12,7 +12,7 @@ import { authenticateCredential } from "./authenticateCredential.ts";
  * `unauthenticated`. Accepted: the user session cookie, a personal access
  * token or API token, and a platform JWT (product credential or forwarded
  * product JWT) on a tenant host, and the operator session cookie on the
- * base host. An operation that takes only OAuth access tokens (UserInfo)
+ * operator address. An operation that takes only OAuth access tokens (UserInfo)
  * answers `401` `invalid_token` with `WWW-Authenticate: Bearer` (RFC 6750).
  */
 export async function authenticateRequest(

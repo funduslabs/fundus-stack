@@ -21,7 +21,7 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * product authenticates with its slug and the secret configured for it
  * (`401` `invalid_client` otherwise) and names the tenant in `resource`
  * (on a tenant host it defaults to that tenant, another one is
- * `invalid_target`; the base host needs it). The tenant must exist and
+ * `invalid_target`; the operator address needs it). The tenant must exist and
  * hold a license of the product in any status, else `invalid_target`. The
  * credential is a JWT with `aud: platform`, `sub: product:<slug>`, the
  * tenant and `client_id`, valid five minutes. A suspended tenant is

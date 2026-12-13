@@ -1,14 +1,13 @@
 /**
- * Which issuers a product accepts platform JWTs from, mirroring the
- * platform's `tenancy.mode` (ADR G-0011 §5.3, §6.2): in `single` mode the
- * one issuer is the origin of `baseUrl` (`https://fundus.example.com/`);
- * in `multi` mode `baseUrl` is the base host and every tenant issuer is a
- * subdomain of it with the same scheme and port
- * (`https://<tenant>.fundus.example.com/`).
+ * Which issuer a product accepts platform JWTs from: the issuer of the
+ * tenant the token names (ADR G-0011 §6.2). There is no tenancy mode: every
+ * tenant has its own address, and its issuer is `https://<tenant-host>/`.
  */
 export interface PlatformIssuers {
-  /** `single`: one tenant on `baseUrl`; `multi`: one subdomain of `baseUrl` per tenant. */
-  readonly mode: "single" | "multi";
-  /** Public URL of the installation (`single`) or of its base host (`multi`). */
-  readonly baseUrl: string;
+  /**
+   * The issuer of the tenant with this id, `https://<tenant-host>/`, or
+   * `undefined` when the installation has no such tenant. May reject when it
+   * cannot find out; the token is then `unavailable`.
+   */
+  readonly issuerOf: (tenantId: string) => string | undefined | Promise<string | undefined>;
 }

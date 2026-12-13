@@ -24,13 +24,14 @@ defineRouteMeta({
     operationId: "createTenant",
     tags: ["operator"],
     summary: "Create a tenant and invite its owner",
-    description: "In `single` mode the operator creates the one tenant once; every later creation is 409.",
+    description:
+      "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.",
     servers: [
       {
-        url: "https://{baseHost}",
+        url: "https://{operatorHost}",
         description:
-          "Base host (`platform.baseUrl` in `single` mode, `platform.baseDomain` in `multi`): no tenant; operators sign in and work here. In `single` mode it is also the tenant host.",
-        variables: { baseHost: { default: "example.com" } },
+          "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+        variables: { operatorHost: { default: "example.com" } },
       },
     ],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
@@ -63,7 +64,7 @@ export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "createTenant",
-      servers: ["baseHost"],
+      servers: ["operatorHost"],
       security: [["operatorSession"]],
     }),
     idempotency(),

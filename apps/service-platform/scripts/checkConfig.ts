@@ -33,5 +33,5 @@ for (const name of references) {
 process.env.FUNDUS_CONFIG = file;
 const config = loadPlatformConfig();
 console.log(
-  `${file}: valid, ${config.tenancy.mode} mode, products ${JSON.stringify(config.products.map((product) => product.slug))}.`,
+  `${file}: valid, operator address ${config.operatorAddress ?? "none"}, products ${JSON.stringify(config.products.map((product) => product.slug))}.`,
 );

@@ -41,7 +41,7 @@ const UNAUTHENTICATED: SampleAnswer = {
 /**
  * Starts the sample product `notes` on 127.0.0.1, written the way a
  * product uses the platform: it verifies the product JWT with
- * `createPlatformJwtVerifier` (`single` mode on the platform URL), calls
+ * `createPlatformJwtVerifier` (the platform URL is the issuer of every tenant), calls
  * the platform with `@funduslabs/platform-sdk` on behalf of the caller
  * (`forwardedJwt`) or with its product credential, keeps its notebooks in
  * PostgreSQL under row-level security as the application role, and writes
@@ -56,7 +56,9 @@ const UNAUTHENTICATED: SampleAnswer = {
 export async function startSampleProduct(input: SampleProductInput): Promise<SampleProduct> {
   const sql = postgres(input.databaseUrl, { max: 4, onnotice: () => {} });
   const verify = createPlatformJwtVerifier({
-    issuers: { mode: "single", baseUrl: input.platformUrl },
+    // The fake platform signs every organisation as one issuer, its own address.
+    issuers: { issuerOf: () => new URL("/", input.platformUrl).href },
+    platformUrl: input.platformUrl,
     audience: sampleManifest.id,
   });
   const credentials = createProductCredentials({

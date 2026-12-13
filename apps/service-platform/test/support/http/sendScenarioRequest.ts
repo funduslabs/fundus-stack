@@ -39,7 +39,7 @@ export async function sendScenarioRequest(
     ...otherPendingHeaders,
   };
   const exchange = await sendClientRequest({
-    port: world.environment.service.port,
+    port: world.servicePort ?? world.environment.service.port,
     client: principal?.client ?? world.client,
     request: {
       method: input.method,

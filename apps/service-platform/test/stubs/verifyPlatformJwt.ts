@@ -5,10 +5,8 @@ import {
 } from "@funduslabs/server";
 import { testBaseHost } from "../support/testBaseHost.ts";
 import { fetchServiceJson } from "./fetchServiceJson.ts";
+import { testTenantIssuerOf } from "./testTenantIssuers.ts";
 import type { PlatformJwtInput } from "./interfaces/PlatformJwtInput.ts";
-
-/** The public URL of the test installation, its base host; tenant issuers are its subdomains. */
-const TEST_BASE_URL = `http://${testBaseHost}`;
 
 /** `durations.jwksMaxAge` of the test configuration, which the product cache must not exceed. */
 const TEST_JWKS_MAX_AGE_MS = 1_000;
@@ -22,15 +20,16 @@ const verifiers = new Map<string, PlatformJwtVerifier>();
 /**
  * Verifies a platform JWT the way a product does, with
  * `createPlatformJwtVerifier` of `@funduslabs/server`: the JWKS is
- * fetched from the local service on the base host and cached for the
- * test's `jwksMaxAge`, the issuer must be a tenant of the test base host
- * and `aud` the product slug.
+ * fetched from the local service on the operator address and cached for the
+ * test's `jwksMaxAge`, the issuer must be the one of the tenant `tenantId`
+ * names and `aud` the product slug.
  */
 export function verifyPlatformJwt(input: PlatformJwtInput): Promise<PlatformJwtVerification> {
   let verifier = verifiers.get(input.product);
   if (verifier === undefined) {
     verifier = createPlatformJwtVerifier({
-      issuers: { mode: "multi", baseUrl: TEST_BASE_URL },
+      issuers: { issuerOf: testTenantIssuerOf },
+      platformUrl: `http://${testBaseHost}:${input.servicePort}`,
       audience: input.product,
       jwksMaxAgeMs: TEST_JWKS_MAX_AGE_MS,
       jwksRefreshIntervalMs: TEST_JWKS_REFRESH_INTERVAL_MS,

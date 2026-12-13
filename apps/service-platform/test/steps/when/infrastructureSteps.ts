@@ -4,10 +4,11 @@
  * service. The `After` hook undoes them.
  */
 import { findFreePort } from "@funduslabs/testing";
-import { When } from "@cucumber/cucumber";
+import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startService } from "../../support/service/startService.ts";
+import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 import { setContainerPaused } from "../../support/setContainerPaused.ts";
 
@@ -36,6 +37,7 @@ When(
           port: await findFreePort(),
           configFile: writeTestConfig({
             ...environment,
+            servicePort: environment.service.port,
             ...(this.database === undefined ? {} : { database: this.database }),
             directory: environment.runDirectory,
             fileName: `${name}.yaml`,
@@ -45,5 +47,48 @@ When(
         }),
       ),
     );
+  },
+);
+
+/**
+ * Starts a service of its own on the run's database with another operator
+ * setup and sends the requests of the scenario to it from now on; its
+ * addresses are those of the shared service, so the tenants of the scenario
+ * are found there.
+ */
+async function startServiceWithOperatorSetup(
+  world: PlatformWorld,
+  operatorSetup: "no-operators" | "no-address",
+): Promise<void> {
+  const { environment } = world;
+  const name = `${operatorSetup}-${world.scenarioId}`;
+  const service = await startService({
+    name,
+    port: await findFreePort(),
+    configFile: writeTestConfig({
+      ...environment,
+      servicePort: environment.service.port,
+      operatorSetup,
+      ...(world.database === undefined ? {} : { database: world.database }),
+      directory: environment.runDirectory,
+      fileName: `${name}.yaml`,
+    }),
+    runDirectory: environment.runDirectory,
+    v8CoverageDirectory: environment.v8CoverageDirectory,
+  });
+  world.replicas.push(service);
+  await waitForReadiness(service.port);
+  world.servicePort = service.port;
+}
+
+Given("the service runs without operators", { timeout: 60_000 }, async function (this: PlatformWorld) {
+  await startServiceWithOperatorSetup(this, "no-operators");
+});
+
+Given(
+  "the service runs without an operator address",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld) {
+    await startServiceWithOperatorSetup(this, "no-address");
   },
 );

@@ -19,16 +19,16 @@ Feature: An MCP client acts as a user in a product
   Scenario: Discovery, registration, consent, code exchange and a call through the proxy
     When I send GET "/api/notes/mcp/sales" to tenant "acme"
     Then the response status is 401
-    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource/api/notes/mcp/sales\""
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.host}/.well-known/oauth-protected-resource/api/notes/mcp/sales\""
     When I send GET "/.well-known/oauth-protected-resource/api/notes/mcp/sales" to tenant "acme"
-    Then the response value "/resource" is "http://{acme.slug}.platform.test/api/notes/mcp/sales"
-    And the response value "/authorization_servers/0" is "http://{acme.slug}.platform.test/"
+    Then the response value "/resource" is "http://{acme.host}/api/notes/mcp/sales"
+    And the response value "/authorization_servers/0" is "http://{acme.host}/"
     When I send GET "/.well-known/oauth-authorization-server" to tenant "acme"
-    Then the response value "/registration_endpoint" is "http://{acme.slug}.platform.test/api/platform/v1/auth/oauth/register"
+    Then the response value "/registration_endpoint" is "http://{acme.host}/api/platform/v1/auth/oauth/register"
     Given the application "Claude" is registered in "acme"
     And I remember a PKCE verifier as "v"
-    When "bob" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=st&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales" to tenant "acme"
-    Then the response redirects to "http://{acme.slug}.platform.test/consent"
+    When "bob" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&state=st&resource=http://{acme.host}/api/notes/mcp/sales" to tenant "acme"
+    Then the response redirects to "http://{acme.host}/consent"
     And I remember the redirect parameter "authorization" as "authorization"
     When "bob" sends GET "/api/platform/v1/auth/authorizations/{authorization}" to tenant "acme"
     Then the response value "/data/attributes/product" is "notes"
@@ -42,7 +42,7 @@ Feature: An MCP client acts as a user in a product
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """
-      grant_type=authorization_code&client_id={Claude.clientId}&code={code}&redirect_uri={Claude.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales
+      grant_type=authorization_code&client_id={Claude.clientId}&code={code}&redirect_uri={Claude.redirectUri}&code_verifier={v}&resource=http://{acme.host}/api/notes/mcp/sales
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
@@ -65,7 +65,7 @@ Feature: An MCP client acts as a user in a product
   Scenario Outline: A 401 on a resource points to its metadata (<path>)
     When I send GET "<path>" to tenant "acme"
     Then the response status is 401
-    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.slug}.platform.test/.well-known/oauth-protected-resource<path>\""
+    And the response header "WWW-Authenticate" is "Bearer resource_metadata=\"http://{acme.host}/.well-known/oauth-protected-resource<path>\""
 
     Examples:
       | path                 |

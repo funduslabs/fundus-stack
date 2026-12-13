@@ -31,7 +31,7 @@ defineRouteMeta({
             in: "cookie",
             name: "fundus_operator_session",
             description:
-              "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the base host.",
+              "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the operator address.",
           },
           bearerToken: {
             type: "http",
@@ -149,9 +149,13 @@ defineRouteMeta({
               slug: {
                 type: "string",
                 pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
-                description: "Subdomain label of the tenant origin.",
+                description: "Short name of the tenant, a DNS label; unique in the installation.",
               },
-              host: { type: "string", readOnly: true },
+              host: {
+                type: "string",
+                description: "The full address of the tenant, `host` or `host:port`.",
+                readOnly: true,
+              },
               status: {
                 type: "string",
                 enum: ["active", "suspended"],

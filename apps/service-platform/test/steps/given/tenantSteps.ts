@@ -7,6 +7,7 @@
  * the built-in role by the owner.
  */
 import { Given } from "@cucumber/cucumber";
+import { interpolate } from "@funduslabs/testing";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { joinOrganization } from "../../support/directory/joinOrganization.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
@@ -23,12 +24,14 @@ async function createTenant(world: PlatformWorld, input: ScenarioTenantInput): P
   const tenant = await createTenantThroughApi(world.environment, {
     alias: input.alias,
     slug: `${input.alias.toLowerCase()}-${world.scenarioId}`,
+    ...(input.host === undefined ? {} : { host: input.host }),
     ownerEmail: input.ownerEmail,
     mfaRequired: input.mfaRequired,
   });
   world.tenants.set(input.alias, tenant);
   world.values.set(`${input.alias}.id`, tenant.id);
   world.values.set(`${input.alias}.slug`, tenant.slug);
+  world.values.set(`${input.alias}.host`, tenant.host);
   return tenant;
 }
 
@@ -73,6 +76,18 @@ Given("a tenant {string}", async function (this: PlatformWorld, alias: string) {
     mfaRequired: false,
   });
 });
+
+Given(
+  "a tenant {string} at the address {string}",
+  async function (this: PlatformWorld, alias: string, host: string) {
+    await createTenant(this, {
+      alias,
+      host: interpolate(host, this.values),
+      ownerEmail: mailAddressOf(`${alias}-owner`, this.scenarioId),
+      mfaRequired: false,
+    });
+  },
+);
 
 Given(
   "a tenant {string} with the invited owner {string}",

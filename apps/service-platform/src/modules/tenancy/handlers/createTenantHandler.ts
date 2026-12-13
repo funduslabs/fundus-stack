@@ -12,5 +12,5 @@ export async function createTenantHandler(
   input: CreateTenantRequest,
 ): Promise<OperationResult> {
   const tenant = await createTenant(context, input.body.data.attributes);
-  return createResourceResult({ status: 201, resource: toTenantResource(context, tenant) });
+  return createResourceResult({ status: 201, resource: toTenantResource(tenant) });
 }

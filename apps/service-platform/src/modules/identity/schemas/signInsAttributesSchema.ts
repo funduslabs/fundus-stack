@@ -7,7 +7,7 @@ import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
 export const signInsAttributesSchema = z.object({
   email: z.email().optional(),
   /**
-   * `operator` signs in an operator: only on the base host and only for addresses in `platform.operators`; MFA is always required.
+   * `operator` signs in an operator: only on the operator address and only for addresses in `platform.operators`; MFA is always required.
    *
    * @default "user"
    */

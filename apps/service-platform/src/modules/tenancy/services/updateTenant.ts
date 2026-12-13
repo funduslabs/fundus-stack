@@ -27,7 +27,7 @@ export async function updateTenant(context: RequestContext, input: ChangeTenantI
     work: async (transaction): Promise<Tenant | undefined> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return undefined;
-      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(context, current)) });
+      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(current)) });
       const changes = tenantChangesOf(current, input.document.data.attributes);
       const changed = Object.keys(changes);
       if (changed.length === 0) return current;

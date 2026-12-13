@@ -3,6 +3,7 @@ import type { HarnessTenantInput } from "../interfaces/HarnessTenantInput.ts";
 import type { TenantFixture } from "../interfaces/TenantFixture.ts";
 import type { TestEnvironment } from "../interfaces/TestEnvironment.ts";
 import { testBaseHost } from "../testBaseHost.ts";
+import { rememberTenantHost } from "../../stubs/testTenantIssuers.ts";
 import { harnessOperatorClient } from "./harnessOperatorClient.ts";
 
 /**
@@ -25,6 +26,7 @@ export async function createTenantThroughApi(
         attributes: {
           name: input.alias,
           slug: input.slug,
+          ...(input.host === undefined ? {} : { host: input.host }),
           ownerEmail: input.ownerEmail,
           settings: { security: { mfaRequired: input.mfaRequired } },
         },
@@ -32,5 +34,7 @@ export async function createTenantThroughApi(
     },
     expectedStatus: 201,
   })) as { readonly data: { readonly id: string; readonly attributes: { readonly host: string } } };
-  return { id: created.data.id, alias: input.alias, slug: input.slug, host: created.data.attributes.host };
+  const { host } = created.data.attributes;
+  rememberTenantHost(created.data.id, host);
+  return { id: created.data.id, alias: input.alias, slug: input.slug, host };
 }

@@ -37,7 +37,7 @@ Feature: Tokens from the token endpoint
     And the access token claim "principalType" is "product"
     And the access token claim "client_id" is "notes"
     And the access token claim "tenantId" is "{acme.id}"
-    And the access token claim "iss" is "http://{acme.slug}.platform.test/"
+    And the access token claim "iss" is "http://{acme.host}/"
     And the response matches the documented schema
     And I remember the response value "/access_token" as "credential"
     Given "notes" uses the bearer token "{credential}"
@@ -178,7 +178,7 @@ Feature: Tokens from the token endpoint
     And the response value "/scope" is "openid profile email"
     And the response value "/access_token" matches "^foat_"
     And the response value "/refresh_token" matches "^fort_"
-    And the ID token claim "iss" is "http://{acme.slug}.platform.test/"
+    And the ID token claim "iss" is "http://{acme.host}/"
     And the ID token claim "sub" is "{alice.id}"
     And the ID token claim "aud" is "{mcp.clientId}"
     And the ID token claim "nonce" is "n-1"
@@ -266,7 +266,7 @@ Feature: Tokens from the token endpoint
   Scenario: A code for a templated resource is exchanged only for that resource
     Given the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
-    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales" to tenant "acme"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/api/notes/mcp/sales" to tenant "acme"
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
@@ -278,7 +278,7 @@ Feature: Tokens from the token endpoint
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """
-      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/support
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.host}/api/notes/mcp/support
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 400
@@ -286,7 +286,7 @@ Feature: Tokens from the token endpoint
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """
-      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.slug}.platform.test/api/notes/mcp/sales
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}&resource=http://{acme.host}/api/notes/mcp/sales
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
@@ -374,7 +374,7 @@ Feature: Tokens from the token endpoint
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"
     And the request body is:
       """
-      grant_type=refresh_token&client_id={mcp.clientId}&refresh_token={mcp.refreshToken}&resource=http://{acme.slug}.platform.test/api/notes/mcp
+      grant_type=refresh_token&client_id={mcp.clientId}&refresh_token={mcp.refreshToken}&resource=http://{acme.host}/api/notes/mcp
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 400

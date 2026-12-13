@@ -26,7 +26,7 @@ Feature: Approve or deny a pending authorization
     And the response redirects to "http://127.0.0.1:7777/callback"
     And the redirect has the parameter "code"
     And the redirect parameter "state" is "s-3"
-    And the redirect parameter "iss" is "http://{acme.slug}.platform.test/"
+    And the redirect parameter "iss" is "http://{acme.host}/"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "authorized_application.created" whose "/data/applicationId" is "{Claude.clientId}"
 

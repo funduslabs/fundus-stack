@@ -1,12 +1,11 @@
 # A production-like install: external PostgreSQL, SpiceDB and Valkey, the
-# operator's Secret, `multi` mode behind an Ingress with TLS, and one
+# operator's Secret, an Ingress with TLS for many tenants, and one
 # product. CI lints it and validates its manifests against the kind
 # cluster's API server (`kubectl apply --dry-run=server`); it is not installed.
 config:
   platform:
-    tenancy:
-      mode: multi
     baseDomain: fundus.example.com
+    operatorAddress: operator.fundus-ops.example.com
     operators:
       - operator@example.com
     spiceDb:
@@ -38,6 +37,8 @@ imagePullSecrets:
 ingress:
   enabled: true
   className: nginx
+  hosts:
+    - "*.fundus.example.com"
   tls:
     enabled: true
     secretName: fundus-tls

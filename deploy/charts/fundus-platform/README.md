@@ -36,13 +36,13 @@ kubectl create secret docker-registry ghcr --docker-server=ghcr.io \
 
 ### Evaluation
 
-Everything in the cluster, with random secrets, one tenant on
+Everything in the cluster, with random secrets, the operators on
 `http://localhost:3000`:
 
 ```bash
 helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <version> \
   --set 'imagePullSecrets[0].name=ghcr' \
-  --set config.platform.baseUrl=http://localhost:3000 \
+  --set config.platform.operatorAddress=localhost:3000 \
   --set 'config.platform.operators[0]=operator@example.com' \
   --set secrets.generate=true \
   --set postgresql.enabled=true --set spicedb.enabled=true \
@@ -81,7 +81,8 @@ imagePullSecrets:
 replicaCount: 3
 config:
   platform:
-    baseUrl: https://fundus.example.com
+    operatorAddress: operator.fundus-ops.example.com
+    baseDomain: fundus.example.com
     operators: [operator@example.com]
     spiceDb:
       url: http://spicedb.authz.svc:8443
@@ -94,6 +95,7 @@ secrets:
 ingress:
   enabled: true
   className: nginx
+  hosts: ["*.fundus.example.com"]
   tls:
     enabled: true
     secretName: fundus-tls
@@ -104,7 +106,7 @@ helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <v
 ```
 
 [`ci/production-values.yaml`](./ci/production-values.yaml) is a fuller
-example (`multi` mode, a product, an SMTP password).
+example (many tenants, a product, an SMTP password).
 
 ## First run
 
@@ -152,14 +154,21 @@ replicas.
 
 ### Tenancy and Ingress
 
-| `config.platform.tenancy.mode` | Needs        | Ingress hosts                     |
-| ------------------------------ | ------------ | --------------------------------- |
-| `single` (default)             | `baseUrl`    | the host of `baseUrl`             |
-| `multi`                        | `baseDomain` | `baseDomain` and `*.<baseDomain>` |
+There is no tenancy mode: one tenant or many is data. Every tenant stores
+its full address, and the platform finds the tenant of a request by its
+`Host` header. The Ingress serves the addresses of the tenants
+(`ingress.hosts`, wildcards allowed, e.g. `*.fundus.example.com`) and the host
+name of the operator address.
 
-Custom domains of tenants are not served yet: the platform answers only
-the base host and `<slug>.<baseDomain>`. With `ingress.tls.enabled`, one TLS Secret (`ingress.tls.secretName`) covers
-every host; in `multi` mode that is a wildcard certificate.
+| Setting                           | Meaning                                                                                                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.platform.operatorAddress` | The domain of the operators, `host` or `host:port`. It belongs to no tenant and is not a subdomain next to them. Without it nothing answers for operators |
+| `config.platform.operators`       | The email addresses of the operators. While the list is empty, the tenant endpoints answer `404` everywhere                                               |
+| `config.platform.baseDomain`      | Only completes the first part an operator enters: `acme` becomes `acme.<baseDomain>`. Optional; an operator can enter the full address instead            |
+| `ingress.hosts`                   | The addresses of the tenants the Ingress serves; required with `ingress.enabled`                                                                          |
+
+Custom domains of tenants are not served yet. With `ingress.tls.enabled`, one TLS Secret (`ingress.tls.secretName`) covers
+every host; for many tenants that is a wildcard certificate.
 
 Event streams (`/api/platform/v1/events`, server-sent events) need
 unbuffered answers and long read timeouts at the Ingress controller, e.g.
@@ -336,9 +345,9 @@ product repository's workflow pulls the chart and the image with
 | `image.pullPolicy`                               | `IfNotPresent`                       |                                                                                                                                |
 | `imagePullSecrets`                               | `[]`                                 | Pull secret for ghcr.io while the image is private                                                                             |
 | `replicaCount`                                   | `2`                                  | Platform replicas                                                                                                              |
-| `config.platform`                                | `tenancy.mode: single`               | The `platform` section, merged over the chart's ([Configuration](#configuration))                                              |
-| `config.platform.baseUrl`                        | `""`                                 | Required in `single` mode                                                                                                      |
-| `config.platform.baseDomain`                     | unset                                | Required in `multi` mode                                                                                                       |
+| `config.platform`                                | `operators: []`                      | The `platform` section, merged over the chart's ([Configuration](#configuration))                                              |
+| `config.platform.operatorAddress`                | unset                                | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress))                         |
+| `config.platform.baseDomain`                     | unset                                | Completes the first part of a tenant's address                                                                                 |
 | `config.sections`                                | `{}`                                 | Further top-level sections of `fundus.config.yaml`                                                                             |
 | `products`                                       | `{}`                                 | Products by slug ([Adding a product](#adding-a-product))                                                                       |
 | `secrets.existingSecret`                         | `""`                                 | Secret with the platform's secrets ([Secrets](#secrets))                                                                       |
@@ -346,7 +355,8 @@ product repository's workflow pulls the chart and the image with
 | `extraEnv`, `extraEnvFrom`                       | `[]`                                 | Extra environment of the platform containers                                                                                   |
 | `extraVolumes`, `extraVolumeMounts`              | `[]`                                 | Extra volumes, e.g. Secrets as files                                                                                           |
 | `service.type`, `service.port`                   | `ClusterIP`, `3000`                  |                                                                                                                                |
-| `ingress.enabled`                                | `false`                              | One Ingress for the tenant origins ([Tenancy and Ingress](#tenancy-and-ingress))                                               |
+| `ingress.enabled`                                | `false`                              | One Ingress for the tenant addresses and the operator address ([Tenancy and Ingress](#tenancy-and-ingress))                    |
+| `ingress.hosts`                                  | `[]`                                 | The addresses of the tenants; wildcards allowed                                                                                |
 | `ingress.className`, `ingress.annotations`       | `""`, `{}`                           |                                                                                                                                |
 | `ingress.tls.enabled`, `ingress.tls.secretName`  | `false`, `""`                        | One TLS Secret for every host                                                                                                  |
 | `metrics.enabled`, `metrics.port`                | `true`, `9464`                       | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                              |

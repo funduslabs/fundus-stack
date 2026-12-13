@@ -11,7 +11,7 @@ Feature: Read a tenant
     And the response matches the documented schema
     And the response has the header "ETag"
     And the response value "/data/attributes/slug" is "{acme.slug}"
-    And the response value "/data/attributes/host" is "{acme.slug}.platform.test"
+    And the response value "/data/attributes/host" is "{acme.host}"
 
   Scenario: Sparse fieldsets keep only the requested attributes
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}?fields[tenants]=name"

@@ -269,9 +269,9 @@ What the verifier checks:
 
 - **Keys only from the configured platform.** The JWKS is read from
   `<platformUrl>/api/platform/v1/auth/oauth/jwks`, never from a URL in the
-  token. `platformUrl` defaults to `issuers.baseUrl`; the platform serves
-  the JWKS only on its base host and tenant hosts, so another address (such
-  as one inside the cluster) must reach it with that host. The keys are
+  token. `platformUrl` is required; the platform serves
+  the JWKS only on its operator address and tenant addresses, so another address (such
+  as one inside the cluster) must reach it with one of them as `Host`. The keys are
   cached for `jwksMaxAgeMs` (default 5 minutes, at most the platform's
   `durations.jwksMaxAge`, so rotated keys overlap the cache, G-0012 §4) and
   then read again, after a failed read at most once a second. An unknown
@@ -279,9 +279,11 @@ What the verifier checks:
   30 seconds). A read that fails or lists no usable RS256 key keeps the
   keys read before; once they are older than `jwksMaxAgeMs` and the JWKS
   cannot be read, every token is `unavailable`.
-- **Issuer:** in `single` mode the origin of `issuers.baseUrl`; in `multi`
-  mode a tenant subdomain of the base host of `issuers.baseUrl`
-  (`https://<tenant>.<base host>/`, same scheme and port).
+- **Issuer:** there is no tenancy mode; every tenant has an address of its
+  own and its issuer is `https://<tenant-host>/`. `iss` must equal what
+  `issuers.issuerOf(tenantId)` returns for the `tenantId` of the token, so
+  the issuer of another tenant, or of a tenant the installation does not
+  have, is `invalid`. When `issuerOf` rejects, the token is `unavailable`.
 - **Audience:** `aud` is required and must be exactly the product slug.
 - **Token:** RS256 with a `kid`, `typ` `JWT`, not expired, at most 60
   seconds between `iat` and `exp` (5 seconds clock tolerance), with `sub`,
@@ -291,7 +293,8 @@ What the verifier checks:
 ```ts
 // at start (Nitro plugin)
 const verifyPlatformJwt = createPlatformJwtVerifier({
-  issuers: { mode: "multi", baseUrl: "https://fundus.example.com" },
+  issuers: { issuerOf: async (tenantId) => (await tenants.read(tenantId))?.issuer },
+  platformUrl: "https://fundus.example.com",
   audience: "gateway",
 });
 // in a route file

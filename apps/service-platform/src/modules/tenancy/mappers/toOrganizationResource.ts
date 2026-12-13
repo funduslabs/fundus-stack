@@ -1,20 +1,18 @@
 import type { JsonApiResource } from "@funduslabs/server";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
-import { tenantHostOf } from "./tenantHostOf.ts";
 
 /**
  * Turns a tenant into its `organizations` resource, the customer's view of
  * it (ADR G-0012 §2.8).
  */
-export function toOrganizationResource(context: RequestContext, tenant: Tenant): JsonApiResource {
+export function toOrganizationResource(tenant: Tenant): JsonApiResource {
   return {
     type: "organizations",
     id: tenant.id,
     attributes: {
       name: tenant.name,
       slug: tenant.slug,
-      host: tenantHostOf(context, tenant),
+      host: tenant.host,
       status: tenant.status,
       defaultLocale: tenant.defaultLocale,
       settings: tenant.settings,
