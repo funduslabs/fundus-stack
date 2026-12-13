@@ -13,7 +13,7 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, FundusErrorCode>> = {
 /**
  * Maps an error answer of the token endpoint to `FundusError`: an OAuth
  * error (RFC 6749 §5.2) by its `error` (`invalid_client`: wrong product
- * secret, `invalid_target`: no license of the product for the tenant),
+ * secret, `invalid_target`: the product is not enabled for the tenant),
  * anything else like any platform error. `Retry-After` goes to
  * `details.retryAfter`.
  */

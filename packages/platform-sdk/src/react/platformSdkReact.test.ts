@@ -8,7 +8,6 @@ import {
   PlatformClientProvider,
   platformQueryKey,
   useApplication,
-  useLicenses,
   usePlatformClient,
   useRoleAssignees,
   useServiceAccountPermissions,
@@ -59,9 +58,6 @@ function answerTo(url: URL): unknown {
     return { data: { type: "users", id: "usr_1", attributes: { displayName: "Ada" } } };
   if (path === "/applications/app_1") {
     return { data: { type: "applications", id: "app_1", attributes: { clientName: "Claude" } } };
-  }
-  if (path === "/licenses") {
-    return { data: [{ type: "licenses", id: "lic_1", attributes: { status: "active", plan: "team" } }] };
   }
   if (path === "/teams/tea_1/relationships/members") return { data: [{ type: "users", id: "usr_1" }] };
   if (path === "/roles/rol_1/relationships/assignees") return { data: [{ type: "users", id: "usr_1" }] };
@@ -141,13 +137,12 @@ describe("@funduslabs/platform-sdk/react", () => {
 
   it("keys every query by the tenant and the principal", async () => {
     const { wrapper, queryClient } = setup();
-    const { result } = renderHook(
-      () => ({ user: useUser("usr_1"), licenses: useLicenses({ filter: { product: ["mcp-gateway"] } }) }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => ({ user: useUser("usr_1"), application: useApplication("app_1") }), {
+      wrapper,
+    });
 
     await waitFor(() =>
-      expect(result.current.user.isSuccess && result.current.licenses.isSuccess).toBe(true),
+      expect(result.current.user.isSuccess && result.current.application.isSuccess).toBe(true),
     );
 
     expect(

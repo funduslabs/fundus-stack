@@ -16,7 +16,7 @@ is [`@funduslabs/api-client`](../api-client/README.md); the types and
 | `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`           |
 | `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`         |
 | `paths`, `components`, `operations`   | The generated OpenAPI types                                                                |
-| `User`, `Team`, `License`, ...        | Domain types of the resources: the `id` and the attributes, flat                           |
+| `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                           |
 | `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                    |
 
 The sub-path `@funduslabs/platform-sdk/react` holds the TanStack Query hooks
@@ -91,7 +91,6 @@ product module or the platform's own screens need them.
 | `teams.members(id)`, `.membersPage(id, input?)`               | `GET /organization/teams/{id}/relationships/members`: direct members            |
 | `serviceAccounts.list`, `.page`, `.get`                       | `GET /organization/service-accounts`, `/service-accounts/{id}`                  |
 | `applications.list`, `.page`, `.get`                          | `GET /organization/applications`, `/applications/{id}` (OAuth clients)          |
-| `licenses.list`, `.page`, `.get`                              | `GET /organization/licenses`, `/licenses/{id}` (ADR G-0012 §12.8)               |
 | `permissions.list`, `.page`, `.get`                           | `GET /organization/permissions`, `/permissions/{id}`                            |
 | `permissions.assignees(id)`, `.assigneesPage(id, input?)`     | `GET /organization/permissions/{id}/relationships/assignees`                    |
 | `roles.list`, `.page`, `.get`, `.assignees`, `.assigneesPage` | `GET /organization/roles`, `/roles/{id}`, `/roles/{id}/relationships/assignees` |
@@ -109,14 +108,6 @@ blank nor hold a comma; anything else is refused (`bad_request`) before
 anything is sent. A next link without a cursor, or a cursor the platform
 already gave, is a malformed answer (`internal`, `502`). `page` and `get`
 take `{ signal }` to abort the request.
-
-```ts
-// A product reads its own license (plan, limits, usage) with its credential
-// and keeps its cache current from the license.* events (ADR G-0012 §12.8).
-for await (const license of platform.licenses.list({ filter: { product: ["mcp-gateway"] } })) {
-  console.log(license.status, license.plan, license.usage?.seats);
-}
-```
 
 **Managing service accounts** (`platform.manage_service_accounts`; roles and
 permissions need `platform.manage_access`, ADR G-0012 §3, §8):
@@ -186,7 +177,7 @@ A JSON:API error document becomes `FundusError` with the `code` and `detail`
 of its first error and the HTTP status; `details.errors` holds every error in
 the shape `@funduslabs/server` writes, `details.retryAfter` the seconds of
 `Retry-After`. OAuth errors of the token endpoint map `invalid_client` to
-`unauthenticated` and `invalid_target` (no license for the tenant) to
+`unauthenticated` and `invalid_target` (the product is not enabled for the tenant) to
 `forbidden`, and keep `Retry-After` too. A platform that cannot be reached
 or answers with a redirect is `unavailable` (`503`); a success answer that is
 not the documented body is `internal` (`502`).
@@ -223,11 +214,11 @@ function UserPicker() {
 | Hook                                                              | Reads                                         |
 | ----------------------------------------------------------------- | --------------------------------------------- |
 | `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch |
-| `useLicenses`, `usePermissions`, `useRoles`                       | The same                                      |
+| `usePermissions`, `useRoles`                                      | The same                                      |
 | `useServiceAccountTokens`                                         | The tokens of a service account, the same     |
 | `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account   |
 | `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
-| `useLicense`, `usePermission`, `useRole`                          | The same                                      |
+| `usePermission`, `useRole`                                        | The same                                      |
 | `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |
 | `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged   |
 | `useWebhookSubscription`                                          | One subscription with its `etag`              |
