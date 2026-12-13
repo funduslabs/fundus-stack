@@ -32,7 +32,7 @@ The platform owns the base schema (`tenant`, `role`, `user`,
 per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the
 assignees of roles that contain it; a product's permissions also need the
-tenant's license (`licensed_<namespace>->principal`). The products'
+product being enabled for the tenant (`enabled_<namespace>->principal`). The products'
 fragments follow the base schema unchanged.
 
 `schemaFragmentProblemOf({ namespace, fragment })` checks a product's

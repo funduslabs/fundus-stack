@@ -20,8 +20,8 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * `user:*` and `service_account:*`). The built-in role `member` has the
  * assignee `user:*`, so every active user holds it. Assigned to a team, a
  * role or permission reaches `team#member`, or with subteams
- * `team#all_members`. A product's permissions hold only while the tenant's
- * license gives access: `licensed_<namespace>` then points to the product,
+ * `team#all_members`. A product's permissions hold only while the product is
+ * enabled for the tenant: `enabled_<namespace>` then points to the product,
  * whose `principal` is every user and service account.
  */
 export function composeSchema(input: SchemaInput): string {
@@ -33,7 +33,7 @@ definition tenant {
   relation member: user | service_account
   relation owner: ${ASSIGNEE_TYPES}
   relation role: role
-${namespaces.map((namespace) => `  relation licensed_${namespace}: product`).join("\n")}
+${namespaces.map((namespace) => `  relation enabled_${namespace}: product`).join("\n")}
 ${permissionNames.map((name) => `  relation assigned_${name}: ${ASSIGNEE_TYPES}`).join("\n")}
 
   /** An active holder of the built-in role owner. */
@@ -93,7 +93,7 @@ definition team {
   permission manage = tenant->platform_manage_teams & tenant->member
 }
 
-/** A product of the installation; principal is every user and service account, reached while a tenant's license points to it. */
+/** A product of the installation; principal is every user and service account, reached while a tenant has it enabled. */
 definition product {
   relation principal: user:* | service_account:*
 }
@@ -107,11 +107,11 @@ function spiceDbNameOf(permission: SchemaPermission): string {
   return permission.id.replaceAll(".", "_");
 }
 
-/** The `tenant` permission of a catalogue permission, gated by the license for product permissions. */
+/** The `tenant` permission of a catalogue permission, gated by the product being enabled for product permissions. */
 function tenantPermissionOf(permission: SchemaPermission): string {
   const name = spiceDbNameOf(permission);
   const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
   return permission.namespace === "platform"
     ? `  permission ${name} = ${held}`
-    : `  permission ${name} = ${held} & licensed_${permission.namespace}->principal`;
+    : `  permission ${name} = ${held} & enabled_${permission.namespace}->principal`;
 }

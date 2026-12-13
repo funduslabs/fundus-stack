@@ -30,15 +30,15 @@ function notebookWith(line: string, replacement: string): string {
 }
 
 describe("composeSchema", () => {
-  it("writes one tenant permission per catalogue permission, license-gated for products", () => {
+  it("writes one tenant permission per catalogue permission, gated by enablement for products", () => {
     const schema = composeSchema({ permissions, products: [{ namespace: "notes", fragment: notebook }] });
     expect(schema).toContain(
       "permission platform_manage_users = (owner + assigned_platform_manage_users + role->grants_platform_manage_users) & member\n",
     );
     expect(schema).toContain(
-      "permission notes_use = (owner + assigned_notes_use + role->grants_notes_use) & member & licensed_notes->principal",
+      "permission notes_use = (owner + assigned_notes_use + role->grants_notes_use) & member & enabled_notes->principal",
     );
-    expect(schema).toContain("relation licensed_notes: product");
+    expect(schema).toContain("relation enabled_notes: product");
     expect(schema).toContain("relation notes_use: user:* | service_account:*");
     expect(schema).toContain("permission grants_notes_use = notes_use & assignee");
   });
@@ -52,7 +52,7 @@ describe("composeSchema", () => {
       ],
     });
     expect(schema.endsWith(`\n\n${notebook}`)).toBe(true);
-    expect(schema).toContain("relation licensed_wiki: product");
+    expect(schema).toContain("relation enabled_wiki: product");
     for (const definition of ["tenant", "role", "user", "service_account", "team", "product"]) {
       expect(schema).toMatch(new RegExp(`definition ${definition} \\{`, "u"));
     }
