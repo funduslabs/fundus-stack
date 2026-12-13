@@ -12,20 +12,21 @@ defineRouteMeta({
   openAPI: {
     operationId: "listProducts",
     tags: ["products"],
-    summary: "List the products offered to the organization",
+    summary: "List the products of the installation",
     description:
-      "Every product configured in fundus.config.yaml is offered to every organization; organizations acquire one with `POST /organization/licenses`.",
+      "Every product configured in fundus.config.yaml with whether it is enabled for the organization. The owner and the admins see all products; everybody else only the products they may use.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
       { $ref: "#/components/parameters/PageBefore" },
       {
-        name: "filter[licensed]",
+        name: "filter[enabled]",
         in: "query",
         schema: {
           type: "boolean",
-          description: "Only products whose license gives access (`trial`, `active`, `cancelled`).",
+          description:
+            "Only products that are enabled for the organization (or, `false`, only those that are not).",
         },
       },
       {
@@ -34,7 +35,7 @@ defineRouteMeta({
         schema: {
           type: "boolean",
           description:
-            "Only licensed products whose `<namespace>.use` the caller holds; what the host loads.",
+            "Only enabled products whose `<namespace>.use` the caller holds (or, `false`, the others); what the host loads.",
         },
       },
       {
@@ -43,7 +44,6 @@ defineRouteMeta({
         schema: { type: "string" },
         description: "Comma-separated, `-` for descending. Fields: `name`.",
       },
-      { name: "include", in: "query", schema: { type: "string" }, description: "Relationships: `license`." },
       { name: "fields[products]", in: "query", schema: { type: "string" } },
     ],
     responses: {
@@ -62,7 +62,7 @@ defineRouteMeta({
   },
 });
 
-/** `GET /organization/products`: List the products offered to the organization. */
+/** `GET /organization/products`: List the products of the installation. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

@@ -3,8 +3,8 @@ import type { RegisteredProduct } from "../../../shared/products/index.ts";
 
 /**
  * The relationships that make every user and service account a
- * `principal` of each known product, which a tenant's license reaches
- * through `licensed_<namespace>`.
+ * `principal` of each known product, which a tenant reaches while it has the product enabled
+ * through `enabled_<namespace>`.
  */
 export function toProductPrincipalUpdates(products: readonly RegisteredProduct[]): RelationshipUpdate[] {
   return products

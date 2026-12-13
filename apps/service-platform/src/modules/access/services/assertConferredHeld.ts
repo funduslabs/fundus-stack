@@ -11,7 +11,7 @@ import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts
  * permission a change confers or touches, and is an owner when it gives
  * or takes the `owner` role: nobody gives more than they have. An owner
  * holds what the owner role confers, products' permissions included
- * whether or not their licenses give access now.
+ * whether or not the products are enabled now.
  */
 export async function assertConferredHeld(
   context: RequestContext,

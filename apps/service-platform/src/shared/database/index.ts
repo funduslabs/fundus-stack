@@ -1,6 +1,6 @@
 /**
  * @file Database access of service-platform: tenant transactions with
- * row-level security, the webhook worker's and license sweeper's
+ * row-level security, the webhook worker's
  * cross-tenant transactions, and
  * the helpers for defining tenant tables.
  */
@@ -14,5 +14,4 @@ export { platformSchema } from "./tables/platformSchema.ts";
 export { tenantIdSetting } from "./tenantIdSetting.ts";
 export { tenantIsolationPolicy } from "./tenantIsolationPolicy.ts";
 export { withTenantTransaction } from "./withTenantTransaction.ts";
-export { withLicenseSweeperTransaction } from "./withLicenseSweeperTransaction.ts";
 export { withWebhookWorkerTransaction } from "./withWebhookWorkerTransaction.ts";

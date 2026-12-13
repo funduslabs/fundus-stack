@@ -90,7 +90,7 @@ Feature: Update, disable or enable a webhook subscription
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
-  Scenario: Event types of a product the organization holds no license of are refused
+  Scenario: Event types of a product that is not enabled for the organization are refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """

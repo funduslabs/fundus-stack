@@ -13,11 +13,8 @@ import { z } from "zod";
  * tenant host, `resource` may be omitted and defaults to that tenant;
  * naming another tenant there is `invalid_target`.
  *
- * Issued only while the tenant holds a license of the product in any
- * status, including `expired` and `suspended`, so the product can still
- * handle the end of a license and the purge of the tenant's data
- * (ADR G-0012 §12). Products cache one credential per tenant until
- * shortly before `exp`.
+ * Issued only while the product is enabled for the tenant. Products cache
+ * one credential per tenant until shortly before `exp`.
  *
  *
  * The OpenAPI component `ClientCredentialsRequest`.

@@ -17,7 +17,6 @@ defineRouteMeta({
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "id", in: "path", required: true, schema: { type: "string" }, description: "Product slug." },
-      { name: "include", in: "query", schema: { type: "string" }, description: "Relationships: `license`." },
       { name: "fields[products]", in: "query", schema: { type: "string" } },
     ],
     responses: {

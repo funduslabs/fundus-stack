@@ -139,7 +139,7 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["origin", "plans"],
+        "required": ["origin"],
         "properties": {
           "origin": {
             "type": "string",
@@ -151,13 +151,6 @@
           "secret": {
             "not": {},
             "description": "Use secretRef: the chart turns it into a reference to an environment variable."
-          },
-          "plans": {
-            "type": "array",
-            "minItems": 1
-          },
-          "defaultPlan": {
-            "type": "string"
           },
           "rateLimits": {
             "type": "object"

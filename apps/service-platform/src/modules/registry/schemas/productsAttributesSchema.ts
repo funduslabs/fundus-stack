@@ -2,7 +2,6 @@ import { z } from "zod";
 import { productCommandSchema } from "./productCommandSchema.ts";
 import { productModuleSchema } from "./productModuleSchema.ts";
 import { productNavigationEntrySchema } from "./productNavigationEntrySchema.ts";
-import { productPlanSchema } from "./productPlanSchema.ts";
 import { productSlotFillSchema } from "./productSlotFillSchema.ts";
 import { localizedTextSchema } from "./localizedTextSchema.ts";
 
@@ -27,21 +26,17 @@ export const productsAttributesSchema = z.object({
    */
   status: z.enum(["available", "incompatible", "unreachable"]).optional(),
   /**
+   * Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  enabled: z.boolean().optional(),
+  /**
    * Declares OAuth protected resource paths in its manifest.
    *
    * Read-only: set by the server, ignored in requests.
    */
   oauthResource: z.boolean().optional(),
-  /**
-   * Read-only: set by the server, ignored in requests.
-   */
-  plans: z.array(productPlanSchema).optional(),
-  /**
-   * Plan id used when an acquisition names none.
-   *
-   * Read-only: set by the server, ignored in requests.
-   */
-  defaultPlan: z.string().optional(),
   /**
    * The name in every language of the manifest; absent until a manifest was read.
    *

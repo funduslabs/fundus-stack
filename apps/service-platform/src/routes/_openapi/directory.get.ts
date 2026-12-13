@@ -429,7 +429,7 @@ defineRouteMeta({
                   effectivePermissions: {
                     $ref: "#/components/schemas/ToMany",
                     description:
-                      "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access.",
+                      "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                     readOnly: true,
                   },
                 },

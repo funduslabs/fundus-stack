@@ -99,7 +99,7 @@
         },
         "operationId": "getProtectedResourceMetadata",
         "summary": "Protected Resource Metadata (RFC 9728)",
-        "description": "Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the MCP gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path (ADR G-0012 §7.6); which paths, e.g. which virtual\nservers, its user may reach is the product's decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata=\"https://<tenant-host>/.well-known/oauth-protected-resource/<path>\"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the organization holds a license for the product.\n",
+        "description": "Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the MCP gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path (ADR G-0012 §7.6); which paths, e.g. which virtual\nservers, its user may reach is the product's decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata=\"https://<tenant-host>/.well-known/oauth-protected-resource/<path>\"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the product is enabled for the organization.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -268,7 +268,7 @@
         },
         "operationId": "decideAuthorization",
         "summary": "Approve or deny a pending authorization",
-        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the license and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
+        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -566,7 +566,7 @@
         },
         "operationId": "authorize",
         "summary": "Start an authorization (code flow with PKCE)",
-        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the organization holds an active license for the\n   product (`trial`, `active` or `cancelled` before `endsAt`) and the\n   user holds `<namespace>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decision`, so this operation emits\nno event.\n",
+        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the product is enabled for the organization and the\n   user holds `<namespace>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decision`, so this operation emits\nno event.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -578,7 +578,7 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "member; with resource also `<namespace>.use` and the product license"
+        "x-fundus-permission": "member; with resource also `<namespace>.use` and the product being enabled"
       }
     },
     "/api/platform/v1/auth/oauth/jwks": {
@@ -796,7 +796,7 @@
             }
           },
           "400": {
-            "description": "RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` for anything but a product) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or holds no license of the product in any status |\n\nFor product credentials, an unknown tenant and a tenant without\nthe product's license are the same `invalid_target`, with the\n`error_description` \"no license of this product for the tenant\".\n",
+            "description": "RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` for anything but a product) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or has not enabled the product |\n\nFor product credentials, an unknown tenant and a tenant that has\nnot enabled the product are the same `invalid_target`, with the\n`error_description` \"this product is not enabled for the tenant\".\n",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -808,10 +808,10 @@
                   "$ref": "#/components/schemas/OAuthError"
                 },
                 "examples": {
-                  "noLicense": {
+                  "notEnabled": {
                     "value": {
                       "error": "invalid_target",
-                      "error_description": "no license of this product for the tenant"
+                      "error_description": "this product is not enabled for the tenant"
                     }
                   }
                 }
@@ -845,7 +845,7 @@
         },
         "operationId": "token",
         "summary": "Exchange a code, refresh a token, or get a product credential",
-        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the license ended or `<namespace>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic` or `client_secret_post`; products use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
+        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<namespace>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic` or `client_secret_post`; products use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3033,182 +3033,6 @@
         "x-fundus-events": ["invitation.resent"]
       }
     },
-    "/api/platform/v1/organization/licenses": {
-      "get": {
-        "tags": ["products"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "filter[product]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "filter[status]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `createdAt`."
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `product`, `acquiredBy`."
-          },
-          {
-            "name": "fields[licenses]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listLicenses",
-        "summary": "List the organization's product licenses",
-        "description": "Products read their plan, limits and usage here with their credential (`filter[product]=<slug>`); the JWT carries no entitlements.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "member, or a product principal for its own product"
-      }
-    },
-    "/api/platform/v1/organization/licenses/{id}": {
-      "get": {
-        "tags": ["products"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `product`, `acquiredBy`."
-          },
-          {
-            "name": "fields[licenses]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "getLicense",
-        "summary": "Get a product license",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "member, or a product principal for its own product"
-      }
-    },
     "/api/platform/v1/organization/permissions": {
       "get": {
         "tags": ["access"],
@@ -3458,11 +3282,11 @@
             "$ref": "#/components/parameters/PageBefore"
           },
           {
-            "name": "filter[licensed]",
+            "name": "filter[enabled]",
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Only products whose license gives access (`trial`, `active`, `cancelled`)."
+              "description": "Only products that are enabled for the organization (or, `false`, only those that are not)."
             }
           },
           {
@@ -3470,7 +3294,7 @@
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Only licensed products whose `<namespace>.use` the caller holds; what the host loads."
+              "description": "Only enabled products whose `<namespace>.use` the caller holds (or, `false`, the others); what the host loads."
             }
           },
           {
@@ -3480,14 +3304,6 @@
               "type": "string"
             },
             "description": "Comma-separated, `-` for descending. Fields: `name`."
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `license`."
           },
           {
             "name": "fields[products]",
@@ -3519,8 +3335,8 @@
           }
         },
         "operationId": "listProducts",
-        "summary": "List the products offered to the organization",
-        "description": "Every product configured in fundus.config.yaml is offered to every organization; organizations acquire one with `POST /organization/licenses`.",
+        "summary": "List the products of the installation",
+        "description": "Every product configured in fundus.config.yaml with whether it is enabled for the organization. The owner and the admins see all products; everybody else only the products they may use.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3557,14 +3373,6 @@
               "type": "string"
             },
             "description": "Product slug."
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `license`."
           },
           {
             "name": "fields[products]",
@@ -4662,7 +4470,7 @@
         },
         "operationId": "addServiceAccountPermissions",
         "summary": "Give permissions to a service account",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5869,7 +5677,7 @@
         },
         "operationId": "addTeamPermissions",
         "summary": "Give permissions to a team",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`). `meta.includeSubteams: true` also gives it to the members of every subteam, at any depth; without it only the team's direct members gain it. Posting a linkage that already exists updates its `meta`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7485,7 +7293,7 @@
         },
         "operationId": "addUserPermissions",
         "summary": "Give permissions to a user",
-        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs a license of the product in any status (409 `product_not_licensed`).",
+        "description": "Adds permissions additively; nothing is ever revoked by another assignment. Needs every permission the permissions confer (403 `permission_not_held`). Giving a product permission needs the product to be enabled for the organization (409 `product_not_enabled`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8432,365 +8240,6 @@
         "x-fundus-events": ["tenant.updated"]
       }
     },
-    "/api/platform/v1/tenants/{id}/licenses": {
-      "get": {
-        "tags": ["operator"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "filter[product]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "filter[status]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "filter[source]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated values match any."
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `createdAt`."
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `product`."
-          },
-          {
-            "name": "fields[licenses]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listTenantLicenses",
-        "summary": "List a tenant's licenses",
-        "description": "An unknown tenant has no licenses (an empty list).",
-        "servers": [
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "operatorSession": []
-          }
-        ],
-        "x-fundus-permission": "operator"
-      },
-      "post": {
-        "tags": ["operator"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "createTenantLicense",
-        "summary": "Give a tenant a license",
-        "description": "Creates a license with `source: operator` for the tenant in the path, for example free of charge or for a fixed term (`endsAt`): a `trial` until `trialEndsAt` when one is given, else `active`. `limits` overrides the plan's. An unknown product or plan, or a date that does not lie in the future, is 422; an unknown tenant 404. 409 `license_exists` if the tenant has one; change it with PATCH instead.",
-        "servers": [
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/LicensesCreateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "operatorSession": []
-          }
-        ],
-        "x-fundus-permission": "operator",
-        "x-fundus-events": ["license.trial_started", "license.activated"]
-      }
-    },
-    "/api/platform/v1/tenants/{id}/licenses/{licenseId}": {
-      "get": {
-        "tags": ["operator"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "licenseId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Relationships: `product`."
-          },
-          {
-            "name": "fields[licenses]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "getTenantLicense",
-        "summary": "Get a tenant's license",
-        "servers": [
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "operatorSession": []
-          }
-        ],
-        "x-fundus-permission": "operator"
-      },
-      "patch": {
-        "tags": ["operator"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "licenseId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/IfMatch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicensesDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "412": {
-            "$ref": "#/components/responses/PreconditionFailed"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "428": {
-            "$ref": "#/components/responses/PreconditionRequired"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "updateTenantLicense",
-        "summary": "Change, suspend or lift the suspension of a license",
-        "description": "`status: suspended` switches access off until an operator lifts it with `status: active` (or `trial` while the trial runs; otherwise 409). `active` also converts a trial, withdraws a cancellation or renews an expired license, and `cancelled` works as for the organization (409 for an expired or suspended license). `pending` and `expired` are not set by hand (422). Operators may also change `plan`, `limits`, `trialEndsAt` and `endsAt` (`license.updated`); dates must lie in the future (422). When a trial or term ends, the platform expires the license (`license.expired`) and, once `dataRetainedUntil` passes, emits `license.data_purge_due`. Every event is also delivered to the tenant.",
-        "servers": [
-          {
-            "url": "https://{operatorHost}",
-            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
-            "variables": {
-              "operatorHost": {
-                "default": "example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/LicensesUpdateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "operatorSession": []
-          }
-        ],
-        "x-fundus-permission": "operator",
-        "x-fundus-events": [
-          "license.activated",
-          "license.plan_changed",
-          "license.cancelled",
-          "license.reactivated",
-          "license.expired",
-          "license.suspended",
-          "license.unsuspended",
-          "license.updated"
-        ]
-      }
-    },
     "/api/platform/v1/tenants/{id}/reset-owner-access": {
       "post": {
         "tags": ["operator"],
@@ -9283,7 +8732,7 @@
         },
         "operationId": "createWebhookSubscription",
         "summary": "Subscribe an endpoint to events",
-        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs a license of it that gives access (422). Events of a product are delivered only while its license gives access, also to `*`.",
+        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -11008,7 +10457,7 @@
       },
       "ClientCredentialsRequest": {
         "type": "object",
-        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the tenant holds a license of the product in any\nstatus, including `expired` and `suspended`, so the product can still\nhandle the end of a license and the purge of the tenant's data\n(ADR G-0012 §12). Products cache one credential per tenant until\nshortly before `exp`.\n",
+        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
         "required": ["grant_type"],
         "properties": {
           "grant_type": {
@@ -11689,331 +11138,6 @@
                 },
                 "e": {
                   "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "Licenses": {
-        "type": "object",
-        "required": ["type", "id", "attributes"],
-        "properties": {
-          "type": {
-            "const": "licenses"
-          },
-          "id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "attributes": {
-            "$ref": "#/components/schemas/LicensesAttributes"
-          },
-          "links": {
-            "type": "object",
-            "properties": {
-              "self": {
-                "type": "string"
-              }
-            }
-          },
-          "relationships": {
-            "type": "object",
-            "properties": {
-              "organization": {
-                "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `organizations` (operators: `tenants`, same id)."
-              },
-              "product": {
-                "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `products`."
-              },
-              "acquiredBy": {
-                "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `users`, `service-accounts`."
-              }
-            }
-          }
-        }
-      },
-      "LicensesAttributes": {
-        "type": "object",
-        "properties": {
-          "plan": {
-            "type": "string",
-            "description": "Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`."
-          },
-          "status": {
-            "type": "string",
-            "enum": ["pending", "trial", "active", "cancelled", "expired", "suspended"],
-            "description": "`trial`, `active` and `cancelled` (until `endsAt`) give access. `suspended` is set and lifted by operators only. `pending` is reserved for an acquisition waiting for an outside step (for example a later payment); v1 never produces it, but clients must accept it."
-          },
-          "source": {
-            "type": "string",
-            "enum": ["self_service", "operator"],
-            "description": "Who created the license.",
-            "readOnly": true
-          },
-          "trialEndsAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End of the trial; the license expires then unless it was made `active`. Set or extended by operators only."
-          },
-          "endsAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only."
-          },
-          "cancelledAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "readOnly": true
-          },
-          "expiredAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "readOnly": true
-          },
-          "dataRetainedUntil": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Set on expiry (`licensing.dataRetentionDays`). Afterwards `license.data_purge_due` is emitted and products may delete the organization's data.",
-            "readOnly": true
-          },
-          "limits": {
-            "type": "object",
-            "description": "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific.",
-            "properties": {
-              "seats": {
-                "type": ["integer", "null"],
-                "minimum": 0,
-                "description": "Null: no seat limit."
-              }
-            },
-            "additionalProperties": {
-              "type": ["integer", "string", "boolean", "null"]
-            }
-          },
-          "usage": {
-            "type": "object",
-            "properties": {
-              "seats": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "Distinct active users who hold the product's `<namespace>.use`, directly, through a role or through a team."
-              }
-            },
-            "readOnly": true
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "readOnly": true
-          },
-          "updatedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "readOnly": true
-          }
-        }
-      },
-      "LicensesCreateDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "object",
-            "required": ["type", "relationships"],
-            "properties": {
-              "type": {
-                "const": "licenses"
-              },
-              "attributes": {
-                "type": "object",
-                "properties": {
-                  "plan": {
-                    "type": "string",
-                    "description": "Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`."
-                  },
-                  "trialEndsAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "End of the trial; the license expires then unless it was made `active`. Set or extended by operators only."
-                  },
-                  "endsAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only."
-                  },
-                  "limits": {
-                    "type": "object",
-                    "description": "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific.",
-                    "properties": {
-                      "seats": {
-                        "type": ["integer", "null"],
-                        "minimum": 0,
-                        "description": "Null: no seat limit."
-                      }
-                    },
-                    "additionalProperties": {
-                      "type": ["integer", "string", "boolean", "null"]
-                    }
-                  }
-                }
-              },
-              "relationships": {
-                "type": "object",
-                "required": ["product"],
-                "properties": {
-                  "product": {
-                    "$ref": "#/components/schemas/ToOne"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "LicensesDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/Licenses"
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      },
-      "LicensesListDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Licenses"
-            }
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "links": {
-            "$ref": "#/components/schemas/ListLinks"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ListMeta"
-          }
-        }
-      },
-      "LicensesUpdateDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "object",
-            "required": ["type", "id", "attributes"],
-            "properties": {
-              "type": {
-                "const": "licenses"
-              },
-              "id": {
-                "$ref": "#/components/schemas/Id"
-              },
-              "attributes": {
-                "type": "object",
-                "properties": {
-                  "plan": {
-                    "type": "string",
-                    "description": "Plan id from the product's `plans`. Omitted on acquisition: the product's `defaultPlan`."
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": ["pending", "trial", "active", "cancelled", "expired", "suspended"],
-                    "description": "`trial`, `active` and `cancelled` (until `endsAt`) give access. `suspended` is set and lifted by operators only. `pending` is reserved for an acquisition waiting for an outside step (for example a later payment); v1 never produces it, but clients must accept it."
-                  },
-                  "trialEndsAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "End of the trial; the license expires then unless it was made `active`. Set or extended by operators only."
-                  },
-                  "endsAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "When access ends: set by cancelling a trial or by an operator for a fixed term. Null: open-ended. Written by operators only."
-                  },
-                  "limits": {
-                    "type": "object",
-                    "description": "The plan's limits, or an operator's override (written by operators only). Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific.",
-                    "properties": {
-                      "seats": {
-                        "type": ["integer", "null"],
-                        "minimum": 0,
-                        "description": "Null: no seat limit."
-                      }
-                    },
-                    "additionalProperties": {
-                      "type": ["integer", "string", "boolean", "null"]
-                    }
-                  }
                 }
               }
             }
@@ -12839,39 +11963,6 @@
           }
         }
       },
-      "ProductPlan": {
-        "type": "object",
-        "required": ["id", "name"],
-        "description": "A plan from fundus.config.yaml. Configuration data only: no prices.",
-        "properties": {
-          "id": {
-            "type": "string",
-            "examples": ["team"]
-          },
-          "name": {
-            "type": "string"
-          },
-          "trialDays": {
-            "type": ["integer", "null"],
-            "minimum": 1,
-            "description": "Days of the first trial; null: no trial."
-          },
-          "limits": {
-            "type": "object",
-            "description": "Plan limits, reported and not enforced by the platform. `seats` counts distinct users who hold the product's `<namespace>.use`; other keys are product-specific.",
-            "properties": {
-              "seats": {
-                "type": ["integer", "null"],
-                "minimum": 0,
-                "description": "Null: no seat limit."
-              }
-            },
-            "additionalProperties": {
-              "type": ["integer", "string", "boolean", "null"]
-            }
-          }
-        }
-      },
       "ProductSlotFill": {
         "type": "object",
         "required": ["slot", "expose", "order"],
@@ -12914,15 +12005,6 @@
                 "type": "string"
               }
             }
-          },
-          "relationships": {
-            "type": "object",
-            "properties": {
-              "license": {
-                "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `licenses`."
-              }
-            }
           }
         }
       },
@@ -12951,16 +12033,9 @@
             "description": "Declares OAuth protected resource paths in its manifest.",
             "readOnly": true
           },
-          "plans": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductPlan"
-            },
-            "readOnly": true
-          },
-          "defaultPlan": {
-            "type": "string",
-            "description": "Plan id used when an acquisition names none.",
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.",
             "readOnly": true
           },
           "localizedName": {
@@ -12969,7 +12044,7 @@
             "readOnly": true
           },
           "module": {
-            "description": "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product whose license gives access and whose `<namespace>.use` the caller holds; `null` otherwise and in products included with licenses.",
+            "description": "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ProductModule"
@@ -13012,12 +12087,6 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Products"
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
           }
         }
       },
@@ -13031,32 +12100,11 @@
               "$ref": "#/components/schemas/Products"
             }
           },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
           "links": {
             "$ref": "#/components/schemas/ListLinks"
           },
           "meta": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ListMeta"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "salesEmail": {
-                    "type": "string",
-                    "format": "email",
-                    "description": "Where organizations ask for a license or a change of one (`licensing.salesEmail` of fundus.config.yaml); absent when not configured.",
-                    "examples": ["sales@example.com"]
-                  }
-                }
-              }
-            ]
+            "$ref": "#/components/schemas/ListMeta"
           }
         }
       },
@@ -13553,7 +12601,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }
@@ -14684,7 +13732,7 @@
               },
               "effectivePermissions": {
                 "$ref": "#/components/schemas/ToMany",
-                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while its license gives access.",
+                "description": "Links to `permissions`; read-only. Every permission the principal holds, evaluated in SpiceDB: given directly, through roles (including `member`), and through teams and, where `includeSubteams` is set, their parent teams. A product's permissions count only while the product is enabled for the tenant.",
                 "readOnly": true
               }
             }

@@ -5,8 +5,8 @@ import type { PlatformPermissionDefinition } from "./interfaces/PlatformPermissi
  * the permission catalogue. Each is a tenant-wide boolean right and a
  * permission of the SpiceDB `tenant` definition (`platform.manage_users` is
  * `tenant#platform_manage_users`). Built-in roles: `owner` and `admin`
- * hold all, `member` the ones marked `member`. Licenses have no permission:
- * only operators give, change and end them.
+ * hold all, `member` the ones marked `member`. Enabling products has no permission:
+ * only operators enable and disable them.
  */
 export const platformPermissions = [
   {

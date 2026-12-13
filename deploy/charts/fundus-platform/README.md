@@ -265,7 +265,7 @@ existing Secret lacks a key, instead of generating a replacement.
 ## Adding a product
 
 A product is an entry under `products`, keyed by its slug (ADR G-0011 §3.4,
-ADR G-0012 §12). Secrets come from Secrets by `secretRef`; the chart turns
+ADR G-0012 §12.3). Every product listed is installed and, on a platform without operators, enabled for the tenant at each start. Secrets come from Secrets by `secretRef`; the chart turns
 them into variables `FUNDUS_PRODUCT_<SLUG>_SECRET` and
 `FUNDUS_PRODUCT_<SLUG>_WEBHOOK_<n>_SECRET` and references to them.
 
@@ -274,14 +274,9 @@ products:
   example:
     origin: http://fundus-fundus-example:3000
     secretRef: { name: example-platform-credentials, key: client-secret }
-    plans:
-      - id: team
-        name: Team
-        trialDays: 30
-        limits: { seats: 25 }
     webhooks:
       - url: http://fundus-fundus-example:3000/webhooks/platform
-        eventTypes: ["user.deleted", "license.*"]
+        eventTypes: ["user.deleted", "product.*"]
         # whsec_<base64 of at least 24 bytes>
         secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```
@@ -314,7 +309,6 @@ fundus-platform:
     example:
       origin: http://fundus-fundus-example:3000 # the product's Service in the release fundus
       secretRef: { name: example-platform-credentials, key: client-secret }
-      plans: [{ id: team, name: Team }]
   config:
     sections:
       products:

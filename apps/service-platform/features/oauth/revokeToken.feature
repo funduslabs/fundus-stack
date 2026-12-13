@@ -59,7 +59,7 @@ Feature: Revoke an access or refresh token
     Then the response status is 200
 
   Scenario: Product credentials cannot be revoked
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
     And the request body is:
       """

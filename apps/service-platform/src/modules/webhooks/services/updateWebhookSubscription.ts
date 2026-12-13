@@ -11,7 +11,7 @@ import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { toWebhookSubscriptionResource } from "../mappers/toWebhookSubscriptionResource.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
-import { assertLicensedEventTypes } from "./assertLicensedEventTypes.ts";
+import { assertEnabledEventTypes } from "./assertEnabledEventTypes.ts";
 import { assertWebhookTarget } from "./assertWebhookTarget.ts";
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
@@ -33,7 +33,7 @@ export async function updateWebhookSubscription(
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.subscriptionId });
   if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
   assertWebhookTarget(context, attributes);
-  await assertLicensedEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });
+  await assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });
   const change = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<SubscriptionChange> => {

@@ -2,7 +2,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { signPlatformJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
-import { readTenantLicense } from "../../registry/index.ts";
+import { isProductEnabled } from "../../registry/index.ts";
 import { findTenantById } from "../../tenancy/index.ts";
 import type { IssueTokenInput } from "../interfaces/IssueTokenInput.ts";
 import type { ProductCredentialToken } from "../interfaces/ProductCredentialToken.ts";
@@ -22,7 +22,7 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * (`401` `invalid_client` otherwise) and names the tenant in `resource`
  * (on a tenant host it defaults to that tenant, another one is
  * `invalid_target`; the operator address needs it). The tenant must exist and
- * hold a license of the product in any status, else `invalid_target`. The
+ * have the product enabled, else `invalid_target`. The
  * credential is a JWT with `aud: platform`, `sub: product:<slug>`, the
  * tenant and `client_id`, valid five minutes. A suspended tenant is
  * `invalid_target` too.
@@ -48,10 +48,10 @@ export async function issueProductCredential(
   const tenantId = named ?? context.tenant?.id;
   if (tenantId === undefined) throw oauthError("invalid_request", "resource must name the tenant here.");
   const tenant = await findTenantById(context, { tenantId });
-  const license =
-    tenant === undefined ? undefined : await readTenantLicense(context, { tenantId, product: product.slug });
-  if (tenant?.status !== "active" || license === undefined) {
-    throw oauthError("invalid_target", "no license of this product for the tenant");
+  const enabled =
+    tenant !== undefined && (await isProductEnabled(context, { tenantId, product: product.slug }));
+  if (tenant?.status !== "active" || !enabled) {
+    throw oauthError("invalid_target", "this product is not enabled for the tenant");
   }
   const jwt = await signPlatformJwt(context, {
     claims: {

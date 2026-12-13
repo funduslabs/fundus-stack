@@ -7,8 +7,8 @@ import { subjectOf } from "./subjectOf.ts";
 /**
  * Which of several permissions of the catalogue, by id, the request's
  * principal holds in the request's tenant, in one SpiceDB bulk check
- * (`notes.edit` is `tenant#notes_edit`, true only while the license gives
- * access). A principal without a subject in the tenant holds none.
+ * (`notes.edit` is `tenant#notes_edit`, true only while the product is
+ * enabled). A principal without a subject in the tenant holds none.
  */
 export async function heldPermissionIds(
   context: RequestContext,

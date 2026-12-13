@@ -8,7 +8,7 @@ Feature: Signing keys of platform JWTs
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
 
   Scenario: The JWKS is public and cacheable on every host
     When I send GET "/api/platform/v1/auth/oauth/jwks" to tenant "acme"

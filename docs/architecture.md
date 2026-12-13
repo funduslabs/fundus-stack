@@ -142,8 +142,8 @@ from `@funduslabs/config` and reads only its own section.
   `/mcp/{virtualServer}`, ADR 0011) and plugin slots; unknown members are
   rejected. The platform's registry fetches and validates it (an event
   prefix stays with the product listed first); the browser never does.
-- After login the host loads only the products whose license gives the tenant
-  access and whose `<namespace>.use` the user holds, registers their remotes,
+- After login the host loads only the products that are enabled for the tenant
+  and whose `<namespace>.use` the user holds, registers their remotes,
   loads their `./routes`, builds the route tree and starts the router. It
   reads them from `GET /organization/products?filter[usable]=true`, which
   gives each such product its remote (`fundus_<namespace>` and the entry
@@ -188,9 +188,13 @@ from `@funduslabs/config` and reads only its own section.
   tenants at the operator address; there is no sign-up.
 - Each tenant has its own origin (`acme.<base-domain>`); the platform resolves
   the tenant from the `Host` header.
-- Only operators give, change and end product licenses; tenants never
-  acquire or cancel one themselves. Tenant admins decide who uses a licensed
-  product through its `<namespace>.use` permission (ADR G-0012 §6.6).
+- A product is either enabled for a tenant or not, without plans, trials,
+  limits or end dates (`registry_enabled_product`). A platform without
+  operators enables every installed product for every tenant at each start;
+  a product that is not enabled answers `404` and none of its permissions is
+  granted (the SpiceDB relation `tenant#enabled_<namespace>`). Tenants never
+  enable or disable a product themselves. Tenant admins decide who uses an
+  enabled product through its `<namespace>.use` permission (ADR G-0012 §6.6).
 
 ## Identity and requests
 
@@ -269,11 +273,10 @@ Every product MUST:
   subscribers.
 - Products subscribe to the platform in `fundus.config.yaml`
   (`platform.products[].webhooks`: URL, event types with wildcards, secret by
-  reference), for example to `user.deleted` (pseudonymise the user),
-  `license.expired` (stop background work) and `license.data_purge_due`
-  (delete the tenant's data). A product receives the events of tenants that
-  hold its license, while it may still keep their data, and the `license.*`
-  events of its own license only.
+  reference), for example to `user.deleted` (pseudonymise the user) and
+  `product.enabled` (the product was enabled for a tenant). A product
+  receives the events of tenants that have it enabled, and the `product.*`
+  events about itself only.
 - **How the platform reaches a product's receiver** (the exception to "only
   reachable through the platform", decided for FUN-37): the platform posts
   directly to the receiver URL on the product's origin from
@@ -283,10 +286,9 @@ Every product MUST:
   `verifyWebhookSignature` (`@funduslabs/events-server`) before it reads the
   body (so a request through the proxy is refused like any unsigned one),
   MUST be idempotent by `webhook-id`, and MUST NOT rely on the order of
-  deliveries: before deleting data on `license.data_purge_due` it checks
-  the current license.
+  deliveries.
 - Platform event types keep their resource names without a prefix
-  (`user.deleted`, `license.expired`); these namespaces are reserved and no
+  (`user.deleted`, `product.enabled`); these namespaces are reserved and no
   product slug may use one (ADR G-0014, amended).
 - Events with an `audience` reach matching browser sessions over SSE through
   Valkey. This channel may lose events; the UI refetches through the API.
@@ -382,8 +384,8 @@ independent of platform changes. It plays the platform as the product sees
 it (ADR G-0012 §4, §5, §6, §12.8): the JWKS, product JWTs with the exact
 claims, the client credentials grant, `/authz/*` on a real SpiceDB with the
 base schema and the product's fragment, `POST /events` recorded for
-assertions, `GET /organization/licenses`, and the proxy for `/api/<slug>/…`
-with its license and permission checks. The real platform image is reserved
+assertions, and the proxy for `/api/<slug>/…` with its checks that the
+product is enabled and of permissions. The real platform image is reserved
 for a product's end-to-end and benchmark runs.
 
 ## Contract tests

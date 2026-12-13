@@ -10,4 +10,6 @@ export interface OutboxRelationshipInput {
   readonly id: string;
   /** The relationship, `type:id#relation@type:id`. */
   readonly relationship: string;
+  /** `touch` writes it, `delete` removes it; `touch` when absent. */
+  readonly operation?: "touch" | "delete";
 }

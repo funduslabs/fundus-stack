@@ -27,7 +27,7 @@ Feature: Take permissions from a team
     Then the response status is 404
 
   Scenario: A permission the caller does not hold cannot be taken
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to the team "platform" in "acme"
     And the request body is:
       """

@@ -27,7 +27,7 @@ Feature: Give permissions to a user
     Then the response status is 201
 
   Scenario: A permission the caller does not hold cannot be given
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "notes.use" } ] }
@@ -47,16 +47,16 @@ Feature: Give permissions to a user
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
-  Scenario: A product permission needs a license of the product
+  Scenario: A product permission needs the product to be enabled
     Given the request body is:
       """
       { "data": [ { "type": "permissions", "id": "notes.use" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 409
-    And the response is the error "product_not_licensed"
+    And the response is the error "product_not_enabled"
     And the response matches the documented schema
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "notes.use" } ] }

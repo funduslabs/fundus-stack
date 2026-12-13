@@ -4,8 +4,8 @@ Feature: Module assets on the tenant origin
   `/_modules/<slug>/<version>/<path>` by fetching
   `<origin>/module/<version>/<path>`: `GET` and `HEAD` only, without
   cookies or credentials, following no redirect, only for the accepted
-  version of an `available` product, only for a session of the tenant whose
-  license gives access and whose user holds `<namespace>.use`, and only
+  version of an `available` product, only for a session of a tenant that has
+  the product enabled (else `404`) and whose user holds `<namespace>.use`, and only
   JavaScript, CSS, JSON, fonts and images, with the media type the platform
   sets. Browsers revalidate them every time, so revoked access is not
   served from a cache.
@@ -14,7 +14,7 @@ Feature: Module assets on the tenant origin
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
     And the organization "acme" has the member "carol"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
   Scenario: A user with the use permission gets a file of the accepted version
@@ -41,11 +41,20 @@ Feature: Module assets on the tenant origin
     And the response is the error "permission_missing"
     And the stub product received no request below "/notes/module/"
 
-  Scenario: An organization without a license is refused
+  Scenario: An organization that does not have the product enabled finds no file
     Given an organization "globex" with the owner "dave"
     When "dave" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "globex"
-    Then the response status is 403
-    And the response is the error "product_not_licensed"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the stub product received no request below "/notes/module/"
+
+  Scenario: A product that is disabled again serves no file, also to the owner
+    Given the product "notes" is not enabled any more for the organization "acme"
+    When "bob" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"
+    Then the response status is 404
+    When "alice" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"
+    Then the response status is 404
+    And the stub product received no request below "/notes/module/"
 
   Scenario: Without a session nothing is served
     When I send GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"

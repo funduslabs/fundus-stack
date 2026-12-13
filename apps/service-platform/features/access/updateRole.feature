@@ -40,7 +40,7 @@ Feature: Update a role
     And the response header "ETag" is "{etag}"
 
   Scenario: A permission the caller does not hold cannot be added
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """

@@ -144,9 +144,9 @@ export const platformConfigSchema = z.object({
     allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
   }),
   /**
-   * The products of the installation (ADR G-0011 §3.4, ADR G-0012 §12):
-   * where each is reached, its credential secret and its plans. Every
-   * product listed is offered to every tenant.
+   * The products of the installation (ADR G-0011 §3.4): where each is
+   * reached and its credential secret. Every product listed is installed;
+   * which tenants have it enabled is data (`Product enablement`).
    */
   products: z
     .array(productConfigSchema)
@@ -160,15 +160,13 @@ export const platformConfigSchema = z.object({
     /** Key ring that encrypts the private signing keys at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
     encryptionKeys: keyRingSchema,
   }),
-  /** Product licenses (ADR G-0012 §12). */
+  /** Removed: products are enabled per tenant, not licensed. */
   licensing: z
-    .object({
-      /** Days a tenant's product data is kept after its license expired (`dataRetainedUntil`). */
-      dataRetentionDays: z.number().int().nonnegative().default(90),
-      /** Where organizations ask for a license or a change of one; the console offers to write to it. Unset: no such offer. */
-      salesEmail: z.email().optional(),
+    .never({
+      error:
+        "platform.licensing is gone: products have no licenses, plans or retention. A product is enabled or not for each tenant; a self-hosted platform enables every installed product at each start.",
     })
-    .prefault({}),
+    .optional(),
   /** Limits of passwordless sign-in. */
   signIn: z
     .object({
@@ -261,8 +259,10 @@ export const platformConfigSchema = z.object({
       webhookPoll: durationSchema.prefault("1s"),
       /** How long the previous secret keeps signing after a rotation. */
       webhookSecretOverlap: durationSchema.prefault("24h"),
-      /** Pause of the license sweeper between two looks for licenses whose trial, term or data retention ended. */
-      licenseSweep: durationSchema.prefault("1m"),
+      /** Removed: nothing expires by itself any more. */
+      licenseSweep: z
+        .never({ error: "platform.durations.licenseSweep is gone: nothing expires by itself any more." })
+        .optional(),
       /** How long deliveries are kept and listed. */
       webhookRetention: durationSchema.prefault("30d"),
       /** Interval of the keep-alive comment on open event streams. */

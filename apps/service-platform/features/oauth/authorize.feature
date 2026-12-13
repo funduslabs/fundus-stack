@@ -105,8 +105,19 @@ Feature: Start an authorization (code flow with PKCE)
     Then the response status is 302
     And the redirect parameter "error" is "login_required"
 
-  Scenario Outline: A product resource needs the license and notes.use (<resource>)
-    Given the organization "acme" has a license for "notes"
+  Scenario Outline: A product that is not enabled is denied, also to the owner (<resource>)
+    When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/<resource>" to tenant "acme"
+    Then the response status is 302
+    And the redirect parameter "error" is "access_denied"
+    And the redirect has no parameter "code"
+
+    Examples:
+      | resource            |
+      | api/notes/mcp       |
+      | api/notes/mcp/sales |
+
+  Scenario Outline: A product resource needs the product enabled and notes.use (<resource>)
+    Given the product "notes" is enabled for the organization "acme"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&resource=http://{acme.host}/<resource>" to tenant "acme"
     Then the response status is 302
     And the response redirects to "http://{acme.host}/consent"

@@ -5,7 +5,7 @@ Feature: Subscribe an endpoint to events
   configuration allows 127.0.0.1, where the webhook receiver runs). The signing secret is
   returned once; every matching event is posted to the endpoint, signed
   with it (Standard Webhooks), and retried while the endpoint fails.
-  Event types of a product need a license of it that gives access.
+  Event types of a product need the product to be enabled for the organization.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -80,7 +80,7 @@ Feature: Subscribe an endpoint to events
     Then the response status is 422
     And the error source pointer is "/data/attributes/eventTypes/1"
 
-  Scenario: Event types of a product the organization holds no license of are refused
+  Scenario: Event types of a product that is not enabled for the organization are refused
     Given the request body is:
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["user.*", "notes.*"] } } }

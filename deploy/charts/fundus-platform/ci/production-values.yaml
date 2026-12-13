@@ -48,15 +48,9 @@ products:
     secretRef:
       name: example-platform-credentials
       key: client-secret
-    plans:
-      - id: team
-        name: Team
-        trialDays: 30
-        limits:
-          seats: 25
     webhooks:
       - url: http://example-fundus-example:3000/webhooks/platform
-        eventTypes: ["user.deleted", "license.*"]
+        eventTypes: ["user.deleted", "product.*"]
         secretRef:
           name: example-platform-credentials
           key: webhook-secret

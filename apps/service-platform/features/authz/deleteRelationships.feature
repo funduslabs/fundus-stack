@@ -7,7 +7,7 @@ Feature: Delete relationships by filter
   Background:
     Given an organization "acme" with the owner "alice"
     And "alice" created the team "platform" in "acme"
-    And the organization "acme" has a license for "notes"
+    And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/json"
     And the request body is:
@@ -28,7 +28,7 @@ Feature: Delete relationships by filter
 
   Scenario: Relationships of another organization stay
     Given an organization "globex" with the owner "gina"
-    And the organization "globex" has a license for "notes"
+    And the product "notes" is enabled for the organization "globex"
     And the product "notes" holds a credential for "globex"
     And the request header "Content-Type" is "application/json"
     And the request body is:

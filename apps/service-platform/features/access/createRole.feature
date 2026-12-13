@@ -27,7 +27,7 @@ Feature: Create a role
     And SpiceDB has the relationship "tenant:{acme.id}#role@role:{role}"
 
   Scenario: A role cannot contain a permission the creator does not hold
-    Given the organization "acme" has a license for "notes"
+    Given the product "notes" is enabled for the organization "acme"
     And the request body is:
       """
       { "data": { "type": "roles", "attributes": { "name": "Buyers" }, "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "notes.use" } ] } } } }

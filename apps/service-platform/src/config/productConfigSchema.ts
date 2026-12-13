@@ -13,9 +13,9 @@ const MIN_SECRET_BYTES = 24;
 
 /**
  * zod schema of one product in `platform.products` of `fundus.config.yaml`
- * (ADR G-0011 §3.4, ADR G-0012 §12.3): its slug, the origin the proxy
+ * (ADR G-0011 §3.4): its slug, the origin the proxy
  * forwards to and its manifest is read from, the secret of its client
- * credentials grant (a reference such as `${env:NAME}`), its plans, the
+ * credentials grant (a reference such as `${env:NAME}`), the
  * proxy's rate limits for it and its webhook subscribers.
  */
 export const productConfigSchema = z
@@ -33,25 +33,12 @@ export const productConfigSchema = z
     origin: z.url(),
     /** Secret of the product's client credentials grant; without it the product gets no credential. */
     secret: z.string().min(1).optional(),
-    /** The plans tenants choose from; configuration data, no prices (ADR G-0004). */
+    /** Removed: a product is enabled or not, without plans, trials or limits. */
     plans: z
-      .array(
-        z.object({
-          /** Plan id, e.g. `team`. */
-          id: z.string().min(1),
-          /** Name shown to tenants. */
-          name: z.string().min(1),
-          /** Days of the first trial; absent or null: no trial. */
-          trialDays: z.number().int().positive().nullable().default(null),
-          /** Reported limits: `seats` and product-specific keys. */
-          limits: z
-            .record(z.string(), z.union([z.number().int(), z.string(), z.boolean(), z.null()]))
-            .default({}),
-        }),
-      )
-      .min(1),
-    /** Plan of an acquisition that names none; the first plan when absent. */
-    defaultPlan: z.string().min(1).optional(),
+      .never({ error: "plans are gone: a product is enabled or not for a tenant, without variants." })
+      .optional(),
+    /** Removed together with the plans. */
+    defaultPlan: z.never({ error: "defaultPlan is gone together with the plans." }).optional(),
     /** Requests the proxy forwards to the product per window (`durations.rateLimitWindow`). */
     rateLimits: z
       .object({
@@ -96,11 +83,6 @@ export const productConfigSchema = z
         "Every webhook URL may appear once.",
       ),
   })
-  .refine(
-    (product) =>
-      product.defaultPlan === undefined || product.plans.some((plan) => plan.id === product.defaultPlan),
-    { message: "defaultPlan must be one of the plans.", path: ["defaultPlan"] },
-  )
   .superRefine((product, refinement) => {
     if (!URL.canParse(product.origin)) return;
     const origin = new URL(product.origin).origin;

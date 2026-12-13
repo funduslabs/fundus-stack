@@ -6,5 +6,4 @@ import { productsSchema } from "./productsSchema.ts";
  */
 export const productsDocumentSchema = z.object({
   data: productsSchema,
-  included: z.array(z.record(z.string(), z.unknown())).optional(),
 });
