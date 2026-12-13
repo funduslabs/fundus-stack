@@ -188,8 +188,7 @@ platform's deliveries to a product's origin) is posted with
 
 ## Receiving webhooks in a product
 
-The platform delivers its events (`user.deleted`, `license.expired`,
-`license.data_purge_due`, …) to the subscribers each product lists in
+The platform delivers its events (`user.deleted`, `product.enabled`, …) to the subscribers each product lists in
 `fundus.config.yaml` (see the service-platform README). A product's receiver
 is a plain route on its own origin, reached by the platform directly, not
 through the proxy, so it carries no platform JWT: the signature is its only
@@ -225,12 +224,9 @@ return new Response(null, { status: 204 });
 - **Scope by `tenantId`.** Every event carries the tenant it belongs to;
   apply it only to that tenant's data.
 - **Expect any order.** Deliveries are retried independently, so an older
-  event can arrive after a newer one (a retried `license.expired` after
-  `license.activated` of a renewal). Before acting on a `license.*` event,
-  stopping background work or deleting data, read the current license from
-  the platform and act only if it still applies; before a purge, also
-  check that `dataRetainedUntil` of the event is that of the current
-  expiry.
+  event can arrive after a newer one. Before acting on an event that
+  changes what a tenant may do, read the current state from the platform and
+  act only if it still applies.
 
 ## Tests
 

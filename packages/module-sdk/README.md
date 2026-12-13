@@ -354,7 +354,7 @@ layoutRoute.addChildren([createModuleRoute({ parentRoute: layoutRoute, routes: r
 - A host provides the shared singleton only when its build imports the root
   entry `@funduslabs/module-sdk`, not only `/host`. Both entries share one
   instance of the SDK's state in the host's build.
-- On sign-out, a change of tenant or principal, and on license or access
+- On sign-out, a change of tenant or principal, and on product or access
   events, the host builds the router, the query cache and every platform
   object again (G-0016 §4.4).
 
