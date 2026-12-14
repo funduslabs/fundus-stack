@@ -9,7 +9,91 @@ const eventAudienceSchema = z.discriminatedUnion("kind", [
 ]);
 
 /** zod schema of `EventEnvelope`: exactly its members. */
-export const eventEnvelopeSchema = z.strictObject({
+export const eventEnvelopeSchema: z.ZodObject<
+  {
+    id: z.ZodString;
+    type: z.ZodString;
+    tenantId: z.ZodString;
+    occurredAt: z.ZodISODateTime;
+    actor: z.ZodDiscriminatedUnion<
+      [
+        z.ZodObject<
+          {
+            type: z.ZodEnum<{
+              user: "user";
+              service_account: "service_account";
+              operator: "operator";
+            }>;
+            id: z.ZodString;
+            act: z.ZodOptional<
+              z.ZodObject<
+                {
+                  sub: z.ZodString;
+                },
+                z.core.$strict
+              >
+            >;
+          },
+          z.core.$strict
+        >,
+        z.ZodObject<
+          {
+            type: z.ZodLiteral<"system">;
+            act: z.ZodOptional<
+              z.ZodObject<
+                {
+                  sub: z.ZodString;
+                },
+                z.core.$strict
+              >
+            >;
+          },
+          z.core.$strict
+        >,
+      ],
+      "type"
+    >;
+    data: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+    audience: z.ZodOptional<
+      z.ZodArray<
+        z.ZodDiscriminatedUnion<
+          [
+            z.ZodObject<
+              {
+                kind: z.ZodLiteral<"user">;
+                id: z.ZodString;
+              },
+              z.core.$strict
+            >,
+            z.ZodObject<
+              {
+                kind: z.ZodLiteral<"team">;
+                id: z.ZodString;
+              },
+              z.core.$strict
+            >,
+            z.ZodObject<
+              {
+                kind: z.ZodLiteral<"tenant">;
+              },
+              z.core.$strict
+            >,
+            z.ZodObject<
+              {
+                kind: z.ZodLiteral<"permission">;
+                resource: z.ZodString;
+                permission: z.ZodString;
+              },
+              z.core.$strict
+            >,
+          ],
+          "kind"
+        >
+      >
+    >;
+  },
+  z.core.$strict
+> = z.strictObject({
   id: z.string().min(1),
   type: z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/u),
   tenantId: z.string().min(1),

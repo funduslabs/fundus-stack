@@ -9,7 +9,44 @@ const actorDelegateSchema = z.strictObject({ sub: z.string().min(1) });
  * zod schema of `Actor`. Refuses any other member, such as a name. A
  * pseudonym is the id of a `user` only, and nobody acts for it (ADR 0015).
  */
-export const actorSchema = z.discriminatedUnion("type", [
+export const actorSchema: z.ZodDiscriminatedUnion<
+  [
+    z.ZodObject<
+      {
+        type: z.ZodEnum<{
+          user: "user";
+          service_account: "service_account";
+          operator: "operator";
+        }>;
+        id: z.ZodString;
+        act: z.ZodOptional<
+          z.ZodObject<
+            {
+              sub: z.ZodString;
+            },
+            z.core.$strict
+          >
+        >;
+      },
+      z.core.$strict
+    >,
+    z.ZodObject<
+      {
+        type: z.ZodLiteral<"system">;
+        act: z.ZodOptional<
+          z.ZodObject<
+            {
+              sub: z.ZodString;
+            },
+            z.core.$strict
+          >
+        >;
+      },
+      z.core.$strict
+    >,
+  ],
+  "type"
+> = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.enum(["user", "service_account", "operator"]),
