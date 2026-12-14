@@ -1,30 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-/**
- * The strict singletons of the module contract (ADR G-0016 §5.1), with the
- * import paths that must resolve to the same instance. No other dependency is
- * shared; everything else is bundled into the remote.
- */
-export const SHARED_SINGLETONS = {
-  react: ["react", "react/jsx-runtime", "react/jsx-dev-runtime"],
-  "react-dom": ["react-dom", "react-dom/client"],
-  "@tanstack/react-router": ["@tanstack/react-router"],
-  "@tanstack/react-query": ["@tanstack/react-query"],
-  "@funduslabs/ui": ["@funduslabs/ui"],
-  "@funduslabs/module-sdk": ["@funduslabs/module-sdk"],
-} as const satisfies Record<string, readonly string[]>;
+import { type ISharedSingletonPackage, SHARED_SINGLETONS } from "@funduslabs/module-sdk/build";
 
-export type SharedSingletonPackage = keyof typeof SHARED_SINGLETONS;
+/** A package shared as a strict singleton, the list of `@funduslabs/module-sdk/build`. */
+export type SharedSingletonPackage = ISharedSingletonPackage;
 
-export const SHARED_SINGLETON_PACKAGES = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
+const SHARED_SINGLETON_PACKAGES = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
 
 interface SharedEntry {
   singleton: true;
   strictVersion: true;
+  version: string;
   requiredVersion: string;
-  import?: false;
-  version?: string;
 }
 
 /**
@@ -50,21 +38,11 @@ export function installedVersion(root: string, packageName: string): string | un
 }
 
 /**
- * Shared configuration of a remote: the host provides every singleton, so the
- * remote never brings a fallback copy (`import: false`). Each `requiredVersion`
- * is `^` the version the remote is built against, so the runtime refuses an
- * older host (ADR G-0016 §5.3). Singletons the remote does not install are
- * left out; the build check fails if a copy still ends up in the remote.
- */
-export function remoteShared(root: string): Record<string, SharedEntry> {
-  return sharedEntries(root, (version) => ({ import: false, requiredVersion: `^${version}` }));
-}
-
-/**
- * Shared configuration of the host: it provides the exact versions it is built
- * with (a platform release pins them, ADR G-0016 §5.2). Every singleton must be
- * installed, except those listed in `optional`, so no remote fails later for
- * a singleton the host forgot to provide.
+ * Shared configuration of the host: it provides the singletons of the module
+ * contract in the exact versions it is built with, and every module requires
+ * `^` the versions it was built against. Every singleton must be installed,
+ * except those listed in `optional`, so no module fails later for a singleton
+ * the host forgot to provide.
  */
 export function hostShared(
   root: string,
@@ -76,19 +54,12 @@ export function hostShared(
   if (missing.length > 0) {
     throw new Error(`The host must provide every shared singleton; not installed: ${missing.join(", ")}.`);
   }
-  return sharedEntries(root, (version) => ({ version, requiredVersion: version }));
-}
-
-function sharedEntries(
-  root: string,
-  entry: (version: string) => Pick<SharedEntry, "import" | "version" | "requiredVersion">,
-): Record<string, SharedEntry> {
   const shared: Record<string, SharedEntry> = {};
   for (const packageName of SHARED_SINGLETON_PACKAGES) {
     const version = installedVersion(root, packageName);
     if (version === undefined) continue;
     for (const request of SHARED_SINGLETONS[packageName]) {
-      shared[request] = { singleton: true, strictVersion: true, ...entry(version) };
+      shared[request] = { singleton: true, strictVersion: true, version, requiredVersion: version };
     }
   }
   return shared;

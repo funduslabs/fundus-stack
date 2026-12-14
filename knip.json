@@ -21,7 +21,7 @@
       "ignore": ["src/openapi/v1.ts"]
     },
     "tooling/build": {
-      "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/remote/src/routes.tsx"]
+      "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
     },
     "tooling/testing": {
       "entry": ["test/steps/**/*.ts"]

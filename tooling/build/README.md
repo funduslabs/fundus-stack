@@ -1,61 +1,16 @@
 # @funduslabs/build
 
-Rsbuild and Module Federation 2.0 presets for the host `app-platform` and
-every product remote `module-<slug>`.
-A development package: it belongs in `devDependencies`, next to `@rsbuild/core`.
+The Rsbuild and Module Federation 2.0 preset of the host `app-platform`. A
+private tooling package, used only inside this repository: modules are built
+with `defineModuleConfig` of `@funduslabs/module-sdk/build`. Its last published version, 0.1.2 with the
+former remote preset `defineRemoteConfig`, stays available on GitHub Packages
+until the modules of other repositories move to `@funduslabs/module-sdk/build`.
 
-| Export                                               | Purpose                                                            |
-| ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `defineRemoteConfig(options, config?)`               | Rsbuild config of a product remote                                 |
-| `defineHostConfig(options?, config?)`                | Rsbuild config of the host                                         |
-| `remoteName`, `productNamespace`, `modulePublicPath` | `fundus_<namespace>`, `<namespace>`, `/_modules/<slug>/<version>/` |
-| `SHARED_SINGLETONS`                                  | The strict singletons and the import paths shared with them        |
-| `HOST_NAME`, `ROUTES_EXPOSE`, `REMOTE_MANIFEST_FILE` | `fundus_platform`, `./routes`, `mf-manifest.json`                  |
-
-## A product remote
-
-```ts
-// apps/module-mcp-gateway/rsbuild.config.ts
-import { defineRemoteConfig } from "@funduslabs/build";
-import { manifest } from "@funduslabs/mcp-gateway-contracts";
-
-export default defineRemoteConfig({
-  slug: manifest.id, // "mcp-gateway"
-  version: manifest.version, // "1.4.0"
-  exposes: { "./ServerTab": "./src/slots/ServerTab.tsx" }, // only what slot fills name
-});
-```
-
-The preset fixes what the module contract requires, and a remote MUST NOT
-override it (G-0016 §3.1):
-
-| Setting      | Value                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Remote name  | `fundus_<namespace>` (`fundus_mcp_gateway`), from the slug; `platform` is reserved                                                    |
-| Exposes      | `./routes` (`./src/routes.ts`, or the `routes` option) and the `exposes` for slot fills                                               |
-| Remote entry | `mf-manifest.json` at the root of `dist/`; no HTML page, entries of `config` are replaced                                             |
-| Public path  | `/_modules/<slug>/<version>/`, where the platform serves the build; the image of the module serves `dist/` below `/module/<version>/` |
-| Shared       | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version          |
-| Types        | No federated type generation: types stop at the module boundary (G-0011 §4.7)                                                         |
-| Dev server   | `server.base` is the public path, `strictPort`, no CORS headers, no HMR or live reload; port 3001 or `port`                           |
-
-`config` is merged into the result (aliases, `source.define`, further
-plugins). The preset applies its fixed settings again in late config hooks
-(`order: "post"`, globally and per environment, so `environments.<name>`
-cannot override them either), and the build fails when
-
-- the final Rspack config has another federation, container or sharing
-  plugin than the preset's, or the preset's plugin runs with other options
-  (for example after a plugin's `registerOptionsTransformer`),
-- an emitted chunk contains a module of a shared singleton, also inside a
-  concatenated module, identified by the `name` of the nearest `package.json`
-  above its real path (a dependency with its own copy of `react`, a linked
-  workspace package); a copy that tree shaking removed does not count, or
-- the emitted `mf-manifest.json` has another name or public path, lacks an
-  expose, or shares something else or in another version.
-
-The remote's dev server has no HMR or live reload: the host's proxy forwards
-plain HTTP only, so reload the page after a change.
+| Export                                | Purpose                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `defineHostConfig(options?, config?)` | Rsbuild config of the host                                         |
+| `HOST_NAME`                           | `fundus_platform`                                                  |
+| `SharedSingletonPackage`              | A package of `SHARED_SINGLETONS` of `@funduslabs/module-sdk/build` |
 
 ## The host
 
@@ -69,13 +24,18 @@ export default defineHostConfig({
 ```
 
 The host is `fundus_platform`. It registers no remotes at build time; after
-login it registers the products the user may use and loads their `./routes`:
+login it registers the modules the user may use and loads them:
 
 ```ts
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 
-registerRemotes([{ name: "fundus_mcp_gateway", entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json" }]);
-const routes = await loadRemote("fundus_mcp_gateway/routes");
+registerRemotes([
+  {
+    name: "fundus_mcp_gateway",
+    entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json",
+  },
+]);
+const routes = await loadRemote("fundus_mcp_gateway/routes"); // ./module from FUN-210 on
 ```
 
 It provides every singleton in the exact version it is built with
@@ -98,22 +58,22 @@ Port 3000 or `port`.
 
 ## Shared singletons
 
-`react` (with `react/jsx-runtime`, `react/jsx-dev-runtime`), `react-dom`
-(with `react-dom/client`), `@tanstack/react-router`, `@tanstack/react-query`,
-`@funduslabs/ui` and `@funduslabs/module-sdk`. The preset shares the ones the
-project has installed and nothing else; everything else is bundled into the
-remote. Versions are read from the nearest `node_modules/<name>/package.json`
-above the project root.
+The host shares the list `SHARED_SINGLETONS` of
+`@funduslabs/module-sdk/build`, the same list every module shares: `react`
+(with `react/jsx-runtime`, `react/jsx-dev-runtime`), `react-dom` (with
+`react-dom/client`), `@tanstack/react-router`, `@tanstack/react-query`,
+`@funduslabs/ui` and `@funduslabs/module-sdk`. Versions are read from the
+nearest `node_modules/<name>/package.json` above the project root.
 
 ## Tests
 
-`pnpm test` builds a sample remote and a sample host from `test/fixtures/`,
-serves them as the platform does and loads the page in jsdom: the remote's
-`./routes` is a `defineRoutes` result of the host's `@funduslabs/module-sdk`,
-its page renders through the host's router with `usePlatform()` and its
-German resources, and a remote built against a newer React than the host
-provides is refused by the Module Federation runtime.
-Further tests build remotes that bundle a singleton (nested and linked) or
-change the shared options and expect the build to fail, one whose copy is
-tree-shaken and expect it to pass, check environment overrides, and start
-both dev servers to check CORS and what the host's proxy forwards.
+`pnpm test` builds a sample module with `defineModuleConfig` and a sample
+host from `test/fixtures/`, serves the host with the module below a proxy
+path, serves the same build of the module on another origin
+(`http://localhost:<port>`) and loads the page in jsdom from both: the host
+loads `./module` through `mf-manifest.json`, checks it with the registry of
+`@funduslabs/module-sdk/host` (the `platform` range the build set included)
+and renders its page through the host's router with `usePlatform()`. A
+module built against a newer React than the host provides is refused by the
+Module Federation runtime. Further tests start the host's dev server and
+check what its proxy forwards.

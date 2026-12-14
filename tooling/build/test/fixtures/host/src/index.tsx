@@ -1,12 +1,12 @@
 import {
   createEventStream,
-  createModuleRoute,
+  createModulePagesRoute,
   createPlatform,
-  isModuleRoutes,
+  createPluginRegistry,
 } from "@funduslabs/module-sdk/host";
 // Module Federation provides only the singletons the host's build imports:
 // the host imports the root entry of the SDK, not only its `/host` entry.
-import "@funduslabs/module-sdk";
+import { platformRoutes } from "@funduslabs/module-sdk";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -20,39 +20,54 @@ import { createRoot } from "react-dom/client";
 
 declare global {
   interface Window {
-    fundusSmoke?: { mounted: true } | { error: string };
+    fundusSmoke?: { mounted: true; platform: string | undefined } | { error: string };
   }
 }
 
+const USER = {
+  principal: { id: "usr_1", type: "user", displayName: "Ada" },
+  tenant: { id: "ten_1", name: "Acme" },
+  permissions: ["sample.use"],
+} as const;
+
 /**
- * Sample of `app-platform`: after login it registers a remote, loads its
- * `./routes`, builds the product's platform object and route, and starts the
- * router, as the host does.
+ * Sample of `app-platform`: it loads the module configuration `./module`
+ * of the entry in `?entry=`, checks it against the platform version in
+ * `?platform=`, mounts the pages of its plugins of `platformRoutes` and starts
+ * the router.
  */
 async function start() {
-  registerRemotes([{ name: "fundus_sample", entry: "/_modules/sample/1.0.0/mf-manifest.json" }]);
-  const remote = await loadRemote<{ default: unknown }>("fundus_sample/routes");
-  // Only a defineRoutes result of the shared module-sdk passes: a copy would fail here.
-  if (!isModuleRoutes(remote?.default)) throw new Error("fundus_sample/routes is not a defineRoutes result.");
+  const query = new URLSearchParams(location.search);
+  registerRemotes([{ name: "fundus_sample", entry: query.get("entry") ?? "" }]);
+  const exposed = await loadRemote<{ default: unknown }>("fundus_sample/module");
   const platform = await createPlatform({
-    principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Acme" },
+    ...USER,
     product: { slug: "sample", version: "1.0.0" },
-    permissions: ["sample.use"],
-    language: "de",
-    translations: remote.default.translations,
-    events: createEventStream({ tenantId: "ten_1" }),
+    language: "en",
+    translations: { en: {}, de: {} },
+    events: createEventStream({ tenantId: USER.tenant.id }),
     toast: () => {},
   });
+  const registry = createPluginRegistry({ platformVersion: query.get("platform") ?? "", context: USER });
+  const registered = await registry.register({
+    module: exposed?.default,
+    slug: "sample",
+    name: "Sample",
+    position: 0,
+    platform,
+  });
+  if (!registered.isOk) throw new Error(registered.error.reason);
+  const pages = await Promise.all(registry.resolve(platformRoutes).map(({ load }) => load?.()));
   const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet });
-  const productRoute = createModuleRoute({ parentRoute: rootRoute, routes: remote.default, platform });
+  const moduleRoute = createModulePagesRoute({ parentRoute: rootRoute, platform, pages });
+  if (!moduleRoute.isOk) throw moduleRoute.error;
   const router = createRouter({
-    routeTree: rootRoute.addChildren([productRoute]),
+    routeTree: rootRoute.addChildren([moduleRoute.value]),
     history: createMemoryHistory({ initialEntries: ["/sample"] }),
     context: { queryClient: new QueryClient() },
   });
   createRoot(document.querySelector("#root")!).render(<RouterProvider router={router} />);
-  window.fundusSmoke = { mounted: true };
+  window.fundusSmoke = { mounted: true, platform: registered.value.platform };
 }
 
 start().catch((error: unknown) => {

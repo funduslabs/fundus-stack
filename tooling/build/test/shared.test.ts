@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { hostShared, installedVersion, remoteShared } from "../src/shared.ts";
+import { hostShared, installedVersion } from "../src/shared.ts";
 
 let workspace: string;
 let project: string;
@@ -34,30 +34,6 @@ describe("shared singletons", () => {
     expect(installedVersion(project, "react")).toBe("19.3.1");
     expect(installedVersion(project, "@tanstack/react-router")).toBe("1.170.0");
     expect(installedVersion(project, "react-dom")).toBeUndefined();
-  });
-
-  it("lets a remote take every installed singleton from the host, at least in the version it was built against", () => {
-    expect(remoteShared(project)).toEqual({
-      react: { import: false, singleton: true, strictVersion: true, requiredVersion: "^19.3.1" },
-      "react/jsx-runtime": {
-        import: false,
-        singleton: true,
-        strictVersion: true,
-        requiredVersion: "^19.3.1",
-      },
-      "react/jsx-dev-runtime": {
-        import: false,
-        singleton: true,
-        strictVersion: true,
-        requiredVersion: "^19.3.1",
-      },
-      "@tanstack/react-router": {
-        import: false,
-        singleton: true,
-        strictVersion: true,
-        requiredVersion: "^1.170.0",
-      },
-    });
   });
 
   it("lets the host provide the exact versions it is built with", () => {

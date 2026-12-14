@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createRsbuild } from "@rsbuild/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { defineHostConfig, defineRemoteConfig } from "../src/index.ts";
+import { defineHostConfig } from "../src/index.ts";
 
 const fixtures = fileURLToPath(new URL("fixtures/", import.meta.url));
 
@@ -15,7 +15,6 @@ interface Received {
 }
 
 let closers: (() => Promise<void>)[] = [];
-let remotePort: number;
 let hostPort: number;
 let upstreamPort: number;
 const received: Received[] = [];
@@ -44,18 +43,6 @@ beforeAll(async () => {
   upstreamPort = address.port;
   closers.push(() => new Promise((resolve) => upstream.close(() => resolve())));
 
-  const remoteRoot = `${fixtures}remote`;
-  const remote = await createRsbuild({
-    cwd: remoteRoot,
-    rsbuildConfig: defineRemoteConfig(
-      { slug: "sample", version: "1.0.0", routes: "./src/routes.tsx", port: 0 },
-      { root: remoteRoot, mode: "development", server: { host: "127.0.0.1" } },
-    ),
-  });
-  const remoteServer = await remote.startDevServer();
-  remotePort = remoteServer.port;
-  closers.push(() => remoteServer.server.close());
-
   const hostRoot = `${fixtures}host`;
   const host = await createRsbuild({
     cwd: hostRoot,
@@ -81,17 +68,6 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const close of closers.toReversed()) await close();
   closers = [];
-});
-
-describe("the remote's dev server", () => {
-  it("serves mf-manifest.json below the public path, without CORS headers", async () => {
-    const response = await fetch(`http://127.0.0.1:${remotePort}/_modules/sample/1.0.0/mf-manifest.json`, {
-      headers: { origin: "https://evil.example" },
-    });
-    expect(response.status).toBe(200);
-    expect(response.headers.get("access-control-allow-origin")).toBeNull();
-    expect(await response.json()).toMatchObject({ metaData: { publicPath: "/_modules/sample/1.0.0/" } });
-  });
 });
 
 describe("the host's dev server", () => {

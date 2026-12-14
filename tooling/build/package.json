@@ -1,43 +1,29 @@
 {
   "name": "@funduslabs/build",
   "version": "0.1.2",
-  "description": "Rsbuild and Module Federation presets for the Fundus host app-platform and the product remotes module-<slug>.",
+  "private": true,
+  "description": "Rsbuild and Module Federation preset of the Fundus host app-platform. Modules are built with @funduslabs/module-sdk/build.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/funduslabs/fundusstack.git",
     "directory": "tooling/build"
   },
-  "files": [
-    "dist"
-  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
-    },
-    "access": "restricted",
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
-    "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "publint": "publint --pack pnpm --strict"
+    "test": "vitest run"
   },
   "dependencies": {
+    "@funduslabs/module-sdk": "workspace:*",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:"
   },
   "devDependencies": {
-    "@funduslabs/module-sdk": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
     "@module-federation/enhanced": "catalog:",
     "@rsbuild/core": "catalog:",
@@ -48,10 +34,8 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
-    "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

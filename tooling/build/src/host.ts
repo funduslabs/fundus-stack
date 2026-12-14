@@ -3,7 +3,7 @@ import type { ProxyConfig, ProxyOptions, RsbuildConfig, RsbuildPlugin, ServerCon
 import { pluginReact } from "@rsbuild/plugin-react";
 
 import { checkFederationBeforeBuild } from "./federation.ts";
-import { HOST_NAME, assertProductSlug } from "./names.ts";
+import { HOST_NAME, assertModuleSlug } from "./names.ts";
 import { type SharedSingletonPackage, hostShared } from "./shared.ts";
 
 export interface HostPresetOptions {
@@ -32,7 +32,7 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
   const { port = 3000, devRemotes = {}, optionalSingletons = [] } = options;
   const root = config.root ?? process.cwd();
   const remotes = Object.entries(devRemotes).map(([slug, target]) => {
-    assertProductSlug(slug);
+    assertModuleSlug(slug);
     return { prefix: `/_modules/${slug}/`, target: new URL(target).origin };
   });
   const fixed = {

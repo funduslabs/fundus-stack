@@ -33,10 +33,10 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@funduslabs/build": "workspace:*",
     "@funduslabs/module-sdk": "workspace:*",
     "@funduslabs/testing": "workspace:*",
     "@funduslabs/tsconfig": "workspace:*",
+    "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",

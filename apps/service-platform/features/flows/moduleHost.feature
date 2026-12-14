@@ -6,7 +6,7 @@ Feature: The host loads the products a user may use
   and builds the route tree once. The layout shows the tenant, the user, a
   product switcher and the navigation of the manifests; products the user
   may not use are never loaded. These scenarios open the host in a browser
-  (jsdom) with a sample remote of `notes` built with `@funduslabs/build`.
+  (jsdom) with a sample remote of `notes` built when the run starts.
 
   Background:
     Given an organization "acme" with the owner "alice"
