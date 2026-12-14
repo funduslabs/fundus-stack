@@ -270,7 +270,8 @@ startup error are stories too.
   teams, roles, service accounts, products, applications,
   webhooks, sign-in and consent. Writes change the lists of their story. A
   remote is not loaded: the sample product `notes` comes from
-  `src/testing/sampleProduct.tsx`, and `legacy` is unavailable.
+  `src/testing/sampleProduct.tsx`, `legacy` is unavailable, and `reports`
+  is not enabled for the organization (only the products overview shows it).
 - **One story per route.** `src/stories.test.tsx` renders each story,
   waits for `parameters.route.heading` and the page's reads, and runs axe;
   it fails for a route of the router without a story (`uncoveredRoutes`). A

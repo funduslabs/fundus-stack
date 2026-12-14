@@ -725,6 +725,23 @@ export const products: Schema<"Products">[] = [
       slotFills: [],
     },
   },
+  {
+    type: "products",
+    id: "reports",
+    attributes: {
+      name: "Reports",
+      description: "Reports on how the organization's agents work.",
+      version: "0.2.0",
+      status: "available",
+      // The one product the organization has not enabled: only the overview of the products shows it.
+      enabled: false,
+      localizedName: { en: "Reports", de: "Berichte" },
+      module: null,
+      navigation: [],
+      commands: [],
+      slotFills: [],
+    },
+  },
 ];
 
 export const applications: Schema<"Applications">[] = [

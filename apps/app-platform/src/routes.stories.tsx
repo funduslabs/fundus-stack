@@ -9,7 +9,7 @@ import { type RouteLoaded, routeLoader, type RouteParameter, RouteStory } from "
  * Every route of the host as a story: the console booted as `startHost`
  * boots it, at `parameters.route.path`, against the in-memory platform API
  * of `src/testing/` (MSW), with the sample product `notes` and the mock
- * products `mcp-gateway` and `connector` loaded and `legacy` unavailable. `stories.test.tsx` renders each one and fails for
+ * products `mcp-gateway` and `connector` loaded, `legacy` unavailable and `reports` not enabled. `stories.test.tsx` renders each one and fails for
  * a route without a story. End-to-end tests open
  * `iframe.html?id=routes--<story>&viewMode=story` and wait for
  * `parameters.route.heading`.
@@ -116,7 +116,22 @@ export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
   { persona: { ...ADMIN, locale: "de" } },
 );
-export const Products = at({ path: "/organization/products", heading: "Products" });
+/** Every product of the installation: `reports` is the one the organization has not enabled. */
+export const Products: Story = {
+  ...at({ path: "/organization/products", heading: "Products" }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const card = async (name: string) => {
+      const element = (await page.findByText(name, { selector: "h2" })).closest<HTMLElement>(
+        "[data-product]",
+      );
+      if (element === null) throw new Error(`No card holds the product ${name}.`);
+      return within(element);
+    };
+    await (await card("Notes")).findByText("Enabled");
+    await (await card("Reports")).findByText("Not enabled");
+  },
+};
 export const Applications = at({ path: "/organization/applications", heading: "Applications" });
 /** An application the command menu opens: its list, searched for its name. */
 export const ApplicationsSearched = at({
