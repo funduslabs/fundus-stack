@@ -1,8 +1,7 @@
 # @funduslabs/ui
 
 The Fundus design system: accessible, presentational React components,
-layouts and the shared login screen that every Fundus product is built with
-(ADR 0007).
+layouts and the shared login screen that every Fundus product is built with.
 
 - **Presentational only:** components render props and report user intent; the
   product owns data, rules and state.
@@ -148,8 +147,8 @@ import { LoginScreen, loginScreenLabels, type LoginStep } from "@funduslabs/ui";
 />;
 ```
 
-The platform signs in without passwords (ADR G-0012). The `LoginScreen` is a
-controlled step machine (ADR 0014):
+The platform signs in without passwords. The `LoginScreen` is a
+controlled step machine:
 the host calls the sign-in API and passes the current `LoginStep` (`email`,
 `email-code`, `mfa`, `mfa-enrollment`, `recovery-codes`); the screen holds
 only its form fields. It enforces the input and display rules every host
@@ -165,7 +164,7 @@ while a rate limit (`Retry-After`) lasts.
 The look is flat and warm: paper-like cream neutrals in light mode, cool
 near-black in dark mode, hairlines instead of shadows, near-square corners,
 ink-black primary actions, orange for what you act on and chalkboard green for
-what you read (ADR 0009).
+what you read.
 Every surface is one of four flat materials. Use the same utilities when
 building product UI:
 
@@ -178,8 +177,7 @@ building product UI:
 
 Cards that introduce a feature, a product or an option cut their top-right
 corner: `notch` utility or `<Card notched>`. Drawings beside them are hairline
-axonometric outlines with one part in the `data` green
-(ADR 0012).
+axonometric outlines with one part in the `data` green.
 
 Only floating panels (menus, popovers, dialogs) cast a shadow. Details:
 `rule-t` / `rule-b` (hairline dividers), `label-caps` (monospaced uppercase
