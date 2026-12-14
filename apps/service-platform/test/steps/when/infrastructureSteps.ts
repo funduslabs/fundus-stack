@@ -6,6 +6,7 @@
 import { findFreePort } from "@funduslabs/testing";
 import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
+import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startService } from "../../support/service/startService.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
@@ -105,10 +106,11 @@ async function startServiceWithOperatorSetup(
   world.replicas.push(service);
   // The first start without operators enables every installed product for every tenant the run created so far.
   await waitForReadiness(service.port, 120_000);
+  await waitForEventBacklog(world, 120_000);
   world.servicePort = service.port;
 }
 
-Given("the service runs without operators", { timeout: 150_000 }, async function (this: PlatformWorld) {
+Given("the service runs without operators", { timeout: 300_000 }, async function (this: PlatformWorld) {
   await startServiceWithOperatorSetup(this, "no-operators");
 });
 

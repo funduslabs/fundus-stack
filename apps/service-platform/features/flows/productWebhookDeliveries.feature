@@ -67,7 +67,7 @@ Feature: Deliver platform events to products
 
   Scenario: A platform without operators enables every installed product at its start and tells each product about itself only
     Given the service runs without operators
-    Then the product "wiki" receives a signed delivery of "product.enabled" whose "/data/productId" is "wiki" within 120 seconds
+    Then the product "wiki" receives a signed delivery of "product.enabled" whose "/data/productId" is "wiki"
     And the product delivery value "/tenantId" is "{acme.id}"
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
     Then the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky" in this order
