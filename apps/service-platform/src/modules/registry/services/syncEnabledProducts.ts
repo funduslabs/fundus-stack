@@ -7,7 +7,7 @@ import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
 
 /** The actor of the events of what the platform enables at its start. */
-const START_ACTOR = { type: "system", id: "platform" } as const;
+const START_ACTOR = { type: "system" } as const;
 
 /** Relationships written to SpiceDB in one call (SpiceDB takes at most 1000 updates). */
 const WRITE_BATCH_SIZE = 1000;

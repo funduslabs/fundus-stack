@@ -8,7 +8,7 @@ import { assignmentEventData } from "./assignmentEventData.ts";
 /**
  * Stores a checked assignment, or changes its `includeSubteams`, writes
  * its SpiceDB relationship (replacing the previous one) through the outbox
- * and emits `role.assigned` or `permission.assigned`. Nothing happens when
+ * and emits `platform.role.assigned` or `platform.permission.assigned`. Nothing happens when
  * the subject already holds it with the same options.
  */
 export async function storeAssignment(_context: RequestContext, input: StoreAssignmentInput): Promise<void> {
@@ -30,7 +30,7 @@ export async function storeAssignment(_context: RequestContext, input: StoreAssi
     ],
   });
   await emitEvent(input.transaction, {
-    type: `${input.kind}.assigned`,
+    type: `platform.${input.kind}.assigned`,
     actor: input.actor,
     data: assignmentEventData(change.assignment),
   });

@@ -78,7 +78,7 @@ defineRouteMeta({
     },
     security: [{ operatorSession: [] }],
     "x-fundus-permission": "operator",
-    "x-fundus-events": ["tenant.owner_access_reset"],
+    "x-fundus-events": ["platform.tenant.owner_access_reset"],
   },
 });
 

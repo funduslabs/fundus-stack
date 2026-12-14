@@ -8,6 +8,6 @@ export { streamEventsHandler } from "./handlers/streamEventsHandler.ts";
 export { publishRealtimeEvent } from "./services/publishRealtimeEvent.ts";
 export { eventsCreateDocumentSchema } from "./schemas/eventsCreateDocumentSchema.ts";
 export { eventsDocumentSchema } from "./schemas/eventsDocumentSchema.ts";
-export { fundusEventSchema } from "./schemas/fundusEventSchema.ts";
+export { eventEnvelopeSchema } from "./schemas/eventEnvelopeSchema.ts";
 export { streamEventsQuerySchema } from "./schemas/streamEventsQuerySchema.ts";
 export { streamEventsResponse200Schema } from "./schemas/streamEventsResponse200Schema.ts";

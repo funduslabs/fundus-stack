@@ -1,4 +1,4 @@
-import { FundusError, type FundusEvent } from "@funduslabs/core";
+import { FundusError, type EventEnvelope } from "@funduslabs/core";
 import { assertEventTypePattern, matchesEventType } from "../eventTypes.ts";
 import type { PlatformEventHandler } from "../interfaces/Platform.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
@@ -18,13 +18,13 @@ export interface CreateEventStreamOptions {
   /** Path of the stream on the tenant origin; `/api/platform/v1/events` by default. */
   readonly url?: string;
   readonly EventSource?: EventSourceConstructor;
-  /** Called when a message is not a `FundusEvent` or a handler throws. */
+  /** Called when a message is not a `EventEnvelope` or a handler throws. */
   readonly onError?: (error: unknown) => void;
 }
 
 /** One connection to the realtime channel, shared by every module of the page. */
 export interface PlatformEventStream {
-  /** Subscribes to one event type or a `<prefix>.*` wildcard; returns the unsubscribe. */
+  /** Subscribes to one event type or a `<slug>.*` wildcard; returns the unsubscribe. */
   subscribe(type: string, handler: PlatformEventHandler): () => void;
   /** Closes the connection and drops every subscription (sign-out, tenant change). */
   close(): void;
@@ -66,7 +66,7 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
       reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
       return;
     }
-    let event: FundusEvent;
+    let event: EventEnvelope;
     try {
       event = parseEvent(message.data);
     } catch (error) {
@@ -130,7 +130,7 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   };
 }
 
-function parseEvent(data: unknown): FundusEvent {
+function parseEvent(data: unknown): EventEnvelope {
   const event: unknown = typeof data === "string" ? JSON.parse(data) : undefined;
   if (
     typeof event !== "object" ||
@@ -139,7 +139,7 @@ function parseEvent(data: unknown): FundusEvent {
     !("type" in event && typeof event.type === "string") ||
     !("tenantId" in event && typeof event.tenantId === "string")
   ) {
-    throw new FundusError("internal", "The realtime channel sent a message that is not a FundusEvent.");
+    throw new FundusError("internal", "The realtime channel sent a message that is not a EventEnvelope.");
   }
-  return event as FundusEvent;
+  return event as EventEnvelope;
 }

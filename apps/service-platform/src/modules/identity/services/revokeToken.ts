@@ -11,7 +11,7 @@ import { holderAllows } from "./holderAllows.ts";
 
 /**
  * Revokes one token of a user or service account at once and emits
- * `token.revoked` (reason `revoked`). A token of someone else, one already
+ * `platform.token.revoked` (reason `revoked`). A token of someone else, one already
  * revoked, and a holder the caller may not manage are `404`.
  */
 export async function revokeToken(context: RequestContext, input: RevokeTokenInput): Promise<void> {
@@ -25,7 +25,7 @@ export async function revokeToken(context: RequestContext, input: RevokeTokenInp
       if (token === undefined) throw notFoundError("The token");
       await updateToken(transaction, { tokenId: token.id, changes: { revokedAt: new Date() } });
       await emitEvent(transaction, {
-        type: "token.revoked",
+        type: "platform.token.revoked",
         actor: principalActorOf(context),
         data: { tokenId: token.id, reason: "revoked" },
       });

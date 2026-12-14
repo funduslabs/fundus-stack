@@ -11,7 +11,7 @@ Feature: Revoke an access or refresh token
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
   Scenario: Revoking the refresh token ends the grant
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "token.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
     And the request body is:
       """
       token={mcp.refreshToken}&token_type_hint=refresh_token&client_id={mcp.clientId}
@@ -19,7 +19,7 @@ Feature: Revoke an access or refresh token
     When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
     Then the response status is 200
     And the response has no body
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/reason" is "revoked"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/reason" is "revoked"
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
 

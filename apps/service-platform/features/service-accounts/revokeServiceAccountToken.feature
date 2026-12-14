@@ -8,10 +8,10 @@ Feature: Revoke a service-account token
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
 
   Scenario: An owner revokes a token and it stops working
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "token.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/tokens/{robot.tokenId}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/tokenId" is "{robot.tokenId}"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/tokenId" is "{robot.tokenId}"
     And the delivery value "/data/reason" is "revoked"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401

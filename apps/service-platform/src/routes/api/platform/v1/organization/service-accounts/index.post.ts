@@ -53,7 +53,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
-    "x-fundus-events": ["service_account.created"],
+    "x-fundus-events": ["platform.service_account.created"],
   },
 });
 

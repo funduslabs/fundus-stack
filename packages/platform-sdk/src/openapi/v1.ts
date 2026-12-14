@@ -131,7 +131,7 @@ export interface paths {
     put?: never;
     /**
      * Approve or deny a pending authorization
-     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
+     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `platform.authorized_application.created` for the first consent of the user to the application or `platform.authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
      */
     post: operations["decideAuthorization"];
     delete?: never;
@@ -362,7 +362,7 @@ export interface paths {
      *
      *     Issuing and rotating tokens emits no event (consents do, at
      *     `/auth/oauth/authorize`); revoking a grant because a code or refresh
-     *     token was reused emits `token.revoked` with `reason: reuse_detected`.
+     *     token was reused emits `platform.token.revoked` with `reason: reuse_detected`.
      */
     post: operations["token"];
     delete?: never;
@@ -480,7 +480,7 @@ export interface paths {
     put?: never;
     /**
      * Enrol an authenticator app during sign-in
-     * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["enrollSignInMfa"];
     delete?: never;
@@ -520,7 +520,7 @@ export interface paths {
     put?: never;
     /**
      * Verify the code from the email
-     * @description Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `platform.sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifySignInEmailCode"];
     delete?: never;
@@ -642,13 +642,13 @@ export interface paths {
     };
     /**
      * Stream realtime events (server-sent events)
-     * @description Delivers events whose audience matches the session. Platform events (`source: fundus-platform`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.
+     * @description Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.
      */
     get: operations["streamEvents"];
     put?: never;
     /**
      * Deliver an event of the calling product
-     * @description How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the source come from that token, never from the body: the event gets `tenantId` from the token and `source: fundus-<slug>`. `type` must be one of the event types of the product's accepted manifest, which all start with its `eventPrefix` (ADR G-0014; it may differ from the namespace). `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
+     * @description How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
      */
     post: operations["publishEvent"];
     delete?: never;
@@ -711,7 +711,7 @@ export interface paths {
     head?: never;
     /**
      * Block or unblock an application
-     * @description Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`application.blocked`); unblocking allows new authorisations but restores nothing (`application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.
+     * @description Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.
      */
     patch: operations["updateApplication"];
     trace?: never;
@@ -903,7 +903,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a role
-     * @description Removes the role and all its assignments (`role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).
+     * @description Removes the role and all its assignments (`platform.role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).
      */
     delete: operations["deleteRole"];
     options?: never;
@@ -975,14 +975,14 @@ export interface paths {
     post?: never;
     /**
      * Delete a service account and revoke its tokens
-     * @description Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`).
+     * @description Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`platform.token.revoked`, reason `service_account_deleted`).
      */
     delete: operations["deleteServiceAccount"];
     options?: never;
     head?: never;
     /**
      * Update, suspend or reactivate a service account
-     * @description `status: suspended` refuses its tokens at once and `active` accepts them again (`service_account.suspended`, `service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).
+     * @description `status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).
      */
     patch: operations["updateServiceAccount"];
     trace?: never;
@@ -1079,7 +1079,7 @@ export interface paths {
     post?: never;
     /**
      * Revoke a service-account token
-     * @description Revokes the token at once (`token.revoked`, reason `revoked`). An unknown or revoked token is 404.
+     * @description Revokes the token at once (`platform.token.revoked`, reason `revoked`). An unknown or revoked token is 404.
      */
     delete: operations["revokeServiceAccountToken"];
     options?: never;
@@ -1145,12 +1145,12 @@ export interface paths {
     put?: never;
     /**
      * Add users or service accounts to a team
-     * @description The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
+     * @description The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `platform.team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
      */
     post: operations["addTeamMembers"];
     /**
      * Remove members from a team
-     * @description Members not in the team are ignored. Emits one `team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
+     * @description Members not in the team are ignored. Emits one `platform.team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.
      */
     delete: operations["removeTeamMembers"];
     options?: never;
@@ -1251,7 +1251,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a user (GDPR erasure)
-     * @description Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
+     * @description Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
      */
     delete: operations["deleteUser"];
     options?: never;
@@ -1481,7 +1481,7 @@ export interface paths {
     post?: never;
     /**
      * Revoke all of a user's sessions
-     * @description Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also "sign out other devices". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `session.revoked` per session.
+     * @description Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also "sign out other devices". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `platform.session.revoked` per session.
      */
     delete: operations["revokeUserSessions"];
     options?: never;
@@ -1545,7 +1545,7 @@ export interface paths {
     post?: never;
     /**
      * Revoke a personal access token
-     * @description Revokes the token at once (`token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.
+     * @description Revokes the token at once (`platform.token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.
      */
     delete: operations["revokeUserToken"];
     options?: never;
@@ -1687,7 +1687,7 @@ export interface paths {
     put?: never;
     /**
      * Subscribe an endpoint to events
-     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
+     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
      */
     post: operations["createWebhookSubscription"];
     delete?: never;
@@ -1716,7 +1716,7 @@ export interface paths {
     head?: never;
     /**
      * Update, disable or enable a subscription
-     * @description Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
+     * @description Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
      */
     patch: operations["updateWebhookSubscription"];
     trace?: never;
@@ -2228,6 +2228,32 @@ export interface components {
         };
       };
     };
+    EventEnvelope: {
+      id: components["schemas"]["Id"];
+      /** @example platform.user.deactivated */
+      type: string;
+      tenantId: components["schemas"]["Id"];
+      actor:
+        | {
+            /** @enum {string} */
+            type: "user" | "service_account" | "operator";
+            id: string;
+            act?: {
+              sub: string;
+            };
+          }
+        | {
+            /** @constant */
+            type: "system";
+            act?: {
+              sub: string;
+            };
+          };
+      occurredAt: components["schemas"]["Timestamp"];
+      /** @description Ids and a short summary; no email addresses or names. */
+      data: Record<string, unknown>;
+      audience?: components["schemas"]["Audience"][];
+    };
     Events: {
       /** @constant */
       type: "events";
@@ -2236,16 +2262,11 @@ export interface components {
       attributes: components["schemas"]["EventsAttributes"];
     };
     EventsAttributes: {
-      /** @example mcp_gateway.virtual_server.created */
+      /** @example mcp-gateway.virtual_server.created */
       type?: string;
-      /**
-       * @description `fundus-<slug>` of the calling product, from the token.
-       * @example fundus-mcp-gateway
-       */
-      readonly source?: string;
       /** @description From the token. */
       readonly tenantId?: components["schemas"]["Id"];
-      actor?: components["schemas"]["FundusEvent"]["actor"];
+      actor?: components["schemas"]["EventEnvelope"]["actor"];
       occurredAt?: components["schemas"]["Timestamp"];
       /** @description Ids and a short summary; no email addresses or names. */
       data?: Record<string, unknown>;
@@ -2259,9 +2280,9 @@ export interface components {
         /** @description The event id from the product's outbox; retries send the same id. */
         id: components["schemas"]["Id"];
         attributes: {
-          /** @example mcp_gateway.virtual_server.created */
+          /** @example mcp-gateway.virtual_server.created */
           type: string;
-          actor: components["schemas"]["FundusEvent"]["actor"];
+          actor: components["schemas"]["EventEnvelope"]["actor"];
           occurredAt: components["schemas"]["Timestamp"];
           data: Record<string, unknown>;
           audience?: components["schemas"]["Audience"][];
@@ -2270,37 +2291,6 @@ export interface components {
     };
     EventsDocument: {
       data: components["schemas"]["Events"];
-    };
-    FundusEvent: {
-      id: components["schemas"]["Id"];
-      /** @example user.deactivated */
-      type: string;
-      /** @example fundus-platform */
-      source: string;
-      tenantId: components["schemas"]["Id"];
-      actor:
-        | {
-            /** @enum {string} */
-            type?: "user" | "service_account" | "product" | "operator" | "system";
-            id?: string;
-            act?: string;
-            /** @constant */
-            pseudonymous?: false;
-          }
-        | {
-            /** @constant */
-            type: "user";
-            id: string;
-            /**
-             * @description `true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015).
-             * @constant
-             */
-            pseudonymous: true;
-          };
-      occurredAt: components["schemas"]["Timestamp"];
-      /** @description Ids and a short summary; no email addresses or names. */
-      data: Record<string, unknown>;
-      audience?: components["schemas"]["Audience"][];
     };
     /** @description Prefixed, globally unique id (createId). */
     Id: string;
@@ -4803,7 +4793,7 @@ export interface operations {
   streamEvents: {
     parameters: {
       query?: {
-        /** @description Comma-separated event types, wildcards allowed (`mcp_gateway.*`). */
+        /** @description Comma-separated event types, wildcards allowed (`mcp-gateway.*`). */
         types?: string;
       };
       header?: never;
@@ -4812,7 +4802,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Event stream; each `data:` line is one FundusEvent. */
+      /** @description Event stream; each `data:` line is one EventEnvelope. */
       200: {
         headers: {
           [name: string]: unknown;

@@ -1,19 +1,19 @@
 Feature: Revoke all of a user's sessions
   Signs a user out everywhere: users do it for their other devices (their
   own current session stays), admins for anyone. Each revoked session
-  emits `session.revoked`.
+  emits `platform.session.revoked`.
 
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
   Scenario: A user signs out its other devices
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "session.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.session.revoked"
     And "bobPhone" has a copy of the cookies of "bob"
     And "bob" signs in to "acme" again
     When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "session.revoked"
+    And the webhook receiver receives a delivery of "platform.session.revoked"
     And the delivery value "/data/reason" is "revoked"
     When "bobPhone" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401

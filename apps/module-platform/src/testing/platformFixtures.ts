@@ -761,7 +761,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     attributes: {
       url: "https://siem.kestrel.example/fundus",
       description: "SIEM",
-      eventTypes: ["notes.*", "user.*"],
+      eventTypes: ["notes.*", "platform.user.*"],
       status: "active",
       disabledReason: null,
       createdAt: CREATED,
@@ -774,7 +774,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
     attributes: {
       url: "https://chat.kestrel.example/hooks/fundus",
       description: "Chat notifications",
-      eventTypes: ["product.*"],
+      eventTypes: ["platform.product.*"],
       status: "disabled",
       disabledReason: "consecutive_failures",
       createdAt: CREATED,
@@ -784,8 +784,13 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   ...(
     [
       ["whs_datalake", "https://ingest.datalake.kestrel.example/events", "Data lake", ["*"]],
-      ["whs_hr", "https://hr.kestrel.example/api/fundus", "HR system", ["user.*", "team.*"]],
-      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["product.*"]],
+      [
+        "whs_hr",
+        "https://hr.kestrel.example/api/fundus",
+        "HR system",
+        ["platform.user.*", "platform.team.*"],
+      ],
+      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["platform.product.*"]],
       ["whs_audit", "https://audit.kestrel.example/collect", "Audit archive", ["*"]],
     ] as const
   ).map(([id, url, description, eventTypes], index): Schema<"WebhookSubscriptions"> => ({
@@ -809,7 +814,7 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
     id: "whd_1",
     attributes: {
       eventId: "evt_1",
-      eventType: "notes.notebook_created",
+      eventType: "notes.notebook.created",
       status: "succeeded",
       attempts: 1,
       responseStatus: 204,
@@ -827,7 +832,7 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
     id: "whd_2",
     attributes: {
       eventId: "evt_2",
-      eventType: "user.deactivated",
+      eventType: "platform.user.deactivated",
       status: "failed",
       attempts: 3,
       responseStatus: 502,
@@ -842,10 +847,10 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
   },
   ...Array.from({ length: 40 }, (_, n): Schema<"WebhookDeliveries"> => {
     const eventTypes = [
-      "notes.notebook_created",
-      "user.created",
-      "user.updated",
-      "team.member_added",
+      "notes.notebook.created",
+      "platform.user.created",
+      "platform.user.updated",
+      "platform.team.member_added",
       "notes.page_edited",
     ];
     const status = n % 13 === 5 ? "failed" : n % 17 === 9 ? "dead" : n === 0 ? "pending" : "succeeded";

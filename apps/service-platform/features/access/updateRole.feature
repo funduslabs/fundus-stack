@@ -13,7 +13,7 @@ Feature: Update a role
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner renames a role and replaces its permissions
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -25,7 +25,7 @@ Feature: Update a role
     And the response value "/data/relationships/permissions/data" is "[{\"type\":\"permissions\",\"id\":\"platform.manage_teams\"}]"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "role.updated"
+    And the webhook receiver receives a delivery of "platform.role.updated"
     And the delivery value "/data/changed" is "[\"name\",\"permissions\"]"
     And SpiceDB has the relationship "role:{Leads.id}#platform_manage_teams@user:*"
 

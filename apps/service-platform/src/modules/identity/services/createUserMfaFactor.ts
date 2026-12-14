@@ -19,7 +19,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Adds a pending authenticator app for the caller and returns its
- * `otpauth://` URI once; `mfa_factor.created`. Only for oneself (`404`
+ * `otpauth://` URI once; `platform.mfa_factor.created`. Only for oneself (`404`
  * otherwise). With an active app the session must be recent (`403`); one
  * pending app at a time (`409`); a blank name is `422`.
  */
@@ -60,7 +60,7 @@ export async function createUserMfaFactor(
         status: "pending",
       });
       await emitEvent(transaction, {
-        type: "mfa_factor.created",
+        type: "platform.mfa_factor.created",
         actor: { type: "user", id: subjectId },
         data: { factorId: factor.id },
       });

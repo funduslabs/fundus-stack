@@ -9,7 +9,7 @@ Feature: Create a service account
     And the organization "acme" has the member "bob"
 
   Scenario: An owner creates a service account owned by a member
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "service_account.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.created"
     And I remember the time in 3600 seconds as "inAnHour"
     And the request body is:
       """
@@ -25,7 +25,7 @@ Feature: Create a service account
     And the response value "/data/relationships/owner/data/id" is "{bob.id}"
     And the response matches the documented schema
     And I remember the response value "/data/id" as "ci"
-    And the webhook receiver receives a delivery of "service_account.created" whose "/data/serviceAccountId" is "{ci}"
+    And the webhook receiver receives a delivery of "platform.service_account.created" whose "/data/serviceAccountId" is "{ci}"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:{ci}"
     And SpiceDB has the relationship "service_account:{ci}#tenant@tenant:{acme.id}"
 

@@ -27,8 +27,8 @@ import { userCreationError } from "./userCreationError.ts";
 
 /**
  * Creates a user of the organization in one atomic step with its direct
- * roles (`role.assigned`) and teams (`team.member_added`), emits
- * `user.created` and, unless `meta.sendWelcomeEmail` is `false`, mails a
+ * roles (`platform.role.assigned`) and teams (`platform.team.member_added`), emits
+ * `platform.user.created` and, unless `meta.sendWelcomeEmail` is `false`, mails a
  * welcome after the commit. Needs `platform.manage_users` (else `404`);
  * roles also need `platform.manage_access` and every permission they
  * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
@@ -69,7 +69,7 @@ export async function createUser(context: RequestContext, input: CreateUserInput
         ),
       });
       await emitEvent(transaction, {
-        type: "user.created",
+        type: "platform.user.created",
         actor: principalActorOf(context),
         data: { userId: user.id },
       });

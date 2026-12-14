@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createEvent, FundusError } from "@funduslabs/core";
+import { FundusError } from "@funduslabs/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient,
@@ -610,16 +610,14 @@ describe("authz", () => {
 });
 
 describe("events", () => {
-  /** An outbox event of tenant `ten_A1`. */
+  /** An outbox event of tenant `ten_A1`, whose actor carries more than the envelope holds. */
   const event: DeliverableEvent = {
-    ...createEvent({
-      type: "mcp_gateway.virtual_server.created",
-      source: "fundus-mcp-gateway",
-      tenantId: "ten_A1",
-      actor: { type: "user", id: "usr_1" },
-      data: { virtualServerId: "vsv_1" },
-    }),
-    actor: { type: "user", id: "usr_1", displayName: "Ada" },
+    id: "evt_1",
+    type: "mcp-gateway.virtual_server.created",
+    tenantId: "ten_A1",
+    occurredAt: "2026-12-01T10:00:00.000Z",
+    actor: { type: "user", id: "usr_1", displayName: "Ada" } as DeliverableEvent["actor"],
+    data: { virtualServerId: "vsv_1" },
   };
 
   it("delivers an event as a JSON:API document", async () => {
@@ -640,7 +638,7 @@ describe("events", () => {
         type: "events",
         id: event.id,
         attributes: {
-          type: "mcp_gateway.virtual_server.created",
+          type: "mcp-gateway.virtual_server.created",
           actor: { type: "user", id: "usr_1" },
           occurredAt: event.occurredAt,
           data: { virtualServerId: "vsv_1" },
@@ -650,12 +648,12 @@ describe("events", () => {
     });
   });
 
-  it("keeps the marker of a pseudonymous actor", async () => {
+  it("sends who acted for the actor", async () => {
     platform.answer(EVENTS, () => ({
       status: 201,
       body: { data: { type: "events", id: event.id, attributes: {} } },
     }));
-    const actor = { type: "user" as const, id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true };
+    const actor = { type: "service_account" as const, id: "sac_1", act: { sub: "usr_1" } };
 
     await productClient().events.publish({ ...event, actor });
 
@@ -1414,14 +1412,12 @@ describe("module fetch", () => {
   it("does not deliver events from the browser", async () => {
     const { client } = moduleClient();
     const event: DeliverableEvent = {
-      ...createEvent({
-        type: "mcp_gateway.virtual_server.created",
-        source: "fundus-mcp-gateway",
-        tenantId: "ten_A1",
-        actor: { type: "user", id: "usr_1" },
-        data: { virtualServerId: "vsv_1" },
-      }),
+      id: "evt_1",
+      type: "mcp-gateway.virtual_server.created",
+      tenantId: "ten_A1",
+      occurredAt: "2026-12-01T10:00:00.000Z",
       actor: { type: "user", id: "usr_1" },
+      data: { virtualServerId: "vsv_1" },
     };
 
     expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");

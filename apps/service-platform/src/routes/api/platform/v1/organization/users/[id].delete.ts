@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "Delete a user (GDPR erasure)",
     description:
-      "Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
+      "Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {
@@ -29,7 +29,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_users",
-    "x-fundus-events": ["user.deleted"],
+    "x-fundus-events": ["platform.user.deleted"],
   },
 });
 

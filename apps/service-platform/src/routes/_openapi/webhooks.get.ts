@@ -18,7 +18,7 @@ defineRouteMeta({
               eventTypes: {
                 type: "array",
                 minItems: 1,
-                items: { type: "string", examples: ["mcp_gateway.*", "user.deactivated"] },
+                items: { type: "string", examples: ["mcp_gateway.*", "platform.user.deactivated"] },
               },
               status: { type: "string", enum: ["active", "disabled"] },
               disabledReason: {
@@ -75,7 +75,7 @@ defineRouteMeta({
                       eventTypes: {
                         type: "array",
                         minItems: 1,
-                        items: { type: "string", examples: ["mcp_gateway.*", "user.deactivated"] },
+                        items: { type: "string", examples: ["mcp_gateway.*", "platform.user.deactivated"] },
                       },
                       status: { type: "string", enum: ["active", "disabled"] },
                     },
@@ -103,7 +103,7 @@ defineRouteMeta({
                       eventTypes: {
                         type: "array",
                         minItems: 1,
-                        items: { type: "string", examples: ["mcp_gateway.*", "user.deactivated"] },
+                        items: { type: "string", examples: ["mcp_gateway.*", "platform.user.deactivated"] },
                       },
                       status: { type: "string", enum: ["active", "disabled"] },
                     },

@@ -9,7 +9,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Signs out: revokes the session of the request and emits
- * `session.revoked` (`operator_session.revoked`). Returns the realm, whose
+ * `platform.session.revoked` (`platform.operator_session.revoked`). Returns the realm, whose
  * cookie the handler clears.
  */
 export async function endCurrentSession(context: RequestContext): Promise<SignInRealm> {

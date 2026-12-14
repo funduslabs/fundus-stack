@@ -21,8 +21,8 @@ import { lockManageableRole } from "./lockManageableRole.ts";
 import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 
 /**
- * Deletes a custom role with all its assignments (`role.unassigned` for
- * each) and SpiceDB relationships, and emits `role.deleted`. Needs
+ * Deletes a custom role with all its assignments (`platform.role.unassigned` for
+ * each) and SpiceDB relationships, and emits `platform.role.deleted`. Needs
  * `platform.manage_access` (else `404`), the current `ETag` (`412`) and
  * every permission of the role (`403` `permission_not_held`); built-in
  * roles are `409` `built_in_role`.
@@ -56,7 +56,7 @@ export async function deleteRole(context: RequestContext, input: DeleteRoleInput
         ],
       });
       await enqueueRelationshipDelete(transaction, { filter: { resourceType: "role", resourceId: role.id } });
-      await emitEvent(transaction, { type: "role.deleted", actor, data: { roleId: role.id } });
+      await emitEvent(transaction, { type: "platform.role.deleted", actor, data: { roleId: role.id } });
     },
   });
   await applyQueuedRelationships(context, { tenantId });

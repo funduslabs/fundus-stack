@@ -11,16 +11,16 @@ Feature: Reset one of a user's authenticator apps
     And I remember the response value "/data/0/id" as "bobFactor"
 
   Scenario: An owner resets a user's authenticator app
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.mfa_reset, session.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.mfa_reset, platform.session.revoked"
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{bobFactor}/reset" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "{bob.id}"
     And the response value "/data/attributes/mfaEnabled" is "false"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "user.mfa_reset"
+    And the webhook receiver receives a delivery of "platform.user.mfa_reset"
     And the delivery value "/data/factorId" is "{bobFactor}"
-    And the webhook receiver receives a delivery of "session.revoked"
+    And the webhook receiver receives a delivery of "platform.session.revoked"
     And the delivery value "/data/reason" is "mfa_reset"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401

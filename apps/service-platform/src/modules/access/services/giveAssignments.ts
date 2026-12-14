@@ -9,7 +9,7 @@ import { storeAssignment } from "./storeAssignment.ts";
  * Gives roles or permissions to a subject, additively, inside the caller's
  * transaction: unknown ones are `422`, the caller must hold everything
  * they confer (`403` `permission_not_held`), and each new assignment emits
- * `role.assigned` or `permission.assigned`. Giving one again with other
+ * `platform.role.assigned` or `platform.permission.assigned`. Giving one again with other
  * `meta` updates it.
  */
 export async function giveAssignments(context: RequestContext, input: ChangeAssignmentsInput): Promise<void> {

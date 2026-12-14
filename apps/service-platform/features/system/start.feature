@@ -54,7 +54,7 @@ Feature: Start against empty infrastructure
     When 1 replicas of the service start on that database at the same time
     Then every replica becomes ready
     And the tenant "acme" has 0 enabled products
-    And the outbox of tenant "acme" holds no "product.enabled" event
+    And the outbox of tenant "acme" holds no "platform.product.enabled" event
 
   Scenario: Replicas without operators that start together enable each product once for a tenant
     Given an empty database
@@ -65,4 +65,4 @@ Feature: Start against empty infrastructure
     When 2 replicas of the service without operators start on that database at the same time
     Then every replica becomes ready
     And the tenant "acme" has 10 enabled products
-    And the outbox of tenant "acme" holds exactly one "product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"
+    And the outbox of tenant "acme" holds exactly one "platform.product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"

@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 
 /**
@@ -6,4 +6,4 @@ import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts"
  * of its state change, e.g. by scheduling webhook deliveries. Must be
  * idempotent: a failed message is worked off again with every consumer.
  */
-export type EventConsumer = (context: ApplicationContext, event: FundusEvent) => Promise<void>;
+export type EventConsumer = (context: ApplicationContext, event: EventEnvelope) => Promise<void>;

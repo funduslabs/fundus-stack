@@ -5,15 +5,15 @@ import { updateToken } from "../repositories/updateToken.ts";
 
 /** The events whose principal loses its tokens, the data member naming it, and the reason. */
 const REMOVALS: Readonly<Record<string, { readonly member: string; readonly reason: string }>> = {
-  "user.deactivated": { member: "userId", reason: "user_deactivated" },
-  "user.deleted": { member: "userId", reason: "user_deleted" },
-  "service_account.deleted": { member: "serviceAccountId", reason: "service_account_deleted" },
+  "platform.user.deactivated": { member: "userId", reason: "user_deactivated" },
+  "platform.user.deleted": { member: "userId", reason: "user_deleted" },
+  "platform.service_account.deleted": { member: "serviceAccountId", reason: "service_account_deleted" },
 };
 
 /**
- * Outbox consumer of `user.deactivated`, `user.deleted` and `service_account.deleted`:
+ * Outbox consumer of `platform.user.deactivated`, `platform.user.deleted` and `platform.service_account.deleted`:
  * revokes every token the user or service account had at that moment and
- * emits `token.revoked` for each. Authentication refuses them already, so
+ * emits `platform.token.revoked` for each. Authentication refuses them already, so
  * this makes the end permanent and visible; tokens of a later reactivation
  * stay.
  */
@@ -32,7 +32,7 @@ export const revokeTokensOfRemovedPrincipal: EventConsumer = async (context, eve
       for (const token of tokens) {
         await updateToken(transaction, { tokenId: token.id, changes: { revokedAt: new Date() } });
         await emitEvent(transaction, {
-          type: "token.revoked",
+          type: "platform.token.revoked",
           actor: event.actor,
           data: { tokenId: token.id, reason: removal.reason },
         });

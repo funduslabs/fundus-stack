@@ -12,7 +12,7 @@ Feature: Update a team
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner renames a team
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -23,7 +23,7 @@ Feature: Update a team
     And the response value "/data/attributes/name" is "Platform team"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "team.updated"
+    And the webhook receiver receives a delivery of "platform.team.updated"
     And the delivery value "/data/changed" is "[\"name\"]"
 
   Scenario: An owner moves a subteam to the top level

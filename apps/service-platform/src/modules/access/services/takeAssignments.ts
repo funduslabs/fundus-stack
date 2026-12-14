@@ -12,7 +12,7 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
  * Takes roles or permissions from a subject inside the caller's
  * transaction; ones it does not hold directly are ignored. The caller must
  * hold everything they confer (`403` `permission_not_held`); each removal
- * emits `role.unassigned` or `permission.unassigned`. What the subject
+ * emits `platform.role.unassigned` or `platform.permission.unassigned`. What the subject
  * holds another way stays. The caller checks that an owner remains.
  */
 export async function takeAssignments(

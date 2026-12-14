@@ -69,7 +69,7 @@ products: {}
 #      key: client-secret
 #    webhooks:
 #      - url: http://example-fundus-example:3000/webhooks/platform
-#        eventTypes: ["user.deleted", "product.*"]
+#        eventTypes: ["platform.user.deleted", "platform.product.*"]
 #        secretRef:
 #          name: example-platform-credentials
 #          key: webhook-secret

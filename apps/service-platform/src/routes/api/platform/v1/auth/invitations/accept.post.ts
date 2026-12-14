@@ -58,7 +58,12 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "public",
-    "x-fundus-events": ["user.created", "session.created", "role.assigned", "team.member_added"],
+    "x-fundus-events": [
+      "platform.user.created",
+      "platform.session.created",
+      "platform.role.assigned",
+      "platform.team.member_added",
+    ],
   },
 });
 

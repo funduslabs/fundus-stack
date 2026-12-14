@@ -10,7 +10,7 @@ import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubsc
 import { retryDelayOf } from "./retryDelayOf.ts";
 
 /** The actor of changes the delivery worker makes. */
-const WORKER_ACTOR = { type: "system", id: "webhook-delivery-worker" } as const;
+const WORKER_ACTOR = { type: "system" } as const;
 
 /**
  * Records an attempt in the delivery's tenant: `succeeded` (and the
@@ -18,7 +18,7 @@ const WORKER_ACTOR = { type: "system", id: "webhook-delivery-worker" } as const;
  * attempt after the backoff, or `dead` after `webhooks.maxAttempts`. A
  * failure counts against the subscription; at `webhooks.disableAfterFailures`
  * in a row it disables itself (`consecutive_failures`) and emits
- * `webhook_subscription.disabled`.
+ * `platform.webhook_subscription.disabled`.
  */
 export async function recordAttemptResult(
   context: ApplicationContext,
@@ -59,7 +59,7 @@ export async function recordAttemptResult(
         changes: { status: "disabled", disabledReason: "consecutive_failures" },
       });
       await emitEvent(transaction, {
-        type: "webhook_subscription.disabled",
+        type: "platform.webhook_subscription.disabled",
         actor: WORKER_ACTOR,
         data: { webhookSubscriptionId: subscriptionId, reason: "consecutive_failures" },
       });

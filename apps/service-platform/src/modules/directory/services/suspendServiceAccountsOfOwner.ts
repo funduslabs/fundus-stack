@@ -9,7 +9,7 @@ import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow
 /**
  * Suspends the active service accounts of a deactivated owner
  * (`settings.serviceAccounts.onOwnerDeactivated: suspend`): ends their
- * tenant membership and emits `service_account.suspended` with the reason
+ * tenant membership and emits `platform.service_account.suspended` with the reason
  * `owner_deactivated`. Accounts changed after the deactivation stay, so a
  * repeated run changes nothing.
  */
@@ -29,7 +29,7 @@ export async function suspendServiceAccountsOfOwner(
           updates: [toServiceAccountMembershipUpdate(suspended)],
         });
         await emitEvent(transaction, {
-          type: "service_account.suspended",
+          type: "platform.service_account.suspended",
           actor: input.actor,
           data: { serviceAccountId: serviceAccount.id, reason: "owner_deactivated" },
         });

@@ -13,7 +13,7 @@ import { userRealmOf } from "./userRealmOf.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
- * Revokes one session of a user at once and emits `session.revoked`. A
+ * Revokes one session of a user at once and emits `platform.session.revoked`. A
  * session of someone else, or one that already ended, is `404`, and so is
  * a user without `user#manage_credentials`. Revoking the caller's own
  * session signs it out (`reason` `signed_out`).
@@ -37,7 +37,7 @@ export async function revokeUserSession(
         throw notFoundError("The session");
       await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: new Date() } });
       await emitEvent(transaction, {
-        type: "session.revoked",
+        type: "platform.session.revoked",
         actor: principalActorOf(context),
         data: { sessionId: session.id, reason: current ? "signed_out" : "revoked" },
       });

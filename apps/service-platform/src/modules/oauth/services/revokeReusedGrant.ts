@@ -5,7 +5,7 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 
 /**
  * Revokes a grant whose code or refresh token was presented a second time,
- * with every token issued from it, and emits `token.revoked` with
+ * with every token issued from it, and emits `platform.token.revoked` with
  * `reason: reuse_detected` (RFC 9700 §4.14).
  */
 export async function revokeReusedGrant(input: ReusedGrantInput): Promise<void> {
@@ -15,7 +15,7 @@ export async function revokeReusedGrant(input: ReusedGrantInput): Promise<void> 
   await revokeTokensOfGrants(transaction, { grantIds: [grant.id], at });
   if (revoked.length === 0) return;
   await emitEvent(transaction, {
-    type: "token.revoked",
+    type: "platform.token.revoked",
     actor: input.actor,
     data: {
       tokenId: input.reusedId,

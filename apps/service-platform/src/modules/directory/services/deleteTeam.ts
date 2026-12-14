@@ -21,7 +21,7 @@ import { teamRefusalError } from "./teamRefusalError.ts";
 
 /**
  * Deletes a team with its memberships, its roles and permissions
- * (`*.unassigned`) and SpiceDB relationships and emits `team.deleted`. A team with subteams is `409` `team_has_subteams`, one
+ * (`*.unassigned`) and SpiceDB relationships and emits `platform.team.deleted`. A team with subteams is `409` `team_has_subteams`, one
  * maintained by a connector `409` `managed_externally`.
  */
 export async function deleteTeam(context: RequestContext, input: DeleteTeamInput): Promise<void> {
@@ -45,7 +45,7 @@ export async function deleteTeam(context: RequestContext, input: DeleteTeamInput
         });
       }
       await emitEvent(transaction, {
-        type: "team.deleted",
+        type: "platform.team.deleted",
         actor: principalActorOf(context),
         data: { teamId: team.id },
       });

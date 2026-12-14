@@ -677,7 +677,7 @@
       "label": "Beschreibung",
       "labelDescription": "Optional, zum Beispiel das System, das die Ereignisse empfängt.",
       "eventTypes": "Ereignistypen",
-      "eventTypesDescription": "Einer pro Zeile. Ein Namensraum mit .* wie mcp_gateway.* umfasst alle seine Ereignisse, * umfasst alle Ereignisse.",
+      "eventTypesDescription": "Einer pro Zeile. Ein Namensraum mit .* wie mcp-gateway.* umfasst alle seine Ereignisse, * umfasst alle Ereignisse.",
       "eventTypesMissing": "Geben Sie mindestens einen Ereignistyp ein.",
       "eventTypeRefused": "{{eventType}} kann nicht abonniert werden. Verwenden Sie einen Ereignistyp, einen Namensraum mit .* oder *, eines Produkts, das für Ihre Organisation aktiviert ist.",
       "cancel": "Abbrechen",

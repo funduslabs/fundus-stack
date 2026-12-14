@@ -20,7 +20,7 @@ defineRouteMeta({
     tags: ["teams"],
     summary: "Remove members from a team",
     description:
-      "Members not in the team are ignored. Emits one `team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+      "Members not in the team are ignored. Emits one `platform.team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     requestBody: {
@@ -35,7 +35,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
-    "x-fundus-events": ["team.member_removed"],
+    "x-fundus-events": ["platform.team.member_removed"],
   },
 });
 

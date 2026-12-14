@@ -2,10 +2,13 @@ export { loadConfig } from "./config.ts";
 export { FundusError, type FundusErrorCode, type FundusErrorOptions, isFundusError } from "./errors.ts";
 export {
   type Actor,
-  type CreateEventInput,
-  createEvent,
+  type ActorDelegate,
+  actorSchema,
   type EventAudience,
-  type FundusEvent,
+  type EventEnvelope,
+  eventEnvelopeSchema,
+  type IdentifiedActor,
+  type SystemActor,
 } from "./events.ts";
 export { createId, idPrefix } from "./id.ts";
 export {

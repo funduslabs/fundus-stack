@@ -10,7 +10,7 @@ Feature: Block or unblock an application
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"
 
   Scenario: Blocking revokes the application's access
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "application.*,authorized_application.*"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.*,platform.authorized_application.*"
     And the request header "If-Match" is "*"
     And the request body is:
       """
@@ -21,8 +21,8 @@ Feature: Block or unblock an application
     And the response value "/data/attributes/status" is "blocked"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "application.blocked" whose "/data/applicationId" is "{mcp.clientId}"
-    And the webhook receiver receives a delivery of "authorized_application.revoked" whose "/data/reason" is "application_blocked"
+    And the webhook receiver receives a delivery of "platform.application.blocked" whose "/data/applicationId" is "{mcp.clientId}"
+    And the webhook receiver receives a delivery of "platform.authorized_application.revoked" whose "/data/reason" is "application_blocked"
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
@@ -35,7 +35,7 @@ Feature: Block or unblock an application
     And the response is the OAuth error "unauthorized_client"
 
   Scenario: Unblocking allows new authorisations and restores nothing
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "application.unblocked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.unblocked"
     And "alice" blocked the application "mcp" in "acme"
     And the request header "If-Match" is "*"
     And the request body is:
@@ -44,7 +44,7 @@ Feature: Block or unblock an application
       """
     When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "application.unblocked"
+    And the webhook receiver receives a delivery of "platform.application.unblocked"
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications" to tenant "acme"
     Then the response lists 0 resources
 

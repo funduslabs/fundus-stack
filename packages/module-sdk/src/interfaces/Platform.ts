@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import type { Language } from "../languages.ts";
 
 /** The signed-in user (ADR G-0016 §4): no email address, no token. */
@@ -43,11 +43,11 @@ export interface PlatformPermissions {
 export type PlatformFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 /** Handles one realtime event. */
-export type PlatformEventHandler = (event: FundusEvent) => void;
+export type PlatformEventHandler = (event: EventEnvelope) => void;
 
 /**
  * Subscribes the calling component to the realtime channel for one event type
- * (`mcp_gateway.server_approved`) or a `<event_prefix>.*` wildcard while it
+ * (`mcp-gateway.server.approved`) or a `<slug>.*` wildcard while it
  * is mounted. The channel may miss events: refetch through the API.
  */
 export type UseEvents = (type: string, handler: PlatformEventHandler) => void;

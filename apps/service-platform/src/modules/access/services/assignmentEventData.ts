@@ -1,8 +1,8 @@
 import type { Assignment } from "../interfaces/Assignment.ts";
 
 /**
- * The data of `role.assigned`, `role.unassigned`, `permission.assigned`
- * and `permission.unassigned`: what was given to or taken from whom.
+ * The data of `platform.role.assigned`, `platform.role.unassigned`, `platform.permission.assigned`
+ * and `platform.permission.unassigned`: what was given to or taken from whom.
  */
 export function assignmentEventData(assignment: Assignment): Record<string, unknown> {
   return {

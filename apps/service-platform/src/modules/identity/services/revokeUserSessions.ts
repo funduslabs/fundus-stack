@@ -8,7 +8,7 @@ import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
  * Signs a user out everywhere except in the caller's own session ("sign
- * out other devices"); one `session.revoked` per session. Needs
+ * out other devices"); one `platform.session.revoked` per session. Needs
  * `user#manage_credentials` (the user itself or an admin), else `404`.
  */
 export async function revokeUserSessions(context: RequestContext, input: UserIdInput): Promise<void> {

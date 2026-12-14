@@ -8,7 +8,7 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 /**
  * Ends authorizations of a user, an application or both in one
  * transaction: deletes the consents, revokes the grants and every token of
- * them, and emits `authorized_application.revoked` per user and
+ * them, and emits `platform.authorized_application.revoked` per user and
  * application that had a consent.
  */
 export async function endAuthorizations(
@@ -27,7 +27,7 @@ export async function endAuthorizations(
   for (const pair of [...pairs].toSorted()) {
     const [userId, applicationId] = pair.split(" ");
     await emitEvent(transaction, {
-      type: "authorized_application.revoked",
+      type: "platform.authorized_application.revoked",
       actor: input.actor,
       data: { userId, applicationId, reason: input.reason },
     });

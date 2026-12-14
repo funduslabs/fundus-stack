@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -33,14 +33,14 @@ export const webhooksProductDelivery = platformSchema
       product: text("product").notNull(),
       /** URL of the product's subscriber. */
       url: text("url").notNull(),
-      /** `source` of the event: `fundus-platform` or the producing product. */
-      eventSource: text("event_source").notNull(),
+      /** Slug of the service that published the event. */
+      producer: text("producer").notNull(),
       /** Id of the event, also the `webhook-id` header. */
       eventId: text("event_id").notNull(),
       /** Type of the event. */
       eventType: text("event_type").notNull(),
       /** The event, posted as the body. */
-      event: jsonb("event").$type<FundusEvent>().notNull(),
+      event: jsonb("event").$type<EventEnvelope>().notNull(),
       /**
        * `pending` until the first attempt, `succeeded` after a `2xx`, `failed` while a
        * retry is due, `dead` when no attempt follows.
@@ -73,7 +73,7 @@ export const webhooksProductDelivery = platformSchema
         table.tenantId,
         table.product,
         table.url,
-        table.eventSource,
+        table.producer,
         table.eventId,
       ),
       index("webhooks_product_delivery_due")

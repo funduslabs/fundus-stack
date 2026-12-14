@@ -8,7 +8,7 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 
 /**
  * Uses up one attempt of a sign-in after a wrong code, ends it as `failed`
- * when none is left, and emits `sign_in.failed`.
+ * when none is left, and emits `platform.sign_in.failed`.
  */
 export async function recordSignInFailure(
   _context: RequestContext,

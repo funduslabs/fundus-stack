@@ -332,7 +332,7 @@
         },
         "operationId": "decideAuthorization",
         "summary": "Approve or deny a pending authorization",
-        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
+        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `platform.authorized_application.created` for the first consent of the user to the application or `platform.authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -359,7 +359,10 @@
           }
         ],
         "x-fundus-permission": "self",
-        "x-fundus-events": ["authorized_application.created", "authorized_application.updated"]
+        "x-fundus-events": [
+          "platform.authorized_application.created",
+          "platform.authorized_application.updated"
+        ]
       }
     },
     "/api/platform/v1/auth/invitations/accept": {
@@ -440,7 +443,12 @@
         },
         "security": [],
         "x-fundus-permission": "public",
-        "x-fundus-events": ["user.created", "session.created", "role.assigned", "team.member_added"]
+        "x-fundus-events": [
+          "platform.user.created",
+          "platform.session.created",
+          "platform.role.assigned",
+          "platform.team.member_added"
+        ]
       }
     },
     "/api/platform/v1/auth/me": {
@@ -776,7 +784,7 @@
         "security": [],
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7591",
-        "x-fundus-events": ["application.registered"]
+        "x-fundus-events": ["platform.application.registered"]
       }
     },
     "/api/platform/v1/auth/oauth/revoke": {
@@ -857,7 +865,7 @@
         "security": [],
         "x-fundus-permission": "client authentication; only the client's own tokens",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
-        "x-fundus-events": ["token.revoked"]
+        "x-fundus-events": ["platform.token.revoked"]
       }
     },
     "/api/platform/v1/auth/oauth/token": {
@@ -937,7 +945,7 @@
         },
         "operationId": "token",
         "summary": "Exchange a code, refresh a token, or get a product credential",
-        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
+        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `platform.token.revoked` with `reason: reuse_detected`.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1006,7 +1014,7 @@
         "security": [],
         "x-fundus-permission": "client authentication; for product credentials, the product principal",
         "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
-        "x-fundus-events": ["token.revoked"]
+        "x-fundus-events": ["platform.token.revoked"]
       }
     },
     "/api/platform/v1/auth/oauth/userinfo": {
@@ -1115,7 +1123,7 @@
           }
         ],
         "x-fundus-permission": "self",
-        "x-fundus-events": ["session.revoked", "operator_session.revoked"]
+        "x-fundus-events": ["platform.session.revoked", "platform.operator_session.revoked"]
       },
       "get": {
         "tags": ["auth"],
@@ -1278,7 +1286,11 @@
           }
         ],
         "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["session.reauthenticated", "session.reauthentication_failed", "session.revoked"]
+        "x-fundus-events": [
+          "platform.session.reauthenticated",
+          "platform.session.reauthentication_failed",
+          "platform.session.revoked"
+        ]
       }
     },
     "/api/platform/v1/auth/sign-ins": {
@@ -1474,7 +1486,7 @@
         },
         "operationId": "enrollSignInMfa",
         "summary": "Enrol an authenticator app during sign-in",
-        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+        "description": "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1530,10 +1542,10 @@
         "security": [],
         "x-fundus-permission": "public",
         "x-fundus-events": [
-          "mfa_factor.created",
-          "mfa_factor.deleted",
-          "operator_mfa_factor.created",
-          "operator_mfa_factor.deleted"
+          "platform.mfa_factor.created",
+          "platform.mfa_factor.deleted",
+          "platform.operator_mfa_factor.created",
+          "platform.operator_mfa_factor.deleted"
         ]
       }
     },
@@ -1643,7 +1655,7 @@
         },
         "operationId": "verifySignInEmailCode",
         "summary": "Verify the code from the email",
-        "description": "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+        "description": "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `platform.sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1698,10 +1710,10 @@
         "security": [],
         "x-fundus-permission": "public",
         "x-fundus-events": [
-          "session.created",
-          "sign_in.failed",
-          "operator_session.created",
-          "operator_sign_in.failed"
+          "platform.session.created",
+          "platform.sign_in.failed",
+          "platform.operator_session.created",
+          "platform.operator_sign_in.failed"
         ]
       }
     },
@@ -1818,14 +1830,14 @@
         "security": [],
         "x-fundus-permission": "public",
         "x-fundus-events": [
-          "session.created",
-          "sign_in.failed",
-          "mfa_factor.activated",
-          "recovery_codes.generated",
-          "operator_session.created",
-          "operator_sign_in.failed",
-          "operator_mfa_factor.activated",
-          "operator_recovery_codes.generated"
+          "platform.session.created",
+          "platform.sign_in.failed",
+          "platform.mfa_factor.activated",
+          "platform.recovery_codes.generated",
+          "platform.operator_session.created",
+          "platform.operator_sign_in.failed",
+          "platform.operator_mfa_factor.activated",
+          "platform.operator_recovery_codes.generated"
         ]
       }
     },
@@ -2236,19 +2248,19 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated event types, wildcards allowed (`mcp_gateway.*`)."
+            "description": "Comma-separated event types, wildcards allowed (`mcp-gateway.*`)."
           }
         ],
         "responses": {
           "200": {
-            "description": "Event stream; each `data:` line is one FundusEvent.",
+            "description": "Event stream; each `data:` line is one EventEnvelope.",
             "content": {
               "text/event-stream": {
                 "schema": {
                   "type": "string"
                 },
                 "x-event-schema": {
-                  "$ref": "#/components/schemas/FundusEvent"
+                  "$ref": "#/components/schemas/EventEnvelope"
                 }
               }
             }
@@ -2262,7 +2274,7 @@
         },
         "operationId": "streamEvents",
         "summary": "Stream realtime events (server-sent events)",
-        "description": "Delivers events whose audience matches the session. Platform events (`source: fundus-platform`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.",
+        "description": "Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2339,7 +2351,7 @@
         },
         "operationId": "publishEvent",
         "summary": "Deliver an event of the calling product",
-        "description": "How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the source come from that token, never from the body: the event gets `tenantId` from the token and `source: fundus-<slug>`. `type` must be one of the event types of the product's accepted manifest, which all start with its `eventPrefix` (ADR G-0014; it may differ from the namespace). `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
+        "description": "How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2509,7 +2521,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_organization",
-        "x-fundus-events": ["organization.updated"]
+        "x-fundus-events": ["platform.organization.updated"]
       }
     },
     "/api/platform/v1/organization/applications": {
@@ -2717,7 +2729,7 @@
         },
         "operationId": "updateApplication",
         "summary": "Block or unblock an application",
-        "description": "Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`application.blocked`); unblocking allows new authorisations but restores nothing (`application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.",
+        "description": "Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2750,7 +2762,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_applications",
-        "x-fundus-events": ["application.blocked", "application.unblocked"]
+        "x-fundus-events": ["platform.application.blocked", "platform.application.unblocked"]
       }
     },
     "/api/platform/v1/organization/invitations": {
@@ -2932,7 +2944,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
-        "x-fundus-events": ["user.invited"]
+        "x-fundus-events": ["platform.user.invited"]
       }
     },
     "/api/platform/v1/organization/invitations/{id}": {
@@ -3092,7 +3104,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["invitation.revoked"]
+        "x-fundus-events": ["platform.invitation.revoked"]
       }
     },
     "/api/platform/v1/organization/invitations/{id}/resend": {
@@ -3159,7 +3171,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["invitation.resent"]
+        "x-fundus-events": ["platform.invitation.resent"]
       }
     },
     "/api/platform/v1/organization/permissions": {
@@ -3750,7 +3762,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.created"]
+        "x-fundus-events": ["platform.role.created"]
       }
     },
     "/api/platform/v1/organization/roles/{id}": {
@@ -3792,7 +3804,7 @@
         },
         "operationId": "deleteRole",
         "summary": "Delete a role",
-        "description": "Removes the role and all its assignments (`role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).",
+        "description": "Removes the role and all its assignments (`platform.role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3815,7 +3827,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.deleted"]
+        "x-fundus-events": ["platform.role.deleted"]
       },
       "get": {
         "tags": ["access"],
@@ -3976,7 +3988,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.updated"]
+        "x-fundus-events": ["platform.role.updated"]
       }
     },
     "/api/platform/v1/organization/roles/{id}/relationships/assignees": {
@@ -4226,7 +4238,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["service_account.created"]
+        "x-fundus-events": ["platform.service_account.created"]
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}": {
@@ -4262,7 +4274,7 @@
         },
         "operationId": "deleteServiceAccount",
         "summary": "Delete a service account and revoke its tokens",
-        "description": "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`).",
+        "description": "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`platform.token.revoked`, reason `service_account_deleted`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4285,7 +4297,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["service_account.deleted"]
+        "x-fundus-events": ["platform.service_account.deleted"]
       },
       "get": {
         "tags": ["service-accounts"],
@@ -4411,7 +4423,7 @@
         },
         "operationId": "updateServiceAccount",
         "summary": "Update, suspend or reactivate a service account",
-        "description": "`status: suspended` refuses its tokens at once and `active` accepts them again (`service_account.suspended`, `service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
+        "description": "`status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4445,9 +4457,9 @@
         ],
         "x-fundus-permission": "platform.manage_service_accounts",
         "x-fundus-events": [
-          "service_account.updated",
-          "service_account.suspended",
-          "service_account.reactivated"
+          "platform.service_account.updated",
+          "platform.service_account.suspended",
+          "platform.service_account.reactivated"
         ]
       }
     },
@@ -4511,7 +4523,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.unassigned"]
+        "x-fundus-events": ["platform.permission.unassigned"]
       },
       "get": {
         "tags": ["service-accounts"],
@@ -4632,7 +4644,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.assigned"]
+        "x-fundus-events": ["platform.permission.assigned"]
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}/relationships/roles": {
@@ -4695,7 +4707,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.unassigned"]
+        "x-fundus-events": ["platform.role.unassigned"]
       },
       "get": {
         "tags": ["service-accounts"],
@@ -4816,7 +4828,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.assigned"]
+        "x-fundus-events": ["platform.role.assigned"]
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}/tokens": {
@@ -4991,7 +5003,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["token.created"]
+        "x-fundus-events": ["platform.token.created"]
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}/tokens/{tokenId}": {
@@ -5026,7 +5038,7 @@
         },
         "operationId": "revokeServiceAccountToken",
         "summary": "Revoke a service-account token",
-        "description": "Revokes the token at once (`token.revoked`, reason `revoked`). An unknown or revoked token is 404.",
+        "description": "Revokes the token at once (`platform.token.revoked`, reason `revoked`). An unknown or revoked token is 404.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5049,7 +5061,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["token.revoked"]
+        "x-fundus-events": ["platform.token.revoked"]
       }
     },
     "/api/platform/v1/organization/teams": {
@@ -5252,7 +5264,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_teams",
-        "x-fundus-events": ["team.created"]
+        "x-fundus-events": ["platform.team.created"]
       }
     },
     "/api/platform/v1/organization/teams/{id}": {
@@ -5314,7 +5326,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_teams",
-        "x-fundus-events": ["team.deleted"]
+        "x-fundus-events": ["platform.team.deleted"]
       },
       "get": {
         "tags": ["teams"],
@@ -5472,7 +5484,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_teams",
-        "x-fundus-events": ["team.updated"]
+        "x-fundus-events": ["platform.team.updated"]
       }
     },
     "/api/platform/v1/organization/teams/{id}/relationships/members": {
@@ -5499,7 +5511,7 @@
         },
         "operationId": "removeTeamMembers",
         "summary": "Remove members from a team",
-        "description": "Members not in the team are ignored. Emits one `team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+        "description": "Members not in the team are ignored. Emits one `platform.team.member_removed` per removed member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5532,7 +5544,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_teams",
-        "x-fundus-events": ["team.member_removed"]
+        "x-fundus-events": ["platform.team.member_removed"]
       },
       "get": {
         "tags": ["teams"],
@@ -5622,7 +5634,7 @@
         },
         "operationId": "addTeamMembers",
         "summary": "Add users or service accounts to a team",
-        "description": "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+        "description": "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `platform.team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5655,7 +5667,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_teams",
-        "x-fundus-events": ["team.member_added"]
+        "x-fundus-events": ["platform.team.member_added"]
       }
     },
     "/api/platform/v1/organization/teams/{id}/relationships/permissions": {
@@ -5718,7 +5730,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.unassigned"]
+        "x-fundus-events": ["platform.permission.unassigned"]
       },
       "get": {
         "tags": ["teams"],
@@ -5839,7 +5851,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.assigned"]
+        "x-fundus-events": ["platform.permission.assigned"]
       }
     },
     "/api/platform/v1/organization/teams/{id}/relationships/roles": {
@@ -5905,7 +5917,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.unassigned"]
+        "x-fundus-events": ["platform.role.unassigned"]
       },
       "get": {
         "tags": ["teams"],
@@ -6026,7 +6038,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.assigned"]
+        "x-fundus-events": ["platform.role.assigned"]
       }
     },
     "/api/platform/v1/organization/users": {
@@ -6248,7 +6260,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
-        "x-fundus-events": ["user.created", "role.assigned", "team.member_added"]
+        "x-fundus-events": ["platform.user.created", "platform.role.assigned", "platform.team.member_added"]
       }
     },
     "/api/platform/v1/organization/users/{id}": {
@@ -6287,7 +6299,7 @@
         },
         "operationId": "deleteUser",
         "summary": "Delete a user (GDPR erasure)",
-        "description": "Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
+        "description": "Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -6310,7 +6322,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["user.deleted"]
+        "x-fundus-events": ["platform.user.deleted"]
       },
       "get": {
         "tags": ["users"],
@@ -6469,7 +6481,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["user.updated", "user.deactivated", "user.reactivated"]
+        "x-fundus-events": ["platform.user.updated", "platform.user.deactivated", "platform.user.reactivated"]
       }
     },
     "/api/platform/v1/organization/users/{id}/applications": {
@@ -6631,7 +6643,7 @@
           }
         ],
         "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["authorized_application.revoked"]
+        "x-fundus-events": ["platform.authorized_application.revoked"]
       },
       "get": {
         "tags": ["users"],
@@ -6871,7 +6883,7 @@
           }
         ],
         "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["mfa_factor.created"]
+        "x-fundus-events": ["platform.mfa_factor.created"]
       }
     },
     "/api/platform/v1/organization/users/{id}/mfa/{mfaId}": {
@@ -6929,7 +6941,7 @@
           }
         ],
         "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["mfa_factor.deleted"]
+        "x-fundus-events": ["platform.mfa_factor.deleted"]
       }
     },
     "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/codes": {
@@ -7074,7 +7086,7 @@
           }
         ],
         "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["recovery_codes.generated"]
+        "x-fundus-events": ["platform.recovery_codes.generated"]
       }
     },
     "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/reset": {
@@ -7153,7 +7165,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_users",
-        "x-fundus-events": ["user.mfa_reset"]
+        "x-fundus-events": ["platform.user.mfa_reset"]
       }
     },
     "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/verify": {
@@ -7271,7 +7283,7 @@
           }
         ],
         "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["mfa_factor.activated", "recovery_codes.generated"]
+        "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"]
       }
     },
     "/api/platform/v1/organization/users/{id}/relationships/permissions": {
@@ -7334,7 +7346,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.unassigned"]
+        "x-fundus-events": ["platform.permission.unassigned"]
       },
       "get": {
         "tags": ["users"],
@@ -7455,7 +7467,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["permission.assigned"]
+        "x-fundus-events": ["platform.permission.assigned"]
       }
     },
     "/api/platform/v1/organization/users/{id}/relationships/roles": {
@@ -7521,7 +7533,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.unassigned"]
+        "x-fundus-events": ["platform.role.unassigned"]
       },
       "get": {
         "tags": ["users"],
@@ -7642,7 +7654,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_access",
-        "x-fundus-events": ["role.assigned"]
+        "x-fundus-events": ["platform.role.assigned"]
       }
     },
     "/api/platform/v1/organization/users/{id}/sessions": {
@@ -7669,7 +7681,7 @@
         },
         "operationId": "revokeUserSessions",
         "summary": "Revoke all of a user's sessions",
-        "description": "Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also \"sign out other devices\". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `session.revoked` per session.",
+        "description": "Signs the user out everywhere without deactivating them; the caller's own current session is kept, so this is also \"sign out other devices\". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `platform.session.revoked` per session.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7692,7 +7704,7 @@
           }
         ],
         "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["session.revoked"]
+        "x-fundus-events": ["platform.session.revoked"]
       },
       "get": {
         "tags": ["users"],
@@ -7828,7 +7840,7 @@
           }
         ],
         "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["session.revoked"]
+        "x-fundus-events": ["platform.session.revoked"]
       }
     },
     "/api/platform/v1/organization/users/{id}/tokens": {
@@ -8003,7 +8015,7 @@
           }
         ],
         "x-fundus-permission": "user#create_personal_access_token",
-        "x-fundus-events": ["token.created"]
+        "x-fundus-events": ["platform.token.created"]
       }
     },
     "/api/platform/v1/organization/users/{id}/tokens/{tokenId}": {
@@ -8038,7 +8050,7 @@
         },
         "operationId": "revokeUserToken",
         "summary": "Revoke a personal access token",
-        "description": "Revokes the token at once (`token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.",
+        "description": "Revokes the token at once (`platform.token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8061,7 +8073,7 @@
           }
         ],
         "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["token.revoked"]
+        "x-fundus-events": ["platform.token.revoked"]
       }
     },
     "/api/platform/v1/tenants": {
@@ -8227,7 +8239,7 @@
           }
         ],
         "x-fundus-permission": "operator",
-        "x-fundus-events": ["tenant.created"]
+        "x-fundus-events": ["platform.tenant.created"]
       }
     },
     "/api/platform/v1/tenants/{id}": {
@@ -8366,7 +8378,7 @@
           }
         ],
         "x-fundus-permission": "operator",
-        "x-fundus-events": ["tenant.updated"]
+        "x-fundus-events": ["platform.tenant.updated"]
       }
     },
     "/api/platform/v1/tenants/{id}/reset-owner-access": {
@@ -8465,7 +8477,7 @@
           }
         ],
         "x-fundus-permission": "operator",
-        "x-fundus-events": ["tenant.owner_access_reset"]
+        "x-fundus-events": ["platform.tenant.owner_access_reset"]
       }
     },
     "/api/platform/v1/webhook/deliveries": {
@@ -8861,7 +8873,7 @@
         },
         "operationId": "createWebhookSubscription",
         "summary": "Subscribe an endpoint to events",
-        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`user.deactivated`), a namespace with `.*` (`user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.",
+        "description": "Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -8894,7 +8906,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_webhooks",
-        "x-fundus-events": ["webhook_subscription.created"]
+        "x-fundus-events": ["platform.webhook_subscription.created"]
       }
     },
     "/api/platform/v1/webhook/subscriptions/{id}": {
@@ -8953,7 +8965,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_webhooks",
-        "x-fundus-events": ["webhook_subscription.deleted"]
+        "x-fundus-events": ["platform.webhook_subscription.deleted"]
       },
       "get": {
         "tags": ["webhooks"],
@@ -9067,7 +9079,7 @@
         },
         "operationId": "updateWebhookSubscription",
         "summary": "Update, disable or enable a subscription",
-        "description": "Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).",
+        "description": "Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9100,7 +9112,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_webhooks",
-        "x-fundus-events": ["webhook_subscription.updated", "webhook_subscription.disabled"]
+        "x-fundus-events": ["platform.webhook_subscription.updated", "platform.webhook_subscription.disabled"]
       }
     },
     "/api/platform/v1/webhook/subscriptions/{id}/rotate-secret": {
@@ -9181,7 +9193,7 @@
           }
         ],
         "x-fundus-permission": "platform.manage_webhooks",
-        "x-fundus-events": ["webhook_subscription.secret_rotated"]
+        "x-fundus-events": ["platform.webhook_subscription.secret_rotated"]
       }
     },
     "/health/live": {
@@ -10862,6 +10874,83 @@
           }
         }
       },
+      "EventEnvelope": {
+        "type": "object",
+        "required": ["id", "type", "tenantId", "actor", "occurredAt", "data"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "examples": ["platform.user.deactivated"]
+          },
+          "tenantId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "id"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["user", "service_account", "operator"]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "act": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["sub"],
+                    "properties": {
+                      "sub": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "system"
+                  },
+                  "act": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["sub"],
+                    "properties": {
+                      "sub": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "data": {
+            "type": "object",
+            "description": "Ids and a short summary; no email addresses or names."
+          },
+          "audience": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Audience"
+            }
+          }
+        }
+      },
       "Events": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -10883,13 +10972,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "examples": ["mcp_gateway.virtual_server.created"]
-          },
-          "source": {
-            "type": "string",
-            "description": "`fundus-<slug>` of the calling product, from the token.",
-            "readOnly": true,
-            "examples": ["fundus-mcp-gateway"]
+            "examples": ["mcp-gateway.virtual_server.created"]
           },
           "tenantId": {
             "$ref": "#/components/schemas/Id",
@@ -10897,7 +10980,7 @@
             "readOnly": true
           },
           "actor": {
-            "$ref": "#/components/schemas/FundusEvent/properties/actor"
+            "$ref": "#/components/schemas/EventEnvelope/properties/actor"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -10940,11 +11023,11 @@
                 "properties": {
                   "type": {
                     "type": "string",
-                    "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9_.]+$",
-                    "examples": ["mcp_gateway.virtual_server.created"]
+                    "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                    "examples": ["mcp-gateway.virtual_server.created"]
                   },
                   "actor": {
-                    "$ref": "#/components/schemas/FundusEvent/properties/actor"
+                    "$ref": "#/components/schemas/EventEnvelope/properties/actor"
                   },
                   "occurredAt": {
                     "$ref": "#/components/schemas/Timestamp"
@@ -10970,79 +11053,6 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Events"
-          }
-        }
-      },
-      "FundusEvent": {
-        "type": "object",
-        "required": ["id", "type", "source", "tenantId", "actor", "occurredAt", "data"],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "type": {
-            "type": "string",
-            "examples": ["user.deactivated"]
-          },
-          "source": {
-            "type": "string",
-            "examples": ["fundus-platform"]
-          },
-          "tenantId": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "actor": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "enum": ["user", "service_account", "product", "operator", "system"]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "act": {
-                    "type": "string"
-                  },
-                  "pseudonymous": {
-                    "const": false
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["type", "id", "pseudonymous"],
-                "properties": {
-                  "type": {
-                    "const": "user"
-                  },
-                  "id": {
-                    "type": "string",
-                    "pattern": "^psn_[0-9a-hjkmnp-tv-z]{26}$"
-                  },
-                  "pseudonymous": {
-                    "const": true,
-                    "description": "`true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015)."
-                  }
-                }
-              }
-            ]
-          },
-          "occurredAt": {
-            "$ref": "#/components/schemas/Timestamp"
-          },
-          "data": {
-            "type": "object",
-            "description": "Ids and a short summary; no email addresses or names."
-          },
-          "audience": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Audience"
-            }
           }
         }
       },
@@ -14414,7 +14424,7 @@
             "minItems": 1,
             "items": {
               "type": "string",
-              "examples": ["mcp_gateway.*", "user.deactivated"]
+              "examples": ["mcp_gateway.*", "platform.user.deactivated"]
             }
           },
           "status": {
@@ -14463,7 +14473,7 @@
                     "minItems": 1,
                     "items": {
                       "type": "string",
-                      "examples": ["mcp_gateway.*", "user.deactivated"]
+                      "examples": ["mcp_gateway.*", "platform.user.deactivated"]
                     }
                   },
                   "status": {
@@ -14546,7 +14556,7 @@
                     "minItems": 1,
                     "items": {
                       "type": "string",
-                      "examples": ["mcp_gateway.*", "user.deactivated"]
+                      "examples": ["mcp_gateway.*", "platform.user.deactivated"]
                     }
                   },
                   "status": {

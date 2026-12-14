@@ -14,14 +14,14 @@ Feature: Take roles from a team
     And I remember the owner role of "acme" as "ownerRole"
 
   Scenario: The members of a team lose its role
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.unassigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
     And the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "role.unassigned" whose "/data/subjectId" is "{platform.id}"
+    And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{platform.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 0 resources
 

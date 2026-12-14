@@ -190,7 +190,7 @@ export function CreateWebhookDialog({
                 ref={eventTypesInput}
                 rows={3}
                 className="font-mono"
-                placeholder="mcp_gateway.*"
+                placeholder="mcp-gateway.*"
                 spellCheck={false}
                 value={eventTypesText}
                 onChange={(event) => setEventTypesText(event.target.value)}

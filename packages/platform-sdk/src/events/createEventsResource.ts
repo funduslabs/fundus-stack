@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { type Actor, FundusError } from "@funduslabs/core";
 import { createTransportFetch } from "../http/createTransportFetch.ts";
 import { answerOf, malformedAnswer, toPlatformError } from "../http/platformJsonApi.ts";
 import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";
@@ -6,18 +6,14 @@ import type { EventsResource } from "../interfaces/EventsResource.ts";
 import type { EventsResourceInput } from "../interfaces/EventsResourceInput.ts";
 import type { components } from "../openapi/v1.ts";
 
-/** The actor types the platform accepts on a delivered event. */
-const ACTOR_TYPES = new Set(["user", "service_account", "product", "operator", "system"]);
-
 /**
  * Event delivery of a platform client (ADR G-0012 §5.3): `POST /events`
  * with the outbox event as a JSON:API document. Every credential used for
  * a delivery, the retry's included, must belong to the event's tenant,
- * since the platform takes `tenantId` and `source` from the token. Only
+ * since the platform takes the tenant and the producing service from the token. Only
  * `201` (accepted) and `200` (accepted earlier) with the event's id count
- * as delivered. The actor goes without `displayName`, since event data
- * carries ids, never names (ADR G-0012 §9.1); a `pseudonymous` actor keeps
- * its marker (ADR 0015).
+ * as delivered. The actor goes with `type`, `id` and
+ * `act` only, since events carry ids, never names.
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {
@@ -40,13 +36,6 @@ export function createEventsResource(input: EventsResourceInput): EventsResource
 
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */
 function toEventsCreateDocument(event: DeliverableEvent): components["schemas"]["EventsCreateDocument"] {
-  const actorType: string = event.actor.type;
-  if (!isActorType(actorType)) {
-    throw new FundusError(
-      "bad_request",
-      `Event ${event.id} has the actor type ${actorType}, which the platform does not accept.`,
-    );
-  }
   const data: unknown = event.data;
   if (!isRecord(data)) {
     throw new FundusError("bad_request", `The data of event ${event.id} is not an object.`);
@@ -57,10 +46,7 @@ function toEventsCreateDocument(event: DeliverableEvent): components["schemas"][
       id: event.id,
       attributes: {
         type: event.type,
-        actor:
-          event.actor.pseudonymous === true
-            ? { type: "user", id: event.actor.id, pseudonymous: true }
-            : { type: actorType, id: event.actor.id },
+        actor: actorOf(event.actor),
         occurredAt: event.occurredAt,
         data,
         ...(event.audience === undefined ? {} : { audience: [...event.audience] }),
@@ -69,11 +55,10 @@ function toEventsCreateDocument(event: DeliverableEvent): components["schemas"][
   };
 }
 
-/** Whether an actor type is one the platform accepts. */
-function isActorType(
-  type: string,
-): type is NonNullable<components["schemas"]["FundusEvent"]["actor"]["type"]> {
-  return ACTOR_TYPES.has(type);
+/** The actor without whatever else the object carries, such as a name. */
+function actorOf(actor: Actor): components["schemas"]["EventsCreateDocument"]["data"]["attributes"]["actor"] {
+  const act = actor.act === undefined ? {} : { act: { sub: actor.act.sub } };
+  return actor.type === "system" ? { type: "system", ...act } : { type: actor.type, id: actor.id, ...act };
 }
 
 /** Whether a value is a plain JSON object. */

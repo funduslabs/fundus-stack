@@ -14,7 +14,7 @@ Feature: Resend an invitation with a new expiry
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner resends an expired invitation
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "invitation.resent"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.invitation.resent"
     And 6 seconds pass
     When "alice" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
     Then the response status is 200
@@ -22,7 +22,7 @@ Feature: Resend an invitation with a new expiry
     And the response has the header "ETag"
     And the response matches the documented schema
     And "carol" receives 2 mails with the subject "You are invited to acme"
-    And the webhook receiver receives a delivery of "invitation.resent"
+    And the webhook receiver receives a delivery of "platform.invitation.resent"
     Given "carol" accepted the invitation to "acme"
     When "carol" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200

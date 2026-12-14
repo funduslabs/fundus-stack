@@ -10,7 +10,7 @@ import { userAllows } from "./userAllows.ts";
 /**
  * Revokes a user's authorisation of an application: every consent of the
  * user to it, its grants and their tokens, at once, with
- * `authorized_application.revoked` (reason `revoked`). The user and admins
+ * `platform.authorized_application.revoked` (reason `revoked`). The user and admins
  * with `platform.manage_users` may; for anyone else, or an application the
  * user never authorised, `404`.
  */

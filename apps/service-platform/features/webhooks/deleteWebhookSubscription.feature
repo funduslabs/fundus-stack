@@ -1,24 +1,24 @@
 Feature: Delete a webhook subscription
   Admins with `platform.manage_webhooks` delete a subscription with the
   ETag they last read; its delivery log goes with it and
-  `webhook_subscription.deleted` is emitted.
+  `platform.webhook_subscription.deleted` is emitted.
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "webhook_subscription.deleted" as "watcher"
+    And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.deleted" as "watcher"
     And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "*" as "hook"
     And "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner deletes a subscription and its deliveries
-    Given the webhook receiver receives a delivery of "webhook_subscription.created" at "/hook"
+    Given the webhook receiver receives a delivery of "platform.webhook_subscription.created" at "/hook"
     And "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={hook}" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     And I remember the response value "/data/0/id" as "delivery"
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 204
     And the response has no body
-    And the webhook receiver receives a delivery of "webhook_subscription.deleted" whose "/data/webhookSubscriptionId" is "{hook}"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.deleted" whose "/data/webhookSubscriptionId" is "{hook}"
     When "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 404
     When "alice" sends GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"

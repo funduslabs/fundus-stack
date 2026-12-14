@@ -13,7 +13,7 @@ Feature: Invite someone by email
       """
 
   Scenario: An owner invites someone
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.invited"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.invited"
     When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/status" is "pending"
@@ -22,7 +22,7 @@ Feature: Invite someone by email
     And the response matches the documented schema
     And I remember the response value "/data/id" as "invitation"
     And "carol" receives a mail with the subject "You are invited to acme"
-    And the webhook receiver receives a delivery of "user.invited" whose "/data/invitationId" is "{invitation}"
+    And the webhook receiver receives a delivery of "platform.user.invited" whose "/data/invitationId" is "{invitation}"
     Given "carol" accepted the invitation to "acme"
     When "alice" sends GET "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
     Then the response value "/data/attributes/status" is "accepted"
@@ -107,7 +107,7 @@ Feature: Invite someone by email
 
   Scenario: The roles of an invitation are given on acceptance
     Given I remember the admin role of "acme" as "adminRole"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "role.assigned"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.assigned"
     And the request body is:
       """
       { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "{adminRole}" } ] } } } }
@@ -117,7 +117,7 @@ Feature: Invite someone by email
     And the response value "/data/relationships/roles/data/0/id" is "{adminRole}"
     And the response matches the documented schema
     Given "carol" accepted the invitation to "acme"
-    Then the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{carol.id}"
+    Then the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{carol.id}"
     And the delivery value "/actor/id" is "{carol.id}"
     When "carol" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources

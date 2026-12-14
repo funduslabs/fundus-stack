@@ -13,7 +13,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 /**
  * Activates a pending authenticator app when the code is its current one:
  * marks a user `mfaEnabled`, generates the app's recovery codes and emits
- * `mfa_factor.activated` and `recovery_codes.generated`. Returns the active
+ * `platform.mfa_factor.activated` and `platform.recovery_codes.generated`. Returns the active
  * app with the recovery codes (shown once), or `undefined` for a wrong code.
  */
 export async function activateMfaFactor(

@@ -20,7 +20,7 @@ const CODE_POINTER = "/data/attributes/code";
  * Verifies the emailed code of a sign-in in `code_sent`. A right code
  * completes the sign-in with a session, or moves it to `mfa_required` or
  * `mfa_enrollment_required`; a wrong one uses an attempt, emits
- * `sign_in.failed` and is `422`.
+ * `platform.sign_in.failed` and is `422`.
  */
 export async function verifySignInEmailCode(
   context: RequestContext,

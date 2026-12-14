@@ -7,7 +7,7 @@ import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 
 /**
  * Adds a new user to the teams that still exist (`team#member`) and emits
- * `team.member_added` for each.
+ * `platform.team.member_added` for each.
  */
 export async function joinTeams(_context: RequestContext, input: JoinTeamsInput): Promise<void> {
   const { transaction, userId } = input;
@@ -20,7 +20,7 @@ export async function joinTeams(_context: RequestContext, input: JoinTeamsInput)
       updates: [toTeamMembershipUpdate({ operation: "touch", teamId, member })],
     });
     await emitEvent(transaction, {
-      type: "team.member_added",
+      type: "platform.team.member_added",
       actor: input.actor,
       data: { teamId, memberType: "user", memberId: userId },
     });

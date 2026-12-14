@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor, IdentifiedActor } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
   type ApprovalChange,
@@ -14,9 +14,9 @@ import {
 } from "./index.ts";
 
 const TENANT = "ten_a";
-const requester: Actor = { type: "user", id: "usr_requester", displayName: "Requester" };
-const alice: Actor = { type: "user", id: "usr_alice" };
-const bob: Actor = { type: "user", id: "usr_bob" };
+const requester: IdentifiedActor = { type: "user", id: "usr_requester" };
+const alice: IdentifiedActor = { type: "user", id: "usr_alice" };
+const bob: IdentifiedActor = { type: "user", id: "usr_bob" };
 const created = new Date("2026-12-01T10:00:00.000Z");
 const later = new Date("2026-12-01T11:00:00.000Z");
 const fourEyes: ApprovalPolicy = {
@@ -165,17 +165,17 @@ describe("approveApprovalRequest", () => {
     expect(result).toMatchObject({ ok: false, error: { code: "approver_is_requester" } });
   });
 
-  it("compares principals by type and id, not display name", () => {
+  it("compares principals by type and id", () => {
     const result = approveApprovalRequest({
       request: pending(),
-      approver: { type: "user", id: requester.id, displayName: "Someone else" },
+      approver: { type: "user", id: requester.id },
       tenantId: TENANT,
     });
     expect(result).toMatchObject({ ok: false, error: { code: "approver_is_requester" } });
     const service = expectOk(
       approveApprovalRequest({
         request: pending(),
-        approver: { type: "service", id: requester.id },
+        approver: { type: "service_account", id: requester.id },
         tenantId: TENANT,
       }),
     );
@@ -320,8 +320,8 @@ describe("stored requests", () => {
   });
 
   it("keep the recorded identities when the caller changes its actor objects", () => {
-    const mutableRequester: Actor = { type: "user", id: "usr_mutable" };
-    const mutableApprover: Actor = { type: "user", id: "usr_other" };
+    const mutableRequester = { type: "user" as const, id: "usr_mutable" };
+    const mutableApprover = { type: "user" as const, id: "usr_other" };
     const request = expectOk(
       createApprovalRequest({
         tenantId: TENANT,
@@ -451,7 +451,7 @@ describe("withdrawApprovalRequest", () => {
 });
 
 describe("expireApprovalRequest", () => {
-  const system: Actor = { type: "system", id: "approval-expiry" };
+  const system: Actor = { type: "system" };
 
   it("expires a pending request past its expiry", () => {
     const change = expectOk(

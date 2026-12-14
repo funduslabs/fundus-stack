@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 
 /**
  * A delivery of one event to one subscription, to schedule.
@@ -9,7 +9,7 @@ export interface NewWebhookDelivery {
   /** The subscription. */
   readonly subscriptionId: string;
   /** The event. */
-  readonly event: FundusEvent;
+  readonly event: EventEnvelope;
   /** The delivery this one repeats, for a redelivery. */
   readonly redeliveryOf?: string;
 }

@@ -77,9 +77,9 @@ Feature: A product runs against the fake platform
     And I remember the response value "/data/id" as "notebook"
     And SpiceDB has the relationship "notes/notebook:{notebook}#tenant@tenant:{acme}"
     And SpiceDB has the relationship "notes/notebook:{notebook}#owner@user:{alice}"
-    And the platform received the event "notes.notebook_created" with:
+    And the platform received the event "notes.notebook.created" with:
       """
-      {"tenantId": "{acme}", "source": "fundus-notes", "actor": {"type": "user", "id": "{alice}"}, "data": {"notebookId": "{notebook}"}}
+      {"tenantId": "{acme}", "actor": {"type": "user", "id": "{alice}"}, "data": {"notebookId": "{notebook}"}}
       """
 
   Scenario: Authorisation answers stay inside the caller's organization

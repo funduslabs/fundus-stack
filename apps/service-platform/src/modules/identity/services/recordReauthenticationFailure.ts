@@ -7,9 +7,9 @@ import { eventTypeOf } from "./eventTypeOf.ts";
 
 /**
  * Counts a wrong code at `reauthenticate` and emits
- * `session.reauthentication_failed`; after
+ * `platform.session.reauthentication_failed`; after
  * `sessions.maxReauthenticationFailures` the session is revoked
- * (`session.revoked`).
+ * (`platform.session.revoked`).
  */
 export async function recordReauthenticationFailure(
   context: RequestContext,

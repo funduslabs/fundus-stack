@@ -4,10 +4,9 @@ import type { Actor } from "@funduslabs/core";
  * Copies an actor into a new frozen object, so a caller changing its own
  * object later cannot change who a record says requested or decided.
  */
-export function snapshotActor(actor: Actor): Actor {
+export function snapshotActor<TActor extends Actor>(actor: TActor): TActor {
   return Object.freeze({
     type: actor.type,
-    id: actor.id,
-    ...(actor.displayName === undefined ? {} : { displayName: actor.displayName }),
-  });
+    ...(actor.id === undefined ? {} : { id: actor.id }),
+  }) as TActor;
 }

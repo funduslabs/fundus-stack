@@ -15,7 +15,7 @@ import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
- * `tenant.created`, then mails the invitation. The tenant is reached at
+ * `platform.tenant.created`, then mails the invitation. The tenant is reached at
  * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
  * taken slug is `409` `slug_taken`, a taken address, the operator address
  * included, `409` `host_taken`; an address that neither the input nor
@@ -46,9 +46,9 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
         invitedBy: null,
       });
       await emitEvent(transaction, {
-        type: "tenant.created",
+        type: "platform.tenant.created",
         actor: principalActorOf(context),
-        data: { tenantId, slug: tenant.slug, invitationId: invited.invitation.id },
+        data: { tenantId, invitationId: invited.invitation.id },
       });
       return { kind: "created", tenant, invitationToken: invited.token };
     },

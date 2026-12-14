@@ -50,7 +50,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }],
     "x-fundus-permission": "self (session only)",
-    "x-fundus-events": ["recovery_codes.generated"],
+    "x-fundus-events": ["platform.recovery_codes.generated"],
   },
 });
 

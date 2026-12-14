@@ -1,6 +1,6 @@
 Feature: Delete a role
   Admins with `platform.manage_access` delete custom roles with the
-  current `ETag`. Every assignment goes with the role (`role.unassigned`
+  current `ETag`. Every assignment goes with the role (`platform.role.unassigned`
   for each), so its assignees lose what only the role gave them. Built-in
   roles stay.
 
@@ -14,14 +14,14 @@ Feature: Delete a role
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner deletes a role and its assignments
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.unassigned,role.deleted"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned,platform.role.deleted"
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/roles/{Auditors.id}" to tenant "acme"
     Then the response status is 204
     And the response has no body
-    And the webhook receiver receives a delivery of "role.unassigned"
+    And the webhook receiver receives a delivery of "platform.role.unassigned"
     And the delivery value "/data/subjectId" is "{bob.id}"
-    And the webhook receiver receives a delivery of "role.deleted"
+    And the webhook receiver receives a delivery of "platform.role.deleted"
     And the delivery value "/data/roleId" is "{Auditors.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 0 resources

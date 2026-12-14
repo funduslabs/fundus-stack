@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor, IdentifiedActor } from "@funduslabs/core";
 import type { ApprovalDecision } from "./ApprovalDecision.ts";
 import type { ApprovalPolicy } from "./ApprovalPolicy.ts";
 import type { ApprovalStatus } from "./ApprovalStatus.ts";
@@ -17,7 +17,7 @@ export interface ApprovalRequest {
   /** The resource that needs approval. */
   readonly subject: ApprovalSubject;
   /** Who asked for approval. */
-  readonly requester: Actor;
+  readonly requester: IdentifiedActor;
   /** Why the requester asks. */
   readonly reason: string;
   /** The rules this request follows, fixed when it was created. */

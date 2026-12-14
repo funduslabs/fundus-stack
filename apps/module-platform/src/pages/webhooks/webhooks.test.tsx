@@ -52,7 +52,7 @@ function webhooksApi(
       type: "webhook-deliveries",
       id: "whd_1",
       attributes: {
-        eventType: "mcp_gateway.tool_called",
+        eventType: "mcp-gateway.tool.called",
         status: "succeeded",
         attempts: 1,
         responseStatus: 204,
@@ -169,7 +169,7 @@ const active: StoredSubscription = {
   attributes: {
     url: "https://siem.example.com/fundus",
     description: "SIEM",
-    eventTypes: ["mcp_gateway.*"],
+    eventTypes: ["mcp-gateway.*"],
     status: "active",
     disabledReason: null,
     createdAt: "2026-11-30T09:00:00.000Z",
@@ -254,7 +254,7 @@ describe("webhook screens", () => {
 
     const link = await screen.findByRole("link", { name: "https://siem.example.com/fundus" });
     expect(link.getAttribute("href")).toBe("/organization/webhooks/whs_1");
-    expect(screen.getByText("mcp_gateway.*")).toBeTruthy();
+    expect(screen.getByText("mcp-gateway.*")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
     expect(
       within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Webhooks" }),
@@ -279,7 +279,7 @@ describe("webhook screens", () => {
       target: { value: " https://siem.example.com/in " },
     });
     fireEvent.change(screen.getByLabelText(/Event types/u), {
-      target: { value: "mcp_gateway.*\nuser.deactivated" },
+      target: { value: "mcp-gateway.*\nplatform.user.deactivated" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create webhook" }));
 
@@ -290,7 +290,10 @@ describe("webhook screens", () => {
     expect(created?.body).toEqual({
       data: {
         type: "webhook-subscriptions",
-        attributes: { url: "https://siem.example.com/in", eventTypes: ["mcp_gateway.*", "user.deactivated"] },
+        attributes: {
+          url: "https://siem.example.com/in",
+          eventTypes: ["mcp-gateway.*", "platform.user.deactivated"],
+        },
       },
     });
     // No Idempotency-Key: the platform would keep a copy of the secret for replays.
@@ -322,10 +325,12 @@ describe("webhook screens", () => {
     fireEvent.change(screen.getByLabelText(/Endpoint URL/u), {
       target: { value: "https://siem.example.com/in" },
     });
-    fireEvent.change(screen.getByLabelText(/Event types/u), { target: { value: "user.*, mcp_gateway.*" } });
+    fireEvent.change(screen.getByLabelText(/Event types/u), {
+      target: { value: "platform.user.*, mcp-gateway.*" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create webhook" }));
 
-    const error = await screen.findByText(/^mcp_gateway\.\* cannot be subscribed/u);
+    const error = await screen.findByText(/^mcp-gateway\.\* cannot be subscribed/u);
     expect(screen.getByLabelText(/Event types/u).getAttribute("aria-describedby")).toContain(error.id);
   });
 
@@ -335,7 +340,7 @@ describe("webhook screens", () => {
 
     await screen.findByRole("heading", { level: 1, name: "https://siem.example.com/fundus" });
     const log = await screen.findByRole("table", { name: "Deliveries of this webhook" });
-    expect(within(log).getByText("mcp_gateway.tool_called")).toBeTruthy();
+    expect(within(log).getByText("mcp-gateway.tool.called")).toBeTruthy();
     expect(within(log).getByText("Succeeded")).toBeTruthy();
     expect(within(log).getByText("204")).toBeTruthy();
     expect(
@@ -345,7 +350,7 @@ describe("webhook screens", () => {
     ).toBe("whs_1");
     expect(await violations()).toEqual([]);
 
-    fireEvent.click(within(log).getByRole("button", { name: /^Redeliver mcp_gateway\.tool_called/u }));
+    fireEvent.click(within(log).getByRole("button", { name: /^Redeliver mcp-gateway\.tool\.called/u }));
 
     expect(await within(log).findByText("Redelivery")).toBeTruthy();
     expect(within(log).getByText("Pending")).toBeTruthy();

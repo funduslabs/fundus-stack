@@ -9,7 +9,7 @@ Feature: Create a role
     And the organization "acme" has the admin "carol"
 
   Scenario: An owner creates a role
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.created"
     And the request body is:
       """
       { "data": { "type": "roles", "attributes": { "name": "Team leads", "description": "Run their teams." }, "relationships": { "permissions": { "data": [ { "type": "permissions", "id": "platform.manage_teams" } ] } } } }
@@ -22,7 +22,7 @@ Feature: Create a role
     And the response has the header "ETag"
     And the response matches the documented schema
     And I remember the response value "/data/id" as "role"
-    And the webhook receiver receives a delivery of "role.created" whose "/data/roleId" is "{role}"
+    And the webhook receiver receives a delivery of "platform.role.created" whose "/data/roleId" is "{role}"
     And SpiceDB has the relationship "role:{role}#platform_manage_teams@user:*"
     And SpiceDB has the relationship "tenant:{acme.id}#role@role:{role}"
 

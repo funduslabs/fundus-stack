@@ -6,29 +6,29 @@ Feature: List webhook deliveries
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed "{webhookReceiver}/first" of tenant "acme" to "webhook_subscription.*, team.created" as "first"
-    And "alice" subscribed "{webhookReceiver}/second" of tenant "acme" to "team.created" as "second"
+    And "alice" subscribed "{webhookReceiver}/first" of tenant "acme" to "platform.webhook_subscription.*, platform.team.created" as "first"
+    And "alice" subscribed "{webhookReceiver}/second" of tenant "acme" to "platform.team.created" as "second"
     And "alice" created the team "devs" in "acme"
-    And the webhook receiver receives a delivery of "team.created" at "/first"
-    And the webhook receiver receives a delivery of "team.created" at "/second"
+    And the webhook receiver receives a delivery of "platform.team.created" at "/first"
+    And the webhook receiver receives a delivery of "platform.team.created" at "/second"
 
   Scenario: An owner lists the deliveries, newest first, with their subscriptions
     When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[subscription]={first}&include=subscription" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     Then the response status is 200
     And the response lists 3 resources
-    And the response value "/data/0/attributes/eventType" is "team.created"
+    And the response value "/data/0/attributes/eventType" is "platform.team.created"
     And the response value "/data/0/attributes/attempts" is "1"
     And the response value "/data/0/attributes/responseStatus" is "204"
     And the response value "/data/0/attributes/nextAttemptAt" is "null"
     And the response value "/data/0/relationships/subscription/data/id" is "{first}"
     And the response value "/data/0/relationships/redeliveryOf/data" is "null"
-    And the response value "/data/2/attributes/eventType" is "webhook_subscription.created"
+    And the response value "/data/2/attributes/eventType" is "platform.webhook_subscription.created"
     And the response value "/included/0/id" is "{first}"
     And the response has no value "/included/1"
     And the response matches the documented schema
 
   Scenario: Filters by event type and status, oldest first
-    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[eventType]=team.created&sort=createdAt" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[eventType]=platform.team.created&sort=createdAt" to tenant "acme"
     Then the response status is 200
     And the response lists 2 resources
     When "alice" sends GET "/api/platform/v1/webhook/deliveries?filter[status]=dead" to tenant "acme"

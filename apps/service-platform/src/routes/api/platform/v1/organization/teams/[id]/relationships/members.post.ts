@@ -20,7 +20,7 @@ defineRouteMeta({
     tags: ["teams"],
     summary: "Add users or service accounts to a team",
     description:
-      "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
+      "The caller must hold every permission the team confers on its members (its own roles and permissions and those of the teams above it given with `includeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). Members that are not users or service accounts of the organization are 422; members already in the team stay. Emits one `platform.team.member_added` per new member. Teams with `managedBy` set get their user members from their connector; connectors and the 409 `managed_externally` they bring are not part of v1 yet.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     requestBody: {
@@ -37,7 +37,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
-    "x-fundus-events": ["team.member_added"],
+    "x-fundus-events": ["platform.team.member_added"],
   },
 });
 

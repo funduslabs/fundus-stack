@@ -1,6 +1,5 @@
 import type { JsonApiResource } from "@funduslabs/server";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
-import { eventSourceOf } from "./eventSourceOf.ts";
 
 /**
  * Turns a delivered event into its `events` resource.
@@ -11,7 +10,6 @@ export function toEventResource(event: ReceivedEvent): JsonApiResource {
     id: event.id,
     attributes: {
       type: event.payload.type,
-      source: eventSourceOf(event.product),
       tenantId: event.tenantId,
       actor: event.payload.actor,
       occurredAt: event.payload.occurredAt,

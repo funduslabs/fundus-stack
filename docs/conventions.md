@@ -78,29 +78,29 @@ product's `<slug>-contracts`, never on its apps.
 
 ## Naming
 
-| Thing                     | Pattern                                                                                                    | Example                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Project slug              | kebab-case                                                                                                 | `access-reviews`                                       |
-| Product name              | `Fundus <Name>`                                                                                            | Fundus Access Reviews                                  |
-| Product repository        | `fundus-<slug>`                                                                                            | `funduslabs/fundus-access-reviews`                     |
-| Product id / event source | `fundus-<slug>`                                                                                            | `fundus-access-reviews`                                |
-| Frontend app              | `apps/module-<slug>`                                                                                       | `apps/module-platform`, `apps/module-mcp-gateway`      |
-| Backend app               | `apps/service-<slug>`                                                                                      | `apps/service-mcp-gateway`                             |
-| App package name          | `@funduslabs/<app folder>`, `"private": true`                                                              | `@funduslabs/module-mcp-gateway`                       |
-| Container image           | `fundus-<slug>`, one per product                                                                           | `fundus-mcp-gateway`, `fundus-platform`                |
-| Shared package            | `packages/<name>` (fundusstack)                                                                            | `packages/auth` → `@funduslabs/auth`                   |
-| Development package       | `tooling/<name>`                                                                                           | `tooling/tsconfig` → `@funduslabs/tsconfig`            |
-| Product package / SDK     | `packages/<slug>-<part>`                                                                                   | `packages/audit-sdk` → `@funduslabs/audit-sdk`         |
-| Private package           | same scope; `"private": true`, or restricted access for private products                                   | `@funduslabs/audit-contracts`                          |
-| Extension                 | `extensions/<target>-<name>` → `@funduslabs/ext-<target>-<name>`                                           | `@funduslabs/ext-mcp-gateway-audit-tab`                |
-| Module Federation name    | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`                                             | `fundus_mcp_gateway`                                   |
-| Routes                    | frontend `/<slug>/…`, API `/api/<slug>/v1/…`                                                               | `/api/mcp-gateway/v1/servers`                          |
-| Plugin slot               | `<slug>.<view>.<place>`                                                                                    | `mcp-gateway.server_detail.tabs`                       |
-| Database                  | one per bundle, a schema `<slug_snake>` and roles per product (G-0011 §2.5)                                | `mcp_gateway`                                          |
-| Event type                | `<event_prefix>.<snake_resource>_<past_tense>`, prefix unique per product (G-0014)                         | `access_review.campaign_completed`                     |
-| Permission, tenant-wide   | `<slug>.<verb>_<noun>`, name in snake_case, declared in the manifest and given through roles (G-0012 §6.6) | `platform.manage_users`, `mcp-gateway.approve_servers` |
-| Permission, per object    | SpiceDB schema fragment, namespaced `<namespace>/<definition>#<permission>`                                | `audit/audit_log#export`                               |
-| ID prefix                 | short, lowercase                                                                                           | `evt_…`, `usr_…`, `rev_…`                              |
+| Thing                   | Pattern                                                                                                    | Example                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Project slug            | kebab-case                                                                                                 | `access-reviews`                                       |
+| Product name            | `Fundus <Name>`                                                                                            | Fundus Access Reviews                                  |
+| Product repository      | `fundus-<slug>`                                                                                            | `funduslabs/fundus-access-reviews`                     |
+| Product id              | `fundus-<slug>`                                                                                            | `fundus-access-reviews`                                |
+| Frontend app            | `apps/module-<slug>`                                                                                       | `apps/module-platform`, `apps/module-mcp-gateway`      |
+| Backend app             | `apps/service-<slug>`                                                                                      | `apps/service-mcp-gateway`                             |
+| App package name        | `@funduslabs/<app folder>`, `"private": true`                                                              | `@funduslabs/module-mcp-gateway`                       |
+| Container image         | `fundus-<slug>`, one per product                                                                           | `fundus-mcp-gateway`, `fundus-platform`                |
+| Shared package          | `packages/<name>` (fundusstack)                                                                            | `packages/auth` → `@funduslabs/auth`                   |
+| Development package     | `tooling/<name>`                                                                                           | `tooling/tsconfig` → `@funduslabs/tsconfig`            |
+| Product package / SDK   | `packages/<slug>-<part>`                                                                                   | `packages/audit-sdk` → `@funduslabs/audit-sdk`         |
+| Private package         | same scope; `"private": true`, or restricted access for private products                                   | `@funduslabs/audit-contracts`                          |
+| Extension               | `extensions/<target>-<name>` → `@funduslabs/ext-<target>-<name>`                                           | `@funduslabs/ext-mcp-gateway-audit-tab`                |
+| Module Federation name  | `fundus_<slug_snake>`, extensions `fundus_ext_<target>_<name>`                                             | `fundus_mcp_gateway`                                   |
+| Routes                  | frontend `/<slug>/…`, API `/api/<slug>/v1/…`                                                               | `/api/mcp-gateway/v1/servers`                          |
+| Plugin slot             | `<slug>.<view>.<place>`                                                                                    | `mcp-gateway.server_detail.tabs`                       |
+| Database                | one per bundle, a schema `<slug_snake>` and roles per product (G-0011 §2.5)                                | `mcp_gateway`                                          |
+| Event type              | `<slug>.<resource>.<event>`, `resource` and `event` in snake_case                                          | `access-reviews.campaign.completed`                    |
+| Permission, tenant-wide | `<slug>.<verb>_<noun>`, name in snake_case, declared in the manifest and given through roles (G-0012 §6.6) | `platform.manage_users`, `mcp-gateway.approve_servers` |
+| Permission, per object  | SpiceDB schema fragment, namespaced `<namespace>/<definition>#<permission>`                                | `audit/audit_log#export`                               |
+| ID prefix               | short, lowercase                                                                                           | `evt_…`, `usr_…`, `rev_…`                              |
 
 ## Packages
 
@@ -136,7 +136,7 @@ product's `<slug>-contracts`, never on its apps.
   `package.json` files (`pnpm sherif`), valid published packages (`pnpm publint`).
 - Throw `FundusError` with a code for errors that cross a boundary; return
   `Result` for expected failures.
-- Every state change emits a `FundusEvent` through the outbox (ADR G-0011).
+- Every state change emits an `EventEnvelope` through the outbox (ADR G-0011).
 - Code, comments, docs and commit messages in English (international open source).
 - Commit messages and pull request titles follow
   [Conventional Commits](https://www.conventionalcommits.org/), e.g.
@@ -168,7 +168,7 @@ the OpenAPI document from the route metadata written next to them
 | Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                              |
 | Sorting        | `sort=name,-createdAt` on declared fields                                                                       |
 | Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                                |
-| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`user.deactivated`)                    |
+| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`platform.user.deactivated`)           |
 | Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                     |
 | Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)                 |
 | Retries        | `Idempotency-Key` on every `POST` that creates something                                                        |

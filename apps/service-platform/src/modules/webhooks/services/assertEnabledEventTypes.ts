@@ -6,7 +6,7 @@ import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInpu
 
 /**
  * Throws `422` `validation_failed` with the pointer of the first entry of
- * `eventTypes` in the namespace of a product (`notes.*`) that is not enabled
+ * `eventTypes` of the events of a product (`notes.*`) that is not enabled
  * for the tenant (`isProductEnabled`). The platform's own event types and `*`
  * need no product.
  */

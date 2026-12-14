@@ -8,7 +8,7 @@ export interface RevokeSessionsInput {
   readonly transaction: TenantTransaction;
   /** Id of the user, `usr_…`. */
   readonly userId: string;
-  /** `reason` of the `session.revoked` events, e.g. `revoked` or `mfa_reset`. */
+  /** `reason` of the `platform.session.revoked` events, e.g. `revoked` or `mfa_reset`. */
   readonly reason: string;
   /** A session that stays, e.g. the caller's own. */
   readonly keepSessionId?: string;

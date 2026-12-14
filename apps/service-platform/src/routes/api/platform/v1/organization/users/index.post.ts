@@ -51,7 +51,7 @@ defineRouteMeta({
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission":
       "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
-    "x-fundus-events": ["user.created", "role.assigned", "team.member_added"],
+    "x-fundus-events": ["platform.user.created", "platform.role.assigned", "platform.team.member_added"],
   },
 });
 

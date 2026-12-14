@@ -3,7 +3,7 @@
 Approval requests with configurable four-eyes decisions, as pure domain
 rules. The product stores requests in its own tables (ADR G-0011 §7: there is
 no shared database package), owns the transaction and emits the
-`FundusEvent`. Who may approve is the product's SpiceDB permission check,
+`EventEnvelope`. Who may approve is the product's SpiceDB permission check,
 made before it calls this package.
 
 | Export                    | Purpose                                                                                                                 |
@@ -79,18 +79,11 @@ await db.transaction(async (tx) => {
   if (!result.ok) throw toHttpError(result.error);
   const change = result.value;
   await approvals.save(tx, change.request);
-  await outbox.add(
-    tx,
-    createEvent({
-      type:
-        change.kind === "approved" ? "mcp_gateway.server_approved" : "mcp_gateway.server_approval_recorded",
-      source: "fundus-mcp-gateway",
-      tenantId: change.request.tenantId,
-      actor: change.actor,
-      occurredAt: new Date(change.occurredAt),
-      data: { approvalId: change.request.id, decision: change.decision },
-    }),
-  );
+  await outbox.emitEvent(tx, {
+    type: change.kind === "approved" ? "mcp-gateway.server.approved" : "mcp-gateway.server.approval_recorded",
+    actor: change.actor,
+    data: { approvalId: change.request.id, decision: change.decision },
+  });
 });
 ```
 

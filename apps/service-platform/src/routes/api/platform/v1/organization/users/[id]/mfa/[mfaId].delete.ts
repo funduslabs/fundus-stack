@@ -30,7 +30,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }],
     "x-fundus-permission": "self (session only)",
-    "x-fundus-events": ["mfa_factor.deleted"],
+    "x-fundus-events": ["platform.mfa_factor.deleted"],
   },
 });
 

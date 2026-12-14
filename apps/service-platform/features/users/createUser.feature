@@ -12,7 +12,7 @@ Feature: Create a user
   Scenario: An owner creates a user with a role and a team
     Given "alice" created the team "eng" in "acme"
     And I remember the admin role of "acme" as "adminRole"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "user.created,role.assigned,team.member_added"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.created,platform.role.assigned,platform.team.member_added"
     And the request body is:
       """
       {
@@ -35,9 +35,9 @@ Feature: Create a user
       { "data": { "type": "users", "attributes": { "email": "carol.{scenario}@mail.test", "displayName": "Carol", "locale": "de", "status": "active", "externalId": "ext-carol" } } }
       """
     And I remember the response value "/data/id" as "carol.id"
-    And the webhook receiver receives a delivery of "user.created" whose "/data/userId" is "{carol.id}"
-    And the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{carol.id}"
-    And the webhook receiver receives a delivery of "team.member_added" whose "/data/memberId" is "{carol.id}"
+    And the webhook receiver receives a delivery of "platform.user.created" whose "/data/userId" is "{carol.id}"
+    And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{carol.id}"
+    And the webhook receiver receives a delivery of "platform.team.member_added" whose "/data/memberId" is "{carol.id}"
     And "carol" receives a mail with the subject "Welcome to acme"
     And the mail contains "https://{acme.host}/sign-in"
     When "alice" sends GET "/api/platform/v1/organization/teams/{eng.id}/relationships/members" to tenant "acme"

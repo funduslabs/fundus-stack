@@ -27,7 +27,7 @@ import { roleNameTakenError } from "./roleNameTakenError.ts";
 
 /**
  * Changes a role's name, description or whole set of permissions, which
- * applies to every assignee at once (`role.updated`; nothing when nothing
+ * applies to every assignee at once (`platform.role.updated`; nothing when nothing
  * changes). Needs `platform.manage_access` (else `404`), the current
  * `ETag` (`412`) and every permission added or removed (`403`
  * `permission_not_held`). Built-in roles are `409` `built_in_role` as
@@ -72,7 +72,7 @@ export async function updateRole(context: RequestContext, input: UpdateRoleInput
         ],
       });
       await emitEvent(transaction, {
-        type: "role.updated",
+        type: "platform.role.updated",
         actor: principalActorOf(context),
         data: { roleId: role.id, changed },
       });

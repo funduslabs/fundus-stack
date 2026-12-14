@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Update, suspend or reactivate a service account",
     description:
-      "`status: suspended` refuses its tokens at once and `active` accepts them again (`service_account.suspended`, `service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
+      "`status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {
@@ -53,9 +53,9 @@ defineRouteMeta({
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
     "x-fundus-events": [
-      "service_account.updated",
-      "service_account.suspended",
-      "service_account.reactivated",
+      "platform.service_account.updated",
+      "platform.service_account.suspended",
+      "platform.service_account.reactivated",
     ],
   },
 });

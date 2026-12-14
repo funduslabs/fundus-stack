@@ -20,7 +20,7 @@ build it.
 | `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@funduslabs/secrets`                                                 |
 | `createPseudonym`             | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                     |
 | `isPseudonym`                 | Whether a value has the form of a pseudonym                                                                                                   |
-| `pseudonymousActor`           | `{ type: "user", id: "psn_…", pseudonymous: true }` for a pseudonymised event; refuses a user id                                              |
+| `pseudonymousActor`           | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                  |
 | `reidentificationSubjectType` | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                     |
 | Types                         | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `ErasureJournal`, inputs and results                                                        |
 
@@ -63,8 +63,7 @@ const pseudonymizer = createPseudonymizer({
     tables: { schema: "mcp_gateway_journal" },
     inTenantTransaction: (tenantId, work) => withJournalTenantTransaction(tenantId, work),
   }),
-  eventPrefix: "mcp_gateway",
-  source: "fundus-mcp-gateway",
+  slug: "mcp-gateway",
 });
 ```
 
@@ -92,16 +91,11 @@ const pseudonymizer = createPseudonymizer({
 ```ts
 const pseudonym = await pseudonymizer.assign({ sql, tenantId, userId: jwt.sub });
 await auditRecords.insert(sql, { tenantId, pseudonym, tool, outcome });
-await outbox.add(
-  sql,
-  createEvent({
-    type: "mcp_gateway.tool_called",
-    source,
-    tenantId,
-    actor: pseudonymousActor(pseudonym),
-    data,
-  }),
-);
+await outbox.emitEvent(transaction, {
+  type: "mcp-gateway.tool.called",
+  actor: pseudonymousActor(pseudonym),
+  data,
+});
 ```
 
 Store the pseudonym, never the user id, in records of pseudonymised usage.
@@ -118,7 +112,7 @@ subject `{ type: reidentificationSubjectType, id: pseudonym }`, policy
 `separation: "four_eyes"`, a reason, and the requester holding the
 product's re-identification permission; someone else with the approval
 permission approves. Requester and counted approvers must be people
-(`user` actors, not pseudonymous); service accounts never count. An
+(`user` actors, not pseudonyms); service accounts never count. An
 approval is usable once, for 24 hours after it was approved
 (`approvalMaxAgeMs`). Then, as the requester:
 
@@ -141,14 +135,14 @@ return { userId }; // shown to the requester once; never logged or stored
 | `approval_already_used`         | 409    | The approval was used before: each approval re-identifies once                                                                                                                                                                                         |
 | `pseudonym_not_found`           | 404    | No mapping row, or the erasure journal lists the subject; the approval stays unused                                                                                                                                                                    |
 
-The event `<event_prefix>.pseudonym_reidentified` has the requester as
+The event `<slug>.pseudonym.reidentified` has the requester as
 `actor` and only `{ approvalId }` as `data`: neither the pseudonym nor the
 reason, so it cannot pair a person with a pseudonym.
 
 ## Erasure and tenant purge
 
 ```ts
-// On user.deleted (signature verified, tenant from the event):
+// On platform.user.deleted (signature verified, tenant from the event):
 await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.userId });
 
 // When this product deletes the data of a tenant for good:
@@ -190,7 +184,7 @@ withdrawn), and call `replayErasureJournal` for every tenant.
 ## Decisions
 
 - Assignment, erasure and rotation emit no event of their own: they are
-  bookkeeping of the mapping; the usage and the platform's `user.deleted`
+  bookkeeping of the mapping; the usage and the platform's `platform.user.deleted`
   are the events. Re-identification emits one.
 - One approval re-identifies once (`<prefix>_reidentification`), so an
   approval cannot be replayed.

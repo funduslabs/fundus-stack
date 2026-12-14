@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createId, type FundusEvent } from "@funduslabs/core";
+import { createId, type EventEnvelope } from "@funduslabs/core";
 import {
   createPlatformClient,
   createProductCredentials,
@@ -104,7 +104,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     if (!isSignedDelivery({ secret: sampleWebhookSecret, headers, body: request.body })) {
       return UNAUTHENTICATED;
     }
-    const event = JSON.parse(request.body) as FundusEvent;
+    const event = JSON.parse(request.body) as EventEnvelope;
     await inTenant(
       event.tenantId,
       (transaction) =>
@@ -132,7 +132,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
         await transaction`
           insert into notes.notes_notebook (tenant_id, id, owner_id) values (${claims.tenantId}, ${id}, ${claims.sub})`;
         return enqueueSampleEvent(transaction, {
-          type: "notes.notebook_created",
+          type: "notes.notebook.created",
           tenantId: claims.tenantId,
           actor,
           data: { notebookId: id },
@@ -193,7 +193,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     return row === undefined ? NOT_FOUND : { status: 200, body: { data: { type: "notebooks", id } } };
   };
 
-  /** Deletes a notebook of the caller's tenant and writes `notes.notebook_deleted` with it. */
+  /** Deletes a notebook of the caller's tenant and writes `notes.notebook.deleted` with it. */
   const deleteNotebook = async (
     claims: PlatformJwtClaims & { readonly tenantId: string },
     id: string,
@@ -203,7 +203,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
         delete from notes.notes_notebook where tenant_id = ${claims.tenantId} and id = ${id} returning id`;
       if (rows.length === 0) return false;
       await enqueueSampleEvent(transaction, {
-        type: "notes.notebook_deleted",
+        type: "notes.notebook.deleted",
         tenantId: claims.tenantId,
         actor: actorOf(claims),
         data: { notebookId: id },

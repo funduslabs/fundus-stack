@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { isInAudience } from "./isInAudience.ts";
 
@@ -7,7 +7,7 @@ import { isInAudience } from "./isInAudience.ts";
  * `audience` matches (`isInAudience`). Events without an audience reach
  * no stream.
  */
-export async function reachesStream(context: RequestContext, event: FundusEvent): Promise<boolean> {
+export async function reachesStream(context: RequestContext, event: EventEnvelope): Promise<boolean> {
   for (const entry of event.audience ?? []) {
     if (await isInAudience(context, entry)) return true;
   }

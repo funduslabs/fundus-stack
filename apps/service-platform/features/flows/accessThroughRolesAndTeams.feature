@@ -90,14 +90,14 @@ Feature: Access follows roles, permissions and teams
     Then the response status is 200
 
   Scenario: Deleting a team takes away what it gave
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.unassigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
     And "alice" created the team "ops" in "acme"
     And "alice" added "bob" to the team "ops" in "acme"
     And "alice" gave the role "TeamAdmins" to the team "ops" in "acme"
     And the request header "If-Match" is "*"
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{ops.id}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "role.unassigned" whose "/data/subjectId" is "{ops.id}"
+    And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{ops.id}"
     Given the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }

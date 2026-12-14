@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "./outboxTransactionOf.ts";
 import { platformOutbox } from "./platformOutbox.ts";
@@ -9,6 +9,6 @@ import { platformOutbox } from "./platformOutbox.ts";
  * like the platform's own events. The message gets its own id; the
  * event keeps the product's.
  */
-export function enqueueEvent(transaction: TenantTransaction, event: FundusEvent): Promise<void> {
+export function enqueueEvent(transaction: TenantTransaction, event: EventEnvelope): Promise<void> {
   return platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
 }

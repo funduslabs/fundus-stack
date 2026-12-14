@@ -13,30 +13,30 @@ Feature: Subscribe an endpoint to events
   Scenario: An owner subscribes and receives the subscription's own event
     Given the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "description": "SIEM", "eventTypes": ["webhook_subscription.*"] } } }
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "description": "SIEM", "eventTypes": ["platform.webhook_subscription.*"] } } }
       """
     When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response status is 201
     And the response value "/data/type" is "webhook-subscriptions"
     And the response value "/data/attributes/status" is "active"
-    And the response value "/data/attributes/eventTypes" is "[\"webhook_subscription.*\"]"
+    And the response value "/data/attributes/eventTypes" is "[\"platform.webhook_subscription.*\"]"
     And the response has the value "/meta/secret"
     And the response has no value "/data/attributes/secret"
     And the response has the header "ETag"
     And the response matches the documented schema
     And I remember the response value "/data/id" as "subscription"
     And I remember the response value "/meta/secret" as "secret"
-    And the webhook receiver receives a delivery of "webhook_subscription.created"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.created"
     And the delivery value "/data/webhookSubscriptionId" is "{subscription}"
-    And the delivery value "/source" is "fundus-platform"
+    And the delivery object "" has only the members "actor,audience,data,id,occurredAt,tenantId,type"
     And the delivery is signed with the secret "{secret}"
 
   Scenario: A failing endpoint gets the delivery again with the same webhook-id
     Given the webhook receiver answers 500
-    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
-    Then the webhook receiver receives a delivery of "webhook_subscription.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.created"
+    Then the webhook receiver receives a delivery of "platform.webhook_subscription.created"
     Given the webhook receiver answers 204
-    Then the webhook receiver receives 2 deliveries of "webhook_subscription.created" with the same webhook-id
+    Then the webhook receiver receives 2 deliveries of "platform.webhook_subscription.created" with the same webhook-id
     And the delivery is signed with the secret "{webhookSecret}"
 
   Scenario: A disabled subscription receives nothing
@@ -48,7 +48,7 @@ Feature: Subscribe an endpoint to events
     Then the response status is 201
     And the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/disabledReason" is "manual"
-    And the webhook receiver receives no delivery of "webhook_subscription.created"
+    And the webhook receiver receives no delivery of "platform.webhook_subscription.created"
 
   Scenario: An endpoint that is no http URL is refused
     Given the request body is:
@@ -74,7 +74,7 @@ Feature: Subscribe an endpoint to events
   Scenario: An event type that is none is refused
     Given the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["user.*", "User Deactivated"] } } }
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.user.*", "User Deactivated"] } } }
       """
     When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response status is 422
@@ -83,7 +83,7 @@ Feature: Subscribe an endpoint to events
   Scenario: Event types of a product that is not enabled for the organization are refused
     Given the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["user.*", "notes.*"] } } }
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.user.*", "notes.*"] } } }
       """
     When "alice" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response status is 422

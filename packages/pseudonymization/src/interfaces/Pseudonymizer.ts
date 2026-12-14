@@ -20,7 +20,7 @@ export interface Pseudonymizer {
   assign(input: SubjectInput): Promise<string>;
   /** Re-identifies a pseudonym with an approved, unused four-eyes approval. */
   reidentify(input: ReidentifyInput): Promise<Reidentification>;
-  /** Erasure on `user.deleted`: journals the subject and deletes its mapping row; idempotent. */
+  /** Erasure on `platform.user.deleted`: journals the subject and deletes its mapping row; idempotent. */
   forget(input: SubjectInput): Promise<Erasure>;
   /** The tenant's active key versions. */
   keyVersions(input: TenantWorkInput): Promise<KeyVersions>;

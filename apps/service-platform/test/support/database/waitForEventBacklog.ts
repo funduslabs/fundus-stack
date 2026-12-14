@@ -5,7 +5,7 @@ import { superuserUrl } from "./superuserUrl.ts";
 /**
  * Waits until the outbox and the deliveries to products of the scenario's
  * database hold nothing that is still due. A start without operators emits
- * `product.enabled` for every tenant the run created so far, and the
+ * `platform.product.enabled` for every tenant the run created so far, and the
  * messages of the scenarios that follow queue behind them, so the step that
  * starts it absorbs that one-off cost instead of the assertions after it.
  */

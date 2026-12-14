@@ -21,7 +21,7 @@ a central audit trail, compliance features, additional login methods and SLAs.
 
 | Package                                      | What it gives every product                                                               |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`@funduslabs/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`          |
+| [`@funduslabs/core`](./packages/core)        | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `EventEnvelope`        |
 | [`@funduslabs/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                                      |
 | [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)           |
 | [`@funduslabs/secrets`](./packages/secrets)  | Key ring encryption of stored secrets, secret references, `SecretProvider`, log redaction |

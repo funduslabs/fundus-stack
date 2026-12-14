@@ -1,11 +1,11 @@
 import type { Actor } from "@funduslabs/core";
 
 /**
- * The event a state change emits; tenant, source, id and time are set by
+ * The event a state change emits; tenant, id and time are set by
  * `emitEvent`.
  */
-export interface EmitEventInput<TType extends string, TData> {
-  /** Event type, `<snake_resource>.<past_tense>` (e.g. `user.deactivated`); listed in `x-fundus-events` of the operation. */
+export interface EmitEventInput<TType extends `platform.${string}`, TData> {
+  /** Event type, `platform.<resource>.<event>` (e.g. `platform.user.deactivated`); listed in `x-fundus-events` of the operation. */
   readonly type: TType;
   /** Who caused the change. */
   readonly actor: Actor;

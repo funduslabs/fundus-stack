@@ -14,7 +14,7 @@ import { tenantChangesOf } from "./tenantChangesOf.ts";
 
 /**
  * Renames, suspends or reactivates a tenant (operators) and emits
- * `tenant.updated` with the changed attributes when something changed. A
+ * `platform.tenant.updated` with the changed attributes when something changed. A
  * suspended tenant's origin answers `404` until it is active again. An
  * unknown tenant is `404`, a stale `If-Match` `412`, another `data.id` or
  * an attribute of the tenant's admins `422`.
@@ -33,7 +33,7 @@ export async function updateTenant(context: RequestContext, input: ChangeTenantI
       if (changed.length === 0) return current;
       const updated = await updateTenantRow(transaction, { tenantId: current.id, changes });
       await emitEvent(transaction, {
-        type: "tenant.updated",
+        type: "platform.tenant.updated",
         actor: principalActorOf(context),
         data: { tenantId: updated.id, changed, status: updated.status },
       });

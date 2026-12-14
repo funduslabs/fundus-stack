@@ -24,7 +24,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
  * app becomes active when `verify-mfa` accepts its first code. Enrolling
  * again (after a reload) replaces the sign-in's pending app, so no
  * pending app is left behind (ADR 0014 §6.4). Emits
- * `mfa_factor.created`, and `mfa_factor.deleted` for a replaced app.
+ * `platform.mfa_factor.created`, and `platform.mfa_factor.deleted` for a replaced app.
  */
 export async function enrollSignInMfa(
   context: RequestContext,

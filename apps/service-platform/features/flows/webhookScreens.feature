@@ -28,18 +28,18 @@ Feature: Admins forward events to their own endpoints in the console
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook_created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-12-01T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-12-01T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201
-    And the webhook receiver receives a delivery of "notes.notebook_created"
+    And the webhook receiver receives a delivery of "notes.notebook.created"
     When I reload the page
-    Then the page shows "notes.notebook_created"
+    Then the page shows "notes.notebook.created"
     And the page shows "Succeeded"
-    When I press the first control named "Redeliver notes.notebook_created" and more on the page
+    When I press the first control named "Redeliver notes.notebook.created" and more on the page
     Then the page shows "The event is delivered again."
     And the page shows "Redelivery"
-    And the webhook receiver receives 2 deliveries of "notes.notebook_created" with the same webhook-id
+    And the webhook receiver receives 2 deliveries of "notes.notebook.created" with the same webhook-id
     And the page has no script errors
 
   Scenario: A member without the permission neither sees nor opens the screens

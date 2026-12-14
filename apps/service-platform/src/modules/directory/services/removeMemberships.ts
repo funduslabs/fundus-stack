@@ -7,7 +7,7 @@ import { deleteMemberships } from "../repositories/deleteMemberships.ts";
 
 /**
  * Removes a member that goes away (a deleted service account) from every
- * team, with its `team#member` relationships and one `team.member_removed`
+ * team, with its `team#member` relationships and one `platform.team.member_removed`
  * per team.
  */
 export async function removeMemberships(
@@ -24,7 +24,7 @@ export async function removeMemberships(
   });
   for (const member of removed) {
     await emitEvent(transaction, {
-      type: "team.member_removed",
+      type: "platform.team.member_removed",
       actor: principalActorOf(context),
       data: { teamId: member.teamId, memberType: member.memberType, memberId: member.memberId },
     });

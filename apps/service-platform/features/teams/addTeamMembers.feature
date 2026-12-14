@@ -1,6 +1,6 @@
 Feature: Add users or service accounts to a team
   Admins with `platform.manage_teams` (owners for now) add users of the
-  organization to a team; each new member emits `team.member_added` and
+  organization to a team; each new member emits `platform.team.member_added` and
   becomes `team#member` in SpiceDB. A new member gets what the team confers,
   so the caller must hold all of it (no escalation, ADR G-0012 §6.6).
 
@@ -14,10 +14,10 @@ Feature: Add users or service accounts to a team
       """
 
   Scenario: An owner adds a user to a team
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.member_added"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.member_added"
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "team.member_added"
+    And the webhook receiver receives a delivery of "platform.team.member_added"
     And the delivery value "/data/memberId" is "{bob.id}"
     And SpiceDB has the relationship "team:{platform.id}#member@user:{bob.id}"
 

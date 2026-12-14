@@ -16,7 +16,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Removes one of the caller's authenticator apps with its recovery codes
- * and emits `mfa_factor.deleted`; `mfaEnabled` follows. An active app needs
+ * and emits `platform.mfa_factor.deleted`; `mfaEnabled` follows. An active app needs
  * a recent session (`403`), and the last active one stays while MFA is
  * required for the user (`409` `mfa_required`). Someone else's app is `404`.
  */
@@ -42,7 +42,7 @@ export async function deleteUserMfaFactor(context: RequestContext, input: UserFa
       if (factor.status === "active")
         await syncUserMfaEnabled(context, { transaction, userId: input.userId });
       await emitEvent(transaction, {
-        type: "mfa_factor.deleted",
+        type: "platform.mfa_factor.deleted",
         actor: { type: "user", id: input.userId },
         data: { factorId: factor.id },
       });

@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Delete a service account and revoke its tokens",
     description:
-      "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`token.revoked`, reason `service_account_deleted`).",
+      "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`platform.token.revoked`, reason `service_account_deleted`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {
@@ -28,7 +28,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
-    "x-fundus-events": ["service_account.deleted"],
+    "x-fundus-events": ["platform.service_account.deleted"],
   },
 });
 

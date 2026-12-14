@@ -16,8 +16,8 @@ import { joinInvitedTeams } from "./joinInvitedTeams.ts";
  * Accepts an invitation inside the caller's tenant transaction: creates the
  * user, marks the invitation accepted, writes the user's SpiceDB
  * relationships (tenant, self, member) through the outbox, gives it the
- * invitation's roles (`role.assigned`), adds it to the invitation's teams,
- * and emits `user.created`. Returns `undefined` when the token is
+ * invitation's roles (`platform.role.assigned`), adds it to the invitation's teams,
+ * and emits `platform.user.created`. Returns `undefined` when the token is
  * unknown, used, expired or its address already has a user.
  */
 export async function acceptInvitationToken(
@@ -38,7 +38,7 @@ export async function acceptInvitationToken(
   await giveInvitedRoles(context, { transaction, roleIds: invitation.roles, userId: user.id });
   await joinInvitedTeams(context, { transaction, invitation, user });
   await emitEvent(transaction, {
-    type: "user.created",
+    type: "platform.user.created",
     actor: { type: "user", id: user.id },
     data: { userId: user.id, invitationId: invitation.id },
   });

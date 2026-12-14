@@ -5,7 +5,7 @@ Feature: Get a webhook delivery
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.created"
     And "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     And I remember the response value "/data/0/id" as "delivery"
 
@@ -13,7 +13,7 @@ Feature: Get a webhook delivery
     When "alice" sends GET "/api/platform/v1/webhook/deliveries/{delivery}?include=subscription" to tenant "acme"
     Then the response status is 200
     And the response value "/data/type" is "webhook-deliveries"
-    And the response value "/data/attributes/eventType" is "webhook_subscription.created"
+    And the response value "/data/attributes/eventType" is "platform.webhook_subscription.created"
     And the response value "/data/attributes/status" is "succeeded"
     And the response value "/data/attributes/lastAttemptAt" matches "^20"
     And the response value "/data/relationships/subscription/data/id" is "{webhookSubscription}"

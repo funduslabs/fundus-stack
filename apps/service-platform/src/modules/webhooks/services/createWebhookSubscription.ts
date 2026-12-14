@@ -16,7 +16,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
  * Subscribes an endpoint of the organization to event types with a new
- * signing secret and emits `webhook_subscription.created`. Needs
+ * signing secret and emits `platform.webhook_subscription.created`. Needs
  * `platform.manage_webhooks` (else `404`); an unusable URL (see
  * `assertWebhookTarget`) or event type is `422`.
  */
@@ -49,7 +49,7 @@ export async function createWebhookSubscription(
         }),
       });
       await emitEvent(transaction, {
-        type: "webhook_subscription.created",
+        type: "platform.webhook_subscription.created",
         actor: principalActorOf(context),
         data: { webhookSubscriptionId: created.id },
       });

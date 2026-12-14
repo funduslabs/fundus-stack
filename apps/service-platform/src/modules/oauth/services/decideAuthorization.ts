@@ -25,7 +25,7 @@ import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
  * session. Denying redirects with `access_denied`. Approving, while the
  * application is active (`unauthorized_client` otherwise) and, with a
  * product, the user may still use it (`access_denied` otherwise),
- * remembers the consents, emits `authorized_application.created` or
+ * remembers the consents, emits `platform.authorized_application.created` or
  * `.updated`, and redirects with a new code. A decided authorization is
  * `409`; another session's, expired or unknown `404`.
  */

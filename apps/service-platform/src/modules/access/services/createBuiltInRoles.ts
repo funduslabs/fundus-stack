@@ -13,7 +13,7 @@ import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";
 /**
  * Creates the built-in roles `owner`, `admin` and `member` of a new
  * organization inside its creating transaction (ids in this order), writes their SpiceDB
- * relationships through the outbox and emits `role.created` for each.
+ * relationships through the outbox and emits `platform.role.created` for each.
  */
 export async function createBuiltInRoles(
   context: RequestContext,
@@ -38,7 +38,7 @@ export async function createBuiltInRoles(
       updates: toNewRoleUpdates(toRole(context, { row, permissionIds: definition.permissionIds })),
     });
     await emitEvent(input.transaction, {
-      type: "role.created",
+      type: "platform.role.created",
       actor: principalActorOf(context),
       data: { roleId: row.id },
     });

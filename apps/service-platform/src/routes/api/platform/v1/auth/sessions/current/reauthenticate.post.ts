@@ -72,7 +72,11 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }],
     "x-fundus-permission": "self (session only)",
-    "x-fundus-events": ["session.reauthenticated", "session.reauthentication_failed", "session.revoked"],
+    "x-fundus-events": [
+      "platform.session.reauthenticated",
+      "platform.session.reauthentication_failed",
+      "platform.session.revoked",
+    ],
   },
 });
 

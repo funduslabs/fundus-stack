@@ -1,7 +1,7 @@
 # @funduslabs/events-server
 
 Event delivery for Fundus services (ADR G-0011 §8): the transactional outbox
-a state change writes its `FundusEvent` and its SpiceDB relationship changes
+a state change writes its `EventEnvelope` and its SpiceDB relationship changes
 into, the dispatcher that delivers them (to the platform, to webhook
 subscribers, to the authorisation API), background polling loops and
 Standard Webhooks. The service owns its outbox table and its data access;
@@ -68,13 +68,12 @@ import { defineOutbox } from "@funduslabs/events-server";
 
 export const outbox = defineOutbox({
   table: "mcp_gateway.outbox_message",
-  source: "fundus-mcp-gateway",
   eventTargets: ["platform", "siem"], // one message per target, retried on its own
 });
 
 // In the product's tenant transaction (`SET LOCAL app.tenant_id`):
 const transaction = { tenantId, execute: (statement) => tx.unsafe(statement.text, [...statement.values]) };
-await outbox.emitEvent(transaction, { type: "mcp_gateway.server_created", actor, data: { serverId } });
+await outbox.emitEvent(transaction, { type: "mcp-gateway.server.created", actor, data: { serverId } });
 const server = `mcp_gateway/server:${serverId}`;
 await outbox.enqueueRelationshipWrite(transaction, {
   updates: [
@@ -188,7 +187,7 @@ platform's deliveries to a product's origin) is posted with
 
 ## Receiving webhooks in a product
 
-The platform delivers its events (`user.deleted`, `product.enabled`, …) to the subscribers each product lists in
+The platform delivers its events (`platform.user.deleted`, `platform.product.enabled`, …) to the subscribers each product lists in
 `fundus.config.yaml` (see the service-platform README). A product's receiver
 is a plain route on its own origin, reached by the platform directly, not
 through the proxy, so it carries no platform JWT: the signature is its only
@@ -198,16 +197,16 @@ other.
 
 ```ts
 import { verifyWebhookSignature } from "@funduslabs/events-server";
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 
 // `body` is the raw request body, exactly as received: verify before parsing.
 if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {
   return new Response(null, { status: 401 });
 }
-const event = JSON.parse(body) as FundusEvent;
+const event = JSON.parse(body) as EventEnvelope;
 const webhookId = headers["webhook-id"]; // the event id, the same on every retry
-if (await alreadyHandled(event.source, webhookId)) return new Response(null, { status: 204 });
-await handle(event); // in one transaction with recording (source, webhookId) as handled, a unique key
+if (await alreadyHandled(webhookId)) return new Response(null, { status: 204 });
+await handle(event); // in one transaction with recording webhookId as handled, a unique key
 return new Response(null, { status: 204 });
 ```
 
@@ -216,8 +215,8 @@ return new Response(null, { status: 204 });
   sets the delivery aside as `dead`.
 - **Idempotent by `webhook-id`.** Delivery is at least once: a failed or
   timed-out attempt is retried with the same `webhook-id`. Record the ids
-  you handled with the event's `source` (for example a table with a unique
-  `(source, webhook_id)`, kept longer than the platform's retries) and
+  you handled (for example a table with a unique
+  `webhook_id`, kept longer than the platform's retries) and
   answer `2xx` to a repeat without handling it again.
 - **Answer quickly** with `2xx`; anything else, a timeout or a redirect
   counts as a failure and is retried with exponential backoff.

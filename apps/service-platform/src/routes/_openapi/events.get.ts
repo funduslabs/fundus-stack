@@ -34,39 +34,42 @@ defineRouteMeta({
               },
             ],
           },
-          FundusEvent: {
+          EventEnvelope: {
             type: "object",
-            required: ["id", "type", "source", "tenantId", "actor", "occurredAt", "data"],
+            required: ["id", "type", "tenantId", "actor", "occurredAt", "data"],
             properties: {
               id: { $ref: "#/components/schemas/Id" },
-              type: { type: "string", examples: ["user.deactivated"] },
-              source: { type: "string", examples: ["fundus-platform"] },
+              type: { type: "string", examples: ["platform.user.deactivated"] },
               tenantId: { $ref: "#/components/schemas/Id" },
               actor: {
-                // Unmarked, or marked `pseudonymous`: then a user with a pseudonym as id and no `act` (ADR 0015).
+                // A pseudonym (`psn_…`) is the id of a `user` only, without `act` (ADR 0015).
                 anyOf: [
                   {
                     type: "object",
+                    additionalProperties: false,
+                    required: ["type", "id"],
                     properties: {
-                      type: {
-                        type: "string",
-                        enum: ["user", "service_account", "product", "operator", "system"],
-                      },
+                      type: { type: "string", enum: ["user", "service_account", "operator"] },
                       id: { type: "string" },
-                      act: { type: "string" },
-                      pseudonymous: { const: false },
+                      act: {
+                        type: "object",
+                        additionalProperties: false,
+                        required: ["sub"],
+                        properties: { sub: { type: "string" } },
+                      },
                     },
                   },
                   {
                     type: "object",
                     additionalProperties: false,
-                    required: ["type", "id", "pseudonymous"],
+                    required: ["type"],
                     properties: {
-                      type: { const: "user" },
-                      id: { type: "string", pattern: "^psn_[0-9a-hjkmnp-tv-z]{26}$" },
-                      pseudonymous: {
-                        const: true,
-                        description: "`true`: `id` is a pseudonym (`psn_…`), not a user id (ADR 0015).",
+                      type: { const: "system" },
+                      act: {
+                        type: "object",
+                        additionalProperties: false,
+                        required: ["sub"],
+                        properties: { sub: { type: "string" } },
                       },
                     },
                   },
@@ -80,15 +83,9 @@ defineRouteMeta({
           EventsAttributes: {
             type: "object",
             properties: {
-              type: { type: "string", examples: ["mcp_gateway.virtual_server.created"] },
-              source: {
-                type: "string",
-                description: "`fundus-<slug>` of the calling product, from the token.",
-                readOnly: true,
-                examples: ["fundus-mcp-gateway"],
-              },
+              type: { type: "string", examples: ["mcp-gateway.virtual_server.created"] },
               tenantId: { $ref: "#/components/schemas/Id", description: "From the token.", readOnly: true },
-              actor: { $ref: "#/components/schemas/FundusEvent/properties/actor" },
+              actor: { $ref: "#/components/schemas/EventEnvelope/properties/actor" },
               occurredAt: { $ref: "#/components/schemas/Timestamp" },
               data: { type: "object", description: "Ids and a short summary; no email addresses or names." },
               audience: { type: "array", items: { $ref: "#/components/schemas/Audience" } },
@@ -129,10 +126,10 @@ defineRouteMeta({
                     properties: {
                       type: {
                         type: "string",
-                        pattern: "^[a-z][a-z0-9_]*\\.[a-z0-9_.]+$",
-                        examples: ["mcp_gateway.virtual_server.created"],
+                        pattern: "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                        examples: ["mcp-gateway.virtual_server.created"],
                       },
-                      actor: { $ref: "#/components/schemas/FundusEvent/properties/actor" },
+                      actor: { $ref: "#/components/schemas/EventEnvelope/properties/actor" },
                       occurredAt: { $ref: "#/components/schemas/Timestamp" },
                       data: { type: "object" },
                       audience: { type: "array", items: { $ref: "#/components/schemas/Audience" } },

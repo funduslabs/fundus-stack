@@ -15,7 +15,7 @@ Feature: Approve or deny a pending authorization
       """
 
   Scenario: Approving remembers the consent and returns a code
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "authorized_application.*"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.*"
     And the request body is:
       """
       { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
@@ -28,11 +28,11 @@ Feature: Approve or deny a pending authorization
     And the redirect parameter "state" is "s-3"
     And the redirect parameter "iss" is "http://{acme.host}/"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "authorized_application.created" whose "/data/applicationId" is "{Claude.clientId}"
+    And the webhook receiver receives a delivery of "platform.authorized_application.created" whose "/data/applicationId" is "{Claude.clientId}"
 
   Scenario: Consenting to more claims updates the authorisation
     Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "authorized_application.updated"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.updated"
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid%20profile&nonce=n" to tenant "acme"
     And I remember the redirect parameter "authorization" as "second"
     And the request body is:
@@ -41,7 +41,7 @@ Feature: Approve or deny a pending authorization
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{second}/decision" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "authorized_application.updated" whose "/data/claims" is "[\"openid\",\"profile\"]"
+    And the webhook receiver receives a delivery of "platform.authorized_application.updated" whose "/data/claims" is "[\"openid\",\"profile\"]"
 
   Scenario: Denying sends access_denied back
     Given the request body is:

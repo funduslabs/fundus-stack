@@ -211,7 +211,7 @@ import { moduleFetch, createPlatformClient } from "@funduslabs/platform-sdk";
 
 function ServerList() {
   const { i18n, permissions, fetch, notifications } = usePlatform();
-  useEvents("mcp_gateway.server_approved", () => void refetch());
+  useEvents("mcp-gateway.server.approved", () => void refetch());
   // …
   return permissions.has("mcp-gateway.approve_servers") ? <ApproveButton /> : null;
 }
@@ -227,7 +227,7 @@ const client = createPlatformClient({ platformUrl: location.origin, transport: m
 | `product`       | `{ slug, namespace, version }` of the calling module                                                                                                                            |
 | `permissions`   | `has(permission)` for tenant-wide permissions (`mcp-gateway.approve_servers`); hiding only, the service enforces                                                                |
 | `fetch`         | Relative paths of the tenant origin only, session cookie, `x-request-id` and `traceparent`, no redirects, no `Authorization` or `Cookie` header; errors thrown as `FundusError` |
-| `useEvents`     | `useEvents(type, handler)` for one event type or a `<event_prefix>.*` wildcard while the component is mounted; may miss events, refetch through the API                         |
+| `useEvents`     | `useEvents(type, handler)` for one event type or a `<slug>.*` wildcard while the component is mounted; may miss events, refetch through the API                                 |
 | `notifications` | `toast({ title, description?, tone? })`, tones `neutral`, `info`, `success`, `warning`, `danger`                                                                                |
 | `i18n`          | `t(key, values?)` in the product's namespace, `language`, `formatDate`, `formatNumber`, `formatRelativeTime`                                                                    |
 
@@ -376,7 +376,7 @@ render(
     <ServerList />
   </TestPlatformProvider>,
 );
-act(() => void test.emit({ type: "mcp_gateway.server_approved", data: { serverId: "srv_1" } }));
+act(() => void test.emit({ type: "mcp-gateway.server.approved", data: { serverId: "srv_1" } }));
 expect(test.toasts).toEqual([{ title: "Approved", tone: "success" }]);
 expect(test.requests.map((request) => request.url)).toContain(
   `${location.origin}/api/mcp-gateway/v1/servers`,

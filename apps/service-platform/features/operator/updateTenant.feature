@@ -11,7 +11,7 @@ Feature: Rename, suspend or reactivate a tenant
     And I remember the response header "ETag" as "etag"
 
   Scenario: An operator renames a tenant
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "tenant.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.tenant.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -22,10 +22,10 @@ Feature: Rename, suspend or reactivate a tenant
     And the response matches the documented schema
     And the response has the header "ETag"
     And the response value "/data/attributes/name" is "Acme Corporation"
-    And the webhook receiver receives a delivery of "tenant.updated" whose "/data/changed/0" is "name"
+    And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/changed/0" is "name"
 
   Scenario: A suspended tenant serves nothing until it is reactivated
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "tenant.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.tenant.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -35,7 +35,7 @@ Feature: Rename, suspend or reactivate a tenant
     Then the response status is 200
     And the response value "/data/attributes/status" is "suspended"
     And I remember the response header "ETag" as "suspendedEtag"
-    And the webhook receiver receives a delivery of "tenant.updated" whose "/data/status" is "suspended"
+    And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 404
     Given the request header "If-Match" is "{suspendedEtag}"

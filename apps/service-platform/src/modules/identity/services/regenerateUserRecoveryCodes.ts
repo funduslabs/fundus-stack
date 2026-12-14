@@ -13,7 +13,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Replaces the recovery codes of one of the caller's active authenticator
- * apps and returns the new ones once (`recovery_codes.generated`). A
+ * apps and returns the new ones once (`platform.recovery_codes.generated`). A
  * pending app is `409`; the session must be recent (`403`); someone else's
  * app is `404`.
  */

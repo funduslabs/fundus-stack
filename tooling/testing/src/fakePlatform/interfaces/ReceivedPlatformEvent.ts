@@ -1,14 +1,12 @@
 /**
  * An event a product delivered to the fake platform with `POST /events`,
- * with `tenantId` and `source` taken from its credential (ADR G-0012 §5.3).
+ * with `tenantId` taken from its credential (ADR G-0012 §5.3).
  */
 export interface ReceivedPlatformEvent {
   /** The event id from the product's outbox. */
   readonly id: string;
-  /** The event type, `<namespace>.<entity>.<verb>`. */
+  /** The event type, `<slug>.<resource>.<event>`. */
   readonly type: string;
-  /** `fundus-<slug>`. */
-  readonly source: string;
   /** The tenant of the credential. */
   readonly tenantId: string;
   /** Who caused it. */

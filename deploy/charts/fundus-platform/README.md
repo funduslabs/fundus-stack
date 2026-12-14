@@ -297,7 +297,7 @@ products:
     secretRef: { name: example-platform-credentials, key: client-secret }
     webhooks:
       - url: http://fundus-fundus-example:3000/webhooks/platform
-        eventTypes: ["user.deleted", "product.*"]
+        eventTypes: ["platform.user.deleted", "platform.product.*"]
         # whsec_<base64 of at least 24 bytes>
         secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```

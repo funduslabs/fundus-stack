@@ -12,5 +12,4 @@ export type { ProductStatus } from "./interfaces/ProductStatus.ts";
 export type { RegisteredProduct } from "./interfaces/RegisteredProduct.ts";
 export type { RegistryContext } from "./interfaces/RegistryContext.ts";
 export { namespaceOf } from "@funduslabs/manifest";
-export { productSlugOfEventSource } from "./productSlugOfEventSource.ts";
 export { productOfEventType } from "./productOfEventType.ts";

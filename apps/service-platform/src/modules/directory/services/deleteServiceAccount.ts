@@ -19,8 +19,8 @@ import { removeMemberships } from "./removeMemberships.ts";
 
 /**
  * Deletes a service account with its roles and permissions
- * (`*.unassigned`), its team memberships (`team.member_removed`) and its
- * SpiceDB relationships, and emits `service_account.deleted`; the identity
+ * (`*.unassigned`), its team memberships (`platform.team.member_removed`) and its
+ * SpiceDB relationships, and emits `platform.service_account.deleted`; the identity
  * module revokes its tokens on that event. Authentication refuses them at
  * once, since the account is gone.
  */
@@ -54,7 +54,7 @@ export async function deleteServiceAccount(
         filter: { resourceType: "service_account", resourceId: subject.id },
       });
       await emitEvent(transaction, {
-        type: "service_account.deleted",
+        type: "platform.service_account.deleted",
         actor: principalActorOf(context),
         data: { serviceAccountId: subject.id },
       });

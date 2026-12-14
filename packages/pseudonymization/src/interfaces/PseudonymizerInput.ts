@@ -10,10 +10,8 @@ export interface PseudonymizerInput {
   readonly keys: PseudonymKeys;
   /** The erasure journal (`createSqlErasureJournal`), outside the product database's backups. */
   readonly journal: ErasureJournal;
-  /** The product's event prefix, e.g. `mcp_gateway`. */
-  readonly eventPrefix: string;
-  /** The product's event source, e.g. `fundus-mcp-gateway`. */
-  readonly source: string;
+  /** The service's slug, the start of its event types, e.g. `mcp-gateway`. */
+  readonly slug: string;
   /** Key version of a tenant that has none recorded yet; default 1. */
   readonly initialKeyVersion?: number;
   /**

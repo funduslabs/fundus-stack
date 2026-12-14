@@ -1,13 +1,13 @@
 Feature: Create a team
   Admins with `platform.manage_teams` (owners for now) create teams and
-  subteams (`relationships.parent`). Each emits `team.created`.
+  subteams (`relationships.parent`). Each emits `platform.team.created`.
 
   Background:
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
   Scenario: An owner creates a team
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.created"
     And the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Platform", "description": "Builds the platform", "externalId": "grp-{scenario}" } } }
@@ -19,7 +19,7 @@ Feature: Create a team
     And the response has the header "ETag"
     And the response matches the documented schema
     And I remember the response value "/data/id" as "team"
-    And the webhook receiver receives a delivery of "team.created"
+    And the webhook receiver receives a delivery of "platform.team.created"
     And the delivery value "/data/teamId" is "{team}"
     When "bob" sends GET "/api/platform/v1/organization/teams/{team}" to tenant "acme"
     Then the response status is 200

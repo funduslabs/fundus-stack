@@ -10,8 +10,8 @@ import { sendJson } from "../services/sendJson.ts";
 /**
  * `POST /api/platform/v1/events` (ADR G-0012 §5.3): the product delivers
  * an event of its outbox with its credential (`403` for anything else).
- * The type must be in the product's namespace and declared in its
- * manifest (`422`). `tenantId` and `source` come from the credential. The
+ * The type must start with the product's slug (`422`). `tenantId`
+ * comes from the credential. The
  * first delivery is recorded (`201`); the same id with the same content
  * again is `200`, with other content `409`.
  */
@@ -35,16 +35,19 @@ export async function postEvents(input: FakeRequest): Promise<void> {
   }
   const { id, attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;
-  if (!state.manifest.events.includes(type)) {
-    throw new FundusError("validation_failed", `${state.manifest.id} declares no event type ${type}.`, {
-      status: 422,
-      details: { source: { pointer: "/data/attributes/type" } },
-    });
+  if (!type.startsWith(`${state.manifest.id}.`)) {
+    throw new FundusError(
+      "validation_failed",
+      `An event type of ${state.manifest.id} starts with its slug.`,
+      {
+        status: 422,
+        details: { source: { pointer: "/data/attributes/type" } },
+      },
+    );
   }
   const event: ReceivedPlatformEvent = {
     id,
     type,
-    source: `fundus-${state.manifest.id}`,
     tenantId: caller.tenantId,
     actor: attributes.actor,
     occurredAt,

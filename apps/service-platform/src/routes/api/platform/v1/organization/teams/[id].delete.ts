@@ -29,7 +29,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
-    "x-fundus-events": ["team.deleted"],
+    "x-fundus-events": ["platform.team.deleted"],
   },
 });
 

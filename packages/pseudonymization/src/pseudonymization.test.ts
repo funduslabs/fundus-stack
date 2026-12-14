@@ -1,6 +1,6 @@
 import { inspect } from "node:util";
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@funduslabs/approvals";
-import type { Actor } from "@funduslabs/core";
+import type { Actor, IdentifiedActor } from "@funduslabs/core";
 import { createSecretResolver, generateDataKey, type SecretProvider } from "@funduslabs/secrets";
 import { describe, expect, it } from "vitest";
 import {
@@ -17,8 +17,8 @@ import {
 } from "./index.ts";
 
 const TENANT = "ten_a";
-const REQUESTER: Actor = { type: "user", id: "usr_requester", displayName: "Requester" };
-const APPROVER: Actor = { type: "user", id: "usr_approver" };
+const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };
+const APPROVER: IdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** A transaction that must not be reached: the call fails before any SQL. */
 const unreachableSql: PseudonymSql = {
@@ -37,8 +37,7 @@ const pseudonymizer = createPseudonymizer({
   tables: { schema: "mcp_gateway", prefix: "audit_pseudonym" },
   keys: { keyOf: () => Promise.reject(new Error("unused")) },
   journal: unusedJournal,
-  eventPrefix: "mcp_gateway",
-  source: "fundus-mcp-gateway",
+  slug: "mcp-gateway",
 });
 
 /** An approved four-eyes re-identification request about a pseudonym. */
@@ -89,7 +88,7 @@ describe("createPseudonym and isPseudonym", () => {
 describe("pseudonymousActor", () => {
   it("marks a user actor with a pseudonym, without a display name", () => {
     const pseudonym = createPseudonym();
-    expect(pseudonymousActor(pseudonym)).toEqual({ type: "user", id: pseudonym, pseudonymous: true });
+    expect(pseudonymousActor(pseudonym)).toEqual({ type: "user", id: pseudonym });
   });
 
   it("refuses to mark a user id", () => {
@@ -194,11 +193,9 @@ describe("createPseudonymizer", () => {
       tables: { schema: "mcp_gateway" },
       keys: { keyOf: () => Promise.reject(new Error("unused")) },
       journal: unusedJournal,
-      eventPrefix: "mcp_gateway",
-      source: "fundus-mcp-gateway",
+      slug: "mcp-gateway",
     };
-    expect(() => createPseudonymizer({ ...base, eventPrefix: "MCP" })).toThrow(/eventPrefix/u);
-    expect(() => createPseudonymizer({ ...base, source: "mcp-gateway" })).toThrow(/source/u);
+    expect(() => createPseudonymizer({ ...base, slug: "mcp_gateway" })).toThrow(/slug/u);
     expect(() => createPseudonymizer({ ...base, initialKeyVersion: 0 })).toThrow(/initialKeyVersion/u);
     expect(() => createPseudonymizer({ ...base, approvalMaxAgeMs: 0 })).toThrow(/approvalMaxAgeMs/u);
     expect(() => createPseudonymizer({ ...base, approvalsValidFrom: new Date(Number.NaN) })).toThrow(
@@ -224,7 +221,11 @@ describe("createPseudonymizer", () => {
 describe("Pseudonymizer.reidentify without a valid approval", () => {
   const pseudonym = createPseudonym();
 
-  async function refusal(approval: ApprovalRequest, requester: Actor = REQUESTER, tenantId = TENANT) {
+  async function refusal(
+    approval: ApprovalRequest,
+    requester: IdentifiedActor = REQUESTER,
+    tenantId = TENANT,
+  ) {
     return pseudonymizer
       .reidentify({ sql: unreachableSql, tenantId, pseudonym, approval, requester })
       .catch((error: unknown) => error);
@@ -272,21 +273,23 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     const decidedAt = new Date().toISOString();
     for (const approver of [
       { type: "service_account", id: "sva_1" },
-      { type: "system", id: "system" },
-      { type: "user", id: createPseudonym(), pseudonymous: true },
-    ] as const) {
+      { type: "system" },
+      { type: "user", id: createPseudonym() },
+    ] as Actor[]) {
       const approval = approvedRequest(pseudonym, {
-        decisions: [{ approver, outcome: "approved", decidedAt, byRequester: false }],
+        decisions: [
+          { approver: approver as IdentifiedActor, outcome: "approved", decidedAt, byRequester: false },
+        ],
       });
       expect(await refusal(approval)).toMatchObject({ code: "reidentification_not_approved" });
     }
-    const service: Actor = { type: "service_account", id: "sva_1" };
+    const service: IdentifiedActor = { type: "service_account", id: "sva_1" };
     expect(await refusal(approvedRequest(pseudonym, { requester: service }), service)).toMatchObject({
       code: "reidentification_not_approved",
     });
   });
 
-  it("refuses an approver whose snapshot lost the pseudonymous marker", async () => {
+  it("refuses an approver whose snapshot is a pseudonym", async () => {
     const created = createApprovalRequest({
       tenantId: TENANT,
       subject: { type: reidentificationSubjectType, id: pseudonym },
@@ -295,7 +298,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
     });
     if (!created.ok) throw new Error(created.error.code);
-    const approver = { type: "user", id: createPseudonym(), pseudonymous: true } as const;
+    const approver = { type: "user", id: createPseudonym() } as const;
     const approved = approveApprovalRequest({ request: created.value.request, approver, tenantId: TENANT });
     if (!approved.ok) throw new Error(approved.error.code);
     expect(await refusal(approved.value.request)).toMatchObject({ code: "reidentification_not_approved" });
@@ -319,8 +322,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       tables: { schema: "mcp_gateway" },
       keys: { keyOf: () => Promise.reject(new Error("unused")) },
       journal: unusedJournal,
-      eventPrefix: "mcp_gateway",
-      source: "fundus-mcp-gateway",
+      slug: "mcp-gateway",
       approvalsValidFrom: new Date(Date.now() + 60_000),
     });
     const before = await restored
@@ -333,7 +335,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     expect(await refusal(approvedRequest(pseudonym), APPROVER)).toMatchObject({
       code: "reidentification_not_approved",
     });
-    const marked = { type: "user", id: pseudonym, pseudonymous: true } as const;
+    const marked = { type: "user", id: pseudonym } as const;
     expect(await refusal(approvedRequest(pseudonym, { requester: marked }), marked)).toMatchObject({
       code: "reidentification_not_approved",
     });

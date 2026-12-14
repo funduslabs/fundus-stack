@@ -70,7 +70,7 @@ const plain = decryptSecret({ keyRing, ciphertext: stored, associatedData });
 - **Data key rotation.** `dataKeys.rotate(owner)`, then `reEncryptSecret` for
   the stored secrets of that owner once the new key is active (twice
   `cacheTtlMs`).
-- **Final deletion of a tenant.** `dataKeys.remove(tenantId)` makes every
+- **Final deletion of a platform.tenant.** `dataKeys.remove(tenantId)` makes every
   secret of the tenant unreadable.
 - **Transit policy.** `update` on `<mount>/encrypt/<key>` and
   `<mount>/decrypt/<key>`, `read` on `<mount>/keys/<key>`. Renewing the token

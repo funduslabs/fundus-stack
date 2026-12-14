@@ -21,7 +21,7 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Approve or deny a pending authorization",
     description:
-      "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
+      "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `platform.authorized_application.created` for the first consent of the user to the application or `platform.authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     requestBody: {
@@ -65,7 +65,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }],
     "x-fundus-permission": "self",
-    "x-fundus-events": ["authorized_application.created", "authorized_application.updated"],
+    "x-fundus-events": ["platform.authorized_application.created", "platform.authorized_application.updated"],
   },
 });
 

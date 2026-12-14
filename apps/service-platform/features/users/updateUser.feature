@@ -12,7 +12,7 @@ Feature: Update a user, deactivate or reactivate
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner deactivates a member
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.*, session.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.*, platform.session.revoked"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -23,16 +23,16 @@ Feature: Update a user, deactivate or reactivate
     And the response value "/data/attributes/status" is "deactivated"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "user.deactivated"
+    And the webhook receiver receives a delivery of "platform.user.deactivated"
     And the delivery value "/data/userId" is "{bob.id}"
     And the delivery is signed with the secret "{webhookSecret}"
-    And the webhook receiver receives a delivery of "session.revoked"
+    And the webhook receiver receives a delivery of "platform.session.revoked"
     And the delivery value "/data/reason" is "user_deactivated"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
 
   Scenario: An owner reactivates a user, whose old sessions stay revoked
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.reactivated, session.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.reactivated, platform.session.revoked"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -40,7 +40,7 @@ Feature: Update a user, deactivate or reactivate
       """
     And "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "deactivated"
-    And the webhook receiver receives a delivery of "session.revoked"
+    And the webhook receiver receives a delivery of "platform.session.revoked"
     And the request header "If-Match" is "{deactivated}"
     And the request body is:
       """
@@ -49,7 +49,7 @@ Feature: Update a user, deactivate or reactivate
     When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
-    And the webhook receiver receives a delivery of "user.reactivated"
+    And the webhook receiver receives a delivery of "platform.user.reactivated"
     And the delivery value "/data/userId" is "{bob.id}"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
@@ -58,7 +58,7 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 200
 
   Scenario: An owner renames a user
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "user.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -68,7 +68,7 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 200
     And the response value "/data/attributes/displayName" is "Robert"
     And the response value "/data/attributes/locale" is "de"
-    And the webhook receiver receives a delivery of "user.updated"
+    And the webhook receiver receives a delivery of "platform.user.updated"
     And the delivery value "/data/changed" is "[\"displayName\",\"locale\"]"
 
   Scenario: An owner who is not the last one can be deactivated

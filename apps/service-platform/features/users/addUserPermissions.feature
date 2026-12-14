@@ -9,14 +9,14 @@ Feature: Give permissions to a user
     And the organization "acme" has the admin "carol"
 
   Scenario: A user given platform.manage_teams creates teams
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "permission.assigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "platform.manage_teams" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "permission.assigned" whose "/data/subjectId" is "{bob.id}"
+    And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{bob.id}"
     And the delivery value "/data/permissionId" is "platform.manage_teams"
     And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_manage_teams@user:{bob.id}"
     Given the request body is:

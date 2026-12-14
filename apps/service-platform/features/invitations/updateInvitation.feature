@@ -15,7 +15,7 @@ Feature: Revoke an invitation
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner revokes an invitation
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "invitation.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.invitation.revoked"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -26,7 +26,7 @@ Feature: Revoke an invitation
     And the response value "/data/attributes/status" is "revoked"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "invitation.revoked"
+    And the webhook receiver receives a delivery of "platform.invitation.revoked"
     And the delivery value "/data/invitationId" is "{invitation}"
 
   Scenario: A revoked invitation cannot be revoked again

@@ -54,7 +54,7 @@ defineRouteMeta({
     },
     security: [{ operatorSession: [] }],
     "x-fundus-permission": "operator",
-    "x-fundus-events": ["tenant.updated"],
+    "x-fundus-events": ["platform.tenant.updated"],
   },
 });
 

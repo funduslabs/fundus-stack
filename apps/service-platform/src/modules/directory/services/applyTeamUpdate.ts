@@ -17,7 +17,7 @@ import { teamChangesOf } from "./teamChangesOf.ts";
 /**
  * The steps of a team change inside its transaction: load, lock and check
  * the team (`team#manage`, `If-Match`), refuse what the rules forbid, store
- * the change, emit `team.updated` and queue the move to a new parent.
+ * the change, emit `platform.team.updated` and queue the move to a new parent.
  */
 export async function applyTeamUpdate(
   context: RequestContext,
@@ -47,7 +47,7 @@ export async function applyTeamUpdate(
   const updated = await updateTeamRow(transaction, { teamId: team.id, changes });
   const changed = Object.keys(changes).map((name) => (name === "parentId" ? "parent" : name));
   await emitEvent(transaction, {
-    type: "team.updated",
+    type: "platform.team.updated",
     actor: principalActorOf(context),
     data: { teamId: team.id, changed },
   });

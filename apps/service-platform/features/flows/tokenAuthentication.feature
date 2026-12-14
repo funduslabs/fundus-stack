@@ -12,7 +12,7 @@ Feature: Tokens act as their principal everywhere
 
   Scenario: Organization: a service account with the permission changes the organization
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_organization"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "organization.updated"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.organization.updated"
     And the request header "If-Match" is "*"
     And the request body is:
       """
@@ -20,7 +20,7 @@ Feature: Tokens act as their principal everywhere
       """
     When "robot" sends PATCH "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "organization.updated" whose "/actor/type" is "service_account"
+    And the webhook receiver receives a delivery of "platform.organization.updated" whose "/actor/type" is "service_account"
     And the delivery value "/actor/id" is "{robot.id}"
 
   Scenario: Directory: a service account manages teams and joins one
@@ -72,11 +72,11 @@ Feature: Tokens act as their principal everywhere
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_webhooks"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["webhook_subscription.*"] } } }
+      { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["platform.webhook_subscription.*"] } } }
       """
     When "robot" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response status is 201
-    And the webhook receiver receives a delivery of "webhook_subscription.created" whose "/actor/id" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.created" whose "/actor/id" is "{robot.id}"
 
   Scenario: Identity: a personal access token acts as its user, not for sessions or authenticator apps
     Given "bob" created the personal access token "cli" in "acme"
@@ -131,7 +131,7 @@ Feature: Tokens act as their principal everywhere
   Scenario: Deactivating a user revokes its tokens and suspends its service accounts
     Given "alice" gave the role "admin" to "bob" in "acme"
     And "bob" created the personal access token "cli" in "acme"
-    And "bob" subscribed the webhook receiver of tenant "acme" to "token.revoked,service_account.suspended"
+    And "bob" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked,platform.service_account.suspended"
     And the request body is:
       """
       { "data": { "type": "service-accounts", "attributes": { "name": "bob-bot" },
@@ -147,9 +147,9 @@ Feature: Tokens act as their principal everywhere
       """
     When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/tokenId" is "{cli.tokenId}"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/tokenId" is "{cli.tokenId}"
     And the delivery value "/data/reason" is "user_deactivated"
-    And the webhook receiver receives a delivery of "service_account.suspended" whose "/data/serviceAccountId" is "{bobBot.id}"
+    And the webhook receiver receives a delivery of "platform.service_account.suspended" whose "/data/serviceAccountId" is "{bobBot.id}"
     And the delivery value "/data/reason" is "owner_deactivated"
     When "cli" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
@@ -172,14 +172,14 @@ Feature: Tokens act as their principal everywhere
     And "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     And I remember the response value "/data/id" as "bobBot.id"
     And "alice" created the API token "bobBot" of the service account "bobBot" in "acme"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "user.deactivated,service_account.suspended"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.deactivated,platform.service_account.suspended"
     And the request header "If-Match" is "*"
     And the request body is:
       """
       { "data": { "type": "users", "id": "{bob.id}", "attributes": { "status": "deactivated" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
-    Then the webhook receiver receives a delivery of "user.deactivated"
-    And the webhook receiver receives no delivery of "service_account.suspended"
+    Then the webhook receiver receives a delivery of "platform.user.deactivated"
+    And the webhook receiver receives no delivery of "platform.service_account.suspended"
     When "bobBot" sends GET "/api/platform/v1/organization/service-accounts/{bobBot.id}" to tenant "acme"
     Then the response status is 200

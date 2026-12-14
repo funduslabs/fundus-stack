@@ -9,10 +9,10 @@ Feature: Revoke an application's access and its tokens
     And "alice" signed in to the application "Claude" with the scope "openid" in "acme"
 
   Scenario: A user revokes an application
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "authorized_application.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.revoked"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "authorized_application.revoked" whose "/data/applicationId" is "{Claude.clientId}"
+    And the webhook receiver receives a delivery of "platform.authorized_application.revoked" whose "/data/applicationId" is "{Claude.clientId}"
     When "Claude" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
     Given I remember a PKCE verifier as "v"

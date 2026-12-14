@@ -11,7 +11,7 @@ Feature: Delete a service account
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner deletes a service account and its tokens are revoked
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "service_account.deleted,token.revoked,team.member_removed"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.deleted,platform.token.revoked,platform.team.member_removed"
     And "alice" created the team "bots" in "acme"
     And the request body is:
       """
@@ -21,10 +21,10 @@ Feature: Delete a service account
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "service_account.deleted" whose "/data/serviceAccountId" is "{robot.id}"
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/tokenId" is "{robot.tokenId}"
+    And the webhook receiver receives a delivery of "platform.service_account.deleted" whose "/data/serviceAccountId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/tokenId" is "{robot.tokenId}"
     And the delivery value "/data/reason" is "service_account_deleted"
-    And the webhook receiver receives a delivery of "team.member_removed" whose "/data/memberId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.team.member_removed" whose "/data/memberId" is "{robot.id}"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
     And SpiceDB has no relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"

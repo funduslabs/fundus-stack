@@ -28,7 +28,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_webhooks",
-    "x-fundus-events": ["webhook_subscription.deleted"],
+    "x-fundus-events": ["platform.webhook_subscription.deleted"],
   },
 });
 

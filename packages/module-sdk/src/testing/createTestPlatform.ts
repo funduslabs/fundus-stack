@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import { buildPlatform } from "../buildPlatform.ts";
 import { matchesEventType } from "../eventTypes.ts";
 import { createPlatformFetch } from "../host/createPlatformFetch.ts";
@@ -31,12 +31,12 @@ export interface CreateTestPlatformOptions {
 }
 
 /** An event to emit; everything but `type` is filled in for the test tenant. */
-export type TestEvent = Partial<FundusEvent> & Pick<FundusEvent, "type">;
+export type TestEvent = Partial<EventEnvelope> & Pick<EventEnvelope, "type">;
 
 export interface TestPlatform {
   readonly platform: Platform;
   /** Delivers an event of the test tenant to every component subscribed with `useEvents`. */
-  emit(event: TestEvent): FundusEvent;
+  emit(event: TestEvent): EventEnvelope;
   /** Every toast the module showed, in order. */
   readonly toasts: readonly PlatformToast[];
   /** Every request the module sent through `platform.fetch`. */
@@ -78,11 +78,10 @@ export function createTestPlatform(options: CreateTestPlatformOptions = {}): Tes
   return {
     platform,
     emit(input) {
-      const event: FundusEvent = {
+      const event: EventEnvelope = {
         id: `evt_test_${crypto.randomUUID()}`,
-        source: `fundus-${platform.product.slug}`,
         tenantId: tenant.id,
-        actor: { type: "system", id: "test" },
+        actor: { type: "system" },
         occurredAt: new Date().toISOString(),
         data: {},
         ...input,

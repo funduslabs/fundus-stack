@@ -49,7 +49,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_teams",
-    "x-fundus-events": ["team.created"],
+    "x-fundus-events": ["platform.team.created"],
   },
 });
 

@@ -53,9 +53,9 @@ the same image `fundus-platform`.
    products or an ended session, the page loads again, which discards the
    router, the query cache and every remote's state (ADR G-0016 §4.4). The
    check runs every minute while visible, when the page becomes visible and
-   at once on product and access events (`product.*`, permission, role and
+   at once on product and access events (`platform.product.*`, permission, role and
    team membership changes); admins receive those for their own changes,
-   which reload only when their own access changed. `session.revoked`
+   which reload only when their own access changed. `platform.session.revoked`
    loads the page again at once. Events alone do not reach every affected
    user. Module assets are revalidated by the platform on each load, so
    revoked access is not served from the browser cache.

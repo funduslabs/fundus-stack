@@ -5,7 +5,7 @@ Feature: Remove an authenticator app
 
   Scenario: A pending app is removed
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "mfa_factor.deleted"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.deleted"
     And the request body is:
       """
       { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
@@ -14,7 +14,7 @@ Feature: Remove an authenticator app
     And I remember the response value "/data/id" as "factor"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "mfa_factor.deleted"
+    And the webhook receiver receives a delivery of "platform.mfa_factor.deleted"
     And the delivery value "/data/factorId" is "{factor}"
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
     Then the response lists 0 resources

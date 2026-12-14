@@ -35,7 +35,7 @@ describe("Standard Webhooks", () => {
   it("signs a delivery so that the receiver verifies it", () => {
     const secret = createWebhookSecret();
     const timestamp = Math.floor(Date.now() / 1000);
-    const body = JSON.stringify({ type: "user.created" });
+    const body = JSON.stringify({ type: "platform.user.created" });
     const signature = signWebhook({ secret, id: "evt_1", timestamp, body });
     expect(signature).toMatch(/^v1,/u);
     const headers = {
@@ -259,11 +259,7 @@ describe("the outbox table", () => {
 
   it("refuses a table name that is not plain and an outbox without event targets", () => {
     expect(() => outboxTableSql({ table: "x; drop table y" })).toThrow(/not a plain/u);
-    expect(() => defineOutbox({ table: "a.b", source: "fundus-x", eventTargets: [] })).toThrow(
-      /event target/u,
-    );
-    expect(() => defineOutbox({ table: "a.b", source: "fundus-x", eventTargets: ["p", "p"] })).toThrow(
-      /distinct/u,
-    );
+    expect(() => defineOutbox({ table: "a.b", eventTargets: [] })).toThrow(/event target/u);
+    expect(() => defineOutbox({ table: "a.b", eventTargets: ["p", "p"] })).toThrow(/distinct/u);
   });
 });

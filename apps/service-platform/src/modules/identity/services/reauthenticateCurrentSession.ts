@@ -19,7 +19,7 @@ import { wrongCodeError } from "./wrongCodeError.ts";
 /**
  * Confirms the session of the request with a code of one of the caller's
  * active authenticator apps or a recovery code: `authenticatedAt` becomes
- * now and `session.reauthenticated` is emitted. Without an active app it
+ * now and `platform.session.reauthenticated` is emitted. Without an active app it
  * is `409` `no_active_factor`; a wrong code is `422`.
  */
 export async function reauthenticateCurrentSession(

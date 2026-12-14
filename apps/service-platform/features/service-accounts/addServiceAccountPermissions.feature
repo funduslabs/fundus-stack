@@ -9,14 +9,14 @@ Feature: Give permissions to a service account
     And the organization "acme" has the service account "robot"
 
   Scenario: An owner gives a service account a permission it uses at once
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "permission.assigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "platform.view_directory" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "permission.assigned" whose "/data/subjectId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{robot.id}"
     And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response lists 3 resources

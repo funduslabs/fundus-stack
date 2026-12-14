@@ -17,7 +17,7 @@ const document = {
       delete: {
         operationId: "deleteNotebook",
         security: [{ productJwt: [] }],
-        "x-fundus-events": ["notes.notebook_deleted"],
+        "x-fundus-events": ["notes.notebook.deleted"],
         responses: { "204": { description: "Deleted" } },
       },
     },
@@ -52,11 +52,11 @@ describe("the contract coverage", () => {
         { operationId: "deleteNotebook", outcome: "not_found" },
       ],
       events: [
-        { operationId: "deleteNotebook", declared: ["notes.notebook_deleted"], written: [] },
+        { operationId: "deleteNotebook", declared: ["notes.notebook.deleted"], written: [] },
         {
           operationId: "deleteNotebook",
-          declared: ["notes.notebook_deleted"],
-          written: ["notes.notebook_deleted"],
+          declared: ["notes.notebook.deleted"],
+          written: ["notes.notebook.deleted"],
         },
       ],
     });
@@ -73,7 +73,7 @@ describe("the contract coverage", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const directory = coverageWith({
       probes: [{ operationId: "getNotebook", outcome: "not_found" }],
-      events: [{ operationId: "deleteNotebook", declared: ["notes.notebook_deleted"], written: [] }],
+      events: [{ operationId: "deleteNotebook", declared: ["notes.notebook.deleted"], written: [] }],
     });
     expect(checkContractCoverage({ coverageDirectory: directory })).toBe(false);
     expect(log.mock.calls.flat().join("\n")).toMatch(/not probed from another tenant: deleteNotebook/u);

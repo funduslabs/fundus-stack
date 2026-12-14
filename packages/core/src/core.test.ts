@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
-  createEvent,
+  actorSchema,
   createId,
   createLogger,
+  eventEnvelopeSchema,
   FundusError,
   idPrefix,
   isFundusError,
@@ -76,29 +77,40 @@ describe("createLogger", () => {
   });
 });
 
-describe("createEvent", () => {
-  it("builds a complete envelope", () => {
-    const event = createEvent({
-      type: "user.signed_in",
-      source: "fundus-auth",
-      tenantId: "acme",
-      actor: { type: "user", id: "usr_1" },
-      data: { method: "oidc" },
-      occurredAt: new Date("2026-01-01T00:00:00Z"),
-    });
-    expect(idPrefix(event.id)).toBe("evt");
-    expect(event.occurredAt).toBe("2026-01-01T00:00:00.000Z");
-    expect(event.data).toEqual({ method: "oidc" });
+describe("eventEnvelopeSchema", () => {
+  const event = {
+    id: "evt_1",
+    type: "platform.user.deleted",
+    tenantId: "ten_1",
+    occurredAt: "2026-01-01T00:00:00.000Z",
+    actor: { type: "service_account", id: "sac_1", act: { sub: "usr_1" } },
+    data: { userId: "usr_2" },
+  };
+
+  it("takes an event with exactly the members of the envelope", () => {
+    expect(eventEnvelopeSchema.parse(event)).toEqual(event);
   });
 
-  it("keeps the marker of a pseudonymous actor", () => {
-    const event = createEvent({
-      type: "mcp_gateway.tool_called",
-      source: "fundus-mcp-gateway",
-      tenantId: "acme",
-      actor: { type: "user", id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true },
-      data: {},
-    });
-    expect(event.actor).toEqual({ type: "user", id: "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p", pseudonymous: true });
+  it("refuses another member, a name in the actor and a type without a resource", () => {
+    for (const other of [
+      { ...event, source: "fundus-platform" },
+      { ...event, actor: { type: "user", id: "usr_1", displayName: "Ada" } },
+      { ...event, type: "user.deleted" },
+    ]) {
+      expect(eventEnvelopeSchema.safeParse(other).success).toBe(false);
+    }
+  });
+
+  it("gives an id to every actor but the system", () => {
+    expect(actorSchema.safeParse({ type: "system" }).success).toBe(true);
+    expect(actorSchema.safeParse({ type: "system", id: "worker" }).success).toBe(false);
+    expect(actorSchema.safeParse({ type: "user" }).success).toBe(false);
+  });
+
+  it("takes a pseudonym only as the id of a user without act", () => {
+    const id = "psn_0a1b2c3d4e5f6g7h8j9k0m1n2p";
+    expect(actorSchema.safeParse({ type: "user", id }).success).toBe(true);
+    expect(actorSchema.safeParse({ type: "service_account", id }).success).toBe(false);
+    expect(actorSchema.safeParse({ type: "user", id, act: { sub: "app_1" } }).success).toBe(false);
   });
 });

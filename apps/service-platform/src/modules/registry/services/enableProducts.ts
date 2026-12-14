@@ -8,7 +8,7 @@ import { insertEnabledProduct } from "../repositories/insertEnabledProduct.ts";
 
 /**
  * Enables products for a tenant in one transaction: stores a row for each
- * that is not enabled yet and emits `product.enabled` for it. A product that
+ * that is not enabled yet and emits `platform.product.enabled` for it. A product that
  * is enabled already changes nothing and emits nothing, so replicas that
  * start together enable a product once. Returns every product enabled for
  * the tenant afterwards. It does not touch SpiceDB: the caller writes
@@ -27,7 +27,11 @@ export async function enableProducts(
       for (const product of products) {
         const row = await insertEnabledProduct(transaction, { product });
         if (row === undefined) continue;
-        await emitEvent(transaction, { type: "product.enabled", actor, data: { productId: product } });
+        await emitEvent(transaction, {
+          type: "platform.product.enabled",
+          actor,
+          data: { productId: product },
+        });
       }
       return findEnabledProducts(transaction);
     },

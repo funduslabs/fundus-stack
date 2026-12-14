@@ -7,8 +7,7 @@ export interface PseudonymizerContext {
   readonly names: TableNames;
   readonly keys: PseudonymKeys;
   readonly journal: ErasureJournal;
-  readonly eventPrefix: string;
-  readonly source: string;
+  readonly slug: string;
   readonly initialKeyVersion: number;
   readonly approvalsValidFrom: Date | undefined;
   readonly approvalMaxAgeMs: number;

@@ -1,5 +1,5 @@
+import { actorSchema } from "@funduslabs/core";
 import { z } from "zod";
-import { actorSchema } from "./actorSchema.ts";
 import { audienceSchema } from "./audienceSchema.ts";
 import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
@@ -9,17 +9,9 @@ import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
  */
 export const eventsAttributesSchema = z.object({
   /**
-   * @example "mcp_gateway.virtual_server.created"
+   * @example "mcp-gateway.virtual_server.created"
    */
   type: z.string().optional(),
-  /**
-   * `fundus-<slug>` of the calling product, from the token.
-   *
-   * Read-only: set by the server, ignored in requests.
-   *
-   * @example "fundus-mcp-gateway"
-   */
-  source: z.string().optional(),
   /**
    * From the token.
    *

@@ -11,14 +11,14 @@ Feature: Give roles to a user
     And I remember the owner role of "acme" as "ownerRole"
 
   Scenario: An owner gives a user the admin role
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.assigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.assigned"
     And the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "role.assigned" whose "/data/subjectId" is "{bob.id}"
+    And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{bob.id}"
     And the delivery value "/data/roleId" is "{adminRole}"
     And SpiceDB has the relationship "role:{adminRole}#assignee@user:{bob.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"

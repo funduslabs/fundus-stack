@@ -10,7 +10,7 @@ import { serviceAccountRefusalError } from "./serviceAccountRefusalError.ts";
 
 /**
  * Changes, suspends or reactivates a service account
- * (`service_account.updated`, `.suspended`, `.reactivated`). Suspension
+ * (`platform.service_account.updated`, `.suspended`, `.reactivated`). Suspension
  * ends its tenant membership at once, so its tokens hold no permission and
  * authentication refuses them. Refusals are thrown after the transaction.
  */

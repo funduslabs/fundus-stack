@@ -23,8 +23,8 @@ import { userDeletionError } from "./userDeletionError.ts";
 /**
  * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row,
  * removes its roles and permissions (`*.unassigned`), team memberships
- * (`team.member_removed`) and SpiceDB relationships, and emits
- * `user.deleted`; the identity module revokes its sessions and tokens and
+ * (`platform.team.member_removed`) and SpiceDB relationships, and emits
+ * `platform.user.deleted`; the identity module revokes its sessions and tokens and
  * the tenancy module applies `onOwnerDeactivated` to its service accounts
  * on that event. Needs `user#manage` (else `404`) and the current `ETag`
  * in `If-Match` (`412`). A user its connector maintains, and the last
@@ -57,7 +57,7 @@ export async function deleteUser(context: RequestContext, input: DeleteUserInput
       });
       await enqueueRelationshipDelete(transaction, { filter: { resourceType: "user", resourceId: user.id } });
       await emitEvent(transaction, {
-        type: "user.deleted",
+        type: "platform.user.deleted",
         actor: principalActorOf(context),
         data: { userId: user.id },
       });

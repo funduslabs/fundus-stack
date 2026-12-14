@@ -4,7 +4,7 @@ import { joinTeams } from "./joinTeams.ts";
 
 /**
  * Adds a user who accepted an invitation to the invitation's teams that
- * still exist (`team#member`) and emits `team.member_added` for each, with
+ * still exist (`team#member`) and emits `platform.team.member_added` for each, with
  * the user as actor.
  */
 export async function joinInvitedTeams(context: RequestContext, input: JoinInvitedTeamsInput): Promise<void> {

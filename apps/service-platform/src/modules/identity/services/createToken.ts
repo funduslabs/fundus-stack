@@ -18,7 +18,7 @@ import { tokenRefusalError } from "./tokenRefusalError.ts";
 
 /**
  * Creates a personal access token for the calling user, or an API token
- * for a service account, and emits `token.created`. The secret is random
+ * for a service account, and emits `platform.token.created`. The secret is random
  * (`randomBytes`), stored only as its hash and returned this once. A holder
  * the caller may not create tokens for, or that does not exist, is `404`;
  * a taken name `409`, a refused expiry `422`.
@@ -45,7 +45,7 @@ export async function createToken(context: RequestContext, input: CreateTokenInp
       });
       if (token === undefined) return { kind: "name_taken" };
       await emitEvent(transaction, {
-        type: "token.created",
+        type: "platform.token.created",
         actor: principalActorOf(context),
         data: { tokenId: token.id, principalType: holder.type, principalId: holder.id },
       });

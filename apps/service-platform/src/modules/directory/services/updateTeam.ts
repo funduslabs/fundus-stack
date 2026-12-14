@@ -9,7 +9,7 @@ import { applyTeamUpdate } from "./applyTeamUpdate.ts";
 import { teamRefusalError } from "./teamRefusalError.ts";
 
 /**
- * Changes a team or moves it to another parent (`team.updated`). A parent
+ * Changes a team or moves it to another parent (`platform.team.updated`). A parent
  * inside the team is `409` `team_cycle`, an unknown one `422`; fields the
  * team's connector maintains are `409` `managed_externally`. Refusals are
  * thrown after the transaction.

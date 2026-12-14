@@ -66,7 +66,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "user#create_personal_access_token",
-    "x-fundus-events": ["token.created"],
+    "x-fundus-events": ["platform.token.created"],
   },
 });
 

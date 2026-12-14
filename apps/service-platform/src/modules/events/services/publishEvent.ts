@@ -8,15 +8,16 @@ import type { EventIntake } from "../interfaces/EventIntake.ts";
 import type { PublishEventInput } from "../interfaces/PublishEventInput.ts";
 import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
 import { contentHashOf } from "../mappers/contentHashOf.ts";
-import { toFundusEvent } from "../mappers/toFundusEvent.ts";
+import { toEventEnvelope } from "../mappers/toEventEnvelope.ts";
 import { findReceivedEvent } from "../repositories/findReceivedEvent.ts";
+import { serviceOfEventType } from "../../../shared/outbox/index.ts";
 import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 
 /**
  * Accepts an event a product delivers from its outbox (ADR G-0012 §5.3):
- * only with a product credential (`403` `forbidden`), of a type the
- * product's accepted manifest declares (`422`; ADR G-0016 §6.3.4). Tenant and
- * source come from the credential. The id is the product's: the first
+ * only with a product credential (`403` `forbidden`), of a type that
+ * starts with the product's slug (`422`; § 8.11). Tenant and producing
+ * product come from the credential. The id is the product's: the first
  * delivery is recorded and put into the outbox, which forwards it to the
  * tenant's webhooks (`accepted`); the same id with the same content again
  * is `repeated` and not processed; with other content it is `409`
@@ -32,8 +33,8 @@ export async function publishEvent(
     throw new FundusError("forbidden", "Only product credentials deliver events.", { status: 403 });
   const tenantId = requestTenantOf(context).id;
   const { id, attributes } = input.document.data;
-  if (!(product.manifest?.events ?? []).includes(attributes.type)) {
-    throw new FundusError("validation_failed", `${product.slug} declares no event type ${attributes.type}.`, {
+  if (serviceOfEventType(attributes.type) !== product.slug) {
+    throw new FundusError("validation_failed", `An event type of ${product.slug} starts with its slug.`, {
       status: 422,
       details: { source: { pointer: "/data/attributes/type" } },
     });
@@ -56,7 +57,7 @@ export async function publishEvent(
         contentHash,
       });
       if (inserted !== undefined) {
-        await enqueueEvent(transaction, toFundusEvent(inserted));
+        await enqueueEvent(transaction, toEventEnvelope(inserted));
         return { kind: "accepted", event: inserted };
       }
       const earlier = await findReceivedEvent(transaction, { eventId: id });

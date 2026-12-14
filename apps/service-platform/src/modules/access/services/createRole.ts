@@ -21,7 +21,7 @@ import { roleNameTakenError } from "./roleNameTakenError.ts";
 
 /**
  * Creates a custom role with its permissions, writes its SpiceDB
- * relationships and emits `role.created`. Needs `platform.manage_access`
+ * relationships and emits `platform.role.created`. Needs `platform.manage_access`
  * (else `404`) and every permission the role contains (`403`
  * `permission_not_held`); an unknown permission is `422`, a taken name
  * `409` `role_name_taken`.
@@ -46,7 +46,7 @@ export async function createRole(context: RequestContext, input: CreateRoleInput
       const created = toRole(context, { row, permissionIds });
       await enqueueRelationshipWrite(transaction, { updates: toNewRoleUpdates(created) });
       await emitEvent(transaction, {
-        type: "role.created",
+        type: "platform.role.created",
         actor: principalActorOf(context),
         data: { roleId: created.id },
       });

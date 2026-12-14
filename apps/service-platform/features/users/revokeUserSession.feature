@@ -9,10 +9,10 @@ Feature: Revoke one session
     And I remember the response value "/data/id" as "bobSession"
 
   Scenario: An owner revokes a session of a user
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "session.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.session.revoked"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "session.revoked"
+    And the webhook receiver receives a delivery of "platform.session.revoked"
     And the delivery value "/data/sessionId" is "{bobSession}"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401

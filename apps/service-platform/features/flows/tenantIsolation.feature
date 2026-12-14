@@ -23,8 +23,8 @@ Feature: Organizations stay apart
     And the organization "globex" has the service account "garyBot"
     And "gary" created the personal access token "garyCli" in "globex"
     And the product "notes" is enabled for the organization "globex"
-    And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "webhook_subscription.created" as "garyHook"
-    And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "webhook_subscription.created"
+    And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "platform.webhook_subscription.created" as "garyHook"
+    And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "platform.webhook_subscription.created"
     And I remember the response value "/data/0/id" as "garyDelivery"
 
   Scenario Outline: Reading a resource of another organization is not found
@@ -240,7 +240,7 @@ Feature: Organizations stay apart
     Then the response lists nothing of the other organization
 
   Scenario: Webhooks get only their own organization's events
-    Given "gary" subscribed the webhook receiver of tenant "globex" to "organization.updated"
+    Given "gary" subscribed the webhook receiver of tenant "globex" to "platform.organization.updated"
     And the request header "If-Match" is "*"
     And the request body is:
       """
@@ -248,4 +248,4 @@ Feature: Organizations stay apart
       """
     When "alice" sends PATCH "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives no delivery of "organization.updated"
+    And the webhook receiver receives no delivery of "platform.organization.updated"

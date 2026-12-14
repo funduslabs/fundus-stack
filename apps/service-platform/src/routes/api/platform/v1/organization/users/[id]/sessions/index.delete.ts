@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "Revoke all of a user's sessions",
     description:
-      'Signs the user out everywhere without deactivating them; the caller\'s own current session is kept, so this is also "sign out other devices". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `session.revoked` per session.',
+      'Signs the user out everywhere without deactivating them; the caller\'s own current session is kept, so this is also "sign out other devices". Tokens and consents stay; revoke them under `tokens` and `applications`. Emits one `platform.session.revoked` per session.',
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     responses: {
@@ -25,7 +25,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "user#manage_credentials",
-    "x-fundus-events": ["session.revoked"],
+    "x-fundus-events": ["platform.session.revoked"],
   },
 });
 

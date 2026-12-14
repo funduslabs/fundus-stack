@@ -4,14 +4,14 @@ import { endAuthorizations } from "./endAuthorizations.ts";
 
 /** The events whose user loses its authorisations, and the reason. */
 const REMOVALS: Readonly<Record<string, string>> = {
-  "user.deactivated": "user_deactivated",
-  "user.deleted": "user_deleted",
+  "platform.user.deactivated": "user_deactivated",
+  "platform.user.deleted": "user_deleted",
 };
 
 /**
- * Outbox consumer of `user.deactivated` and `user.deleted`: deletes the
+ * Outbox consumer of `platform.user.deactivated` and `platform.user.deleted`: deletes the
  * user's consents and revokes their OAuth grants and tokens, with
- * `authorized_application.revoked` per application. Authentication
+ * `platform.authorized_application.revoked` per application. Authentication
  * refuses their tokens already; this makes the end permanent and visible.
  */
 export const endAuthorizationsOfRemovedUser: EventConsumer = async (context, event) => {

@@ -18,8 +18,8 @@ import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
 
 /**
  * Changes, disables or enables a subscription. Emits
- * `webhook_subscription.updated` with the changed attributes, and
- * `webhook_subscription.disabled` (reason `manual`) when it is disabled;
+ * `platform.webhook_subscription.updated` with the changed attributes, and
+ * `platform.webhook_subscription.disabled` (reason `manual`) when it is disabled;
  * nothing when nothing changed. Without `platform.manage_webhooks` or for
  * a missing subscription `404`; an unusable URL or event type `422`; a
  * stale `If-Match` `412`.
@@ -51,13 +51,13 @@ export async function updateWebhookSubscription(
       });
       const actor = principalActorOf(context);
       await emitEvent(transaction, {
-        type: "webhook_subscription.updated",
+        type: "platform.webhook_subscription.updated",
         actor,
         data: { webhookSubscriptionId: current.id, changed: plan.changed },
       });
       if (current.status === "active" && subscription.status === "disabled") {
         await emitEvent(transaction, {
-          type: "webhook_subscription.disabled",
+          type: "platform.webhook_subscription.disabled",
           actor,
           data: { webhookSubscriptionId: current.id, reason: "manual" },
         });

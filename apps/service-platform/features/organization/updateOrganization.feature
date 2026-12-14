@@ -1,7 +1,7 @@
 Feature: Update your organization
   Admins with `platform.manage_organization` (owners for now) change the
   organization's name, default locale and settings. The change needs the
-  current `ETag` in `If-Match` and emits `organization.updated`, which
+  current `ETag` in `If-Match` and emits `platform.organization.updated`, which
   reaches the organization's webhooks.
 
   Background:
@@ -10,7 +10,7 @@ Feature: Update your organization
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner renames the organization
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "organization.*"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.organization.*"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -21,7 +21,7 @@ Feature: Update your organization
     And the response value "/data/attributes/name" is "Acme Corporation"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "organization.updated"
+    And the webhook receiver receives a delivery of "platform.organization.updated"
     And the delivery value "/tenantId" is "{acme.id}"
     And the delivery value "/data/organizationId" is "{acme.id}"
     And the delivery value "/data/changed" is "[\"name\"]"

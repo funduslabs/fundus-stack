@@ -4,9 +4,9 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { ServiceAccountChangeEventsInput } from "../interfaces/ServiceAccountChangeEventsInput.ts";
 
 /**
- * Emits the events of a service account change: `service_account.updated`
- * with the names of the changed attributes, and `service_account.suspended`
- * or `service_account.reactivated` when the status changed.
+ * Emits the events of a service account change: `platform.service_account.updated`
+ * with the names of the changed attributes, and `platform.service_account.suspended`
+ * or `platform.service_account.reactivated` when the status changed.
  */
 export async function emitServiceAccountChangeEvents(
   context: RequestContext,
@@ -17,10 +17,17 @@ export async function emitServiceAccountChangeEvents(
   const data = { serviceAccountId: serviceAccount.id };
   const changed = Object.keys(changes).filter((name) => name !== "status");
   if (changed.length > 0) {
-    await emitEvent(transaction, { type: "service_account.updated", actor, data: { ...data, changed } });
+    await emitEvent(transaction, {
+      type: "platform.service_account.updated",
+      actor,
+      data: { ...data, changed },
+    });
   }
   if (changes.status !== undefined) {
-    const type = changes.status === "suspended" ? "service_account.suspended" : "service_account.reactivated";
+    const type =
+      changes.status === "suspended"
+        ? "platform.service_account.suspended"
+        : "platform.service_account.reactivated";
     await emitEvent(transaction, { type, actor, data });
   }
 }

@@ -12,7 +12,7 @@ Feature: Add an authenticator app for yourself
       """
 
   Scenario: A user adds an authenticator app
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "mfa_factor.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.created"
     When "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/status" is "pending"
@@ -20,7 +20,7 @@ Feature: Add an authenticator app for yourself
     And the response has the value "/meta/secret"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "mfa_factor.created"
+    And the webhook receiver receives a delivery of "platform.mfa_factor.created"
 
   Scenario: Only one app can be pending
     Given "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"

@@ -13,7 +13,7 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
 
 /**
  * Deletes a subscription with its delivery log and emits
- * `webhook_subscription.deleted`. Without `platform.manage_webhooks` or
+ * `platform.webhook_subscription.deleted`. Without `platform.manage_webhooks` or
  * for a missing subscription `404`; a stale `If-Match` `412`.
  */
 export async function deleteWebhookSubscription(
@@ -33,7 +33,7 @@ export async function deleteWebhookSubscription(
       });
       await deleteWebhookSubscriptionRow(transaction, input);
       await emitEvent(transaction, {
-        type: "webhook_subscription.deleted",
+        type: "platform.webhook_subscription.deleted",
         actor: principalActorOf(context),
         data: { webhookSubscriptionId: current.id },
       });

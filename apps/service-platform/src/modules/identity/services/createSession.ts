@@ -12,7 +12,7 @@ import { sessionIdPrefixes } from "./sessionIdPrefixes.ts";
 
 /**
  * Creates a browser session for `durations.session`, records the sign-in
- * of a user, and emits `session.created` (`operator_session.created`).
+ * of a user, and emits `platform.session.created` (`platform.operator_session.created`).
  * Returns the token for the cookie; only its hash is stored.
  */
 export async function createSession(

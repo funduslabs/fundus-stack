@@ -14,7 +14,7 @@ Feature: Activate an authenticator app with its first code
     And I remember the response value "/meta/secret" as "secret"
 
   Scenario: The first code activates the app
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "mfa_factor.activated, recovery_codes.generated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.activated, platform.recovery_codes.generated"
     And I remember the authenticator code for "{secret}" as "code"
     And the request body is:
       """
@@ -26,8 +26,8 @@ Feature: Activate an authenticator app with its first code
     And the response has the value "/meta/recoveryCodes/9"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "mfa_factor.activated"
-    And the webhook receiver receives a delivery of "recovery_codes.generated"
+    And the webhook receiver receives a delivery of "platform.mfa_factor.activated"
+    And the webhook receiver receives a delivery of "platform.recovery_codes.generated"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response value "/data/attributes/mfaEnabled" is "true"
 

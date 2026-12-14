@@ -22,19 +22,19 @@ import { StartupErrorPage } from "./pages/StartupErrorPage.tsx";
  * page loads again only when the check sees that this user's access changed.
  */
 const ACCESS_EVENTS = [
-  "product.*",
-  "permission.assigned",
-  "permission.unassigned",
-  "role.assigned",
-  "role.unassigned",
-  "role.updated",
-  "role.deleted",
-  "team.member_added",
-  "team.member_removed",
+  "platform.product.*",
+  "platform.permission.assigned",
+  "platform.permission.unassigned",
+  "platform.role.assigned",
+  "platform.role.unassigned",
+  "platform.role.updated",
+  "platform.role.deleted",
+  "platform.team.member_added",
+  "platform.team.member_removed",
 ] as const;
 
 /** Events after which the host starts again without asking. */
-const RESTART_EVENTS = ["session.revoked"] as const;
+const RESTART_EVENTS = ["platform.session.revoked"] as const;
 
 /** The Module Federation runtime of the page. */
 const federation: FederationRuntime = {

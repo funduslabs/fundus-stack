@@ -7,7 +7,7 @@ const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
 /**
  * The `$defs` for the response schemas of a document: its shared schemas
  * converted with `toValidationSchema`, plus one definition for every
- * reference into a shared schema (`FundusEvent/properties/actor`), which
+ * reference into a shared schema (`EventEnvelope/properties/actor`), which
  * `z.fromJSONSchema` cannot follow by itself.
  */
 export function definitionsOf(document: OpenApiDocument): Readonly<Record<string, unknown>> {

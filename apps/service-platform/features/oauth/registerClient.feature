@@ -9,7 +9,7 @@ Feature: Register an application (Dynamic Client Registration)
     And the request header "Content-Type" is "application/json"
 
   Scenario: A public client registers with defaults
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "application.registered"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.registered"
     And the request body is:
       """
       { "client_name": "Claude", "redirect_uris": ["http://127.0.0.1/callback", "com.example.app:/oauth"], "software_id": "claude-desktop", "software_version": "1.2" }
@@ -24,7 +24,7 @@ Feature: Register an application (Dynamic Client Registration)
     And the response has no value "/client_secret"
     And the response matches the documented schema
     And I remember the response value "/client_id" as "claude"
-    And the webhook receiver receives a delivery of "application.registered" whose "/data/applicationId" is "{claude}"
+    And the webhook receiver receives a delivery of "platform.application.registered" whose "/data/applicationId" is "{claude}"
 
   Scenario: A confidential client gets its secret once
     Given the request body is:

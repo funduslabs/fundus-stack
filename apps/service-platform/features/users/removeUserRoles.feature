@@ -11,14 +11,14 @@ Feature: Take roles from a user
     And I remember the owner role of "acme" as "ownerRole"
 
   Scenario: An owner takes the admin role from a user
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.unassigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
     And the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "alice" sends DELETE "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "role.unassigned" whose "/data/subjectId" is "{carol.id}"
+    And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{carol.id}"
     When "carol" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 0 resources
 

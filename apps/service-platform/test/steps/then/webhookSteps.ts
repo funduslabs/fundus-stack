@@ -82,6 +82,16 @@ Then(
   },
 );
 
+Then(
+  "the delivery object {string} has only the members {string}",
+  function (this: PlatformWorld, pointer: string, members: string) {
+    ok(this.lastDelivery, "No webhook delivery was received yet.");
+    const value = readJsonPointer(JSON.parse(this.lastDelivery.body), pointer);
+    ok(typeof value === "object" && value !== null, `${pointer} is no object.`);
+    strictEqual(Object.keys(value).toSorted().join(","), members);
+  },
+);
+
 Then("the delivery is signed with the secret {string}", function (this: PlatformWorld, secret: string) {
   ok(this.lastDelivery, "No webhook delivery was received yet.");
   ok(

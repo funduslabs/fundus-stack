@@ -126,7 +126,6 @@ describe("createTestPlatform", () => {
     expect(test.emit({ type: "sample.item_created", data: { id: "itm_1" } })).toMatchObject({
       type: "sample.item_created",
       tenantId: "ten_x",
-      source: "fundus-sample",
       data: { id: "itm_1" },
     });
   });

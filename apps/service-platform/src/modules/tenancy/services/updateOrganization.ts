@@ -15,7 +15,7 @@ import { organizationChangesOf } from "./organizationChangesOf.ts";
 
 /**
  * Changes the name, locale or settings of the request's organization and
- * emits `organization.updated` when something changed. Needs
+ * emits `platform.organization.updated` when something changed. Needs
  * `platform.manage_organization` (else `404`) and the current `ETag` in
  * `If-Match` (else `412`); `data.id` must be the organization's (`422`).
  */
@@ -40,7 +40,7 @@ export async function updateOrganization(
       if (changed.length === 0) return { tenant: current, changed };
       const tenant = await updateTenantRow(transaction, { tenantId, changes });
       await emitEvent(transaction, {
-        type: "organization.updated",
+        type: "platform.organization.updated",
         actor: principalActorOf(context),
         data: { organizationId: tenantId, changed },
       });

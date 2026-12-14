@@ -10,7 +10,7 @@ Feature: Data isolation in PostgreSQL
     And the application role cannot read the migration records
 
   Scenario: A transaction sees and writes only the rows of its tenant
-    # Creating a tenant writes tenant.created, role.created for its three built-in roles
+    # Creating a tenant writes platform.tenant.created, platform.role.created for its three built-in roles
     # and the relationships of admin and member (6 messages).
     Given a tenant "acme"
     And a tenant "globex"
@@ -22,6 +22,6 @@ Feature: Data isolation in PostgreSQL
   Scenario: Every tenant has a data key of its own, stored only wrapped
     Given an organization "acme" with the owner "alice"
     And an organization "globex" with the owner "bob"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
-    And "bob" subscribed the webhook receiver of tenant "globex" to "webhook_subscription.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.created"
+    And "bob" subscribed the webhook receiver of tenant "globex" to "platform.webhook_subscription.created"
     Then the tenants "acme, globex" each have a data key of their own

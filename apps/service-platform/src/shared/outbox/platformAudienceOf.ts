@@ -1,4 +1,4 @@
-import type { EventAudience, FundusEvent } from "@funduslabs/core";
+import type { EventAudience, EventEnvelope } from "@funduslabs/core";
 import { spiceDbPermissionOf, type TenantPermission } from "../authorization/index.ts";
 
 /** Prefix of tenant ids; events of the operator partition reach no stream. */
@@ -6,9 +6,9 @@ const TENANT_ID_PREFIX = "ten_";
 
 /**
  * The tenant-wide right whose holders administer what the events of a
- * namespace are about.
+ * resource are about.
  */
-const ADMIN_PERMISSION_OF_NAMESPACE: Readonly<Record<string, TenantPermission>> = {
+const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> = {
   user: "platform.manage_users",
   invitation: "platform.manage_users",
   session: "platform.manage_users",
@@ -27,8 +27,8 @@ const ADMIN_PERMISSION_OF_NAMESPACE: Readonly<Record<string, TenantPermission>> 
   tenant: "platform.manage_organization",
 };
 
-/** Namespaces of events about the acting user's own sign-in, sessions and authenticator apps. */
-const OWN_NAMESPACES = new Set([
+/** Resources of events about the acting user's own sign-in, sessions and authenticator apps. */
+const OWN_RESOURCES = new Set([
   "session",
   "sign_in",
   "mfa_factor",
@@ -46,15 +46,15 @@ const API_TOKEN_PREFIX = "apt_";
  * enabled products, the organization), and the users, service accounts and teams
  * it is about (`userId`, `serviceAccountId`, `ownerId`, `principalId`,
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,
- * sign-ins and authenticator apps). Events of another namespace and of the
+ * sign-ins and authenticator apps). Events of another resource and of the
  * operator partition have none.
  */
-export function platformAudienceOf(event: FundusEvent): readonly EventAudience[] | undefined {
+export function platformAudienceOf(event: EventEnvelope): readonly EventAudience[] | undefined {
   if (!event.tenantId.startsWith(TENANT_ID_PREFIX)) return undefined;
-  const namespace = event.type.slice(0, event.type.indexOf("."));
+  const resource = event.type.split(".")[1] ?? "";
   const data = isRecord(event.data) ? event.data : {};
   const permission =
-    namespace === "token" ? tokenAdminPermissionOf(data) : ADMIN_PERMISSION_OF_NAMESPACE[namespace];
+    resource === "token" ? tokenAdminPermissionOf(data) : ADMIN_PERMISSION_OF_RESOURCE[resource];
   if (permission === undefined) return undefined;
   const audience: EventAudience[] = [
     { kind: "permission", resource: `tenant:${event.tenantId}`, permission: spiceDbPermissionOf(permission) },
@@ -73,7 +73,7 @@ export function platformAudienceOf(event: FundusEvent): readonly EventAudience[]
     if (data[typeKey] === "team") audience.push({ kind: "team", id });
     else principals.add(id);
   }
-  if (OWN_NAMESPACES.has(namespace) && event.actor.type === "user") principals.add(event.actor.id);
+  if (OWN_RESOURCES.has(resource) && event.actor.type === "user") principals.add(event.actor.id);
   if (typeof data["teamId"] === "string") audience.push({ kind: "team", id: data["teamId"] });
   for (const id of principals) audience.push({ kind: "user", id });
   return audience;

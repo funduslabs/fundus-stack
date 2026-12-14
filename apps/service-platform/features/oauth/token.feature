@@ -11,7 +11,7 @@ Feature: Tokens from the token endpoint
   browser session that authorized it) for an
   opaque access token, a refresh token and, with `openid`, an ID token.
   Refresh tokens rotate on every use; a reused code or rotated refresh
-  token revokes the grant (`token.revoked`, `reuse_detected`). Every
+  token revokes the grant (`platform.token.revoked`, `reuse_detected`). Every
   secret is stored as a hash.
 
   Background:
@@ -222,7 +222,7 @@ Feature: Tokens from the token endpoint
 
   Scenario: A code works once; using it again revokes its grant
     Given the application "mcp" is registered in "acme"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "token.revoked"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
     And I remember a PKCE verifier as "v"
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
     And I remember the redirect parameter "authorization" as "authorization"
@@ -250,7 +250,7 @@ Feature: Tokens from the token endpoint
     And the response is the OAuth error "invalid_grant"
     And the response header "Cache-Control" is "no-store"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/reason" is "reuse_detected"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/reason" is "reuse_detected"
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request body is:
       """

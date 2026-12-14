@@ -1,7 +1,7 @@
 Feature: Delete a user (GDPR erasure)
   Admins with `platform.manage_users` delete a user with the current
   `ETag` in `If-Match`: it is pseudonymised, loses its roles, teams,
-  sessions and tokens, is no longer found, and `user.deleted` tells the
+  sessions and tokens, is no longer found, and `platform.user.deleted` tells the
   products. Its address is free again. The organization keeps at least one
   active owner.
 
@@ -14,14 +14,14 @@ Feature: Delete a user (GDPR erasure)
   Scenario: An owner deletes a member
     Given "alice" created the team "eng" in "acme"
     And "alice" added "bob" to the team "eng" in "acme"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "user.deleted,session.revoked,team.member_removed"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.deleted,platform.session.revoked,platform.team.member_removed"
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 204
     And the response has no body
-    And the webhook receiver receives a delivery of "user.deleted" whose "/data/userId" is "{bob.id}"
-    And the webhook receiver receives a delivery of "team.member_removed" whose "/data/memberId" is "{bob.id}"
-    And the webhook receiver receives a delivery of "session.revoked" whose "/data/reason" is "user_deleted"
+    And the webhook receiver receives a delivery of "platform.user.deleted" whose "/data/userId" is "{bob.id}"
+    And the webhook receiver receives a delivery of "platform.team.member_removed" whose "/data/memberId" is "{bob.id}"
+    And the webhook receiver receives a delivery of "platform.session.revoked" whose "/data/reason" is "user_deleted"
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 404
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"

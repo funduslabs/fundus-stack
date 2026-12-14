@@ -27,7 +27,7 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Verify the code from the email",
     description:
-      "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+      "Completes the sign-in and sets the session cookie, unless the account needs MFA (`mfa_required`) or must enrol first (`mfa_enrollment_required`). A wrong code returns 422 and emits `platform.sign_in.failed`. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -77,10 +77,10 @@ defineRouteMeta({
     security: [],
     "x-fundus-permission": "public",
     "x-fundus-events": [
-      "session.created",
-      "sign_in.failed",
-      "operator_session.created",
-      "operator_sign_in.failed",
+      "platform.session.created",
+      "platform.sign_in.failed",
+      "platform.operator_session.created",
+      "platform.operator_sign_in.failed",
     ],
   },
 });

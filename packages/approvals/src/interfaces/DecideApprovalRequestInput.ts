@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { IdentifiedActor } from "@funduslabs/core";
 import type { ApprovalRequest } from "./ApprovalRequest.ts";
 
 /**
@@ -10,7 +10,7 @@ export interface DecideApprovalRequestInput {
   /** The request as stored. */
   readonly request: ApprovalRequest;
   /** Who decides. */
-  readonly approver: Actor;
+  readonly approver: IdentifiedActor;
   /** Tenant of the approver, taken from the verified request JWT. */
   readonly tenantId: string;
   /** Why; required as the request's policy says. */

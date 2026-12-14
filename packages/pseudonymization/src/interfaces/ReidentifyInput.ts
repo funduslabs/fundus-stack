@@ -1,5 +1,5 @@
 import type { ApprovalRequest } from "@funduslabs/approvals";
-import type { Actor } from "@funduslabs/core";
+import type { IdentifiedActor } from "@funduslabs/core";
 import type { TenantWorkInput } from "./TenantWorkInput.ts";
 
 /** What `Pseudonymizer.reidentify` needs. */
@@ -12,7 +12,7 @@ export interface ReidentifyInput extends TenantWorkInput {
    */
   readonly approval: ApprovalRequest;
   /** Who asks now; must be the approval's requester. */
-  readonly requester: Actor;
+  readonly requester: IdentifiedActor;
   /** The time of the check; default now. */
   readonly now?: Date;
 }

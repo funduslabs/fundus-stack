@@ -82,13 +82,13 @@ navigation, tables, forms).
    repository is where reusable open-source modules live, so most new modules
    start here.
 2. **Integrate through contracts, not imports.** Products talk via
-   `FundusEvent`s and published SDKs, never by importing another product's app.
+   events (`EventEnvelope`) and published SDKs, never by importing another product's app.
 3. **Decisions that span packages get an ADR in the workspace vault**, in
    `docs/products/fundusstack/decisions/` (workspace skill
    `architecture-decision`), never in this repository. The ADRs cited in this repository (`ADR NNNN`, `ADR G-NNNN`) are being rewritten; until then they are kept read-only in `workspace/tmp/adrs/`.
 4. **Only open-source building blocks live here** (ADR G-0004). Cloud-only
    features are not built in public repositories; open-source code provides
-   extension points (`AuthProvider`, `FundusEvent`) for them instead.
+   extension points (`AuthProvider`, `EventEnvelope`) for them instead.
 5. **Small, stable, product-agnostic.** No product-specific logic in shared packages.
 
 ## Skills
@@ -105,9 +105,9 @@ ADRs are written with the `architecture-decision` skill of the `workspace` repos
 ## Rules
 
 - Dependencies point down: product apps → product packages → `ui` → `auth` → `core`.
-- Integration contracts (`FundusEvent`, `Principal`/`Session`, `AuthMethod`,
+- Integration contracts (`EventEnvelope`, `Principal`/`Session`, `AuthMethod`,
   `FundusError`) are breaking changes for every product: ADR required.
-- Every record and event carries a `tenantId`; every state change emits a `FundusEvent`.
+- Every record and event carries a `tenantId`; every state change emits an `EventEnvelope`.
 - Build product UIs from `@funduslabs/ui` (ADR 0007). Missing a component? Add it there
   (presentational only, with a story), do not style one-offs in a product.
 - Naming, permissions, events and package rules: `docs/conventions.md`.

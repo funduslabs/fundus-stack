@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createLogger, type FundusEvent, type LogEntry } from "@funduslabs/core";
+import { createLogger, type EventEnvelope, type LogEntry } from "@funduslabs/core";
 import { createProductCredentials } from "@funduslabs/platform-sdk";
 import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@funduslabs/testing";
 import postgres, { type Sql } from "postgres";
@@ -108,7 +108,6 @@ describe("defineOutbox", () => {
   it("queues the event of a state change once per target, in the caller's transaction", async () => {
     const outbox = defineOutbox({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform", "siem"],
       audienceOf: () => [{ kind: "tenant" }],
     });
@@ -128,7 +127,6 @@ describe("defineOutbox", () => {
     ).rejects.toThrow("rolled back");
 
     expect(event).toMatchObject({
-      source: "fundus-product",
       tenantId: TENANT_A,
       type: "product.server_created",
       audience: [{ kind: "tenant" }],
@@ -141,11 +139,10 @@ describe("defineOutbox", () => {
   });
 
   it("refuses an event of another tenant and queues no empty relationship write", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
-    const foreign: FundusEvent = {
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
+    const foreign: EventEnvelope = {
       id: "evt_1",
       type: "product.server_created",
-      source: "fundus-product",
       tenantId: TENANT_B,
       actor: ACTOR,
       occurredAt: new Date().toISOString(),
@@ -167,7 +164,6 @@ describe("createOutboxDispatcher", () => {
   it("delivers in queue order and retries a failing target on its own until it is dead", async () => {
     const outbox = defineOutbox({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform", "siem"],
     });
     const platform = recordingTarget();
@@ -210,7 +206,7 @@ describe("createOutboxDispatcher", () => {
   });
 
   it("works off every message once with several replicas", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();
     const replicas = [1, 2, 3].map(() =>
       dispatcherOf({ outbox, targets: { events: { platform: platform.target } }, batchSize: 4 }),
@@ -234,7 +230,7 @@ describe("createOutboxDispatcher", () => {
   });
 
   it("leaves a claimed message to its replica until the lease ends and ignores its late outcome", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const claimed = deferred();
     const released = deferred();
     const stuck = dispatcherOf({
@@ -269,7 +265,7 @@ describe("createOutboxDispatcher", () => {
   });
 
   it("ignores the late success of an expired claim while a newer claim still holds the message", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const holders = [
       { claimed: deferred(), released: deferred() },
       { claimed: deferred(), released: deferred() },
@@ -312,7 +308,6 @@ describe("createOutboxDispatcher", () => {
   it("serialises the transactions that queue relationship changes of one tenant", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform"],
     });
     const committing = deferred();
@@ -349,7 +344,6 @@ describe("createOutboxDispatcher", () => {
   it("tells whether the caller's own relationship changes were applied, also by another replica", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform"],
     });
     const failing = dispatcherOf<string, string>({
@@ -379,7 +373,6 @@ describe("createOutboxDispatcher", () => {
   it("applies a tenant's relationship changes in queue order, a failed grant before a later revoke", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform"],
     });
     const calls: string[] = [];
@@ -418,12 +411,11 @@ describe("createOutboxDispatcher", () => {
   });
 
   it("delivers an event message without target, written before targets, to the only target", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();
     const event = {
       id: "evt_legacy",
       type: "product.server_created",
-      source: "fundus-product",
       tenantId: TENANT_A,
       actor: ACTOR,
       occurredAt: new Date().toISOString(),
@@ -443,7 +435,6 @@ describe("createOutboxDispatcher", () => {
   it("purges processed messages after the retention and keeps dead ones", async () => {
     const outbox = defineOutbox({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform", "siem"],
     });
     const dispatcher = dispatcherOf({
@@ -475,7 +466,6 @@ describe("createOutboxDispatcher", () => {
   it("refuses an outbox whose event target has no target", () => {
     const outbox = defineOutbox({
       table: TABLE,
-      source: "fundus-product",
       eventTargets: ["platform", "siem"],
     });
     expect(() =>
@@ -484,7 +474,7 @@ describe("createOutboxDispatcher", () => {
   });
 
   it("runs as a background loop until stopped", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();
     const worker = dispatcherOf({
       outbox,
@@ -591,7 +581,7 @@ describe("delivery to the platform and to subscribers", () => {
         body: { data: { type: "events", id: document.data.id } },
       };
     };
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const dispatcher = dispatcherOf({
       outbox,
       targets: { events: { platform: platformEventTarget(platformInput()) } },
@@ -633,7 +623,7 @@ describe("delivery to the platform and to subscribers", () => {
       status: 409,
       body: { errors: [{ status: "409", code: "conflict", detail: "Other content." }] },
     });
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const dispatcher = dispatcherOf({
       outbox,
       maxAttempts: 1,
@@ -658,7 +648,7 @@ describe("delivery to the platform and to subscribers", () => {
           }
         : { status: 204, headers: { "fundus-zedtoken": "zed_delete" } };
     const written: WrittenZedToken[] = [];
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const dispatcher = dispatcherOf({
       outbox,
       targets: {
@@ -723,7 +713,7 @@ describe("delivery to the platform and to subscribers", () => {
   });
 
   it("sends nothing with a credential of another tenant than the message", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const genuine = platformInput();
     const credentials = { forTenant: () => genuine.credentials.forTenant(TENANT_B) };
     const dispatcher = dispatcherOf({
@@ -747,7 +737,7 @@ describe("delivery to the platform and to subscribers", () => {
   it("delivers events to subscribers as signed Standard Webhooks", async () => {
     answer = () => ({ status: 204 });
     const secret = createWebhookSecret();
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["siem"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["siem"] });
     const dispatcher = dispatcherOf({
       outbox,
       targets: {
@@ -773,7 +763,7 @@ describe("delivery to the platform and to subscribers", () => {
   });
 
   it("refuses a subscriber on a private address unless allowed", async () => {
-    const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["siem"] });
+    const outbox = defineOutbox({ table: TABLE, eventTargets: ["siem"] });
     const dispatcher = dispatcherOf({
       outbox,
       maxAttempts: 1,

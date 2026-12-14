@@ -5,7 +5,7 @@ import type { ApprovalRequest } from "./ApprovalRequest.ts";
 
 /**
  * A state change of an approval request. The product saves `request` and
- * emits a `FundusEvent` for it in the same transaction (with
+ * emits a `EventEnvelope` for it in the same transaction (with
  * `tenantId: request.tenantId`, `actor`, `occurredAt`).
  */
 export interface ApprovalChange {

@@ -5,7 +5,7 @@ Feature: List webhook subscriptions
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed "{webhookReceiver}/first" of tenant "acme" to "user.*" as "first"
+    And "alice" subscribed "{webhookReceiver}/first" of tenant "acme" to "platform.user.*" as "first"
     And the request body is:
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}/second", "eventTypes": ["*"], "status": "disabled" } } }

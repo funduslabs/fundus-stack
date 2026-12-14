@@ -22,7 +22,7 @@ const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_t
  * `authorization_code` among the grants, identity scopes only:
  * `invalid_client_metadata`), stores the application as `active`, with
  * the hash of a new client secret for a confidential client, and emits
- * `application.registered`.
+ * `platform.application.registered`.
  */
 export async function registerApplication(
   context: RequestContext,
@@ -71,7 +71,7 @@ export async function registerApplication(
         softwareVersion: request.software_version ?? null,
       });
       await emitEvent(transaction, {
-        type: "application.registered",
+        type: "platform.application.registered",
         actor: principalActorOf(context),
         data: { applicationId: created.id },
       });

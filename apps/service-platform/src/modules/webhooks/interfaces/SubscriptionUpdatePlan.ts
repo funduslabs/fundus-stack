@@ -6,6 +6,6 @@ import type { WebhookSubscriptionChanges } from "./WebhookSubscriptionChanges.ts
 export interface SubscriptionUpdatePlan {
   /** The columns to set. */
   readonly changes: WebhookSubscriptionChanges;
-  /** Names of the changed attributes, for `webhook_subscription.updated`. */
+  /** Names of the changed attributes, for `platform.webhook_subscription.updated`. */
   readonly changed: readonly string[];
 }

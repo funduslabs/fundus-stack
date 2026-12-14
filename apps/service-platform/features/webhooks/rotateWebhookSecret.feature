@@ -2,11 +2,11 @@ Feature: Rotate the signing secret of a webhook subscription
   Admins with `platform.manage_webhooks` give a subscription a new secret,
   shown once. Deliveries are signed with the new and the old secret until
   the overlap (`durations.webhookSecretOverlap`, 3 s in tests) ends, then
-  with the new one only. `webhook_subscription.secret_rotated` is emitted.
+  with the new one only. `platform.webhook_subscription.secret_rotated` is emitted.
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.*, team.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.*, platform.team.created"
 
   Scenario: The old secret keeps signing during the overlap
     When "alice" sends POST "/api/platform/v1/webhook/subscriptions/{webhookSubscription}/rotate-secret" to tenant "acme"
@@ -17,13 +17,13 @@ Feature: Rotate the signing secret of a webhook subscription
     And the response matches the documented schema
     And I remember the response value "/meta/secret" as "newSecret"
     And the value "newSecret" differs from the value "webhookSecret"
-    And the webhook receiver receives a delivery of "webhook_subscription.secret_rotated"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.secret_rotated"
     And the delivery value "/data/webhookSubscriptionId" is "{webhookSubscription}"
     And the delivery is signed with the secret "{newSecret}"
     And the delivery is signed with the secret "{webhookSecret}"
     When 4 seconds pass
     And "alice" created the team "later" in "acme"
-    Then the webhook receiver receives a delivery of "team.created"
+    Then the webhook receiver receives a delivery of "platform.team.created"
     And the delivery is signed with the secret "{newSecret}"
     And the delivery is not signed with the secret "{webhookSecret}"
 

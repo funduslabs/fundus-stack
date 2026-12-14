@@ -7,7 +7,7 @@ import { updateSession } from "../repositories/updateSession.ts";
 
 /**
  * Revokes every session of a user that has not ended yet, except the one
- * to keep, and emits one `session.revoked` per session.
+ * to keep, and emits one `platform.session.revoked` per session.
  */
 export async function revokeOpenSessions(context: RequestContext, input: RevokeSessionsInput): Promise<void> {
   const now = new Date();
@@ -21,7 +21,7 @@ export async function revokeOpenSessions(context: RequestContext, input: RevokeS
   for (const session of revocable) {
     await updateSession(input.transaction, { sessionId: session.id, changes: { revokedAt: now } });
     await emitEvent(input.transaction, {
-      type: "session.revoked",
+      type: "platform.session.revoked",
       actor: principalActorOf(context),
       data: { sessionId: session.id, reason: input.reason },
     });

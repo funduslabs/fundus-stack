@@ -1,4 +1,4 @@
-import { createEvent, createId, type FundusEvent } from "@funduslabs/core";
+import { createId, type EventEnvelope } from "@funduslabs/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@funduslabs/platform-sdk";
 import type { Outbox } from "./interfaces/Outbox.ts";
 import type { OutboxInput } from "./interfaces/OutboxInput.ts";
@@ -10,7 +10,7 @@ import { lockTenantRelationshipsStatement } from "./statements/lockTenantRelatio
 
 /**
  * Defines a product's outbox (ADR G-0011 §8.2): the state change writes its
- * `FundusEvent` and its SpiceDB relationship changes (§7.4.10) into the
+ * `EventEnvelope` and its SpiceDB relationship changes (§7.4.10) into the
  * product's own outbox table, in its own tenant transaction, so they
  * commit together. Every event is queued once per event target, so each
  * target is delivered and retried on its own. Transactions that queue
@@ -46,7 +46,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
   };
 
   /** Queues an event once per event target. */
-  const queueEvent = async (transaction: OutboxTransaction, event: FundusEvent): Promise<void> => {
+  const queueEvent = async (transaction: OutboxTransaction, event: EventEnvelope): Promise<void> => {
     if (event.tenantId !== transaction.tenantId)
       throw new Error(`The event ${event.id} belongs to another tenant than the transaction.`);
     for (const target of input.eventTargets) {
@@ -58,7 +58,14 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
     table,
     eventTargets: [...input.eventTargets],
     emitEvent: async (transaction, event) => {
-      const created = createEvent({ ...event, source: input.source, tenantId: transaction.tenantId });
+      const created = {
+        id: createId("evt"),
+        type: event.type,
+        tenantId: transaction.tenantId,
+        occurredAt: new Date().toISOString(),
+        actor: event.actor,
+        data: event.data,
+      };
       const audience = input.audienceOf?.(created);
       const emitted = audience === undefined ? created : { ...created, audience };
       await queueEvent(transaction, emitted);

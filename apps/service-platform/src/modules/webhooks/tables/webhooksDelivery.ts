@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 import { sql } from "drizzle-orm";
 import {
   foreignKey,
@@ -36,7 +36,7 @@ export const webhooksDelivery = platformSchema
       /** Type of the event. */
       eventType: text("event_type").notNull(),
       /** The event, posted as the body. */
-      event: jsonb("event").$type<FundusEvent>().notNull(),
+      event: jsonb("event").$type<EventEnvelope>().notNull(),
       /**
        * `pending` until the first attempt, `succeeded` after a `2xx`, `failed` while a
        * retry is due, `dead` when no attempt follows.

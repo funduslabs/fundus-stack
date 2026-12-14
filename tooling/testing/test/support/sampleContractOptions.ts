@@ -1,4 +1,4 @@
-import { createEvent, createId } from "@funduslabs/core";
+import { createId } from "@funduslabs/core";
 import { type ContractStepsInput, postgresUrl, useDatabase } from "../../src/index.ts";
 import { sampleWebhookSecret } from "../sampleProduct/sampleWebhookSecret.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
@@ -41,14 +41,14 @@ export const sampleContractOptions: ContractStepsInput = {
   webhookEndpoint: () => ({
     path: "/webhooks/platform",
     secret: sampleWebhookSecret,
-    event: () =>
-      createEvent({
-        type: "user.deleted",
-        source: "fundus-platform",
-        tenantId: createId("tnt"),
-        actor: { type: "system", id: "platform" },
-        data: { userId: createId("usr") },
-      }),
+    event: () => ({
+      id: createId("evt"),
+      type: "platform.user.deleted",
+      tenantId: createId("tnt"),
+      occurredAt: new Date().toISOString(),
+      actor: { type: "system" },
+      data: { userId: createId("usr") },
+    }),
     processedCount: async (webhookId) => {
       const [row] = await useDatabase(
         testEnvironment.requirePostgres().url,

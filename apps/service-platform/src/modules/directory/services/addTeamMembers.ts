@@ -18,7 +18,7 @@ import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
 
 /**
  * Adds users to a team (`team#member` in SpiceDB) and emits one
- * `team.member_added` per new member; members already in the team stay.
+ * `platform.team.member_added` per new member; members already in the team stay.
  * A missing or denied team is `404`; the caller must hold everything the
  * team confers on its members, its own and its ancestors' assignments with
  * `includeSubteams` (`403` `permission_not_held`); a member that is not a
@@ -44,7 +44,7 @@ export async function addTeamMembers(context: RequestContext, input: ChangeTeamM
       });
       for (const member of added) {
         await emitEvent(transaction, {
-          type: "team.member_added",
+          type: "platform.team.member_added",
           actor: principalActorOf(context),
           data: { teamId: team.id, memberType: member.memberType, memberId: member.memberId },
         });

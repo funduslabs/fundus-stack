@@ -19,7 +19,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
 /**
  * Token revocation (RFC 7009) for an authenticated application, of its own
  * tokens only: a refresh token revokes its grant and every token of it, an
- * access token only itself; each emits `token.revoked` (reason `revoked`).
+ * access token only itself; each emits `platform.token.revoked` (reason `revoked`).
  * Unknown, foreign or already revoked tokens change nothing and answer the
  * same, so tokens cannot be probed. Product credential JWTs cannot be
  * revoked (`unsupported_token_type`).
@@ -46,7 +46,7 @@ export async function revokeOAuthToken(context: RequestContext, input: RevokeTok
         await updateTokenRow(transaction, { tokenId: token.id, changes: { revokedAt: at } });
       }
       await emitEvent(transaction, {
-        type: "token.revoked",
+        type: "platform.token.revoked",
         actor: principalActorOf(context),
         data: {
           tokenId: token.id,

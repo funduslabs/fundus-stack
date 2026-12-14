@@ -1,10 +1,10 @@
-import type { Actor } from "@funduslabs/core";
+import type { IdentifiedActor } from "@funduslabs/core";
 import type { ApprovalOutcome } from "./ApprovalOutcome.ts";
 
 /** One principal's decision about an approval request. */
 export interface ApprovalDecision {
   /** Who decided. */
-  readonly approver: Actor;
+  readonly approver: IdentifiedActor;
   /** Whether they approved or rejected. */
   readonly outcome: ApprovalOutcome;
   /** Why, when given; required as the request's policy says. */

@@ -15,7 +15,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
  * Gives a subscription a new signing secret and emits
- * `webhook_subscription.secret_rotated`. The replaced secret keeps
+ * `platform.webhook_subscription.secret_rotated`. The replaced secret keeps
  * signing alongside for `durations.webhookSecretOverlap`; one replaced
  * before stops at once. Without `platform.manage_webhooks` or for a
  * missing subscription `404`.
@@ -46,7 +46,7 @@ export async function rotateWebhookSecret(
         },
       });
       await emitEvent(transaction, {
-        type: "webhook_subscription.secret_rotated",
+        type: "platform.webhook_subscription.secret_rotated",
         actor: principalActorOf(context),
         data: { webhookSubscriptionId: current.id },
       });

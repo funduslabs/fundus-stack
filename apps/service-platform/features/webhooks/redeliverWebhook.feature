@@ -6,7 +6,7 @@ Feature: Deliver an event again
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.webhook_subscription.created"
     And "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     And I remember the response value "/data/0/id" as "delivery"
 
@@ -21,7 +21,7 @@ Feature: Deliver an event again
     And the response matches the documented schema
     And I remember the response value "/data/id" as "redelivery"
     And the value "redelivery" differs from the value "delivery"
-    And the webhook receiver receives 2 deliveries of "webhook_subscription.created" with the same webhook-id
+    And the webhook receiver receives 2 deliveries of "platform.webhook_subscription.created" with the same webhook-id
     And the delivery is signed with the secret "{webhookSecret}"
     When "alice" sends GET "/api/platform/v1/webhook/deliveries/{redelivery}" to tenant "acme" until the response value "/data/attributes/status" is "succeeded"
     Then the response status is 200

@@ -66,7 +66,7 @@ function isSame(left: Actor, right: Actor): boolean {
  * since an approval's snapshot of an actor may drop the `pseudonymous` marker.
  */
 function isPerson(actor: Actor): boolean {
-  return actor.type === "user" && actor.pseudonymous !== true && !isPseudonym(actor.id);
+  return actor.type === "user" && !isPseudonym(actor.id);
 }
 
 /** Approved within `maxAgeMs` before `now` and not before `validFrom`. */

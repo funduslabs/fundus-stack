@@ -1,22 +1,18 @@
+import { actorSchema } from "@funduslabs/core";
 import { z } from "zod";
-import { actorSchema } from "./actorSchema.ts";
-import { audienceSchema } from "./audienceSchema.ts";
 import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
+import { audienceSchema } from "./audienceSchema.ts";
 
 /**
- * The OpenAPI component `FundusEvent`.
+ * The OpenAPI component `EventEnvelope`.
  */
-export const fundusEventSchema = z.object({
+export const eventEnvelopeSchema = z.object({
   id: idSchema,
   /**
-   * @example "user.deactivated"
+   * @example "platform.user.deactivated"
    */
   type: z.string(),
-  /**
-   * @example "fundus-platform"
-   */
-  source: z.string(),
   tenantId: idSchema,
   actor: actorSchema,
   occurredAt: timestampSchema,

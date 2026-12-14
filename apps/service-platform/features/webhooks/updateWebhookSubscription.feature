@@ -1,14 +1,14 @@
 Feature: Update, disable or enable a webhook subscription
   Admins with `platform.manage_webhooks` change a subscription's endpoint,
   description and event types, or disable and enable it, with the ETag
-  they last read. Changes emit `webhook_subscription.updated`; disabling
-  also emits `webhook_subscription.disabled`, and a disabled subscription
+  they last read. Changes emit `platform.webhook_subscription.updated`; disabling
+  also emits `platform.webhook_subscription.disabled`, and a disabled subscription
   receives nothing.
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "webhook_subscription.*" as "watcher"
-    And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "user.*" as "hook"
+    And "alice" subscribed "{webhookReceiver}/watcher" of tenant "acme" to "platform.webhook_subscription.*" as "watcher"
+    And "alice" subscribed "{webhookReceiver}/hook" of tenant "acme" to "platform.user.*" as "hook"
     And "alice" sends GET "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
@@ -16,19 +16,19 @@ Feature: Update, disable or enable a webhook subscription
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "{webhookReceiver}/moved", "description": "SIEM", "eventTypes": ["team.*"] } } }
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "url": "{webhookReceiver}/moved", "description": "SIEM", "eventTypes": ["platform.team.*"] } } }
       """
     When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/url" is "{webhookReceiver}/moved"
     And the response value "/data/attributes/description" is "SIEM"
-    And the response value "/data/attributes/eventTypes" is "[\"team.*\"]"
+    And the response value "/data/attributes/eventTypes" is "[\"platform.team.*\"]"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "webhook_subscription.updated" whose "/data/webhookSubscriptionId" is "{hook}"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.updated" whose "/data/webhookSubscriptionId" is "{hook}"
     And the delivery value "/data/changed" is "[\"url\",\"description\",\"eventTypes\"]"
     Given "alice" created the team "moved" in "acme"
-    Then the webhook receiver receives a delivery of "team.created" at "/moved"
+    Then the webhook receiver receives a delivery of "platform.team.created" at "/moved"
 
   Scenario: A disabled subscription receives nothing until it is enabled again
     Given the request header "If-Match" is "{etag}"
@@ -40,11 +40,11 @@ Feature: Update, disable or enable a webhook subscription
     Then the response status is 200
     And the response value "/data/attributes/status" is "disabled"
     And the response value "/data/attributes/disabledReason" is "manual"
-    And the webhook receiver receives a delivery of "webhook_subscription.disabled" whose "/data/webhookSubscriptionId" is "{hook}"
+    And the webhook receiver receives a delivery of "platform.webhook_subscription.disabled" whose "/data/webhookSubscriptionId" is "{hook}"
     And the delivery value "/data/reason" is "manual"
     And I remember the response header "ETag" as "disabled"
     Given the organization "acme" has the member "bob"
-    Then the webhook receiver receives no delivery of "user.created"
+    Then the webhook receiver receives no delivery of "platform.user.created"
     Given the request header "If-Match" is "{disabled}"
     And the request body is:
       """
@@ -55,18 +55,18 @@ Feature: Update, disable or enable a webhook subscription
     And the response value "/data/attributes/status" is "active"
     And the response value "/data/attributes/disabledReason" is "null"
     Given the organization "acme" has the member "carol"
-    Then the webhook receiver receives a delivery of "user.created" at "/hook"
+    Then the webhook receiver receives a delivery of "platform.user.created" at "/hook"
 
   Scenario: Nothing changed emits nothing
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["user.*"] } } }
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["platform.user.*"] } } }
       """
     When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 200
     And the response header "ETag" is "{etag}"
-    And the webhook receiver receives no delivery of "webhook_subscription.updated"
+    And the webhook receiver receives no delivery of "platform.webhook_subscription.updated"
 
   Scenario: A private address is refused
     Given the request header "If-Match" is "{etag}"
@@ -94,7 +94,7 @@ Feature: Update, disable or enable a webhook subscription
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook_created"] } } }
+      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "eventTypes": ["notes.notebook.created"] } } }
       """
     When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
     Then the response status is 422

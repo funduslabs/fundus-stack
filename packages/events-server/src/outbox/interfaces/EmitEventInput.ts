@@ -5,7 +5,7 @@ import type { Actor } from "@funduslabs/core";
  * are set by `emitEvent`.
  */
 export interface EmitEventInput<TType extends string, TData> {
-  /** Event type, `<event_prefix>.<snake_resource>_<past_tense>` (ADR G-0014). */
+  /** Event type, `<slug>.<resource>.<event>` (§ 8.11). */
   readonly type: TType;
   /** Who caused the change. */
   readonly actor: Actor;

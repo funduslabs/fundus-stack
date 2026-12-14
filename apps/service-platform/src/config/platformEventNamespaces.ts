@@ -1,7 +1,7 @@
 /**
- * The namespaces of the platform's own event types (`user.deleted`,
- * `product.enabled`; ADR G-0014 as amended). They are reserved: no product
- * slug may use one as its namespace, so a filter such as `user.*` only
+ * The namespaces of the platform's own event types (`platform.user.deleted`,
+ * `platform.product.enabled`; ADR G-0014 as amended). They are reserved: no product
+ * slug may use one as its namespace, so a filter such as `platform.user.*` only
  * ever means platform events. `platform` is reserved as well.
  */
 export const platformEventNamespaces: ReadonlySet<string> = new Set([

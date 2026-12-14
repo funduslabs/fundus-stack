@@ -11,7 +11,7 @@ Feature: Update a service account
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner renames a service account
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "service_account.updated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -22,11 +22,11 @@ Feature: Update a service account
     And the response value "/data/attributes/name" is "robot-2"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "service_account.updated" whose "/data/serviceAccountId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.service_account.updated" whose "/data/serviceAccountId" is "{robot.id}"
     And the delivery value "/data/changed" is "[\"name\",\"description\"]"
 
   Scenario: A suspended service account is refused until it is reactivated
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "service_account.suspended,service_account.reactivated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.suspended,platform.service_account.reactivated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -36,7 +36,7 @@ Feature: Update a service account
     Then the response status is 200
     And the response value "/data/attributes/status" is "suspended"
     And I remember the response header "ETag" as "suspendedEtag"
-    And the webhook receiver receives a delivery of "service_account.suspended" whose "/data/serviceAccountId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.service_account.suspended" whose "/data/serviceAccountId" is "{robot.id}"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
@@ -47,7 +47,7 @@ Feature: Update a service account
       """
     When "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "service_account.reactivated" whose "/data/serviceAccountId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.service_account.reactivated" whose "/data/serviceAccountId" is "{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200
 

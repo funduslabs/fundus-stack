@@ -16,7 +16,7 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
 
 /**
  * Removes members from a team (`team#member` in SpiceDB) and emits one
- * `team.member_removed` per removed member; others are ignored. A missing
+ * `platform.team.member_removed` per removed member; others are ignored. A missing
  * or denied team is `404`.
  */
 export async function removeTeamMembers(
@@ -41,7 +41,7 @@ export async function removeTeamMembers(
       });
       for (const member of removed) {
         await emitEvent(transaction, {
-          type: "team.member_removed",
+          type: "platform.team.member_removed",
           actor: principalActorOf(context),
           data: { teamId: team.id, memberType: member.memberType, memberId: member.memberId },
         });

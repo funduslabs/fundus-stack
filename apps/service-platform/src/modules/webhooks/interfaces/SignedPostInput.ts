@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 
 /**
  * One delivery attempt to post as a signed Standard Webhook.
@@ -7,7 +7,7 @@ export interface SignedPostInput {
   /** Endpoint URL. */
   readonly url: string;
   /** The event, posted as the body; its id is the `webhook-id`. */
-  readonly event: FundusEvent;
+  readonly event: EventEnvelope;
   /** The plain secrets to sign with, one signature each. */
   readonly secrets: readonly string[];
   /**

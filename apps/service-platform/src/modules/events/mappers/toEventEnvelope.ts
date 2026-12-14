@@ -1,0 +1,20 @@
+import type { EventEnvelope } from "@funduslabs/core";
+import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
+
+/**
+ * The `EventEnvelope` of a delivered event, as the platform forwards it:
+ * the product's id and its tenant.
+ */
+export function toEventEnvelope(event: ReceivedEvent): EventEnvelope {
+  return {
+    id: event.id,
+    type: event.payload.type,
+    tenantId: event.tenantId,
+    actor: event.payload.actor,
+    occurredAt: event.payload.occurredAt,
+    data: event.payload.data,
+    ...(event.payload.audience === undefined
+      ? {}
+      : { audience: event.payload.audience as unknown as NonNullable<EventEnvelope["audience"]> }),
+  };
+}

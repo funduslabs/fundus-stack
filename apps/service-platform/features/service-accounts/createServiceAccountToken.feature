@@ -9,7 +9,7 @@ Feature: Create a token for a service account
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
 
   Scenario: An owner creates a token the service account then uses
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "token.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.created"
     And I remember the time in 86400 seconds as "tomorrow"
     And the request body is:
       """
@@ -24,7 +24,7 @@ Feature: Create a token for a service account
     And the response matches the documented schema
     And I remember the response value "/meta/secret" as "deploy.token"
     And I remember the response value "/data/id" as "deploy.tokenId"
-    And the webhook receiver receives a delivery of "token.created" whose "/data/tokenId" is "{deploy.tokenId}"
+    And the webhook receiver receives a delivery of "platform.token.created" whose "/data/tokenId" is "{deploy.tokenId}"
     And the delivery value "/data/principalType" is "service_account"
     And tenant "acme" stores the token "deploy" only as its hash
     Given "deploy" uses the bearer token "{deploy.token}"

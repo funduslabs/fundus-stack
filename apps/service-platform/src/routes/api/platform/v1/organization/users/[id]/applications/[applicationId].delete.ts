@@ -28,7 +28,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "user#manage_credentials",
-    "x-fundus-events": ["authorized_application.revoked"],
+    "x-fundus-events": ["platform.authorized_application.revoked"],
   },
 });
 

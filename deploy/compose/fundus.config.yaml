@@ -44,5 +44,5 @@ platform:
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
   #    webhooks:
   #      - url: http://host.docker.internal:4000/webhooks/platform
-  #        eventTypes: ["user.deleted", "product.*"]
+  #        eventTypes: ["platform.user.deleted", "platform.product.*"]
   #        secret: ${env:EXAMPLE_PRODUCT_WEBHOOK_SECRET}

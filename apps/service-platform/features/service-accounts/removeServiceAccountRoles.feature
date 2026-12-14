@@ -14,14 +14,14 @@ Feature: Take roles from a service account
     And I remember the owner role of "acme" as "ownerRole"
 
   Scenario: An owner takes the admin role from a service account
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "role.unassigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned"
     And the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "role.unassigned" whose "/data/subjectId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{robot.id}"
     And SpiceDB has no relationship "role:{adminRole}#assignee@service_account:{robot.id}"
 
   Scenario: Taking owner from a service account leaves the users' owners

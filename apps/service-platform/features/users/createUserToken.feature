@@ -9,7 +9,7 @@ Feature: Create a personal access token
     And the organization "acme" has the member "bob"
 
   Scenario: A member creates a token and acts as itself with it
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "token.created"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.created"
     And the request body is:
       """
       { "data": { "type": "personal-access-tokens", "attributes": { "name": "laptop" } } }
@@ -22,7 +22,7 @@ Feature: Create a personal access token
     And the response matches the documented schema
     And I remember the response value "/meta/secret" as "laptop.token"
     And I remember the response value "/data/id" as "laptop.tokenId"
-    And the webhook receiver receives a delivery of "token.created" whose "/data/tokenId" is "{laptop.tokenId}"
+    And the webhook receiver receives a delivery of "platform.token.created" whose "/data/tokenId" is "{laptop.tokenId}"
     And the delivery value "/data/principalId" is "{bob.id}"
     And tenant "acme" stores the token "laptop" only as its hash
     Given "laptop" uses the bearer token "{laptop.token}"

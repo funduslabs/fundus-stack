@@ -130,7 +130,7 @@ curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants \
   -d '{"data":{"type":"tenants","attributes":{"name":"Acme","slug":"acme","host":"localhost:3000","ownerEmail":"owner@example.com"}}}'
 ```
 
-**3. The owner accepts the invitation.** The mail "You are invited to Acme"
+**3. The owner accepts the platform.invitation.** The mail "You are invited to Acme"
 links to `…/invitations/accept#token=<token>`, a screen of
 `module-platform`; post the token instead. Accepting signs the owner in.
 
@@ -145,7 +145,7 @@ From then on the owner signs in with an email code like the operator, without
 one): `POST $TENANT_API/auth/sign-ins`, then `verify-email-code` with the code from
 Mailpit.
 
-**4. Every installed product is enabled for the tenant.** This needs a product
+**4. Every installed product is enabled for the platform.tenant.** This needs a product
 in `platform.products`: the shipped `fundus.config.yaml` lists none, so add
 one first ([Adding a product](#adding-a-product)). A product is either enabled
 for a tenant or not. A platform without operators enables every installed

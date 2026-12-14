@@ -8,7 +8,7 @@ Feature: Break-glass reset of a tenant owner's access
   Background:
     Given "olga" is signed in as an operator
     And an organization "acme" that requires MFA with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "tenant.owner_access_reset,session.revoked"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.tenant.owner_access_reset,platform.session.revoked"
 
   Scenario: An owner who lost the device signs in with an email code again
     Given the request body is:
@@ -20,9 +20,9 @@ Feature: Break-glass reset of a tenant owner's access
     And the response matches the documented schema
     And the response has the header "ETag"
     And the response value "/data/id" is "{acme.id}"
-    And the webhook receiver receives a delivery of "tenant.owner_access_reset" whose "/data/userId" is "{alice.id}"
-    And the delivery value "/data/reason" is "Ticket 4711: phone lost"
-    And the webhook receiver receives a delivery of "session.revoked" whose "/data/reason" is "owner_access_reset"
+    And the webhook receiver receives a delivery of "platform.tenant.owner_access_reset" whose "/data/userId" is "{alice.id}"
+    And the delivery object "/data" has only the members "deletedFactorIds,tenantId,userId"
+    And the webhook receiver receives a delivery of "platform.session.revoked" whose "/data/reason" is "owner_access_reset"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     Given I started a sign-in of "alice" to tenant "acme"
@@ -36,7 +36,8 @@ Feature: Break-glass reset of a tenant owner's access
       """
     When "olga" sends POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "tenant.owner_access_reset" whose "/data/reason" is "Every owner has left the company"
+    And the webhook receiver receives a delivery of "platform.tenant.owner_access_reset"
+    And the delivery object "/data" has only the members "invitationId,tenantId"
     And "nora" receives a mail with the subject "You are invited to acme"
     And the mail contains "https://{acme.host}/invitations/accept#token="
 

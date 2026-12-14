@@ -11,8 +11,8 @@ import type { UserUpdate } from "../interfaces/UserUpdate.ts";
 import { applyUserUpdate } from "./applyUserUpdate.ts";
 
 /**
- * Changes a user, deactivates or reactivates it (`user.updated`,
- * `user.deactivated`, `user.reactivated`). Deactivation ends the user's
+ * Changes a user, deactivates or reactivates it (`platform.user.updated`,
+ * `platform.user.deactivated`, `platform.user.reactivated`). Deactivation ends the user's
  * tenant membership at once and its sessions through the outbox; the last
  * active owner cannot be deactivated (`409` `last_owner`). Refusals are
  * thrown after the transaction.

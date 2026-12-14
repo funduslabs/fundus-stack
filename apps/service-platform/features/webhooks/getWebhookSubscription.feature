@@ -5,14 +5,14 @@ Feature: Get a webhook subscription
 
   Background:
     Given an organization "acme" with the owner "alice"
-    And "alice" subscribed the webhook receiver of tenant "acme" to "user.*, team.created"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.*, platform.team.created"
 
   Scenario: An owner reads a subscription
     When "alice" sends GET "/api/platform/v1/webhook/subscriptions/{webhookSubscription}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "{webhookSubscription}"
     And the response value "/data/attributes/url" is "{webhookReceiver}"
-    And the response value "/data/attributes/eventTypes" is "[\"user.*\",\"team.created\"]"
+    And the response value "/data/attributes/eventTypes" is "[\"platform.user.*\",\"platform.team.created\"]"
     And the response value "/data/attributes/status" is "active"
     And the response has no value "/data/attributes/secret"
     And the response has no value "/meta"

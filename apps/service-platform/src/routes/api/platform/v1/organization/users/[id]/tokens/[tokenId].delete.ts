@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "Revoke a personal access token",
     description:
-      "Revokes the token at once (`token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.",
+      "Revokes the token at once (`platform.token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -28,7 +28,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "user#manage_credentials",
-    "x-fundus-events": ["token.revoked"],
+    "x-fundus-events": ["platform.token.revoked"],
   },
 });
 

@@ -1,4 +1,4 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 
 /**
  * An endpoint of the service that receives Standard Webhooks, e.g. the
@@ -12,7 +12,7 @@ export interface ContractWebhookEndpoint {
   /** The secret the service verifies deliveries with, `whsec_<base64>`. */
   readonly secret: string;
   /** A new event the service accepts, delivered as the body; called once per delivery. */
-  readonly event: () => FundusEvent;
+  readonly event: () => EventEnvelope;
   /** How many times the service processed the delivery with this `webhook-id`. */
   readonly processedCount: (webhookId: string) => Promise<number>;
 }

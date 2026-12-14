@@ -7,7 +7,7 @@ import { tenantIsolationPolicy } from "../../database/tenantIsolationPolicy.ts";
 
 /**
  * The outbox (ADR G-0011 §8.2) in the shape of `outboxTableSql` of
- * `@funduslabs/events-server`: every state change writes its `FundusEvent`
+ * `@funduslabs/events-server`: every state change writes its `EventEnvelope`
  * and its SpiceDB relationship writes here, in the same transaction as the
  * change. The outbox dispatcher of any replica claims pending messages and
  * works them off. A tenant table: written under `tenant_isolation`, read by

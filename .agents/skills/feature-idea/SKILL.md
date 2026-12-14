@@ -61,11 +61,11 @@ The branches every idea visits:
   module and belongs in a `Stack: …` project, even if the user started in a
   product project. Cloud-only? Then it belongs in a `fundus-cloud` project
   (ADR G-0004). Move the issue to the right project when the answer changes it.
-- **Contracts**: does it change `FundusEvent`, `Principal`/`Session`,
+- **Contracts**: does it change `EventEnvelope`, `Principal`/`Session`,
   `AuthMethod` or `FundusError`? Then it carries the `contract` label and
   needs an ADR.
 - **Events and tenancy**: which state changes it introduces, each emitting a
-  `FundusEvent` with a `tenantId`.
+  `EventEnvelope` with a `tenantId`.
 - **Relations**: duplicates (stop and point to the existing issue), issues it
   blocks, issues that block it.
 

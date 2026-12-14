@@ -13,10 +13,10 @@ Feature: Take permissions from a user
       """
 
   Scenario: A user loses a permission given directly
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "permission.unassigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.unassigned"
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "permission.unassigned" whose "/data/subjectId" is "{bob.id}"
+    And the webhook receiver receives a delivery of "platform.permission.unassigned" whose "/data/subjectId" is "{bob.id}"
     Given the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }

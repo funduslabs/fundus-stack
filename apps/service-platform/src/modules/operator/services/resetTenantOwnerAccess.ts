@@ -20,8 +20,8 @@ const SESSION_REASON = "owner_access_reset";
  * owners can no longer sign in: an active owner with the address loses
  * every authenticator app, its recovery codes and its sessions and signs
  * in again with an email code; an address without a user is invited as a
- * new owner. Emits `tenant.owner_access_reset` with the operator's
- * reason in the tenant, so its webhooks see it. An unknown tenant is
+ * new owner. Emits `platform.tenant.owner_access_reset` in the tenant,
+ * without the operator's free-text reason, so its webhooks see it. An unknown tenant is
  * `404`; a user with the address who is no active owner is `409`
  * `not_owner`.
  */
@@ -53,11 +53,10 @@ export async function resetTenantOwnerAccess(
           ? []
           : await resetUserCredentials(context, { transaction, userId: user.id, reason: SESSION_REASON });
       await emitEvent(transaction, {
-        type: "tenant.owner_access_reset",
+        type: "platform.tenant.owner_access_reset",
         actor: principalActorOf(context),
         data: {
           tenantId: tenant.id,
-          reason: input.reason,
           ...(outcome.kind === "reset"
             ? { userId: outcome.userId, deletedFactorIds: factorIds }
             : { invitationId: outcome.invitationId }),

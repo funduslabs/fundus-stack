@@ -1,6 +1,6 @@
 Feature: Remove members from a team
   Admins with `platform.manage_teams` (owners for now) remove members;
-  each removed member emits `team.member_removed`. Others are ignored.
+  each removed member emits `platform.team.member_removed`. Others are ignored.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -17,10 +17,10 @@ Feature: Remove members from a team
       """
 
   Scenario: An owner removes a member
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.member_removed"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.member_removed"
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "team.member_removed"
+    And the webhook receiver receives a delivery of "platform.team.member_removed"
     And the delivery value "/data/memberId" is "{bob.id}"
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response lists 0 resources

@@ -11,14 +11,14 @@ Feature: Give permissions to a team
     And "alice" added "bob" to the team "platform" in "acme"
 
   Scenario: The members of a team can do what its permission allows
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "permission.assigned"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:
       """
       { "data": [ { "type": "permissions", "id": "platform.manage_teams", "meta": { "includeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "permission.assigned" whose "/data/subjectId" is "{platform.id}"
+    And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{platform.id}"
     And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_manage_teams@team:{platform.id}#all_members"
     Given the request body is:
       """

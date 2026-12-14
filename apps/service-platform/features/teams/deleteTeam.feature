@@ -11,11 +11,11 @@ Feature: Delete a team
     And I remember the response header "ETag" as "etag"
 
   Scenario: An owner deletes a team
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "team.deleted"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.deleted"
     And the request header "If-Match" is "{etag}"
     When "alice" sends DELETE "/api/platform/v1/organization/teams/{backend.id}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "team.deleted"
+    And the webhook receiver receives a delivery of "platform.team.deleted"
     And the delivery value "/data/teamId" is "{backend.id}"
     When "alice" sends GET "/api/platform/v1/organization/teams/{backend.id}" to tenant "acme"
     Then the response status is 404

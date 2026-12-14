@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["access"],
     summary: "Delete a role",
     description:
-      "Removes the role and all its assignments (`role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).",
+      "Removes the role and all its assignments (`platform.role.unassigned` for each). Needs every permission the role contains (403 `permission_not_held`). Built-in roles cannot be deleted (409 `built_in_role`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {
@@ -30,7 +30,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_access",
-    "x-fundus-events": ["role.deleted"],
+    "x-fundus-events": ["platform.role.deleted"],
   },
 });
 

@@ -677,7 +677,7 @@
       "label": "Description",
       "labelDescription": "Optional, for example the system that receives the events.",
       "eventTypes": "Event types",
-      "eventTypesDescription": "One per line. A namespace with .* such as mcp_gateway.* takes all of its events, * takes every event.",
+      "eventTypesDescription": "One per line. A namespace with .* such as mcp-gateway.* takes all of its events, * takes every event.",
       "eventTypesMissing": "Enter at least one event type.",
       "eventTypeRefused": "{{eventType}} cannot be subscribed. Use an event type, a namespace with .* or *, of a product that is enabled for your organization.",
       "cancel": "Cancel",

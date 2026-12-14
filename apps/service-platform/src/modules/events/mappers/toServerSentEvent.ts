@@ -1,9 +1,9 @@
-import type { FundusEvent } from "@funduslabs/core";
+import type { EventEnvelope } from "@funduslabs/core";
 
 /**
- * One server-sent event: the event id as `id:` and the `FundusEvent` as
+ * One server-sent event: the event id as `id:` and the `EventEnvelope` as
  * one `data:` line.
  */
-export function toServerSentEvent(event: FundusEvent): string {
+export function toServerSentEvent(event: EventEnvelope): string {
   return `id: ${event.id}\ndata: ${JSON.stringify(event)}\n\n`;
 }

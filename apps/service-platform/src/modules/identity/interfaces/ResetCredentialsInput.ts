@@ -9,6 +9,6 @@ export interface ResetCredentialsInput {
   readonly transaction: TenantTransaction;
   /** Id of the user, `usr_…`. */
   readonly userId: string;
-  /** `reason` of the `session.revoked` events. */
+  /** `reason` of the `platform.session.revoked` events. */
   readonly reason: string;
 }

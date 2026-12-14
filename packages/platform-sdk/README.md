@@ -63,15 +63,15 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
 
 ## Resources
 
-| Call                                     | Operation                                                                                 |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `authz.evaluate({ checks })`             | `POST /authz/evaluations`, 1 to 500 checks; one `boolean` per check, in order             |
-| `authz.check({ resource, permission })`  | One check through the same operation                                                      |
-| `authz.listResources({ type, ... })`     | `GET /authz/resources`; an async iterable of ids over every page                          |
-| `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page            |
-| `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)    |
-| `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`            |
-| `events.publish(event)`                  | `POST /events` with an outbox `FundusEvent`; `{ status: "created" \| "alreadyAccepted" }` |
+| Call                                     | Operation                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `authz.evaluate({ checks })`             | `POST /authz/evaluations`, 1 to 500 checks; one `boolean` per check, in order               |
+| `authz.check({ resource, permission })`  | One check through the same operation                                                        |
+| `authz.listResources({ type, ... })`     | `GET /authz/resources`; an async iterable of ids over every page                            |
+| `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page              |
+| `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)      |
+| `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`              |
+| `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted" }` |
 
 Reads take `consistency`: `{ kind: "full" }` or
 `{ kind: "atLeastAsFresh", zedToken }`, sent as `Fundus-Consistency`.
@@ -164,11 +164,11 @@ out of caches (for example TanStack's mutation cache) once it was shown.
 
 ### Events
 
-`events.publish` takes a `DeliverableEvent`: a `FundusEvent` with object
-`data` and an actor type the platform accepts. Every credential used for a
+`events.publish` takes a `DeliverableEvent`: an `EventEnvelope` with object
+`data`, whose `type` starts with the product's slug. Every credential used for a
 delivery, a retry's included, must belong to the event's tenant, or nothing
-is sent; the actor goes without `displayName` (events carry ids, not names).
-The platform sets `source` and `tenantId` from the token. Only `201` and
+is sent; the actor goes with `type`, `id` and `act` only (events carry ids, not
+names). The platform takes the tenant and the product from the token. Only `201` and
 `200` with the event's id count as delivered.
 
 ## Errors

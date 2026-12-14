@@ -6,7 +6,7 @@ import { storeAssignment } from "./storeAssignment.ts";
 
 /**
  * Gives the new user of an accepted invitation the invitation's roles that
- * still exist, inside the accepting transaction; each emits `role.assigned`
+ * still exist, inside the accepting transaction; each emits `platform.role.assigned`
  * with the user as actor.
  */
 export async function giveInvitedRoles(context: RequestContext, input: InvitedRolesInput): Promise<void> {

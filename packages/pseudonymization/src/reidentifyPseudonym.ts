@@ -1,4 +1,4 @@
-import { createEvent, FundusError } from "@funduslabs/core";
+import { createId, FundusError } from "@funduslabs/core";
 import { checkReidentificationApproval } from "./checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
@@ -15,7 +15,7 @@ import { subjectLookups } from "./subjectLookups.ts";
  * Re-identification (ADR 0013 §1.3): only with an approved four-eyes
  * request about this pseudonym, by its requester, and each approval once
  * (recorded in `<prefix>_reidentification`). Returns the user id and the
- * event `<event_prefix>.pseudonym_reidentified`, whose `data` holds only
+ * event `<slug>.pseudonym.reidentified`, whose `data` holds only
  * the approval id: neither the pseudonym nor the reason. The disclosure
  * takes the subject lock and checks the erasure journal, like assignment.
  */
@@ -73,19 +73,14 @@ export async function reidentifyPseudonym(
       },
     );
   }
-  const actor = {
-    type: requester.type,
-    id: requester.id,
-    ...(requester.displayName ? { displayName: requester.displayName } : {}),
-  };
-  const event = createEvent({
-    type: `${context.eventPrefix}.pseudonym_reidentified`,
-    source: context.source,
+  const event = {
+    id: createId("evt"),
+    type: `${context.slug}.pseudonym.reidentified`,
     tenantId,
-    actor,
-    occurredAt: now,
+    actor: { type: requester.type, id: requester.id },
+    occurredAt: now.toISOString(),
     data: { approvalId: approval.id },
-  });
+  };
   return { userId, event };
 }
 

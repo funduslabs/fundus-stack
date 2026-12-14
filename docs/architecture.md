@@ -56,7 +56,7 @@ All repositories share the same tooling, `pnpm check`, Snyk and Renovate
 | Federation    | Module Federation 2.0 on Rsbuild (`@funduslabs/build` presets)                             |
 | Authorisation | SpiceDB                                                                                    |
 | Realtime      | Server-sent events, fanned out with Valkey pub/sub                                         |
-| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `FundusEvent` bodies           |
+| Webhooks      | [Standard Webhooks](https://www.standardwebhooks.com/) with `EventEnvelope` bodies         |
 | Observability | OpenTelemetry, W3C trace context, Prometheus endpoint                                      |
 | i18n, a11y    | i18next (English and German), WCAG 2.2 AA with axe in CI                                   |
 | Testing       | Services: Cucumber and Testcontainers (ADR G-0013); libraries: Vitest; contract test suite |
@@ -85,7 +85,7 @@ contracts below.
  └───────────────────────────────┘
 ```
 
-- **One monolith per product.** A product is one deployable that serves its
+- **One monolith per platform.product.** A product is one deployable that serves its
   Module Federation remote and its API from the same Nitro server, shipped as
   the image `fundus-<slug>`.
 - **The platform is one monolith** with everything the platform does. There is
@@ -96,7 +96,7 @@ contracts below.
   prefixed with the module name (`identity_user`), in one PostgreSQL schema,
   and use each other only through exported TypeScript APIs. Code that a
   second deployable needs becomes an `@funduslabs/*` package.
-- **Data per product.** A bundle uses one PostgreSQL database; each product
+- **Data per platform.product.** A bundle uses one PostgreSQL database; each product
   has its own schema and database roles (an operator MAY give it a separate
   database). No product reads another product's tables.
 
@@ -249,13 +249,16 @@ Every product MUST:
 
 ## Events and webhooks
 
-- `FundusEvent` is the one event format: `id`, `type`, `source`, `tenantId`,
-  `actor`, `occurredAt`, `data` and an optional `audience`.
+- `EventEnvelope` is the one event format: `id`, `type`, `tenantId`,
+  `occurredAt`, `actor`, `data` and an optional `audience`. `data` and `actor`
+  carry ids, never email addresses or names. The actor has a `type` (`user`,
+  `service_account`, `operator` or `system`), an `id`, which only `system`
+  lacks, and an optional `act`.
 - Usage by people is pseudonymised (ADR 0013): the actor is
-  `{ type: "user", id: "psn_…", pseudonymous: true }`, and neither `data`
+  `{ type: "user", id: "psn_…" }`, and neither `data`
   nor `audience` names the person. Each product keeps the encrypted mapping
   per tenant with `@funduslabs/pseudonymization`; re-identification needs a four-eyes approval, and
-  `user.deleted` deletes the mapping row. Administrative actions keep the
+  `platform.user.deleted` deletes the mapping row. Administrative actions keep the
   real actor.
 - Every state change writes an event, and its SpiceDB relationship changes,
   to the product's outbox in the same transaction (`defineOutbox` of
@@ -273,10 +276,10 @@ Every product MUST:
   subscribers.
 - Products subscribe to the platform in `fundus.config.yaml`
   (`platform.products[].webhooks`: URL, event types with wildcards, secret by
-  reference), for example to `user.deleted` (pseudonymise the user) and
-  `product.enabled` (the product was enabled for a tenant). A product
-  receives the events of tenants that have it enabled, the `product.*`
-  events about itself only, and `user.deleted` also while it is not enabled
+  reference), for example to `platform.user.deleted` (pseudonymise the user) and
+  `platform.product.enabled` (the product was enabled for a tenant). A product
+  receives the events of tenants that have it enabled, the `platform.product.*`
+  events about itself only, and `platform.user.deleted` also while it is not enabled
   (it keeps its data).
 - **How the platform reaches a product's receiver** (the exception to "only
   reachable through the platform", decided for FUN-37): the platform posts
@@ -288,9 +291,9 @@ Every product MUST:
   body (so a request through the proxy is refused like any unsigned one),
   MUST be idempotent by `webhook-id`, and MUST NOT rely on the order of
   deliveries.
-- Platform event types keep their resource names without a prefix
-  (`user.deleted`, `product.enabled`); these namespaces are reserved and no
-  product slug may use one (ADR G-0014, amended).
+- Every event type is `<slug>.<resource>.<event>` and starts with the slug
+  of the service that publishes it (`platform.user.deleted`,
+  `platform.product.enabled`); the platform refuses any other.
 - Events with an `audience` reach matching browser sessions over SSE through
   Valkey. This channel may lose events; the UI refetches through the API.
 
@@ -320,7 +323,7 @@ Every product MUST:
 | Package                               | Status    | What it gives every product                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@funduslabs/tsconfig`                | available | Strict TypeScript configs (development package in `tooling/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `@funduslabs/core`                    | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `FundusEvent`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `@funduslabs/core`                    | available | `FundusError`, `Result`, `createId`, `loadConfig`, `createLogger`, `EventEnvelope`                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `@funduslabs/auth`                    | available | `Principal`, `Session`, `AuthMethod`, `AuthProvider` (`definePolicy` is replaced)                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `@funduslabs/ui`                      | available | Design system: accessible components, layouts, `LoginScreen` (ADR 0007)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `@funduslabs/config`                  | available | Loads one section of `fundus.config.yaml`: secret references, durations                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -358,10 +361,10 @@ which product charts depend on.
 Changing one is a breaking change for every product and needs an ADR. Each of
 the planned ones gets its own ADR before it is implemented.
 
-- **Event envelope** (`FundusEvent` in `@funduslabs/core`): `id`, `type`
-  (`<event_prefix>.<snake_resource>_<past_tense>`, ADR G-0014), `source` (`fundus-<slug>`), `tenantId`,
-  `actor` (optionally `pseudonymous`, ADR 0013), `occurredAt`, `data`, `audience` (planned).
-- **Webhooks:** Standard Webhooks headers and signature, `FundusEvent` body.
+- **Event envelope** (`EventEnvelope` in `@funduslabs/core`): `id`, `type`
+  (`<slug>.<resource>.<event>`), `tenantId`, `occurredAt`, `actor`, `data`,
+  `audience` (optional).
+- **Webhooks:** Standard Webhooks headers and signature, `EventEnvelope` body.
 - **Module contract** (ADR G-0016): remote `fundus_<namespace>`,
   `./routes` with `defineRoutes`, `usePlatform`, shared singletons and the
   version policy.
@@ -413,7 +416,7 @@ operation that declares events never wrote one to the outbox.
 - Useful standalone, without Fundus Cloud or other Fundus products
 - No login of its own; reachable only through the platform
 - Multi-tenancy from day one, following the isolation rules above
-- A `FundusEvent` for every state change, delivered through the outbox
+- An `EventEnvelope` for every state change, delivered through the outbox
 - Works with one tenant or many and with several replicas
 - i18n (at least English and German), WCAG 2.2 AA
 - Passes the contract test suite

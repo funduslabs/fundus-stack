@@ -9,7 +9,7 @@ import { recoveryCodeCount } from "./recoveryCodeCount.ts";
 
 /**
  * Replaces the recovery codes of an authenticator app with new ones,
- * stored as hashes, and emits `recovery_codes.generated`. Returns the codes,
+ * stored as hashes, and emits `platform.recovery_codes.generated`. Returns the codes,
  * which are shown once.
  */
 export async function generateRecoveryCodes(

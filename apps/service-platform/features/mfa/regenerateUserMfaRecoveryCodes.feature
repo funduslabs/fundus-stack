@@ -8,13 +8,13 @@ Feature: Generate new recovery codes for an authenticator app
     And I remember the response value "/data/0/id" as "factor"
 
   Scenario: A user regenerates its recovery codes
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "recovery_codes.generated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.recovery_codes.generated"
     When "alice" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa/{factor}/codes" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/remaining" is "10"
     And the response has the value "/meta/recoveryCodes/9"
     And the response matches the documented schema
-    And the webhook receiver receives a delivery of "recovery_codes.generated"
+    And the webhook receiver receives a delivery of "platform.recovery_codes.generated"
 
   Scenario: A pending app has no recovery codes to replace
     Given the request body is:

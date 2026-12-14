@@ -6,6 +6,6 @@ export interface SubjectInput {
   readonly sql: PseudonymSql;
   /** The tenant, from the verified JWT or platform event. */
   readonly tenantId: string;
-  /** The user id (`sub` of the platform JWT, `data.userId` of `user.deleted`). */
+  /** The user id (`sub` of the platform JWT, `data.userId` of `platform.user.deleted`). */
   readonly userId: string;
 }

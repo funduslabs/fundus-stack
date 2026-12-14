@@ -10,10 +10,10 @@ Feature: Revoke a personal access token
     And "bob" created the personal access token "laptop" in "acme"
 
   Scenario: A user revokes its token and it stops working
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "token.revoked"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"
     When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/tokens/{laptop.tokenId}" to tenant "acme"
     Then the response status is 204
-    And the webhook receiver receives a delivery of "token.revoked" whose "/data/tokenId" is "{laptop.tokenId}"
+    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/tokenId" is "{laptop.tokenId}"
     And the delivery value "/data/reason" is "revoked"
     When "laptop" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401

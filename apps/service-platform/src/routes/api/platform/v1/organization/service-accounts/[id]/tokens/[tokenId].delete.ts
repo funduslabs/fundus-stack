@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Revoke a service-account token",
     description:
-      "Revokes the token at once (`token.revoked`, reason `revoked`). An unknown or revoked token is 404.",
+      "Revokes the token at once (`platform.token.revoked`, reason `revoked`). An unknown or revoked token is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -28,7 +28,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "platform.manage_service_accounts",
-    "x-fundus-events": ["token.revoked"],
+    "x-fundus-events": ["platform.token.revoked"],
   },
 });
 

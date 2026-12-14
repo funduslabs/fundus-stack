@@ -21,8 +21,8 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Resets an authenticator app of a user who lost the device: deletes it
- * with its recovery codes, revokes the user's sessions (`session.revoked`,
- * `reason` `mfa_reset`) and emits `user.mfa_reset`. Needs `user#manage`
+ * with its recovery codes, revokes the user's sessions (`platform.session.revoked`,
+ * `reason` `mfa_reset`) and emits `platform.user.mfa_reset`. Needs `user#manage`
  * (else `404`); only owners reset an owner's app (`403`
  * `permission_not_held`). One's own app is `409`: removing it goes through
  * `DELETE`, which asks for a recent session. Returns the user as stored.
@@ -48,7 +48,7 @@ export async function resetUserMfaFactor(context: RequestContext, input: UserFac
       await syncUserMfaEnabled(context, { transaction, userId: input.userId });
       await revokeOpenSessions(context, { transaction, userId: input.userId, reason: "mfa_reset" });
       await emitEvent(transaction, {
-        type: "user.mfa_reset",
+        type: "platform.user.mfa_reset",
         actor: principalActorOf(context),
         data: { userId: input.userId, factorId: factor.id },
       });

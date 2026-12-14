@@ -1,5 +1,5 @@
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@funduslabs/approvals";
-import type { Actor } from "@funduslabs/core";
+import type { IdentifiedActor } from "@funduslabs/core";
 import { createSecretResolver, generateDataKey, type SecretProvider } from "@funduslabs/secrets";
 import {
   createServiceDatabase,
@@ -30,8 +30,8 @@ const CONTAINER_TIMEOUT = 120_000;
 const SCHEMA = "gateway";
 const TABLES = { schema: SCHEMA, prefix: "audit_pseudonym" } as const;
 const MAPPING = `"${SCHEMA}"."audit_pseudonym_mapping"`;
-const REQUESTER: Actor = { type: "user", id: "usr_requester", displayName: "Requester" };
-const APPROVER: Actor = { type: "user", id: "usr_approver" };
+const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };
+const APPROVER: IdentifiedActor = { type: "user", id: "usr_approver" };
 
 /** Key material in the fake key store, by `<tenant>#v<version>`. */
 const keyStore = new Map<string, string>();
@@ -146,8 +146,7 @@ ${erasureJournalMigrationSql({ schema: "erasure", applicationRole: journalRoles.
       cacheMs: 0,
     }),
     journal,
-    eventPrefix: "mcp_gateway",
-    source: "fundus-mcp-gateway",
+    slug: "mcp-gateway",
   });
 }, CONTAINER_TIMEOUT);
 
@@ -223,8 +222,7 @@ describe("reidentify", () => {
     const result = await reidentify("ten_a", pseudonym, approval);
     expect(result.userId).toBe("usr_frank");
     expect(result.event).toMatchObject({
-      type: "mcp_gateway.pseudonym_reidentified",
-      source: "fundus-mcp-gateway",
+      type: "mcp-gateway.pseudonym.reidentified",
       tenantId: "ten_a",
       actor: REQUESTER,
       data: { approvalId: approval.id },

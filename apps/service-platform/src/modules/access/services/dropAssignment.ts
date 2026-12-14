@@ -6,7 +6,7 @@ import { assignmentEventData } from "./assignmentEventData.ts";
 
 /**
  * Deletes the SpiceDB relationship of a deleted assignment through the
- * outbox and emits `role.unassigned` or `permission.unassigned`.
+ * outbox and emits `platform.role.unassigned` or `platform.permission.unassigned`.
  */
 export async function dropAssignment(_context: RequestContext, input: DropAssignmentInput): Promise<void> {
   const { assignment } = input;
@@ -19,7 +19,7 @@ export async function dropAssignment(_context: RequestContext, input: DropAssign
     ],
   });
   await emitEvent(input.transaction, {
-    type: `${assignment.kind}.unassigned`,
+    type: `platform.${assignment.kind}.unassigned`,
     actor: input.actor,
     data: assignmentEventData(assignment),
   });

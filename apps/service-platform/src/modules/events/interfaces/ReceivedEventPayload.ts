@@ -1,11 +1,13 @@
+import type { Actor } from "@funduslabs/core";
+
 /**
- * What a product delivered as an event, besides id, tenant and source.
+ * What a product delivered as an event, besides id and tenant.
  */
 export interface ReceivedEventPayload {
   /** Event type, `<namespace>.…`. */
   readonly type: string;
   /** Who caused it, as the product says. */
-  readonly actor: Readonly<Record<string, unknown>>;
+  readonly actor: Actor;
   /** When it happened. */
   readonly occurredAt: string;
   /** Ids and a short summary. */
