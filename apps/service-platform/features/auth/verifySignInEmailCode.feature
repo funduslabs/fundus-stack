@@ -19,7 +19,7 @@ Feature: Verify the emailed code
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "completed"
     And the response value "/data/relationships/session/data/type" is "sessions"
-    And the response sets the cookie "fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
+    And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When I send GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/email" is "{alice.email}"
@@ -45,7 +45,7 @@ Feature: Verify the emailed code
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
     Then the response status is 409
     And the response is the error "conflict"
-    And the response sets no cookie "fundus_session"
+    And the response sets no cookie "__Host-fundus_session"
 
   Scenario: A user with an authenticator app needs its code next
     Given an organization "acme" that requires MFA with the owner "alice"
@@ -59,7 +59,7 @@ Feature: Verify the emailed code
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "mfa_required"
-    And the response sets no cookie "fundus_session"
+    And the response sets no cookie "__Host-fundus_session"
 
   Scenario: An operator without an authenticator app must enrol one
     Given "olga" is an operator
@@ -74,7 +74,7 @@ Feature: Verify the emailed code
     Then the response status is 200
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "mfa_enrollment_required"
-    And the response sets no cookie "fundus_operator_session"
+    And the response sets no cookie "__Host-fundus_operator_session"
 
   Scenario: A wrong code uses an attempt
     Given an organization "acme" with the owner "alice"

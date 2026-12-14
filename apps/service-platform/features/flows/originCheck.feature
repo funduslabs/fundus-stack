@@ -103,7 +103,7 @@ Feature: Writes with a session cookie come from the requested host
     And the response is the error "forbidden"
 
   Scenario: The cookie is checked before it is authenticated, a bearer token beside it included
-    Given the request header "Cookie" is "fundus_session=unknown"
+    Given the request header "Cookie" is "__Host-fundus_session=unknown"
     And the request header "Authorization" is "Bearer unknown"
     And the request has no Origin header
     When I send POST "/api/platform/v1/organization/teams" to tenant "acme"
@@ -113,7 +113,7 @@ Feature: Writes with a session cookie come from the requested host
   Scenario Outline: The origin of the requested host is HTTPS, or HTTP on loopback
     Given the request header "Host" is "<host>"
     And the request header "Origin" is "<origin>"
-    And the request header "Cookie" is "fundus_session=unknown"
+    And the request header "Cookie" is "__Host-fundus_session=unknown"
     When I send POST "/api/platform/v1/organization/teams"
     Then the response status is <status>
 

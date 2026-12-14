@@ -20,7 +20,8 @@ Feature: Revoke one session
   Scenario: Revoking your own current session signs you out
     When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 204
-    And the response clears the cookie "fundus_session"
+    And the response clears the cookie "__Host-fundus_session"
+    And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
 

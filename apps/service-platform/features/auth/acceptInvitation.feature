@@ -16,7 +16,7 @@ Feature: Accept an invitation
     Then the response status is 201
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "completed"
-    And the response sets the cookie "fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
+    And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When I send GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response value "/data/attributes/displayName" is "Bob"
     And the response value "/data/attributes/email" is "{bob.email}"
@@ -37,7 +37,7 @@ Feature: Accept an invitation
     Then the response status is 201
     And the response value "/data/attributes/status" is "mfa_enrollment_required"
     And the response sets the cookie "fundus_sign_in" with "HttpOnly; Secure"
-    And the response sets no cookie "fundus_session"
+    And the response sets no cookie "__Host-fundus_session"
 
   Scenario: An invitation is accepted only once
     Given a tenant "acme" with the invited owner "bob"

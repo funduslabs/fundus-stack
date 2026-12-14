@@ -1,4 +1,4 @@
-import { JSDOM, VirtualConsole } from "jsdom";
+import { CookieJar, JSDOM, VirtualConsole } from "jsdom";
 import { waitUntil } from "@funduslabs/testing";
 import type { HostPage } from "../interfaces/HostPage.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
@@ -7,7 +7,7 @@ import { requireTenant } from "../requireTenant.ts";
 import { resolveTestHosts } from "./resolveTestHosts.ts";
 
 /** Name of the user session cookie. */
-const SESSION_COOKIE = "fundus_session";
+const SESSION_COOKIE = "__Host-fundus_session";
 
 /**
  * Opens a path of the host `module-platform` on a tenant's origin in jsdom,
@@ -32,17 +32,17 @@ export async function openHostPage(
   virtualConsole.on("jsdomError", (error) => errors.push(error.message));
   virtualConsole.on("error", (...args: unknown[]) => errors.push(args.map(String).join(" ")));
   const session = client.cookies.get(tenant.host)?.get(SESSION_COOKIE);
-  const dom = new JSDOM("", { url: origin, virtualConsole });
+  // The page is served over HTTP here, where a browser keeps no `__Host-` cookie: the jar skips the prefix rules.
+  const cookieJar = new CookieJar(undefined, { prefixSecurity: "unsafe-disabled" });
   if (session !== undefined) {
-    dom.cookieJar.setCookieSync(`${SESSION_COOKIE}=${encodeURIComponent(session)}; Path=/; HttpOnly`, origin);
+    cookieJar.setCookieSync(`${SESSION_COOKIE}=${encodeURIComponent(session)}; Path=/; HttpOnly`, origin);
   }
-  dom.window.close();
   const page = await JSDOM.fromURL(new URL(input.path, origin).href, {
     runScripts: "dangerously",
     resources: "usable",
     pretendToBeVisual: true,
     virtualConsole,
-    cookieJar: dom.cookieJar,
+    cookieJar,
     beforeParse(window) {
       window.fetch = async (resource, init) => {
         const request = new Request(
@@ -50,7 +50,7 @@ export async function openHostPage(
           init,
         );
         const headers = new Headers(request.headers);
-        const cookie = dom.cookieJar.getCookieStringSync(request.url);
+        const cookie = cookieJar.getCookieStringSync(request.url);
         if (cookie !== "") headers.set("cookie", cookie);
         // A browser names the page's origin on every write; an installation serves it over HTTPS.
         if (request.method !== "GET" && request.method !== "HEAD") {

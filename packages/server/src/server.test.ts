@@ -87,9 +87,9 @@ describe("JSON:API helpers", () => {
 describe("HTTP helpers", () => {
   it("reads and writes cookies, bearer tokens and trace parents", () => {
     const request = new Request(base, {
-      headers: { cookie: "a=1; fundus_session=x%20y", authorization: "Bearer abc.def" },
+      headers: { cookie: "a=1; __Host-fundus_session=x%20y", authorization: "Bearer abc.def" },
     });
-    expect(readCookie(request, "fundus_session")).toBe("x y");
+    expect(readCookie(request, "__Host-fundus_session")).toBe("x y");
     expect(readCookie(request, "missing")).toBeUndefined();
     expect(readBearerToken(request)).toBe("abc.def");
     expect(serializeCookie({ name: "s", value: "v", path: "/", maxAgeMs: 60_000, sameSite: "Lax" })).toBe(

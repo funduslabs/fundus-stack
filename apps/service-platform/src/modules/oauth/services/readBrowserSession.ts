@@ -5,7 +5,7 @@ import type { BrowserSession } from "../interfaces/BrowserSession.ts";
 
 /**
  * The signed-in user of the browser on the tenant host, from the
- * `fundus_session` cookie, which the public authorization endpoint reads
+ * `__Host-fundus_session` cookie, which the public authorization endpoint reads
  * itself; `undefined` without a valid session.
  */
 export async function readBrowserSession(context: RequestContext): Promise<BrowserSession | undefined> {

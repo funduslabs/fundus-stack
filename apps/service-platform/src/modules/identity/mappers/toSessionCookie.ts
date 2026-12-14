@@ -4,9 +4,9 @@ import type { SessionCookieInput } from "../interfaces/SessionCookieInput.ts";
 import { sessionCookieNames } from "./sessionCookieNames.ts";
 
 /**
- * The `Set-Cookie` of a session: `fundus_session` (`SameSite=Lax`) on a
- * tenant origin, `fundus_operator_session` (`SameSite=Strict`) on the base
- * host; `HttpOnly`, `Secure`, host-only.
+ * The `Set-Cookie` of a session: `__Host-fundus_session` on a tenant origin,
+ * `__Host-fundus_operator_session` on the base host; `HttpOnly`, `Secure`,
+ * `SameSite=Lax`, host-only.
  */
 export function toSessionCookie(_context: RequestContext, input: SessionCookieInput): string {
   return serializeCookie({
@@ -14,6 +14,6 @@ export function toSessionCookie(_context: RequestContext, input: SessionCookieIn
     value: input.token,
     path: "/",
     maxAgeMs: input.maxAgeMs,
-    sameSite: input.realm.kind === "operator" ? "Strict" : "Lax",
+    sameSite: "Lax",
   });
 }

@@ -1,7 +1,7 @@
 import type { SessionCredential, UserPrincipal } from "../../identity/index.ts";
 
 /**
- * The signed-in user of the browser, from the `fundus_session` cookie.
+ * The signed-in user of the browser, from the `__Host-fundus_session` cookie.
  */
 export interface BrowserSession {
   /** The user as a principal, for permission checks. */

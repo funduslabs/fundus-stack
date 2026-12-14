@@ -8,7 +8,8 @@ Feature: Sign out
     When "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 204
     And the response has no body
-    And the response clears the cookie "fundus_session"
+    And the response clears the cookie "__Host-fundus_session"
+    And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When "mallory" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
 
@@ -16,7 +17,8 @@ Feature: Sign out
     Given "olga" is signed in as an operator
     When "olga" sends DELETE "/api/platform/v1/auth/sessions/current"
     Then the response status is 204
-    And the response clears the cookie "fundus_operator_session"
+    And the response clears the cookie "__Host-fundus_operator_session"
+    And the response sets the cookie "__Host-fundus_operator_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
 
   Scenario: Signing out without a session is unauthenticated
     Given an organization "acme" with the owner "alice"

@@ -24,7 +24,7 @@ Feature: Verify the second factor of a sign-in
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "completed"
     And the response has the value "/meta/recoveryCodes/9"
-    And the response sets the cookie "fundus_operator_session" with "Path=/; HttpOnly; Secure; SameSite=Strict"
+    And the response sets the cookie "__Host-fundus_operator_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When I send GET "/api/platform/v1/auth/sessions/current"
     Then the response status is 200
     And the response value "/data/attributes/principalType" is "operator"
@@ -41,7 +41,7 @@ Feature: Verify the second factor of a sign-in
     When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-mfa" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "completed"
-    And the response sets the cookie "fundus_session" with "HttpOnly; Secure; SameSite=Lax"
+    And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
 
   Scenario: A user signs in with a recovery code, which is then spent
     Given an organization "acme" that requires MFA with the owner "alice"

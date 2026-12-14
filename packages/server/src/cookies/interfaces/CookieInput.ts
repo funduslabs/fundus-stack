@@ -2,7 +2,7 @@
  * One cookie to set or clear.
  */
 export interface CookieInput {
-  /** Cookie name, e.g. `fundus_session`. */
+  /** Cookie name, e.g. `__Host-fundus_session`. */
   readonly name: string;
   /** Cookie value; empty to clear it. */
   readonly value: string;

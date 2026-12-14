@@ -36,7 +36,7 @@ export async function authenticateCredential(
   );
 }
 
-/** The user of a `fundus_session` cookie on a tenant host. */
+/** The user of a `__Host-fundus_session` cookie on a tenant host. */
 async function authenticateUserSession(
   context: RequestContext,
   schemes: ReadonlySet<string>,
@@ -65,7 +65,7 @@ async function authenticateBearer(
   return schemes.has("bearerToken") ? authenticateToken(context, { tenant, token }) : undefined;
 }
 
-/** The operator of a `fundus_operator_session` cookie on the operator address. */
+/** The operator of a `__Host-fundus_operator_session` cookie on the operator address. */
 async function authenticateOperatorSession(
   context: RequestContext,
   schemes: ReadonlySet<string>,
