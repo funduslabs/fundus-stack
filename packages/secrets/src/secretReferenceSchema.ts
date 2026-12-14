@@ -1,12 +1,17 @@
 import { z } from "zod";
 import { parseSecretReference } from "./parseSecretReference.ts";
+import type { AzureKeyVaultSecretReference } from "./interfaces/AzureKeyVaultSecretReference.ts";
+import type { VaultSecretReference } from "./interfaces/VaultSecretReference.ts";
 
 /**
  * zod schema for a secret reference in configuration or API input, such
  * as `vault://secret/mcp/github#token`. The parsed value is a
  * `SecretReference`.
  */
-export const secretReferenceSchema = z.string().transform((text, context) => {
+export const secretReferenceSchema: z.ZodPipe<
+  z.ZodString,
+  z.ZodTransform<VaultSecretReference | AzureKeyVaultSecretReference, string>
+> = z.string().transform((text, context) => {
   const reference = parseSecretReference(text);
   if (reference === undefined) {
     context.addIssue({

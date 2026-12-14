@@ -5,7 +5,13 @@ import { secretProviderAddressOf } from "./secretProviderAddressOf.ts";
  * zod schema of the secret provider section of the installation's
  * configuration: its `address` and an optional `timeout` in milliseconds.
  */
-export const secretProviderSchema = z.strictObject({
+export const secretProviderSchema: z.ZodObject<
+  {
+    address: z.ZodString;
+    timeout: z.ZodOptional<z.ZodInt>;
+  },
+  z.core.$strict
+> = z.strictObject({
   address: z.string().refine(
     (address) => {
       try {

@@ -43,4 +43,7 @@ for (const [network, prefix] of [
  * Address lists for the URL checks: `loopback` and every `internal`
  * network.
  */
-export const internalAddresses = { loopback, internal };
+export const internalAddresses: {
+  loopback: BlockList;
+  internal: BlockList;
+} = { loopback, internal };
