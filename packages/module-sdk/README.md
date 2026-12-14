@@ -1,9 +1,7 @@
 # @funduslabs/module-sdk
 
 The module contract of the Fundus host `app-platform` and every module
-`module-<slug>`
-(ADR G-0016 §4;
-ADR G-0011 §4, §10).
+`module-<slug>`.
 A module talks to the platform only through this package. It is a strict
 singleton: the host provides it, remotes never bundle a copy
 (`@funduslabs/build`).
@@ -216,7 +214,7 @@ function ServerList() {
   return permissions.has("mcp-gateway.approve_servers") ? <ApproveButton /> : null;
 }
 
-// SDKs take the platform's fetch as their transport (ADR G-0012 §11.3).
+// SDKs take the platform's fetch as their transport.
 const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(platform.fetch) });
 ```
 
@@ -257,8 +255,7 @@ function ServersPage() {
 
 Modules MUST NOT read or write cookies, `localStorage`, `sessionStorage`,
 IndexedDB or tokens, call `window.fetch`, open connections, register service
-workers, change the document outside their outlet or add global CSS
-(ADR G-0016 §4).
+workers, change the document outside their outlet or add global CSS.
 
 ## The host
 
