@@ -13,7 +13,24 @@ const MAX_INTERVAL_MS = 2_147_483_647;
  * Use an `https` endpoint when `headers` carry credentials. Header values that are secrets are
  * references such as `${env:NAME}`.
  */
-export const telemetryConfigSchema = z
+export const telemetryConfigSchema: z.ZodPrefault<
+  z.ZodObject<{
+    otlp: z.ZodOptional<
+      z.ZodObject<{
+        endpoint: z.ZodURL;
+        headers: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodString>>;
+        exportInterval: z.ZodPrefault<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>>;
+        sampleRatio: z.ZodDefault<z.ZodNumber>;
+      }>
+    >;
+    prometheus: z.ZodOptional<
+      z.ZodObject<{
+        port: z.ZodDefault<z.ZodNumber>;
+        host: z.ZodDefault<z.ZodString>;
+      }>
+    >;
+  }>
+> = z
   .object({
     /** Export of traces and metrics to an OpenTelemetry collector over OTLP/HTTP (JSON). */
     otlp: z

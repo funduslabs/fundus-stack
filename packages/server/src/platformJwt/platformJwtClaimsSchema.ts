@@ -5,7 +5,23 @@ import { z } from "zod";
  * (policy § 9.6 (1)); `aud` is one string, not a list, and other claims are
  * dropped.
  */
-export const platformJwtClaimsSchema = z.object({
+export const platformJwtClaimsSchema: z.ZodObject<{
+  iss: z.ZodString;
+  aud: z.ZodString;
+  sub: z.ZodString;
+  client_id: z.ZodString;
+  tenantId: z.ZodOptional<z.ZodString>;
+  act: z.ZodOptional<
+    z.ZodReadonly<
+      z.ZodObject<{
+        sub: z.ZodString;
+      }>
+    >
+  >;
+  jti: z.ZodString;
+  iat: z.ZodNumber;
+  exp: z.ZodNumber;
+}> = z.object({
   /** The tenant issuer, or the operator address in the JWT of an operator. */
   iss: z.string(),
   /** The slug of the receiving service. */
