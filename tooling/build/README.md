@@ -1,9 +1,7 @@
 # @funduslabs/build
 
 Rsbuild and Module Federation 2.0 presets for the host `app-platform` and
-every product remote `module-<slug>`
-(ADR G-0011 §1, §4;
-ADR G-0016 §1, §3, §5).
+every product remote `module-<slug>`.
 A development package: it belongs in `devDependencies`, next to `@rsbuild/core`.
 
 | Export                                               | Purpose                                                            |
@@ -31,15 +29,15 @@ export default defineRemoteConfig({
 The preset fixes what the module contract requires, and a remote MUST NOT
 override it (G-0016 §3.1):
 
-| Setting      | Value                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Remote name  | `fundus_<namespace>` (`fundus_mcp_gateway`), from the slug; `platform` is reserved                                              |
-| Exposes      | `./routes` (`./src/routes.ts`, or the `routes` option) and the `exposes` for slot fills                                         |
-| Remote entry | `mf-manifest.json` at the root of `dist/`; no HTML page, entries of `config` are replaced                                       |
-| Public path  | `/_modules/<slug>/<version>/`, where the platform serves the build; the product image serves `dist/` below `/module/<version>/` |
-| Shared       | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version    |
-| Types        | No federated type generation: types stop at the module boundary (G-0011 §4.7)                                                   |
-| Dev server   | `server.base` is the public path, `strictPort`, no CORS headers, no HMR or live reload; port 3001 or `port`                     |
+| Setting      | Value                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Remote name  | `fundus_<namespace>` (`fundus_mcp_gateway`), from the slug; `platform` is reserved                                                    |
+| Exposes      | `./routes` (`./src/routes.ts`, or the `routes` option) and the `exposes` for slot fills                                               |
+| Remote entry | `mf-manifest.json` at the root of `dist/`; no HTML page, entries of `config` are replaced                                             |
+| Public path  | `/_modules/<slug>/<version>/`, where the platform serves the build; the image of the module serves `dist/` below `/module/<version>/` |
+| Shared       | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version          |
+| Types        | No federated type generation: types stop at the module boundary (G-0011 §4.7)                                                         |
+| Dev server   | `server.base` is the public path, `strictPort`, no CORS headers, no HMR or live reload; port 3001 or `port`                           |
 
 `config` is merged into the result (aliases, `source.define`, further
 plugins). The preset applies its fixed settings again in late config hooks
