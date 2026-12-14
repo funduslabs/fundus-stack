@@ -23,4 +23,4 @@ runs in Node and the browser.
   `ActorDelegate`), `eventEnvelopeSchema`, `actorSchema`: the event every
   service sends and every webhook receives. `data` and `actor` carry ids,
   never names; a pseudonymised person is a `user` whose `id` is a pseudonym
-  (`psn_…`, ADR 0013)
+  (`psn_…`)
