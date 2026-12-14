@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/module-sdk",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, usePlatform and i18n, the host side of it in /host, and a test provider.",
   "license": "Apache-2.0",
   "repository": {

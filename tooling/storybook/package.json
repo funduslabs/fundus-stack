@@ -62,7 +62,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@funduslabs/module-sdk": ">=0.5.0",
+    "@funduslabs/module-sdk": ">=0.5.1",
     "@tanstack/react-query": "^5.100.0",
     "@tanstack/react-router": "^1.170.0",
     "msw": "^3.0.0",
