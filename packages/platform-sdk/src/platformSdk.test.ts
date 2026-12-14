@@ -761,7 +761,7 @@ describe("organization resources", () => {
       ["teams", "tea_1"],
       ["service-accounts", "sac_1"],
       ["applications", "app_1"],
-      ["permissions", "mcp_gateway.use"],
+      ["permissions", "mcp-gateway.use"],
       ["roles", "rol_1"],
     ] as const;
     for (const [type, id] of kinds) {
@@ -777,7 +777,7 @@ describe("organization resources", () => {
       client.teams.get("tea_1"),
       client.serviceAccounts.get("sac_1"),
       client.applications.get("app_1"),
-      client.permissions.get("mcp_gateway.use"),
+      client.permissions.get("mcp-gateway.use"),
       client.roles.get("rol_1"),
     ]);
 
@@ -797,7 +797,7 @@ describe("organization resources", () => {
       collect(client.serviceAccounts.list({ filter: { owner: ["usr_1"] } })),
       collect(client.applications.list({ filter: { status: ["active"] } })),
       collect(client.permissions.list({ filter: { namespace: ["mcp_gateway"] } })),
-      collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["mcp_gateway.use"] } })),
+      collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["mcp-gateway.use"] } })),
     ]);
 
     expect(lists.map((items) => items.map((item) => item.id))).toEqual([
@@ -827,7 +827,7 @@ describe("organization resources", () => {
         ],
       },
     }));
-    platform.answer(`${ORGANIZATION}/permissions/mcp_gateway.use/relationships/assignees`, () => ({
+    platform.answer(`${ORGANIZATION}/permissions/mcp-gateway.use/relationships/assignees`, () => ({
       status: 200,
       body: { data: [{ type: "users", id: "usr_2" }] },
     }));
@@ -840,7 +840,7 @@ describe("organization resources", () => {
     expect(await collect(client.roles.assignees("rol_1"))).toEqual([
       { type: "teams", id: "tea_1", includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
     ]);
-    expect((await client.permissions.assigneesPage("mcp_gateway.use", { pageSize: 10 })).items).toEqual([
+    expect((await client.permissions.assigneesPage("mcp-gateway.use", { pageSize: 10 })).items).toEqual([
       { type: "users", id: "usr_2", includeSubteams: false },
     ]);
   });
@@ -1098,15 +1098,15 @@ describe("service account management", () => {
     );
     platform.answer(`${ACCOUNT}/relationships/permissions`, (request) =>
       request.method === "GET"
-        ? { status: 200, body: { data: [{ type: "permissions", id: "mcp_gateway.use" }] } }
+        ? { status: 200, body: { data: [{ type: "permissions", id: "mcp-gateway.use" }] } }
         : { status: 204 },
     );
     const accounts = forwardingClient().serviceAccounts;
 
     expect(await accounts.roles("sac_1")).toEqual([{ id: "rol_1", assignedAt: "2026-12-01T10:00:00Z" }]);
-    expect(await accounts.permissions("sac_1")).toEqual([{ id: "mcp_gateway.use" }]);
+    expect(await accounts.permissions("sac_1")).toEqual([{ id: "mcp-gateway.use" }]);
     await accounts.addRoles({ serviceAccountId: "sac_1", ids: ["rol_2"] });
-    await accounts.removePermissions({ serviceAccountId: "sac_1", ids: ["mcp_gateway.use"] });
+    await accounts.removePermissions({ serviceAccountId: "sac_1", ids: ["mcp-gateway.use"] });
 
     const [, addRoles] = requestsTo(`${ACCOUNT}/relationships/roles`);
     expect(addRoles?.method).toBe("POST");
@@ -1114,7 +1114,7 @@ describe("service account management", () => {
     const [, removePermissions] = requestsTo(`${ACCOUNT}/relationships/permissions`);
     expect(removePermissions?.method).toBe("DELETE");
     expect(JSON.parse(removePermissions?.body ?? "")).toEqual({
-      data: [{ type: "permissions", id: "mcp_gateway.use" }],
+      data: [{ type: "permissions", id: "mcp-gateway.use" }],
     });
   });
 

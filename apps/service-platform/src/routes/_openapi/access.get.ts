@@ -148,7 +148,7 @@ defineRouteMeta({
               description: { type: "string", readOnly: true },
               namespace: {
                 type: "string",
-                description: "`platform` or the product's namespace.",
+                description: "`platform` or the product's slug.",
                 examples: ["platform", "mcp_gateway"],
                 readOnly: true,
               },
@@ -208,7 +208,7 @@ defineRouteMeta({
             required: ["resource", "permission"],
             properties: {
               resource: { $ref: "#/components/schemas/ObjectRef" },
-              permission: { type: "string", pattern: "^[a-z0-9_]+$" },
+              permission: { type: "string", pattern: "^([a-z][a-z0-9-]*\\.)?[a-z0-9_]+$" },
               subject: { $ref: "#/components/schemas/SubjectRef", description: "Defaults to the caller." },
             },
           },

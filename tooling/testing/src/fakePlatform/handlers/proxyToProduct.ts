@@ -1,11 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
-import { checkPermission } from "@funduslabs/authz";
+import { checkPermission, spiceDbPermissionNameOf } from "@funduslabs/authz";
 import { createId, FundusError } from "@funduslabs/core";
 import { isNormalizedPath } from "@funduslabs/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
-import { spiceDbPermissionOf } from "../mappers/spiceDbPermissionOf.ts";
 import { mintProductJwt } from "../services/mintProductJwt.ts";
 import { routePermissionOf } from "../services/routePermissionOf.ts";
 
@@ -37,7 +36,7 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * not in normalized form as sent (`400`, ADR G-0016 §6.1.7), the
  * caller's proxy token (`401` without a known one), the organisation's
  * product enabled for the organisation (`404`, the answer for a product
- * that does not exist), `<namespace>.use` and the
+ * that does not exist), `<slug>.use` and the
  * permission of the matching `apiRoutes` rule with the longest prefix (`403` `permission_missing`), then
  * the request goes to the product below the slug, over a new connection,
  * with a fresh product JWT as bearer token and its own trace context,
@@ -61,14 +60,14 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   }
   const method = input.request.method ?? "GET";
   const needed = [
-    `${state.namespace}.use`,
+    `${state.manifest.id}.use`,
     routePermissionOf({ manifest: state.manifest, method, path: input.path }),
   ];
   for (const permission of needed) {
     if (permission === undefined) continue;
     const allowed = await checkPermission(state, {
       resource: { type: "tenant", id: principal.tenantId },
-      permission: spiceDbPermissionOf(permission),
+      permission: spiceDbPermissionNameOf(permission),
       subject: { type: principal.type, id: principal.id },
       consistency: { kind: "full" },
     });

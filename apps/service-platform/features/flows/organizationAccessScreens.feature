@@ -1,7 +1,7 @@
 Feature: Admins build teams and give them access in the console
   `module-platform` has organisation screens for teams, roles and
   permissions (ADR G-0012 §6.6). Admins create teams, add members and give
-  a team a product's `<namespace>.use`, which its members then hold. The
+  a team a product's `<slug>.use`, which its members then hold. The
   API enforces "no escalation" (`platform.manage_access` and every
   permission given); the screens show its refusals and offer no changes to
   members who may not make them. These scenarios open the host in a

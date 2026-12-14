@@ -34,7 +34,7 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * refuses unknown products and products that are not enabled for the tenant
  * (`404`, the same answer), applies the product's rate
  * limits per tenant and per credential (`429`), checks availability,
- * `<namespace>.use` and the route permission (`503`, `403`),
+ * `<slug>.use` and the route permission (`503`, `403`),
  * mints the product JWT and forwards the request with the trace context
  * and request id. The access log, outside, records it like any request.
  * Every other request, `/api/platform/…` included, goes on to the routes,

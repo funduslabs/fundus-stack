@@ -143,7 +143,7 @@ from `@funduslabs/config` and reads only its own section.
   rejected. The platform's registry fetches and validates it (an event
   prefix stays with the product listed first); the browser never does.
 - After login the host loads only the products that are enabled for the tenant
-  and whose `<namespace>.use` the user holds, registers their remotes,
+  and whose `<slug>.use` the user holds, registers their remotes,
   loads their `./routes`, builds the route tree and starts the router. It
   reads them from `GET /organization/products?filter[usable]=true`, which
   gives each such product its remote (`fundus_<namespace>` and the entry
@@ -194,7 +194,7 @@ from `@funduslabs/config` and reads only its own section.
   a product that is not enabled answers `404` and none of its permissions is
   granted (the SpiceDB relation `tenant#enabled_<namespace>`). Tenants never
   enable or disable a product themselves. Tenant admins decide who uses an
-  enabled product through its `<namespace>.use` permission (ADR G-0012 §6.6).
+  enabled product through its `<slug>.use` permission (ADR G-0012 §6.6).
 
 ## Identity and requests
 

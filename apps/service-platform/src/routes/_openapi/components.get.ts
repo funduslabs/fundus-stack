@@ -295,9 +295,9 @@ defineRouteMeta({
           },
           PermissionId: {
             type: "string",
-            pattern: "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
-            description: "`<namespace>.<name>`: `platform` or a product namespace (the slug in snake case).",
-            examples: ["platform.manage_users", "mcp_gateway.use"],
+            pattern: "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$",
+            description: "`<slug>.<name>`: `platform` or a product slug, then the name in snake case.",
+            examples: ["platform.manage_users", "mcp-gateway.use"],
           },
           AssignmentMeta: {
             type: "object",

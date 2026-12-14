@@ -20,7 +20,7 @@ const CATALOGUE = [
   { id: "platform.manage_teams", name: "Manage teams", namespace: "platform" },
   { id: "platform.view_access", name: "View access", namespace: "platform" },
   { id: "platform.manage_access", name: "Manage access", namespace: "platform" },
-  { id: "mcp_gateway.use", name: "Use MCP Gateway", namespace: "mcp_gateway" },
+  { id: "mcp-gateway.use", name: "Use MCP Gateway", namespace: "mcp-gateway" },
 ] as const;
 
 /** An admin who may do everything on these screens but hold no gateway permission. */
@@ -366,7 +366,7 @@ describe("teams", () => {
   });
 
   it("adds members and gives the team a permission with its subteams", async () => {
-    const held = [...ADMIN, "mcp_gateway.use"];
+    const held = [...ADMIN, "mcp-gateway.use"];
     const { platform } = await renderConsole({ path: "/organization/teams/tea_eng", permissions: held });
     fireEvent.click(await screen.findByRole("button", { name: "Add members" }));
     let form = await dialog();
@@ -385,7 +385,7 @@ describe("teams", () => {
     expect(await within(permissions).findByText("Use MCP Gateway")).toBeTruthy();
     expect(within(permissions).getByText("Members and subteams")).toBeTruthy();
     expect(platform.access.get("tea_eng:permissions")).toEqual([
-      { type: "permissions", id: "mcp_gateway.use", meta: { includeSubteams: true } },
+      { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
   });
 
@@ -448,9 +448,9 @@ describe("roles and permissions", () => {
   it("groups the permissions by platform and product", async () => {
     await renderConsole({ path: "/organization/permissions", permissions: ADMIN });
     expect(await screen.findByRole("table", { name: "Platform" })).toBeTruthy();
-    const gateway = screen.getByRole("table", { name: "mcp_gateway" });
+    const gateway = screen.getByRole("table", { name: "mcp-gateway" });
     expect(within(gateway).getByRole("link", { name: "Use MCP Gateway" }).getAttribute("href")).toBe(
-      "/organization/permissions/mcp_gateway.use",
+      "/organization/permissions/mcp-gateway.use",
     );
   });
 
@@ -470,14 +470,14 @@ describe("roles and permissions", () => {
   });
 
   it("gives a permission to a team from its page and leaves a team that holds it as it is", async () => {
-    const held = [...ADMIN, "mcp_gateway.use"];
+    const held = [...ADMIN, "mcp-gateway.use"];
     const { platform } = await renderConsole({
-      path: "/organization/permissions/mcp_gateway.use",
+      path: "/organization/permissions/mcp-gateway.use",
       permissions: held,
     });
     // Web already holds it with its subteams, which must not be narrowed.
     platform.access.set("tea_web:permissions", [
-      { type: "permissions", id: "mcp_gateway.use", meta: { includeSubteams: true } },
+      { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
     fireEvent.click(await screen.findByRole("button", { name: "Assign" }));
     const form = await dialog();
@@ -489,14 +489,14 @@ describe("roles and permissions", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() =>
       expect(platform.access.get("tea_eng:permissions")).toEqual([
-        { type: "permissions", id: "mcp_gateway.use", meta: { includeSubteams: false } },
+        { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: false } },
       ]),
     );
     expect(
       platform.received.some((request) => request.method === "POST" && request.path.includes("tea_web")),
     ).toBe(false);
     expect(platform.access.get("tea_web:permissions")).toEqual([
-      { type: "permissions", id: "mcp_gateway.use", meta: { includeSubteams: true } },
+      { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
   });
 });

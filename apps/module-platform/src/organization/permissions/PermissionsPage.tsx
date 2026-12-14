@@ -20,7 +20,7 @@ import { ReadFailure } from "../ReadFailure.tsx";
 
 /**
  * Every permission the organisation can give: the platform's and, per
- * product, `<namespace>.use` and those its manifest declares, with their
+ * product, `<slug>.use` and those its manifest declares, with their
  * labels. Each opens a page with who holds it directly.
  */
 export function PermissionsPage() {

@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@funduslabs/authz";
+import { checkBulkPermissions, spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { SubjectReference } from "@funduslabs/authz";
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -18,7 +18,7 @@ export async function effectivePermissionIdsOf(
   const result = await checkBulkPermissions(context, {
     checks: catalogue.map((permission) => ({
       resource: tenant,
-      permission: permission.id.replaceAll(".", "_"),
+      permission: spiceDbPermissionNameOf(permission.id),
       subject,
     })),
     consistency: { kind: "full" },

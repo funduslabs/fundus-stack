@@ -14,7 +14,7 @@ export const accessRolePermission = platformSchema
       tenantId: text("tenant_id").notNull(),
       /** The role. */
       roleId: text("role_id").notNull(),
-      /** Permission id, `<namespace>.<name>`. */
+      /** Permission id, `<slug>.<name>`. */
       permissionId: text("permission_id").notNull(),
     },
     (table) => [

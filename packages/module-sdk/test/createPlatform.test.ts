@@ -13,7 +13,7 @@ function input(overrides: Partial<CreatePlatformInput> = {}): CreatePlatformInpu
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
     tenant: { id: "ten_1", name: "Acme" },
     product: { slug: "mcp-gateway", version: "1.4.0" },
-    permissions: ["mcp_gateway.use", "mcp_gateway.approve_servers"],
+    permissions: ["mcp-gateway.use", "mcp-gateway.approve_servers"],
     language: "de",
     translations: {
       en: { greeting: "Hello {{name}}", servers: { title: "Servers", empty: "No servers yet" } },
@@ -58,8 +58,8 @@ describe("createPlatform", () => {
 
   it("answers tenant-wide permission checks", async () => {
     const platform = await createPlatform(input());
-    expect(platform.permissions.has("mcp_gateway.approve_servers")).toBe(true);
-    expect(platform.permissions.has("mcp_gateway.manage")).toBe(false);
+    expect(platform.permissions.has("mcp-gateway.approve_servers")).toBe(true);
+    expect(platform.permissions.has("mcp-gateway.manage")).toBe(false);
   });
 
   it("translates in the namespace of the product, with English as the fallback", async () => {

@@ -4,6 +4,6 @@
 export interface FakePermissionGrant {
   /** The principal that receives it. */
   readonly principalId: string;
-  /** The permission id, `<namespace>.<name>`, e.g. `notes.use`. */
+  /** The permission id, `<slug>.<name>`, e.g. `notes.use`. */
   readonly permission: string;
 }

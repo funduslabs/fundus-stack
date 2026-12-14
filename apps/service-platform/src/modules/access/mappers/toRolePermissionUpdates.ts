@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@funduslabs/authz";
+import { type RelationshipUpdate, spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { RolePermissionUpdatesInput } from "../interfaces/RolePermissionUpdatesInput.ts";
 
 /** The wildcards a role's permission relation holds, so that every assignee gains it. */
@@ -14,7 +14,7 @@ export function toRolePermissionUpdates(input: RolePermissionUpdatesInput): Rela
       operation: input.operation,
       relationship: {
         resource: { type: "role", id: input.roleId },
-        relation: permissionId.replaceAll(".", "_"),
+        relation: spiceDbPermissionNameOf(permissionId),
         subject: { type, id: "*" },
       },
     })),

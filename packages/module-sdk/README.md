@@ -213,7 +213,7 @@ function ServerList() {
   const { i18n, permissions, fetch, notifications } = usePlatform();
   useEvents("mcp_gateway.server_approved", () => void refetch());
   // …
-  return permissions.has("mcp_gateway.approve_servers") ? <ApproveButton /> : null;
+  return permissions.has("mcp-gateway.approve_servers") ? <ApproveButton /> : null;
 }
 
 // SDKs take the platform's fetch as their transport (ADR G-0012 §11.3).
@@ -225,7 +225,7 @@ const client = createPlatformClient({ platformUrl: location.origin, transport: m
 | `principal`     | `{ id, type, displayName }` of the signed-in user; no email address or token                                                                                                    |
 | `tenant`        | `{ id, name }`                                                                                                                                                                  |
 | `product`       | `{ slug, namespace, version }` of the calling module                                                                                                                            |
-| `permissions`   | `has(permission)` for tenant-wide permissions (`mcp_gateway.approve_servers`); hiding only, the service enforces                                                                |
+| `permissions`   | `has(permission)` for tenant-wide permissions (`mcp-gateway.approve_servers`); hiding only, the service enforces                                                                |
 | `fetch`         | Relative paths of the tenant origin only, session cookie, `x-request-id` and `traceparent`, no redirects, no `Authorization` or `Cookie` header; errors thrown as `FundusError` |
 | `useEvents`     | `useEvents(type, handler)` for one event type or a `<event_prefix>.*` wildcard while the component is mounted; may miss events, refetch through the API                         |
 | `notifications` | `toast({ title, description?, tone? })`, tones `neutral`, `info`, `success`, `warning`, `danger`                                                                                |
@@ -367,7 +367,7 @@ import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk
 import en from "../locales/en.json";
 
 const test = createTestPlatform({
-  permissions: ["mcp_gateway.approve_servers"],
+  permissions: ["mcp-gateway.approve_servers"],
   translations: { en },
   fetch: (request) => Response.json({ data: [] }),
 });

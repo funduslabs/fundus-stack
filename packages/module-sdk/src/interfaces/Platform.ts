@@ -29,7 +29,7 @@ export interface PlatformProduct {
  * things; the service enforces every permission (ADR G-0011 §7).
  */
 export interface PlatformPermissions {
-  /** `has("mcp_gateway.approve_servers")`. */
+  /** `has("mcp-gateway.approve_servers")`. */
   has(permission: string): boolean;
 }
 

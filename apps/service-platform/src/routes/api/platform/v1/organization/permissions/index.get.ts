@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["access"],
     summary: "List the permissions that can be given",
     description:
-      "The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<namespace>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.",
+      "The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<slug>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },
@@ -24,7 +24,7 @@ defineRouteMeta({
         name: "filter[namespace]",
         in: "query",
         schema: { type: "string" },
-        description: "Comma-separated values match any: `platform` or a product namespace (`mcp_gateway`).",
+        description: "Comma-separated values match any: `platform` or a product slug (`mcp-gateway`).",
       },
       {
         name: "filter[product]",

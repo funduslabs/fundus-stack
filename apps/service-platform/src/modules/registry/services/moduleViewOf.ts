@@ -21,7 +21,7 @@ type ManifestCommand = ProductManifest["commands"][number];
  * What the host may load of a product (ADR G-0016 §6.3.5), or `undefined`
  * when it may load nothing: the product must be `available`, the
  * product must be enabled for the organization and the caller must hold
- * `<namespace>.use`. Navigation entries, commands and slot fills are kept only when
+ * `<slug>.use`. Navigation entries, commands and slot fills are kept only when
  * the caller holds their permission (default `use`), in one SpiceDB bulk
  * check; a fill also needs its slot offered by an `available` product
  * whose version satisfies `targetVersion`, or by the platform (ADR G-0016
@@ -35,7 +35,7 @@ export async function moduleViewOf(
   const manifest = product.manifest;
   if (product.status !== "available" || manifest === undefined) return undefined;
   if (!enabled) return undefined;
-  const permissionOf = (name: string | undefined): string => `${product.namespace}.${name ?? "use"}`;
+  const permissionOf = (name: string | undefined): string => `${product.slug}.${name ?? "use"}`;
   const named = [
     ...manifest.navigation.flatMap((entry) => [entry, ...(entry.children ?? [])]),
     ...manifest.commands,

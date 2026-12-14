@@ -8,7 +8,7 @@ import { routePermissionOf } from "./routePermissionOf.ts";
 /**
  * Checks a call the proxy is to forward (ADR G-0011 §6.6.3–4): the product
  * must be available (`503` `product_unavailable`), the caller must hold
- * `<namespace>.use` and the permission of a matching route rule (`403`
+ * `<slug>.use` and the permission of a matching route rule (`403`
  * `permission_missing`). The proxy has refused a product that is not
  * enabled for the tenant (`404`) before.
  */
@@ -19,7 +19,7 @@ export async function authorizeProductCall(context: RequestContext, input: Produ
       status: 503,
     });
   }
-  const needed = [`${product.namespace}.use`, routePermissionOf(input)].filter(
+  const needed = [`${product.slug}.use`, routePermissionOf(input)].filter(
     (permission): permission is string => permission !== undefined,
   );
   for (const permissionId of needed) {

@@ -1,6 +1,7 @@
 /**
  * The platform permissions the base schema refers to (`composeSchema` of
- * `@funduslabs/authz`), plus `platform.view_access`.
+ * `@funduslabs/authz`), plus `platform.view_access`
+ * and those only owners hold until assigned.
  */
 export const platformPermissions = [
   "platform.view_directory",
@@ -9,4 +10,7 @@ export const platformPermissions = [
   "platform.manage_teams",
   "platform.create_personal_access_token",
   "platform.view_access",
+  "platform.manage_modules",
+  "platform.develop_modules",
+  "platform.manage_services",
 ] as const;

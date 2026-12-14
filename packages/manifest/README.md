@@ -13,7 +13,7 @@ and tests.
 | `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                                                                              |
 | `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` or a fill's `targetVersion` (`1.x`, `^1.4`, `^0.3`)                                                                   |
 | `isNormalizedPath`      | Whether a path is absolute and in normalized form (ADR G-0016 §6.1.7); the platform's proxy uses it as well                                                                 |
-| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of permissions and SpiceDB definitions                                                                                         |
+| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                                                                                         |
 | `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                                                                                    |
 | `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                                                                                            |
 | `FundusManifest`        | Type of a validated manifest, every default applied                                                                                                                         |
@@ -33,7 +33,7 @@ and tests.
 | `module`                  | yes      | `{ entry }`: path of `mf-manifest.json` below `/module/<version>/`                                              |
 | `navigation`              | no       | `{ id, label, path, icon, permission?, children? }`, one level of children, at most 20 entries in all           |
 | `commands`                | no       | `{ id, label, path, action?, icon, keywords?, permission? }` of the host's command menu (⌘K), at most 20        |
-| `permissions`             | no       | `{ name, label, description }` besides `<namespace>.use`; `name` snake_case, not `use`                          |
+| `permissions`             | no       | `{ name, label, description }` besides `<slug>.use` ; `name` snake_case, not `use`                              |
 | `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                             |
 | `events`                  | no       | Event types `<eventPrefix>.<snake_resource>_<past_tense>`                                                       |
 | `notifications`           | no       | `{ event, fields, title, body, link? }` with `{field}` placeholders of listed fields (ADR G-0016 §6.2)          |

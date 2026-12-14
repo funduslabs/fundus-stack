@@ -34,6 +34,42 @@ Feature: Evaluate permissions
     Then the response status is 200
     And the response value "/results/0/allowed" is "true"
 
+  Scenario: A permission is also named by its id
+    Given the request body is:
+      """
+      { "items": [ { "resource": "tenant:{acme.id}", "permission": "platform.manage_users" } ] }
+      """
+    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response value "/results/0/allowed" is "true"
+
+  Scenario: The owner holds the permissions that run code or register services
+    Given the request body is:
+      """
+      { "items": [
+        { "resource": "tenant:{acme.id}", "permission": "platform.manage_modules" },
+        { "resource": "tenant:{acme.id}", "permission": "platform.develop_modules" },
+        { "resource": "tenant:{acme.id}", "permission": "platform.manage_services" }
+      ] }
+      """
+    When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response value "/results" is "[{\"allowed\":true},{\"allowed\":true},{\"allowed\":true}]"
+
+  Scenario: An admin does not hold them until they are assigned
+    Given the organization "acme" has the admin "carol"
+    Given the request body is:
+      """
+      { "items": [
+        { "resource": "tenant:{acme.id}", "permission": "platform.manage_modules" },
+        { "resource": "tenant:{acme.id}", "permission": "platform.develop_modules" },
+        { "resource": "tenant:{acme.id}", "permission": "platform.manage_services" }
+      ] }
+      """
+    When "carol" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
+    Then the response status is 200
+    And the response value "/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":false}]"
+
   Scenario: The answer follows a permission given a moment ago
     Given "alice" gave the permission "platform.manage_users" to "bob" in "acme"
     And the request body is:

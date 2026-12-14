@@ -3,8 +3,8 @@
  * (ADR G-0012 §6.6): a platform permission or one of a product.
  */
 export interface SchemaPermission {
-  /** Permission id, `<namespace>.<name>`, e.g. `platform.manage_users`. */
+  /** Permission id, `<slug>.<name>`, e.g. `platform.manage_users`. */
   readonly id: string;
-  /** `platform` or the product's namespace. */
+  /** `platform` or the product's slug. */
   readonly namespace: string;
 }

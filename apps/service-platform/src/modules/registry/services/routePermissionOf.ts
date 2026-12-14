@@ -25,5 +25,5 @@ export function routePermissionOf(input: ProductCallInput): string | undefined {
           : longest,
       undefined,
     );
-  return rule === undefined ? undefined : `${input.product.namespace}.${rule.permission}`;
+  return rule === undefined ? undefined : `${input.product.slug}.${rule.permission}`;
 }

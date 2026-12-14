@@ -1,5 +1,6 @@
 import type { SchemaInput } from "./interfaces/SchemaInput.ts";
 import type { SchemaPermission } from "./interfaces/SchemaPermission.ts";
+import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 
 /** Who can be given a role or permission: users, service accounts and the members of a team, with or without its subteams. */
 const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members";
@@ -25,7 +26,7 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * whose `principal` is every user and service account.
  */
 export function composeSchema(input: SchemaInput): string {
-  const permissionNames = input.permissions.map((permission) => spiceDbNameOf(permission));
+  const permissionNames = input.permissions.map((permission) => spiceDbPermissionNameOf(permission.id));
   const namespaces = [...new Set(input.products.map((product) => product.namespace))];
   const base = `
 /** A tenant; its members are every active user and service account, its owners hold every permission. */
@@ -102,16 +103,11 @@ definition product {
   return [base, ...fragments].join("\n\n");
 }
 
-/** SpiceDB name of a permission: `platform.manage_users` is `platform_manage_users`. */
-function spiceDbNameOf(permission: SchemaPermission): string {
-  return permission.id.replaceAll(".", "_");
-}
-
 /** The `tenant` permission of a catalogue permission, gated by the product being enabled for product permissions. */
 function tenantPermissionOf(permission: SchemaPermission): string {
-  const name = spiceDbNameOf(permission);
+  const name = spiceDbPermissionNameOf(permission.id);
   const held = `(owner + assigned_${name} + role->grants_${name}) & member`;
   return permission.namespace === "platform"
     ? `  permission ${name} = ${held}`
-    : `  permission ${name} = ${held} & enabled_${permission.namespace}->principal`;
+    : `  permission ${name} = ${held} & enabled_${spiceDbPermissionNameOf(permission.namespace)}->principal`;
 }

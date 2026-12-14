@@ -14,7 +14,7 @@ the same image `fundus-platform`.
    effective permissions (`GET /auth/me?include=effectivePermissions`,
    `GET /organization`) and the products the user may use
    (`GET /organization/products?filter[usable]=true`: the product is enabled
-   and `<namespace>.use` held, ADR G-0012 §6.6, §12.5). The platform hands
+   and `<slug>.use` held, ADR G-0012 §6.6, §12.5). The platform hands
    it, per product, the remote (`fundus_<namespace>`,
    `/_modules/<slug>/<version>/mf-manifest.json`), the navigation, the
    commands and the slot fills the user may see; product origins never

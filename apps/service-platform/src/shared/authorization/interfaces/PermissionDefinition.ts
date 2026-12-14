@@ -1,9 +1,9 @@
 /**
  * One permission of the catalogue (ADR G-0012 §6.6): a platform permission
- * or one of a product (`<namespace>.use` and those its manifest declares).
+ * or one of a product (`<slug>.use` and those its manifest declares).
  */
 export interface PermissionDefinition {
-  /** Permission id, `<namespace>.<name>`. */
+  /** Permission id, `<slug>.<name>`. */
   readonly id: string;
   /** Label shown to admins. */
   readonly name: string;

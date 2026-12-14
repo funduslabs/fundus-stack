@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 /**
- * `<namespace>.<name>`: `platform` or a product namespace (the slug in snake case).
+ * `<slug>.<name>`: `platform` or a product slug, then the name in snake case.
  *
- * @example "platform.manage_users", "mcp_gateway.use"
+ * @example "platform.manage_users", "mcp-gateway.use"
  *
  * The OpenAPI component `PermissionId`.
  */
-export const permissionIdSchema = z.string().regex(new RegExp("^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", "u"));
+export const permissionIdSchema = z.string().regex(new RegExp("^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$", "u"));

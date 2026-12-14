@@ -27,7 +27,7 @@ import { signInScreenOf } from "./signInScreenOf.ts";
  * application and its `redirect_uri` (the `400` page otherwise), then
  * scope, `resource` and `nonce` (redirected errors), the browser session
  * (sign-in screen, or `login_required` with `prompt=none`), the product
- * being enabled and `<namespace>.use` (`access_denied`), and the remembered
+ * being enabled and `<slug>.use` (`access_denied`), and the remembered
  * consents. Returns where the browser goes: the application with a code,
  * the consent screen with a new pending authorization, or an error.
  */

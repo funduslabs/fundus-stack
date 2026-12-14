@@ -31,7 +31,7 @@ export const ADMIN: Persona = {
     ...PLATFORM_PERMISSIONS.map(([id]) => id),
     "notes.use",
     "legacy.use",
-    "mcp_gateway.use",
+    "mcp-gateway.use",
     "connector.use",
   ],
 };

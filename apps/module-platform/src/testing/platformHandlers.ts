@@ -232,9 +232,6 @@ function subList(path: string, itemsOf: (parentId: string) => Resource[] | undef
   ];
 }
 
-/** The product's namespace: its slug with `_` for `-`. */
-const namespaceOf = (slug: string) => slug.replaceAll("-", "_");
-
 /** A direct assignment as the resource identifier of `relationships/roles` or `/permissions`. */
 function linkageOf(assignment: Assignment): Linkage {
   return {
@@ -313,8 +310,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     };
   };
   const usable = (product: Resource) =>
-    product.attributes?.["enabled"] === true &&
-    persona.permissions.includes(`${namespaceOf(product.id)}.use`);
+    product.attributes?.["enabled"] === true && persona.permissions.includes(`${product.id}.use`);
   const assigneesOf = (kind: Assignment["kind"], id: string): Linkage[] =>
     assignments
       .filter((assignment) => assignment.kind === kind && assignment.id === id)

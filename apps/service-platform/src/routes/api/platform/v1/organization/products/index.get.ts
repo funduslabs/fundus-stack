@@ -35,7 +35,7 @@ defineRouteMeta({
         schema: {
           type: "boolean",
           description:
-            "Only enabled products whose `<namespace>.use` the caller holds (or, `false`, the others); what the host loads.",
+            "Only enabled products whose `<slug>.use` the caller holds (or, `false`, the others); what the host loads.",
         },
       },
       {

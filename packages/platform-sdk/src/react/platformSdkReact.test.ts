@@ -67,7 +67,7 @@ function answerTo(url: URL): unknown {
   if (path === "/service-accounts/sac_1/relationships/roles")
     return { data: [{ type: "roles", id: "rol_1" }] };
   if (path === "/service-accounts/sac_1/relationships/permissions") {
-    return { data: [{ type: "permissions", id: "mcp_gateway.use" }] };
+    return { data: [{ type: "permissions", id: "mcp-gateway.use" }] };
   }
   return undefined;
 }
@@ -200,7 +200,7 @@ describe("@funduslabs/platform-sdk/react", () => {
 
     expect(result.current.tokens.data?.pages[0]?.items).toEqual([{ id: "tok_1", name: "deploy" }]);
     expect(result.current.roles.data).toEqual([{ id: "rol_1" }]);
-    expect(result.current.permissions.data).toEqual([{ id: "mcp_gateway.use" }]);
+    expect(result.current.permissions.data).toEqual([{ id: "mcp-gateway.use" }]);
     expect(result.current.waiting.fetchStatus).toBe("idle");
     expect(requests).toHaveLength(3);
   });

@@ -30,6 +30,16 @@ function notebookWith(line: string, replacement: string): string {
 }
 
 describe("composeSchema", () => {
+  it("names the permissions of a slug with a hyphen as SpiceDB allows", () => {
+    const schema = composeSchema({
+      permissions: [{ id: "mcp-gateway.use", namespace: "mcp-gateway" }, ...permissions],
+      products: [{ namespace: "mcp_gateway", fragment: "" }],
+    });
+    expect(schema).toContain(
+      "permission mcp_gateway_use = (owner + assigned_mcp_gateway_use + role->grants_mcp_gateway_use) & member & enabled_mcp_gateway->principal",
+    );
+  });
+
   it("writes one tenant permission per catalogue permission, gated by enablement for products", () => {
     const schema = composeSchema({ permissions, products: [{ namespace: "notes", fragment: notebook }] });
     expect(schema).toContain(

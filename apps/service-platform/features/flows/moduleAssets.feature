@@ -5,7 +5,7 @@ Feature: Module assets on the tenant origin
   `<origin>/module/<version>/<path>`: `GET` and `HEAD` only, without
   cookies or credentials, following no redirect, only for the accepted
   version of an `available` product, only for a session of a tenant that has
-  the product enabled (else `404`) and whose user holds `<namespace>.use`, and only
+  the product enabled (else `404`) and whose user holds `<slug>.use`, and only
   JavaScript, CSS, JSON, fonts and images, with the media type the platform
   sets. Browsers revalidate them every time, so revoked access is not
   served from a cache.

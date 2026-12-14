@@ -1,3 +1,4 @@
+import { spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";
@@ -13,6 +14,6 @@ export async function holdsPermission(context: RequestContext, input: Permission
   if (tenant === undefined) return false;
   return hasResourcePermission(context, {
     resource: { type: "tenant", id: tenant.id },
-    permission: input.permissionId.replaceAll(".", "_"),
+    permission: spiceDbPermissionNameOf(input.permissionId),
   });
 }

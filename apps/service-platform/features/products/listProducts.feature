@@ -3,13 +3,13 @@ Feature: List the products of the installation
   either enabled for the organization or not. The owner and the admins see
   every product and whether it is enabled, so that they can tell what to
   ask for; everybody else sees only the products they may use (enabled,
-  `<namespace>.use` held). The registry reads each product's manifest: `available`
+  `<slug>.use` held). The registry reads each product's manifest: `available`
   when it fits, `incompatible` when it is invalid (unknown members
   included), malformed, larger than 256 KiB, needs another platform version, claims
   an event prefix another product holds or its SpiceDB fragment breaks
   the isolation rules (every permission ends with `& tenant->member`),
   `unreachable` when it cannot be read or redirects. For a product the
-  caller may use (`available`, enabled, `<namespace>.use` held) the list
+  caller may use (`available`, enabled, `<slug>.use` held) the list
   also says
   what the host loads (ADR G-0016 §6.3.5): the remote and its entry on the
   tenant origin, the navigation entries, the commands of the command menu

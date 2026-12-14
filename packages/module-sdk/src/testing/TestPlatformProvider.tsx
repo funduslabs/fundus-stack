@@ -13,7 +13,7 @@ export type TestPlatformProviderProps = CreateTestPlatformOptions & {
  * Renders module components without the host, in tests and stories:
  *
  * ```tsx
- * render(<TestPlatformProvider permissions={["mcp_gateway.use"]} translations={{ en }}><ServerList /></TestPlatformProvider>);
+ * render(<TestPlatformProvider permissions={["mcp-gateway.use"]} translations={{ en }}><ServerList /></TestPlatformProvider>);
  * ```
  */
 export function TestPlatformProvider({ platform, children, ...options }: TestPlatformProviderProps) {

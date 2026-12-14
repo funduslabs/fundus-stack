@@ -268,7 +268,7 @@
         },
         "operationId": "decideAuthorization",
         "summary": "Approve or deny a pending authorization",
-        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
+        "description": "Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -566,7 +566,7 @@
         },
         "operationId": "authorize",
         "summary": "Start an authorization (code flow with PKCE)",
-        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the product is enabled for the organization and the\n   user holds `<namespace>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decision`, so this operation emits\nno event.\n",
+        "description": "Browser endpoint. Without a session the platform shows its sign-in\nscreen first (`/sign-in?returnTo=<this request>`, which repeats the\nrequest after the sign-in), then the consent screen\n(`/consent?authorization=<id>`, see `GET /auth/authorizations/{id}`)\nwhen the user has not yet consented, and finally redirects to\n`redirect_uri` with `code` and `state` (and `iss`, RFC 9207).\n\nChecks, in order:\n\n1. `client_id` and `redirect_uri` must match a registered, active\n   application exactly; otherwise an error page (400) is shown and\n   the browser is **not** redirected.\n2. `response_type=code`, `code_challenge` and\n   `code_challenge_method=S256` are required (OAuth 2.1); `plain` is\n   refused.\n3. `resource` names at most one product resource declared by a\n   manifest (RFC 8707). Without `resource`, `scope` must contain\n   `openid` (sign-in with Fundus).\n4. With `resource`: the product is enabled for the organization and the\n   user holds `<slug>.use`; otherwise `error=access_denied`.\n5. Consent: per user, application and product for `resource`, and\n   per user and application for sign-in (`openid`). A remembered\n   consent is not asked again unless `prompt=consent`.\n\nErrors after step 1 are redirected as `error`, `error_description`,\n`state` and `iss` (RFC 6749 §4.1.2.1). Blocked applications get\nthe 400 page like unknown ones. A request whose parameters do not\nmatch this document (a missing `code_challenge`, `plain`, a\nmalformed `redirect_uri`) is the 400 page as well, without a\nredirect; parameters this document does not list are ignored\n(RFC 6749 §3.1). Codes are valid for 60 seconds, single use and\nbound to the client, `redirect_uri`, the PKCE challenge, `resource`,\n`nonce` and the session. Consents are recorded at\n`POST /auth/authorizations/{id}/decision`, so this operation emits\nno event.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -578,7 +578,7 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "member; with resource also `<namespace>.use` and the product being enabled"
+        "x-fundus-permission": "member; with resource also `<slug>.use` and the product being enabled"
       }
     },
     "/api/platform/v1/auth/oauth/jwks": {
@@ -847,7 +847,7 @@
         },
         "operationId": "token",
         "summary": "Exchange a code, refresh a token, or get a product credential",
-        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<namespace>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
+        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3054,7 +3054,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated values match any: `platform` or a product namespace (`mcp_gateway`)."
+            "description": "Comma-separated values match any: `platform` or a product slug (`mcp-gateway`)."
           },
           {
             "name": "filter[product]",
@@ -3103,7 +3103,7 @@
         },
         "operationId": "listPermissions",
         "summary": "List the permissions that can be given",
-        "description": "The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<namespace>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.",
+        "description": "The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<slug>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3296,7 +3296,7 @@
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Only enabled products whose `<namespace>.use` the caller holds (or, `false`, the others); what the host loads."
+              "description": "Only enabled products whose `<slug>.use` the caller holds (or, `false`, the others); what the host loads."
             }
           },
           {
@@ -10696,7 +10696,7 @@
           },
           "permission": {
             "type": "string",
-            "pattern": "^[a-z0-9_]+$"
+            "pattern": "^([a-z][a-z0-9-]*\\.)?[a-z0-9_]+$"
           },
           "subject": {
             "$ref": "#/components/schemas/SubjectRef",
@@ -11614,9 +11614,9 @@
       },
       "PermissionId": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
-        "description": "`<namespace>.<name>`: `platform` or a product namespace (the slug in snake case).",
-        "examples": ["platform.manage_users", "mcp_gateway.use"]
+        "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$",
+        "description": "`<slug>.<name>`: `platform` or a product slug, then the name in snake case.",
+        "examples": ["platform.manage_users", "mcp-gateway.use"]
       },
       "PermissionIdentifier": {
         "type": "object",
@@ -11696,7 +11696,7 @@
           },
           "namespace": {
             "type": "string",
-            "description": "`platform` or the product's namespace.",
+            "description": "`platform` or the product's slug.",
             "examples": ["platform", "mcp_gateway"],
             "readOnly": true
           }
@@ -12100,7 +12100,7 @@
             "readOnly": true
           },
           "module": {
-            "description": "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise.",
+            "description": "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ProductModule"

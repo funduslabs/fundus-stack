@@ -2,7 +2,7 @@ Feature: The host loads the products a user may use
   `module-platform` is the only Module Federation host (ADR G-0011 §4,
   ADR G-0016). The service serves it on every tenant origin. After sign-in
   it reads the session and the products that are enabled for the
-  organization and whose `<namespace>.use` the user holds, registers
+  organization and whose `<slug>.use` the user holds, registers
   their remotes, loads each `./routes` below `/_modules/<slug>/<version>/`
   and builds the route tree once. The layout shows the tenant, the user, a
   product switcher and the navigation of the manifests; products the user

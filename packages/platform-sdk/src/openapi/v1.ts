@@ -111,7 +111,7 @@ export interface paths {
     put?: never;
     /**
      * Approve or deny a pending authorization
-     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<namespace>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
+     * @description Records the user's decision on a pending authorization of their own browser session (404 otherwise, like `GET`). Approving remembers the consent per user, application and product (`resource`), and per user and application for sign-in (`openid`) with the claims, emits `authorized_application.created` for the first consent of the user to the application or `authorized_application.updated` when it grows, and issues the authorization code. The application must still be active and, with `resource`, the product must still be enabled and `<slug>.use` must still hold; otherwise the redirect carries `error=unauthorized_client` or `error=access_denied`. A decided authorization is 409 `conflict`. Browser session only.
      */
     post: operations["decideAuthorization"];
     delete?: never;
@@ -188,7 +188,7 @@ export interface paths {
      *        manifest (RFC 8707). Without `resource`, `scope` must contain
      *        `openid` (sign-in with Fundus).
      *     4. With `resource`: the product is enabled for the organization and the
-     *        user holds `<namespace>.use`; otherwise `error=access_denied`.
+     *        user holds `<slug>.use`; otherwise `error=access_denied`.
      *     5. Consent: per user, application and product for `resource`, and
      *        per user and application for sign-in (`openid`). A remembered
      *        consent is not asked again unless `prompt=consent`.
@@ -327,7 +327,7 @@ export interface paths {
      *       (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.
      *       A refresh fails with `invalid_grant` once the user is deactivated,
      *       the consent revoked, the application blocked, or, for a product
-     *       resource, the product disabled or `<namespace>.use` withdrawn.
+     *       resource, the product disabled or `<slug>.use` withdrawn.
      *     - **`client_credentials`**: products only (ADR G-0012 §5.2), see
      *       `ClientCredentialsRequest`.
      *
@@ -748,7 +748,7 @@ export interface paths {
     };
     /**
      * List the permissions that can be given
-     * @description The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<namespace>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.
+     * @description The catalogue of tenant-wide permissions: the platform's own, and for every configured product `<slug>.use` plus the permissions its manifest declares. Permissions are booleans and additive; there are no denials.
      */
     get: operations["listPermissions"];
     put?: never;
@@ -2548,9 +2548,9 @@ export interface components {
       };
     };
     /**
-     * @description `<namespace>.<name>`: `platform` or a product namespace (the slug in snake case).
+     * @description `<slug>.<name>`: `platform` or a product slug, then the name in snake case.
      * @example platform.manage_users
-     * @example mcp_gateway.use
+     * @example mcp-gateway.use
      */
     PermissionId: string;
     PermissionIdentifier: {
@@ -2582,7 +2582,7 @@ export interface components {
       readonly name?: string;
       readonly description?: string;
       /**
-       * @description `platform` or the product's namespace.
+       * @description `platform` or the product's slug.
        * @example platform
        * @example mcp_gateway
        */
@@ -2759,7 +2759,7 @@ export interface components {
       readonly enabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
-      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise. */
+      /** @description What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise. */
       readonly module?: components["schemas"]["ProductModule"] | null;
       /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
       readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
@@ -5083,7 +5083,7 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated values match any: `platform` or a product namespace (`mcp_gateway`). */
+        /** @description Comma-separated values match any: `platform` or a product slug (`mcp-gateway`). */
         "filter[namespace]"?: string;
         /** @description Comma-separated product slugs. */
         "filter[product]"?: string;

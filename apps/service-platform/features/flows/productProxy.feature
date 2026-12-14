@@ -4,7 +4,7 @@ Feature: The proxy to products
   authenticates with a session, personal access token or API token, the
   product must be enabled for the organization (else `404`, the answer of a
   product that does not exist) and the caller must hold
-  `<namespace>.use` and the permission of the matching API route rule
+  `<slug>.use` and the permission of the matching API route rule
   with the longest prefix (on segment boundaries); a path that is not in
   normalized form is refused with `400` first (ADR G-0016 §6.1.7). The
   platform mints a JWT (`aud` the product, 60 s), passes the trace

@@ -36,7 +36,7 @@ export interface FakePlatform {
   readonly isProductEnabled: (tenantId: string) => boolean;
   /** Creates a user or service account of an organisation, with a token for the proxy. */
   readonly addPrincipal: (input: FakePrincipalInput) => Promise<FakePrincipal>;
-  /** Gives a principal a tenant-wide permission (`<namespace>.<name>`), directly. */
+  /** Gives a principal a tenant-wide permission (`<slug>.<name>`), directly. */
   readonly grantPermission: (input: FakePermissionGrant) => Promise<void>;
   /** Issues another proxy token of a principal, optionally for an application acting as it (`act`). */
   readonly issueAccessToken: (input: AccessTokenInput) => string;

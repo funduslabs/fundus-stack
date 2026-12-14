@@ -1,3 +1,4 @@
+import { spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { TenantPermission } from "./interfaces/TenantPermission.ts";
 
 /**
@@ -7,5 +8,5 @@ import type { TenantPermission } from "./interfaces/TenantPermission.ts";
  */
 export function spiceDbPermissionOf(permission: TenantPermission): string {
   if (permission === "owner") return "is_owner";
-  return permission.replaceAll(".", "_");
+  return spiceDbPermissionNameOf(permission);
 }

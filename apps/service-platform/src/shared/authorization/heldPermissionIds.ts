@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@funduslabs/authz";
+import { checkBulkPermissions, spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermissionIdsInput } from "./interfaces/PermissionIdsInput.ts";
@@ -21,7 +21,7 @@ export async function heldPermissionIds(
   const result = await checkBulkPermissions(context, {
     checks: ids.map((id) => ({
       resource: { type: "tenant", id: tenant.id },
-      permission: id.replaceAll(".", "_"),
+      permission: spiceDbPermissionNameOf(id),
       subject,
     })),
     consistency: authorizationConsistency,

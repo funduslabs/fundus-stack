@@ -20,7 +20,7 @@ const PASSED_REQUEST_HEADERS = ["if-none-match", "if-modified-since"] as const;
  * §3.3): only for the accepted version of an `available` product (`404`
  * otherwise, also for a file type other than JavaScript, CSS, JSON, fonts
  * and images), only when the product is enabled for the tenant (`404`, the
- * same answer) and the caller holds `<namespace>.use` (`403`
+ * same answer) and the caller holds `<slug>.use` (`403`
  * `permission_missing`). It fetches `<origin>/module/<version>/<path>`
  * with the same method, without cookies, credentials or the query,
  * following no redirect, and passes on `200` and `304` with the media
@@ -44,11 +44,8 @@ export async function serveModuleAsset(context: RequestContext, input: ModuleAss
   if (!(await isProductEnabled(context, { tenantId: requestTenantOf(context).id, product: product.slug }))) {
     throw new FundusError("not_found", "No such module file.", { status: 404 });
   }
-  if (!(await holdsPermission(context, { permissionId: `${product.namespace}.use` }))) {
-    throw productCallError(
-      "permission_missing",
-      `Loading this needs the permission ${product.namespace}.use.`,
-    );
+  if (!(await holdsPermission(context, { permissionId: `${product.slug}.use` }))) {
+    throw productCallError("permission_missing", `Loading this needs the permission ${product.slug}.use.`);
   }
   const origin = product.config.origin.replace(/\/+$/u, "");
   const headers = new Headers({

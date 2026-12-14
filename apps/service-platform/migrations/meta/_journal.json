@@ -113,6 +113,13 @@
       "when": 1797240529079,
       "tag": "0015_client_assertion_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797242753829,
+      "tag": "0016_permission_ids_with_slugs",
+      "breakpoints": true
     }
   ]
 }

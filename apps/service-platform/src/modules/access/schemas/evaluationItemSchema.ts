@@ -7,7 +7,7 @@ import { subjectRefSchema } from "./subjectRefSchema.ts";
  */
 export const evaluationItemSchema = z.object({
   resource: objectRefSchema,
-  permission: z.string().regex(new RegExp("^[a-z0-9_]+$", "u")),
+  permission: z.string().regex(new RegExp("^([a-z][a-z0-9-]*\\.)?[a-z0-9_]+$", "u")),
   /**
    * Defaults to the caller.
    */

@@ -41,5 +41,6 @@ export { lookupSubjects } from "./lookupSubjects.ts";
 export { readRelationships } from "./readRelationships.ts";
 export { readSchema } from "./readSchema.ts";
 export { schemaFragmentProblemOf } from "./schemaFragmentProblemOf.ts";
+export { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 export { writeRelationships } from "./writeRelationships.ts";
 export { writeSchema } from "./writeSchema.ts";

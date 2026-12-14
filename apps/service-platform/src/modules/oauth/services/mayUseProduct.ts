@@ -6,7 +6,7 @@ import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
 
 /**
  * Whether a user may use a product now: it is enabled for the user's tenant
- * and the user holds `<namespace>.use`.
+ * and the user holds `<slug>.use`.
  */
 export async function mayUseProduct(context: RequestContext, input: ProductUseInput): Promise<boolean> {
   const product = findRegisteredProduct(context, input.product);
@@ -16,8 +16,5 @@ export async function mayUseProduct(context: RequestContext, input: ProductUseIn
     product: product.slug,
   });
   if (!enabled) return false;
-  return holdsPermission(
-    { ...context, principal: input.principal },
-    { permissionId: `${product.namespace}.use` },
-  );
+  return holdsPermission({ ...context, principal: input.principal }, { permissionId: `${product.slug}.use` });
 }

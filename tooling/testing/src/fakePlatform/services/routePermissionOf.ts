@@ -1,9 +1,9 @@
-import { type ManifestApiRoute, namespaceOf } from "@funduslabs/manifest";
+import type { ManifestApiRoute } from "@funduslabs/manifest";
 import type { RouteCallInput } from "../interfaces/RouteCallInput.ts";
 
 /**
  * The permission the manifest's API route rule demands for a call (ADR
- * G-0011 §6.6.4, G-0016 §6.1.8), as `<namespace>.<name>`, or `undefined`
+ * G-0011 §6.6.4, G-0016 §6.1.8), as `<slug>.<name>`, or `undefined`
  * when no rule matches. A rule matches its path prefix and everything
  * below it on segment boundaries, for its methods or all; the longest
  * matching prefix wins, as on the platform.
@@ -24,5 +24,5 @@ export function routePermissionOf(input: RouteCallInput): string | undefined {
           : longest,
       undefined,
     );
-  return rule === undefined ? undefined : `${namespaceOf(input.manifest.id)}.${rule.permission}`;
+  return rule === undefined ? undefined : `${input.manifest.id}.${rule.permission}`;
 }

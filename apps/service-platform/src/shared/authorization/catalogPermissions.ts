@@ -5,7 +5,7 @@ import { platformPermissions } from "./platformPermissions.ts";
 /**
  * The whole permission catalogue (ADR G-0012 §6.6): the platform's own
  * permissions, then for every product whose manifest the registry knows
- * `<namespace>.use` and the permissions the manifest declares, with their
+ * `<slug>.use` and the permissions the manifest declares, with their
  * English texts.
  */
 export function catalogPermissions(context: RegistryContext): PermissionDefinition[] {
@@ -15,18 +15,18 @@ export function catalogPermissions(context: RegistryContext): PermissionDefiniti
     if (manifest === undefined) return [];
     return [
       {
-        id: `${product.namespace}.use`,
+        id: `${product.slug}.use`,
         name: `Use ${manifest.name.en}`,
         description: `Use ${manifest.name.en}.`,
-        namespace: product.namespace,
+        namespace: product.slug,
         product: product.slug,
         roles: [],
       },
       ...manifest.permissions.map((permission) => ({
-        id: `${product.namespace}.${permission.name}`,
+        id: `${product.slug}.${permission.name}`,
         name: permission.label.en,
         description: permission.description.en,
-        namespace: product.namespace,
+        namespace: product.slug,
         product: product.slug,
         roles: [],
       })),

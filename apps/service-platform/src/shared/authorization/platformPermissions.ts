@@ -5,7 +5,8 @@ import type { PlatformPermissionDefinition } from "./interfaces/PlatformPermissi
  * the permission catalogue. Each is a tenant-wide boolean right and a
  * permission of the SpiceDB `tenant` definition (`platform.manage_users` is
  * `tenant#platform_manage_users`). Built-in roles: `owner` and `admin`
- * hold all, `member` the ones marked `member`. Enabling products has no permission:
+ * hold the ones marked `admin`, `member` the ones marked `member`; those
+ * marked neither only `owner` holds until a tenant assigns them. Enabling products has no permission:
  * only operators enable and disable them.
  */
 export const platformPermissions = [
@@ -68,5 +69,23 @@ export const platformPermissions = [
     name: "Create personal access tokens",
     description: "Create personal access tokens for oneself.",
     roles: ["admin", "member"],
+  },
+  {
+    id: "platform.manage_modules",
+    name: "Manage modules",
+    description: "Register, change and remove modules, which run code in the platform's user interface.",
+    roles: [],
+  },
+  {
+    id: "platform.develop_modules",
+    name: "Develop modules",
+    description: "Run a local module inside the organization.",
+    roles: [],
+  },
+  {
+    id: "platform.manage_services",
+    name: "Manage services",
+    description: "Register and manage customer services.",
+    roles: [],
   },
 ] as const satisfies readonly PlatformPermissionDefinition[];

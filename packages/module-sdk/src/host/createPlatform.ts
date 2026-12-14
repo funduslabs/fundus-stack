@@ -16,7 +16,7 @@ export interface CreatePlatformInput {
   readonly principal: PlatformPrincipal;
   readonly tenant: PlatformTenant;
   readonly product: { readonly slug: string; readonly version: string };
-  /** The tenant-wide permissions the principal holds (`mcp_gateway.use`, …). */
+  /** The tenant-wide permissions the principal holds (`mcp-gateway.use`, …). */
   readonly permissions: Iterable<string>;
   readonly language: Language;
   /** The product's translations, from its `defineRoutes`. */

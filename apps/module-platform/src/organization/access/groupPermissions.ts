@@ -2,7 +2,7 @@ import type { Permission } from "@funduslabs/platform-sdk";
 
 /** The permissions of one namespace. */
 interface PermissionGroup {
-  /** `platform` or a product's namespace, e.g. `mcp_gateway`. */
+  /** `platform` or a product's slug, e.g. `mcp-gateway`. */
   readonly namespace: string;
   readonly permissions: readonly Permission[];
 }

@@ -35,7 +35,7 @@ defineRouteMeta({
               },
               module: {
                 description:
-                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<namespace>.use` the caller holds; `null` otherwise.",
+                  "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
                 oneOf: [{ $ref: "#/components/schemas/ProductModule" }, { type: "null" }],
                 readOnly: true,
               },

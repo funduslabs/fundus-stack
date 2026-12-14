@@ -5,6 +5,7 @@ import {
   composeSchema,
   deleteRelationships,
   schemaFragmentProblemOf,
+  spiceDbPermissionNameOf,
   writeRelationships,
   writeSchema,
   type Relationship,
@@ -19,7 +20,6 @@ import type { FakePrincipal } from "./interfaces/FakePrincipal.ts";
 import type { IssuedToken } from "./interfaces/IssuedToken.ts";
 import { definitionsOf } from "./mappers/definitionsOf.ts";
 import { hasEnabledProduct } from "./mappers/hasEnabledProduct.ts";
-import { spiceDbPermissionOf } from "./mappers/spiceDbPermissionOf.ts";
 import { createFakeSigner } from "./services/createFakeSigner.ts";
 import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";
 import { mintProductJwt } from "./services/mintProductJwt.ts";
@@ -75,8 +75,8 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       permissions: [
         ...platformPermissions.map((id) => ({ id, namespace: "platform" })),
         ...["use", ...manifest.permissions.map((permission) => permission.name)].map((name) => ({
-          id: `${namespace}.${name}`,
-          namespace,
+          id: `${manifest.id}.${name}`,
+          namespace: manifest.id,
         })),
       ],
       products: [{ namespace, fragment: manifest.schema }],
@@ -177,7 +177,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       await touch([
         {
           resource: { type: "tenant", id: principal.tenantId },
-          relation: `assigned_${spiceDbPermissionOf(grant.permission)}`,
+          relation: `assigned_${spiceDbPermissionNameOf(grant.permission)}`,
           subject: { type: principal.type, id: principal.id },
         },
       ]);

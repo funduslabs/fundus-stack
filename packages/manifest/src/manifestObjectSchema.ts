@@ -43,7 +43,7 @@ export const manifestObjectSchema = z.strictObject({
   navigation: z.array(navigationEntrySchema).default([]),
   /** Entries of the host's command menu, besides the navigation (which it lists anyway). */
   commands: z.array(commandSchema).default([]),
-  /** Tenant-wide permissions besides `<namespace>.use`. */
+  /** Tenant-wide permissions besides `<slug>.use`. */
   permissions: z.array(permissionSchema).default([]),
   /** SpiceDB schema fragment; every definition is named `<namespace>/…`. */
   schema: z.string().default(""),

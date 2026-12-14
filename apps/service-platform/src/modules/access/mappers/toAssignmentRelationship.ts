@@ -1,4 +1,4 @@
-import type { Relationship } from "@funduslabs/authz";
+import { type Relationship, spiceDbPermissionNameOf } from "@funduslabs/authz";
 import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 
@@ -15,7 +15,11 @@ export function toAssignmentRelationship(input: AssignmentRelationshipInput): Re
   });
   const tenant = { type: "tenant", id: assignment.tenantId };
   if (assignment.kind === "permission") {
-    return { resource: tenant, relation: `assigned_${assignment.targetId.replaceAll(".", "_")}`, subject };
+    return {
+      resource: tenant,
+      relation: `assigned_${spiceDbPermissionNameOf(assignment.targetId)}`,
+      subject,
+    };
   }
   if (assignment.targetId === input.ownerRoleId) return { resource: tenant, relation: "owner", subject };
   return { resource: { type: "role", id: assignment.targetId }, relation: "assignee", subject };
