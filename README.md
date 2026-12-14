@@ -70,7 +70,7 @@ Requires Node.js 24 (see `.nvmrc`), pnpm 10, [mise](https://mise.jdx.dev) and Do
 ```bash
 mise install      # the command-line tools of mise.toml
 pnpm install
-pnpm check        # check:push and the Cucumber features
+pnpm check        # check:push, the Cucumber features and the module tests
 pnpm check:push   # every check that needs no service tests (pre-push hook)
 ```
 
@@ -78,6 +78,7 @@ pnpm check:push   # every check that needs no service tests (pre-push hook)
 | ----------------------------------- | --------------------------------------------------- |
 | `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)          |
 | `pnpm test:features`                | The Cucumber features of the services               |
+| `pnpm test:modules`                 | Playwright module tests against the built Storybook |
 | `pnpm lint` / `pnpm format`         | oxlint / oxfmt                                      |
 | `pnpm knip`                         | Unused files, exports and dependencies              |
 | `pnpm sherif`                       | Monorepo `package.json` consistency                 |
