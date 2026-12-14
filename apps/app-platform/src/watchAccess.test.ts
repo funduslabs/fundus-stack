@@ -25,7 +25,7 @@ const notes: HostProduct = {
 function platform(state: { permissions: string[]; products: HostProduct[]; error?: FundusError }) {
   return async (input: string | URL | Request) => {
     if (state.error !== undefined) throw state.error;
-    const path = String(input);
+    const path = input instanceof Request ? input.url : input.toString();
     if (path.startsWith("/api/platform/v1/auth/me")) {
       return Response.json({
         data: {
@@ -167,7 +167,7 @@ describe("watching access when the platform misbehaves", () => {
     let products = 0;
     const base = platform({ permissions: [], products: [notes] });
     const fetch = async (input: string | URL | Request) => {
-      if (String(input).includes("/organization/products")) {
+      if ((input instanceof Request ? input.url : input.toString()).includes("/organization/products")) {
         products += 1;
         throw new FundusError("unavailable", "down", { status: 503 });
       }

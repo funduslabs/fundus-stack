@@ -407,8 +407,9 @@ describe("the sign-in", () => {
 /** A platform fetch that answers the given paths. */
 function fetchAnswering(answers: Record<string, () => Response>) {
   return vi.fn<(input: string | URL | Request) => Promise<Response>>(async (input) => {
-    const answer = answers[String(input)];
-    if (answer === undefined) throw new Error(`Unexpected ${String(input)}`);
+    const answer = answers[input instanceof Request ? input.url : input.toString()];
+    if (answer === undefined)
+      throw new Error(`Unexpected ${input instanceof Request ? input.url : input.toString()}`);
     return answer();
   });
 }
@@ -459,7 +460,7 @@ describe("the consent screen", () => {
     await noViolations();
     await click("Allow");
     const [, init] = fetch.mock.calls[1] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({
+    expect(JSON.parse(await new Response(init.body).text())).toEqual({
       data: { type: "authorization-decisions", attributes: { approved: true } },
     });
     expect(navigate).toHaveBeenCalledWith("http://127.0.0.1:7777/callback?code=c&state=s");
