@@ -1,5 +1,6 @@
+import type { IResult } from "@funduslabs/core";
 import type { IModule } from "@funduslabs/module-sdk";
-import { createPluginRegistry, type IPluginRegistry } from "@funduslabs/module-sdk/host";
+import { createPluginRegistry, type IPluginProblem, type IPluginRegistry } from "@funduslabs/module-sdk/host";
 import { createTestPlatform } from "@funduslabs/module-sdk/testing";
 
 /** The signed-in user of the tests. */
@@ -16,9 +17,9 @@ export function testRegistry(permissions: readonly string[] = []): IPluginRegist
 /** Registers `module` under its own slug, or `slug`, at `position`. */
 export function register(
   registry: IPluginRegistry,
-  module: IModule | unknown,
+  module: unknown,
   options: { position?: number; slug?: string } = {},
-) {
+): Promise<IResult<IModule, IPluginProblem>> {
   const slug =
     options.slug ??
     (typeof module === "object" && module !== null && "slug" in module ? String(module.slug) : "x-unknown");

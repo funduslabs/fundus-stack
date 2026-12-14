@@ -8,7 +8,28 @@ import { defineExtensionPoint } from "../services/defineExtensionPoint.ts";
  * `?action=<action>` when it has one; the page answers it with
  * `useRequestedAction`. `keywords` are further words the search matches.
  */
-export const platformCommands = defineExtensionPoint({
+export const platformCommands: {
+  readonly id: "platform.command-menu.commands";
+  readonly version: 1;
+  readonly kind: "meta";
+  readonly isMultiple: true;
+  readonly description: "Commands of a module in the command menu of the host.";
+  readonly meta: z.ZodObject<{
+    label: z.ZodObject<{
+      en: z.ZodString;
+      de: z.ZodString;
+    }>;
+    icon: z.ZodString;
+    path: z.ZodString;
+    action: z.ZodOptional<z.ZodString>;
+    keywords: z.ZodOptional<
+      z.ZodObject<{
+        en: z.ZodString;
+        de: z.ZodString;
+      }>
+    >;
+  }>;
+} = defineExtensionPoint({
   id: "platform.command-menu.commands",
   version: 1,
   kind: "meta",

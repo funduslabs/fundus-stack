@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type JSX, type ReactNode, useContext } from "react";
 import type { Platform, PlatformEventHandler } from "./interfaces/Platform.ts";
 
 const PlatformContext = createContext<Platform | undefined>(undefined);
@@ -14,7 +14,7 @@ export interface PlatformProviderProps {
  * renders it in each product's `/<slug>` route; tests render it through
  * `TestPlatformProvider`.
  */
-export function PlatformProvider({ platform, children }: PlatformProviderProps) {
+export function PlatformProvider({ platform, children }: PlatformProviderProps): JSX.Element {
   return <PlatformContext value={platform}>{children}</PlatformContext>;
 }
 
