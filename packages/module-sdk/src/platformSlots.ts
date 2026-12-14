@@ -1,5 +1,5 @@
 /**
- * The slots `module-platform` itself offers (ADR G-0016 §7.1), named
+ * The slots `app-platform` itself offers (ADR G-0016 §7.1), named
  * `platform.<view>.<place>`. A product fills one with a `slots.fills` entry
  * in its manifest whose `targetVersion` is a range of the platform version.
  * The props each slot passes are part of this package's contract.

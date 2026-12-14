@@ -1,5 +1,5 @@
 Feature: Admins manage service accounts and their API tokens in the console
-  The organisation screens of `module-platform` let an admin with
+  The organisation screens of `app-platform` let an admin with
   `platform.manage_service_accounts` create service accounts and their API
   tokens, revoke tokens and suspend accounts without calling the API by
   hand (ADR G-0012 §3, §8). A token's secret is shown once, when it is

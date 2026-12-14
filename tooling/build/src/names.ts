@@ -7,7 +7,7 @@ const RELEASE_VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 /** Reserved for the platform as slug, namespace and event prefix. */
 const PLATFORM_SLUG = "platform";
 
-/** Module Federation name of the host `module-platform`. */
+/** Module Federation name of the host `app-platform`. */
 export const HOST_NAME = "fundus_platform";
 
 /** The only expose of the module contract besides slot fills (ADR G-0016 §3.4). */

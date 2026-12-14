@@ -52,6 +52,16 @@ jobs:
       - run: pnpm build
       - run: pnpm publint
 
+  # The image of app-platform, started on its own.
+  app-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
+      - run: scripts/smokeTestAppImage.sh app-platform:ci
+
   # The image fundus-platform and deploy/compose from an empty volume (ADR 0017).
   compose:
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 /**
- * @file `When` steps that open the host `module-platform` in a principal's
+ * @file `When` steps that open the host `app-platform` in a principal's
  * browser (jsdom) on a tenant origin, as the service serves it, and
  * reload the page opened last.
  */

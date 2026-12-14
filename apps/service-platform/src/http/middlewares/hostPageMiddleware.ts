@@ -31,7 +31,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 /**
  * Placeholder in the host's `index.html` that each answer replaces with a
  * fresh nonce. The host hands the nonce to the style elements its libraries
- * add at runtime (Radix's scroll lock); see `cspNonce.ts` of module-platform.
+ * add at runtime (Radix's scroll lock); see `cspNonce.ts` of app-platform.
  */
 const NONCE_PLACEHOLDER = /__FUNDUS_CSP_NONCE__/gu;
 
@@ -63,20 +63,20 @@ const SECURITY_HEADERS = {
   "cross-origin-opener-policy": "same-origin",
 } as const;
 
-/** The build of module-platform: `FUNDUS_MODULE_PLATFORM_DIR`, else `module-platform` in the working directory. */
+/** The build of app-platform: `FUNDUS_APP_PLATFORM_DIR`, else `app-platform` in the working directory. */
 let hostDirectory: string | undefined | null = null;
 
 /** The directory of the host's build, or `undefined` when there is none. */
 function hostDirectoryOf(): string | undefined {
   if (hostDirectory === null) {
-    const directory = resolve(process.env["FUNDUS_MODULE_PLATFORM_DIR"] ?? "module-platform");
+    const directory = resolve(process.env["FUNDUS_APP_PLATFORM_DIR"] ?? "app-platform");
     hostDirectory = existsSync(join(directory, "index.html")) ? directory : undefined;
   }
   return hostDirectory;
 }
 
 /**
- * The host page `module-platform` (ADR G-0011 §2.2): on a tenant origin
+ * The host page `app-platform` (ADR G-0011 §2.2): on a tenant origin
  * it answers `GET` and `HEAD` of every path outside the API, module assets
  * and the service's endpoints with a file of the host's build other than
  * HTML (files below `/static/` cached for good, as their names carry a

@@ -23,7 +23,7 @@ export interface HostPresetOptions {
 }
 
 /**
- * Rsbuild configuration of the host `module-platform` (ADR G-0016 §5). It
+ * Rsbuild configuration of the host `app-platform` (ADR G-0016 §5). It
  * provides the shared singletons in the versions it is built with and
  * registers no remotes at build time: it registers the remotes a user may use
  * at runtime with `registerRemotes` of `@module-federation/enhanced/runtime`.

@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/build",
   "version": "0.1.1",
-  "description": "Rsbuild and Module Federation presets for the Fundus host module-platform and the product remotes module-<slug>.",
+  "description": "Rsbuild and Module Federation presets for the Fundus host app-platform and the product remotes module-<slug>.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

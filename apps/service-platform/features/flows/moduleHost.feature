@@ -1,5 +1,5 @@
 Feature: The host loads the products a user may use
-  `module-platform` is the only Module Federation host (ADR G-0011 §4,
+  `app-platform` is the only Module Federation host (ADR G-0011 §4,
   ADR G-0016). The service serves it on every tenant origin. After sign-in
   it reads the session and the products that are enabled for the
   organization and whose `<slug>.use` the user holds, registers

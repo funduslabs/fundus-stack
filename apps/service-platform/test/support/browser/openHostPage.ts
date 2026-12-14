@@ -10,7 +10,7 @@ import { resolveTestHosts } from "./resolveTestHosts.ts";
 const SESSION_COOKIE = "__Host-fundus_session";
 
 /**
- * Opens a path of the host `module-platform` on a tenant's origin in jsdom,
+ * Opens a path of the host `app-platform` on a tenant's origin in jsdom,
  * as a principal's browser (or the scenario's own, "I"): the page the service serves, its scripts and
  * the remotes it loads below `/_modules/` run as in a browser, with the
  * client's session cookie. jsdom has no `fetch`; the page gets Node's,

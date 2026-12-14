@@ -1,6 +1,6 @@
 # @funduslabs/build
 
-Rsbuild and Module Federation 2.0 presets for the host `module-platform` and
+Rsbuild and Module Federation 2.0 presets for the host `app-platform` and
 every product remote `module-<slug>`
 (ADR G-0011 §1, §4;
 ADR G-0016 §1, §3, §5).
@@ -62,7 +62,7 @@ plain HTTP only, so reload the page after a change.
 ## The host
 
 ```ts
-// apps/module-platform/rsbuild.config.ts
+// apps/app-platform/rsbuild.config.ts
 import { defineHostConfig } from "@funduslabs/build";
 
 export default defineHostConfig({

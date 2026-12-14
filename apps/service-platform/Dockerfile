@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # The image fundus-platform: service-platform (ADR G-0011 §2.2) and the
-# build of module-platform, which the service serves as the host page.
+# build of app-platform, which the service serves as the host page.
 # Built from the repository root:
 #
 #   docker build -f apps/service-platform/Dockerfile -t fundus-platform .
@@ -24,12 +24,12 @@ COPY . .
 # Every @funduslabs package the service uses comes from this workspace, so
 # the install needs no registry token.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@funduslabs/service-platform..." --filter "@funduslabs/module-platform..."
+    pnpm install --frozen-lockfile --filter "@funduslabs/service-platform..." --filter "@funduslabs/app-platform..."
 # Packages export `src/`, so the Nitro build of the service and the Rsbuild
 # build of the host are all there is to build; `.output/` bundles every
 # dependency of the service, `dist/` is static files.
 RUN pnpm --filter @funduslabs/service-platform run build && \
-    pnpm --filter @funduslabs/module-platform run build
+    pnpm --filter @funduslabs/app-platform run build
 
 FROM ${NODE_IMAGE}
 # Version labels (OCI image spec), set by the release workflow.
@@ -51,14 +51,14 @@ RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
 ENV NODE_ENV=production \
     PORT=3000 \
     FUNDUS_CONFIG=/etc/fundus/fundus.config.yaml \
-    FUNDUS_MODULE_PLATFORM_DIR=/app/module-platform
+    FUNDUS_APP_PLATFORM_DIR=/app/app-platform
 WORKDIR /app
 # Owned by root and read-only for the service user; migrations are read
 # from the working directory.
 COPY --from=build /repo/apps/service-platform/.output ./.output
 COPY --from=build /repo/apps/service-platform/migrations ./migrations
-# The host page, read from FUNDUS_MODULE_PLATFORM_DIR.
-COPY --from=build /repo/apps/module-platform/dist ./module-platform
+# The host page, read from FUNDUS_APP_PLATFORM_DIR.
+COPY --from=build /repo/apps/app-platform/dist ./app-platform
 # The `node` user of the base image, by id so that runtimes can verify it
 # is not root.
 USER 1000:1000

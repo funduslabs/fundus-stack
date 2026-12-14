@@ -132,7 +132,7 @@ curl -s -b "$JARS/operator" -H "$JSONAPI" $API/tenants \
 
 **3. The owner accepts the platform.invitation.** The mail "You are invited to Acme"
 links to `…/invitations/accept#token=<token>`, a screen of
-`module-platform`; post the token instead. Accepting signs the owner in.
+`app-platform`; post the token instead. Accepting signs the owner in.
 
 ```bash
 curl -s -c "$JARS/owner" -b "$JARS/owner" -H "$JSONAPI" $TENANT_API/auth/invitations/accept \

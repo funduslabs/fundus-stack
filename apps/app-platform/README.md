@@ -1,12 +1,26 @@
-# module-platform
+# app-platform
 
 The Module Federation host of the Fundus platform (`fundus_platform`,
 ADR G-0011 §4;
 ADR G-0016).
 It owns the router, the layout, the navigation, the product switcher and the
 plugin slots; every product's console runs inside it. It is not published as
-a package: `service-platform` serves its build on every tenant origin, from
-the same image `fundus-platform`.
+a package. It is a deployable of its own with its own image, and
+`service-platform` still serves its build on every tenant origin from the image
+`fundus-platform`, until `service-gateway` forwards the page.
+
+## Image
+
+```bash
+docker build -f apps/app-platform/Dockerfile -t app-platform .
+scripts/smokeTestAppImage.sh app-platform
+```
+
+The image serves the build on port 8080 ([`Caddyfile`](./Caddyfile)): files
+below `/static/` cached for good (a missing one is `404`), other files with
+`no-cache`, and every other path `index.html` with `no-store`. It sets no
+Content Security Policy: whoever forwards the page sets it and replaces
+`__FUNDUS_CSP_NONCE__` ([`src/cspNonce.ts`](./src/cspNonce.ts)).
 
 ## What it does
 
@@ -223,7 +237,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 ## Development
 
 ```bash
-pnpm build                                   # dist/, served by service-platform
+pnpm build                                   # dist/, in both images
 pnpm test                                    # loading rules, layout, i18n, slots, screens, stories, axe
 pnpm storybook                               # every route as a story on http://localhost:6008
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev

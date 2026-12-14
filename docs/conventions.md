@@ -16,7 +16,7 @@ product repositories; they live in the `workspace` vault. A folder that a reposi
 
 ```
 apps/
-  module-platform/      platform frontend: Module Federation host, login, admin, plugin slots
+  app-platform/      platform frontend: Module Federation host, login, admin, plugin slots
   service-platform/     platform monolith: identity, tenants, proxy, authorisation API, registry, webhooks, realtime
 packages/               production → @funduslabs/<name>
   core/ auth/ events/ ui/                          foundation
@@ -84,7 +84,7 @@ product's `<slug>-contracts`, never on its apps.
 | Product name            | `Fundus <Name>`                                                                                            | Fundus Access Reviews                                  |
 | Product repository      | `fundus-<slug>`                                                                                            | `funduslabs/fundus-access-reviews`                     |
 | Product id              | `fundus-<slug>`                                                                                            | `fundus-access-reviews`                                |
-| Frontend app            | `apps/module-<slug>`                                                                                       | `apps/module-platform`, `apps/module-mcp-gateway`      |
+| Frontend app            | `apps/module-<slug>`                                                                                       | `apps/app-platform`, `apps/module-mcp-gateway`         |
 | Backend app             | `apps/service-<slug>`                                                                                      | `apps/service-mcp-gateway`                             |
 | App package name        | `@funduslabs/<app folder>`, `"private": true`                                                              | `@funduslabs/module-mcp-gateway`                       |
 | Container image         | `fundus-<slug>`, one per product                                                                           | `fundus-mcp-gateway`, `fundus-platform`                |
@@ -188,7 +188,7 @@ protocols such as MCP.
 
 ## Frontends
 
-Every frontend app, the host `module-platform` and each product remote
+Every frontend app, the host `app-platform` and each product remote
 `module-<slug>`, has a Storybook with one story per route
 (G-0018;
 set-up in the README of `@funduslabs/storybook`):

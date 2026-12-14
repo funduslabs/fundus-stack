@@ -25,7 +25,7 @@ ADR G-0008)
 
 ```
 fundusstack/            this repository (public): the platform and the building blocks
-  apps/                 module-platform, service-platform
+  apps/                 app-platform, service-platform
   packages/             production packages @funduslabs/core, auth, ui, ... (published to GitHub Packages)
   tooling/              development packages @funduslabs/tsconfig, build, testing, storybook, ...
   deploy/               compose/: the platform for local product development; charts/fundus-platform/
@@ -72,7 +72,7 @@ contracts below.
                        │  one origin per tenant
                        ▼
  ┌──────────────── fundus-platform ─────────────────┐
- │ module-platform (MF host)                        │
+ │ app-platform (MF host)                        │
  │ identity · tenants · tokens · registry · proxy   │──── SpiceDB
  │ authorisation API · settings · notifications     │──── PostgreSQL
  │ event intake · webhook forwarding · realtime     │──── Valkey
@@ -120,7 +120,7 @@ from `@funduslabs/config` and reads only its own section.
 
 ## Module Federation
 
-- `module-platform` is the only host. It owns the router, layout, navigation,
+- `app-platform` is the only host. It owns the router, layout, navigation,
   login screens, administration and plugin slots.
 - `module-<slug>` is a remote named `fundus_<slug_snake>`, built with the
   `@funduslabs/build` preset. Its `./routes` default-exports
@@ -151,7 +151,7 @@ from `@funduslabs/config` and reads only its own section.
   below `/_modules/`), the navigation, the commands and the slot fills the
   user may see;
   the image serves the host's build on every tenant origin
-  ([`apps/module-platform`](../apps/module-platform/README.md)).
+  ([`apps/app-platform`](../apps/app-platform/README.md)).
 - `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
   `@funduslabs/ui` and `@funduslabs/module-sdk` are strict singletons. A
   platform major version fixes their majors and the `usePlatform()` surface.
@@ -204,7 +204,7 @@ from `@funduslabs/config` and reads only its own section.
   break-glass admins (ADR G-0012). No passwords are stored. `AuthMethod`,
   `Session` and the `LoginScreen` steps follow it
   (ADR 0014). The screens are
-  pages of `module-platform`: `/sign-in` (back to `returnTo`, a same-origin
+  pages of `app-platform`: `/sign-in` (back to `returnTo`, a same-origin
   path), `/consent` of the OAuth authorization endpoint, `/invitations/accept`
   and "My applications" (`/account/applications`). Users belong to a
   tenant; email addresses are unique per tenant. Further login methods are
@@ -348,7 +348,7 @@ Every product MUST:
 | `@funduslabs/storybook`               | available | Development: every route of an app as a Storybook story with its API mocked by MSW in Storybook, Vitest and end-to-end tests; `ModuleRoutesStory` mounts a remote as the host does                                                                                                                                                                                                                                                                                                                             |
 | `create-fundus`                       | planned   | Development: `pnpm create fundus` scaffolds a product or plugin                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
-The platform itself is not a package: `apps/module-platform` and
+The platform itself is not a package: `apps/app-platform` and
 `apps/service-platform` in this repository, published as the image
 `ghcr.io/funduslabs/fundus-platform` (ADR 0017;
 [`deploy/compose/`](../deploy/compose/README.md) runs it locally) and the

@@ -7,7 +7,7 @@
 "@funduslabs/pseudonymization": minor
 "@funduslabs/testing": minor
 "@funduslabs/service-platform": minor
-"@funduslabs/module-platform": minor
+"@funduslabs/app-platform": minor
 ---
 
 Events take the plain webhook envelope: `id`, `type`, `tenantId`, `occurredAt`, `actor`, `data` and an

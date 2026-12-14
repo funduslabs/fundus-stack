@@ -6,7 +6,7 @@ import { serviceEntry } from "./serviceEntry.ts";
 
 /**
  * Starts service-platform as a real process from its build output, in its
- * app folder with the test config and the build of module-platform, and
+ * app folder with the test config and the build of app-platform, and
  * waits until it is live.
  */
 export function startService(input: PlatformProcessInput): Promise<ServiceProcess> {
@@ -14,7 +14,7 @@ export function startService(input: PlatformProcessInput): Promise<ServiceProces
     entry: serviceEntry,
     workingDirectory: appDirectory,
     port: input.port,
-    environment: { FUNDUS_CONFIG: input.configFile, FUNDUS_MODULE_PLATFORM_DIR: hostDirectory() },
+    environment: { FUNDUS_CONFIG: input.configFile, FUNDUS_APP_PLATFORM_DIR: hostDirectory() },
     runDirectory: input.runDirectory,
     v8CoverageDirectory: input.v8CoverageDirectory,
     ...(input.name === undefined ? {} : { name: input.name }),

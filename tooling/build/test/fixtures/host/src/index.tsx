@@ -25,7 +25,7 @@ declare global {
 }
 
 /**
- * Sample of `module-platform`: after login it registers a remote, loads its
+ * Sample of `app-platform`: after login it registers a remote, loads its
  * `./routes`, builds the product's platform object and route, and starts the
  * router, as the host does.
  */

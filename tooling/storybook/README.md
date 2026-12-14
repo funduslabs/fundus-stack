@@ -1,6 +1,6 @@
 # @funduslabs/storybook
 
-Storybook for the Fundus apps, the host `module-platform` and every product
+Storybook for the Fundus apps, the host `app-platform` and every product
 remote `module-<slug>`: every route of an app is a story, its API mocked
 with [MSW](https://mswjs.io). The same handlers answer in Storybook (MSW's
 service worker), in Vitest (MSW's server) and in end-to-end tests against a

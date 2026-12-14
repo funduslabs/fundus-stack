@@ -1,5 +1,5 @@
 Feature: The host page on the tenant origin
-  The image serves `module-platform` itself (ADR G-0011 §2.2): on a tenant
+  The image serves `app-platform` itself (ADR G-0011 §2.2): on a tenant
   origin every `GET` outside the API, module assets and the service's
   endpoints answers a file of the host's build or, for a path without an
   extension, its page with a Content Security Policy that allows scripts,

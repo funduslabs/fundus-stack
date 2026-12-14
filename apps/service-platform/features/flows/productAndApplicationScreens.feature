@@ -1,5 +1,5 @@
 Feature: Products and applications on the organisation screens of the host
-  The host `module-platform` has screens for the organisation's products
+  The host `app-platform` has screens for the organisation's products
   and for the OAuth applications that registered themselves
   (ADR G-0012 §7.4). The products screen is read-only: only operators
   enable and disable products. An administrator blocks an application

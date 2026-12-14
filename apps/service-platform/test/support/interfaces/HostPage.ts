@@ -1,6 +1,6 @@
 import type { DOMWindow } from "jsdom";
 
-/** A page of the host `module-platform` a scenario opened in jsdom. */
+/** A page of the host `app-platform` a scenario opened in jsdom. */
 export interface HostPage {
   /** The page's window. */
   readonly window: DOMWindow;

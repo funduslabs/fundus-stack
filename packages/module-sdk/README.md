@@ -1,6 +1,6 @@
 # @funduslabs/module-sdk
 
-The module contract of the Fundus host `module-platform` and every module
+The module contract of the Fundus host `app-platform` and every module
 `module-<slug>`
 (ADR G-0016 §4;
 ADR G-0011 §4, §10).
@@ -27,7 +27,7 @@ singleton: the host provides it, remotes never bundle a copy
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformProduct`, `PlatformPermissions`, `PlatformFetch`, `UseEvents`, `PlatformEventHandler`, `PlatformNotifications`, `PlatformToast`, `ToastTone`, `PlatformI18n`, `TranslateFunction`, `TranslationValues`, `DateInput` | Types of the platform object                                                                                |
 | Deprecated, removed with FUN-210: `defineRoutes`, `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `PLATFORM_SLOTS`, `PlatformSlot`                                                                                                                                 | The `./routes` entry and the slots of the manifest, which the host still loads                              |
 
-`@funduslabs/module-sdk/host` (only the host `module-platform`):
+`@funduslabs/module-sdk/host` (only the host `app-platform`):
 
 | Export                                                                                                                                                                                | Purpose                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -262,7 +262,7 @@ workers, change the document outside their outlet or add global CSS
 
 ## The host
 
-`@funduslabs/module-sdk/host` is for `module-platform` only. The host checks
+`@funduslabs/module-sdk/host` is for `app-platform` only. The host checks
 every module configuration it loaded, in a registry of plugins:
 
 ```tsx
