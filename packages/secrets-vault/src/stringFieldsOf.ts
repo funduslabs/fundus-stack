@@ -6,8 +6,7 @@ export function stringFieldsOf(data: Readonly<Record<string, unknown>>): Record<
   const fields: Record<string, string> = {};
   for (const [name, value] of Object.entries(data)) {
     if (value === null || value === undefined) continue;
-    fields[name] =
-      typeof value === "string" ? value : typeof value === "object" ? JSON.stringify(value) : String(value);
+    fields[name] = typeof value === "string" ? value : JSON.stringify(value);
   }
   return fields;
 }
