@@ -4,4 +4,4 @@
  * `/`). The platform's HTTP layer decodes request paths before the proxy
  * compares them, so an encoded spelling in the manifest would never match.
  */
-export const plainPathPattern = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]*$/u;
+export const plainPathPattern: RegExp = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]*$/u;

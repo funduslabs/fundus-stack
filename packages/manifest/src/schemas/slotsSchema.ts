@@ -7,7 +7,51 @@ import { versionRangeSchema } from "./versionRangeSchema.ts";
 const SLOT_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/u;
 
 /** The plugin slots a product offers and fills (ADR G-0016 §7). */
-export const slotsSchema = z.strictObject({
+export const slotsSchema: z.ZodObject<
+  {
+    offers: z.ZodDefault<
+      z.ZodArray<
+        z.ZodObject<
+          {
+            id: z.ZodString;
+            description: z.ZodObject<
+              {
+                en: z.ZodString;
+                de: z.ZodString;
+              },
+              z.core.$catchall<z.ZodString>
+            >;
+          },
+          z.core.$strict
+        >
+      >
+    >;
+    fills: z.ZodDefault<
+      z.ZodArray<
+        z.ZodObject<
+          {
+            slot: z.ZodString;
+            expose: z.ZodString;
+            targetVersion: z.ZodOptional<z.ZodString>;
+            label: z.ZodOptional<
+              z.ZodObject<
+                {
+                  en: z.ZodString;
+                  de: z.ZodString;
+                },
+                z.core.$catchall<z.ZodString>
+              >
+            >;
+            order: z.ZodOptional<z.ZodInt>;
+            permission: z.ZodOptional<z.ZodString>;
+          },
+          z.core.$strict
+        >
+      >
+    >;
+  },
+  z.core.$strict
+> = z.strictObject({
   /** Slots the product renders. */
   offers: z
     .array(

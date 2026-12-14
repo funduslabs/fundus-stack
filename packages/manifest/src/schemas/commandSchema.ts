@@ -8,7 +8,32 @@ import { pathSchema } from "./pathSchema.ts";
  * and, with `action`, what that page does on arrival, such as opening a
  * dialog. The host opens `/<slug><path>?action=<action>`.
  */
-export const commandSchema = z.strictObject({
+export const commandSchema: z.ZodObject<
+  {
+    id: z.ZodString;
+    label: z.ZodObject<
+      {
+        en: z.ZodString;
+        de: z.ZodString;
+      },
+      z.core.$catchall<z.ZodString>
+    >;
+    path: z.ZodString;
+    action: z.ZodOptional<z.ZodString>;
+    icon: z.ZodString;
+    keywords: z.ZodOptional<
+      z.ZodObject<
+        {
+          en: z.ZodString;
+          de: z.ZodString;
+        },
+        z.core.$catchall<z.ZodString>
+      >
+    >;
+    permission: z.ZodOptional<z.ZodString>;
+  },
+  z.core.$strict
+> = z.strictObject({
   /** Unique among the product's commands. */
   id: z.string().regex(/^[a-z][a-z0-9_-]*$/u, "must be lower-case letters, digits, - and _."),
   /** Shown in the command menu, e.g. "Create notebook". */
