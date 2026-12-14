@@ -1,10 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { useFieldControl } from "./Field.tsx";
+import type { ClassProp } from "class-variance-authority/types";
 
 /** The recessed box shared by text inputs, selects and comboboxes. */
-export const fieldBoxVariants = cva(
+export const fieldBoxVariants: (
+  props?: {
+    size?: "sm" | "md" | "lg" | null | undefined;
+  } & ClassProp,
+) => string = cva(
   [
     "flex w-full min-w-0 items-center rounded-md border border-border bg-field text-fg shadow-sunken",
     "transition-[border-color,box-shadow] duration-100 hover:border-border-strong",
@@ -47,7 +52,7 @@ export function Input({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: InputProps) {
+}: InputProps): JSX.Element {
   const { labelId: _labelId, ...control } = useFieldControl({
     id,
     required,
@@ -87,7 +92,7 @@ export function Textarea({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: TextareaProps) {
+}: TextareaProps): JSX.Element {
   const { labelId: _labelId, ...control } = useFieldControl({
     id,
     required,

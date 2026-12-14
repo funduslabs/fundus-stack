@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Slot } from "radix-ui";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface PageProps extends ComponentProps<"div"> {
@@ -9,7 +9,7 @@ export interface PageProps extends ComponentProps<"div"> {
 }
 
 /** The padded content of a page inside `AppShellBody`, as wide as the window. */
-export function Page({ width: _width, className, ...props }: PageProps) {
+export function Page({ width: _width, className, ...props }: PageProps): JSX.Element {
   return <div data-slot="page" className={cn("w-full px-5 py-8 md:px-10 md:py-10", className)} {...props} />;
 }
 
@@ -34,7 +34,7 @@ export function PageHeader({
   className,
   children,
   ...props
-}: PageHeaderProps) {
+}: PageHeaderProps): JSX.Element {
   return (
     <div data-slot="page-header" className={cn("mb-8 flex flex-col gap-3", className)} {...props}>
       {back && (
@@ -77,7 +77,7 @@ export function PageSection({
   className,
   children,
   ...props
-}: PageSectionProps) {
+}: PageSectionProps): JSX.Element {
   return (
     <section
       data-slot="page-section"

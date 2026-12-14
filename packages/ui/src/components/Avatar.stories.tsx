@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar, AvatarGroup } from "./Avatar.tsx";
 
-const meta = {
+const meta: Meta<typeof Avatar> = {
   title: "Components/Avatar",
   component: Avatar,
   args: { name: "Ada Lovelace", size: "lg" },
@@ -9,7 +9,7 @@ const meta = {
     size: { control: "inline-radio", options: ["xs", "sm", "md", "lg", "xl"] },
     shape: { control: "inline-radio", options: ["circle", "square"] },
   },
-} satisfies Meta<typeof Avatar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

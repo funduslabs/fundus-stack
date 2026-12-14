@@ -15,11 +15,11 @@ import { Switch } from "../components/Switch.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs.tsx";
 import { Page, PageHeader, PageSection } from "./Page.tsx";
 
-const meta = {
+const meta: Meta<typeof Page> = {
   title: "Layouts/Page",
   component: Page,
   parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof Page>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

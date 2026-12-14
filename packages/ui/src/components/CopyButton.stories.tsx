@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CopyButton } from "./CopyButton.tsx";
 import { Code } from "./Typography.tsx";
 
-const meta = {
+const meta: Meta<typeof CopyButton> = {
   title: "Components/CopyButton",
   component: CopyButton,
   args: { value: "srv_01JD8Z6K4M2Q", label: "Copy server ID" },
-} satisfies Meta<typeof CopyButton>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

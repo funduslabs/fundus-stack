@@ -1,15 +1,15 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { DialogDescription, DialogTitle, overlayClasses } from "./Dialog.tsx";
 import { IconButton } from "./IconButton.tsx";
 
-export const Sheet = DialogPrimitive.Root;
-export const SheetTrigger = DialogPrimitive.Trigger;
-export const SheetClose = DialogPrimitive.Close;
-export const SheetTitle = DialogTitle;
-export const SheetDescription = DialogDescription;
+export const Sheet: typeof DialogPrimitive.Root = DialogPrimitive.Root;
+export const SheetTrigger: typeof DialogPrimitive.Trigger = DialogPrimitive.Trigger;
+export const SheetClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
+export const SheetTitle: typeof DialogTitle = DialogTitle;
+export const SheetDescription: typeof DialogDescription = DialogDescription;
 
 const sides = {
   right:
@@ -34,7 +34,7 @@ export function SheetContent({
   className,
   children,
   ...props
-}: SheetContentProps) {
+}: SheetContentProps): JSX.Element {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClasses} />
@@ -58,15 +58,15 @@ export function SheetContent({
   );
 }
 
-export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
+export function SheetHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div className={cn("rule-b flex flex-col gap-1 px-6 py-5 pr-14", className)} {...props} />;
 }
 
-export function SheetBody({ className, ...props }: ComponentProps<"div">) {
+export function SheetBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div className={cn("min-h-0 flex-1 overflow-y-auto px-6 py-5", className)} {...props} />;
 }
 
-export function SheetFooter({ className, ...props }: ComponentProps<"div">) {
+export function SheetFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       className={cn("rule-t flex justify-end gap-2 bg-surface-sunken/60 px-6 py-4", className)}

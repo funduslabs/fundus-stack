@@ -1,5 +1,5 @@
 import { ListFilter, X } from "lucide-react";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { Button } from "./Button.tsx";
 import {
@@ -55,7 +55,11 @@ const defaultLabels: DataTableFilterLabels = {
  * values of one property match any of them. Presentational: the product
  * filters the rows.
  */
-export function DataTableFilter({ groups, labels: labelsProp, className }: DataTableFilterProps) {
+export function DataTableFilter({
+  groups,
+  labels: labelsProp,
+  className,
+}: DataTableFilterProps): JSX.Element {
   const labels = { ...defaultLabels, ...labelsProp };
   const active = groups.filter((group) => group.value.length > 0);
   const count = active.reduce((sum, group) => sum + group.value.length, 0);

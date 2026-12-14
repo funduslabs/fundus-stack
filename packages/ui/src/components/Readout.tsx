@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 const sizes = {
@@ -20,7 +20,15 @@ export interface ReadoutProps extends Omit<ComponentProps<"div">, "children"> {
  * A recessed display for a live number: requests per second, open sessions,
  * a countdown. Uses tabular monospace figures so values do not jump.
  */
-export function Readout({ label, value, unit, size = "md", indicator, className, ...props }: ReadoutProps) {
+export function Readout({
+  label,
+  value,
+  unit,
+  size = "md",
+  indicator,
+  className,
+  ...props
+}: ReadoutProps): JSX.Element {
   return (
     <div data-slot="readout" className={cn("flex min-w-0 flex-col gap-1.5", className)} {...props}>
       <span className="label-caps">{label}</span>

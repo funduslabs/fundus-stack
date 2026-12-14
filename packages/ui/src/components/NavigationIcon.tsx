@@ -37,6 +37,7 @@ import {
   Link,
   List,
   Lock,
+  type LucideIcon,
   type LucideProps,
   Mail,
   MessageSquare,
@@ -60,14 +61,73 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import type { ComponentType } from "react";
+import type { ComponentType, JSX } from "react";
 
 /**
  * The icon set of `@funduslabs/ui`: the names a product manifest may give
  * its navigation entries (`icon` in ADR G-0016 §6). Names are kebab-case
  * and stable; adding one is a minor change, removing one a major change.
  */
-export const navigationIcons = {
+export const navigationIcons: {
+  readonly activity: LucideIcon;
+  readonly "app-window": LucideIcon;
+  readonly archive: LucideIcon;
+  readonly bell: LucideIcon;
+  readonly book: LucideIcon;
+  readonly "book-open": LucideIcon;
+  readonly bot: LucideIcon;
+  readonly box: LucideIcon;
+  readonly briefcase: LucideIcon;
+  readonly bug: LucideIcon;
+  readonly building: LucideIcon;
+  readonly calendar: LucideIcon;
+  readonly "chart-bar": LucideIcon;
+  readonly "chart-line": LucideIcon;
+  readonly "chart-pie": LucideIcon;
+  readonly "circle-check": LucideIcon;
+  readonly "clipboard-list": LucideIcon;
+  readonly cloud: LucideIcon;
+  readonly code: LucideIcon;
+  readonly cpu: LucideIcon;
+  readonly database: LucideIcon;
+  readonly "file-text": LucideIcon;
+  readonly files: LucideIcon;
+  readonly flag: LucideIcon;
+  readonly folder: LucideIcon;
+  readonly gauge: LucideIcon;
+  readonly "git-branch": LucideIcon;
+  readonly globe: LucideIcon;
+  readonly history: LucideIcon;
+  readonly home: LucideIcon;
+  readonly inbox: LucideIcon;
+  readonly key: LucideIcon;
+  readonly layers: LucideIcon;
+  readonly "layout-dashboard": LucideIcon;
+  readonly link: LucideIcon;
+  readonly list: LucideIcon;
+  readonly lock: LucideIcon;
+  readonly mail: LucideIcon;
+  readonly "message-square": LucideIcon;
+  readonly network: LucideIcon;
+  readonly package: LucideIcon;
+  readonly plug: LucideIcon;
+  readonly puzzle: LucideIcon;
+  readonly "scroll-text": LucideIcon;
+  readonly search: LucideIcon;
+  readonly server: LucideIcon;
+  readonly settings: LucideIcon;
+  readonly shield: LucideIcon;
+  readonly "shield-check": LucideIcon;
+  readonly sparkles: LucideIcon;
+  readonly tag: LucideIcon;
+  readonly terminal: LucideIcon;
+  readonly user: LucideIcon;
+  readonly users: LucideIcon;
+  readonly webhook: LucideIcon;
+  readonly workflow: LucideIcon;
+  readonly wrench: LucideIcon;
+  readonly zap: LucideIcon;
+} = {
   activity: Activity,
   "app-window": AppWindow,
   archive: Archive,
@@ -145,7 +205,7 @@ export interface NavigationIconProps extends Omit<LucideProps, "ref"> {
  * An icon of the set by name, decorative (`aria-hidden`): the navigation
  * entry next to it carries the text.
  */
-export function NavigationIcon({ name, ...props }: NavigationIconProps) {
+export function NavigationIcon({ name, ...props }: NavigationIconProps): JSX.Element {
   const Icon = isNavigationIconName(name) ? navigationIcons[name] : Circle;
   return <Icon aria-hidden="true" data-icon={name} {...props} />;
 }

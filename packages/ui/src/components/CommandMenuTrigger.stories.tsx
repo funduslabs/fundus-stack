@@ -4,11 +4,11 @@ import { action } from "storybook/actions";
 import { CommandMenu } from "./CommandMenu.tsx";
 import { CommandMenuTrigger, useCommandMenuShortcut } from "./CommandMenuTrigger.tsx";
 
-const meta = {
+const meta: Meta<typeof CommandMenuTrigger> = {
   title: "Overlays/CommandMenuTrigger",
   component: CommandMenuTrigger,
   args: { label: "Search or run a command", onClick: action("click") },
-} satisfies Meta<typeof CommandMenuTrigger>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

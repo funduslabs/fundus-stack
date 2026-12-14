@@ -8,10 +8,10 @@ import {
   ContextMenuTrigger,
 } from "./ContextMenu.tsx";
 
-const meta = {
+const meta: Meta<typeof ContextMenu> = {
   title: "Overlays/ContextMenu",
   component: ContextMenu,
-} satisfies Meta<typeof ContextMenu>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

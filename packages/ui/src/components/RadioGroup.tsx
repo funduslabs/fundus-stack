@@ -1,12 +1,12 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
 import { cn } from "../lib/cn.ts";
 import { toggleKeyClasses } from "./Checkbox.tsx";
 
 export type RadioGroupProps = ComponentProps<typeof RadioGroupPrimitive.Root>;
 
 /** A set of mutually exclusive options. Wrap in a `Fieldset` for a visible group label. */
-export function RadioGroup({ className, orientation = "vertical", ...props }: RadioGroupProps) {
+export function RadioGroup({ className, orientation = "vertical", ...props }: RadioGroupProps): JSX.Element {
   return (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
@@ -25,7 +25,13 @@ export interface RadioGroupItemProps extends Omit<
   description?: ReactNode;
 }
 
-export function RadioGroupItem({ label, description, className, id, ...props }: RadioGroupItemProps) {
+export function RadioGroupItem({
+  label,
+  description,
+  className,
+  id,
+  ...props
+}: RadioGroupItemProps): JSX.Element {
   const generatedId = useId();
   const itemId = id ?? generatedId;
   const descriptionId = description ? `${itemId}-description` : undefined;

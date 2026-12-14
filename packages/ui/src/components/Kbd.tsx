@@ -1,8 +1,8 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 /** A single key, rendered as a small keycap. */
-export function Kbd({ className, ...props }: ComponentProps<"kbd">) {
+export function Kbd({ className, ...props }: ComponentProps<"kbd">): JSX.Element {
   return (
     <kbd
       data-slot="kbd"
@@ -22,7 +22,7 @@ export interface KbdShortcutProps extends Omit<ComponentProps<"kbd">, "children"
 }
 
 /** A key combination such as ⌘ K. */
-export function KbdShortcut({ keys, className, ...props }: KbdShortcutProps) {
+export function KbdShortcut({ keys, className, ...props }: KbdShortcutProps): JSX.Element {
   return (
     <kbd data-slot="kbd-shortcut" className={cn("inline-flex items-center gap-0.5", className)} {...props}>
       {keys.map((key) => (

@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlignCenter, AlignLeft, AlignRight, Archive, Bold, Italic, Underline } from "lucide-react";
 import { Toggle, ToggleGroup, ToggleGroupItem } from "./Toggle.tsx";
 
-const meta = {
+const meta: Meta<typeof Toggle> = {
   title: "Components/Toggle",
   component: Toggle,
-} satisfies Meta<typeof Toggle>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

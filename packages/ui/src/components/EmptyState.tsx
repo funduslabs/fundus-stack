@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title"> {
@@ -10,7 +10,14 @@ export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title"> {
 }
 
 /** What to show when there is nothing yet, or no results. */
-export function EmptyState({ icon, title, description, actions, className, ...props }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  actions,
+  className,
+  ...props
+}: EmptyStateProps): JSX.Element {
   return (
     <div
       data-slot="empty-state"

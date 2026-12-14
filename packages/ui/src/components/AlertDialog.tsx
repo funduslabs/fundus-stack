@@ -1,11 +1,11 @@
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { buttonVariants } from "./Button.tsx";
 import { overlayClasses } from "./Dialog.tsx";
 
-export const AlertDialog = AlertDialogPrimitive.Root;
-export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
+export const AlertDialog: typeof AlertDialogPrimitive.Root = AlertDialogPrimitive.Root;
+export const AlertDialogTrigger: typeof AlertDialogPrimitive.Trigger = AlertDialogPrimitive.Trigger;
 
 /**
  * A confirmation that interrupts the user, e.g. before deleting something.
@@ -14,7 +14,7 @@ export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 export function AlertDialogContent({
   className,
   ...props
-}: ComponentProps<typeof AlertDialogPrimitive.Content>) {
+}: ComponentProps<typeof AlertDialogPrimitive.Content>): JSX.Element {
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay className={overlayClasses} />
@@ -32,11 +32,14 @@ export function AlertDialogContent({
   );
 }
 
-export function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
+export function AlertDialogHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div className={cn("flex flex-col gap-1.5 px-6 pt-6 pb-2", className)} {...props} />;
 }
 
-export function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Title>) {
+export function AlertDialogTitle({
+  className,
+  ...props
+}: ComponentProps<typeof AlertDialogPrimitive.Title>): JSX.Element {
   return (
     <AlertDialogPrimitive.Title
       className={cn("text-lg font-display font-medium tracking-display text-fg", className)}
@@ -48,11 +51,11 @@ export function AlertDialogTitle({ className, ...props }: ComponentProps<typeof 
 export function AlertDialogDescription({
   className,
   ...props
-}: ComponentProps<typeof AlertDialogPrimitive.Description>) {
+}: ComponentProps<typeof AlertDialogPrimitive.Description>): JSX.Element {
   return <AlertDialogPrimitive.Description className={cn("text-base text-fg-muted", className)} {...props} />;
 }
 
-export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">) {
+export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       className={cn("flex flex-col-reverse gap-2 px-6 pt-4 pb-6 sm:flex-row sm:justify-end", className)}
@@ -65,14 +68,18 @@ export interface AlertDialogActionProps extends ComponentProps<typeof AlertDialo
   variant?: "primary" | "danger";
 }
 
-export function AlertDialogAction({ variant = "primary", className, ...props }: AlertDialogActionProps) {
+export function AlertDialogAction({
+  variant = "primary",
+  className,
+  ...props
+}: AlertDialogActionProps): JSX.Element {
   return <AlertDialogPrimitive.Action className={cn(buttonVariants({ variant }), className)} {...props} />;
 }
 
 export function AlertDialogCancel({
   className,
   ...props
-}: ComponentProps<typeof AlertDialogPrimitive.Cancel>) {
+}: ComponentProps<typeof AlertDialogPrimitive.Cancel>): JSX.Element {
   return (
     <AlertDialogPrimitive.Cancel
       className={cn(buttonVariants({ variant: "secondary" }), className)}

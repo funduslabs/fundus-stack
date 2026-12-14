@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, type JSX, type ReactNode, useEffect, useRef, useState } from "react";
 import { Alert } from "../components/Alert.tsx";
 import { Button } from "../components/Button.tsx";
 import { Checkbox } from "../components/Checkbox.tsx";
@@ -298,7 +298,7 @@ export function LoginScreen({
   methodIcons,
   footer,
   labels: labelOverrides,
-}: LoginScreenProps) {
+}: LoginScreenProps): JSX.Element {
   const labels = { ...en, ...labelOverrides };
   const body = useRef<HTMLDivElement>(null);
   const phase = step.kind === "mfa-enrollment" ? `${step.kind}:${Boolean(step.otpauthUri)}` : step.kind;

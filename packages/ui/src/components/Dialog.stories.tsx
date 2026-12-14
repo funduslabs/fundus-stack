@@ -15,10 +15,10 @@ import { Field } from "./Field.tsx";
 import { Input, Textarea } from "./Input.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select.tsx";
 
-const meta = {
+const meta: Meta<typeof Dialog> = {
   title: "Overlays/Dialog",
   component: Dialog,
-} satisfies Meta<typeof Dialog>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

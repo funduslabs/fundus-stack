@@ -1,5 +1,5 @@
 import { Separator as SeparatorPrimitive } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface SeparatorProps extends ComponentProps<typeof SeparatorPrimitive.Root> {
@@ -14,7 +14,7 @@ export function Separator({
   label,
   className,
   ...props
-}: SeparatorProps) {
+}: SeparatorProps): JSX.Element {
   if (label && orientation === "horizontal") {
     return (
       <div data-slot="separator" className={cn("flex items-center gap-3", className)}>

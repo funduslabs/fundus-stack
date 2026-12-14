@@ -18,8 +18,9 @@ import {
 } from "../../components/Table.tsx";
 import { Page, PageHeader, PageSection } from "../../layouts/Page.tsx";
 import { apiKeys } from "./data.ts";
+import type { JSX } from "react/jsx-runtime";
 
-export function SettingsPage() {
+export function SettingsPage(): JSX.Element {
   return (
     <Page>
       <PageHeader

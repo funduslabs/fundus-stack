@@ -29,13 +29,13 @@ import {
   SidebarStack,
 } from "./Sidebar.tsx";
 
-const meta = {
+const meta: Meta<typeof Sidebar> = {
   title: "Layouts/Sidebar",
   component: Sidebar,
   decorators: [
     (Story) => <div className="h-[36rem] w-60 rounded-xl border border-border bg-canvas">{Story()}</div>,
   ],
-} satisfies Meta<typeof Sidebar>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

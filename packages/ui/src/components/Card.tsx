@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface CardProps extends ComponentProps<"div"> {
@@ -9,7 +9,7 @@ export interface CardProps extends ComponentProps<"div"> {
 }
 
 /** A container that groups related content. */
-export function Card({ variant = "raised", notched = false, className, ...props }: CardProps) {
+export function Card({ variant = "raised", notched = false, className, ...props }: CardProps): JSX.Element {
   return (
     <div
       data-slot="card"
@@ -43,7 +43,7 @@ export function CardHeader({
   className,
   children,
   ...props
-}: CardHeaderProps) {
+}: CardHeaderProps): JSX.Element {
   return (
     <div
       data-slot="card-header"
@@ -62,7 +62,7 @@ export function CardHeader({
   );
 }
 
-export function CardContent({ className, ...props }: ComponentProps<"div">) {
+export function CardContent({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div data-slot="card-content" className={cn("px-5 py-2 last:pb-5", className)} {...props} />;
 }
 
@@ -78,7 +78,7 @@ export interface CardFooterProps extends ComponentProps<"div"> {
 }
 
 /** The bottom strip of a card, edge to edge: actions, or a notice about the card. */
-export function CardFooter({ tone = "neutral", className, ...props }: CardFooterProps) {
+export function CardFooter({ tone = "neutral", className, ...props }: CardFooterProps): JSX.Element {
   return (
     <div
       data-slot="card-footer"

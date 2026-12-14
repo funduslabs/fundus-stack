@@ -8,11 +8,11 @@ import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar, AppShellTopBarI
 import { Page, PageHeader } from "./Page.tsx";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem } from "./Sidebar.tsx";
 
-const meta = {
+const meta: Meta<typeof AppShell> = {
   title: "Layouts/AppShell",
   component: AppShell,
   parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof AppShell>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

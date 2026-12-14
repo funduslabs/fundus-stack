@@ -1,8 +1,13 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
+import type { ClassProp } from "class-variance-authority/types";
 
-const headingVariants = cva("font-display font-medium tracking-display text-fg text-balance", {
+const headingVariants: (
+  props?: {
+    size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | null | undefined;
+  } & ClassProp,
+) => string = cva("font-display font-medium tracking-display text-fg text-balance", {
   variants: {
     size: {
       sm: "text-md",
@@ -22,7 +27,7 @@ export interface HeadingProps extends ComponentProps<"h2">, VariantProps<typeof 
   level?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-export function Heading({ level = 2, size, className, ...props }: HeadingProps) {
+export function Heading({ level = 2, size, className, ...props }: HeadingProps): JSX.Element {
   const Tag = `h${level}` as const;
   return (
     <Tag
@@ -33,7 +38,13 @@ export function Heading({ level = 2, size, className, ...props }: HeadingProps) 
   );
 }
 
-const textVariants = cva("", {
+const textVariants: (
+  props?: {
+    size?: "xs" | "sm" | "base" | "md" | "lg" | null | undefined;
+    tone?: "default" | "muted" | "data" | "accent" | "success" | "warning" | "danger" | null | undefined;
+    weight?: "regular" | "medium" | "semibold" | null | undefined;
+  } & ClassProp,
+) => string = cva("", {
   variants: {
     size: {
       xs: "text-xs",
@@ -65,14 +76,14 @@ export interface TextProps extends ComponentProps<"p">, VariantProps<typeof text
 }
 
 /** Body text in the stack's type scale. */
-export function Text({ as = "p", size, tone, weight, className, ...props }: TextProps) {
+export function Text({ as = "p", size, tone, weight, className, ...props }: TextProps): JSX.Element {
   // All allowed tags share the HTMLElement props used here.
   const Tag = as as "p";
   return <Tag data-slot="text" className={cn(textVariants({ size, tone, weight }), className)} {...props} />;
 }
 
 /** Inline code, identifiers and IDs. */
-export function Code({ className, ...props }: ComponentProps<"code">) {
+export function Code({ className, ...props }: ComponentProps<"code">): JSX.Element {
   return (
     <code
       data-slot="code"

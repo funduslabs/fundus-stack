@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Card, CardContent, CardFooter, CardHeader } from "../../components/Card.tsx";
@@ -23,7 +23,7 @@ when:
 unless:
   approval.status: approved`;
 
-export function PoliciesPage() {
+export function PoliciesPage(): JSX.Element {
   const [selectedId, setSelectedId] = useState(policies[0]?.id ?? "");
   const [format, setFormat] = useState("cedar");
   const selected = policies.find((policy) => policy.id === selectedId) ?? policies[0];

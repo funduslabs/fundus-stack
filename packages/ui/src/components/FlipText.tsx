@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, type JSX, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface FlipTextProps extends Omit<ComponentProps<"span">, "children"> {
@@ -27,7 +27,13 @@ const flips = {
  * switcher's. Reduced motion swaps the content at once; assistive
  * technology reads only the current side.
  */
-export function FlipText({ value, children = value, order, className, ...props }: FlipTextProps) {
+export function FlipText({
+  value,
+  children = value,
+  order,
+  className,
+  ...props
+}: FlipTextProps): JSX.Element {
   const [leaving, setLeaving] = useState<{
     content: ReactNode;
     turn: number;

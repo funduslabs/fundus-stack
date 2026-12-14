@@ -12,10 +12,10 @@ import {
 } from "./AlertDialog.tsx";
 import { Button } from "./Button.tsx";
 
-const meta = {
+const meta: Meta<typeof AlertDialog> = {
   title: "Overlays/AlertDialog",
   component: AlertDialog,
-} satisfies Meta<typeof AlertDialog>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

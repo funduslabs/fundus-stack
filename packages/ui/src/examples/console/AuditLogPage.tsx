@@ -1,7 +1,7 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
 import { Bot, Download, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -59,7 +59,7 @@ const columns: DataTableColumn<AuditEvent>[] = [
   },
 ];
 
-export function AuditLogPage() {
+export function AuditLogPage(): JSX.Element {
   const [page, setPage] = useState(1);
   const [range, setRange] = useState("24h");
   return (

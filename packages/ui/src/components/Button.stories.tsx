@@ -3,7 +3,7 @@ import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { Button } from "./Button.tsx";
 import { Kbd } from "./Kbd.tsx";
 
-const meta = {
+const meta: Meta<typeof Button> = {
   title: "Components/Button",
   component: Button,
   args: { children: "Create policy" },
@@ -14,7 +14,7 @@ const meta = {
     },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
-} satisfies Meta<typeof Button>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -11,6 +11,7 @@ import { toast } from "../../lib/toast.ts";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
 import type { Navigate } from "./Console.tsx";
 import { approvals, hourlyCalls } from "./data.ts";
+import type { JSX } from "react/jsx-runtime";
 
 const stats = [
   {
@@ -79,7 +80,7 @@ function CallsChart() {
   );
 }
 
-export function OverviewPage({ navigate }: { navigate: Navigate }) {
+export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element {
   return (
     <Page>
       <PageHeader

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type JSX } from "react";
 import {
   CommandDialog,
   CommandGroup,
@@ -93,7 +93,7 @@ export function CommandMenu({
   onSearchChange,
   loading = false,
   labels: labelOverrides,
-}: CommandMenuProps) {
+}: CommandMenuProps): JSX.Element {
   const labels = { ...defaultLabels, ...labelOverrides };
   const [ownSearch, setOwnSearch] = useState("");
   const search = controlledSearch ?? ownSearch;

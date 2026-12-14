@@ -19,12 +19,12 @@ const people: ComboboxOption[] = [
   icon: <Avatar name={person.name} size="sm" />,
 }));
 
-const meta = {
+const meta: Meta<typeof Combobox> = {
   title: "Forms/Combobox",
   component: Combobox,
   decorators: [(Story) => <div className="w-72">{Story()}</div>],
   args: { options: people, value: null, onValueChange: () => {} },
-} satisfies Meta<typeof Combobox>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

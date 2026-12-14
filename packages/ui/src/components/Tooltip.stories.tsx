@@ -4,12 +4,12 @@ import { Button } from "./Button.tsx";
 import { IconButton } from "./IconButton.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
-const meta = {
+const meta: Meta<typeof Tooltip> = {
   title: "Overlays/Tooltip",
   component: Tooltip,
   args: { content: "Create server", children: <Button variant="primary">Hover me</Button> },
   argTypes: { side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] } },
-} satisfies Meta<typeof Tooltip>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

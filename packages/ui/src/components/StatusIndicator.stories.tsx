@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StatusIndicator } from "./StatusIndicator.tsx";
 
-const meta = {
+const meta: Meta<typeof StatusIndicator> = {
   title: "Data display/StatusIndicator",
   component: StatusIndicator,
   args: { tone: "success", live: true, children: "Connected" },
@@ -11,7 +11,7 @@ const meta = {
       options: ["neutral", "data", "accent", "success", "warning", "danger", "info"],
     },
   },
-} satisfies Meta<typeof StatusIndicator>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

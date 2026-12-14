@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface AuthLayoutProps extends Omit<ComponentProps<"main">, "title"> {
@@ -19,7 +19,7 @@ export function AuthLayout({
   className,
   children,
   ...props
-}: AuthLayoutProps) {
+}: AuthLayoutProps): JSX.Element {
   return (
     <main
       data-slot="auth-layout"

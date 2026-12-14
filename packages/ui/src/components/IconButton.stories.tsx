@@ -3,7 +3,7 @@ import { Bell, Ellipsis, Filter, Plus, Settings } from "lucide-react";
 import { IconButton } from "./IconButton.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
-const meta = {
+const meta: Meta<typeof IconButton> = {
   title: "Components/IconButton",
   component: IconButton,
   args: { label: "Settings", icon: <Settings /> },
@@ -11,7 +11,7 @@ const meta = {
     variant: { control: "inline-radio", options: ["primary", "secondary", "ghost", "danger"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
-} satisfies Meta<typeof IconButton>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

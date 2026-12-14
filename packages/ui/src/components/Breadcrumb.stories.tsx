@@ -8,10 +8,10 @@ import {
   BreadcrumbSeparator,
 } from "./Breadcrumb.tsx";
 
-const meta = {
+const meta: Meta<typeof Breadcrumb> = {
   title: "Navigation/Breadcrumb",
   component: Breadcrumb,
-} satisfies Meta<typeof Breadcrumb>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

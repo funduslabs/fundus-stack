@@ -1,10 +1,13 @@
 import { ChevronDown } from "lucide-react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 /** Collapsible sections. `type="single"` (one open) or `type="multiple"`. */
-export function Accordion({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Root>) {
+export function Accordion({
+  className,
+  ...props
+}: ComponentProps<typeof AccordionPrimitive.Root>): JSX.Element {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
@@ -14,7 +17,10 @@ export function Accordion({ className, ...props }: ComponentProps<typeof Accordi
   );
 }
 
-export function AccordionItem({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Item>) {
+export function AccordionItem({
+  className,
+  ...props
+}: ComponentProps<typeof AccordionPrimitive.Item>): JSX.Element {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
@@ -28,7 +34,7 @@ export function AccordionTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof AccordionPrimitive.Trigger>) {
+}: ComponentProps<typeof AccordionPrimitive.Trigger>): JSX.Element {
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
@@ -54,7 +60,7 @@ export function AccordionContent({
   className,
   children,
   ...props
-}: ComponentProps<typeof AccordionPrimitive.Content>) {
+}: ComponentProps<typeof AccordionPrimitive.Content>): JSX.Element {
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"

@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Field } from "./Field.tsx";
 import { Switch } from "./Switch.tsx";
 
-const meta = {
+const meta: Meta<typeof Switch> = {
   title: "Forms/Switch",
   component: Switch,
   args: { "aria-label": "Enabled" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md"] } },
-} satisfies Meta<typeof Switch>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

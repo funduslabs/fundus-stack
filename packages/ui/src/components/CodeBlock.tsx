@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { CopyButton } from "./CopyButton.tsx";
 
@@ -10,7 +10,13 @@ export interface CodeBlockProps extends Omit<ComponentProps<"pre">, "children"> 
 }
 
 /** Preformatted code or configuration, without syntax highlighting. */
-export function CodeBlock({ code, copyable = true, copyLabel, className, ...props }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  copyable = true,
+  copyLabel,
+  className,
+  ...props
+}: CodeBlockProps): JSX.Element {
   return (
     <div data-slot="code-block" className="group/code relative">
       <pre

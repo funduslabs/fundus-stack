@@ -1,8 +1,14 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
+import type { ClassProp } from "class-variance-authority/types";
 
-export const badgeVariants = cva(
+export const badgeVariants: (
+  props?: {
+    tone?: "success" | "neutral" | "data" | "accent" | "warning" | "danger" | "info" | null | undefined;
+    dot?: boolean | null | undefined;
+  } & ClassProp,
+) => string = cva(
   [
     // An outline tag with the brand's cut corner (ADR 0012); the right side leaves room for the cut.
     "notch inline-flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-border bg-surface pr-2 [--notch:0.375rem]",
@@ -76,7 +82,14 @@ export interface BadgeProps extends ComponentProps<"span">, VariantProps<typeof 
 }
 
 /** A compact label for status, counts or categories. */
-export function Badge({ tone, dot = false, animated = false, className, children, ...props }: BadgeProps) {
+export function Badge({
+  tone,
+  dot = false,
+  animated = false,
+  className,
+  children,
+  ...props
+}: BadgeProps): JSX.Element {
   const motion = animated ? dotMotion[tone ?? "neutral"] : undefined;
   return (
     <span data-slot="badge" className={cn(badgeVariants({ tone, dot }), className)} {...props}>

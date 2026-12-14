@@ -4,7 +4,7 @@ import { CopyButton } from "./CopyButton.tsx";
 import { DescriptionList } from "./DescriptionList.tsx";
 import { Code } from "./Typography.tsx";
 
-const meta = {
+const meta: Meta<typeof DescriptionList> = {
   title: "Data display/DescriptionList",
   component: DescriptionList,
   decorators: [(Story) => <div className="w-[28rem]">{Story()}</div>],
@@ -33,7 +33,7 @@ const meta = {
       { term: "Created", details: "12 Nov 2026" },
     ],
   },
-} satisfies Meta<typeof DescriptionList>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

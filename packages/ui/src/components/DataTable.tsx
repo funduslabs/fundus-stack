@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
+import { type JSX, type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import { Checkbox } from "./Checkbox.tsx";
 import { Skeleton } from "./Skeleton.tsx";
@@ -90,7 +90,7 @@ export interface DataTableToolbarProps {
  * on the right. It sticks to the top of the page and tells the table header,
  * through `--data-table-toolbar-height` on its parent, to stick below it.
  */
-export function DataTableToolbar({ children, search, className }: DataTableToolbarProps) {
+export function DataTableToolbar({ children, search, className }: DataTableToolbarProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const toolbar = ref.current;
@@ -140,7 +140,7 @@ export function DataTable<Row>({
   emptyState,
   labels: labelOverrides,
   className,
-}: DataTableProps<Row>) {
+}: DataTableProps<Row>): JSX.Element {
   const labels = { ...defaultLabels, ...labelOverrides };
   const selectable = selectedRowIds !== undefined;
   const rowIds = rows.map(getRowId);

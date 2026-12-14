@@ -1,14 +1,14 @@
 import { Check, ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 import { fieldBoxVariants } from "./Input.tsx";
 import { menuContentClasses, menuItemClasses, menuLabelClasses, menuSeparatorClasses } from "./menu.ts";
 
-export const Select = SelectPrimitive.Root;
-export const SelectGroup = SelectPrimitive.Group;
-export const SelectValue = SelectPrimitive.Value;
+export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
+export const SelectGroup: typeof SelectPrimitive.Group = SelectPrimitive.Group;
+export const SelectValue: typeof SelectPrimitive.Value = SelectPrimitive.Value;
 
 export interface SelectTriggerProps extends ComponentProps<typeof SelectPrimitive.Trigger> {
   size?: "sm" | "md" | "lg";
@@ -23,7 +23,7 @@ export function SelectTrigger({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: SelectTriggerProps) {
+}: SelectTriggerProps): JSX.Element {
   const {
     labelId: _labelId,
     required: _required,
@@ -62,7 +62,7 @@ export function SelectContent({
   position = "popper",
   sideOffset = 4,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Content>) {
+}: ComponentProps<typeof SelectPrimitive.Content>): JSX.Element {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -89,7 +89,11 @@ export function SelectContent({
   );
 }
 
-export function SelectItem({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Item>) {
+export function SelectItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Item>): JSX.Element {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -104,10 +108,16 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
   );
 }
 
-export function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
+export function SelectLabel({
+  className,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Label>): JSX.Element {
   return <SelectPrimitive.Label className={cn(menuLabelClasses, className)} {...props} />;
 }
 
-export function SelectSeparator({ className, ...props }: ComponentProps<typeof SelectPrimitive.Separator>) {
+export function SelectSeparator({
+  className,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Separator>): JSX.Element {
   return <SelectPrimitive.Separator className={cn(menuSeparatorClasses, className)} {...props} />;
 }

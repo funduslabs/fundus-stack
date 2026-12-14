@@ -11,11 +11,11 @@ import {
   SelectValue,
 } from "./Select.tsx";
 
-const meta = {
+const meta: Meta<typeof Select> = {
   title: "Forms/Select",
   component: Select,
   decorators: [(Story) => <div className="w-64">{Story()}</div>],
-} satisfies Meta<typeof Select>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

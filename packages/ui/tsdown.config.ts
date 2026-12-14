@@ -1,6 +1,6 @@
-import { defineConfig } from "tsdown";
+import { defineConfig, type UserConfig } from "tsdown";
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   entry: ["src/index.ts"],
   format: "esm",
   platform: "browser",
@@ -8,3 +8,4 @@ export default defineConfig({
   tsconfig: "tsconfig.build.json",
   dts: true,
 });
+export default config;

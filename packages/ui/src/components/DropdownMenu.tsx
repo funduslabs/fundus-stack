@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, type JSX, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import {
   menuContentClasses,
@@ -11,11 +11,11 @@ import {
   menuShortcutClasses,
 } from "./menu.ts";
 
-export const DropdownMenu = MenuPrimitive.Root;
-export const DropdownMenuTrigger = MenuPrimitive.Trigger;
-export const DropdownMenuGroup = MenuPrimitive.Group;
-export const DropdownMenuSub = MenuPrimitive.Sub;
-export const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
+export const DropdownMenu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
+export const DropdownMenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
+export const DropdownMenuGroup: typeof MenuPrimitive.Group = MenuPrimitive.Group;
+export const DropdownMenuSub: typeof MenuPrimitive.Sub = MenuPrimitive.Sub;
+export const DropdownMenuRadioGroup: typeof MenuPrimitive.RadioGroup = MenuPrimitive.RadioGroup;
 
 /**
  * The menu. Closed with the keyboard, it hands focus back to its trigger;
@@ -31,7 +31,7 @@ export function DropdownMenuContent({
   onKeyDown,
   onCloseAutoFocus,
   ...props
-}: ComponentProps<typeof MenuPrimitive.Content>) {
+}: ComponentProps<typeof MenuPrimitive.Content>): JSX.Element {
   const closedByPointer = useRef(false);
   return (
     <MenuPrimitive.Portal>
@@ -79,7 +79,7 @@ export function DropdownMenuItem({
   className,
   children,
   ...props
-}: DropdownMenuItemProps) {
+}: DropdownMenuItemProps): JSX.Element {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -96,7 +96,7 @@ export function DropdownMenuCheckboxItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof MenuPrimitive.CheckboxItem>) {
+}: ComponentProps<typeof MenuPrimitive.CheckboxItem>): JSX.Element {
   return (
     <MenuPrimitive.CheckboxItem className={cn(menuItemClasses, "pl-8", className)} {...props}>
       <MenuPrimitive.ItemIndicator className="absolute left-2 flex items-center">
@@ -111,7 +111,7 @@ export function DropdownMenuRadioItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof MenuPrimitive.RadioItem>) {
+}: ComponentProps<typeof MenuPrimitive.RadioItem>): JSX.Element {
   return (
     <MenuPrimitive.RadioItem className={cn(menuItemClasses, "pl-8", className)} {...props}>
       <MenuPrimitive.ItemIndicator className="absolute left-2 flex size-4 items-center justify-center">
@@ -122,14 +122,17 @@ export function DropdownMenuRadioItem({
   );
 }
 
-export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof MenuPrimitive.Label>) {
+export function DropdownMenuLabel({
+  className,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Label>): JSX.Element {
   return <MenuPrimitive.Label className={cn(menuLabelClasses, className)} {...props} />;
 }
 
 export function DropdownMenuSeparator({
   className,
   ...props
-}: ComponentProps<typeof MenuPrimitive.Separator>) {
+}: ComponentProps<typeof MenuPrimitive.Separator>): JSX.Element {
   return <MenuPrimitive.Separator className={cn(menuSeparatorClasses, className)} {...props} />;
 }
 
@@ -137,7 +140,7 @@ export function DropdownMenuSubTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof MenuPrimitive.SubTrigger>) {
+}: ComponentProps<typeof MenuPrimitive.SubTrigger>): JSX.Element {
   return (
     <MenuPrimitive.SubTrigger
       className={cn(menuItemClasses, "data-[state=open]:bg-hover", className)}
@@ -152,7 +155,7 @@ export function DropdownMenuSubTrigger({
 export function DropdownMenuSubContent({
   className,
   ...props
-}: ComponentProps<typeof MenuPrimitive.SubContent>) {
+}: ComponentProps<typeof MenuPrimitive.SubContent>): JSX.Element {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.SubContent className={cn(menuContentClasses, className)} {...props} />

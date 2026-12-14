@@ -3,12 +3,12 @@ import { useState } from "react";
 import { Field } from "./Field.tsx";
 import { Slider } from "./Slider.tsx";
 
-const meta = {
+const meta: Meta<typeof Slider> = {
   title: "Forms/Slider",
   component: Slider,
   decorators: [(Story) => <div className="w-72">{Story()}</div>],
   args: { defaultValue: [40], thumbLabels: ["Volume"] },
-} satisfies Meta<typeof Slider>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

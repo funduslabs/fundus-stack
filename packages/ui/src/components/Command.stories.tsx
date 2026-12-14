@@ -15,10 +15,10 @@ import {
 } from "./Command.tsx";
 import { Kbd, KbdShortcut } from "./Kbd.tsx";
 
-const meta = {
+const meta: Meta<typeof Command> = {
   title: "Overlays/Command",
   component: Command,
-} satisfies Meta<typeof Command>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

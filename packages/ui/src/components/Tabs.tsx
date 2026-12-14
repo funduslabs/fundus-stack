@@ -1,18 +1,18 @@
 import { Tabs as TabsPrimitive } from "radix-ui";
-import { type ComponentProps, createContext, useContext } from "react";
+import { type ComponentProps, createContext, type JSX, useContext } from "react";
 import { cn } from "../lib/cn.ts";
 
 type TabsVariant = "underline" | "segmented";
 const VariantContext = createContext<TabsVariant>("underline");
 
-export const Tabs = TabsPrimitive.Root;
+export const Tabs: typeof TabsPrimitive.Root = TabsPrimitive.Root;
 
 export interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List> {
   /** `underline` for page sections, `segmented` for compact switches inside panels. */
   variant?: TabsVariant;
 }
 
-export function TabsList({ variant = "underline", className, ...props }: TabsListProps) {
+export function TabsList({ variant = "underline", className, ...props }: TabsListProps): JSX.Element {
   return (
     <VariantContext.Provider value={variant}>
       <TabsPrimitive.List
@@ -30,7 +30,10 @@ export function TabsList({ variant = "underline", className, ...props }: TabsLis
   );
 }
 
-export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
+export function TabsTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.Trigger>): JSX.Element {
   const variant = useContext(VariantContext);
   return (
     <TabsPrimitive.Trigger
@@ -49,7 +52,10 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
   );
 }
 
-export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
+export function TabsContent({
+  className,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.Content>): JSX.Element {
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"

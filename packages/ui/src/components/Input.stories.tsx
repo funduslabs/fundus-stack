@@ -4,13 +4,13 @@ import { CopyButton } from "./CopyButton.tsx";
 import { Input, Textarea } from "./Input.tsx";
 import { Kbd } from "./Kbd.tsx";
 
-const meta = {
+const meta: Meta<typeof Input> = {
   title: "Forms/Input",
   component: Input,
   decorators: [(Story) => <div className="w-80">{Story()}</div>],
   args: { placeholder: "Search servers…", "aria-label": "Search servers" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
-} satisfies Meta<typeof Input>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

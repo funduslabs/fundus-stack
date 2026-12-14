@@ -1,5 +1,5 @@
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type JSX, type ReactNode, useContext } from "react";
 import { cn } from "../lib/cn.ts";
 import { KbdShortcut } from "./Kbd.tsx";
 
@@ -15,7 +15,7 @@ export interface TooltipProviderProps {
  * Place once near the root of the app so moving between tooltips is instant.
  * Tooltips also work without it.
  */
-export function TooltipProvider({ children, delayDuration = 400 }: TooltipProviderProps) {
+export function TooltipProvider({ children, delayDuration = 400 }: TooltipProviderProps): JSX.Element {
   return (
     <ProviderContext.Provider value={true}>
       <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={300}>
@@ -51,7 +51,7 @@ export function Tooltip({
   align = "center",
   className,
   ...rootProps
-}: TooltipProps) {
+}: TooltipProps): JSX.Element {
   const hasProvider = useContext(ProviderContext);
   const tooltip = (
     <TooltipPrimitive.Root {...rootProps}>

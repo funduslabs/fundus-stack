@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 /**
@@ -13,7 +13,7 @@ import { cn } from "../lib/cn.ts";
  * sticking and from drawing over the frame. On narrow screens the table
  * scrolls sideways instead, and the header does not stick.
  */
-export function Table({ className, ...props }: ComponentProps<"table">) {
+export function Table({ className, ...props }: ComponentProps<"table">): JSX.Element {
   return (
     <div
       data-slot="table-container"
@@ -35,7 +35,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
   );
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
+export function TableHeader({ className, ...props }: ComponentProps<"thead">): JSX.Element {
   return (
     <thead
       data-slot="table-header"
@@ -53,11 +53,11 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   );
 }
 
-export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
+export function TableBody({ className, ...props }: ComponentProps<"tbody">): JSX.Element {
   return <tbody data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
 }
 
-export function TableFooter({ className, ...props }: ComponentProps<"tfoot">) {
+export function TableFooter({ className, ...props }: ComponentProps<"tfoot">): JSX.Element {
   return (
     <tfoot
       data-slot="table-footer"
@@ -67,7 +67,7 @@ export function TableFooter({ className, ...props }: ComponentProps<"tfoot">) {
   );
 }
 
-export function TableRow({ className, ...props }: ComponentProps<"tr">) {
+export function TableRow({ className, ...props }: ComponentProps<"tr">): JSX.Element {
   return (
     <tr
       data-slot="table-row"
@@ -80,7 +80,7 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   );
 }
 
-export function TableHead({ className, ...props }: ComponentProps<"th">) {
+export function TableHead({ className, ...props }: ComponentProps<"th">): JSX.Element {
   return (
     <th
       data-slot="table-head"
@@ -94,7 +94,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   );
 }
 
-export function TableCell({ className, ...props }: ComponentProps<"td">) {
+export function TableCell({ className, ...props }: ComponentProps<"td">): JSX.Element {
   return (
     <td
       data-slot="table-cell"
@@ -104,7 +104,7 @@ export function TableCell({ className, ...props }: ComponentProps<"td">) {
   );
 }
 
-export function TableCaption({ className, ...props }: ComponentProps<"caption">) {
+export function TableCaption({ className, ...props }: ComponentProps<"caption">): JSX.Element {
   return (
     <caption data-slot="table-caption" className={cn("mt-3 text-sm text-fg-muted", className)} {...props} />
   );
@@ -121,7 +121,12 @@ export interface TableCellTextProps {
 }
 
 /** A cell's main text with a quieter line below, e.g. a name and its email address. */
-export function TableCellText({ title, description, truncate = false, className }: TableCellTextProps) {
+export function TableCellText({
+  title,
+  description,
+  truncate = false,
+  className,
+}: TableCellTextProps): JSX.Element {
   return (
     <div data-slot="table-cell-text" className={cn("flex min-w-0 flex-col items-start", className)}>
       <span className={cn("max-w-full leading-tight font-medium", truncate && "truncate")}>{title}</span>

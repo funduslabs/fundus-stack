@@ -15,7 +15,7 @@ import {
   Shield,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import {
@@ -64,7 +64,7 @@ import { ServerDetailPage } from "./ServerDetailPage.tsx";
 import { ServersPage } from "./ServersPage.tsx";
 import { SettingsPage } from "./SettingsPage.tsx";
 
-export type ConsolePage = "overview" | "servers" | "server" | "policies" | "audit" | "settings";
+type ConsolePage = "overview" | "servers" | "server" | "policies" | "audit" | "settings";
 
 export interface Navigate {
   (page: ConsolePage, serverId?: string): void;
@@ -151,7 +151,7 @@ export interface ConsoleProps {
 }
 
 /** A small, navigable admin console built only from @funduslabs/ui. */
-export function Console({ initialPage = "overview" }: ConsoleProps) {
+export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element {
   const [page, setPage] = useState<ConsolePage>(initialPage);
   const [serverId, setServerId] = useState(servers[0]?.id ?? "");
   const [paletteOpen, setPaletteOpen] = useState(false);

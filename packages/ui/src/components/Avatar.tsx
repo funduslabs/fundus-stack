@@ -1,9 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import { Children, type ComponentProps } from "react";
+import { Children, type ComponentProps, type JSX } from "react";
 import { cn } from "../lib/cn.ts";
+import type { ClassProp } from "class-variance-authority/types";
 
-const avatarVariants = cva(
+const avatarVariants: (
+  props?: {
+    size?: "lg" | "xs" | "sm" | "md" | "xl" | null | undefined;
+    shape?: "circle" | "square" | null | undefined;
+  } & ClassProp,
+) => string = cva(
   "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white bg-[#1b7250]",
   {
     variants: {
@@ -38,7 +44,7 @@ export interface AvatarProps
 }
 
 /** A picture of a user, team or service, falling back to initials on green. */
-export function Avatar({ name, src, size, shape, className, ...props }: AvatarProps) {
+export function Avatar({ name, src, size, shape, className, ...props }: AvatarProps): JSX.Element {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -61,7 +67,13 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
 }
 
 /** Overlapping avatars, e.g. the members of a team. */
-export function AvatarGroup({ max, size = "md", className, children, ...props }: AvatarGroupProps) {
+export function AvatarGroup({
+  max,
+  size = "md",
+  className,
+  children,
+  ...props
+}: AvatarGroupProps): JSX.Element {
   const items = Children.toArray(children);
   const visible = max === undefined ? items : items.slice(0, max);
   const hidden = items.length - visible.length;

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Link } from "./Link.tsx";
 
-const meta = {
+const meta: Meta<typeof Link> = {
   title: "Components/Link",
   component: Link,
   args: { href: "#policies", children: "View policies" },
   argTypes: { variant: { control: "inline-radio", options: ["default", "inline", "muted"] } },
-} satisfies Meta<typeof Link>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

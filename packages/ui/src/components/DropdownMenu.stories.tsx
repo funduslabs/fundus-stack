@@ -18,10 +18,10 @@ import {
 import { IconButton } from "./IconButton.tsx";
 import { Button } from "./Button.tsx";
 
-const meta = {
+const meta: Meta<typeof DropdownMenu> = {
   title: "Overlays/DropdownMenu",
   component: DropdownMenu,
-} satisfies Meta<typeof DropdownMenu>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Pagination } from "./Pagination.tsx";
 
-const meta = {
+const meta: Meta<typeof Pagination> = {
   title: "Navigation/Pagination",
   component: Pagination,
   args: { page: 1, pageCount: 12, onPageChange: () => {} },
-} satisfies Meta<typeof Pagination>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

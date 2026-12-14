@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Columns3, List, Rows3 } from "lucide-react";
 import { SegmentedControl, SegmentedControlItem } from "./SegmentedControl.tsx";
 
-const meta = {
+const meta: Meta<typeof SegmentedControl> = {
   title: "Forms/SegmentedControl",
   component: SegmentedControl,
   args: { "aria-label": "Time range", defaultValue: "7d" },
-} satisfies Meta<typeof SegmentedControl>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
