@@ -178,7 +178,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     return NOT_FOUND;
   };
 
-  /** One notebook of the caller's tenant, loaded with the tenant filter (ADR G-0011 §7.4.7). */
+  /** One notebook of the caller's tenant, loaded with the tenant filter. */
   const readNotebook = async (
     claims: PlatformJwtClaims & { readonly tenantId: string },
     id: string,

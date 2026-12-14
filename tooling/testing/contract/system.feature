@@ -1,9 +1,8 @@
 @contract
 Feature: Contract: health, version and trace context
-  Every service answers its health and version endpoints (ADR G-0013
-  §2.6) as its `/_openapi.json` documents them, and continues the W3C
+  Every service answers its health and version endpoints as its `/_openapi.json` documents them, and continues the W3C
   trace context of a request, which OpenTelemetry exports where it is
-  configured (ADR G-0011 §10).
+  configured.
 
   Background:
     Given the service is ready for the contract tests

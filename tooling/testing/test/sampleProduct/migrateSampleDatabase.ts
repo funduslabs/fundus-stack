@@ -6,7 +6,7 @@ const TENANT_POLICY = "tenant_id = nullif(current_setting('app.tenant_id', true)
 
 /**
  * Creates the sample product's schema `notes` as its owner role, the way
- * a product migrates (ADR G-0011 §7.4): tenant tables with composite keys
+ * a product migrates: tenant tables with composite keys
  * and forced row-level security, the outbox table of `outboxTableSql` of
  * `@funduslabs/events-server` (copied, as products copy it),
  * and the grants of the application role, which owns nothing.

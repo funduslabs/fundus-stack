@@ -25,7 +25,7 @@ const HEALTH = {
 
 /**
  * The OpenAPI document the sample product serves at `/_openapi.json`, as
- * Nitro serves a code-first service's (ADR G-0013 §1): every operation with
+ * Nitro serves a code-first service's: every operation with
  * `operationId`, tag, security and, when it changes state,
  * `x-fundus-events`.
  */

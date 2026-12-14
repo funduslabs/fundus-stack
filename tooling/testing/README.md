@@ -1,9 +1,7 @@
 # @funduslabs/testing
 
 The black-box test setup of a Fundus service
-(ADR G-0013 §3)
-and the contract test suite every service runs
-(ADR G-0011 §12).
+and the contract test suite every service runs.
 A development package: services use it in `test/`, never in `src/`.
 
 | Export                                                         | Purpose                                                                                                                                                                                                                                                         |
@@ -36,8 +34,7 @@ service's Cucumber.
 ## PostgreSQL
 
 `startPostgres({ database })` starts PostgreSQL on a tmpfs and creates the
-service's database with the two roles an operator creates for it (ADR
-G-0011 §7.4.3): the owner `<database>_owner`, which may create schemas in
+service's database with the two roles an operator creates for it: the owner `<database>_owner`, which may create schemas in
 the database and migrates, and the application role `<database>_app`, a
 plain login role without `BYPASSRLS` that the service serves with. The
 service creates its schema, migrates and grants the application role its
@@ -54,7 +51,7 @@ The tests that need Docker (`*.containers.test.ts`) run with
 
 ## API coverage gate
 
-The gate (ADR G-0013 §3.4) reads the contract from the service under test,
+The gate reads the contract from the service under test,
 never from its `src/`:
 
 1. Once the service runs, before the first request, the run calls
@@ -95,8 +92,7 @@ HTTP server on 127.0.0.1 with one issuer, `<url>/`, shared by all the
 organisations of a run: its URL
 is the product's `platformUrl`, and the product verifies with
 `createPlatformJwtVerifier`, whose `issuers.issuerOf` returns that issuer for every
-`tenantId`. Products must keep organisations apart by `tenantId`. It serves what a product uses
-(ADR G-0012):
+`tenantId`. Products must keep organisations apart by `tenantId`. It serves what a product uses:
 
 | Endpoint                                 | Behaviour                                                                                                                                                                                                                                                                                                          |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -185,8 +181,7 @@ given, must belong to the fake platform alone. The package's own feature
 
 ## Contract tests
 
-The suite of ADR G-0011 §12 that every service runs in CI (ADR G-0013
-§3.8, ADR 0020): Cucumber features in the package's `contract/` folder, the steps
+The suite that every service runs in CI: Cucumber features in the package's `contract/` folder, the steps
 behind them, and a gate after Cucumber. A service adds the features that
 apply to it to its Cucumber paths, registers the steps once and runs the
 gate after Cucumber:
@@ -234,7 +229,7 @@ host `hostOf` names). The operations come from the `/_openapi.json` the run
 saved (`saveOpenApiDocument`); the requests are recorded with
 `recordApiCall` like the service's own.
 
-**Two tenants** (ADR G-0011 §7.4.11). Which resources a tenant has and how
+**Two tenants**. Which resources a tenant has and how
 to create them only the service knows, so its own features create two
 tenants and send the requests across them, and end each probe with a step
 of the package:
@@ -252,7 +247,7 @@ operation that addresses a tenant's resource by path was never probed: by
 default every operation with a path parameter that requires credentials,
 or what `isTenantResourceOperation` says.
 
-**Outbox events** (ADR G-0011 §8.2). With the `outbox` option, a hook
+**Outbox events**. With the `outbox` option, a hook
 reads after every step which events the outbox received while the step
 ran and credits them to the operations that step called, whatever their
 status;

@@ -1,5 +1,5 @@
 Feature: The sample product keeps organizations apart
-  The two-tenant probes of the contract tests (ADR G-0011 §7.4.11) for the
+  The two-tenant probes of the contract tests for the
   sample product: a user of one organization reaches no notebook of
   another, and `checkContractCoverage` checks that every operation that
   addresses a notebook by path was probed.
