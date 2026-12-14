@@ -439,9 +439,6 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@funduslabs/build':
-        specifier: workspace:*
-        version: link:../../tooling/build
       '@funduslabs/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
@@ -451,6 +448,9 @@ importers:
       '@funduslabs/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      '@module-federation/rsbuild-plugin':
+        specifier: 'catalog:'
+        version: 2.9.5(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
       '@rsbuild/core':
         specifier: 'catalog:'
         version: 2.3.7(@module-federation/runtime-tools@2.9.5)
@@ -1122,6 +1122,9 @@ importers:
 
   tooling/build:
     dependencies:
+      '@funduslabs/module-sdk':
+        specifier: workspace:*
+        version: link:../../packages/module-sdk
       '@module-federation/rsbuild-plugin':
         specifier: 'catalog:'
         version: 2.9.5(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
@@ -1129,9 +1132,6 @@ importers:
         specifier: 'catalog:'
         version: 2.1.1(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))
     devDependencies:
-      '@funduslabs/module-sdk':
-        specifier: workspace:*
-        version: link:../../packages/module-sdk
       '@funduslabs/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1162,18 +1162,12 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
       react:
         specifier: 'catalog:'
         version: 19.3.1
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

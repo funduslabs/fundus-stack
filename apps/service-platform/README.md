@@ -221,7 +221,7 @@ images, later runs start in a few seconds.
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers        |
 | `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package       |
 | `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector      |
-| `test/fixtures/sample-remote/`  | The remote of `notes`, built with `@funduslabs/build` when the run starts                     |
+| `test/fixtures/sample-remote/`  | The `./routes` remote of `notes`, built with Module Federation when the run starts            |
 | `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session         |
 | `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate and contract coverage |
 | `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                         |
@@ -378,7 +378,11 @@ export default defineHandler({
     }),
     idempotency(),
     operationResponses({
-      "201": { contentType: jsonApiMediaType, schema: teamsDocumentSchema, headers: ["ETag"] },
+      "201": {
+        contentType: jsonApiMediaType,
+        schema: teamsDocumentSchema,
+        headers: ["ETag"],
+      },
     }),
   ],
   handler: async (event) => {
