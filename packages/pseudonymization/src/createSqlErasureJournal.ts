@@ -27,7 +27,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
           [entry.tenantId, entry.keyVersion, entry.lookup, entry.erasedAt],
         );
       }),
-    contains: ({ tenantId, lookupOf }) =>
+    contains: ({ tenantId, ...lookup }) =>
       inTenantTransaction(tenantId, async (sql) => {
         const versions = await sql.query(
           `select distinct key_version from ${erasure} where tenant_id = $1 order by key_version`,
@@ -36,7 +36,7 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
         for (const { key_version: version } of versions) {
           const rows = await sql.query(
             `select 1 from ${erasure} where tenant_id = $1 and key_version = $2 and lookup = $3`,
-            [tenantId, Number(version), await lookupOf(Number(version))],
+            [tenantId, Number(version), await lookup.lookupOf(Number(version))],
           );
           if (rows.length > 0) return true;
         }
