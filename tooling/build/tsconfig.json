@@ -1,5 +1,9 @@
 {
   "extends": "@funduslabs/tsconfig/library.json",
-  "compilerOptions": { "jsx": "react-jsx" },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "declaration": true,
+    "isolatedDeclarations": true
+  },
   "include": ["src", "test", "*.config.ts"]
 }

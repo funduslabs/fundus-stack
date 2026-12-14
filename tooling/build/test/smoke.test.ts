@@ -186,7 +186,8 @@ async function withHost(
     // jsdom has no fetch; the Module Federation runtime fetches mf-manifest.json with it,
     // and TanStack Router checks for Response objects and restores the scroll position.
     beforeParse(window) {
-      window.fetch = (input, init) => fetch(new URL(String(input), window.location.href), init);
+      window.fetch = (input, init) =>
+        fetch(new URL(input instanceof Request ? input.url : input.toString(), window.location.href), init);
       Object.assign(window, { Response, Request, Headers, scrollTo: () => {} });
     },
   });
