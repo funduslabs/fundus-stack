@@ -1,22 +1,31 @@
-export { loadConfig } from "./config.ts";
-export { FundusError, type FundusErrorCode, type FundusErrorOptions, isFundusError } from "./errors.ts";
-export {
-  type Actor,
-  type ActorDelegate,
-  actorSchema,
-  type EventAudience,
-  type EventEnvelope,
-  eventEnvelopeSchema,
-  type IdentifiedActor,
-  type SystemActor,
-} from "./events.ts";
-export { createId, idPrefix } from "./id.ts";
-export {
-  createLogger,
-  type LogEntry,
-  type LogFields,
-  type Logger,
-  type LoggerOptions,
-  type LogLevel,
-} from "./logger.ts";
-export { type Err, err, type Ok, ok, type Result } from "./result.ts";
+export { loadConfig } from "./config/loadConfig.ts";
+export { ERROR_CODES } from "./errors/ERROR_CODES.ts";
+export { FundusError } from "./errors/FundusError.ts";
+export type { Actor } from "./interfaces/Actor.ts";
+export type { ActorDelegate } from "./interfaces/ActorDelegate.ts";
+export type { EventAudience } from "./interfaces/EventAudience.ts";
+export type { EventEnvelope } from "./interfaces/EventEnvelope.ts";
+export type { FundusErrorCode } from "./interfaces/FundusErrorCode.ts";
+export type { FundusErrorOptions } from "./interfaces/FundusErrorOptions.ts";
+export type { IdentifiedActor } from "./interfaces/IdentifiedActor.ts";
+export type { IError } from "./interfaces/IError.ts";
+export type { IErrorCode } from "./interfaces/IErrorCode.ts";
+export type { IErrorSource } from "./interfaces/IErrorSource.ts";
+export type { IMemoized } from "./interfaces/IMemoized.ts";
+export type { IResult } from "./interfaces/IResult.ts";
+export type { LogEntry } from "./interfaces/LogEntry.ts";
+export type { LogFields } from "./interfaces/LogFields.ts";
+export type { Logger } from "./interfaces/Logger.ts";
+export type { LoggerOptions } from "./interfaces/LoggerOptions.ts";
+export type { LogLevel } from "./interfaces/LogLevel.ts";
+export type { SystemActor } from "./interfaces/SystemActor.ts";
+export { actorSchema } from "./schemas/actorSchema.ts";
+export { eventEnvelopeSchema } from "./schemas/eventEnvelopeSchema.ts";
+export { createId } from "./services/createId.ts";
+export { createLogger } from "./services/createLogger.ts";
+export { err } from "./services/err.ts";
+export { idPrefix } from "./services/idPrefix.ts";
+export { isErrorCode } from "./services/isErrorCode.ts";
+export { isFundusError } from "./services/isFundusError.ts";
+export { memoize } from "./services/memoize.ts";
+export { ok } from "./services/ok.ts";

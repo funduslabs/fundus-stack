@@ -32,10 +32,10 @@ const failing = () => {
 async function defectOf(module: unknown, slug?: string) {
   const registry = testRegistry(["a.use"]);
   const result = await register(registry, module, slug === undefined ? {} : { slug });
-  expect(result.ok).toBe(false);
+  expect(result.isOk).toBe(false);
   expect(registry.problems()).toHaveLength(1);
   expect(registry.resolve(platformNavigationItems)).toEqual([]);
-  return result.ok ? undefined : result.error;
+  return result.isOk ? undefined : result.error;
 }
 
 describe("the checks of the host (table Checks of the vault note Module federation)", () => {
@@ -45,7 +45,7 @@ describe("the checks of the host (table Checks of the vault note Module federati
       registry,
       defineModule({ slug: "notes", version: "1.0.0", platform: "^3.2", plugins: [navigation] }),
     );
-    expect(result.ok).toBe(true);
+    expect(result.isOk).toBe(true);
     expect(registry.problems()).toEqual([]);
     expect(registry.resolve(platformNavigationItems).map(({ meta }) => meta)).toEqual([item]);
   });
@@ -89,7 +89,7 @@ describe("the checks of the host (table Checks of the vault note Module federati
         testRegistry(),
         defineModule({ slug: "notes", version: "1.0.0", platform }),
       );
-      expect(result.ok).toBe(true);
+      expect(result.isOk).toBe(true);
     },
   );
 
@@ -149,7 +149,7 @@ describe("the checks of the host (table Checks of the vault note Module federati
           registry,
           defineModule({ slug: "notes", version: "1.0.0", platform: "^3", plugins: [later] }),
         )
-      ).ok,
+      ).isOk,
     ).toBe(true);
     expect(registry.resolve(platformNavigationItems)).toHaveLength(1);
     registry.setContext({
@@ -166,9 +166,9 @@ describe("the checks of the host (table Checks of the vault note Module federati
   it("module defective: a second module with the same slug", async () => {
     const registry = testRegistry();
     const module = defineModule({ slug: "notes", version: "1.0.0", platform: "^3", plugins: [navigation] });
-    expect((await register(registry, module)).ok).toBe(true);
+    expect((await register(registry, module)).isOk).toBe(true);
     const second = await register(registry, module, { position: 1 });
-    expect(second.ok ? undefined : second.error.reason).toBe(
+    expect(second.isOk ? undefined : second.error.reason).toBe(
       "the registration Module notes at position 1 is refused: the slug notes is already registered",
     );
     expect(registry.resolve(platformNavigationItems)).toHaveLength(1);

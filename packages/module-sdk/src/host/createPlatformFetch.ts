@@ -1,4 +1,4 @@
-import { FundusError, type FundusErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode, isErrorCode } from "@funduslabs/core";
 import type { PlatformFetch } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
@@ -9,7 +9,7 @@ import { createTraceparent } from "./createTraceparent.ts";
 const FORBIDDEN_HEADERS = ["authorization", "cookie", "proxy-authorization"] as const;
 
 /** Error codes for answers without an error document, by HTTP status. */
-const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
+const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   400: "bad_request",
   401: "unauthenticated",
   403: "forbidden",
@@ -105,11 +105,8 @@ async function toFundusError(response: Response, fallback: string): Promise<Fund
   const body = await readJson(response);
   const errors = readErrorObjects(body);
   const first = errors[0];
-  const code =
-    textOf(first?.["code"]) ??
-    textOf(bodyField(body, "code")) ??
-    CODE_BY_STATUS[response.status] ??
-    "internal";
+  const sent = first?.["code"] ?? bodyField(body, "code");
+  const code = isErrorCode(sent) ? sent : (CODE_BY_STATUS[response.status] ?? "internal");
   const message =
     textOf(first?.["detail"]) ??
     textOf(first?.["title"]) ??

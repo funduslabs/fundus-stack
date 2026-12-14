@@ -95,7 +95,7 @@ function entries(count: number, prefix: string) {
 /** The locations of the problems of a manifest that must be invalid. */
 function problemsOf(value: unknown): string[] {
   const result = validateManifest(value);
-  if (result.ok) throw new Error("expected an invalid manifest");
+  if (result.isOk) throw new Error("expected an invalid manifest");
   const problems = result.error.details?.["problems"] as string[];
   return problems.map((problem) => problem.split(": ")[0] ?? "");
 }
@@ -134,7 +134,7 @@ describe("manifestSchema", () => {
 
 describe("validateManifest", () => {
   it("returns the manifest with defaults", () => {
-    expect(validateManifest(full)).toEqual({ ok: true, value: full });
+    expect(validateManifest(full)).toEqual({ isOk: true, value: full });
   });
 
   it("lists every problem of the members with its location", () => {
@@ -151,8 +151,8 @@ describe("validateManifest", () => {
       oauthResources: ["mcp"],
     };
     const result = validateManifest(failing);
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
+    expect(result.isOk).toBe(false);
+    if (result.isOk) return;
     expect(result.error.code).toBe("invalid_manifest");
     expect(result.error.status).toBe(422);
     expect(problemsOf(failing)).toEqual([
@@ -208,7 +208,7 @@ describe("validateManifest", () => {
 
   it("allows at most 20 navigation entries, children included", () => {
     const navigation = [...entries(10, "a"), { ...entries(1, "p")[0], children: entries(9, "c") }];
-    expect(validateManifest({ ...minimal, navigation }).ok).toBe(true);
+    expect(validateManifest({ ...minimal, navigation }).isOk).toBe(true);
     expect(problemsOf({ ...minimal, navigation: [...navigation, ...entries(1, "z")] })).toEqual([
       "navigation",
     ]);
@@ -232,7 +232,7 @@ describe("validateManifest", () => {
       "commands.1.id",
     ]);
     const many = Array.from({ length: 21 }, (_value, index) => ({ ...command, id: `c${index}` }));
-    expect(validateManifest({ ...minimal, commands: many.slice(1) }).ok).toBe(true);
+    expect(validateManifest({ ...minimal, commands: many.slice(1) }).isOk).toBe(true);
     expect(problemsOf({ ...minimal, commands: many })).toEqual(["commands"]);
   });
 
@@ -301,7 +301,7 @@ describe("validateManifest", () => {
     expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: "/admin/", permission: "use" }] })).toEqual([
       "apiRoutes.0.pathPrefix",
     ]);
-    expect(validateManifest({ ...minimal, apiRoutes: [{ pathPrefix: "/", permission: "use" }] }).ok).toBe(
+    expect(validateManifest({ ...minimal, apiRoutes: [{ pathPrefix: "/", permission: "use" }] }).isOk).toBe(
       true,
     );
   });
@@ -315,7 +315,7 @@ describe("validateManifest", () => {
       "/mcp/v1:read",
       "/.hidden",
     ];
-    expect(validateManifest({ ...minimal, oauthResources: resources }).ok).toBe(true);
+    expect(validateManifest({ ...minimal, oauthResources: resources }).isOk).toBe(true);
   });
 
   it("rejects OAuth resources with braces outside a whole {parameter} segment", () => {
@@ -368,7 +368,7 @@ describe("the current format", () => {
   };
 
   it("accepts a manifest with only the current members", () => {
-    expect(validateManifest(current).ok).toBe(true);
+    expect(validateManifest(current).isOk).toBe(true);
   });
 
   it("refuses a notification of another product's event and a broken placeholder", () => {
@@ -388,13 +388,13 @@ describe("the current format", () => {
       permissions: permissions.map(({ title, ...permission }) => ({ ...permission, label: title })),
     };
     const result = validateManifest(earlier);
-    expect(result.ok && result.value).toMatchObject({ slug, permissions });
+    expect(result.isOk && result.value).toMatchObject({ slug, permissions });
   });
 
   it("refuses a member that is named both ways", () => {
-    expect(validateManifest({ ...current, id: "mcp-gateway" }).ok).toBe(false);
+    expect(validateManifest({ ...current, id: "mcp-gateway" }).isOk).toBe(false);
     const permission = { ...current.permissions[0], label: text("Approve") };
-    expect(validateManifest({ ...current, permissions: [permission] }).ok).toBe(false);
+    expect(validateManifest({ ...current, permissions: [permission] }).isOk).toBe(false);
   });
 });
 

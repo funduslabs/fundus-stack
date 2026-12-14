@@ -4,13 +4,20 @@ import {
   actorSchema,
   createId,
   createLogger,
+  ERROR_CODES,
+  err,
   eventEnvelopeSchema,
   FundusError,
+  type IError,
+  type IResult,
   idPrefix,
+  isErrorCode,
   isFundusError,
   type LogEntry,
   loadConfig,
-} from "./index.ts";
+  memoize,
+  ok,
+} from "../src/index.ts";
 
 function catchError(fn: () => unknown): unknown {
   try {
@@ -63,6 +70,65 @@ describe("loadConfig", () => {
     expect(error).toBeInstanceOf(FundusError);
     expect(error).toMatchObject({ code: "invalid_config" });
     expect(String((error as FundusError).message)).toMatch(/PORT[\s\S]*DATABASE_URL/);
+  });
+});
+
+describe("ok and err", () => {
+  it("return the value or the failure", () => {
+    const failure: IError = { code: "not_found", detail: "No such team." };
+    const found: IResult<number, IError> = ok(1);
+    const missing: IResult<number, IError> = err(failure);
+    expect(found).toEqual({ isOk: true, value: 1 });
+    expect(missing).toEqual({ isOk: false, error: failure });
+  });
+});
+
+describe("ERROR_CODES", () => {
+  it("answers every code with an error status and a title", () => {
+    for (const [code, { status, title }] of Object.entries(ERROR_CODES)) {
+      expect(code).toMatch(/^[a-z]+(_[a-z]+)*$/u);
+      expect(status).toBeGreaterThanOrEqual(400);
+      expect(status).toBeLessThan(600);
+      expect(title).not.toBe("");
+    }
+    expect(ERROR_CODES.rate_limited.status).toBe(429);
+  });
+
+  it("recognises only registered codes", () => {
+    expect(isErrorCode("last_owner")).toBe(true);
+    expect(isErrorCode("made_up")).toBe(false);
+    expect(isErrorCode("toString")).toBe(false);
+  });
+
+  it("does not compile an unknown code", () => {
+    // @ts-expect-error -- not in the registry
+    const failure: IError = { code: "made_up", detail: "Nope." };
+    // @ts-expect-error -- not in the registry
+    const thrown = new FundusError("made_up", "Nope.");
+    expect(failure.code).toBe("made_up");
+    expect(thrown.status).toBe(500);
+  });
+});
+
+describe("memoize", () => {
+  it("creates the value once, until it is reset", () => {
+    let calls = 0;
+    const useNumber = memoize(() => ++calls);
+    expect([useNumber(), useNumber()]).toEqual([1, 1]);
+    useNumber.reset();
+    expect(useNumber()).toBe(2);
+  });
+
+  it("stores nothing when creating throws, and stores undefined", () => {
+    let calls = 0;
+    const useNothing = memoize(() => {
+      if (++calls === 1) throw new Error("not yet");
+      return undefined;
+    });
+    expect(() => useNothing()).toThrow("not yet");
+    useNothing();
+    useNothing();
+    expect(calls).toBe(2);
   });
 });
 

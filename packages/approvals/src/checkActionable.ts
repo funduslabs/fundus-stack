@@ -1,4 +1,4 @@
-import type { Err } from "@funduslabs/core";
+import type { IResult } from "@funduslabs/core";
 import { failure } from "./failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";
@@ -10,7 +10,7 @@ import type { CheckActionableInput } from "./interfaces/CheckActionableInput.ts"
  * valid `now`, same tenant, still pending, not past its expiry. Returns the
  * failure, or `undefined` when the request is actionable.
  */
-export function checkActionable(input: CheckActionableInput): Err<ApprovalFailure> | undefined {
+export function checkActionable(input: CheckActionableInput): IResult<never, ApprovalFailure> | undefined {
   const { request, tenantId, now } = input;
   if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");
   if (tenantId !== request.tenantId) {

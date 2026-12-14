@@ -1,4 +1,4 @@
-import { err, FundusError, ok, type Result } from "@funduslabs/core";
+import { err, FundusError, ok, type IResult } from "@funduslabs/core";
 import type { FundusManifest } from "./interfaces/FundusManifest.ts";
 import { manifestMaxBytes } from "./manifestMaxBytes.ts";
 import { manifestSchema } from "./manifestSchema.ts";
@@ -11,7 +11,7 @@ import { manifestSchema } from "./manifestSchema.ts";
  * status 422) that lists every problem with its location in
  * `details.problems`. Never throws for a parsed JSON value.
  */
-export function validateManifest(value: unknown): Result<FundusManifest, FundusError> {
+export function validateManifest(value: unknown): IResult<FundusManifest, FundusError> {
   if (new TextEncoder().encode(JSON.stringify(value) ?? "").length > manifestMaxBytes) {
     return invalid([`the manifest is larger than ${manifestMaxBytes} bytes.`]);
   }
@@ -25,7 +25,7 @@ export function validateManifest(value: unknown): Result<FundusManifest, FundusE
 }
 
 /** The `invalid_manifest` error listing these problems. */
-function invalid(problems: string[]): Result<never, FundusError> {
+function invalid(problems: string[]): IResult<never, FundusError> {
   return err(
     new FundusError("invalid_manifest", `Invalid manifest:\n  - ${problems.join("\n  - ")}`, {
       status: 422,

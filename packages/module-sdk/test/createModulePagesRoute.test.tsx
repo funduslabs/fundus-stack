@@ -29,7 +29,7 @@ describe("createModulePagesRoute", () => {
     const pages = await Promise.all(registry.resolve(platformRoutes).map(({ load }) => load?.()));
     const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()();
     const route = createModulePagesRoute({ parentRoute: rootRoute, platform, pages });
-    if (!route.ok) throw route.error;
+    if (!route.isOk) throw route.error;
     const router = createRouter({
       routeTree: rootRoute.addChildren([route.value]),
       history: createMemoryHistory({ initialEntries: ["/mcp-gateway/approvals"] }),
@@ -52,12 +52,12 @@ describe("createModulePagesRoute", () => {
     ];
     for (const page of refused) {
       const route = createModulePagesRoute({ parentRoute, platform, pages: [page] });
-      expect(route.ok ? undefined : route.error.message).toMatch(
+      expect(route.isOk ? undefined : route.error.message).toMatch(
         /Every route of mcp-gateway must be a child/,
       );
     }
     const notAFunction = createModulePagesRoute({ parentRoute, platform, pages: [{ routes: [] }] });
-    expect(notAFunction.ok ? undefined : notAFunction.error.message).toBe(
+    expect(notAFunction.isOk ? undefined : notAFunction.error.message).toBe(
       "A plugin of platform.routes of mcp-gateway did not load a function.",
     );
     const throwing = createModulePagesRoute({
@@ -69,10 +69,10 @@ describe("createModulePagesRoute", () => {
         },
       ],
     });
-    expect(throwing.ok ? undefined : throwing.error.message).toBe(
+    expect(throwing.isOk ? undefined : throwing.error.message).toBe(
       "The routes of mcp-gateway could not be created: Error: no routes",
     );
     const notAList = createModulePagesRoute({ parentRoute, platform, pages: [() => ({}) as never] });
-    expect(notAList.ok ? undefined : notAList.error.message).toMatch(/are not a list/);
+    expect(notAList.isOk ? undefined : notAList.error.message).toMatch(/are not a list/);
   });
 });

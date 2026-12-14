@@ -3,9 +3,18 @@
 The foundation every Fundus package and product builds on. Framework-agnostic,
 runs in Node and the browser.
 
-- `FundusError`, `isFundusError`: one error type with stable codes
-  (`FundusErrorCode`, `FundusErrorOptions`) and HTTP status mapping
-- `Result`, `Ok`, `Err`, `ok`, `err`: explicit handling of expected failures
+- `IResult<TValue, TError>`, `ok(value)`, `err(error)`: how a function reports
+  a failure; `{ isOk: true, value }` or `{ isOk: false, error }`
+- `ERROR_CODES`, `IErrorCode`, `isErrorCode(value)`: the error code registry,
+  every `code` of an API error with its HTTP status and title
+- `IError`, `IErrorSource`: an error value (`code`, `detail`, `source`,
+  `cause`). The HTTP layer answers it with `ERROR_CODES[code].status` and
+  `title`; `cause` is only logged
+- `memoize(create)`, `IMemoized`: runs a function without parameters once;
+  `reset()` forgets the value in tests
+- `FundusError`, `isFundusError`, `FundusErrorCode`, `FundusErrorOptions`:
+  **deprecated**, the thrown error of code that does not return an `IResult`
+  yet
 - `createId(prefix)`, `idPrefix(id)`: prefixed, time-sortable IDs (`evt_01jh...`) and their prefix
 - `loadConfig(schema)`: validates environment config with zod, fails fast
 - `createLogger()`: structured JSON logging with child loggers (`Logger`,

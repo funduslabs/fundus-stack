@@ -1,3 +1,4 @@
+import type { IErrorCode } from "@funduslabs/core";
 import type { User } from "../../directory/index.ts";
 import type { Grant } from "./Grant.ts";
 import type { IssuedTokens } from "./IssuedTokens.ts";
@@ -7,7 +8,7 @@ import type { IssuedTokens } from "./IssuedTokens.ts";
  * thrown after the commit, so a revoked grant stays revoked.
  */
 export type TokenExchange =
-  | { readonly kind: "refused"; readonly error: string; readonly description: string }
+  | { readonly kind: "refused"; readonly error: IErrorCode; readonly description: string }
   | {
       readonly kind: "issued";
       readonly grant: Grant;

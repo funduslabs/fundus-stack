@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@funduslabs/core";
+import { err, ok, type IResult } from "@funduslabs/core";
 import type { IPlugin } from "../interfaces/IPlugin.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { IPlugin } from "../interfaces/IPlugin.ts";
  * @param plugin The plugin.
  * @returns The validated `meta` (the output of the schema), or why it does not fit.
  */
-export async function validateMeta(plugin: IPlugin): Promise<Result<unknown, string>> {
+export async function validateMeta(plugin: IPlugin): Promise<IResult<unknown, string>> {
   const { extensionPoint, meta } = plugin;
   if (extensionPoint.meta === undefined) return ok(meta);
   try {

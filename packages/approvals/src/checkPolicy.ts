@@ -1,4 +1,4 @@
-import type { Err } from "@funduslabs/core";
+import type { IResult } from "@funduslabs/core";
 import { failure } from "./failure.ts";
 import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
 import type { ApprovalPolicy } from "./interfaces/ApprovalPolicy.ts";
@@ -19,7 +19,7 @@ const REASON_RULES: readonly unknown[] = ["always", "rejection", "optional"] sat
  * may hold values this package does not know. Returns the `invalid_request`
  * failure, or `undefined` when the policy is valid.
  */
-export function checkPolicy(policy: ApprovalPolicy): Err<ApprovalFailure> | undefined {
+export function checkPolicy(policy: ApprovalPolicy): IResult<never, ApprovalFailure> | undefined {
   if (!SEPARATIONS.includes(policy.separation)) {
     return failure("invalid_request", "separation must be four_eyes or none.");
   }

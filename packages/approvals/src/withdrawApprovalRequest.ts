@@ -1,4 +1,4 @@
-import { ok, type Result } from "@funduslabs/core";
+import { ok, type IResult } from "@funduslabs/core";
 import { checkActionable } from "./checkActionable.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";
@@ -13,7 +13,7 @@ import type { WithdrawApprovalRequestInput } from "./interfaces/WithdrawApproval
  */
 export function withdrawApprovalRequest(
   input: WithdrawApprovalRequestInput,
-): Result<ApprovalChange, ApprovalFailure> {
+): IResult<ApprovalChange, ApprovalFailure> {
   const { request, tenantId } = input;
   const now = input.now ?? new Date();
   const notActionable = checkActionable({ request, tenantId, now });

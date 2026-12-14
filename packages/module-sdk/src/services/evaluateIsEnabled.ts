@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@funduslabs/core";
+import { err, ok, type IResult } from "@funduslabs/core";
 import type { IEnabledFlags } from "../interfaces/IEnabledFlags.ts";
 import type { IIsEnabledContext } from "../interfaces/IIsEnabledContext.ts";
 import type { IModule } from "../interfaces/IModule.ts";
@@ -12,7 +12,7 @@ import type { IModule } from "../interfaces/IModule.ts";
 export function evaluateIsEnabled(
   module: IModule,
   context: IIsEnabledContext,
-): Result<IEnabledFlags, string> {
+): IResult<IEnabledFlags, string> {
   try {
     const isEnabled = module.isEnabled === undefined || module.isEnabled(context) === true;
     const plugins = (module.plugins ?? []).map(

@@ -1,4 +1,4 @@
-import { err, FundusError, ok, type Result } from "@funduslabs/core";
+import { err, FundusError, ok, type IResult } from "@funduslabs/core";
 import { type AnyRoute, createRoute, Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ICreateModulePagesRouteArgs } from "../interfaces/ICreateModulePagesRouteArgs.ts";
@@ -21,7 +21,7 @@ export function createModulePagesRoute({
   parentRoute,
   platform,
   pages,
-}: ICreateModulePagesRouteArgs): Result<AnyRoute, FundusError> {
+}: ICreateModulePagesRouteArgs): IResult<AnyRoute, FundusError> {
   const { slug } = platform.product;
   const moduleRoute = createRoute({
     getParentRoute: () => parentRoute,
@@ -38,7 +38,7 @@ export function createModulePagesRoute({
   const children: AnyRoute[] = [];
   for (const createRoutes of pages) {
     const created = createRoutesOf(createRoutes, moduleRoute, slug);
-    if (!created.ok) return created;
+    if (!created.isOk) return created;
     const routes = created.value;
     if (!Array.isArray(routes))
       return err(new FundusError("invalid_config", `The routes of ${slug} are not a list.`));
@@ -56,7 +56,7 @@ export function createModulePagesRoute({
 }
 
 /** Calls a loaded page with the module route; an error if it is not a function or throws. */
-function createRoutesOf(page: unknown, moduleRoute: AnyRoute, slug: string): Result<unknown, FundusError> {
+function createRoutesOf(page: unknown, moduleRoute: AnyRoute, slug: string): IResult<unknown, FundusError> {
   if (typeof page !== "function") {
     return err(
       new FundusError("invalid_config", `A plugin of platform.routes of ${slug} did not load a function.`),

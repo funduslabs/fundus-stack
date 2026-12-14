@@ -1,4 +1,4 @@
-import type { Result } from "@funduslabs/core";
+import type { IResult } from "@funduslabs/core";
 import type { IRegistryState } from "../interfaces/IRegistryState.ts";
 
 /**
@@ -10,14 +10,14 @@ import type { IRegistryState } from "../interfaces/IRegistryState.ts";
  */
 export function applyOwnerChecks(
   state: IRegistryState,
-  results: ReadonlyMap<string, Result<unknown, string>>,
+  results: ReadonlyMap<string, IResult<unknown, string>>,
 ): IRegistryState {
   const modules = state.modules.map((module) => ({
     ...module,
     plugins: module.plugins.map((registered) => {
       const owner = results.get(registered.resolved.key);
       if (owner === undefined || registered.owner !== undefined) return registered;
-      const meta = owner.ok ? owner.value : registered.resolved.meta;
+      const meta = owner.isOk ? owner.value : registered.resolved.meta;
       return { ...registered, owner, resolved: Object.freeze({ ...registered.resolved, meta }) };
     }),
   }));

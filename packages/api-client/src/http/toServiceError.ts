@@ -1,9 +1,9 @@
-import { FundusError, type FundusErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode, isErrorCode } from "@funduslabs/core";
 import type { ErrorObject } from "../interfaces/ErrorObject.ts";
 import { readRetryAfter } from "./readRetryAfter.ts";
 
 /** Error codes for answers without a JSON:API error document, by HTTP status. */
-const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
+const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   400: "bad_request",
   401: "unauthenticated",
   403: "forbidden",
@@ -21,7 +21,7 @@ const CODE_BY_STATUS: Readonly<Record<number, FundusErrorCode>> = {
 export function toServiceError(service: string, response: Response, body: unknown): FundusError {
   const errors = readErrorObjects(body);
   const first = errors[0];
-  const code = typeof first?.code === "string" ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
+  const code = isErrorCode(first?.code) ? first.code : (CODE_BY_STATUS[response.status] ?? "internal");
   const message =
     textOf(first?.detail) ??
     textOf(first?.title) ??

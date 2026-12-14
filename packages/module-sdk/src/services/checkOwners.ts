@@ -1,4 +1,4 @@
-import type { Result } from "@funduslabs/core";
+import type { IResult } from "@funduslabs/core";
 import type { IRegistryState } from "../interfaces/IRegistryState.ts";
 import { checkAgainstOwner } from "./checkAgainstOwner.ts";
 import { definedExtensionPoints } from "./definedExtensionPoints.ts";
@@ -11,9 +11,9 @@ import { definedExtensionPoints } from "./definedExtensionPoints.ts";
  */
 export async function checkOwners(
   state: IRegistryState,
-): Promise<ReadonlyMap<string, Result<unknown, string>>> {
+): Promise<ReadonlyMap<string, IResult<unknown, string>>> {
   const defined = definedExtensionPoints(state);
-  const results = new Map<string, Result<unknown, string>>();
+  const results = new Map<string, IResult<unknown, string>>();
   for (const { plugin, owner, resolved } of state.modules.flatMap(({ plugins }) => plugins)) {
     const definition = defined.get(`${plugin.extensionPoint.id}@${plugin.extensionPoint.version}`);
     if (owner !== undefined || definition === undefined) continue;

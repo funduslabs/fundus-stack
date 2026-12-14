@@ -1,4 +1,4 @@
-import { ok, type Result } from "@funduslabs/core";
+import { ok, type IResult } from "@funduslabs/core";
 import { failure } from "./failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";
@@ -14,7 +14,7 @@ import type { ExpireApprovalRequestInput } from "./interfaces/ExpireApprovalRequ
  */
 export function expireApprovalRequest(
   input: ExpireApprovalRequestInput,
-): Result<ApprovalChange, ApprovalFailure> {
+): IResult<ApprovalChange, ApprovalFailure> {
   const { request, tenantId } = input;
   const now = input.now ?? new Date();
   if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");

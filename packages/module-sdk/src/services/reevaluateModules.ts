@@ -17,7 +17,7 @@ export function reevaluateModules(state: IRegistryState, context: IIsEnabledCont
   for (const registered of state.modules) {
     const flags = evaluateIsEnabled(registered.module, context);
     const { slug } = registered.module;
-    if (!flags.ok) {
+    if (!flags.isOk) {
       defective.push({
         kind: "module_defective",
         modules: [slug],

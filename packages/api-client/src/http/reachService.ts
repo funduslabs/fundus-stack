@@ -1,4 +1,4 @@
-import { FundusError, isFundusError } from "@funduslabs/core";
+import { FundusError, isErrorCode, isFundusError } from "@funduslabs/core";
 import type { FetchFunction } from "../interfaces/FetchFunction.ts";
 
 /**
@@ -20,7 +20,7 @@ export function reachService(
     } catch (error) {
       if (request.signal.aborted || isFundusError(error)) throw error;
       if (isForeignFundusError(error)) {
-        throw new FundusError(error.code, error.message, {
+        throw new FundusError(isErrorCode(error.code) ? error.code : "internal", error.message, {
           status: error.status,
           ...(error.details === undefined ? {} : { details: error.details }),
           cause: error,

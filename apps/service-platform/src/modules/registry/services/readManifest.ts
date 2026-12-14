@@ -56,7 +56,7 @@ export async function readManifest(
     return { status: "incompatible", reason: "the manifest is malformed JSON" };
   }
   const validated = validateManifest(body);
-  if (!validated.ok) {
+  if (!validated.isOk) {
     const problems = (validated.error.details?.["problems"] as string[] | undefined) ?? [];
     return {
       status: "incompatible",

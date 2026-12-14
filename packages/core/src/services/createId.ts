@@ -25,16 +25,14 @@ function encodeRandom(): string {
  * Creates a prefixed, time-sortable identifier such as `evt_01jh5x...`.
  * IDs sort lexicographically by creation time, which keeps audit trails and
  * event streams naturally ordered.
+ *
+ * @param prefix - 1 to 16 lowercase letters or digits, starting with a letter.
+ * @param now - The creation time in milliseconds.
+ * @returns The new identifier.
  */
 export function createId(prefix: string, now: number = Date.now()): string {
   if (!PREFIX_PATTERN.test(prefix)) {
     throw new TypeError(`Invalid id prefix "${prefix}": use 1-16 lowercase letters/digits`);
   }
   return `${prefix}_${encodeTime(now)}${encodeRandom()}`;
-}
-
-/** Reads the prefix of an id created by {@link createId}. */
-export function idPrefix(id: string): string | undefined {
-  const index = id.indexOf("_");
-  return index > 0 ? id.slice(0, index) : undefined;
 }

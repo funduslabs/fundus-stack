@@ -1,4 +1,4 @@
-import type { Result } from "@funduslabs/core";
+import type { IResult } from "@funduslabs/core";
 import { recordDecision } from "./recordDecision.ts";
 import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
 import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
@@ -12,6 +12,6 @@ import type { DecideApprovalRequestInput } from "./interfaces/DecideApprovalRequ
  */
 export function approveApprovalRequest(
   input: DecideApprovalRequestInput,
-): Result<ApprovalChange, ApprovalFailure> {
+): IResult<ApprovalChange, ApprovalFailure> {
   return recordDecision({ ...input, outcome: "approved" });
 }

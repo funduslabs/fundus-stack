@@ -1,4 +1,4 @@
-import { createId, ok, type Result } from "@funduslabs/core";
+import { createId, ok, type IResult } from "@funduslabs/core";
 import { checkPolicy } from "./checkPolicy.ts";
 import { failure } from "./failure.ts";
 import { isValidDate } from "./isValidDate.ts";
@@ -17,7 +17,7 @@ import type { CreateApprovalRequestInput } from "./interfaces/CreateApprovalRequ
  */
 export function createApprovalRequest(
   input: CreateApprovalRequestInput,
-): Result<ApprovalChange, ApprovalFailure> {
+): IResult<ApprovalChange, ApprovalFailure> {
   const { tenantId, subject, requester, policy, expiresAt } = input;
   const now = input.now ?? new Date();
   const reason = normalizeReason(input.reason);

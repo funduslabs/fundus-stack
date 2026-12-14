@@ -21,7 +21,7 @@ export function candidatesOf(
         .filter(
           ({ plugin, isEnabled, owner }) =>
             isEnabled &&
-            owner?.ok === true &&
+            owner?.isOk === true &&
             plugin.extensionPoint.id === extensionPoint.id &&
             plugin.extensionPoint.version === extensionPoint.version,
         )

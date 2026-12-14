@@ -46,7 +46,7 @@ const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "
  */
 export async function startFakePlatform(input: FakePlatformInput): Promise<FakePlatform> {
   const validated = validateManifest(input.manifest);
-  if (!validated.ok) throw validated.error;
+  if (!validated.isOk) throw validated.error;
   const manifest = validated.value;
   const namespace = namespaceOf(manifest.slug);
   const problem = schemaFragmentProblemOf({ namespace, fragment: manifest.schema });

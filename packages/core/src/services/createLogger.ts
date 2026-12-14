@@ -1,28 +1,8 @@
-export type LogLevel = "debug" | "info" | "warn" | "error";
-
-export type LogFields = Record<string, unknown>;
-
-export interface Logger {
-  debug(message: string, fields?: LogFields): void;
-  info(message: string, fields?: LogFields): void;
-  warn(message: string, fields?: LogFields): void;
-  error(message: string, fields?: LogFields): void;
-  /** Returns a logger that adds `fields` to every entry. */
-  child(fields: LogFields): Logger;
-}
-
-export interface LogEntry extends LogFields {
-  level: LogLevel;
-  time: string;
-  msg: string;
-}
-
-export interface LoggerOptions {
-  level?: LogLevel;
-  fields?: LogFields;
-  /** Where entries go. Defaults to one JSON line per entry on stdout/stderr. */
-  sink?: (entry: LogEntry) => void;
-}
+import type { LogEntry } from "../interfaces/LogEntry.ts";
+import type { LogFields } from "../interfaces/LogFields.ts";
+import type { Logger } from "../interfaces/Logger.ts";
+import type { LoggerOptions } from "../interfaces/LoggerOptions.ts";
+import type { LogLevel } from "../interfaces/LogLevel.ts";
 
 const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
@@ -32,7 +12,12 @@ const defaultSink = (entry: LogEntry): void => {
   else console.log(line);
 };
 
-/** Structured JSON logger. Every product logs the same shape. */
+/**
+ * Structured JSON logger. Every product logs the same shape.
+ *
+ * @param options - The minimum level, bound fields and the sink.
+ * @returns The logger.
+ */
 export function createLogger(options: LoggerOptions = {}): Logger {
   const minimum = RANK[options.level ?? "info"];
   const bound = options.fields ?? {};

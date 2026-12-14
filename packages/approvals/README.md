@@ -17,7 +17,7 @@ made before it calls this package.
 | Types                     | `ApprovalRequest`, `ApprovalPolicy`, `ApprovalDecision`, `ApprovalChange`, `ApprovalFailure`, inputs and unions         |
 
 Every state-changing function takes one input object, never changes the
-request it is given and returns a `Result` from `@funduslabs/core`: an `ApprovalChange`
+request it is given and returns an `IResult` from `@funduslabs/core`: an `ApprovalChange`
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
 `decision`), or an `ApprovalFailure` with a stable `code`. Actors are copied
 into the record, so later changes to the caller's objects do not change it.
@@ -76,7 +76,7 @@ await db.transaction(async (tx) => {
   if (!request) throw notFound();
   const result = approveApprovalRequest({ request, approver: actor, tenantId, reason });
   // tenant_mismatch → 404, input errors → 400, everything else → 409.
-  if (!result.ok) throw toHttpError(result.error);
+  if (!result.isOk) throw toHttpError(result.error);
   const change = result.value;
   await approvals.save(tx, change.request);
   await outbox.emitEvent(tx, {

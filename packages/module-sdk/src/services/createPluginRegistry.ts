@@ -39,7 +39,7 @@ export function createPluginRegistry(args: ICreatePluginRegistryArgs): IPluginRe
       const { slug, name, position, module } = registration;
       const checkedFor = context;
       const checked = await checkModule({ module, slug, platformVersion: args.platformVersion, context });
-      if (!checked.ok)
+      if (!checked.isOk)
         return err(
           refuse({
             kind: "module_defective",

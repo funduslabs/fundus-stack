@@ -1,4 +1,4 @@
-import { err, type Result } from "@funduslabs/core";
+import { err, type IResult } from "@funduslabs/core";
 import type { IExtensionPoint } from "../interfaces/IExtensionPoint.ts";
 import type { IPlugin } from "../interfaces/IPlugin.ts";
 import { validateMeta } from "./validateMeta.ts";
@@ -14,7 +14,7 @@ import { validateMeta } from "./validateMeta.ts";
 export async function checkAgainstOwner(
   plugin: IPlugin,
   owner: IExtensionPoint,
-): Promise<Result<unknown, string>> {
+): Promise<IResult<unknown, string>> {
   const { id, version, kind, isMultiple } = plugin.extensionPoint;
   if (kind !== owner.kind || isMultiple !== owner.isMultiple) {
     return err(

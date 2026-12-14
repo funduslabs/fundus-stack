@@ -1,4 +1,4 @@
-import type { Actor, IdentifiedActor } from "@funduslabs/core";
+import type { Actor, IdentifiedActor, IResult } from "@funduslabs/core";
 import { describe, expect, it } from "vitest";
 import {
   type ApprovalChange,
@@ -26,10 +26,8 @@ const fourEyes: ApprovalPolicy = {
 };
 
 /** Unwraps a successful result, failing the test otherwise. */
-function expectOk(
-  result: { ok: true; value: ApprovalChange } | { ok: false; error: ApprovalFailure },
-): ApprovalChange {
-  if (!result.ok) throw new Error(`expected success, got ${result.error.code}: ${result.error.message}`);
+function expectOk(result: IResult<ApprovalChange, ApprovalFailure>): ApprovalChange {
+  if (!result.isOk) throw new Error(`expected success, got ${result.error.code}: ${result.error.message}`);
   return result.value;
 }
 
@@ -117,7 +115,7 @@ describe("createApprovalRequest", () => {
       now: created,
       ...override,
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "invalid_request" } });
   });
 });
 
@@ -162,7 +160,7 @@ describe("approveApprovalRequest", () => {
       approver: { ...requester },
       tenantId: TENANT,
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "approver_is_requester" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "approver_is_requester" } });
   });
 
   it("compares principals by type and id", () => {
@@ -171,7 +169,7 @@ describe("approveApprovalRequest", () => {
       approver: { type: "user", id: requester.id },
       tenantId: TENANT,
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "approver_is_requester" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "approver_is_requester" } });
     const service = expectOk(
       approveApprovalRequest({
         request: pending(),
@@ -206,7 +204,7 @@ describe("approveApprovalRequest", () => {
     expect(first.request.decisions).toHaveLength(1);
 
     const again = approveApprovalRequest({ request: first.request, approver: alice, tenantId: TENANT });
-    expect(again).toMatchObject({ ok: false, error: { code: "already_decided" } });
+    expect(again).toMatchObject({ isOk: false, error: { code: "already_decided" } });
 
     const second = expectOk(
       approveApprovalRequest({ request: first.request, approver: bob, tenantId: TENANT }),
@@ -218,13 +216,13 @@ describe("approveApprovalRequest", () => {
   it("requires a reason when the policy says always", () => {
     const request = pending({ requiredApprovals: 1, separation: "four_eyes", decisionReason: "always" });
     expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "reason_required" },
     });
     expect(
       approveApprovalRequest({ request, approver: alice, tenantId: TENANT, reason: "  " }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "reason_required" },
     });
     expect(
@@ -241,7 +239,7 @@ describe("approveApprovalRequest", () => {
 
   it("refuses principals of another tenant", () => {
     const result = approveApprovalRequest({ request: pending(), approver: alice, tenantId: "ten_b" });
-    expect(result).toMatchObject({ ok: false, error: { code: "tenant_mismatch" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "tenant_mismatch" } });
   });
 
   it("refuses a request that is no longer pending", () => {
@@ -249,13 +247,13 @@ describe("approveApprovalRequest", () => {
       approveApprovalRequest({ request: pending(), approver: alice, tenantId: TENANT }),
     ).request;
     const result = approveApprovalRequest({ request: approved, approver: bob, tenantId: TENANT });
-    expect(result).toMatchObject({ ok: false, error: { code: "request_closed" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "request_closed" } });
   });
 
   it("refuses an expired request, also at the exact expiry time", () => {
     const request = pending(fourEyes, later);
     expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT, now: later })).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "request_expired" },
     });
     const before = new Date(later.getTime() - 1);
@@ -275,7 +273,7 @@ describe("stored requests", () => {
   ])("refuse decisions under %s", (_name, override) => {
     const request = { ...pending(), policy: { ...fourEyes, requiredApprovals: 2, ...override } };
     expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "invalid_request" },
     });
   });
@@ -293,7 +291,7 @@ describe("stored requests", () => {
     (expiresAt) => {
       const request = { ...pending(), expiresAt };
       expect(approveApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-        ok: false,
+        isOk: false,
         error: { code: "request_expired" },
       });
       expect(approvalStatusAt(request)).toBe("expired");
@@ -305,18 +303,18 @@ describe("stored requests", () => {
     expect(
       approveApprovalRequest({ request: pending(), approver: alice, tenantId: TENANT, now }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "invalid_request" },
     });
     expect(
       withdrawApprovalRequest({ request: pending(), actor: requester, tenantId: TENANT, now }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "invalid_request" },
     });
     expect(
       expireApprovalRequest({ request: pending(), actor: requester, tenantId: TENANT, now }),
-    ).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    ).toMatchObject({ isOk: false, error: { code: "invalid_request" } });
   });
 
   it("keep the recorded identities when the caller changes its actor objects", () => {
@@ -344,7 +342,7 @@ describe("stored requests", () => {
         approver: { type: "user", id: "usr_mutable" },
         tenantId: TENANT,
       }),
-    ).toMatchObject({ ok: false, error: { code: "approver_is_requester" } });
+    ).toMatchObject({ isOk: false, error: { code: "approver_is_requester" } });
   });
 });
 
@@ -373,7 +371,7 @@ describe("rejectApprovalRequest", () => {
   it("requires a reason when the policy says rejection", () => {
     const request = pending({ requiredApprovals: 1, separation: "four_eyes", decisionReason: "rejection" });
     expect(rejectApprovalRequest({ request, approver: alice, tenantId: TENANT })).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "reason_required" },
     });
   });
@@ -382,7 +380,7 @@ describe("rejectApprovalRequest", () => {
     expect(
       rejectApprovalRequest({ request: pending(), approver: requester, tenantId: TENANT }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "approver_is_requester" },
     });
   });
@@ -393,7 +391,7 @@ describe("rejectApprovalRequest", () => {
     expect(
       rejectApprovalRequest({ request: first.request, approver: alice, tenantId: TENANT }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "already_decided" },
     });
   });
@@ -401,7 +399,7 @@ describe("rejectApprovalRequest", () => {
   it("refuses an expired request", () => {
     const request = pending(fourEyes, later);
     const result = rejectApprovalRequest({ request, approver: alice, tenantId: TENANT, now: later });
-    expect(result).toMatchObject({ ok: false, error: { code: "request_expired" } });
+    expect(result).toMatchObject({ isOk: false, error: { code: "request_expired" } });
   });
 });
 
@@ -430,7 +428,7 @@ describe("withdrawApprovalRequest", () => {
       approveApprovalRequest({ request: pending(), approver: alice, tenantId: TENANT }),
     ).request;
     expect(withdrawApprovalRequest({ request: approved, actor: requester, tenantId: TENANT })).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "request_closed" },
     });
     expect(
@@ -440,11 +438,11 @@ describe("withdrawApprovalRequest", () => {
         tenantId: TENANT,
         now: later,
       }),
-    ).toMatchObject({ ok: false, error: { code: "request_expired" } });
+    ).toMatchObject({ isOk: false, error: { code: "request_expired" } });
     expect(
       withdrawApprovalRequest({ request: pending(), actor: requester, tenantId: "ten_b" }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "tenant_mismatch" },
     });
   });
@@ -479,13 +477,13 @@ describe("expireApprovalRequest", () => {
         now: created,
       }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "not_expired" },
     });
     expect(
       expireApprovalRequest({ tenantId: TENANT, request: pending(), actor: system, now: later }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "not_expired" },
     });
   });
@@ -498,7 +496,7 @@ describe("expireApprovalRequest", () => {
         actor: system,
         now: later,
       }),
-    ).toMatchObject({ ok: false, error: { code: "tenant_mismatch" } });
+    ).toMatchObject({ isOk: false, error: { code: "tenant_mismatch" } });
   });
 
   it("refuses a request that is no longer pending", () => {
@@ -513,7 +511,7 @@ describe("expireApprovalRequest", () => {
     expect(
       expireApprovalRequest({ tenantId: TENANT, request: withdrawn, actor: system, now: later }),
     ).toMatchObject({
-      ok: false,
+      isOk: false,
       error: { code: "request_closed" },
     });
   });

@@ -1,9 +1,13 @@
 import type { z } from "zod";
-import { FundusError } from "./errors.ts";
+import { FundusError } from "../errors/FundusError.ts";
 
 /**
  * Parses configuration (usually environment variables) against a zod schema
  * and fails fast with a readable list of every problem.
+ *
+ * @param schema - The zod schema of the configuration.
+ * @param source - The values to parse; the environment by default.
+ * @returns The parsed configuration.
  */
 export function loadConfig<TSchema extends z.ZodType>(
   schema: TSchema,

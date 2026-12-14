@@ -1,4 +1,4 @@
-import { ok, type Result } from "@funduslabs/core";
+import { ok, type IResult } from "@funduslabs/core";
 import { checkActionable } from "./checkActionable.ts";
 import { checkPolicy } from "./checkPolicy.ts";
 import { countApprovers } from "./countApprovers.ts";
@@ -19,7 +19,7 @@ import type { RecordDecisionInput } from "./interfaces/RecordDecisionInput.ts";
  * the change. A rejection closes the request at once; an approval closes it
  * when the policy's number of approvals is reached.
  */
-export function recordDecision(input: RecordDecisionInput): Result<ApprovalChange, ApprovalFailure> {
+export function recordDecision(input: RecordDecisionInput): IResult<ApprovalChange, ApprovalFailure> {
   const { request, approver, tenantId, outcome } = input;
   const now = input.now ?? new Date();
   const notActionable = checkActionable({ request, tenantId, now });

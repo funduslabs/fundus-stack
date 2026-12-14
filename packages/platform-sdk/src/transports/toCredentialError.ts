@@ -1,9 +1,9 @@
 import { readRetryAfter } from "@funduslabs/api-client";
-import { FundusError, type FundusErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode } from "@funduslabs/core";
 import { toPlatformError } from "../http/platformJsonApi.ts";
 
 /** `FundusError` codes of the OAuth errors of a client credentials grant. */
-const CODE_BY_OAUTH_ERROR: Readonly<Record<string, FundusErrorCode>> = {
+const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
   invalid_client: "unauthenticated",
   invalid_target: "forbidden",
   unauthorized_client: "forbidden",

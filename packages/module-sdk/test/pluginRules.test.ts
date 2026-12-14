@@ -83,7 +83,7 @@ describe("plugins and extension points", () => {
       }),
       { position: 1 },
     );
-    expect(result.ok).toBe(true);
+    expect(result.isOk).toBe(true);
     expect(registry.resolve(tabsV1)).toEqual([]);
     expect(registry.resolve(tabsV2).map(({ meta }) => meta)).toEqual([text("New")]);
     expect(registry.problems()).toEqual([
@@ -216,7 +216,7 @@ describe("plugins and extension points", () => {
       defineModule({ slug: "notes", version: "1.0.0", platform: "^3", plugins: [plugin] }),
     );
     registry.setContext({ ...USER, permissions: ["notes.use"] });
-    expect((await registering).ok).toBe(true);
+    expect((await registering).isOk).toBe(true);
     expect(registry.resolve(platformNavigationItems)).toHaveLength(1);
   });
 
@@ -264,7 +264,7 @@ describe("plugins and extension points", () => {
         plugins: [definePlugin(fakeRoutes, { load: () => Promise.resolve(() => null) })],
       }),
     );
-    expect(result.ok).toBe(true);
+    expect(result.isOk).toBe(true);
     expect(registry.resolve(platformRoutes)).toEqual([]);
     expect(registry.problems()).toEqual([
       {

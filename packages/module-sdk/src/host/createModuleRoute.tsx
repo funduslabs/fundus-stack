@@ -30,6 +30,6 @@ export function createModuleRoute({ parentRoute, routes, platform }: CreateModul
     );
   }
   const route = createModulePagesRoute({ parentRoute, platform, pages: [routes.createRoutes] });
-  if (!route.ok) throw route.error;
+  if (!route.isOk) throw route.error;
   return route.value;
 }

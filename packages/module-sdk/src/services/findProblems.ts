@@ -58,5 +58,5 @@ function ignoredReason({ plugin, owner }: IRegisteredPlugin, offered: IOffered):
   const versions = offered.get(id);
   if (versions === undefined) return undefined;
   if (!versions.has(version)) return `a plugin for version ${version} of ${id}, which is not offered`;
-  return owner?.ok === false ? owner.error : undefined;
+  return owner?.isOk === false ? owner.error : undefined;
 }

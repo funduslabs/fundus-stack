@@ -89,7 +89,7 @@ describe("the example configuration of the vault note Module SDK", () => {
         position,
         platform: createTestPlatform({ product: { slug: module.slug } }).platform,
       });
-      expect(result.ok).toBe(true);
+      expect(result.isOk).toBe(true);
     }
     expect(registry.problems()).toEqual([]);
     // The navigation item needs a permission the user does not have.

@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@funduslabs/core";
+import { err, ok, type IResult } from "@funduslabs/core";
 import type { ICheckedModule } from "../interfaces/ICheckedModule.ts";
 import type { ICheckModuleArgs } from "../interfaces/ICheckModuleArgs.ts";
 import type { IModule } from "../interfaces/IModule.ts";
@@ -21,7 +21,7 @@ export async function checkModule({
   slug,
   platformVersion,
   context,
-}: ICheckModuleArgs): Promise<Result<ICheckedModule, string>> {
+}: ICheckModuleArgs): Promise<IResult<ICheckedModule, string>> {
   if (!isValidModule(module)) return err(checkModuleFields(module) ?? "the module is not valid");
   if (module.slug !== slug) return err(`the slug ${module.slug} is not the registered slug ${slug}`);
   if (!satisfiesRange(platformVersion, module.platform)) {
@@ -32,11 +32,11 @@ export async function checkModule({
   const metas: unknown[] = [];
   for (const plugin of module.plugins ?? []) {
     const meta = await validateMeta(plugin);
-    if (!meta.ok) return err(meta.error);
+    if (!meta.isOk) return err(meta.error);
     metas.push(meta.value);
   }
   const flags = evaluateIsEnabled(module, context);
-  if (!flags.ok) return err(flags.error);
+  if (!flags.isOk) return err(flags.error);
   return ok({ module, metas, flags: flags.value });
 }
 

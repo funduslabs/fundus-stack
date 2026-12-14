@@ -8,7 +8,7 @@ it in its own build and tests.
 | Export                  | Purpose                                                                                                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `manifestSchema`        | zod schema of the manifest; unknown members are rejected, optional members get their defaults                                                                               |
-| `validateManifest`      | `Result` with the manifest and its defaults, or a `FundusError` `invalid_manifest` (422) listing `problems`                                                                 |
+| `validateManifest`      | `IResult` with the manifest and its defaults, or a `FundusError` `invalid_manifest` (422) listing `problems`                                                                |
 | `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                                                                              |
 | `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` or a fill's `targetVersion` (`1.x`, `^1.4`, `^0.3`)                                                                   |
 | `isNormalizedPath`      | Whether a path is absolute and in normalized form (ADR G-0016 §6.1.7); the platform's proxy uses it as well                                                                 |
