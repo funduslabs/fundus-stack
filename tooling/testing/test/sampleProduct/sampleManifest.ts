@@ -5,7 +5,30 @@ import type { FundusManifestInput } from "@funduslabs/manifest";
  * guarding `/admin`, and one SpiceDB definition (with a comment naming base
  * definitions, which the fake platform must not take for the product's).
  */
-export const sampleManifest = {
+export const sampleManifest: {
+  slug: string;
+  name: {
+    en: string;
+    de: string;
+  };
+  requiredPlatformVersion: string;
+  permissions: {
+    name: string;
+    title: {
+      en: string;
+      de: string;
+    };
+    description: {
+      en: string;
+      de: string;
+    };
+  }[];
+  schema: string;
+  apiRoutes: {
+    pathPrefix: string;
+    permission: string;
+  }[];
+} = {
   slug: "notes",
   name: { en: "Notes", de: "Notizen" },
   requiredPlatformVersion: "^0.1",
