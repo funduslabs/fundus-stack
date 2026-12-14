@@ -207,7 +207,13 @@ async function renderScreens(input: { path: string; permissions?: string[]; lang
           unavailable: [],
           i18n: createHostI18n(session.language),
           signOut: vi.fn<() => void>(),
-          fetch: (input, init) => platform.fetch(new Request(new URL(String(input), location.origin), init)),
+          fetch: (input, init) =>
+            platform.fetch(
+              new Request(
+                new URL(input instanceof Request ? input.url : input.toString(), location.origin),
+                init,
+              ),
+            ),
         }}
       >
         <QueryClientProvider client={queryClient}>

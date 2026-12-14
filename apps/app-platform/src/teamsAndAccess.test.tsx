@@ -48,7 +48,7 @@ interface Received {
 }
 
 /** A JSON:API answer. */
-const jsonApi = (data: unknown, status = 200, headers: HeadersInit = {}) =>
+const jsonApi = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { "content-type": "application/vnd.api+json", ...headers },

@@ -57,6 +57,11 @@ function searchTextOf(resource: Resource): string {
   return [name, displayName, email, clientName, url].filter((value) => typeof value === "string").join(" ");
 }
 
+/** An attribute as text: a string as it is, every other value as JSON. */
+function textOf(value: unknown): string {
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
 /**
  * Whether a resource passes the `filter[…]` of a list: `id` (a list),
  * `search`, a relationship by id (`parent=null`, `subscription`) or an
@@ -75,7 +80,7 @@ function matches(resource: Resource, query: URLSearchParams): boolean {
       const data = resource.relationships[name]?.data as { id?: string } | null | undefined;
       if (!values.includes(data?.id ?? "null")) return false;
     } else if (resource.attributes?.[name] !== undefined) {
-      if (!values.includes(String(resource.attributes[name]))) return false;
+      if (!values.includes(textOf(resource.attributes[name]))) return false;
     }
   }
   return true;
@@ -87,7 +92,7 @@ function sorted(resources: readonly Resource[], sort: string | null): Resource[]
   return resources.toSorted((a, b) => {
     for (const key of keys) {
       const field = key.replace(/^-/u, "");
-      const order = String(a.attributes?.[field] ?? "").localeCompare(String(b.attributes?.[field] ?? ""));
+      const order = textOf(a.attributes?.[field] ?? "").localeCompare(textOf(b.attributes?.[field] ?? ""));
       if (order !== 0) return key.startsWith("-") ? -order : order;
     }
     return 0;
@@ -300,7 +305,8 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   );
 
   const me = () => {
-    const found = users.find(persona.userId) ?? (fixtures.users[0] as Resource);
+    const found = users.find(persona.userId) ?? fixtures.users[0];
+    if (found === undefined) throw new Error("The fixtures hold no user.");
     return {
       ...found,
       attributes: { ...found.attributes, locale: persona.locale ?? found.attributes?.["locale"] },

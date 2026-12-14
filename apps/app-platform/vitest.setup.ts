@@ -15,9 +15,11 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub;
-Element.prototype.scrollIntoView ??= () => {};
-Element.prototype.hasPointerCapture ??= () => false;
-Element.prototype.releasePointerCapture ??= () => {};
+if (typeof Element.prototype.scrollIntoView !== "function") Element.prototype.scrollIntoView = () => {};
+if (typeof Element.prototype.hasPointerCapture !== "function")
+  Element.prototype.hasPointerCapture = () => false;
+if (typeof Element.prototype.releasePointerCapture !== "function")
+  Element.prototype.releasePointerCapture = () => {};
 window.scrollTo = () => {};
 window.matchMedia ??= (query: string) => ({
   matches: false,

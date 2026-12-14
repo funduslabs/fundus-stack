@@ -337,7 +337,8 @@ describe("reading the platform", () => {
       links: { next: null },
     },
   };
-  const fetch = async (input: string | URL | Request) => Response.json(answers[String(input)]);
+  const fetch = async (input: string | URL | Request) =>
+    Response.json(answers[input instanceof Request ? input.url : input.toString()]);
 
   it("reads the session without the email address", async () => {
     const read = await readSession(fetch, "en-US");
