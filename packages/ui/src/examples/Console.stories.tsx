@@ -6,11 +6,11 @@ import { Console } from "./console/Console.tsx";
  * sidebar or ⌘K; each story opens a different page. Use it to judge
  * typefaces, themes and density on realistic content.
  */
-const meta = {
+const meta: Meta<typeof Console> = {
   title: "Examples/Gateway console",
   component: Console,
   parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof Console>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

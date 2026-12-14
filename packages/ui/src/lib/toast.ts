@@ -35,7 +35,15 @@ function follow<TValue>(
  * Shows a toast and returns its id: `toast(title, options)`, or one of its
  * variants. The `Toaster` of the page renders it.
  */
-export const toast = Object.assign(show("default"), {
+export const toast: ((title: ReactNode, options?: IToastOptions) => string) & {
+  success: (title: ReactNode, options?: IToastOptions) => string;
+  error: (title: ReactNode, options?: IToastOptions) => string;
+  warning: (title: ReactNode, options?: IToastOptions) => string;
+  info: (title: ReactNode, options?: IToastOptions) => string;
+  loading: (title: ReactNode, options?: IToastOptions) => string;
+  promise: typeof follow;
+  dismiss: (id?: string) => void;
+} = Object.assign(show("default"), {
   success: showSuccess,
   error: showError,
   warning: show("warning"),

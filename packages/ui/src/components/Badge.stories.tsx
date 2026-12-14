@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "./Badge.tsx";
 
-const meta = {
+const meta: Meta<typeof Badge> = {
   title: "Components/Badge",
   component: Badge,
   args: { children: "Active", tone: "success", dot: true },
@@ -12,7 +12,7 @@ const meta = {
       options: ["neutral", "data", "accent", "success", "warning", "danger", "info"],
     },
   },
-} satisfies Meta<typeof Badge>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

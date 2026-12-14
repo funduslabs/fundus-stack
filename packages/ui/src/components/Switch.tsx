@@ -1,5 +1,5 @@
 import { Switch as SwitchPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 
@@ -17,7 +17,7 @@ export function Switch({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: SwitchProps) {
+}: SwitchProps): JSX.Element {
   const { labelId: _labelId, ...control } = useFieldControl({
     id,
     required,

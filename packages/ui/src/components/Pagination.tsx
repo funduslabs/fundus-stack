@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { buttonVariants } from "./Button.tsx";
 
@@ -53,7 +53,7 @@ export function Pagination({
   labels: labelOverrides,
   className,
   ...props
-}: PaginationProps) {
+}: PaginationProps): JSX.Element {
   const labels = { ...defaultLabels, ...labelOverrides };
   const ghost = buttonVariants({ variant: "ghost", size: "sm" });
   return (

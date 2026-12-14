@@ -15,10 +15,10 @@ import {
 } from "./Sheet.tsx";
 import { Code } from "./Typography.tsx";
 
-const meta = {
+const meta: Meta<typeof Sheet> = {
   title: "Overlays/Sheet",
   component: Sheet,
-} satisfies Meta<typeof Sheet>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

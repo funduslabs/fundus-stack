@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CodeBlock } from "./CodeBlock.tsx";
 
-const meta = {
+const meta: Meta<typeof CodeBlock> = {
   title: "Components/CodeBlock",
   component: CodeBlock,
   decorators: [(Story) => <div className="w-[28rem]">{Story()}</div>],
@@ -13,7 +13,7 @@ const meta = {
   "data": { "policyId": "pol_01JD8Z" }
 }`,
   },
-} satisfies Meta<typeof CodeBlock>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

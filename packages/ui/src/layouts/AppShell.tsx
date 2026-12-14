@@ -1,6 +1,6 @@
 import { PanelLeft, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { type ComponentProps, createContext, type ReactNode, useContext, useState } from "react";
+import { type ComponentProps, createContext, type JSX, type ReactNode, useContext, useState } from "react";
 import { overlayClasses } from "../components/Dialog.tsx";
 import { IconButton } from "../components/IconButton.tsx";
 import { cn } from "../lib/cn.ts";
@@ -70,7 +70,7 @@ export function AppShell({
   className,
   children,
   ...props
-}: AppShellProps) {
+}: AppShellProps): JSX.Element {
   const labels = { ...defaultLabels, ...labelOverrides };
   const hasSidebar = sidebar !== undefined && sidebar !== null && sidebar !== false;
   const [internalOpen, setInternalOpen] = useState(false);
@@ -140,7 +140,7 @@ export function AppShell({
 }
 
 /** The top bar of the content panel: title or breadcrumb on the left, actions on the right. */
-export function AppShellHeader({ className, children, ...props }: ComponentProps<"header">) {
+export function AppShellHeader({ className, children, ...props }: ComponentProps<"header">): JSX.Element {
   const shell = useContext(AppShellContext);
   return (
     <header
@@ -176,7 +176,13 @@ export interface AppShellTopBarProps extends Omit<ComponentProps<"header">, "chi
  * belongs to the app rather than to a page, with `center` centred in the
  * window whatever the sides hold. Flat: the canvas and a hairline below.
  */
-export function AppShellTopBar({ start, center, end, className, ...props }: AppShellTopBarProps) {
+export function AppShellTopBar({
+  start,
+  center,
+  end,
+  className,
+  ...props
+}: AppShellTopBarProps): JSX.Element {
   const shell = useContext(AppShellContext);
   return (
     <header
@@ -208,7 +214,7 @@ export function AppShellTopBar({ start, center, end, className, ...props }: AppS
 }
 
 /** The scrolling area of the content panel. */
-export function AppShellBody({ className, ...props }: ComponentProps<"div">) {
+export function AppShellBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="app-shell-body" className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />
   );
@@ -230,7 +236,7 @@ export function AppShellTopBarItem({
   className,
   children,
   ...props
-}: AppShellTopBarItemProps) {
+}: AppShellTopBarItemProps): JSX.Element {
   return (
     <button
       type="button"

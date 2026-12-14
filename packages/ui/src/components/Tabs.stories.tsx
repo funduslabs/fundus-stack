@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "./Badge.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs.tsx";
 
-const meta = {
+const meta: Meta<typeof Tabs> = {
   title: "Navigation/Tabs",
   component: Tabs,
   decorators: [(Story) => <div className="w-[32rem]">{Story()}</div>],
-} satisfies Meta<typeof Tabs>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

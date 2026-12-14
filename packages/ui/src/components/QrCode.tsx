@@ -1,4 +1,4 @@
-import { type ComponentProps, useMemo } from "react";
+import { type ComponentProps, type JSX, useMemo } from "react";
 import { encode } from "uqr";
 import { cn } from "../lib/cn.ts";
 
@@ -13,7 +13,7 @@ export interface QrCodeProps extends Omit<ComponentProps<"svg">, "children" | "v
  * A QR code as an inline SVG. Always dark on white with a quiet zone, so it
  * scans in dark mode too. Rendered from `value` only; nothing is stored.
  */
-export function QrCode({ value, label, className, ...props }: QrCodeProps) {
+export function QrCode({ value, label, className, ...props }: QrCodeProps): JSX.Element {
   const { size, path } = useMemo(() => {
     const qr = encode(value, { ecc: "M", border: 4 });
     let d = "";

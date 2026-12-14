@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Readout } from "./Readout.tsx";
 import { StatusIndicator } from "./StatusIndicator.tsx";
 
-const meta = {
+const meta: Meta<typeof Readout> = {
   title: "Data display/Readout",
   component: Readout,
   args: { label: "Requests / s", value: "312", unit: "req/s" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
-} satisfies Meta<typeof Readout>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

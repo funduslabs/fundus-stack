@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Fieldset } from "./Field.tsx";
 import { RadioGroup, RadioGroupItem } from "./RadioGroup.tsx";
 
-const meta = {
+const meta: Meta<typeof RadioGroup> = {
   title: "Forms/RadioGroup",
   component: RadioGroup,
   args: { defaultValue: "block", "aria-label": "Default decision" },
-} satisfies Meta<typeof RadioGroup>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

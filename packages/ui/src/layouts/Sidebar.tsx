@@ -3,6 +3,7 @@ import { Collapsible, Slot } from "radix-ui";
 import {
   type ComponentProps,
   createContext,
+  type JSX,
   type ReactNode,
   useContext,
   useId,
@@ -16,7 +17,7 @@ import { cn } from "../lib/cn.ts";
 const InListContext = createContext(false);
 
 /** Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face; its text cannot be selected. */
-export function Sidebar({ className, ...props }: ComponentProps<"div">) {
+export function Sidebar({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       data-slot="sidebar"
@@ -30,7 +31,7 @@ export function Sidebar({ className, ...props }: ComponentProps<"div">) {
 }
 
 /** Top of the sidebar, e.g. the product or workspace switcher. */
-export function SidebarHeader({ className, ...props }: ComponentProps<"div">) {
+export function SidebarHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="sidebar-header" className={cn("flex items-center gap-1 px-3", className)} {...props} />
   );
@@ -45,7 +46,7 @@ export function SidebarContent({
   "aria-label": ariaLabel = "Main",
   className,
   ...props
-}: SidebarContentProps) {
+}: SidebarContentProps): JSX.Element {
   return (
     <nav
       data-slot="sidebar-content"
@@ -74,7 +75,7 @@ const stackAnimations = {
  * moves a little to the left; when it shrinks, the other way round. Reduced
  * motion swaps the content at once.
  */
-export function SidebarStack({ level, children }: SidebarStackProps) {
+export function SidebarStack({ level, children }: SidebarStackProps): JSX.Element {
   const [leaving, setLeaving] = useState<{ level: number; content: ReactNode; direction: "push" | "pop" }>();
   const shown = useRef({ level, children });
   // Before the browser paints the new level: the old one, as last shown, slides out.
@@ -119,7 +120,7 @@ export function SidebarStack({ level, children }: SidebarStackProps) {
 }
 
 /** Bottom of the sidebar, e.g. the user menu or help links. */
-export function SidebarFooter({ className, ...props }: ComponentProps<"div">) {
+export function SidebarFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="sidebar-footer" className={cn("flex flex-col gap-0.5 px-3", className)} {...props} />
   );
@@ -143,7 +144,7 @@ export function SidebarGroup({
   className,
   children,
   ...props
-}: SidebarGroupProps) {
+}: SidebarGroupProps): JSX.Element {
   const labelId = useId();
   const labelledBy = label ? labelId : undefined;
   const list = (
@@ -215,7 +216,7 @@ export function SidebarItem({
   children,
   href,
   ...props
-}: SidebarItemProps) {
+}: SidebarItemProps): JSX.Element {
   const inList = useContext(InListContext);
   const Wrapper = inList ? "li" : "div";
   const classes = cn(

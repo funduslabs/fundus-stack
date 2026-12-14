@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface DescriptionListItem {
@@ -20,7 +20,7 @@ export function DescriptionList({
   orientation = "horizontal",
   className,
   ...props
-}: DescriptionListProps) {
+}: DescriptionListProps): JSX.Element {
   return (
     <dl
       data-slot="description-list"

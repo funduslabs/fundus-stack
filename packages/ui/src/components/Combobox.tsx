@@ -1,6 +1,6 @@
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { type ReactNode, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import { cn } from "../lib/cn.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 import { useFieldControl } from "./Field.tsx";
@@ -47,7 +47,7 @@ export function Combobox({
   id,
   "aria-label": ariaLabel,
   className,
-}: ComboboxProps) {
+}: ComboboxProps): JSX.Element {
   const [open, setOpen] = useState(false);
   const { labelId, required: _required, ...control } = useFieldControl({ id, disabled });
   const selected = options.find((option) => option.value === value);

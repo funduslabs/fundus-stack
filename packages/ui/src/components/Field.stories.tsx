@@ -4,12 +4,12 @@ import { Field, Fieldset } from "./Field.tsx";
 import { Input, Textarea } from "./Input.tsx";
 import { Switch } from "./Switch.tsx";
 
-const meta = {
+const meta: Meta<typeof Field> = {
   title: "Forms/Field",
   component: Field,
   decorators: [(Story) => <div className="w-80">{Story()}</div>],
   args: { label: "Server name", children: <Input placeholder="production-github" /> },
-} satisfies Meta<typeof Field>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

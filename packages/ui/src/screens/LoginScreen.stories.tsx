@@ -31,7 +31,7 @@ const recoveryCodes = [
   "F6YBW-R3MXJ",
 ];
 
-const meta = {
+const meta: Meta<typeof LoginScreen> = {
   title: "Screens/LoginScreen",
   component: LoginScreen,
   parameters: { layout: "fullscreen" },
@@ -50,7 +50,7 @@ const meta = {
       </>
     ),
   },
-} satisfies Meta<typeof LoginScreen>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

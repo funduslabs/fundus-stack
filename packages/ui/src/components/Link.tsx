@@ -1,5 +1,5 @@
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface LinkProps extends ComponentProps<"a"> {
@@ -10,7 +10,7 @@ export interface LinkProps extends ComponentProps<"a"> {
 }
 
 /** A text link. Wrap your router's link component with `asChild`. */
-export function Link({ asChild = false, variant = "default", className, ...props }: LinkProps) {
+export function Link({ asChild = false, variant = "default", className, ...props }: LinkProps): JSX.Element {
   const Component = asChild ? Slot.Root : "a";
   return (
     <Component

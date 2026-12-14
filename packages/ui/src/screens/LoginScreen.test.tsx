@@ -152,7 +152,9 @@ describe("LoginScreen: email code", () => {
     const target = "2026-12-02T10:00:00.500Z";
     render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(target)} />);
     vi.setSystemTime(new Date("2026-12-02T10:00:02Z"));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", false);
   });
 
@@ -160,7 +162,10 @@ describe("LoginScreen: email code", () => {
     vi.useFakeTimers({ now: new Date("2026-12-02T10:00:00Z") });
     render(<LoginScreen productName="Fundus" methods={methods} step={codeStep("2026-12-02T10:00:03Z")} />);
     expect(screen.getByRole("button", { name: "Send a new code in 3 s" })).toHaveProperty("disabled", true);
-    for (let second = 0; second < 3; second++) act(() => vi.advanceTimersByTime(1000));
+    for (let second = 0; second < 3; second++)
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
     expect(screen.getByRole("button", { name: "Send a new code" })).toHaveProperty("disabled", false);
     expect(screen.getByText("You can send a new code now.")).toBeTruthy();
   });

@@ -1,12 +1,12 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
-export const Dialog = DialogPrimitive.Root;
-export const DialogTrigger = DialogPrimitive.Trigger;
-export const DialogClose = DialogPrimitive.Close;
+export const Dialog: typeof DialogPrimitive.Root = DialogPrimitive.Root;
+export const DialogTrigger: typeof DialogPrimitive.Trigger = DialogPrimitive.Trigger;
+export const DialogClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
 
 export const overlayClasses =
   "fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
@@ -36,7 +36,7 @@ export function DialogContent({
   className,
   children,
   ...props
-}: DialogContentProps) {
+}: DialogContentProps): JSX.Element {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClasses} />
@@ -62,7 +62,7 @@ export function DialogContent({
   );
 }
 
-export function DialogHeader({ className, ...props }: ComponentProps<"div">) {
+export function DialogHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       data-slot="dialog-header"
@@ -72,7 +72,10 @@ export function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+export function DialogTitle({
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Title>): JSX.Element {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -85,7 +88,7 @@ export function DialogTitle({ className, ...props }: ComponentProps<typeof Dialo
 export function DialogDescription({
   className,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Description>) {
+}: ComponentProps<typeof DialogPrimitive.Description>): JSX.Element {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
@@ -96,7 +99,7 @@ export function DialogDescription({
 }
 
 /** Scrollable main area of a dialog. */
-export function DialogBody({ className, ...props }: ComponentProps<"div">) {
+export function DialogBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       data-slot="dialog-body"
@@ -106,7 +109,7 @@ export function DialogBody({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
+export function DialogFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       data-slot="dialog-footer"

@@ -1,5 +1,5 @@
 import { Progress as ProgressPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 const tones = {
@@ -23,7 +23,7 @@ export function Progress({
   size = "md",
   className,
   ...props
-}: ProgressProps) {
+}: ProgressProps): JSX.Element {
   const percent = value == null ? null : Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <ProgressPrimitive.Root

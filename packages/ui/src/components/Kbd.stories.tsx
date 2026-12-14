@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Kbd, KbdShortcut } from "./Kbd.tsx";
 
-const meta = {
+const meta: Meta<typeof Kbd> = {
   title: "Components/Kbd",
   component: Kbd,
   args: { children: "Esc" },
-} satisfies Meta<typeof Kbd>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

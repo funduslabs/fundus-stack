@@ -1,5 +1,5 @@
 import { Slot } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { type ButtonProps, buttonVariants } from "./Button.tsx";
 import { Spinner } from "./Spinner.tsx";
@@ -26,7 +26,7 @@ export function IconButton({
   className,
   type,
   ...props
-}: IconButtonProps) {
+}: IconButtonProps): JSX.Element {
   const classes = cn(buttonVariants({ variant, size, iconOnly: true }), className);
   if (asChild) {
     return (

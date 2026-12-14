@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NavigationIcon, navigationIcons } from "./NavigationIcon.tsx";
 
-const meta = {
+const meta: Meta<typeof NavigationIcon> = {
   title: "Components/NavigationIcon",
   component: NavigationIcon,
   args: { name: "server", className: "size-5" },
   argTypes: { name: { control: "select", options: Object.keys(navigationIcons) } },
-} satisfies Meta<typeof NavigationIcon>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

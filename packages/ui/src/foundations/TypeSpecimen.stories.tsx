@@ -10,10 +10,10 @@ import { Code } from "../components/Typography.tsx";
  * Everything a typeface has to handle in a product UI, on one page. Switch
  * the display face with the "Display" toolbar button and themes with the theme button.
  */
-const meta = {
+const meta: Meta = {
   title: "Foundations/Type specimen",
   parameters: { layout: "padded" },
-} satisfies Meta;
+};
 
 export default meta;
 type Story = StoryObj;

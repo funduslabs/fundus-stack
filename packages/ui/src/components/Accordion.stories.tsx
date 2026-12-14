@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./Accordion.tsx";
 
-const meta = {
+const meta: Meta = {
   title: "Navigation/Accordion",
   component: Accordion,
   decorators: [(Story) => <div className="w-[28rem]">{Story()}</div>],
-} satisfies Meta;
+};
 
 export default meta;
 type Story = StoryObj;

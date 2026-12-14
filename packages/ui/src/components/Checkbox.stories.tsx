@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Checkbox } from "./Checkbox.tsx";
 import { Field } from "./Field.tsx";
 
-const meta = {
+const meta: Meta<typeof Checkbox> = {
   title: "Forms/Checkbox",
   component: Checkbox,
   args: { "aria-label": "Select" },
-} satisfies Meta<typeof Checkbox>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

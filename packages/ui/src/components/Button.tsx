@@ -1,10 +1,17 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { Spinner } from "./Spinner.tsx";
+import type { ClassProp } from "class-variance-authority/types";
 
-export const buttonVariants = cva(
+export const buttonVariants: (
+  props?: {
+    variant?: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | null | undefined;
+    size?: "sm" | "md" | "lg" | null | undefined;
+    iconOnly?: boolean | null | undefined;
+  } & ClassProp,
+) => string = cva(
   [
     "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap border font-medium",
     "transition-[background-color,border-color,color,scale] duration-100 ease-out active:scale-[0.985]",
@@ -73,7 +80,7 @@ export function Button({
   children,
   type,
   ...props
-}: ButtonProps) {
+}: ButtonProps): JSX.Element {
   const classes = cn(buttonVariants({ variant, size }), className);
   if (asChild) {
     return (

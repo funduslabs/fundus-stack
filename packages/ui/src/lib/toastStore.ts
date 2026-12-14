@@ -17,7 +17,7 @@ function publish(toasts: readonly IToast[]): void {
 /** The list `useSyncExternalStore` reads, and the two ways to change it. */
 export const toastStore = {
   /** Calls `listener` after every change; returns how to stop. */
-  subscribe(listener: () => void): () => void {
+  subscribe: (listener: () => void): (() => void) => {
     state.listeners.push(listener);
     return () => {
       state.listeners.splice(state.listeners.indexOf(listener), 1);
@@ -25,9 +25,7 @@ export const toastStore = {
   },
 
   /** The toasts, oldest first. */
-  read(): readonly IToast[] {
-    return state.toasts;
-  },
+  read: (): readonly IToast[] => state.toasts,
 
   /** Adds a toast, or replaces the one with its id, and drops dismissed ones. */
   put(toast: IToast): void {

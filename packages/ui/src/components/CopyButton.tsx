@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { IconButton, type IconButtonProps } from "./IconButton.tsx";
 
 export interface CopyButtonProps extends Omit<IconButtonProps, "icon" | "label" | "onClick" | "onCopy"> {
@@ -22,7 +22,7 @@ export function CopyButton({
   onCopied,
   size = "sm",
   ...props
-}: CopyButtonProps) {
+}: CopyButtonProps): JSX.Element {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copied = state === "copied";
 

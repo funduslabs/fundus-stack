@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Spinner } from "./Spinner.tsx";
 
-const meta = {
+const meta: Meta<typeof Spinner> = {
   title: "Components/Spinner",
   component: Spinner,
   args: { label: "Loading" },
-} satisfies Meta<typeof Spinner>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

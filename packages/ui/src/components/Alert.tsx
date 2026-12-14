@@ -1,10 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { IconButton } from "./IconButton.tsx";
+import type { ClassProp } from "class-variance-authority/types";
 
-const alertVariants = cva("flex items-start gap-3 rounded-lg border p-4 text-base shadow-sunken", {
+const alertVariants: (
+  props?: {
+    tone?: "info" | "neutral" | "success" | "warning" | "danger" | null | undefined;
+  } & ClassProp,
+) => string = cva("flex items-start gap-3 rounded-lg border p-4 text-base shadow-sunken", {
   variants: {
     tone: {
       neutral: "border-border bg-surface-sunken text-fg [&>svg]:text-fg-muted",
@@ -43,7 +48,7 @@ export function Alert({
   className,
   children,
   ...props
-}: AlertProps) {
+}: AlertProps): JSX.Element {
   const DefaultIcon = icons[tone ?? "neutral"];
   return (
     <div data-slot="alert" className={cn(alertVariants({ tone }), className)} {...props}>

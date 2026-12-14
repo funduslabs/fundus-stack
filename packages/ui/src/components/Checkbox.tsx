@@ -1,11 +1,11 @@
 import { Check, Minus } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 
 /** Shared look of checkable keys (checkbox, radio). */
-export const toggleKeyClasses = [
+export const toggleKeyClasses: string = [
   "border border-border-strong bg-control shadow-raised transition-[background-color,border-color,box-shadow,scale] duration-100",
   "hover:border-fg-subtle active:scale-95 focus-ring disabled:pointer-events-none disabled:opacity-50",
   "data-[state=checked]:border-transparent data-[state=checked]:bg-accent data-[state=checked]:text-on-accent",
@@ -23,7 +23,7 @@ export function Checkbox({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: CheckboxProps) {
+}: CheckboxProps): JSX.Element {
   const { labelId: _labelId, ...control } = useFieldControl({
     id,
     required,

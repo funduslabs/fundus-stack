@@ -1,13 +1,13 @@
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { Search } from "lucide-react";
 import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { overlayClasses } from "./Dialog.tsx";
 import { menuItemBaseClasses, menuSeparatorClasses, menuShortcutClasses } from "./menu.ts";
 
 /** A searchable list of actions: the base of command palettes and comboboxes. */
-export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
+export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>): JSX.Element {
   return (
     <CommandPrimitive
       data-slot="command"
@@ -17,7 +17,10 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
   );
 }
 
-export function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {
+export function CommandInput({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.Input>): JSX.Element {
   return (
     <div className="rule-b flex items-center gap-2.5 px-4" data-slot="command-input">
       <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
@@ -32,7 +35,10 @@ export function CommandInput({ className, ...props }: ComponentProps<typeof Comm
   );
 }
 
-export function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimitive.List>) {
+export function CommandList({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.List>): JSX.Element {
   return (
     <CommandPrimitive.List
       className={cn("max-h-96 scroll-py-2 overflow-y-auto overscroll-contain p-2", className)}
@@ -41,7 +47,10 @@ export function CommandList({ className, ...props }: ComponentProps<typeof Comma
   );
 }
 
-export function CommandEmpty({ className, ...props }: ComponentProps<typeof CommandPrimitive.Empty>) {
+export function CommandEmpty({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.Empty>): JSX.Element {
   return (
     <CommandPrimitive.Empty
       className={cn("py-8 text-center text-base text-fg-muted", className)}
@@ -50,7 +59,10 @@ export function CommandEmpty({ className, ...props }: ComponentProps<typeof Comm
   );
 }
 
-export function CommandGroup({ className, ...props }: ComponentProps<typeof CommandPrimitive.Group>) {
+export function CommandGroup({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.Group>): JSX.Element {
   return (
     <CommandPrimitive.Group
       className={cn(
@@ -63,7 +75,10 @@ export function CommandGroup({ className, ...props }: ComponentProps<typeof Comm
   );
 }
 
-export function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimitive.Item>) {
+export function CommandItem({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.Item>): JSX.Element {
   return (
     <CommandPrimitive.Item
       className={cn(
@@ -86,7 +101,11 @@ export interface CommandSeparatorProps extends ComponentProps<"div"> {
  * Visual divider between groups. Purely decorative: cmdk's own separator has
  * `role="separator"`, which is not allowed inside a listbox.
  */
-export function CommandSeparator({ alwaysRender = false, className, ...props }: CommandSeparatorProps) {
+export function CommandSeparator({
+  alwaysRender = false,
+  className,
+  ...props
+}: CommandSeparatorProps): JSX.Element | null {
   const searching = useCommandState((state) => state.search !== "");
   if (searching && !alwaysRender) return null;
   return (
@@ -99,7 +118,7 @@ export function CommandSeparator({ alwaysRender = false, className, ...props }: 
   );
 }
 
-export function CommandShortcut({ className, ...props }: ComponentProps<"span">) {
+export function CommandShortcut({ className, ...props }: ComponentProps<"span">): JSX.Element {
   return <span className={cn(menuShortcutClasses, className)} {...props} />;
 }
 
@@ -121,7 +140,7 @@ export function CommandDialog({
   contentProps,
   children,
   ...props
-}: CommandDialogProps) {
+}: CommandDialogProps): JSX.Element {
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>

@@ -5,7 +5,7 @@ import { Input } from "../components/Input.tsx";
 import { Link } from "../components/Link.tsx";
 import { AuthLayout } from "./AuthLayout.tsx";
 
-const meta = {
+const meta: Meta<typeof AuthLayout> = {
   title: "Layouts/AuthLayout",
   component: AuthLayout,
   parameters: { layout: "fullscreen" },
@@ -28,7 +28,7 @@ const meta = {
       </form>
     ),
   },
-} satisfies Meta<typeof AuthLayout>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

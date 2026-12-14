@@ -16,10 +16,10 @@ import { Switch } from "../components/Switch.tsx";
  * `surface-chassis`, `bg-surface` + `border`, `bg-field` / `bg-surface-sunken`,
  * `bg-control`, plus `rule-t` / `rule-b`, `label-caps`, `led` and `spectrum`.
  */
-const meta = {
+const meta: Meta = {
   title: "Foundations/Materials",
   parameters: { layout: "fullscreen" },
-} satisfies Meta;
+};
 
 export default meta;
 type Story = StoryObj;

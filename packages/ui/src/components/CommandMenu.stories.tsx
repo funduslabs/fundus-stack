@@ -60,12 +60,12 @@ const users: CommandMenuGroup = {
   ],
 };
 
-const meta = {
+const meta: Meta<typeof CommandMenu> = {
   title: "Overlays/CommandMenu",
   component: CommandMenu,
   args: { open: true, onOpenChange: action("openChange"), groups: [actions, pages] },
   parameters: { layout: "centered" },
-} satisfies Meta<typeof CommandMenu>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

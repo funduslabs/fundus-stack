@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Progress } from "./Progress.tsx";
 
-const meta = {
+const meta: Meta<typeof Progress> = {
   title: "Data display/Progress",
   component: Progress,
   decorators: [(Story) => <div className="w-72">{Story()}</div>],
@@ -10,7 +10,7 @@ const meta = {
     tone: { control: "inline-radio", options: ["data", "accent", "success", "warning", "danger"] },
     size: { control: "inline-radio", options: ["sm", "md"] },
   },
-} satisfies Meta<typeof Progress>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

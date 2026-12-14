@@ -6,11 +6,11 @@ import { Card, CardContent, CardFooter, CardHeader } from "./Card.tsx";
 import { IconButton } from "./IconButton.tsx";
 import { Progress } from "./Progress.tsx";
 
-const meta = {
+const meta: Meta<typeof Card> = {
   title: "Data display/Card",
   component: Card,
   decorators: [(Story) => <div className="w-96">{Story()}</div>],
-} satisfies Meta<typeof Card>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

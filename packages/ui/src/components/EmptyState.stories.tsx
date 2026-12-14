@@ -3,7 +3,7 @@ import { Inbox, SearchX } from "lucide-react";
 import { Button } from "./Button.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 
-const meta = {
+const meta: Meta<typeof EmptyState> = {
   title: "Data display/EmptyState",
   component: EmptyState,
   args: {
@@ -11,7 +11,7 @@ const meta = {
     title: "No pending approvals",
     description: "Requests that need your approval show up here.",
   },
-} satisfies Meta<typeof EmptyState>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

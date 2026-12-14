@@ -25,8 +25,9 @@ import { toast } from "../../lib/toast.ts";
 import { Code } from "../../components/Typography.tsx";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
 import { type McpServer, statusLabel, statusTone, tools } from "./data.ts";
+import type { JSX } from "react/jsx-runtime";
 
-export function ServerDetailPage({ server }: { server: McpServer }) {
+export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element {
   const config = JSON.stringify(
     {
       name: server.name,

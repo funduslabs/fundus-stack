@@ -3,6 +3,7 @@ import {
   type AriaAttributes,
   type ComponentProps,
   createContext,
+  type JSX,
   type ReactNode,
   useContext,
   useId,
@@ -14,7 +15,7 @@ export interface LabelProps extends ComponentProps<typeof LabelPrimitive.Root> {
   required?: boolean;
 }
 
-export function Label({ required = false, className, children, ...props }: LabelProps) {
+export function Label({ required = false, className, children, ...props }: LabelProps): JSX.Element {
   return (
     <LabelPrimitive.Root
       data-slot="label"
@@ -112,7 +113,7 @@ export function Field({
   className,
   children,
   ...props
-}: FieldProps) {
+}: FieldProps): JSX.Element {
   const baseId = useId();
   const context: FieldContextValue = {
     controlId: controlId ?? `${baseId}-control`,
@@ -195,7 +196,14 @@ export interface FieldsetProps extends Omit<ComponentProps<"fieldset">, "childre
 }
 
 /** Groups related controls (e.g. a radio group or a set of checkboxes) under a legend. */
-export function Fieldset({ legend, description, error, className, children, ...props }: FieldsetProps) {
+export function Fieldset({
+  legend,
+  description,
+  error,
+  className,
+  children,
+  ...props
+}: FieldsetProps): JSX.Element {
   const baseId = useId();
   const describedBy =
     [description && `${baseId}-description`, error && `${baseId}-error`].filter(Boolean).join(" ") ||

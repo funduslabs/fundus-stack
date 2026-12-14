@@ -1,4 +1,8 @@
 {
   "extends": "@funduslabs/tsconfig/react-library.json",
+  "compilerOptions": {
+    "declaration": true,
+    "isolatedDeclarations": true
+  },
   "include": ["src", ".storybook", "*.config.ts", "*.setup.ts"]
 }

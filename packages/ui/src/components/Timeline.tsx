@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 const tones = {
@@ -26,7 +26,7 @@ export interface TimelineProps extends ComponentProps<"ol"> {
 }
 
 /** A chronological list of events, e.g. an activity or audit feed. */
-export function Timeline({ items, className, ...props }: TimelineProps) {
+export function Timeline({ items, className, ...props }: TimelineProps): JSX.Element {
   return (
     <ol data-slot="timeline" className={cn("flex flex-col", className)} {...props}>
       {items.map((item) => (

@@ -1,8 +1,8 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 /** Placeholder shape shown while content loads. Size it with `className`. */
-export function Skeleton({ className, ...props }: ComponentProps<"div">) {
+export function Skeleton({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
       data-slot="skeleton"

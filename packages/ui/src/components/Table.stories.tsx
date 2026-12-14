@@ -12,11 +12,11 @@ import {
   TableRow,
 } from "./Table.tsx";
 
-const meta = {
+const meta: Meta<typeof Table> = {
   title: "Data display/Table",
   component: Table,
   decorators: [(Story) => <div className="w-[40rem]">{Story()}</div>],
-} satisfies Meta<typeof Table>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

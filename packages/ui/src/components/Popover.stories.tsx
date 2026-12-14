@@ -5,10 +5,10 @@ import { Checkbox } from "./Checkbox.tsx";
 import { Field } from "./Field.tsx";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./Popover.tsx";
 
-const meta = {
+const meta: Meta<typeof Popover> = {
   title: "Overlays/Popover",
   component: Popover,
-} satisfies Meta<typeof Popover>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

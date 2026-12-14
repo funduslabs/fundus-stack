@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Button } from "./Button.tsx";
 import { FlipText } from "./FlipText.tsx";
 
-const meta = {
+const meta: Meta<typeof FlipText> = {
   title: "Components/FlipText",
   component: FlipText,
   args: { value: "Notes" },
-} satisfies Meta<typeof FlipText>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

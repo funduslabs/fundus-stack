@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { type ComponentProps, useEffect, useRef } from "react";
+import { type ComponentProps, type JSX, useEffect, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import { KbdShortcut } from "./Kbd.tsx";
 
@@ -46,7 +46,12 @@ export interface CommandMenuTriggerProps extends Omit<ComponentProps<"button">, 
  * A button that looks like a search field and opens the command menu,
  * with its shortcut. On narrow screens, usually touch screens without the shortcut, only the icon shows.
  */
-export function CommandMenuTrigger({ label, shortcut, className, ...props }: CommandMenuTriggerProps) {
+export function CommandMenuTrigger({
+  label,
+  shortcut,
+  className,
+  ...props
+}: CommandMenuTriggerProps): JSX.Element {
   const keys = shortcut ?? commandMenuShortcutKeys();
   return (
     <button

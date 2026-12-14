@@ -1,11 +1,11 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
-export const Popover = PopoverPrimitive.Root;
-export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverAnchor = PopoverPrimitive.Anchor;
-export const PopoverClose = PopoverPrimitive.Close;
+export const Popover: typeof PopoverPrimitive.Root = PopoverPrimitive.Root;
+export const PopoverTrigger: typeof PopoverPrimitive.Trigger = PopoverPrimitive.Trigger;
+export const PopoverAnchor: typeof PopoverPrimitive.Anchor = PopoverPrimitive.Anchor;
+export const PopoverClose: typeof PopoverPrimitive.Close = PopoverPrimitive.Close;
 
 /** Floating panel for rich, interactive content anchored to a trigger. */
 export function PopoverContent({
@@ -14,7 +14,7 @@ export function PopoverContent({
   sideOffset = 6,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof PopoverPrimitive.Content>) {
+}: ComponentProps<typeof PopoverPrimitive.Content>): JSX.Element {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content

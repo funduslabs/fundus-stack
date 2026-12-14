@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 const leds = {
@@ -30,7 +30,7 @@ export function StatusIndicator({
   className,
   children,
   ...props
-}: StatusIndicatorProps) {
+}: StatusIndicatorProps): JSX.Element {
   return (
     <span
       data-slot="status-indicator"

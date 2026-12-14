@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
 export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
@@ -10,7 +10,7 @@ export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
 }
 
 /** Indeterminate loading indicator. Inherits size (1em) and colour. */
-export function Spinner({ label, className, ...props }: SpinnerProps) {
+export function Spinner({ label, className, ...props }: SpinnerProps): JSX.Element {
   const svg = (
     <svg
       viewBox="0 0 16 16"

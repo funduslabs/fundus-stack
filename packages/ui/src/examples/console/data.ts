@@ -307,12 +307,18 @@ export const decisionTone = {
 } as const;
 
 /** Tool calls per hour over the last 24 hours. */
-export const hourlyCalls = [
+export const hourlyCalls: number[] = [
   412, 380, 301, 244, 198, 176, 233, 498, 1_102, 1_488, 1_612, 1_544, 1_210, 1_376, 1_590, 1_655, 1_498,
   1_203, 842, 611, 520, 488, 451, 437,
 ];
 
-export const approvals = [
+export const approvals: {
+  id: string;
+  who: string;
+  what: string;
+  why: string;
+  age: string;
+}[] = [
   {
     id: "apr_1",
     who: "Alan Turing",
@@ -336,7 +342,13 @@ export const approvals = [
   },
 ];
 
-export const apiKeys = [
+export const apiKeys: {
+  id: string;
+  name: string;
+  prefix: string;
+  created: string;
+  lastUsed: string;
+}[] = [
   {
     id: "key_01",
     name: "CI pipeline",

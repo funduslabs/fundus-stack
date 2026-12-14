@@ -91,7 +91,7 @@ const sortValue: Record<string, (server: McpServer) => string | number> = {
   lastSeen: (server) => server.lastSeenMinutes,
 };
 
-const meta = {
+const meta: Meta = {
   title: "Data display/DataTable",
   component: DataTable,
   decorators: [
@@ -99,7 +99,7 @@ const meta = {
       <div className="w-[48rem] rounded-xl border border-border bg-surface shadow-card">{Story()}</div>
     ),
   ],
-} satisfies Meta;
+};
 
 export default meta;
 type Story = StoryObj;

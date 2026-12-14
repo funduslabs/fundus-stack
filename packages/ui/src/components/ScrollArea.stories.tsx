@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ScrollArea } from "./ScrollArea.tsx";
 
-const meta = {
+const meta: Meta<typeof ScrollArea> = {
   title: "Data display/ScrollArea",
   component: ScrollArea,
-} satisfies Meta<typeof ScrollArea>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -1,7 +1,7 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
 import { Ellipsis, ListFilter, Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { Avatar } from "../../components/Avatar.tsx";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -27,7 +27,7 @@ import { Page, PageHeader } from "../../layouts/Page.tsx";
 import type { Navigate } from "./Console.tsx";
 import { type McpServer, servers, statusLabel, statusTone } from "./data.ts";
 
-export function ServersPage({ navigate }: { navigate: Navigate }) {
+export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
   const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
   const [sort, setSort] = useState<DataTableSort | null>(null);
   const [view, setView] = useState("all");

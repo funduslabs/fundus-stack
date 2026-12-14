@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Check, Pencil, ShieldAlert, UserPlus } from "lucide-react";
 import { Timeline } from "./Timeline.tsx";
 
-const meta = {
+const meta: Meta<typeof Timeline> = {
   title: "Data display/Timeline",
   component: Timeline,
   decorators: [(Story) => <div className="w-[28rem]">{Story()}</div>],
@@ -45,7 +45,7 @@ const meta = {
       },
     ],
   },
-} satisfies Meta<typeof Timeline>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

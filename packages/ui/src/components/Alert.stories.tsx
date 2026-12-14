@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alert } from "./Alert.tsx";
 import { Button } from "./Button.tsx";
 
-const meta = {
+const meta: Meta<typeof Alert> = {
   title: "Data display/Alert",
   component: Alert,
   decorators: [(Story) => <div className="w-[28rem]">{Story()}</div>],
@@ -12,7 +12,7 @@ const meta = {
     children: "Policies are evaluated and logged, but no request is blocked.",
   },
   argTypes: { tone: { control: "select", options: ["neutral", "info", "success", "warning", "danger"] } },
-} satisfies Meta<typeof Alert>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;

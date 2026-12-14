@@ -3,7 +3,7 @@ import { toast } from "../lib/toast.ts";
 import { Button } from "./Button.tsx";
 import { Toaster } from "./Toast.tsx";
 
-const meta = {
+const meta: Meta<typeof Toaster> = {
   title: "Overlays/Toast",
   component: Toaster,
   parameters: {
@@ -14,7 +14,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Toaster>;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
