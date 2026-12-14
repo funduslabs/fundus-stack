@@ -14,7 +14,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:features": "turbo run test:features",
-    "lint": "oxlint --no-error-on-unmatched-pattern",
+    "lint": "oxlint --type-aware --no-error-on-unmatched-pattern",
     "secrets": "node scripts/checkSecrets.ts",
     "shellcheck": "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 shellcheck",
     "actionlint": "actionlint",
@@ -43,6 +43,7 @@
     "lint-staged": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "sherif": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
@@ -50,7 +51,7 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
-      "oxlint --fix",
+      "oxlint --type-aware --fix",
       "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.{json,jsonc,md,yml,yaml,css,html}": "oxfmt --no-error-on-unmatched-pattern"
