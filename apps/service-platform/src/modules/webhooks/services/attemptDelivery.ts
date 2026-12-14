@@ -9,14 +9,14 @@ import { signingSecretsOf } from "./signingSecretsOf.ts";
  * signing secret of the subscription (`signingSecretsOf`), and tells how
  * it went.
  */
-export function attemptDelivery(
+export async function attemptDelivery(
   context: ApplicationContext,
   target: DeliveryTarget,
 ): Promise<AttemptOutcome> {
   return postSignedDelivery(context, {
     url: target.subscription.url,
     event: target.delivery.event,
-    secrets: signingSecretsOf(context, target.subscription),
+    secrets: await signingSecretsOf(context, target.subscription),
     chosenBy: "tenant",
   });
 }

@@ -1,5 +1,5 @@
 import { durationSchema } from "@funduslabs/config";
-import { keyRingSchema } from "@funduslabs/secrets";
+import { keyManagementSchema } from "@funduslabs/secrets";
 import { telemetryConfigSchema } from "@funduslabs/server";
 import { z } from "zod";
 import { hostAddressSchema } from "../shared/schemas/hostAddressSchema.ts";
@@ -113,36 +113,44 @@ export const platformConfigSchema = z.object({
     })
     .prefault({}),
   /** Authenticator apps (TOTP). */
-  mfa: z.object({
-    /** Issuer shown in authenticator apps. */
-    issuer: z.string().min(1).default("Fundus"),
-    /** Key ring that encrypts the authenticator secrets at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
-    encryptionKeys: keyRingSchema,
-  }),
+  mfa: z
+    .object({
+      /** Issuer shown in authenticator apps. */
+      issuer: z.string().min(1).default("Fundus"),
+      /** Removed: the authenticator secrets are encrypted with the data keys of `keyManagement`. */
+      encryptionKeys: z
+        .never({ error: "platform.mfa.encryptionKeys is gone: set platform.keyManagement." })
+        .optional(),
+    })
+    .prefault({}),
   /** Valkey: realtime fan-out between replicas (pub/sub, ADR G-0011 §8.7). */
   valkey: z.object({
     /** Connection URL, `redis://[user:password@]host:port[/db]`; a reference such as `${env:NAME}` when it holds a password. */
     url: z.string().min(1),
   }),
   /** Tenant webhooks (ADR G-0012 §9.4). */
-  webhooks: z.object({
-    /** Key ring that encrypts the signing secrets of subscriptions at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
-    encryptionKeys: keyRingSchema,
-    /** Attempts of one delivery before it is `dead`; retries wait `durations.webhookRetry`, doubled each time. */
-    maxAttempts: z.number().int().positive().default(8),
-    /** Failed attempts in a row after which a subscription disables itself (`consecutive_failures`). */
-    disableAfterFailures: z.number().int().positive().default(50),
-    /** Deliveries one replica attempts at the same time. */
-    concurrency: z.number().int().positive().default(10),
-    /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
-    allowHttp: z.boolean().default(false),
-    /**
-     * Private, loopback and link-local addresses endpoints may still resolve to
-     * (exact IP addresses). Every other such address is refused, at subscription
-     * time for IP literals and at connection time for host names.
-     */
-    allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
-  }),
+  webhooks: z
+    .object({
+      /** Removed: the signing secrets are encrypted with the data keys of `keyManagement`. */
+      encryptionKeys: z
+        .never({ error: "platform.webhooks.encryptionKeys is gone: set platform.keyManagement." })
+        .optional(),
+      /** Attempts of one delivery before it is `dead`; retries wait `durations.webhookRetry`, doubled each time. */
+      maxAttempts: z.number().int().positive().default(8),
+      /** Failed attempts in a row after which a subscription disables itself (`consecutive_failures`). */
+      disableAfterFailures: z.number().int().positive().default(50),
+      /** Deliveries one replica attempts at the same time. */
+      concurrency: z.number().int().positive().default(10),
+      /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
+      allowHttp: z.boolean().default(false),
+      /**
+       * Private, loopback and link-local addresses endpoints may still resolve to
+       * (exact IP addresses). Every other such address is refused, at subscription
+       * time for IP literals and at connection time for host names.
+       */
+      allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
+    })
+    .prefault({}),
   /**
    * The products of the installation (ADR G-0011 §3.4): where each is
    * reached and its credential secret. Every product listed is installed;
@@ -155,11 +163,14 @@ export const platformConfigSchema = z.object({
       (products) => new Set(products.map((product) => product.slug)).size === products.length,
       "Every product slug may appear once.",
     ),
-  /** Keys that sign product JWTs and product credentials (`/auth/oauth/jwks`). */
-  signingKeys: z.object({
-    /** Key ring that encrypts the private signing keys at rest: `active` key id and `keys` by id, each the base64 of 32 bytes as a reference such as `${env:NAME}`. */
-    encryptionKeys: keyRingSchema,
-  }),
+  /** Removed: the private signing keys are encrypted with the data key of the installation. */
+  signingKeys: z.never({ error: "platform.signingKeys is gone: set platform.keyManagement." }).optional(),
+  /**
+   * Envelope encryption of stored secrets: where the master key is that
+   * encrypts the data keys. `type: file` reads it from files (also a mounted
+   * Kubernetes secret), `type: transit` uses OpenBao or HashiCorp Vault.
+   */
+  keyManagement: keyManagementSchema,
   /** Removed: products are enabled per tenant, not licensed. */
   licensing: z
     .never({
@@ -231,6 +242,8 @@ export const platformConfigSchema = z.object({
       signInCodeResend: durationSchema.prefault("30s"),
       /** How long a sign-in counts as recent for operations that need reauthentication. */
       reauthentication: durationSchema.prefault("10m"),
+      /** How long an unwrapped data key is kept in memory. */
+      dataKeyCache: durationSchema.prefault("1m"),
       /** Lifetime of a browser session. */
       session: durationSchema.prefault("12h"),
       /** Lifetime of an OAuth authorization code. */

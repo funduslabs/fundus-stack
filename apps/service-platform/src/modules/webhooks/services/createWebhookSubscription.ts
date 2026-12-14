@@ -30,6 +30,7 @@ export async function createWebhookSubscription(
   await assertEnabledEventTypes(context, { tenantId, eventTypes: input.eventTypes });
   const secret = createWebhookSecret();
   const status = input.status ?? "active";
+  const keyRing = await context.dataKeys.keyRingOf(tenantId);
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
@@ -42,7 +43,7 @@ export async function createWebhookSubscription(
         status,
         disabledReason: status === "disabled" ? "manual" : null,
         secret: encryptSecret({
-          keyRing: context.config.webhooks.encryptionKeys,
+          keyRing,
           plaintext: secret,
           associatedData: webhookSecretBindingOf(tenantId, id),
         }),

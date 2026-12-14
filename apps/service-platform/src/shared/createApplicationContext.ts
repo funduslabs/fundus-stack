@@ -1,10 +1,12 @@
 import { createLogger } from "@funduslabs/core";
+import { createDataKeys, createKeyManagement } from "@funduslabs/secrets";
 import { createTelemetry, createValkeyIdempotencyStore } from "@funduslabs/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createClientKeysCache } from "./clientKeys/index.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createValkeyConnection } from "./clients/valkey/index.ts";
+import { createDataKeyStore } from "./dataKeys/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
 import { createProductRegistry } from "./products/index.ts";
 import { createRealtimeHub } from "./realtime/index.ts";
@@ -22,7 +24,7 @@ import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck
  * (failing fast when it is invalid), the logger, the telemetry (request
  * spans and metrics, OTLP export and the Prometheus endpoint when
  * configured), the HTTP settings,
- * the rate limit and `Idempotency-Key` stores (Valkey), the database pool, the SpiceDB connection, the mail transport, the
+ * the rate limit and `Idempotency-Key` stores (Valkey), the database pool, the key management and data keys, the SpiceDB connection, the mail transport, the
  * realtime hub (Valkey), the readiness checks of PostgreSQL, SpiceDB and Valkey, the configured products
  * (their manifests are read at start) and an empty signing key cache, with
  * the outbox consumers of the modules. Nothing connects yet; `startApplication` does that in the
@@ -43,8 +45,14 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
   valkey.on("error", (error: Error) => {
     logger.warn("valkey connection failed", { reason: error.message });
   });
+  const dataKeys = createDataKeys({
+    keyManagement: createKeyManagement(config.keyManagement),
+    store: createDataKeyStore(dependencies),
+    cacheTtlMs: config.durations.dataKeyCache,
+  });
   return {
     ...dependencies,
+    dataKeys,
     logger,
     build,
     telemetry: createTelemetry({ config: config.telemetry, build, logger }),

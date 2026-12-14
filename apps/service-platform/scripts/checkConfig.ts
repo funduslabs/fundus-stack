@@ -5,8 +5,7 @@
  * provides; a `${env:NAME}` reference outside it fails, so a misspelled
  * reference is found before a container starts. References not set in this
  * process get a placeholder of the right shape (a `whsec_` secret for
- * webhook secrets, 32 random bytes in base64 for encryption keys, a word
- * otherwise). CI runs it on the file and the Deployment the Helm chart
+ * webhook secrets, a word otherwise). CI runs it on the file and the Deployment the Helm chart
  * renders.
  */
 import { randomBytes } from "node:crypto";
@@ -27,7 +26,6 @@ if (unprovided.length > 0) {
 for (const name of references) {
   if (process.env[name] !== undefined) continue;
   if (/WEBHOOK_\d+_SECRET$/u.test(name)) process.env[name] = `whsec_${randomBytes(32).toString("base64")}`;
-  else if (name.includes("ENCRYPTION_KEY")) process.env[name] = randomBytes(32).toString("base64");
   else process.env[name] = "placeholder";
 }
 process.env.FUNDUS_CONFIG = file;

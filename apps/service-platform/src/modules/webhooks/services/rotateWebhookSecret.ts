@@ -27,6 +27,7 @@ export async function rotateWebhookSecret(
   const tenantId = requestTenantOf(context).id;
   if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
   const secret = createWebhookSecret();
+  const keyRing = await context.dataKeys.keyRingOf(tenantId);
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
@@ -36,7 +37,7 @@ export async function rotateWebhookSecret(
         subscriptionId: current.id,
         changes: {
           secret: encryptSecret({
-            keyRing: context.config.webhooks.encryptionKeys,
+            keyRing,
             plaintext: secret,
             associatedData: webhookSecretBindingOf(tenantId, current.id),
           }),

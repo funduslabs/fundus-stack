@@ -3,7 +3,8 @@ import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/
 
 /**
  * Authenticator apps (TOTP) of users and operators. The secret is
- * encrypted with `platform.mfa.encryptionKeys`, bound to tenant and row.
+ * encrypted with the data key of the tenant (of the installation for operators),
+ * bound to tenant and row.
  */
 export const identityMfaFactor = platformSchema
   .table(

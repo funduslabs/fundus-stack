@@ -2,6 +2,7 @@ import { definePlugin, type H3Event } from "nitro";
 import { createApplicationContext } from "./shared/createApplicationContext.ts";
 import { startApplication } from "./shared/startup/startApplication.ts";
 import { refreshProducts, syncEnabledProducts } from "./modules/registry/index.ts";
+import { installationKeyOwner } from "@funduslabs/secrets";
 import { listTenantIds } from "./modules/tenancy/index.ts";
 import { startProductDeliveryWorker, startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
 import { outboxConsumers } from "./outboxConsumers.ts";
@@ -20,6 +21,11 @@ export default definePlugin((nitroApp) => {
     refreshProducts,
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, { tenantIds: await listTenantIds(context) }),
+    rewrapDataKeys: async (context) => {
+      const owners = [installationKeyOwner, ...(await listTenantIds(context))];
+      const rewrapped = await context.dataKeys.rewrap(owners);
+      if (rewrapped > 0) context.logger.info("data keys wrapped with the current master key", { rewrapped });
+    },
     workers: [startWebhookDeliveryWorker, startProductDeliveryWorker],
   });
   application.logger.info("service started", { version: application.build.version });

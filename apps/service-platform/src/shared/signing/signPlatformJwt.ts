@@ -1,6 +1,6 @@
 import { createId } from "@funduslabs/core";
 import { type CryptoKey, importJWK, SignJWT } from "jose";
-import { decryptSecret } from "@funduslabs/secrets";
+import { decryptSecret, installationKeyOwner } from "@funduslabs/secrets";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";
 import type { SigningKeyRow } from "./interfaces/SigningKeyRow.ts";
@@ -31,7 +31,7 @@ async function privateKeyOf(context: SigningContext, row: SigningKeyRow): Promis
   if (cached !== undefined) return cached;
   const jwk = JSON.parse(
     decryptSecret({
-      keyRing: context.config.signingKeys.encryptionKeys,
+      keyRing: await context.dataKeys.keyRingOf(installationKeyOwner),
       ciphertext: row.privateJwk,
       associatedData: signingKeyBindingOf(row.id),
     }),

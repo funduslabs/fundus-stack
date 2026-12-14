@@ -1,3 +1,4 @@
+import type { KeyRing } from "@funduslabs/secrets";
 import type { MfaCodeInput } from "./MfaCodeInput.ts";
 import type { RealmTransactionStep } from "./RealmTransactionStep.ts";
 
@@ -8,4 +9,6 @@ import type { RealmTransactionStep } from "./RealmTransactionStep.ts";
 export interface CheckMfaCodeInput extends RealmTransactionStep, MfaCodeInput {
   /** The user or operator. */
   readonly subjectId: string;
+  /** The data keys of the realm (`mfaKeyRingOf`). */
+  readonly keyRing: KeyRing;
 }

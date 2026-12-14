@@ -1,5 +1,6 @@
 import type { SpiceDbConnection } from "@funduslabs/authz";
 import type { HttpApplication, ServerApplication, Telemetry } from "@funduslabs/server";
+import type { DataKeys } from "@funduslabs/secrets";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
@@ -27,6 +28,8 @@ export interface ApplicationContext
   readonly config: PlatformConfig;
   /** The connection pool of the application role; used through `withTenantTransaction`. */
   readonly database: PlatformDatabase;
+  /** The data keys that encrypt stored secrets, one per tenant and one of the installation. */
+  readonly dataKeys: DataKeys;
   /** Where SpiceDB is; used through `@funduslabs/authz`. */
   readonly spiceDb: SpiceDbConnection;
   /** The SMTP transport for sign-in codes and invitations. */

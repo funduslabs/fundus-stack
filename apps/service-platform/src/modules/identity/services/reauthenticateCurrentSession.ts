@@ -9,6 +9,7 @@ import { updateSession } from "../repositories/updateSession.ts";
 import { checkMfaCode } from "./checkMfaCode.ts";
 import { codePointerOf } from "./codePointerOf.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
+import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
 import { realmOfPrincipal } from "./realmOfPrincipal.ts";
 import { recordReauthenticationFailure } from "./recordReauthenticationFailure.ts";
@@ -26,11 +27,12 @@ export async function reauthenticateCurrentSession(
   input: MfaCodeInput,
 ): Promise<Session> {
   const realm = realmOfPrincipal(context);
+  const keyRing = await mfaKeyRingOf(context, realm);
   const outcome = await withRealmTransaction(context, {
     realm,
     work: async (transaction): Promise<ReauthenticationOutcome> => {
       const session = await loadCurrentSession(context, transaction);
-      const step = { transaction, realm };
+      const step = { transaction, realm, keyRing };
       const factors = await listActiveMfaFactors(transaction, { subjectId: session.subjectId });
       if (factors.length === 0) return { kind: "no_active_factor" };
       if (!(await checkMfaCode(context, { ...step, ...input, subjectId: session.subjectId }))) {

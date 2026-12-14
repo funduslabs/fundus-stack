@@ -18,3 +18,10 @@ Feature: Data isolation in PostgreSQL
     And a transaction of tenant "globex" sees 0 outbox messages of tenant "acme"
     And the application role sees no outbox message outside a tenant transaction
     And a transaction of tenant "globex" cannot write an outbox message of tenant "acme"
+
+  Scenario: Every tenant has a data key of its own, stored only wrapped
+    Given an organization "acme" with the owner "alice"
+    And an organization "globex" with the owner "bob"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "webhook_subscription.created"
+    And "bob" subscribed the webhook receiver of tenant "globex" to "webhook_subscription.created"
+    Then the tenants "acme, globex" each have a data key of their own

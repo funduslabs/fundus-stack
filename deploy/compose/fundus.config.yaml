@@ -27,23 +27,15 @@ platform:
     smtp:
       host: mailpit
       port: 1025
-  mfa:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
+  # Encrypts the data keys that encrypt stored secrets (envelope encryption).
+  # The file is the Compose secret `platform-master-key` (compose.yaml).
+  keyManagement:
+    type: file
+    active: k1
+    keys:
+      k1: /run/secrets/platform-master-key
   valkey:
     url: redis://valkey:6379
-  webhooks:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
-  signingKeys:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}
   # The products of the installation (README: Adding a product). A platform
   # without operators enables every product listed for the tenant at each start.
   products: []

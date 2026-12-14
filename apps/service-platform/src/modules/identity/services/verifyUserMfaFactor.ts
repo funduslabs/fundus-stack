@@ -6,6 +6,7 @@ import type { VerifyUserMfaFactorInput } from "../interfaces/VerifyUserMfaFactor
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
 import { assertOwnUser } from "./assertOwnUser.ts";
+import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 import { wrongCodeError } from "./wrongCodeError.ts";
@@ -21,6 +22,7 @@ export async function verifyUserMfaFactor(
 ): Promise<ActivatedMfaFactor> {
   assertOwnUser(context, input);
   const realm = userRealmOf(context);
+  const keyRing = await mfaKeyRingOf(context, realm);
   return withRealmTransaction(context, {
     realm,
     work: async (transaction) => {
@@ -29,7 +31,13 @@ export async function verifyUserMfaFactor(
       if (factor.status === "active") {
         throw new FundusError("conflict", "The authenticator app is active already.", { status: 409 });
       }
-      const activated = await activateMfaFactor(context, { transaction, realm, factor, code: input.code });
+      const activated = await activateMfaFactor(context, {
+        transaction,
+        realm,
+        factor,
+        code: input.code,
+        keyRing,
+      });
       if (activated === undefined) throw wrongCodeError("/data/attributes/code");
       return activated;
     },

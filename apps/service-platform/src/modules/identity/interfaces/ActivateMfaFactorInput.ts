@@ -1,3 +1,4 @@
+import type { KeyRing } from "@funduslabs/secrets";
 import type { MfaFactor } from "./MfaFactor.ts";
 import type { RealmTransactionStep } from "./RealmTransactionStep.ts";
 
@@ -9,4 +10,6 @@ export interface ActivateMfaFactorInput extends RealmTransactionStep {
   readonly factor: MfaFactor;
   /** The six-digit code the user entered. */
   readonly code: string;
+  /** The data keys of the realm (`mfaKeyRingOf`). */
+  readonly keyRing: KeyRing;
 }

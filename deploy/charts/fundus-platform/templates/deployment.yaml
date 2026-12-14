@@ -72,15 +72,6 @@ spec:
             - name: PLATFORM_VALKEY_URL
               valueFrom:
                 secretKeyRef: { name: {{ $secret | quote }}, key: valkey-url }
-            - name: PLATFORM_MFA_ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef: { name: {{ $secret | quote }}, key: mfa-encryption-key }
-            - name: PLATFORM_WEBHOOK_ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef: { name: {{ $secret | quote }}, key: webhook-encryption-key }
-            - name: PLATFORM_SIGNING_KEY_ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef: { name: {{ $secret | quote }}, key: signing-key-encryption-key }
             {{- with include "fundus-platform.productEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}
@@ -95,6 +86,11 @@ spec:
             - name: config
               mountPath: /etc/fundus
               readOnly: true
+            {{- if eq (dig "keyManagement" "type" "file" .Values.config.platform) "file" }}
+            - name: master-key
+              mountPath: /etc/fundus-master-key
+              readOnly: true
+            {{- end }}
             - name: tmp
               mountPath: /tmp
             {{- with .Values.extraVolumeMounts }}
@@ -120,6 +116,14 @@ spec:
         - name: config
           configMap:
             name: {{ include "fundus-platform.configMapName" . }}
+        {{- if eq (dig "keyManagement" "type" "file" .Values.config.platform) "file" }}
+        - name: master-key
+          secret:
+            secretName: {{ $secret | quote }}
+            items:
+              - key: master-key
+                path: master-key
+        {{- end }}
         - name: tmp
           emptyDir: {}
         {{- with .Values.extraVolumes }}

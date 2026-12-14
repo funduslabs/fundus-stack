@@ -33,7 +33,7 @@ async function checkAuthenticatorCode(
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   for (const factor of factors) {
     const secret = decryptSecret({
-      keyRing: context.config.mfa.encryptionKeys,
+      keyRing: input.keyRing,
       ciphertext: factor.secret,
       associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
     });

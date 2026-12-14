@@ -1,4 +1,5 @@
 import { FundusError } from "@funduslabs/core";
+import type { KeyRing } from "@funduslabs/secrets";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInStep } from "../interfaces/SignInStep.ts";
@@ -9,6 +10,7 @@ import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { checkMfaCode } from "./checkMfaCode.ts";
 import { codePointerOf } from "./codePointerOf.ts";
 import { completeSignIn } from "./completeSignIn.ts";
+import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfId } from "./signInRealmOfId.ts";
@@ -27,6 +29,7 @@ export async function verifySignInMfa(
   input: VerifyMfaInput,
 ): Promise<SignInOutcome> {
   const realm = signInRealmOfId(context, input.signInId);
+  const keyRing = await mfaKeyRingOf(context, realm);
   const result = await withRealmTransaction(context, {
     realm,
     work: async (transaction): Promise<VerificationResult> => {
@@ -35,7 +38,7 @@ export async function verifySignInMfa(
       if (signIn.status === "mfa_enrollment_required" && signIn.pendingFactorId === null) {
         throw new FundusError("conflict", "Enrol an authenticator app first (enroll-mfa).", { status: 409 });
       }
-      const step = { transaction, realm, signIn };
+      const step = { transaction, realm, signIn, keyRing };
       return signIn.status === "mfa_enrollment_required"
         ? verifyEnrollment(context, step, input)
         : verifyActiveFactor(context, step, input);
@@ -47,7 +50,7 @@ export async function verifySignInMfa(
 /** Completes a sign-in with the first code of the app being enrolled. */
 async function verifyEnrollment(
   context: RequestContext,
-  step: SignInStep,
+  step: SignInStep & { readonly keyRing: KeyRing },
   input: VerifyMfaInput,
 ): Promise<VerificationResult> {
   const recoveryCodes = await activatePendingFactor(context, { ...step, ...input });
@@ -60,7 +63,7 @@ async function verifyEnrollment(
 /** Completes a sign-in with a code of an active app or a recovery code. */
 async function verifyActiveFactor(
   context: RequestContext,
-  step: SignInStep,
+  step: SignInStep & { readonly keyRing: KeyRing },
   input: VerifyMfaInput,
 ): Promise<VerificationResult> {
   const subjectId = step.signIn.subjectId ?? "";

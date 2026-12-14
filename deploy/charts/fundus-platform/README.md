@@ -125,27 +125,53 @@ these keys of the `platform` section itself:
 | `spiceDb.presharedKey`              | `${env:SPICEDB_PRESHARED_KEY}`                                       |
 | `spiceDb.url`                       | the bundled SpiceDB, when `spicedb.enabled`                          |
 | `valkey.url`                        | `${env:PLATFORM_VALKEY_URL}`                                         |
-| `mfa`, `webhooks`, `signingKeys`    | key rings with the key `k1` from the Secret                          |
+| `keyManagement`                     | `type: file` with the master key `k1` mounted from the Secret        |
 | `mail.smtp`                         | the bundled Mailpit, when `mailpit.enabled`                          |
 | `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable    |
 | `products`                          | from [`products`](#adding-a-product)                                 |
 
 `config.platform` is merged over them, so every key of the platform's
 schema (`apps/service-platform/src/config/platformConfigSchema.ts`) can be
-set, and any of the above overridden. A key ring is rotated by adding a key:
+set, and any of the above overridden.
+
+#### Master key
+
+Stored secrets are encrypted with one data key per tenant, and the master key
+encrypts the data keys. To rotate the file master key, mount a second Secret,
+add it under a new id and make it active; the platform wraps the data keys
+again at its next start, without encrypting a secret again. Roll out the new
+key with `active: k1` first, so that replicas of the old configuration never
+meet a data key they cannot read:
 
 ```yaml
 config:
   platform:
-    mfa:
-      encryptionKeys:
-        active: k2
-        keys:
-          k2: ${env:PLATFORM_MFA_ENCRYPTION_KEY_2} # k1 stays for existing data
+    keyManagement:
+      active: k2
+      keys:
+        k2: /etc/fundus-master-key-2/master-key # k1 stays until every data key is wrapped again
+extraVolumes:
+  - name: master-key-2
+    secret: { secretName: fundus-platform-master-key-2 }
+extraVolumeMounts:
+  - { name: master-key-2, mountPath: /etc/fundus-master-key-2, readOnly: true }
+```
+
+For a master key in the transit engine of OpenBao or HashiCorp Vault, no key
+file is mounted:
+
+```yaml
+config:
+  platform:
+    keyManagement:
+      type: transit
+      address: https://openbao:8200
+      key: fundus # an aes256-gcm96 transit key
+      token: ${env:PLATFORM_TRANSIT_TOKEN} # or tokenFile, written by an agent
 extraEnv:
-  - name: PLATFORM_MFA_ENCRYPTION_KEY_2
+  - name: PLATFORM_TRANSIT_TOKEN
     valueFrom:
-      secretKeyRef: { name: fundus-platform, key: mfa-encryption-key-2 }
+      secretKeyRef: { name: openbao-token, key: token }
 ```
 
 `config.sections` adds further top-level sections, e.g. `products.<slug>`
@@ -193,23 +219,20 @@ change, the platform counts every client as the controller, so raise
 The chart never takes a secret value in its values. `fundus.config.yaml`
 holds references, filled from Secrets. The chart refuses to render when a
 credential key of `config.platform` (database URLs, `spiceDb.presharedKey`,
-`valkey.url`, `mail.smtp.password`, `telemetry.otlp.headers`, the keys of
-every key ring) is not a reference `${env:NAME}` or `${file:/path}`. What it
+`valkey.url`, `mail.smtp.password`, `telemetry.otlp.headers`, `keyManagement.token`) is not a reference `${env:NAME}` or `${file:/path}`. What it
 cannot classify, product sections in `config.sections` and `extraEnv`, is
 not checked: reference secrets there too
 (`valueFrom.secretKeyRef` in `extraEnv`).
 
 `secrets.existingSecret` names a Secret with these keys:
 
-| Key                          | Value                                                                                  |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `database-url`               | `postgres://platform_app:<password>@<host>:5432/fundus`: the application role          |
-| `database-owner-url`         | `postgres://platform_owner:<password>@<host>:5432/fundus`: the owner role (migrations) |
-| `spicedb-preshared-key`      | the preshared key SpiceDB was started with                                             |
-| `valkey-url`                 | `redis://[user:password@]<host>:6379[/db]`                                             |
-| `mfa-encryption-key`         | `openssl rand -base64 32`                                                              |
-| `webhook-encryption-key`     | `openssl rand -base64 32`                                                              |
-| `signing-key-encryption-key` | `openssl rand -base64 32`                                                              |
+| Key                     | Value                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `database-url`          | `postgres://platform_app:<password>@<host>:5432/fundus`: the application role          |
+| `database-owner-url`    | `postgres://platform_owner:<password>@<host>:5432/fundus`: the owner role (migrations) |
+| `spicedb-preshared-key` | the preshared key SpiceDB was started with                                             |
+| `valkey-url`            | `redis://[user:password@]<host>:6379[/db]`                                             |
+| `master-key`            | `openssl rand -base64 32` (the master key, with `keyManagement.type: file`)            |
 
 ```bash
 kubectl create secret generic fundus-platform \
@@ -217,12 +240,10 @@ kubectl create secret generic fundus-platform \
   --from-literal=database-owner-url='postgres://platform_owner:…@postgres:5432/fundus' \
   --from-literal=spicedb-preshared-key='…' \
   --from-literal=valkey-url='redis://:…@valkey:6379' \
-  --from-literal=mfa-encryption-key="$(openssl rand -base64 32)" \
-  --from-literal=webhook-encryption-key="$(openssl rand -base64 32)" \
-  --from-literal=signing-key-encryption-key="$(openssl rand -base64 32)"
+  --from-literal=master-key="$(openssl rand -base64 32)"
 ```
 
-Keep the encryption keys safe: without them, stored secrets cannot be read.
+Keep the master key safe: without it, stored secrets cannot be read.
 
 Further secrets are referenced in `config.platform` as `${env:NAME}` with
 the variable in `extraEnv`, or as `${file:/path}` with a Secret mounted

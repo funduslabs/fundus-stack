@@ -95,14 +95,13 @@ services:
       PLATFORM_DATABASE_URL: postgres://platform_app:${PLATFORM_DATABASE_APP_PASSWORD}@postgres:5432/fundus
       PLATFORM_DATABASE_OWNER_URL: postgres://platform_owner:${PLATFORM_DATABASE_OWNER_PASSWORD}@postgres:5432/fundus
       SPICEDB_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY}
-      PLATFORM_MFA_ENCRYPTION_KEY: ${PLATFORM_MFA_ENCRYPTION_KEY:?run ./generate-env.sh first}
-      PLATFORM_WEBHOOK_ENCRYPTION_KEY: ${PLATFORM_WEBHOOK_ENCRYPTION_KEY:?run ./generate-env.sh first}
-      PLATFORM_SIGNING_KEY_ENCRYPTION_KEY: ${PLATFORM_SIGNING_KEY_ENCRYPTION_KEY:?run ./generate-env.sh first}
     # Products running on the host (README: Adding a product).
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./fundus.config.yaml:/etc/fundus/fundus.config.yaml:ro
+    secrets:
+      - platform-master-key
     depends_on:
       postgres:
         condition: service_healthy
@@ -146,6 +145,12 @@ networks:
           ip_range: 10.89.250.128/25
   database:
   platform:
+
+# The master key of envelope encryption, mounted as
+# /run/secrets/platform-master-key.
+secrets:
+  platform-master-key:
+    environment: PLATFORM_MASTER_KEY
 
 volumes:
   postgres-data:

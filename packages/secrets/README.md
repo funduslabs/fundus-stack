@@ -1,48 +1,111 @@
 # @funduslabs/secrets
 
 Secrets and credentials of every Fundus deployable (ADR G-0011 §3.3): stored
-secrets are encrypted with a key ring, external secrets are kept only as
+secrets are envelope encrypted with a data key per tenant, external secrets are kept only as
 references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth
 (ADR 0015).
 
-| Export                        | Purpose                                                                                                                                                                                                                                               |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                                                                                                                                                            |
-| `createKeyRing`               | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                                                                                                                                                |
-| `generateDataKey`             | A new data key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                            |
-| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                        |
-| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                        |
-| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                             |
-| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                            |
-| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else                                                                                                                               |
-| `formatSecretReference`       | A `SecretReference` back to its text                                                                                                                                                                                                                  |
-| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                              |
-| `SecretProvider`              | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                                                                         |
-| `createSecretResolver`        | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                                                                   |
-| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                             |
-| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted                                                                                                                        |
-| Types                         | `KeyRing`, `KeyRingConfig`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs                                             |
-| OAuth types                   | `OAuthConnectionClient`, `OAuthConnectionClientConfig`, `OAuthTarget`, `OAuthClientCredentials`, `OAuthClientAuthMethod`, `OAuthGrant`, `OAuthGrantOwner`, `ConnectionRow`, `AuthorizationRequest`, `AuthorizationState`, `RevokeGrantResult`, inputs |
+| Export                        | Purpose                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `KeyRing`                                                                                                                                                                                                |
+| `createKeyRing`               | The same from code; `FundusError` `invalid_config` for a bad key id, key or active key                                                                                                                                                                                                    |
+| `createDataKeys`              | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                                              |
+| `keyManagementSchema`         | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                                                        |
+| `generateDataKey`             | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                                                     |
+| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                                                            |
+| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                                                            |
+| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                                                                 |
+| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                                                                |
+| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>` and `azkv://<vault>/<secret>[/<version>]`; `undefined` for anything else                                                                                                                                                                   |
+| `formatSecretReference`       | A `SecretReference` back to its text                                                                                                                                                                                                                                                      |
+| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                                                  |
+| `SecretProvider`              | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                                                                                                             |
+| `createSecretResolver`        | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                                                                                                       |
+| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                                                 |
+| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted                                                                                                                                                            |
+| Types                         | `KeyRing`, `KeyRingConfig`, `KeyManagement` (and its configs), `DataKeys`, `DataKeyStore`, `StoredDataKey`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs |
+| OAuth types                   | `OAuthConnectionClient`, `OAuthConnectionClientConfig`, `OAuthTarget`, `OAuthClientCredentials`, `OAuthClientAuthMethod`, `OAuthGrant`, `OAuthGrantOwner`, `ConnectionRow`, `AuthorizationRequest`, `AuthorizationState`, `RevokeGrantResult`, inputs                                     |
 
-## Key ring and encryption
+## Envelope encryption
+
+Every service that stores a secret of a tenant encrypts it with the data key
+of that tenant; the master key, which only the key management knows, encrypts
+the data keys. Secrets of no tenant use the data key of the installation
+(`installationKeyOwner`).
 
 ```yaml
 platform:
-  mfa:
-    encryptionKeys:
-      active: k2
-      keys:
-        k2: ${env:MFA_ENCRYPTION_KEY_K2}
-        k1: ${file:/run/secrets/mfa-encryption-key-k1}
+  keyManagement: # keyManagementSchema
+    type: file # a file, also a mounted Kubernetes secret
+    active: k1
+    keys:
+      k1: /run/secrets/master-key # base64 of 32 bytes
+    # or:
+    # type: transit # OpenBao or HashiCorp Vault
+    # address: https://openbao:8200
+    # key: fundus # aes256-gcm96
+    # tokenFile: /var/run/openbao/token # or token: ${env:OPENBAO_TOKEN}
 ```
 
 ```ts
-const schema = z.object({ mfa: z.object({ encryptionKeys: keyRingSchema }) });
+const dataKeys = createDataKeys({
+  keyManagement: createKeyManagement(config.keyManagement),
+  store, // a DataKeyStore over a table of the service's own schema
+  cacheTtlMs: 60_000,
+});
+
+const keyRing = await dataKeys.keyRingOf(tenantId); // before the database transaction
+const associatedData = { tenantId, record: "identity_mfa_factor", id: factorId };
+const stored = encryptSecret({ keyRing, plaintext: secret, associatedData });
+const plain = decryptSecret({ keyRing, ciphertext: stored, associatedData });
+```
+
+- **Store.** A table with the primary key (owner, version) that holds the
+  wrapped key and when it was created. `insert` ignores an existing version,
+  so replicas that start together agree on one key.
+- **Master key rotation.** File: add the new key to `keys` on every replica,
+  then make it `active`. Transit: rotate the key in the server. Then
+  `dataKeys.rewrap(owners)` wraps the data keys again; no secret is encrypted
+  again.
+- **Data key rotation.** `dataKeys.rotate(owner)`, then `reEncryptSecret` for
+  the stored secrets of that owner once the new key is active (twice
+  `cacheTtlMs`).
+- **Final deletion of a tenant.** `dataKeys.remove(tenantId)` makes every
+  secret of the tenant unreadable.
+- **Transit policy.** `update` on `<mount>/encrypt/<key>` and
+  `<mount>/decrypt/<key>`, `read` on `<mount>/keys/<key>`. Renewing the token
+  is the job of an agent that writes `tokenFile`.
+
+## Key rings
+
+For keys that are not per tenant, such as the key of
+`createOAuthConnectionClient`, a key ring holds them in the configuration.
+
+```yaml
+platform:
+  connections:
+    encryptionKeys:
+      active: k2
+      keys:
+        k2: ${env:CONNECTION_KEY_K2}
+        k1: ${file:/run/secrets/connection-key-k1}
+```
+
+```ts
+const schema = z.object({ connections: z.object({ encryptionKeys: keyRingSchema }) });
 const config = loadFundusConfig({ schema, section: "platform" });
 
-const associatedData = { tenantId, record: "identity_mfa_factor", id: factorId };
-const stored = encryptSecret({ keyRing: config.mfa.encryptionKeys, plaintext: secret, associatedData });
-const secret = decryptSecret({ keyRing: config.mfa.encryptionKeys, ciphertext: stored, associatedData });
+const associatedData = { tenantId, record: "connection", id: connectionId };
+const stored = encryptSecret({
+  keyRing: config.connections.encryptionKeys,
+  plaintext: secret,
+  associatedData,
+});
+const secret = decryptSecret({
+  keyRing: config.connections.encryptionKeys,
+  ciphertext: stored,
+  associatedData,
+});
 ```
 
 - **AES-256-GCM** with a random 96-bit IV per encryption. The version and

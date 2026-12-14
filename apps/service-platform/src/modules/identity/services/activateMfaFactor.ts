@@ -22,7 +22,7 @@ export async function activateMfaFactor(
 ): Promise<ActivatedMfaFactor | undefined> {
   const { transaction, realm, factor } = input;
   const secret = decryptSecret({
-    keyRing: context.config.mfa.encryptionKeys,
+    keyRing: input.keyRing,
     ciphertext: factor.secret,
     associatedData: mfaSecretBindingOf(factor.tenantId, factor.id),
   });

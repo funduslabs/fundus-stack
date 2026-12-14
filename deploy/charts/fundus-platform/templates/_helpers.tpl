@@ -164,7 +164,7 @@ slug order: `secretRef`s become `${env:…}` references to the variables of
 
 {{/*
 fundus.config.yaml: the `platform` section the chart derives (connections
-and key rings as references to the variables of the Deployment, telemetry,
+as references to the variables of the Deployment, the master key file, telemetry,
 bundled services, products), with `.Values.config.platform` merged over
 it, and `.Values.config.sections` beside it.
 */}}
@@ -173,9 +173,7 @@ it, and `.Values.config.sections` beside it.
   "database" (dict "url" "${env:PLATFORM_DATABASE_URL}" "ownerUrl" "${env:PLATFORM_DATABASE_OWNER_URL}")
   "spiceDb" (dict "presharedKey" "${env:SPICEDB_PRESHARED_KEY}")
   "valkey" (dict "url" "${env:PLATFORM_VALKEY_URL}")
-  "mfa" (dict "encryptionKeys" (dict "active" "k1" "keys" (dict "k1" "${env:PLATFORM_MFA_ENCRYPTION_KEY}")))
-  "webhooks" (dict "encryptionKeys" (dict "active" "k1" "keys" (dict "k1" "${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}")))
-  "signingKeys" (dict "encryptionKeys" (dict "active" "k1" "keys" (dict "k1" "${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}")))
+  "keyManagement" (dict "type" "file" "active" "k1" "keys" (dict "k1" "/etc/fundus-master-key/master-key"))
   "products" (include "fundus-platform.products" . | fromJsonArray)
 }}
 {{- if .Values.spicedb.enabled }}
@@ -200,10 +198,8 @@ it, and `.Values.config.sections` beside it.
 {{- range $header, $value := dig "telemetry" "otlp" "headers" dict $platform }}
 {{- $_ := set $secrets (printf "telemetry.otlp.headers.%s" $header) $value }}
 {{- end }}
-{{- range $ring := list "mfa" "webhooks" "signingKeys" }}
-{{- range $id, $key := dig $ring "encryptionKeys" "keys" dict $platform }}
-{{- $_ := set $secrets (printf "%s.encryptionKeys.keys.%s" $ring $id) $key }}
-{{- end }}
+{{- if hasKey $platform.keyManagement "token" }}
+{{- $_ := set $secrets "keyManagement.token" $platform.keyManagement.token }}
 {{- end }}
 {{- range $path := keys $secrets | sortAlpha }}
 {{- include "fundus-platform.assertReference" (dict "path" (printf "config.platform.%s" $path) "value" (get $secrets $path)) }}

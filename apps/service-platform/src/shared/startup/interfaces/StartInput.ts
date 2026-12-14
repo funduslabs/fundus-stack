@@ -10,6 +10,8 @@ export interface StartInput {
   readonly refreshProducts: (context: ApplicationContext) => Promise<void>;
   /** Brings the tenants' enabled products and SpiceDB together once, after the first `refreshProducts` of this start (registry). */
   readonly syncEnabledProducts: (context: ApplicationContext) => Promise<void>;
+  /** Wraps the data keys again that use an older master key, once per start (retried). */
+  readonly rewrapDataKeys: (context: ApplicationContext) => Promise<void>;
   /** Workers started with the outbox dispatcher once the database is migrated (webhook deliveries). */
   readonly workers: readonly BackgroundWorkerStarter[];
 }

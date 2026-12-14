@@ -11,6 +11,7 @@ import { findPendingMfaFactor } from "../repositories/findPendingMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
 import { assertOwnUser } from "./assertOwnUser.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
+import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "./partitionOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
@@ -35,6 +36,7 @@ export async function createUserMfaFactor(
   }
   const secret = createTotpSecret();
   const realm = userRealmOf(context);
+  const keyRing = await mfaKeyRingOf(context, realm);
   return withRealmTransaction(context, {
     realm,
     work: async (transaction) => {
@@ -51,7 +53,7 @@ export async function createUserMfaFactor(
         subjectId,
         name: input.name.trim(),
         secret: encryptSecret({
-          keyRing: context.config.mfa.encryptionKeys,
+          keyRing,
           plaintext: secret,
           associatedData: mfaSecretBindingOf(partitionOf(realm), id),
         }),

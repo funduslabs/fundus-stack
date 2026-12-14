@@ -1,23 +1,10 @@
 import { postgresUrl } from "@funduslabs/testing";
+import { testMasterKeyFile } from "./testMasterKeyFile.ts";
 import type { TestConfigInput } from "../interfaces/TestConfigInput.ts";
 import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";
 import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
 import { testBaseHost } from "../testBaseHost.ts";
 import { testProducts } from "./testProducts.ts";
-
-/** Key of the authenticator secrets in tests (base64 of 32 bytes); test data only. */
-const TEST_MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
-
-/** Key of the webhook signing secrets in tests (base64 of 32 bytes); test data only. */
-const TEST_WEBHOOK_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
-
-/** Key of the private signing keys in tests (base64 of 32 bytes); test data only. */
-const TEST_SIGNING_KEY_ENCRYPTION_KEY = Buffer.alloc(32, 11).toString("base64");
-
-/** A key ring with one key, as configured in `fundus.config.yaml`. */
-function testKeyRingOf(key: string): Record<string, unknown> {
-  return { active: "test", keys: { test: key } };
-}
 
 /**
  * The test `fundus.config.yaml` of the service, as an object: the operator
@@ -65,21 +52,21 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
           port: input.mailpit.smtpPort,
         },
       },
-      mfa: { issuer: "Fundus Test", encryptionKeys: testKeyRingOf(TEST_MFA_ENCRYPTION_KEY) },
+      mfa: { issuer: "Fundus Test" },
+      keyManagement: { type: "file", active: "test", keys: { test: testMasterKeyFile() } },
       valkey: { url: input.valkey.url },
       webhooks: {
-        encryptionKeys: testKeyRingOf(TEST_WEBHOOK_ENCRYPTION_KEY),
         maxAttempts: 3,
         disableAfterFailures: 5,
         allowHttp: true,
         allowedPrivateAddresses: ["127.0.0.1"],
       },
-      signingKeys: { encryptionKeys: testKeyRingOf(TEST_SIGNING_KEY_ENCRYPTION_KEY) },
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       oauth: { jwksUri: { allowHttp: true, allowedPrivateAddresses: ["127.0.0.1"] } },
       tokens: { maxLifetime: "400d" },
       durations: {
+        dataKeyCache: "1s",
         signInCode: "5s",
         signInCodeResend: "1s",
         reauthentication: "5s",

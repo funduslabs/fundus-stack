@@ -18,6 +18,12 @@ export async function activatePendingFactor(
       ? undefined
       : await findMfaFactor(transaction, { factorId: signIn.pendingFactorId });
   if (factor === undefined || input.code === undefined) return undefined;
-  const activated = await activateMfaFactor(context, { transaction, realm, factor, code: input.code });
+  const activated = await activateMfaFactor(context, {
+    transaction,
+    realm,
+    factor,
+    code: input.code,
+    keyRing: input.keyRing,
+  });
   return activated?.recoveryCodes;
 }

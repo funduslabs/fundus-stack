@@ -37,9 +37,6 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
 /** An address nothing listens on: the service starts, but its connections fail and retry. */
 const UNREACHABLE = "127.0.0.1:1";
 
-/** A key of 32 zero bytes for the encryption keys the configuration requires; nothing is encrypted. */
-const UNUSED_KEY = Buffer.alloc(32).toString("base64");
-
 /**
  * The top-level server of the snapshot instead of Nitro's local one. Every
  * operation states its own hosts (`https://{tenantHost}` or
@@ -68,21 +65,19 @@ async function findFreePort(): Promise<number> {
   return address.port;
 }
 
-/** The key ring of every encrypted secret while exporting: one unused key. */
-const EXPORT_KEY_RING = { active: "export", keys: { export: "${env:EXPORT_KEY}" } };
-
 /** Writes the configuration the service starts with and returns its path. */
 function writeConfig(directory: string): string {
   const file = join(directory, "fundus.config.yaml");
+  // The service reads its master key at start; a key of zero bytes, since nothing is encrypted.
+  const masterKeyFile = join(directory, "master-key");
+  writeFileSync(masterKeyFile, Buffer.alloc(32).toString("base64"));
   const config = {
     platform: {
       logLevel: "error",
       database: { url: "${env:EXPORT_DATABASE_URL}", ownerUrl: "${env:EXPORT_DATABASE_URL}" },
       spiceDb: { url: `http://${UNREACHABLE}`, presharedKey: "${env:EXPORT_SPICEDB_KEY}" },
-      mfa: { encryptionKeys: EXPORT_KEY_RING },
+      keyManagement: { type: "file", active: "export", keys: { export: masterKeyFile } },
       valkey: { url: `redis://${UNREACHABLE}` },
-      webhooks: { encryptionKeys: EXPORT_KEY_RING },
-      signingKeys: { encryptionKeys: EXPORT_KEY_RING },
     },
   };
   // JSON is YAML.
@@ -117,7 +112,6 @@ async function readServiceDocument(): Promise<OpenApiDocument> {
       FUNDUS_CONFIG: writeConfig(directory),
       EXPORT_DATABASE_URL: `postgres://export@${UNREACHABLE}/export`,
       EXPORT_SPICEDB_KEY: "unused",
-      EXPORT_KEY: UNUSED_KEY,
       HOST: "127.0.0.1",
       PORT: String(port),
     },

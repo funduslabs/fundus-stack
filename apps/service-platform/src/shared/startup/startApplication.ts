@@ -15,7 +15,8 @@ import { retryStartStep } from "./retryStartStep.ts";
  * workers (webhook deliveries) and reads the
  * products' manifests, writes the composed SpiceDB schema and brings the
  * tenants' enabled products and SpiceDB together (both start
- * steps retried until they succeed), then reads the manifests again every
+ * steps retried until they succeed), wraps the data keys again after a master
+ * key rotation, then reads the manifests again every
  * `durations.manifestRefresh`. The server answers meanwhile;
  * `/health/ready` fails until both steps are done.
  */
@@ -37,6 +38,14 @@ export function startApplication(context: ApplicationContext, input: StartInput)
     dispatcher = startOutboxDispatcher(context);
     workers = input.workers.map((start) => start(context));
   });
+  const rewrap = database.then(() =>
+    retryStartStep(context, {
+      name: "data key rewrap",
+      step: { done: false },
+      signal,
+      run: () => input.rewrapDataKeys(context),
+    }),
+  );
   const products = database
     .then(() =>
       retryStartStep(context, {
@@ -53,7 +62,7 @@ export function startApplication(context: ApplicationContext, input: StartInput)
   return {
     stop: async () => {
       controller.abort();
-      await Promise.all([database, products]);
+      await Promise.all([database, rewrap, products]);
       await Promise.all([dispatcher?.stop(), ...workers.map((worker) => worker.stop())]);
       await context.realtime.close();
       context.valkey.disconnect();

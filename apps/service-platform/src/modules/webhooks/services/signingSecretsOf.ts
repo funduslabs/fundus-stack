@@ -7,8 +7,11 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
  * The plain secrets a delivery is signed with: the current one, and the
  * one replaced by the last rotation while it still signs.
  */
-export function signingSecretsOf(context: ApplicationContext, subscription: WebhookSubscription): string[] {
-  const keyRing = context.config.webhooks.encryptionKeys;
+export async function signingSecretsOf(
+  context: ApplicationContext,
+  subscription: WebhookSubscription,
+): Promise<string[]> {
+  const keyRing = await context.dataKeys.keyRingOf(subscription.tenantId);
   const associatedData = webhookSecretBindingOf(subscription.tenantId, subscription.id);
   const secrets = [decryptSecret({ keyRing, ciphertext: subscription.secret, associatedData })];
   const { previousSecret, previousSecretExpiresAt } = subscription;

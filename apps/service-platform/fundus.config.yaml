@@ -2,8 +2,7 @@
 # Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
 # Secrets come from the environment: PLATFORM_DATABASE_URL (application
 # role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
-# PLATFORM_MFA_ENCRYPTION_KEY, PLATFORM_WEBHOOK_ENCRYPTION_KEY and
-# PLATFORM_SIGNING_KEY_ENCRYPTION_KEY (each `openssl rand -base64 32`).
+# PLATFORM_MASTER_KEY_FILE (the path of the master key file).
 # Products are listed under `products` (slug, origin, webhooks: the
 # subscribers the platform delivers its events to); none locally.
 platform:
@@ -32,21 +31,13 @@ platform:
     smtp:
       host: 127.0.0.1
       port: 1025
-  mfa:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_MFA_ENCRYPTION_KEY}
+  keyManagement:
+    type: file
+    active: k1
+    keys:
+      # A file with `openssl rand -base64 32`.
+      k1: ${env:PLATFORM_MASTER_KEY_FILE}
   valkey:
     url: redis://localhost:6379
   webhooks:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_WEBHOOK_ENCRYPTION_KEY}
     allowHttp: true
-  signingKeys:
-    encryptionKeys:
-      active: k1
-      keys:
-        k1: ${env:PLATFORM_SIGNING_KEY_ENCRYPTION_KEY}

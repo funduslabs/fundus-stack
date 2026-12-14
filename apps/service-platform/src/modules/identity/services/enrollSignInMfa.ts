@@ -12,6 +12,7 @@ import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadSignIn } from "./loadSignIn.ts";
+import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "./partitionOf.ts";
 import { signInRealmOfId } from "./signInRealmOfId.ts";
@@ -31,6 +32,7 @@ export async function enrollSignInMfa(
 ): Promise<SignInOutcome> {
   const realm = signInRealmOfId(context, input.signInId);
   const secret = createTotpSecret();
+  const keyRing = await mfaKeyRingOf(context, realm);
   return withRealmTransaction(context, {
     realm,
     work: async (transaction) => {
@@ -51,7 +53,7 @@ export async function enrollSignInMfa(
         subjectId,
         name: input.name,
         secret: encryptSecret({
-          keyRing: context.config.mfa.encryptionKeys,
+          keyRing,
           plaintext: secret,
           associatedData: mfaSecretBindingOf(partitionOf(realm), id),
         }),
