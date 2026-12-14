@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/module-sdk",
   "version": "0.6.0",
-  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, usePlatform and i18n, the host side of it in /host, and a test provider.",
+  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, usePlatform and i18n, the host side of it in /host, the Rsbuild preset of a module in /build, and a test provider.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./host": "./src/host.ts",
+    "./build": "./src/build.ts",
     "./testing": "./src/testing/index.ts"
   },
   "publishConfig": {
@@ -27,6 +28,10 @@
       "./host": {
         "types": "./dist/host.d.ts",
         "default": "./dist/host.js"
+      },
+      "./build": {
+        "types": "./dist/build.d.ts",
+        "default": "./dist/build.js"
       },
       "./testing": {
         "types": "./dist/testing/index.d.ts",
@@ -43,14 +48,18 @@
   },
   "dependencies": {
     "@funduslabs/core": "workspace:^",
+    "@module-federation/rsbuild-plugin": "catalog:",
+    "@rsbuild/plugin-react": "catalog:",
     "i18next": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@funduslabs/tsconfig": "workspace:*",
+    "@rsbuild/core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
@@ -62,8 +71,14 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@rsbuild/core": "^2.3.5",
     "@tanstack/react-query": "^5.100.0",
     "@tanstack/react-router": "^1.170.0",
     "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@rsbuild/core": {
+      "optional": true
+    }
   }
 }

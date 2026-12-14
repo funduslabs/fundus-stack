@@ -40,8 +40,8 @@ export async function checkModule({
   return ok({ module, metas, flags: flags.value });
 }
 
-/** Whether `value` is a module configuration with valid fields. */
-function isValidModule(value: unknown): value is IModule {
+/** Whether `value` is a module configuration with valid fields, the platform range included. */
+function isValidModule(value: unknown): value is IModule & { readonly platform: string } {
   return checkModuleFields(value) === undefined;
 }
 

@@ -7,13 +7,13 @@ import { brand } from "./brand.ts";
  * `./module` and the only thing the host uses of it. Everything the module
  * adds, its pages and navigation items included, is a plugin of an
  * extension point. Everything expensive is behind a `load` function, and
- * defining the module has no side effect.
+ * defining the module has no side effect. The build preset
+ * `defineModuleConfig` adds the field `platform`.
  *
  * ```ts
  * export default defineModule({
  *   slug: "mcp-gateway",
  *   version: "1.4.0",
- *   platform: "^0.5", // set by the build preset once it exists (FUN-204)
  *   plugins: [definePlugin(platformRoutes, { load: () => import("./routes/moduleRoutes.ts").then((file) => file.moduleRoutes) })],
  * });
  * ```

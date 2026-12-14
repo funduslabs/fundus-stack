@@ -697,6 +697,12 @@ importers:
       '@funduslabs/core':
         specifier: workspace:^
         version: link:../core
+      '@module-federation/rsbuild-plugin':
+        specifier: 'catalog:'
+        version: 2.9.5(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
+      '@rsbuild/plugin-react':
+        specifier: 'catalog:'
+        version: 2.1.1(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))
       i18next:
         specifier: 'catalog:'
         version: 27.2.10(typescript@7.0.2)
@@ -707,6 +713,9 @@ importers:
       '@funduslabs/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      '@rsbuild/core':
+        specifier: 'catalog:'
+        version: 2.3.7(@module-federation/runtime-tools@2.9.5)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -716,6 +725,9 @@ importers:
       '@testing-library/react':
         specifier: 'catalog:'
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
