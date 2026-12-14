@@ -1,0 +1,11 @@
+extends: default
+
+rules:
+  # pnpm-lock.yaml, shell commands and pinned references are long by nature.
+  line-length: disable
+  document-start: disable
+  # `on:` is a key of every workflow, not a boolean.
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1

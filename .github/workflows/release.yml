@@ -85,9 +85,11 @@ jobs:
             echo "service-platform has no version yet."
             exit 0
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
-          echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=$version"
+            echo "minor=${version%.*}"
+            echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
           # Asks the registry for the version's manifest (OCI distribution
           # spec): 200 is published, 404 with MANIFEST_UNKNOWN or
           # NAME_UNKNOWN is absent, anything else stops the job, so a

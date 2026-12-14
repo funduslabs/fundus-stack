@@ -24,7 +24,7 @@ headers() {
 expect() {
   local answer
   answer=$(headers "$1")
-  head -n 1 <<< "$answer" | grep -q " $2" || fail "$1: expected status $2, got: $answer"
+  grep -q " $2" <<< "${answer%%$'\n'*}" || fail "$1: expected status $2, got: $answer"
   if [ -n "${3:-}" ]; then
     grep -qixF "$3" <<< "$answer" || fail "$1: expected '$3', got: $answer"
   fi

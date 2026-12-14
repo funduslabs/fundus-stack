@@ -42,12 +42,13 @@ depend on.
 
 ## Development
 
-Requires Node.js 22.18+ (see `.nvmrc`) and pnpm 10.
+Requires Node.js 24 (see `.nvmrc`), pnpm 10, [mise](https://mise.jdx.dev) and Docker.
 
 ```bash
+mise install      # the command-line tools of mise.toml
 pnpm install
-pnpm check        # format, lint, sherif, knip, typecheck, test, build, publint, features
-pnpm check:push   # the same without Cucumber features (pre-push hook; CI runs them)
+pnpm check        # check:push and the Cucumber features
+pnpm check:push   # every check that needs no service tests (pre-push hook)
 ```
 
 | Command                             | What it does                               |
@@ -57,6 +58,7 @@ pnpm check:push   # the same without Cucumber features (pre-push hook; CI runs t
 | `pnpm knip`                         | Unused files, exports and dependencies     |
 | `pnpm sherif`                       | Monorepo `package.json` consistency        |
 | `pnpm publint`                      | Builds, then checks the packed packages    |
+| `pnpm check:commits <base> <head>`  | Checks every commit after the base         |
 | `pnpm storybook`                    | Storybook of `@funduslabs/ui` on port 6006 |
 | `pnpm changeset`                    | Records a change for the next release      |
 

@@ -124,9 +124,11 @@ ADRs are written with the `architecture-decision` skill of the `workspace` repos
 ## Commands
 
 ```bash
+mise install                       # the command-line tools of mise.toml (gitleaks, oasdiff, helm, …)
 pnpm install
-pnpm check                         # format, lint, sherif, knip, typecheck, test, build, publint, features
-pnpm check:push                    # the same without Cucumber features (pre-push hook)
+pnpm check                         # check:push and the Cucumber features
+pnpm check:push                    # OpenAPI, format, lint, secrets, shell and YAML, types, tests, build (pre-push hook, needs Docker)
+pnpm check:commits <base> <head>   # message, scope, secrets, changesets and breaking changes of every commit
 pnpm test:features                 # Cucumber features of the services (needs Docker)
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
