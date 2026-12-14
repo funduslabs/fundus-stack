@@ -1,4 +1,4 @@
-# fundus.config.yaml of the compose setup (ADR G-0011 §3): the operators on
+# fundus.config.yaml of the compose setup: the operators on
 # http://operator.localhost:3000, one tenant on http://localhost:3000, which
 # the operator creates (README: First run). Mounted read-only
 # into every platform replica. Secrets are never written here: every

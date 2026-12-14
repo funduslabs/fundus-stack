@@ -1,8 +1,7 @@
-# Values of the fundus-platform chart. README.md describes every key; ADR
-# 0019 the decisions behind them. The defaults are for production: the
-# operator brings PostgreSQL, SpiceDB and Valkey and a Secret with the
-# platform's secrets. ci/evaluation-values.yaml runs everything in the
-# cluster instead.
+# Values of the fundus-platform chart. README.md describes every key. The
+# defaults are for production: the operator brings PostgreSQL, SpiceDB and
+# Valkey and a Secret with the platform's secrets. ci/evaluation-values.yaml
+# runs everything in the cluster instead.
 
 # Overrides the chart name in resource names.
 nameOverride: ""
@@ -16,14 +15,14 @@ image:
   # `sha256:…`; when set, the image is pulled by digest.
   digest: ""
   pullPolicy: IfNotPresent
-# The image is private until the move to public registries (ADR 0017, G-0015):
+# The image is private until the move to public registries:
 # a docker-registry Secret for ghcr.io with a token that has `read:packages`.
 imagePullSecrets: []
 
-# Several replicas by default (ADR G-0011 §2.3); the platform is stateless.
+# Several replicas by default; the platform is stateless.
 replicaCount: 2
 
-# fundus.config.yaml (ADR G-0011 §3), as a ConfigMap mounted read-only into
+# fundus.config.yaml, as a ConfigMap mounted read-only into
 # every platform container at /etc/fundus/fundus.config.yaml. `platform` is
 # merged over what the chart sets itself (connections, key rings,
 # telemetry, products; README: Configuration), so any key of the platform's
@@ -56,7 +55,7 @@ config:
   # the `<slug>` sections of product charts, or `webhooks`. Copied as given.
   sections: {}
 
-# The products of the installation (ADR G-0011 §3.4, ADR G-0012 §12), by
+# The products of the installation, by
 # slug. A product chart fundus-<slug> adds its entry under
 # `fundus-platform.products.<slug>` (README: Adding a product). Rendered into
 # `platform.products` of fundus.config.yaml.
@@ -197,7 +196,7 @@ terminationGracePeriodSeconds: 30
 networkPolicy:
   enabled: true
 
-# Bundled services for evaluation (ADR 0019): single instances without high
+# Bundled services for evaluation: single instances without high
 # availability or backups. Production installations bring their own
 # (README: External services).
 postgresql:

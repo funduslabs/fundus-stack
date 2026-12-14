@@ -1,11 +1,14 @@
 # Helm chart fundus-platform
 
 The Fundus platform on Kubernetes: the image `fundus-platform`
-(`apps/service-platform`, ADR 0017)
-with several replicas, its `fundus.config.yaml`, and, for evaluation,
-PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts `fundus-<slug>`
-depend on it (ADR G-0011
-§2.3). Decisions: ADR 0019.
+(`apps/service-platform`) with several replicas, its `fundus.config.yaml`,
+and, for evaluation, PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts
+`fundus-<slug>` depend on it.
+
+This README describes the code as it is today. The target architecture of the
+platform differs in places (among them a gateway service of its own, a module
+image and a service image per product, and service accounts instead of
+personal access tokens); see "Where the rules live" in `AGENTS.md`.
 
 | Resource                               | What it is                                                                                |
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -23,8 +26,7 @@ Release names have at most 49 characters, so the ConfigMap keeps the name
 
 ## Install
 
-The chart and the image are private until the move to public registries
-(ADR G-0015):
+The chart and the image are private until the move to public registries:
 log in with a classic personal access token with `read:packages`, and give
 the cluster the same token as an image pull secret.
 
@@ -115,8 +117,7 @@ The first tenant is created by an operator, as in the
 
 ## Configuration
 
-`fundus.config.yaml` (ADR G-0011
-§3) is rendered into the ConfigMap `<release>-fundus-config`. The chart sets
+`fundus.config.yaml` is rendered into the ConfigMap `<release>-fundus-config`. The chart sets
 these keys of the `platform` section itself:
 
 | Key                                 | Set to                                                               |
@@ -211,8 +212,7 @@ ingress:
 addresses of the Ingress controller, so rate limits and logs see the
 client. It takes exact addresses for now; while the controller's addresses
 change, the platform counts every client as the controller, so raise
-`config.platform.rateLimits.requestsPerClient` accordingly
-(ADR 0019).
+`config.platform.rateLimits.requestsPerClient` accordingly.
 
 ## Secrets
 
@@ -285,8 +285,7 @@ existing Secret lacks a key, instead of generating a replacement.
 
 ## Adding a product
 
-A product is an entry under `products`, keyed by its slug (ADR G-0011 §3.4,
-ADR G-0012 §12.3). Every product listed is installed and, on a platform without operators, enabled for the tenant at each start. Secrets come from Secrets by `secretRef`; the chart turns
+A product is an entry under `products`, keyed by its slug. Every product listed is installed and, on a platform without operators, enabled for the tenant at each start. Secrets come from Secrets by `secretRef`; the chart turns
 them into variables `FUNDUS_PRODUCT_<SLUG>_SECRET` and
 `FUNDUS_PRODUCT_<SLUG>_WEBHOOK_<n>_SECRET` and references to them.
 
@@ -348,7 +347,7 @@ product repository's workflow pulls the chart and the image with
 `GITHUB_TOKEN`: give the job `permissions: { packages: read }`, run
 `helm registry login ghcr.io` with the token, and grant the repository
 **Read** access to both packages (`charts/fundus-platform` and
-`fundus-platform`) under _Manage Actions access_ (ADR G-0015 §4).
+`fundus-platform`) under _Manage Actions access_.
 
 ## Values
 

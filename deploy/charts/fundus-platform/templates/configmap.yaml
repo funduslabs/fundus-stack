@@ -1,4 +1,4 @@
-# fundus.config.yaml (ADR G-0011 §3.2): mounted read-only into every
+# fundus.config.yaml: mounted read-only into every
 # platform container; product charts mount the same ConfigMap.
 apiVersion: v1
 kind: ConfigMap

@@ -1,5 +1,5 @@
 /**
- * @file Runs before `changeset version` (ADR 0017). The image
+ * @file Runs before `changeset version`. The image
  * fundus-platform bundles every workspace package service-platform depends
  * on, but Changesets bumps a dependent only when the new version leaves its
  * range. So when the release plan of the pending changesets bumps such a
