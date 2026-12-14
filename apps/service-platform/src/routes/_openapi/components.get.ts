@@ -24,14 +24,15 @@ defineRouteMeta({
             type: "apiKey",
             in: "cookie",
             name: "fundus_session",
-            description: "httpOnly, Secure, SameSite=Lax session cookie of the tenant origin.",
+            description:
+              "httpOnly, Secure, SameSite=Lax session cookie of the tenant origin. A request with it and a method other than GET, HEAD and OPTIONS needs an `Origin` header naming the requested host, else `403` `forbidden`.",
           },
           operatorSession: {
             type: "apiKey",
             in: "cookie",
             name: "fundus_operator_session",
             description:
-              "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the operator address.",
+              "httpOnly, Secure, SameSite=Strict session cookie of an operator, set only on the operator address. A request with it and a method other than GET, HEAD and OPTIONS needs an `Origin` header naming the requested host, else `403` `forbidden`.",
           },
           bearerToken: {
             type: "http",

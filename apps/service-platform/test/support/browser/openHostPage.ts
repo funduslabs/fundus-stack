@@ -52,6 +52,10 @@ export async function openHostPage(
         const headers = new Headers(request.headers);
         const cookie = dom.cookieJar.getCookieStringSync(request.url);
         if (cookie !== "") headers.set("cookie", cookie);
+        // A browser names the page's origin on every write; an installation serves it over HTTPS.
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          headers.set("origin", origin.replace(/^http:/u, "https:"));
+        }
         headers.set("x-forwarded-for", client.clientAddress);
         return fetch(new Request(request, { headers }));
       };

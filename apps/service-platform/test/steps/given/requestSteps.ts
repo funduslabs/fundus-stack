@@ -12,6 +12,10 @@ Given("the request header {string} is {string}", function (this: PlatformWorld, 
   };
 });
 
+Given("the request has no Origin header", function (this: PlatformWorld) {
+  this.pendingRequest = { ...this.pendingRequest, hasNoOrigin: true };
+});
+
 Given("the request body is:", function (this: PlatformWorld, body: string) {
   this.pendingRequest = { ...this.pendingRequest, body };
 });

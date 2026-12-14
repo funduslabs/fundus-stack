@@ -24,7 +24,7 @@ export default defineConfig(
       output: { distPath: { root: "dist" }, cleanDistPath: true },
       server: {
         proxy: {
-          "/api": { target: platformUrl },
+          "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
           // With the session cookie: the platform serves module assets only to a user who may use the product.
           "/_modules": {
             target: platformUrl,
@@ -37,6 +37,20 @@ export default defineConfig(
     },
   ),
 );
+
+/**
+ * The proxy sends the platform's host instead of the dev server's, and the
+ * platform refuses a write with a session cookie whose `Origin` is not its
+ * host. So a write of a page of the dev server itself names the platform's
+ * origin; every other `Origin` stays and is refused.
+ */
+function nameTargetOrigin(
+  proxied: { setHeader: (name: string, value: string) => unknown },
+  request: { headers: { host?: string | undefined; origin?: string | undefined } },
+): void {
+  if (request.headers.origin !== `http://${request.headers.host}`) return;
+  proxied.setHeader("origin", new URL(platformUrl).origin);
+}
 
 /** `slug=url,slug=url` as the preset's `devRemotes`. */
 function devRemotesOf(value: string | undefined): Record<string, string> {

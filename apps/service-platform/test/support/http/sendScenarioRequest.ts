@@ -41,6 +41,7 @@ export async function sendScenarioRequest(
   };
   const client = principal?.client ?? world.client;
   const exchange = await sendClientRequest({
+    ...(world.pendingRequest.hasNoOrigin === true ? { hasNoOrigin: true } : {}),
     port: world.servicePort ?? world.environment.service.port,
     client: input.clientAddress === undefined ? client : { ...client, clientAddress: input.clientAddress },
     request: {

@@ -9,6 +9,8 @@ export interface ClientRequestInput {
   readonly port: number;
   /** The sending client; its address and cookies are added. */
   readonly client: TestClient;
-  /** The request; its own `Cookie` or `X-Forwarded-For` header wins. */
+  /** Do not add the `Origin` header to a write with cookies. */
+  readonly hasNoOrigin?: boolean;
+  /** The request; its own `Cookie`, `Origin` or `X-Forwarded-For` header wins. */
   readonly request: SentRequest;
 }

@@ -39,7 +39,7 @@ const PROXY_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToke
  * and request id. The access log, outside, records it like any request.
  * Every other request, `/api/platform/…` included, goes on to the routes,
  * which answer `404` for an unknown path and `405` for another method of a
- * known one. It runs as a Nitro middleware (`src/middleware/04.proxy.ts`),
+ * known one. It runs as a Nitro middleware (`src/middleware/05.proxy.ts`),
  * after request id, access log and error hand-over: as a route matching
  * `/api/<slug>/**` with every method, the router would hand it the
  * requests of a known platform path with another method, and the `405`
