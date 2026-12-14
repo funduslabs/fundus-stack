@@ -1,4 +1,5 @@
 import { useDatabase } from "@funduslabs/testing";
+import { closeServer } from "../stubs/closeServer.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import { setContainerPaused } from "./setContainerPaused.ts";
 
@@ -15,6 +16,7 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   await Promise.all(world.pausedContainers.map((container) => setContainerPaused(container, "running")));
   await Promise.allSettled(world.backgroundRequests);
   await Promise.all(world.replicas.map((replica) => replica.stop()));
+  await Promise.all(world.jwksServers.map((jwks) => closeServer(jwks.server)));
   const database = world.database;
   if (database !== undefined) {
     await useDatabase(

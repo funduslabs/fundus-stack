@@ -25,7 +25,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * revoked (`unsupported_token_type`).
  */
 export async function revokeOAuthToken(context: RequestContext, input: RevokeTokenInput): Promise<void> {
-  const application = await authenticateClient(context, { body: input.body });
+  const application = await authenticateClient(context, { body: input.body, endpoint: "revoke" });
   if (JWT_PATTERN.test(input.body.token)) {
     throw oauthError("unsupported_token_type", "Product credentials cannot be revoked; they expire.");
   }

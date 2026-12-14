@@ -27,6 +27,8 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
     ],
   ]);
   world.client = createTestClient();
+  world.clientKeys = new Map();
+  world.jwksServers = [];
   world.backgroundRequests = [];
   world.pendingRequest = { headers: {} };
   world.exchanges = [];

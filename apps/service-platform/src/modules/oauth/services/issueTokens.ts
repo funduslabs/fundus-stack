@@ -22,15 +22,18 @@ export async function issueTokens(
   switch (body.grant_type) {
     case "authorization_code":
       return exchangeAuthorizationCode(context, {
-        application: await authenticateApplication(context, { body }),
+        application: await authenticateApplication(context, { body, endpoint: "token" }),
         body,
       });
     case "refresh_token":
-      return refreshTokens(context, { application: await authenticateApplication(context, { body }), body });
+      return refreshTokens(context, {
+        application: await authenticateApplication(context, { body, endpoint: "token" }),
+        body,
+      });
     case "client_credentials": {
-      const clientId = readClientAuthentication(context, body)?.clientId ?? body.client_id ?? "";
+      const clientId = readClientAuthentication(context, body)?.clientId ?? "";
       if (APPLICATION_ID.test(clientId)) {
-        await authenticateApplication(context, { body });
+        await authenticateApplication(context, { body, endpoint: "token" });
         throw oauthError("unauthorized_client", "client_credentials is reserved for products.");
       }
       return issueProductCredential(context, { body });

@@ -1,5 +1,6 @@
 import type { AuthorizationServerMetadata } from "../../../shared/interfaces/AuthorizationServerMetadata.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { clientAssertionAlgorithms } from "../../../shared/clientKeys/index.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 
@@ -23,8 +24,10 @@ export function authorizationServerMetadataOf(context: RequestContext): Authoriz
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token", "client_credentials"],
     code_challenge_methods_supported: ["S256"],
-    token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "client_secret_post"],
-    revocation_endpoint_auth_methods_supported: ["none", "client_secret_basic", "client_secret_post"],
+    token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
+    token_endpoint_auth_signing_alg_values_supported: [...clientAssertionAlgorithms],
+    revocation_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
+    revocation_endpoint_auth_signing_alg_values_supported: [...clientAssertionAlgorithms],
     authorization_response_iss_parameter_supported: true,
   };
 }

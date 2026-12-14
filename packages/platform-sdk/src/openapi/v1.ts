@@ -266,8 +266,9 @@ export interface paths {
      *       `client_credentials` is reserved for products
      *       (`invalid_client_metadata`).
      *     - `token_endpoint_auth_method: none` registers a public client (the
-     *       default, for native and MCP clients); `client_secret_basic` or
-     *       `client_secret_post` returns a `client_secret`, shown once.
+     *       default, for native and MCP clients); `client_secret_basic`
+     *       returns a `client_secret`, shown once; `private_key_jwt` needs
+     *       exactly one of `jwks` and `jwks_uri` (RFC 7523).
      *     - `client_name` is shown on the consent screen and in the lists of
      *       admins and users, together with the host of the redirect URIs, so
      *       users can tell look-alike names apart.
@@ -332,7 +333,10 @@ export interface paths {
      *
      *     Client authentication: public clients send `client_id` in the body
      *     (`token_endpoint_auth_method: none`); confidential applications use
-     *     `client_secret_basic` or `client_secret_post`; products use the
+     *     `client_secret_basic`, or `private_key_jwt` with
+     *     `client_assertion_type` and `client_assertion`, each only the method
+     *     it registered; a `client_secret` in the body is `invalid_client`.
+     *     Products use the
      *     secret referenced in `fundus.config.yaml` with `client_secret_basic`.
      *     Responses carry `Cache-Control: no-store`.
      *
@@ -1898,10 +1902,12 @@ export interface components {
       /** Format: uri */
       redirect_uri: string;
       code_verifier: string;
-      /** @description Public clients, and confidential ones with `client_secret_post`. */
+      /** @description Public clients, and optional next to `client_assertion`. */
       client_id?: string;
-      /** @description Only with `client_secret_post`. */
-      client_secret?: string;
+      /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
+      client_assertion_type?: string;
+      /** @description The signed assertion of a client with `private_key_jwt` (RFC 7523). */
+      client_assertion?: string;
       /**
        * Format: uri
        * @description Optional; must equal the `resource` of the authorization.
@@ -1931,7 +1937,9 @@ export interface components {
       grant_types_supported: string[];
       code_challenge_methods_supported: string[];
       token_endpoint_auth_methods_supported: string[];
+      token_endpoint_auth_signing_alg_values_supported?: string[];
       revocation_endpoint_auth_methods_supported?: string[];
+      revocation_endpoint_auth_signing_alg_values_supported?: string[];
       authorization_response_iss_parameter_supported?: boolean;
       service_documentation?: string;
     };
@@ -2041,7 +2049,7 @@ export interface components {
     /**
      * @description A product's credential for one tenant (ADR G-0012 §5.2). The product
      *     authenticates with `client_id` = its slug and the secret referenced
-     *     in `fundus.config.yaml`, preferably as HTTP Basic.
+     *     in `fundus.config.yaml` as HTTP Basic.
      *
      *     **The tenant is named in `resource`** as
      *     `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
@@ -2063,12 +2071,24 @@ export interface components {
       /** @example urn:fundus:tenant:ten_7Hq2mWc9 */
       resource?: string;
       /**
-       * @description The product slug, only with `client_secret_post`.
+       * @description Optional next to `client_assertion`.
        * @example mcp-gateway
        */
       client_id?: string;
-      /** @description Only with `client_secret_post`. */
-      client_secret?: string;
+      /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
+      client_assertion_type?: string;
+      /** @description The signed assertion of a client with `private_key_jwt` (RFC 7523). */
+      client_assertion?: string;
+    };
+    /** @description The public keys of a client that authenticates with `private_key_jwt`: RSA or EC keys without private parts. */
+    ClientJwks: {
+      keys: ({
+        /** @enum {string} */
+        kty: "RSA" | "EC";
+        kid?: string;
+      } & {
+        [key: string]: unknown;
+      })[];
     };
     ClientRegistrationRequest: {
       redirect_uris: string[];
@@ -2097,7 +2117,14 @@ export interface components {
        * @default none
        * @enum {string}
        */
-      token_endpoint_auth_method: "none" | "client_secret_basic" | "client_secret_post";
+      token_endpoint_auth_method: "none" | "client_secret_basic" | "private_key_jwt";
+      /** @description Only with `private_key_jwt`, and not next to `jwks_uri`. */
+      jwks?: components["schemas"]["ClientJwks"];
+      /**
+       * Format: uri
+       * @description Only with `private_key_jwt`, and not next to `jwks`.
+       */
+      jwks_uri?: string;
       /** @description Only `openid`, `profile`, `email`, `offline_access`; informational. */
       scope?: string;
       software_id?: string;
@@ -2802,10 +2829,12 @@ export interface components {
        */
       grant_type: "refresh_token";
       refresh_token: string;
-      /** @description Public clients, and confidential ones with `client_secret_post`. */
+      /** @description Public clients, and optional next to `client_assertion`. */
       client_id?: string;
-      /** @description Only with `client_secret_post`. */
-      client_secret?: string;
+      /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
+      client_assertion_type?: string;
+      /** @description The signed assertion of a client with `private_key_jwt` (RFC 7523). */
+      client_assertion?: string;
       /**
        * Format: uri
        * @description Optional; must equal the `resource` of the grant.
@@ -4074,10 +4103,10 @@ export interface operations {
           token: string;
           /** @enum {string} */
           token_type_hint?: "access_token" | "refresh_token";
-          /** @description Public clients, and confidential ones with `client_secret_post`. */
+          /** @description Public clients, and optional next to `client_assertion`. */
           client_id?: string;
-          /** @description Only with `client_secret_post`. */
-          client_secret?: string;
+          client_assertion_type?: string;
+          client_assertion?: string;
         };
       };
     };

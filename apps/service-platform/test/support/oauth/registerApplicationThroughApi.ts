@@ -26,6 +26,7 @@ export async function registerApplicationThroughApi(
       client_name: input.name,
       redirect_uris: [applicationRedirectUri],
       token_endpoint_auth_method: input.authMethod,
+      ...input.keys,
     },
     expectedStatus: 201,
   })) as { readonly client_id: string; readonly client_secret?: string };

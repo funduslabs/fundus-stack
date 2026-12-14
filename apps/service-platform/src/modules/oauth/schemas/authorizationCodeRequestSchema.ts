@@ -9,13 +9,17 @@ export const authorizationCodeRequestSchema = z.object({
   redirect_uri: z.url(),
   code_verifier: z.string().min(43).max(128),
   /**
-   * Public clients, and confidential ones with `client_secret_post`.
+   * Public clients, and optional next to `client_assertion`.
    */
   client_id: z.string().optional(),
   /**
-   * Only with `client_secret_post`.
+   * `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.
    */
-  client_secret: z.string().optional(),
+  client_assertion_type: z.string().optional(),
+  /**
+   * The signed assertion of a client with `private_key_jwt` (RFC 7523).
+   */
+  client_assertion: z.string().optional(),
   /**
    * Optional; must equal the `resource` of the authorization.
    */

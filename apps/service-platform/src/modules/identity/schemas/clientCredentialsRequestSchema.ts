@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * A product's credential for one tenant (ADR G-0012 §5.2). The product
  * authenticates with `client_id` = its slug and the secret referenced
- * in `fundus.config.yaml`, preferably as HTTP Basic.
+ * in `fundus.config.yaml` as HTTP Basic.
  *
  * **The tenant is named in `resource`** as
  * `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
@@ -26,13 +26,15 @@ export const clientCredentialsRequestSchema = z.object({
    */
   resource: z.string().regex(new RegExp("^urn:fundus:tenant:[a-z]{3}_[A-Za-z0-9]+$", "u")).optional(),
   /**
-   * The product slug, only with `client_secret_post`.
-   *
-   * @example "mcp-gateway"
+   * Optional next to `client_assertion`.
    */
   client_id: z.string().optional(),
   /**
-   * Only with `client_secret_post`.
+   * `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.
    */
-  client_secret: z.string().optional(),
+  client_assertion_type: z.string().optional(),
+  /**
+   * The signed assertion of a client with `private_key_jwt` (RFC 7523).
+   */
+  client_assertion: z.string().optional(),
 });

@@ -1,4 +1,5 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import type { ClientJwks } from "../../../shared/clientKeys/index.ts";
 import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
 
 /**
@@ -27,12 +28,16 @@ export const oauthApplication = platformSchema
       grantTypes: jsonb("grant_types").$type<readonly string[]>().notNull(),
       /** How it authenticates at the token endpoint; `none` for public clients. */
       tokenEndpointAuthMethod: text("token_endpoint_auth_method", {
-        enum: ["none", "client_secret_basic", "client_secret_post"],
+        enum: ["none", "client_secret_basic", "private_key_jwt"],
       }).notNull(),
       /** The identity scopes it named at registration; informational. */
       scope: text("scope"),
       /** SHA-256 of the client secret; null for public clients. */
       clientSecretHash: text("client_secret_hash"),
+      /** Public keys of a `private_key_jwt` client that registered them. */
+      jwks: jsonb("jwks").$type<ClientJwks>(),
+      /** Where the keys of a `private_key_jwt` client are fetched from instead. */
+      jwksUri: text("jwks_uri"),
       /** `software_id` of the registration. */
       softwareId: text("software_id"),
       /** `software_version` of the registration. */

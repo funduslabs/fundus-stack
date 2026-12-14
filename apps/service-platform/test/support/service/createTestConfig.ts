@@ -77,6 +77,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       signingKeys: { encryptionKeys: testKeyRingOf(TEST_SIGNING_KEY_ENCRYPTION_KEY) },
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
+      oauth: { jwksUri: { allowHttp: true, allowedPrivateAddresses: ["127.0.0.1"] } },
       tokens: { maxLifetime: "400d" },
       durations: {
         signInCode: "5s",

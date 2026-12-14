@@ -4,8 +4,10 @@ import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
+import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
 import type { EventStream } from "./EventStream.ts";
 import type { HostPage } from "./HostPage.ts";
+import type { JwksServer } from "./JwksServer.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
 import type { Principal } from "./Principal.ts";
 import type { ProxiedStream } from "./ProxiedStream.ts";
@@ -26,6 +28,10 @@ export interface PlatformWorld extends IWorld {
   tenants: Map<string, TenantFixture>;
   /** Principals of the scenario by alias. */
   principals: Map<string, Principal>;
+  /** Key pairs of the applications that sign client assertions, by alias. */
+  clientKeys: Map<string, ClientKeyFixture>;
+  /** JWKS servers the scenario started, closed after it. */
+  jwksServers: JwksServer[];
   /** Values remembered by steps (ids, tokens, codes), used as `{name}` in paths and bodies. */
   values: Map<string, string>;
   /** The scenario's own client ("I" in the steps): address and cookies. */

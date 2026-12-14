@@ -664,7 +664,7 @@
         },
         "operationId": "registerClient",
         "summary": "Register an application (Dynamic Client Registration, RFC 7591)",
-        "description": "Open registration without an initial access token, so MCP clients\nregister themselves (ADR G-0012 §7.4). The registration is the\n`applications` resource of the organization, `status: active`; admins\ncan block it. Rate-limited per client address.\n\nRules:\n\n- `redirect_uris` are `https` URLs, loopback URLs\n  (`http://127.0.0.1:<any port>/…`, `http://[::1]:…`,\n  `http://localhost:…`; the port is ignored when matching, RFC 8252\n  §7.3) or private-use schemes (`com.example.app:/callback`). No\n  fragments, no wildcards.\n- `grant_types` are `authorization_code` and `refresh_token`;\n  `client_credentials` is reserved for products\n  (`invalid_client_metadata`).\n- `token_endpoint_auth_method: none` registers a public client (the\n  default, for native and MCP clients); `client_secret_basic` or\n  `client_secret_post` returns a `client_secret`, shown once.\n- `client_name` is shown on the consent screen and in the lists of\n  admins and users, together with the host of the redirect URIs, so\n  users can tell look-alike names apart.\n\nReading, updating or deleting a registration with a registration\naccess token (RFC 7592) is not supported; a client that needs other\nmetadata registers again.\n",
+        "description": "Open registration without an initial access token, so MCP clients\nregister themselves (ADR G-0012 §7.4). The registration is the\n`applications` resource of the organization, `status: active`; admins\ncan block it. Rate-limited per client address.\n\nRules:\n\n- `redirect_uris` are `https` URLs, loopback URLs\n  (`http://127.0.0.1:<any port>/…`, `http://[::1]:…`,\n  `http://localhost:…`; the port is ignored when matching, RFC 8252\n  §7.3) or private-use schemes (`com.example.app:/callback`). No\n  fragments, no wildcards.\n- `grant_types` are `authorization_code` and `refresh_token`;\n  `client_credentials` is reserved for products\n  (`invalid_client_metadata`).\n- `token_endpoint_auth_method: none` registers a public client (the\n  default, for native and MCP clients); `client_secret_basic`\n  returns a `client_secret`, shown once; `private_key_jwt` needs\n  exactly one of `jwks` and `jwks_uri` (RFC 7523).\n- `client_name` is shown on the consent screen and in the lists of\n  admins and users, together with the host of the redirect URIs, so\n  users can tell look-alike names apart.\n\nReading, updating or deleting a registration with a registration\naccess token (RFC 7592) is not supported; a client that needs other\nmetadata registers again.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -752,11 +752,13 @@
                   },
                   "client_id": {
                     "type": "string",
-                    "description": "Public clients, and confidential ones with `client_secret_post`."
+                    "description": "Public clients, and optional next to `client_assertion`."
                   },
-                  "client_secret": {
-                    "type": "string",
-                    "description": "Only with `client_secret_post`."
+                  "client_assertion_type": {
+                    "type": "string"
+                  },
+                  "client_assertion": {
+                    "type": "string"
                   }
                 }
               }
@@ -845,7 +847,7 @@
         },
         "operationId": "token",
         "summary": "Exchange a code, refresh a token, or get a product credential",
-        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<namespace>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic` or `client_secret_post`; products use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
+        "description": "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<namespace>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `token.revoked` with `reason: reuse_detected`.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9307,8 +9309,10 @@
           "response_modes_supported": ["query"],
           "grant_types_supported": ["authorization_code", "refresh_token", "client_credentials"],
           "code_challenge_methods_supported": ["S256"],
-          "token_endpoint_auth_methods_supported": ["none", "client_secret_basic", "client_secret_post"],
-          "revocation_endpoint_auth_methods_supported": ["none", "client_secret_basic", "client_secret_post"],
+          "token_endpoint_auth_methods_supported": ["none", "client_secret_basic", "private_key_jwt"],
+          "token_endpoint_auth_signing_alg_values_supported": ["ES256", "PS256", "RS256"],
+          "revocation_endpoint_auth_methods_supported": ["none", "client_secret_basic", "private_key_jwt"],
+          "revocation_endpoint_auth_signing_alg_values_supported": ["ES256", "PS256", "RS256"],
           "authorization_response_iss_parameter_supported": true
         }
       }
@@ -10028,11 +10032,15 @@
           },
           "client_id": {
             "type": "string",
-            "description": "Public clients, and confidential ones with `client_secret_post`."
+            "description": "Public clients, and optional next to `client_assertion`."
           },
-          "client_secret": {
+          "client_assertion_type": {
             "type": "string",
-            "description": "Only with `client_secret_post`."
+            "description": "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`."
+          },
+          "client_assertion": {
+            "type": "string",
+            "description": "The signed assertion of a client with `private_key_jwt` (RFC 7523)."
           },
           "resource": {
             "type": "string",
@@ -10137,7 +10145,19 @@
               "type": "string"
             }
           },
+          "token_endpoint_auth_signing_alg_values_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "revocation_endpoint_auth_methods_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revocation_endpoint_auth_signing_alg_values_supported": {
             "type": "array",
             "items": {
               "type": "string"
@@ -10457,7 +10477,7 @@
       },
       "ClientCredentialsRequest": {
         "type": "object",
-        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
+        "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml` as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
         "required": ["grant_type"],
         "properties": {
           "grant_type": {
@@ -10470,12 +10490,42 @@
           },
           "client_id": {
             "type": "string",
-            "description": "The product slug, only with `client_secret_post`.",
+            "description": "Optional next to `client_assertion`.",
             "examples": ["mcp-gateway"]
           },
-          "client_secret": {
+          "client_assertion_type": {
             "type": "string",
-            "description": "Only with `client_secret_post`."
+            "description": "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`."
+          },
+          "client_assertion": {
+            "type": "string",
+            "description": "The signed assertion of a client with `private_key_jwt` (RFC 7523)."
+          }
+        }
+      },
+      "ClientJwks": {
+        "type": "object",
+        "description": "The public keys of a client that authenticates with `private_key_jwt`: RSA or EC keys without private parts.",
+        "required": ["keys"],
+        "properties": {
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": ["kty"],
+              "properties": {
+                "kty": {
+                  "type": "string",
+                  "enum": ["RSA", "EC"]
+                },
+                "kid": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
           }
         }
       },
@@ -10523,8 +10573,18 @@
           },
           "token_endpoint_auth_method": {
             "type": "string",
-            "enum": ["none", "client_secret_basic", "client_secret_post"],
+            "enum": ["none", "client_secret_basic", "private_key_jwt"],
             "default": "none"
+          },
+          "jwks": {
+            "$ref": "#/components/schemas/ClientJwks",
+            "description": "Only with `private_key_jwt`, and not next to `jwks_uri`."
+          },
+          "jwks_uri": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "description": "Only with `private_key_jwt`, and not next to `jwks`."
           },
           "scope": {
             "type": "string",
@@ -12248,11 +12308,15 @@
           },
           "client_id": {
             "type": "string",
-            "description": "Public clients, and confidential ones with `client_secret_post`."
+            "description": "Public clients, and optional next to `client_assertion`."
           },
-          "client_secret": {
+          "client_assertion_type": {
             "type": "string",
-            "description": "Only with `client_secret_post`."
+            "description": "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`."
+          },
+          "client_assertion": {
+            "type": "string",
+            "description": "The signed assertion of a client with `private_key_jwt` (RFC 7523)."
           },
           "resource": {
             "type": "string",

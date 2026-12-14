@@ -3,6 +3,7 @@ import type { HttpApplication, ServerApplication, Telemetry } from "@funduslabs/
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { MailTransport } from "../clients/mailer/index.ts";
+import type { ClientKeysCache } from "../clientKeys/index.ts";
 import type { PlatformDatabase } from "../database/interfaces/PlatformDatabase.ts";
 import type { OutboxConsumers } from "../outbox/interfaces/OutboxConsumers.ts";
 import type { ProductRegistry } from "../products/index.ts";
@@ -42,6 +43,8 @@ export interface ApplicationContext
   readonly registry: ProductRegistry;
   /** This replica's copy of the signing keys. */
   readonly signingKeyCache: SigningKeyCache;
+  /** This replica's copy of fetched client keys. */
+  readonly clientKeysCache: ClientKeysCache;
   /** Realtime fan-out between replicas (Valkey pub/sub). */
   readonly realtime: RealtimeHub;
 }

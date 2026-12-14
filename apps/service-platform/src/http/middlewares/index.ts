@@ -6,6 +6,7 @@ export { operationMiddleware } from "./operationMiddleware.ts";
 export { servesServers } from "./servesServers.ts";
 export { requireAuthentication } from "./requireAuthentication.ts";
 export { rateLimit } from "./rateLimit.ts";
+export { refuseSecretInBody } from "./refuseSecretInBody.ts";
 export { idempotency } from "./idempotency.ts";
 export { operationResponses } from "./operationResponses.ts";
 export type { OperationMiddlewareInput } from "./interfaces/OperationMiddlewareInput.ts";

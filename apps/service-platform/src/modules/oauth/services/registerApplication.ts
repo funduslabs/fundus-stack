@@ -9,6 +9,7 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import { oauthError } from "../../identity/index.ts";
 import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
 import { claimsOfScope } from "../mappers/claimsOfScope.ts";
+import { clientKeysProblemOf } from "../mappers/clientKeysProblemOf.ts";
 import { redirectUriProblemOf } from "../mappers/redirectUriProblemOf.ts";
 import { insertApplication } from "../repositories/insertApplication.ts";
 
@@ -45,7 +46,12 @@ export async function registerApplication(
     );
   }
   const method = request.token_endpoint_auth_method ?? "none";
-  const secret = method === "none" ? undefined : `fcs_${createOpaqueToken()}`;
+  const usesKeys = method === "private_key_jwt";
+  const problem = usesKeys
+    ? clientKeysProblemOf({ request, rules: context.config.oauth.jwksUri })
+    : undefined;
+  if (problem !== undefined) throw oauthError("invalid_client_metadata", problem);
+  const secret = method !== "client_secret_basic" ? undefined : `fcs_${createOpaqueToken()}`;
   const application = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
@@ -57,6 +63,8 @@ export async function registerApplication(
         redirectUris: request.redirect_uris,
         grantTypes: [...new Set(grantTypes)],
         tokenEndpointAuthMethod: method,
+        jwks: usesKeys ? (request.jwks ?? null) : null,
+        jwksUri: usesKeys ? (request.jwks_uri ?? null) : null,
         scope: request.scope ?? null,
         clientSecretHash: secret === undefined ? null : hashToken(secret),
         softwareId: request.software_id ?? null,

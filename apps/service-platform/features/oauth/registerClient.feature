@@ -29,7 +29,7 @@ Feature: Register an application (Dynamic Client Registration)
   Scenario: A confidential client gets its secret once
     Given the request body is:
       """
-      { "client_name": "Portal", "redirect_uris": ["https://portal.example.com/callback"], "token_endpoint_auth_method": "client_secret_post", "logo_uri": "https://portal.example.com/logo.png", "client_uri": "https://portal.example.com", "scope": "openid email" }
+      { "client_name": "Portal", "redirect_uris": ["https://portal.example.com/callback"], "token_endpoint_auth_method": "client_secret_basic", "logo_uri": "https://portal.example.com/logo.png", "client_uri": "https://portal.example.com", "scope": "openid email" }
       """
     When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
     Then the response status is 201
@@ -37,6 +37,37 @@ Feature: Register an application (Dynamic Client Registration)
     And the response value "/client_secret_expires_at" is "0"
     And the response value "/scope" is "openid email"
     And the response matches the documented schema
+
+  Scenario: A client with a public key gets no secret
+    Given the request body is:
+      """
+      { "client_name": "Signer", "redirect_uris": ["https://portal.example.com/callback"], "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "EC", "crv": "P-256", "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU", "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0" } ] } }
+      """
+    When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
+    Then the response status is 201
+    And the response value "/token_endpoint_auth_method" is "private_key_jwt"
+    And the response value "/jwks/keys/0/kty" is "EC"
+    And the response has no value "/client_secret"
+    And the response matches the documented schema
+
+  Scenario Outline: Client keys that cannot be registered (<case>)
+    Given the request body is:
+      """
+      { "client_name": "Bad", "redirect_uris": ["https://app.example.com/callback"], <members> }
+      """
+    When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_client_metadata"
+
+    Examples:
+      | case                 | members                                                                                                                                   |
+      | no key at all        | "token_endpoint_auth_method": "private_key_jwt"                                                                                             |
+      | both keys and URL    | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "EC" } ] }, "jwks_uri": "https://app.example.com/jwks"        |
+      | a private key        | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "EC", "d": "secret" } ] }                                     |
+      | a symmetric key      | "token_endpoint_auth_method": "private_key_jwt", "jwks": { "keys": [ { "kty": "oct", "k": "secret" } ] }                                    |
+      | a private address    | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "https://10.0.0.1/jwks"                                                       |
+      | no http URL          | "token_endpoint_auth_method": "private_key_jwt", "jwks_uri": "ftp://app.example.com/jwks"                                                  |
+      | another method       | "token_endpoint_auth_method": "client_secret_jwt" |
 
   Scenario Outline: A redirect URI that cannot be registered (<case>)
     Given the request body is:

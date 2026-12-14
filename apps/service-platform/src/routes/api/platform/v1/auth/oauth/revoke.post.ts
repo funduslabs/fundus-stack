@@ -1,7 +1,11 @@
 import { readValidatedRequestBody } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import {
+  operationMiddleware,
+  operationResponses,
+  refuseSecretInBody,
+} from "../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
 import { revokeTokenHandler, revokeTokenRequestBodySchema } from "../../../../../../modules/oauth/index.ts";
 
@@ -25,9 +29,10 @@ defineRouteMeta({
               token_type_hint: { type: "string", enum: ["access_token", "refresh_token"] },
               client_id: {
                 type: "string",
-                description: "Public clients, and confidential ones with `client_secret_post`.",
+                description: "Public clients, and optional next to `client_assertion`.",
               },
-              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              client_assertion_type: { type: "string" },
+              client_assertion: { type: "string" },
             },
           },
         },
@@ -60,6 +65,7 @@ export default defineHandler({
       security: [],
       errorFormat: { kind: "oauth", contentType: "application/json" },
     }),
+    refuseSecretInBody(),
     operationResponses({ "200": {} }),
   ],
   handler: async (event) => {

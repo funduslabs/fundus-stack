@@ -17,6 +17,8 @@ export function toClientRegistrationResponse(registered: RegisteredApplication):
     token_endpoint_auth_method: application.tokenEndpointAuthMethod,
     ...(application.clientUri === null ? {} : { client_uri: application.clientUri }),
     ...(application.logoUri === null ? {} : { logo_uri: application.logoUri }),
+    ...(application.jwks === null ? {} : { jwks: application.jwks }),
+    ...(application.jwksUri === null ? {} : { jwks_uri: application.jwksUri }),
     ...(application.scope === null ? {} : { scope: application.scope }),
     ...(application.softwareId === null ? {} : { software_id: application.softwareId }),
     ...(application.softwareVersion === null ? {} : { software_version: application.softwareVersion }),

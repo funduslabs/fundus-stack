@@ -12,6 +12,9 @@ Feature: Authorization Server Metadata
     And the response value "/issuer" is "http://{acme.host}/"
     And the response value "/jwks_uri" is "http://{acme.host}/api/platform/v1/auth/oauth/jwks"
     And the response value "/token_endpoint" is "http://{acme.host}/api/platform/v1/auth/oauth/token"
+    And the response value "/token_endpoint_auth_methods_supported" is "[\"none\",\"client_secret_basic\",\"private_key_jwt\"]"
+    And the response value "/revocation_endpoint_auth_methods_supported" is "[\"none\",\"client_secret_basic\",\"private_key_jwt\"]"
+    And the response value "/token_endpoint_auth_signing_alg_values_supported" is "[\"ES256\",\"PS256\",\"RS256\"]"
     And the response header "Cache-Control" is "public, max-age=1"
     And the response matches the documented schema
 

@@ -32,7 +32,7 @@ export async function issueProductCredential(
   const client = readClientAuthentication(context, body);
   const product = client === undefined ? undefined : findRegisteredProduct(context, client.clientId);
   const expected = product?.config.secret;
-  if (client === undefined || product === undefined || expected === undefined) {
+  if (client?.method !== "client_secret_basic" || product === undefined || expected === undefined) {
     throw oauthError("invalid_client", "Client authentication failed.");
   }
   if (!secretMatches({ presented: client.secret, expected })) {

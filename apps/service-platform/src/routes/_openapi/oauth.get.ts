@@ -292,9 +292,17 @@ defineRouteMeta({
               code_verifier: { type: "string", minLength: 43, maxLength: 128 },
               client_id: {
                 type: "string",
-                description: "Public clients, and confidential ones with `client_secret_post`.",
+                description: "Public clients, and optional next to `client_assertion`.",
               },
-              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              client_assertion_type: {
+                type: "string",
+                description:
+                  "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.",
+              },
+              client_assertion: {
+                type: "string",
+                description: "The signed assertion of a client with `private_key_jwt` (RFC 7523).",
+              },
               resource: {
                 type: "string",
                 format: "uri",
@@ -310,9 +318,17 @@ defineRouteMeta({
               refresh_token: { type: "string" },
               client_id: {
                 type: "string",
-                description: "Public clients, and confidential ones with `client_secret_post`.",
+                description: "Public clients, and optional next to `client_assertion`.",
               },
-              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              client_assertion_type: {
+                type: "string",
+                description:
+                  "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.",
+              },
+              client_assertion: {
+                type: "string",
+                description: "The signed assertion of a client with `private_key_jwt` (RFC 7523).",
+              },
               resource: {
                 type: "string",
                 format: "uri",
@@ -323,7 +339,7 @@ defineRouteMeta({
           ClientCredentialsRequest: {
             type: "object",
             description:
-              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml`, preferably as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
+              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml` as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
             required: ["grant_type"],
             properties: {
               grant_type: { const: "client_credentials" },
@@ -334,10 +350,18 @@ defineRouteMeta({
               },
               client_id: {
                 type: "string",
-                description: "The product slug, only with `client_secret_post`.",
+                description: "Optional next to `client_assertion`.",
                 examples: ["mcp-gateway"],
               },
-              client_secret: { type: "string", description: "Only with `client_secret_post`." },
+              client_assertion_type: {
+                type: "string",
+                description:
+                  "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.",
+              },
+              client_assertion: {
+                type: "string",
+                description: "The signed assertion of a client with `private_key_jwt` (RFC 7523).",
+              },
             },
           },
           UserTokenResponse: {
@@ -463,6 +487,25 @@ defineRouteMeta({
               locale: { type: "string", enum: ["en", "de"] },
             },
           },
+          ClientJwks: {
+            type: "object",
+            description:
+              "The public keys of a client that authenticates with `private_key_jwt`: RSA or EC keys without private parts.",
+            required: ["keys"],
+            properties: {
+              keys: {
+                type: "array",
+                minItems: 1,
+                maxItems: 10,
+                items: {
+                  type: "object",
+                  required: ["kty"],
+                  properties: { kty: { type: "string", enum: ["RSA", "EC"] }, kid: { type: "string" } },
+                  additionalProperties: true,
+                },
+              },
+            },
+          },
           ClientRegistrationRequest: {
             type: "object",
             required: ["redirect_uris", "client_name"],
@@ -484,8 +527,18 @@ defineRouteMeta({
               response_types: { type: "array", items: { const: "code" }, default: ["code"] },
               token_endpoint_auth_method: {
                 type: "string",
-                enum: ["none", "client_secret_basic", "client_secret_post"],
+                enum: ["none", "client_secret_basic", "private_key_jwt"],
                 default: "none",
+              },
+              jwks: {
+                $ref: "#/components/schemas/ClientJwks",
+                description: "Only with `private_key_jwt`, and not next to `jwks_uri`.",
+              },
+              jwks_uri: {
+                type: "string",
+                format: "uri",
+                maxLength: 2000,
+                description: "Only with `private_key_jwt`, and not next to `jwks`.",
               },
               scope: {
                 type: "string",

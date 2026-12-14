@@ -1,9 +1,11 @@
-import type { ClientSecretFields } from "../../identity/index.ts";
+import type { ClientAuthenticationFields } from "../../identity/index.ts";
 
 /**
  * A request of the token or revocation endpoint, which authenticates the client.
  */
 export interface ClientRequest {
-  /** The form body with the client's id and secret. */
-  readonly body: ClientSecretFields;
+  /** The form body with the client's authentication. */
+  readonly body: ClientAuthenticationFields;
+  /** The called endpoint; its URL may be the `aud` of an assertion. */
+  readonly endpoint: "token" | "revoke";
 }

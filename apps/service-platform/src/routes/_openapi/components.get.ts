@@ -360,7 +360,12 @@ defineRouteMeta({
               grant_types_supported: { type: "array", items: { type: "string" } },
               code_challenge_methods_supported: { type: "array", items: { type: "string" } },
               token_endpoint_auth_methods_supported: { type: "array", items: { type: "string" } },
+              token_endpoint_auth_signing_alg_values_supported: { type: "array", items: { type: "string" } },
               revocation_endpoint_auth_methods_supported: { type: "array", items: { type: "string" } },
+              revocation_endpoint_auth_signing_alg_values_supported: {
+                type: "array",
+                items: { type: "string" },
+              },
               authorization_response_iss_parameter_supported: { type: "boolean" },
               service_documentation: { type: "string" },
             },

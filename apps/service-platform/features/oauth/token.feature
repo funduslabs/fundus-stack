@@ -49,14 +49,27 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response value "/results/0/allowed" is "true"
 
-  Scenario: On the tenant host the tenant is the host's, with the secret in the body
-    Given the request body is:
+  Scenario: On the tenant host the tenant is the host's
+    Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
       """
-      grant_type=client_credentials&client_id=notes&client_secret=notes-test-secret
+      grant_type=client_credentials
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 200
     And the access token claim "tenantId" is "{acme.id}"
+
+  Scenario: A secret in the body is refused, also next to HTTP Basic
+    Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&client_id=notes&client_secret=notes-test-secret
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+    And the response header "WWW-Authenticate" is "Basic realm=\"fundus\""
+    And the response matches the documented schema
 
   Scenario: A tenant that has not enabled the product gets no credential
     Given an organization "globex" with the owner "gina"
@@ -95,9 +108,10 @@ Feature: Tokens from the token endpoint
 
   Scenario: Another tenant than the host's is refused
     Given an organization "globex" with the owner "gina"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """
-      grant_type=client_credentials&client_id=notes&client_secret=notes-test-secret&resource=urn:fundus:tenant:{globex.id}
+      grant_type=client_credentials&resource=urn:fundus:tenant:{globex.id}
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 400
@@ -153,16 +167,17 @@ Feature: Tokens from the token endpoint
     Given I have used up my rate limit
     And the request body is:
       """
-      grant_type=client_credentials&client_id=notes&client_secret=notes-test-secret
+      grant_type=client_credentials
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 429
 
   Scenario: An application cannot use the client credentials grant
     Given the application "robot" is registered in "acme" with "client_secret_basic"
+    And the request header "Authorization" is "Basic {robot.basic}"
     And the request body is:
       """
-      grant_type=client_credentials&client_id={robot.clientId}&client_secret={robot.secret}
+      grant_type=client_credentials
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
     Then the response status is 400
@@ -433,22 +448,106 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response lists the resources "notes.use" in this order
 
-  Scenario Outline: A confidential application authenticates with its secret (<method>)
-    Given the application "app" is registered in "acme" with "<method>"
+  Scenario Outline: A confidential application without its registered method is refused (<case>)
+    Given the application "app" is registered in "acme" with "client_secret_basic"
     And "alice" signed in to the application "app" with the scope "openid" in "acme"
     And the request body is:
       """
-      <body>
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token={app.refreshToken}<credentials>
       """
     When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
-    Then the response status is <status>
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
 
     Examples:
-      | method              | body                                                                                         | status |
-      | client_secret_post  | grant_type=refresh_token&client_id={app.clientId}&client_secret={app.secret}&refresh_token={app.refreshToken} | 200    |
-      | client_secret_post  | grant_type=refresh_token&client_id={app.clientId}&client_secret=wrong&refresh_token={app.refreshToken}        | 401    |
-      | client_secret_post  | grant_type=refresh_token&client_id={app.clientId}&refresh_token={app.refreshToken}                            | 401    |
-      | client_secret_basic | grant_type=refresh_token&client_id={app.clientId}&refresh_token={app.refreshToken}                            | 401    |
+      | case              | credentials                                                                                  |
+      | no authentication |                                                                                              |
+      | secret in body    | &client_secret={app.secret}                                                                  |
+      | an assertion      | &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=a.b.c |
+
+  Scenario Outline: A client with a key obtains tokens with a signed assertion (<source>)
+    Given the application "app" is registered in "acme" <registration>
+    And I remember a PKCE verifier as "v"
+    And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={app.clientId}&redirect_uri={app.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
+    And I remember the redirect parameter "authorization" as "authorization"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      """
+    And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decision" to tenant "acme"
+    And I remember the redirect parameter "code" as "code"
+    And I remember a client assertion of "app" for tenant "acme" as "first"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&code={code}&redirect_uri={app.redirectUri}&code_verifier={v}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={first}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And I remember the response value "/refresh_token" as "refresh"
+    Given I remember a client assertion of "app" for tenant "acme" with the audience "http://{acme.host}/api/platform/v1/auth/oauth/token" as "second"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token={refresh}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={second}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+
+    Examples:
+      | source      | registration                   |
+      | registered  | with its public key            |
+      | from a URL  | with a URL of its public key   |
+
+  Scenario Outline: A client assertion that is not accepted (<case>)
+    Given the application "app" is registered in "acme" with its public key
+    And I remember a client assertion of "app" for tenant "acme" with the <claim> "<value>" as "assertion"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+
+    Examples:
+      | case                  | claim    | value                |
+      | expired               | lifetime | -120                 |
+      | valid for too long    | lifetime | 3600                 |
+      | wrongly addressed     | audience | https://example.com/ |
+      | another issuer        | issuer   | app_someone          |
+      | another subject       | subject  | app_someone          |
+      | signed with other key | key      | other                |
+
+  Scenario: A replayed assertion is refused by every replica
+    Given the application "app" is registered in "acme" with its public key
+    And I remember a client assertion of "app" for tenant "acme" as "assertion"
+    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_grant"
+    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+    When the requests of the scenario go to a second replica of the service
+    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={app.clientId}&refresh_token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
 
   Scenario: A confidential application authenticates with HTTP Basic
     Given the application "app" is registered in "acme" with "client_secret_basic"

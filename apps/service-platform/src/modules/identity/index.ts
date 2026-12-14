@@ -43,7 +43,8 @@ export { revokeTokensOfRemovedPrincipal } from "./services/revokeTokensOfRemoved
 export { authenticateProductJwt } from "./services/authenticateProductJwt.ts";
 export { getAuthorizationServerMetadataHandler } from "./handlers/getAuthorizationServerMetadataHandler.ts";
 export { getJwksHandler } from "./handlers/getJwksHandler.ts";
-export type { ClientSecretFields } from "./interfaces/ClientSecretFields.ts";
+export type { ClientAuthenticationFields } from "./interfaces/ClientAuthenticationFields.ts";
+export { verifyClientAssertion } from "./services/verifyClientAssertion.ts";
 export type { SessionCredential } from "./interfaces/SessionCredential.ts";
 export type { UserPrincipal } from "./interfaces/UserPrincipal.ts";
 export { authorizationServerMetadataOf } from "./services/authorizationServerMetadataOf.ts";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { clientJwksSchema } from "../../../shared/clientKeys/index.ts";
 
 /**
  * The OpenAPI component `ClientRegistrationRequest`.
@@ -22,7 +23,15 @@ export const clientRegistrationRequestSchema = z.object({
   /**
    * @default "none"
    */
-  token_endpoint_auth_method: z.enum(["none", "client_secret_basic", "client_secret_post"]).optional(),
+  token_endpoint_auth_method: z.enum(["none", "client_secret_basic", "private_key_jwt"]).optional(),
+  /**
+   * Only with `private_key_jwt`, and not next to `jwks_uri`.
+   */
+  jwks: clientJwksSchema.optional(),
+  /**
+   * Only with `private_key_jwt`, and not next to `jwks`.
+   */
+  jwks_uri: z.url().max(2000).optional(),
   /**
    * Only `openid`, `profile`, `email`, `offline_access`; informational.
    */

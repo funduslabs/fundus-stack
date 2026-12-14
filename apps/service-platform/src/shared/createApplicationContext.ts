@@ -2,6 +2,7 @@ import { createLogger } from "@funduslabs/core";
 import { createTelemetry, createValkeyIdempotencyStore } from "@funduslabs/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
+import { createClientKeysCache } from "./clientKeys/index.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createValkeyConnection } from "./clients/valkey/index.ts";
 import { createDatabase } from "./database/createDatabase.ts";
@@ -64,6 +65,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     outboxConsumers: input.outboxConsumers,
     registry: createProductRegistry(config),
     signingKeyCache: createSigningKeyCache(),
+    clientKeysCache: createClientKeysCache(),
     realtime,
   };
 }

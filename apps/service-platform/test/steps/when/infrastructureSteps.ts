@@ -3,6 +3,7 @@
  * service: dependencies that stop answering, and extra replicas of the
  * service. The `After` hook undoes them.
  */
+import { ok } from "node:assert/strict";
 import { findFreePort } from "@funduslabs/testing";
 import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
@@ -60,6 +61,18 @@ async function startReplicas(
   );
   world.replicas.push(...started);
 }
+
+When(
+  "the requests of the scenario go to a second replica of the service",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld) {
+    await startReplicas(this, { count: 1 });
+    const replica = this.replicas.at(-1);
+    ok(replica !== undefined, "No replica started.");
+    await waitForReadiness(replica.port);
+    this.servicePort = replica.port;
+  },
+);
 
 When(
   "{int} replicas of the service start on that database at the same time",

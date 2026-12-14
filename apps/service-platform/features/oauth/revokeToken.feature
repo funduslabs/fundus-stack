@@ -80,19 +80,38 @@ Feature: Revoke an access or refresh token
     And the response is the OAuth error "invalid_request"
 
   Scenario: A confidential client must authenticate
-    Given the application "portal" is registered in "acme" with "client_secret_post"
+    Given the application "portal" is registered in "acme" with "client_secret_basic"
     And the request body is:
       """
-      token=fort_x&client_id={portal.clientId}&client_secret=wrong
+      token=fort_x&client_id={portal.clientId}
       """
     When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
     And the response matches the documented schema
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic {portal.basic}"
     And the request body is:
       """
-      token=fort_x&client_id={portal.clientId}&client_secret={portal.secret}
+      token=fort_x
+      """
+    When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
+    Then the response status is 200
+    Given the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      token=fort_x&client_secret={portal.secret}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+
+  Scenario: A client with a key revokes with a signed assertion
+    Given the application "signer" is registered in "acme" with its public key
+    And I remember a client assertion of "signer" for tenant "acme" with the audience "http://{acme.host}/api/platform/v1/auth/oauth/revoke" as "assertion"
+    And the request body is:
+      """
+      token=fort_x&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
       """
     When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
     Then the response status is 200
