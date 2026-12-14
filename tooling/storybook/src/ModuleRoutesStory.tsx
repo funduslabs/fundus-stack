@@ -14,7 +14,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 
 export type ModuleStoryRouterOptions = Omit<CreateTestPlatformOptions, "product"> & {
   /** The default export of the module's `./routes`. */
@@ -86,7 +86,7 @@ function eagerTranslationsOf(routes: ModuleRoutes): NonNullable<CreateTestPlatfo
  * };
  * ```
  */
-export function ModuleRoutesStory(options: ModuleStoryRouterOptions) {
+export function ModuleRoutesStory(options: ModuleStoryRouterOptions): JSX.Element {
   const [{ router, queryClient }] = useState(() => createModuleStoryRouter(options));
   return (
     <QueryClientProvider client={queryClient}>

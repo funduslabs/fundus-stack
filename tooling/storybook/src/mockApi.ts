@@ -73,7 +73,7 @@ export function handlersOf(parameter: MockApiParameter | undefined): RequestHand
  * handlers. A request below `/api/` that no handler answers gets a warning
  * in Storybook and fails the test in Vitest.
  */
-export async function mockApiLoader(context: { readonly parameters: Record<string, unknown> }) {
+export async function mockApiLoader(context: { readonly parameters: Record<string, unknown> }): Promise<{}> {
   const api = globalThis.fundusMockApi ?? (await (started ??= startWorker()));
   api.resetHandlers();
   const handlers = handlersOf(context.parameters["mockApi"] as MockApiParameter | undefined);
