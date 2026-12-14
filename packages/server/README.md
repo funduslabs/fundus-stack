@@ -1,7 +1,6 @@
 # @funduslabs/server
 
-The HTTP layer of a Fundus service on Nitro file routing and h3
-(ADR G-0013 §2 and §7):
+The HTTP layer of a Fundus service on Nitro file routing and h3:
 the Nitro middlewares and error handler, the route middleware of an
 operation, the input readers and the response writer of route files, the
 JSON:API layer, health and version, the authentication of a product
@@ -112,7 +111,7 @@ export default defineHandler({
 
 ## Telemetry
 
-OpenTelemetry for every service (ADR G-0011 §10). A service adds the
+OpenTelemetry for every service. A service adds the
 `telemetry` key to its section of `fundus.config.yaml`
 (`telemetryConfigSchema`) and creates the telemetry once in its
 application context:
