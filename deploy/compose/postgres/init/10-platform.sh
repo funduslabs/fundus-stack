@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs once, when the PostgreSQL volume is empty. Creates what an operator
-# creates for the bundle (ADR G-0011 §2.5, §7.4.3):
+# creates for the bundle:
 #
 # - in the database `fundus`, the platform's owner role `platform_owner`
 #   (may create schemas; the platform creates its schema `platform`, runs

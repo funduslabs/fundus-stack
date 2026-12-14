@@ -1,9 +1,14 @@
 # Compose setup of the platform
 
 The Fundus platform for local product development and end-to-end tests:
-the bundle of ADR G-0011
-§2.3 without products. One tenant on `http://localhost:3000`, the operators on
-`http://operator.localhost:3000`, and Mailpit, which catches every mail.
+the platform with its infrastructure, without products. One tenant on
+`http://localhost:3000`, the operators on `http://operator.localhost:3000`, and
+Mailpit, which catches every mail.
+
+This README describes the code as it is today. The target architecture of the
+platform differs in places (among them a gateway service of its own, a module
+image and a service image per product, and service accounts instead of
+personal access tokens); see "Where the rules live" in `AGENTS.md`.
 
 It is a local subset of that topology: the platform runs with several
 replicas, so this setup shows that it is stateless and that its migrations
@@ -40,8 +45,7 @@ curl -s http://localhost:3000/health/ready
 To run a published image instead, set `FUNDUS_PLATFORM_IMAGE` in `.env`,
 e.g. `ghcr.io/funduslabs/fundus-platform:0.1.0`, pull it, and start without
 building, so that a failed pull is never replaced by a build of the
-checkout under the published name. The registry is private for now
-(ADR 0017): log in with a
+checkout under the published name. The registry is private for now: log in with a
 classic personal access token with `read:packages`.
 
 ```bash
@@ -62,7 +66,7 @@ passwords of `.env` only when the volume is empty.
 ## Configuration
 
 [`fundus.config.yaml`](./fundus.config.yaml) is mounted read-only into every
-replica (`/etc/fundus/fundus.config.yaml`, ADR G-0011 §3). It holds no
+replica (`/etc/fundus/fundus.config.yaml`). It holds no
 secrets: every `${env:NAME}` comes from the container's environment, which
 `compose.yaml` fills from `.env`. After changing it, `docker compose up -d
 --force-recreate platform`.
@@ -100,7 +104,7 @@ JARS=$(mktemp -d)   # rm -r "$JARS" when done
 ```
 
 **1. The operator signs in.** Operators always use an authenticator app,
-enrolled at the first sign-in (ADR G-0012 §1.5).
+enrolled at the first sign-in.
 
 ```bash
 # Start; note data.id, the sign-in id.
@@ -162,7 +166,7 @@ curl -s -b "$JARS/owner" $TENANT_API/organization/products
 
 A product joins the installation through `fundus.config.yaml` and the
 environment; the commented `example` in `fundus.config.yaml` shows every
-part (ADR G-0011 §3.4, ADR G-0012 §12).
+part.
 
 1. **`{ slug, origin }`** under `platform.products`:
    replace `products: []` with a list like the commented `example`. The
@@ -180,8 +184,7 @@ part (ADR G-0011 §3.4, ADR G-0012 §12).
    `whsec_<base64 of at least 24 bytes>` (`echo "whsec_$(openssl rand -base64 32)"`)
    as a reference like the client secret.
 4. **Database** of its own, if it keeps data: two roles of its own in the
-   database `fundus` like `platform_owner` and `platform_app` (ADR G-0011
-   §2.5), created with `docker compose exec postgres psql -U postgres -d fundus`
+   database `fundus` like `platform_owner` and `platform_app`, created with `docker compose exec postgres psql -U postgres -d fundus`
    (see `postgres/init/10-platform.sh`, including `grant connect`); the
    product container joins the network `fundus_database`.
 

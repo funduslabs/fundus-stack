@@ -1,5 +1,5 @@
 {{- $secret := include "fundus-platform.secretName" . }}
-# service-platform (ADR 0017): stateless replicas that share PostgreSQL,
+# service-platform: stateless replicas that share PostgreSQL,
 # SpiceDB and Valkey and apply the migrations once under an advisory lock.
 apiVersion: apps/v1
 kind: Deployment

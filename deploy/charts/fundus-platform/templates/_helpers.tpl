@@ -215,7 +215,7 @@ it, and `.Values.config.sections` beside it.
 
 {{/*
 Fails unless `.value` is a secret reference, `${env:NAME}` or
-`${file:/path}`: secrets never go into the ConfigMap (ADR G-0011 §3.3).
+`${file:/path}`: secrets never go into the ConfigMap.
 */}}
 {{- define "fundus-platform.assertReference" -}}
 {{- if not (regexMatch "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:/[^}]+)\\}$" (toString .value)) }}

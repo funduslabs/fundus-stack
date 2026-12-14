@@ -1,4 +1,4 @@
-# The platform for local product development (ADR G-0011 §2.3): several
+# The platform for local product development: several
 # fundus-platform replicas behind a reverse proxy, PostgreSQL, SpiceDB,
 # Valkey and Mailpit. See README.md; secrets come from `.env`
 # (`./generate-env.sh`).
@@ -6,7 +6,7 @@ name: fundus
 
 services:
   # One database `fundus` for the bundle: every product, the platform
-  # included, gets its own schema and roles in it (ADR G-0011 §2.5).
+  # included, gets its own schema and roles in it.
   # SpiceDB has its own database `spicedb`. postgres/init/ creates both and
   # the roles on the first start (an empty volume).
   postgres:

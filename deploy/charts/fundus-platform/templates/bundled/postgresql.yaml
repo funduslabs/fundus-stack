@@ -12,7 +12,7 @@ metadata:
     {{- include "fundus-platform.bundledLabels" $ctx | nindent 4 }}
 data:
   # Runs once, on an empty volume. Creates what an operator creates for the
-  # bundle (ADR G-0011 §2.5, §7.4.3), like deploy/compose/postgres/init/:
+  # bundle, like deploy/compose/postgres/init/:
   # in the database `fundus` the platform's owner role `platform_owner` and
   # application role `platform_app` (no BYPASSRLS), and the database
   # `spicedb` owned by the role `spicedb`. No role but the superuser may
