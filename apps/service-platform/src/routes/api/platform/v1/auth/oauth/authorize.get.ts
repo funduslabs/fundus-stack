@@ -90,6 +90,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "member; with resource also `<slug>.use` and the product being enabled",
+    "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
   },
 });
 

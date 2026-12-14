@@ -12,7 +12,8 @@ the routes' metadata. The exported snapshot
 
 Every route in `src/routes/` declares its part of the contract with
 `defineRouteMeta({ openAPI: { operationId, tags, parameters, requestBody,
-responses, security, "x-fundus-permission", "x-fundus-events" } })`. Nitro
+responses, security, "x-fundus-permission", "x-fundus-events",
+"x-fundus-protocol" } })`. Nitro
 reads it statically, so it holds literals only: a reference to a zod schema
 or a `z.toJSONSchema()` call becomes `undefined`. The OpenAPI schemas are
 therefore written by hand next to the zod schemas of the module; keep both
@@ -22,7 +23,7 @@ in step.
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | Response validation | On in the test configuration: every successful response is validated against the operation's zod schema   |
 | OpenAPI snapshot    | `pnpm openapi:check` (CI) exports `/_openapi.json` to `openapi/v1.json` and fails on a diff               |
-| Route metadata      | The export fails when an operation has no `operationId` or tag, or an `operationId` is used twice         |
+| Route metadata      | The export fails on a missing `operationId`, tag or `x-fundus-protocol` and on a duplicate `operationId`  |
 | API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario |
 
 The document is served at `/_openapi.json` (`experimental.openAPI`,
@@ -44,12 +45,19 @@ whose PostgreSQL, SpiceDB and Valkey cannot be reached (the document needs
 none of them), fetches `/_openapi.json` and stops it again. The snapshot
 leaves out every path starting with `/_` (Nitro's `/_openapi.json` and the
 component carriers); every other path is a route and must have an
-`operationId` and a tag. It replaces Nitro's local server with
+`operationId` and a tag. An operation below `/.well-known/`, or one that
+does not speak JSON:API, must name its protocol in `x-fundus-protocol`
+(`scripts/findProtocolProblems.ts`, which lists the paths that are not
+JSON:API yet: FUN-250 and FUN-251). It replaces Nitro's local server with
 `https://{tenantHost}`, and sorts paths and component names; the file is
 then formatted with `oxfmt`. Commit `openapi/v1.json` with every change to
 route metadata: the diff is the contract change reviewers see. Nitro does
 not carry the document-level `security`, `tags` (with their descriptions)
 or `info.license`; every operation states its own security.
+
+`GET /.well-known/fundus-openapi/v1` publishes the committed snapshot,
+built into the service, on every host: the gateway reads from it which
+operations are public and their path templates.
 
 ## Running the service
 

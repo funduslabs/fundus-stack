@@ -52,6 +52,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "client authentication; only the client's own tokens",
+    "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
     "x-fundus-events": ["token.revoked"],
   },
 });

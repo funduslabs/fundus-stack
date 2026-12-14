@@ -112,6 +112,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "client authentication; for product credentials, the product principal",
+    "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
     "x-fundus-events": ["token.revoked"],
   },
 });

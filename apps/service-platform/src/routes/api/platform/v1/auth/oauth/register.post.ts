@@ -37,6 +37,7 @@ defineRouteMeta({
     },
     security: [],
     "x-fundus-permission": "public",
+    "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7591",
     "x-fundus-events": ["application.registered"],
   },
 });

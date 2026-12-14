@@ -40,6 +40,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-permission": "audience match",
+    "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
   },
 });
 

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  "/.well-known/fundus-openapi/v1": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The OpenAPI document of version 1 of this API
+     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.
+     */
+    get: operations["getOpenApiDocument"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/.well-known/oauth-authorization-server": {
     parameters: {
       query?: never;
@@ -3792,6 +3812,32 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getOpenApiDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example 3.1.0 */
+            openapi: string;
+            info: Record<string, unknown>;
+            paths: Record<string, unknown>;
+          };
+        };
+      };
+    };
+  };
   getAuthorizationServerMetadata: {
     parameters: {
       query?: never;

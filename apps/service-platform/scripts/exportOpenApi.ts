@@ -10,7 +10,8 @@
  * replaces the local server Nitro puts at the top with the tenant host,
  * sorts paths and
  * component names, and fails when an operation lacks an `operationId` or a
- * tag, or an `operationId` is used twice. Run with `pnpm openapi:export`
+ * tag, an `operationId` is used twice, or `x-fundus-protocol` is wrong or
+ * missing. Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -21,6 +22,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
 
 /** Directory of the service (`apps/service-platform`). */
 const serviceDirectory = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +50,7 @@ const SERVERS = [{ url: "https://{tenantHost}", variables: { tenantHost: { defau
 /** The parts of `/_openapi.json` the export reads and changes. */
 interface OpenApiDocument {
   /** Operations by path and method. */
-  paths: Record<string, Record<string, { operationId?: string; tags?: string[] }>>;
+  paths: Record<string, Record<string, FormatOfOperation & { operationId?: string; tags?: string[] }>>;
   /** Shared components by kind and name. */
   components?: Record<string, Record<string, unknown>>;
   /** Other top-level keys, kept as they are. */
@@ -145,18 +147,23 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
   return sortKeys(Object.fromEntries(Object.entries(paths).filter(([path]) => !path.startsWith("/_"))));
 }
 
-/** Problems that fail the export: operations without `operationId` or tag, duplicate ids. */
+/**
+ * Problems that fail the export: operations without `operationId` or tag,
+ * duplicate ids and a wrong or missing `x-fundus-protocol`.
+ */
 function findProblems(paths: OpenApiDocument["paths"]): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
   for (const [path, item] of Object.entries(paths)) {
     for (const method of METHODS.filter((name) => item[name] !== undefined)) {
-      const { operationId, tags } = item[method] ?? {};
+      const operation = item[method] ?? {};
+      const { operationId, tags } = operation;
       const name = `${method.toUpperCase()} ${path}`;
       if (operationId === undefined) problems.push(`${name} has no operationId.`);
       else if (seen.has(operationId)) problems.push(`${name}: operationId ${operationId} is used twice.`);
       else seen.add(operationId);
       if (tags === undefined || tags.length === 0) problems.push(`${name} has no tag.`);
+      problems.push(...findProtocolProblems(path, operation).map((problem) => `${name} ${problem}`));
     }
   }
   return problems;

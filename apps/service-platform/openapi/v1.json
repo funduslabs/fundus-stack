@@ -16,6 +16,67 @@
     }
   ],
   "paths": {
+    "/.well-known/fundus-openapi/v1": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["openapi", "info", "paths"],
+                  "properties": {
+                    "openapi": {
+                      "type": "string",
+                      "examples": ["3.1.0"]
+                    },
+                    "info": {
+                      "type": "object"
+                    },
+                    "paths": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getOpenApiDocument",
+        "summary": "The OpenAPI document of version 1 of this API",
+        "description": "The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on every host, including the internal service address, before tenant resolution and authentication, and not counted against rate limits.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          },
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address and the internal service address.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "fundus-openapi"
+      }
+    },
     "/.well-known/oauth-authorization-server": {
       "get": {
         "tags": ["oauth"],
@@ -56,7 +117,8 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "public"
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc8414"
       }
     },
     "/.well-known/oauth-protected-resource/{resourcePath}": {
@@ -112,7 +174,8 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "public"
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc9728"
       }
     },
     "/.well-known/openid-configuration": {
@@ -151,7 +214,8 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "public"
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://openid.net/specs/openid-connect-discovery-1_0.html"
       }
     },
     "/api/platform/v1/auth/authorizations/{id}": {
@@ -578,7 +642,8 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "member; with resource also `<slug>.use` and the product being enabled"
+        "x-fundus-permission": "member; with resource also `<slug>.use` and the product being enabled",
+        "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/"
       }
     },
     "/api/platform/v1/auth/oauth/jwks": {
@@ -625,7 +690,8 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "public"
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7517"
       }
     },
     "/api/platform/v1/auth/oauth/register": {
@@ -687,6 +753,7 @@
         },
         "security": [],
         "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7591",
         "x-fundus-events": ["application.registered"]
       }
     },
@@ -767,6 +834,7 @@
         },
         "security": [],
         "x-fundus-permission": "client authentication; only the client's own tokens",
+        "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
         "x-fundus-events": ["token.revoked"]
       }
     },
@@ -915,6 +983,7 @@
         },
         "security": [],
         "x-fundus-permission": "client authentication; for product credentials, the product principal",
+        "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
         "x-fundus-events": ["token.revoked"]
       }
     },
@@ -975,7 +1044,8 @@
             "oauthAccessToken": []
           }
         ],
-        "x-fundus-permission": "self"
+        "x-fundus-permission": "self",
+        "x-fundus-protocol": "https://openid.net/specs/openid-connect-core-1_0.html"
       }
     },
     "/api/platform/v1/auth/sessions/current": {
@@ -2158,7 +2228,8 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "audience match"
+        "x-fundus-permission": "audience match",
+        "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
       },
       "post": {
         "tags": ["events"],
