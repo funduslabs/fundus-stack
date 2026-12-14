@@ -2,7 +2,7 @@ Feature: Add users or service accounts to a team
   Admins with `platform.manage_teams` (owners for now) add users of the
   organization to a team; each new member emits `platform.team.member_added` and
   becomes `team#member` in SpiceDB. A new member gets what the team confers,
-  so the caller must hold all of it (no escalation, ADR G-0012 §6.6).
+  so the caller must hold all of it (no escalation).
 
   Background:
     Given an organization "acme" with the owner "alice"

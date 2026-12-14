@@ -1,7 +1,6 @@
 Feature: Products and applications on the organisation screens of the host
   The host `app-platform` has screens for the organisation's products
-  and for the OAuth applications that registered themselves
-  (ADR G-0012 §7.4). The products screen is read-only: only operators
+  and for the OAuth applications that registered themselves. The products screen is read-only: only operators
   enable and disable products. An administrator blocks an application
   there, which revokes its tokens at once. These scenarios open the built
   host in a browser (jsdom) against the running service.

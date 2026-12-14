@@ -14,7 +14,7 @@ CREATE TABLE "platform"."directory_invitation" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."directory_invitation" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."directory_invitation" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."directory_user" (
 	"tenant_id" text NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE "platform"."directory_user" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."directory_user" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."directory_user" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."identity_mfa_factor" (
 	"tenant_id" text NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE "platform"."identity_mfa_factor" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."identity_mfa_factor" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."identity_mfa_factor" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."identity_recovery_code" (
 	"tenant_id" text NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE "platform"."identity_recovery_code" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."identity_recovery_code" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."identity_recovery_code" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."identity_session" (
 	"tenant_id" text NOT NULL,
@@ -87,7 +87,7 @@ CREATE TABLE "platform"."identity_session" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."identity_session" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."identity_session" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."identity_sign_in" (
 	"tenant_id" text NOT NULL,
@@ -110,7 +110,7 @@ CREATE TABLE "platform"."identity_sign_in" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."identity_sign_in" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."identity_sign_in" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "platform"."tenancy_tenant" ADD COLUMN "default_locale" text DEFAULT 'en' NOT NULL;--> statement-breakpoint
 ALTER TABLE "platform"."tenancy_tenant" ADD COLUMN "settings" jsonb DEFAULT '{"serviceAccounts":{"onOwnerDeactivated":"suspend"},"security":{"mfaRequired":false}}'::jsonb NOT NULL;--> statement-breakpoint

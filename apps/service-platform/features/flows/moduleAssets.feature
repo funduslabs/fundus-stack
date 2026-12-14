@@ -1,5 +1,5 @@
 Feature: Module assets on the tenant origin
-  Browsers never reach a product's origin (ADR G-0016 §3.3). The platform
+  Browsers never reach a product's origin. The platform
   serves the files of a product's module at
   `/_modules/<slug>/<version>/<path>` by fetching
   `<origin>/module/<version>/<path>`: `GET` and `HEAD` only, without

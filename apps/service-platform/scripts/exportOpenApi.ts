@@ -1,5 +1,5 @@
 /**
- * @file Writes the snapshot `openapi/v1.json` (ADR G-0013 §1.4): starts the
+ * @file Writes the snapshot `openapi/v1.json`: starts the
  * built service (`pnpm build` first) with a configuration whose PostgreSQL,
  * SpiceDB and Valkey cannot be reached (`/_openapi.json` needs none of
  * them), fetches `/_openapi.json` and stops the service. The snapshot drops

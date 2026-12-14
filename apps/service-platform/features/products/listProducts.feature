@@ -11,7 +11,7 @@ Feature: List the products of the installation
   `unreachable` when it has none and it cannot be read or redirects. For a product the
   caller may use (`available`, enabled, `<slug>.use` held) the list
   also says
-  what the host loads (ADR G-0016 §6.3.5): the remote and its entry on the
+  what the host loads: the remote and its entry on the
   tenant origin, the navigation entries, the commands of the command menu
   and the slot fills whose permission the caller holds; a fill needs its
   slot offered by an available product (or the platform) in a version its

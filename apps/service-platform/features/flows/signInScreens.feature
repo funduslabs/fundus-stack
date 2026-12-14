@@ -1,6 +1,5 @@
 Feature: Sign-in, consent and invitation screens in a real browser
-  `app-platform` brings the screens the platform sends browsers to
-  (ADR G-0012 §3.3, §7.5; ADR 0014): the sign-in with an email code and,
+  `app-platform` brings the screens the platform sends browsers to: the sign-in with an email code and,
   where the account needs it, an authenticator app or its first enrolment
   with recovery codes; the consent screen of the OAuth authorization
   endpoint; accepting an invitation; and "My applications". "Connect" in an

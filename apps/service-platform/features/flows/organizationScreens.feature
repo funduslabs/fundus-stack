@@ -1,6 +1,5 @@
 Feature: Admins manage users, invitations and the organization in the console
-  The host `app-platform` has the organization's own screens (ADR G-0011
-  §9): the users with their invitations, one user with their
+  The host `app-platform` has the organization's own screens: the users with their invitations, one user with their
   authenticator apps, sessions and tokens, and the organization's
   settings. Admins with `platform.manage_users` invite, deactivate,
   delete and reset; members with `platform.view_directory` see the users

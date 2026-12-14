@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 #
-# The image fundus-platform: service-platform (ADR G-0011 §2.2) and the
+# The image fundus-platform: service-platform and the
 # build of app-platform, which the service serves as the host page.
 # Built from the repository root:
 #
 #   docker build -f apps/service-platform/Dockerfile -t fundus-platform .
 #
-# The image holds no installation configuration (ADR G-0011 §3.2): mount
+# The image holds no installation configuration: mount
 # fundus.config.yaml at /etc/fundus/fundus.config.yaml (or set
 # FUNDUS_CONFIG) and pass its secrets as environment variables.
 

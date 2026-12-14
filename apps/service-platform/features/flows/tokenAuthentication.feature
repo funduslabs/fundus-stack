@@ -1,5 +1,5 @@
 Feature: Tokens act as their principal everywhere
-  One API for every principal (ADR G-0012 §1.7): a personal access token
+  One API for every principal: a personal access token
   acts as its user and an API token as its service account in every
   module, with exactly the rights SpiceDB gives that principal. Tokens
   stop working at once when they are revoked or expire, or when their user

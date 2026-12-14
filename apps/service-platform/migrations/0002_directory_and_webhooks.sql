@@ -16,7 +16,7 @@ CREATE TABLE "platform"."webhooks_delivery" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."webhooks_delivery" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."webhooks_delivery" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."webhooks_subscription" (
 	"tenant_id" text NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE "platform"."webhooks_subscription" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."webhooks_subscription" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."webhooks_subscription" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "platform"."directory_user" ADD COLUMN "mfa_enabled" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "platform"."webhooks_delivery" ADD CONSTRAINT "webhooks_delivery_tenant_id_subscription_id_webhooks_subscription_tenant_id_id_fk" FOREIGN KEY ("tenant_id","subscription_id") REFERENCES "platform"."webhooks_subscription"("tenant_id","id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
