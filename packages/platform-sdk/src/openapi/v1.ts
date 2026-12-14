@@ -1251,7 +1251,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a user (GDPR erasure)
-     * @description Pseudonymises the user: its address, name and `externalId` are replaced, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
+     * @description Pseudonymises the user: its address, name and `externalId` are replaced, in the account and in its invitations, its authenticator apps, recovery codes and sign-ins are deleted, sessions and tokens lose their personal data, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.
      */
     delete: operations["deleteUser"];
     options?: never;

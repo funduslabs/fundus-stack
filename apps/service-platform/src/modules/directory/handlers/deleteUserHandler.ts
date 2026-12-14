@@ -1,6 +1,7 @@
 import type { OperationResult } from "@funduslabs/server";
 import { deleteUser } from "../services/deleteUser.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { EraseUserData } from "../interfaces/EraseUserData.ts";
 import type { DeleteUserRequest } from "../interfaces/DeleteUserRequest.ts";
 
 /**
@@ -9,7 +10,12 @@ import type { DeleteUserRequest } from "../interfaces/DeleteUserRequest.ts";
 export async function deleteUserHandler(
   context: RequestContext,
   input: DeleteUserRequest,
+  eraseSignInData: EraseUserData,
 ): Promise<OperationResult> {
-  await deleteUser(context, { userId: input.path.id, ifMatch: input.headers["if-match"] });
+  await deleteUser(context, {
+    userId: input.path.id,
+    ifMatch: input.headers["if-match"],
+    eraseSignInData,
+  });
   return { status: 204 };
 }

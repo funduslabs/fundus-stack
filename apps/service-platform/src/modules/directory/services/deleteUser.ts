@@ -15,14 +15,16 @@ import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
 import type { UserDeletion } from "../interfaces/UserDeletion.ts";
 import { toUserResource } from "../mappers/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
+import { pseudonymiseInvitationRows } from "../repositories/pseudonymiseInvitationRows.ts";
 import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
 import { removeMemberships } from "./removeMemberships.ts";
 import { userDeletionError } from "./userDeletionError.ts";
 
 /**
- * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row,
- * removes its roles and permissions (`*.unassigned`), team memberships
+ * Deletes a user (GDPR erasure, ADR G-0012 §8): pseudonymises its row and
+ * its invitations, erases its sign-in data (authenticator apps, sign-ins,
+ * the personal data of sessions and tokens), removes its roles and permissions (`*.unassigned`), team memberships
  * (`platform.team.member_removed`) and SpiceDB relationships, and emits
  * `platform.user.deleted`; the identity module revokes its sessions and tokens and
  * the tenancy module applies `onOwnerDeactivated` to its service accounts
@@ -47,6 +49,9 @@ export async function deleteUser(context: RequestContext, input: DeleteUserInput
       await removeSubjectAssignments(context, { transaction, subject });
       await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
       await pseudonymiseUserRow(transaction, input);
+      const formerUser = { userId: user.id, email: user.email };
+      await pseudonymiseInvitationRows(transaction, formerUser);
+      await input.eraseSignInData(transaction, formerUser);
       await enqueueRelationshipWrite(transaction, {
         updates: [
           {

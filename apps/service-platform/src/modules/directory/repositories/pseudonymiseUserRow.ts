@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
+import { deletedAddressOf } from "../../../shared/deletedAddressOf.ts";
 import type { UserIdInput } from "../interfaces/UserIdInput.ts";
 import { directoryUser } from "../tables/directoryUser.ts";
 
@@ -15,7 +16,7 @@ export async function pseudonymiseUserRow(transaction: TenantTransaction, input:
   await transaction.database
     .update(directoryUser)
     .set({
-      email: `${input.userId}@deleted.invalid`,
+      email: deletedAddressOf(input.userId),
       displayName: "Deleted user",
       locale: null,
       status: "deactivated",

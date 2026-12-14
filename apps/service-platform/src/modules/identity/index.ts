@@ -29,6 +29,8 @@ export { authenticateSession } from "./services/authenticateSession.ts";
 export { isSessionOpen } from "./repositories/isSessionOpen.ts";
 export { isCredentialOpen } from "./services/isCredentialOpen.ts";
 export { resetUserCredentials } from "./services/resetUserCredentials.ts";
+export { eraseUserIdentityData } from "./services/eraseUserIdentityData.ts";
+export { startSessionPurgeWorker } from "./services/startSessionPurgeWorker.ts";
 export { revokeSessionsOfDeactivatedUser } from "./services/revokeSessionsOfDeactivatedUser.ts";
 export { servesOperators } from "./services/servesOperators.ts";
 export { browserCookieName } from "./mappers/browserCookieName.ts";

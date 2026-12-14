@@ -264,6 +264,10 @@ export const platformConfigSchema = z.object({
       sessionActivity: durationSchema.prefault("1m"),
       /** How often `lastUsedAt` of a personal access token or API token is updated at most. */
       tokenActivity: durationSchema.prefault("1m"),
+      /** How long expired sessions and sign-ins are kept before they are deleted. */
+      sessionRetention: durationSchema.prefault("30d"),
+      /** Pause between two deletions of the sessions and sign-ins past `sessionRetention`. */
+      sessionPurge: durationSchema.prefault("1h"),
       /** How long a stored response is replayed for the same `Idempotency-Key`. */
       idempotencyKey: durationSchema.prefault("24h"),
       /** How long one readiness check may take before it counts as failed. */

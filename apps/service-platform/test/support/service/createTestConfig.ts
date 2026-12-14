@@ -71,6 +71,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         signInCodeResend: "1s",
         reauthentication: "5s",
         session: "1m",
+        sessionPurge: "200ms",
         authorizationCode: "5s",
         authorizationRequest: "5s",
         accessToken: "1m",
