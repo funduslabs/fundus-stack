@@ -1,7 +1,6 @@
 # @funduslabs/authz
 
-Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API
-(ADR G-0013 §5, ADR G-0011 §7). No gRPC.
+Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API. No gRPC.
 Every function takes a context with `spiceDb: { url, presharedKey }`.
 
 | Export                              | Purpose                                                                                                                                          |
@@ -15,7 +14,7 @@ Every function takes a context with `spiceDb: { url, presharedKey }`.
 | `readSchema`, `writeSchema`         | The schema                                                                                                                                       |
 | `isSpiceDbInvalidArgument`          | Whether an error is SpiceDB refusing the request (`400`) rather than being down                                                                  |
 | `composeSchema`                     | The platform's base schema with the catalogue's permissions and product fragments                                                                |
-| `schemaFragmentProblemOf`           | Why a product's schema fragment breaks ADR G-0011 §7.4.6, or `undefined`                                                                         |
+| `schemaFragmentProblemOf`           | Why a product's schema fragment breaks the fragment rules, or `undefined`                                                                        |
 | Types                               | `SpiceDbContext`, `Consistency`, `Relationship`, `RelationshipUpdate`, `ObjectReference`, `SubjectReference`, `SpiceDbError`, inputs and results |
 
 `Consistency` is `minimizeLatency` (default), `full` or `atLeastAsFresh`
@@ -27,7 +26,7 @@ API (`/authz/*`), with `platform.authz` of `@funduslabs/platform-sdk`.
 ## Schema composition
 
 The platform owns the base schema (`tenant`, `role`, `user`,
-`service_account`, `team`, `product`; ADR G-0011 §7.2, ADR G-0012 §6.6).
+`service_account`, `team`, `product`).
 `composeSchema({ permissions, products })` writes one `tenant` permission
 per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the
