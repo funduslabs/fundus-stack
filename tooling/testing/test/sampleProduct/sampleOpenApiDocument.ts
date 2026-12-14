@@ -29,7 +29,354 @@ const HEALTH = {
  * `operationId`, tag, security and, when it changes state,
  * `x-fundus-events`.
  */
-export const sampleOpenApiDocument = {
+export const sampleOpenApiDocument: {
+  openapi: string;
+  info: {
+    title: string;
+    version: string;
+  };
+  components: {
+    securitySchemes: {
+      productJwt: {
+        type: string;
+        scheme: string;
+        bearerFormat: string;
+      };
+    };
+  };
+  paths: {
+    "/health/live": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: never[];
+        responses: {
+          "200": {
+            description: string;
+            content: {
+              "application/health+json": {
+                schema: {
+                  type: string;
+                  required: string[];
+                  properties: {
+                    status: {
+                      type: string;
+                    };
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/health/ready": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: never[];
+        responses: {
+          "200": {
+            description: string;
+            content: {
+              "application/health+json": {
+                schema: {
+                  type: string;
+                  required: string[];
+                  properties: {
+                    status: {
+                      type: string;
+                    };
+                  };
+                };
+              };
+            };
+          };
+          "503": {
+            description: string;
+            content: {
+              "application/health+json": {
+                schema: {
+                  type: string;
+                  required: string[];
+                  properties: {
+                    status: {
+                      type: string;
+                    };
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/version": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: never[];
+        responses: {
+          "200": {
+            description: string;
+            content: {
+              "application/json": {
+                schema: {
+                  type: string;
+                  required: string[];
+                  properties: {
+                    name: {
+                      type: string;
+                    };
+                    version: {
+                      type: string;
+                    };
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/me": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        responses: {
+          "200": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/notebooks": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        responses: {
+          "200": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+      post: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        "x-fundus-events": string[];
+        responses: {
+          "201": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/notebooks/{id}": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        parameters: {
+          name: string;
+          in: string;
+          required: boolean;
+          schema: {
+            type: string;
+          };
+        }[];
+        responses: {
+          "200": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+          "404": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+      delete: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        parameters: {
+          name: string;
+          in: string;
+          required: boolean;
+          schema: {
+            type: string;
+          };
+        }[];
+        "x-fundus-events": string[];
+        responses: {
+          "204": {
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+          "404": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/admin/stats": {
+      get: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        responses: {
+          "200": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    "/webhooks/platform": {
+      post: {
+        operationId: string;
+        tags: string[];
+        security: never[];
+        "x-fundus-events": never[];
+        responses: {
+          "204": {
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+} = {
   openapi: "3.1.0",
   info: { title: "Notes", version: "1.0.0" },
   components: {

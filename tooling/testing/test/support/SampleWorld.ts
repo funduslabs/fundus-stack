@@ -16,13 +16,13 @@ export class SampleWorld extends World implements FakePlatformWorld {
   /** Every exchange of the scenario, oldest first. */
   exchanges: HttpExchange[] = [];
   /** Remembered values. */
-  values = new Map<string, string>();
+  values: Map<string, string> = new Map<string, string>();
   /** Requests started in the background. */
   backgroundRequests: Promise<HttpExchange>[] = [];
   /** The organisations of the scenario by name. */
-  readonly organizations = new Map<string, FakeOrganization>();
+  readonly organizations: Map<string, FakeOrganization> = new Map<string, FakeOrganization>();
   /** The principals of the scenario by name. */
-  readonly principals = new Map<string, FakePrincipal>();
+  readonly principals: Map<string, FakePrincipal> = new Map<string, FakePrincipal>();
 
   /** The fake platform of the run. */
   get fakePlatform(): FakePlatform {
