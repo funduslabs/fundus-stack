@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/pseudonymization",
   "version": "0.2.0",
-  "description": "Pseudonyms for people in records and events of Fundus products: a random pseudonym per tenant and an encrypted mapping, re-identification only with a four-eyes approval, erasure, key rotation and journal replay (ADR 0013).",
+  "description": "Pseudonyms for people in records and events of Fundus products: a random pseudonym per tenant and an encrypted mapping, re-identification only with a four-eyes approval, erasure, key rotation and journal replay.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

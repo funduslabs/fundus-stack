@@ -1,7 +1,6 @@
 # @funduslabs/pseudonymization
 
-Pseudonyms for people in the records and events of a Fundus product
-(ADR 0013).
+Pseudonyms for people in the records and events of a Fundus product.
 Usage by people is recorded under a random pseudonym; who is behind it is
 only visible after a four-eyes approval, and deleting a user makes their
 usage unlinkable. A works council can agree to that (German Works
