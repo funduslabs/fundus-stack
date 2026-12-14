@@ -28,8 +28,7 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude \"src/**/*.database.test.ts\"",
-    "test:features": "vitest run src/outbox.database.test.ts",
+    "test": "vitest run",
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {

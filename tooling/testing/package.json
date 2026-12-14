@@ -29,9 +29,9 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude \"**/*.containers.test.ts\"",
+    "test": "vitest run",
     "publint": "publint --pack pnpm --strict",
-    "test:features": "vitest run containers.test && node test/coverage/resetCoverage.ts && cucumber-js && node test/coverage/checkContractCoverage.ts"
+    "test:features": "node test/coverage/resetCoverage.ts && cucumber-js && node test/coverage/checkContractCoverage.ts"
   },
   "dependencies": {
     "@funduslabs/authz": "workspace:^",

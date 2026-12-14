@@ -28,9 +28,8 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude \"**/*.containers.test.ts\"",
-    "publint": "publint --pack pnpm --strict",
-    "test:features": "vitest run containers.test"
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
     "@funduslabs/approvals": "workspace:^",
