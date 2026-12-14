@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/auth",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared authentication and authorization contracts for the Fundus Stack: principals, sessions, login methods and RBAC.",
   "license": "Apache-2.0",
   "repository": {

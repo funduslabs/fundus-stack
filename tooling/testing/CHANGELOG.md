@@ -1,5 +1,84 @@
 # @funduslabs/testing
 
+## 0.7.0
+
+### Minor Changes
+
+- f668fa6: **Breaking:** the authorisation API and the acceptance of invitations speak
+  JSON:API (`application/vnd.api+json`), errors included.
+
+  - `POST /authz/evaluations` reads and returns one `evaluations` resource, with
+    `attributes.checks` and `attributes.results`.
+  - `PATCH /authz/relationships` is now `POST /authz/relationship-updates`
+    (`createRelationshipUpdate`): one `relationship-updates` resource with
+    `attributes.updates`, answered `201` with `Fundus-ZedToken`.
+  - `GET /authz/relationships` and `GET /authz/resources` answer resources with
+    the full cursor pagination profile; `page[size]` defaults to 50 and is at
+    most 200.
+  - `POST /auth/invitations/accept` reads an `invitation-acceptances` document
+    and accepts `Idempotency-Key`; a retry with the same key is `409`.
+
+  The methods of `@funduslabs/platform-sdk` keep their signatures; `pageSize` of
+  `authz.listResources` and `authz.listRelationships` is at most 200. The fake
+  platform of `@funduslabs/testing` serves the same API.
+
+- 9624b2d: `startFakeSecretProvider`: a secret provider with secrets in memory for the
+  tests of a service.
+- edb8908: Events take the plain webhook envelope: `id`, `type`, `tenantId`, `occurredAt`, `actor`, `data` and an
+  optional `audience`.
+
+  Breaking:
+
+  - `FundusEvent`, `createEvent`, `source` and `Actor.displayName`/`pseudonymous` are gone; use
+    `EventEnvelope`. An actor has `type` (`user`, `service_account`, `operator`, `system`), `id` (not for
+    `system`) and `act`; a pseudonym is recognised by its `psn_` id.
+  - Every event type is `<slug>.<resource>.<event>`: the platform's start with `platform.`
+    (`platform.user.deleted`), and `POST /events` accepts only types that start with the sending product's slug.
+    Webhook subscribers in `fundus.config.yaml` need the new names; stored tenant subscriptions are migrated.
+  - `POST /events` refuses any other member of the actor. `platform.tenant.created` has no `slug` in `data`,
+    `platform.tenant.owner_access_reset` no `reason`.
+  - `defineOutbox` takes no `source`; `createPseudonymizer` takes `slug` instead of `eventPrefix` and `source`,
+    and emits `<slug>.pseudonym.reidentified`.
+
+- c6b048d: **Breaking:** every resource id is a UUIDv7 instead of a prefixed id such as
+  `usr_…` (§ 8.7 (1)). Products and permissions keep their declared names.
+
+  - `core`: `createUuidV7()` and `isUuid()` replace `createId()` and `idPrefix()`.
+  - `service-platform`: ids are `format: uuid`, the columns are `uuid`. The ids
+    of an existing installation are not converted: the migration fails on a
+    database that holds them, so create the database anew.
+  - `service-platform`: `platform.token.revoked` names the `principalType` of an
+    API or personal access token.
+  - `events-server`: `outboxTableSql` creates `tenant_id` and `id` as `uuid`, and
+    the dispatcher expects these types. Change the columns of an existing outbox
+    table, and write its tenant policy as
+    `tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid`.
+  - `platform-sdk`: resource ids and tenant ids have to be UUIDs.
+
+- 2512fa7: The service manifest is served at `/.well-known/fundus-manifest` and takes the reduced format: `slug`,
+  `requiredPlatformVersion`, `name`, `description`, `permissions` with `title` and `description`, `schema`,
+  `notifications` with templates and `oauthResources`. A product whose manifest cannot be fetched stays in use
+  with the last valid one, and the owner and the admins read why a product is off as `statusReason`.
+
+  Breaking:
+
+  - The contract suite of `@funduslabs/testing` requires the manifest at `/.well-known/fundus-manifest`.
+  - In the types of `@funduslabs/manifest`, `id` is now `slug` and a permission's `label` is `title`;
+    `manifestVersion`, `version`, `eventPrefix` and `module` are optional.
+
+  The platform still accepts the earlier names, the earlier members and `/fundus-manifest.json`.
+
+### Patch Changes
+
+- e76cda0: The peer dependencies name a version range instead of `catalog:`.
+- Updated dependencies [1681358]
+- Updated dependencies [edb8908]
+- Updated dependencies [c6b048d]
+- Updated dependencies [2512fa7]
+  - @funduslabs/core@0.2.0
+  - @funduslabs/manifest@0.4.0
+  - @funduslabs/authz@0.2.1
+
 ## 0.6.0
 
 ### Minor Changes

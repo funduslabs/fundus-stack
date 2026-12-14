@@ -1,5 +1,42 @@
 # @funduslabs/module-sdk
 
+## 0.6.0
+
+### Minor Changes
+
+- 1681358: Breaking: `Result`, `Ok` and `Err` are replaced by `IResult<TValue, TError>`, and
+  the flag `ok` of a result is now `isOk`. The error codes of `FundusError` are
+  those of the new registry `ERROR_CODES`; another code no longer compiles.
+
+  `core` also exports the error value `IError`, `isErrorCode` and `memoize`.
+  `FundusError` is deprecated.
+
+- edb8908: Events take the plain webhook envelope: `id`, `type`, `tenantId`, `occurredAt`, `actor`, `data` and an
+  optional `audience`.
+
+  Breaking:
+
+  - `FundusEvent`, `createEvent`, `source` and `Actor.displayName`/`pseudonymous` are gone; use
+    `EventEnvelope`. An actor has `type` (`user`, `service_account`, `operator`, `system`), `id` (not for
+    `system`) and `act`; a pseudonym is recognised by its `psn_` id.
+  - Every event type is `<slug>.<resource>.<event>`: the platform's start with `platform.`
+    (`platform.user.deleted`), and `POST /events` accepts only types that start with the sending product's slug.
+    Webhook subscribers in `fundus.config.yaml` need the new names; stored tenant subscriptions are migrated.
+  - `POST /events` refuses any other member of the actor. `platform.tenant.created` has no `slug` in `data`,
+    `platform.tenant.owner_access_reset` no `reason`.
+  - `defineOutbox` takes no `source`; `createPseudonymizer` takes `slug` instead of `eventPrefix` and `source`,
+    and emits `<slug>.pseudonym.reidentified`.
+
+### Patch Changes
+
+- 1681358: A `code` of an error answer that is not in the error code registry is replaced
+  by the code of its HTTP status (`internal` for a `FundusError` of another copy
+  of `core`); the sent code stays in `details.errors` or the `cause`.
+- Updated dependencies [1681358]
+- Updated dependencies [edb8908]
+- Updated dependencies [c6b048d]
+  - @funduslabs/core@0.2.0
+
 ## 0.5.1
 
 ### Patch Changes
