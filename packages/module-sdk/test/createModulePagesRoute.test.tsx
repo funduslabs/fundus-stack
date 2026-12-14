@@ -26,7 +26,7 @@ describe("createModulePagesRoute", () => {
   it("mounts the pages of the plugins of platformRoutes below /<slug>", async () => {
     const registry = testRegistry(["mcp-gateway.use"]);
     await register(registry, defineModule({ ...mcpGateway, platform: "^3" }));
-    const pages = await Promise.all(registry.resolve(platformRoutes).map(({ load }) => load?.()));
+    const pages = await Promise.all(registry.resolve(platformRoutes).flatMap(({ load }) => load?.() ?? []));
     const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()();
     const route = createModulePagesRoute({ parentRoute: rootRoute, platform, pages });
     if (!route.isOk) throw route.error;

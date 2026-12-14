@@ -1,8 +1,8 @@
 // A customer module with the plugin of the vault note "Module SDK".
-import { defineModule, definePlugin } from "@funduslabs/module-sdk";
+import { defineModule, definePlugin, type IModule } from "@funduslabs/module-sdk";
 import { serverTabs } from "../mcpGateway/extensionPoints/serverTabs.ts";
 
-export default defineModule({
+const config: IModule = defineModule({
   slug: "x-costs",
   version: "0.1.0",
   // Set by the build preset in a module; here by hand, because no build runs.
@@ -16,3 +16,4 @@ export default defineModule({
     }),
   ],
 });
+export default config;

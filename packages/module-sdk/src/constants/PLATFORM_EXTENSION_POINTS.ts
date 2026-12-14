@@ -4,9 +4,9 @@ import { platformNavigationItems } from "../extensionPoints/platformNavigationIt
 import { platformRoutes } from "../extensionPoints/platformRoutes.ts";
 
 /** The extension points the host offers. */
-export const PLATFORM_EXTENSION_POINTS = [
-  platformRoutes,
-  platformNavigationItems,
-  platformCommands,
-  platformHomeWidgets,
-] as const;
+export const PLATFORM_EXTENSION_POINTS: readonly [
+  typeof platformRoutes,
+  typeof platformNavigationItems,
+  typeof platformCommands,
+  typeof platformHomeWidgets,
+] = [platformRoutes, platformNavigationItems, platformCommands, platformHomeWidgets] as const;

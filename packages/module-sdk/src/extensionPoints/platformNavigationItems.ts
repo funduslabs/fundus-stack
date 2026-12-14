@@ -7,7 +7,21 @@ import { defineExtensionPoint } from "../services/defineExtensionPoint.ts";
  * to `/<slug>` of the module and starts with `/`; `icon` is the name of an
  * icon of the UI kit.
  */
-export const platformNavigationItems = defineExtensionPoint({
+export const platformNavigationItems: {
+  readonly id: "platform.navigation.items";
+  readonly version: 1;
+  readonly kind: "meta";
+  readonly isMultiple: true;
+  readonly description: "Entries of a module in the navigation of the host.";
+  readonly meta: z.ZodObject<{
+    label: z.ZodObject<{
+      en: z.ZodString;
+      de: z.ZodString;
+    }>;
+    icon: z.ZodString;
+    path: z.ZodString;
+  }>;
+} = defineExtensionPoint({
   id: "platform.navigation.items",
   version: 1,
   kind: "meta",

@@ -5,4 +5,7 @@ import { z } from "zod";
  * for the `meta` schemas of extension points:
  * `meta: z.object({ label: localizedText })`.
  */
-export const localizedText = z.object({ en: z.string().min(1), de: z.string().min(1) });
+export const localizedText: z.ZodObject<{
+  en: z.ZodString;
+  de: z.ZodString;
+}> = z.object({ en: z.string().min(1), de: z.string().min(1) });

@@ -1,10 +1,16 @@
 // The example configuration of the vault note "Module SDK", apart from the
 // listeners (the event bus is not part of the module SDK yet) and with the
 // platform range, which no build preset sets here: the tests load it without a build.
-import { defineModule, definePlugin, platformNavigationItems, platformRoutes } from "@funduslabs/module-sdk";
+import {
+  defineModule,
+  definePlugin,
+  platformNavigationItems,
+  platformRoutes,
+  type IModule,
+} from "@funduslabs/module-sdk";
 import { serverTabs } from "./extensionPoints/serverTabs.ts";
 
-export default defineModule({
+const config: IModule = defineModule({
   slug: "mcp-gateway",
   version: "1.4.0",
   // Set by the build preset in a module; here by hand, because no build runs.
@@ -22,3 +28,4 @@ export default defineModule({
     }),
   ],
 });
+export default config;
