@@ -1,8 +1,9 @@
-import { defineConfig } from "tsdown";
+import { defineConfig, type UserConfig } from "tsdown";
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   entry: ["src/index.ts"],
   format: "esm",
   platform: "neutral",
   dts: true,
 });
+export default config;
