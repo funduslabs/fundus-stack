@@ -380,14 +380,14 @@ defineRouteMeta({
                   "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. Products send it as `Authorization: Bearer` to this API (security scheme `productJwt`).",
               },
               token_type: { const: "Bearer" },
-              expires_in: { type: "integer", description: "Seconds; five minutes.", examples: [300] },
+              expires_in: { type: "integer", description: "Seconds; one minute.", examples: [60] },
             },
           },
           ProductCredentialClaims: {
             type: "object",
             description:
               "Payload of a product credential. Header: `alg: RS256`, `typ: at+jwt`\n(RFC 9068), `kid`. Like the product JWT it carries no scopes, roles or\npermissions; what the product may do is evaluated in SpiceDB.\n",
-            required: ["iss", "aud", "sub", "principalType", "tenantId", "client_id", "jti", "iat", "exp"],
+            required: ["iss", "aud", "sub", "tenantId", "client_id", "jti", "iat", "exp"],
             properties: {
               iss: {
                 type: "string",
@@ -397,7 +397,6 @@ defineRouteMeta({
               },
               aud: { const: "platform" },
               sub: { type: "string", pattern: "^product:[a-z0-9-]+$", examples: ["product:mcp-gateway"] },
-              principalType: { const: "product" },
               tenantId: { type: "string", examples: ["ten_7Hq2mWc9"] },
               client_id: {
                 type: "string",
@@ -406,19 +405,18 @@ defineRouteMeta({
               },
               jti: { type: "string" },
               iat: { type: "integer" },
-              exp: { type: "integer", description: "`iat` + 300." },
+              exp: { type: "integer", description: "`iat` + 60." },
             },
             examples: [
               {
                 iss: "https://acme.example.com/",
                 aud: "platform",
                 sub: "product:mcp-gateway",
-                principalType: "product",
                 tenantId: "ten_7Hq2mWc9",
                 client_id: "mcp-gateway",
                 jti: "jti_9fK2pQ",
                 iat: 1796112000,
-                exp: 1796112300,
+                exp: 1796112060,
               },
             ],
           },

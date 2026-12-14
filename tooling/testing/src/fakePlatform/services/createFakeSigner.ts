@@ -30,6 +30,7 @@ export async function createFakeSigner(issuer: () => string): Promise<FakeSigner
       try {
         const { payload } = await jwtVerify(token, keySet, {
           algorithms: ["RS256"],
+          typ: "at+jwt",
           issuer: issuer(),
           audience,
         });

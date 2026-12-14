@@ -44,6 +44,15 @@ Then(
 );
 
 Then(
+  "the platform JWT header {string} is {string}",
+  function (this: PlatformWorld, name: string, expected: string) {
+    const bearer = this.lastProductRequest?.bearer;
+    ok(bearer !== undefined, "The stub product received no bearer token yet.");
+    strictEqual(decodeProtectedHeader(bearer)[name], expected);
+  },
+);
+
+Then(
   "the platform JWT expires {int} seconds after it was issued",
   function (this: PlatformWorld, seconds: number) {
     const token = this.lastProductRequest?.token;

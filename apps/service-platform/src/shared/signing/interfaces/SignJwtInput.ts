@@ -6,7 +6,7 @@ import type { JWTPayload } from "jose";
 export interface SignJwtInput {
   /** The claims besides `jti`, `iat` and `exp`, which are set. */
   readonly claims: JWTPayload;
-  /** The `typ` header: `JWT` for the product JWT, `at+jwt` for product credentials. */
+  /** The `typ` header: `at+jwt` for service JWTs, `JWT` for ID tokens. */
   readonly type: "JWT" | "at+jwt";
   /** Lifetime in seconds. */
   readonly lifetimeSeconds: number;

@@ -35,7 +35,8 @@ Feature: The proxy to products
     And the stub product received GET "/notes/notebooks?limit=5" with a valid platform JWT
     And the platform JWT claim "aud" is "notes"
     And the platform JWT claim "sub" is "{bob.id}"
-    And the platform JWT claim "principalType" is "user"
+    And the platform JWT claim "client_id" is "platform"
+    And the platform JWT header "typ" is "at+jwt"
     And the platform JWT claim "tenantId" is "{acme.id}"
     And the platform JWT claim "iss" is "http://{acme.host}/"
     And the platform JWT expires 60 seconds after it was issued
@@ -66,8 +67,8 @@ Feature: The proxy to products
     When "robot" sends GET "/api/notes/sync" to tenant "acme"
     Then the response status is 200
     And the stub product received GET "/notes/sync" with a valid platform JWT
-    And the platform JWT claim "principalType" is "service_account"
     And the platform JWT claim "sub" is "{robot.id}"
+    And the platform JWT claim "client_id" is "{robot.id}"
 
   Scenario: A caller without the use permission is refused
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"

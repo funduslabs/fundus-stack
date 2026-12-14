@@ -24,10 +24,10 @@ const CLOCK_TOLERANCE_SECONDS = 5;
  * request (ADR G-0011 §6.7, ADR G-0012 §4). It trusts only the configured
  * platform: the keys come from its JWKS (`platformUrl`), cached (see
  * `jwksMaxAgeMs`, `jwksRefreshIntervalMs`); `iss` must be the issuer of the
- * tenant `tenantId` names (`issuers`), `aud` the product slug, `typ` `JWT`, the
- * signature RS256 by a listed key, and the token current and issued for
- * at most 60 seconds, with `sub`, `principalType`, `tenantId`, `jti` and
- * `iat`. Never throws.
+ * tenant `tenantId` names or, without one, of the operator address
+ * (`issuers`), `aud` the product slug, `typ` `at+jwt`, the signature RS256 by
+ * a listed key, and the token current and issued for at most 60 seconds,
+ * with `sub`, `client_id`, `jti` and `iat`. Never throws.
  */
 export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): PlatformJwtVerifier {
   const jwks = createJwksCache({
@@ -46,7 +46,7 @@ export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): Plat
       if (lookup.status === "unknown") return { status: "invalid", reason: "the JWKS does not list the kid" };
       const { payload } = await jwtVerify(token, lookup.key, {
         algorithms: ["RS256"],
-        typ: "JWT",
+        typ: "at+jwt",
         audience: input.audience,
         requiredClaims: ["exp", "iat"],
         maxTokenAge: MAX_LIFETIME_SECONDS,
@@ -70,14 +70,18 @@ export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): Plat
   };
 }
 
-/** The issuer of a tenant, or `unavailable` when the lookup failed. */
+/**
+ * The issuer a token of this tenant must name, of the operator address
+ * without a tenant, or `unavailable` when the lookup failed.
+ */
 async function issuerOf(
   issuers: PlatformJwtVerifierInput["issuers"],
-  tenantId: string,
+  tenantId: string | undefined,
 ): Promise<
   | { readonly status: "found"; readonly issuer: string | undefined }
   | { readonly status: "unavailable"; readonly reason: string }
 > {
+  if (tenantId === undefined) return { status: "found", issuer: issuers.operatorIssuer };
   try {
     return { status: "found", issuer: await issuers.issuerOf(tenantId) };
   } catch (error) {

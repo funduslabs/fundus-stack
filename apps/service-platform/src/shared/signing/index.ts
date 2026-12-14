@@ -6,5 +6,7 @@
 export { createSigningKeyCache } from "./createSigningKeyCache.ts";
 export type { SigningKeyCache } from "./interfaces/SigningKeyCache.ts";
 export { publishedJwks } from "./publishedJwks.ts";
+export { SERVICE_JWT_SECONDS } from "./SERVICE_JWT_SECONDS.ts";
 export { signPlatformJwt } from "./signPlatformJwt.ts";
-export { verifyPlatformJwt } from "./verifyPlatformJwt.ts";
+export { signServiceJwt } from "./signServiceJwt.ts";
+export { verifyServiceJwt } from "./verifyServiceJwt.ts";

@@ -30,6 +30,9 @@ const ACME_ISSUER = "https://acme.fundus.test/";
 /** The issuer of the tenant `ten_2`, an address unrelated to the first. */
 const GLOBEX_ISSUER = "https://intranet.globex.example/";
 
+/** The issuer of the operator address, which belongs to no tenant. */
+const OPERATOR_ISSUER = "https://operators.fundus.test/";
+
 /** The tenants of the installation and their issuers; a tenant has any address, no tenancy mode. */
 const ISSUERS: PlatformJwtVerifierInput["issuers"] = {
   issuerOf: (tenantId) => ({ ten_1: ACME_ISSUER, ten_2: GLOBEX_ISSUER })[tenantId],
@@ -55,19 +58,19 @@ interface TokenChanges {
   readonly issuedAt?: number;
 }
 
-/** Signs a platform JWT the way the platform's `mintProductJwt` does, with changes. */
+/** Signs a platform JWT the way the platform's `signServiceJwt` does, with changes. */
 function signToken(key: TestKey, changes: TokenChanges = {}): Promise<string> {
   const issuedAt = changes.issuedAt ?? Math.floor(Date.now() / 1000);
   return new SignJWT({
     iss: ACME_ISSUER,
     aud: "gateway",
     sub: "usr_1",
-    principalType: "user",
+    client_id: "platform",
     tenantId: "ten_1",
     jti: "jti_1",
     ...changes.claims,
   } as JWTPayload)
-    .setProtectedHeader({ alg: "RS256", kid: key.jwk.kid, typ: "JWT", ...changes.header })
+    .setProtectedHeader({ alg: "RS256", kid: key.jwk.kid, typ: "at+jwt", ...changes.header })
     .setIssuedAt(issuedAt)
     .setExpirationTime(issuedAt + (changes.lifetimeSeconds ?? 60))
     .sign(key.privateKey);
@@ -168,7 +171,7 @@ describe("createPlatformJwtVerifier", () => {
         iss: ACME_ISSUER,
         aud: "gateway",
         sub: "usr_1",
-        principalType: "user",
+        client_id: "platform",
         tenantId: "ten_1",
         act: { sub: "app_1" },
         jti: "jti_1",
@@ -223,6 +226,36 @@ describe("createPlatformJwtVerifier", () => {
     );
   });
 
+  it("accepts a token without tenantId only from the operator address, where one is configured", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const operator = await signToken(key, { claims: { iss: OPERATOR_ISSUER, tenantId: undefined } });
+    const verify = createVerifier(jwks, { issuers: { ...ISSUERS, operatorIssuer: OPERATOR_ISSUER } });
+    expect((await verify(operator)).status).toBe("valid");
+    const refusals = await Promise.all([
+      verify(await signToken(key, { claims: { iss: ACME_ISSUER, tenantId: undefined } })),
+      verify(await signToken(key, { claims: { iss: OPERATOR_ISSUER, tenantId: "ten_1" } })),
+      createVerifier(jwks)(operator),
+    ]);
+    expect(refusals.map((result) => result.status)).toEqual(["invalid", "invalid", "invalid"]);
+  });
+
+  it("tolerates an exp that passed by less than 5 seconds, not by more", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    const token = await signToken(key, { lifetimeSeconds: 30 });
+    vi.advanceTimersByTime(34_000);
+    expect((await verify(token)).status).toBe("valid");
+    vi.advanceTimersByTime(2_000);
+    expect((await verify(token)).status).toBe("invalid");
+  });
+
+  it("refuses a lifetime of 61 seconds", async () => {
+    const key = await createKey("k1");
+    const verify = createVerifier(createFakeJwks([key.jwk]));
+    expect((await verify(await signToken(key, { lifetimeSeconds: 61 }))).status).toBe("invalid");
+  });
+
   it("is unavailable while the issuer of the tenant cannot be found out", async () => {
     const key = await createKey("k1");
     const verify = createVerifier(createFakeJwks([key.jwk]), {
@@ -269,15 +302,15 @@ describe("createPlatformJwtVerifier", () => {
     const verify = createVerifier(createFakeJwks([key.jwk]));
     const forger = await createKey("k1");
     expect(await verify(await signToken(forger))).toMatchObject({ status: "invalid" });
-    expect(await verify(await signToken(key, { header: { typ: "at+jwt" } }))).toMatchObject({
+    expect(await verify(await signToken(key, { header: { typ: "JWT" } }))).toMatchObject({
       status: "invalid",
     });
-    expect(await verify(await signToken(key, { claims: { tenantId: undefined } }))).toEqual({
+    expect(await verify(await signToken(key, { header: { typ: undefined } }))).toMatchObject({
+      status: "invalid",
+    });
+    expect(await verify(await signToken(key, { claims: { client_id: undefined } }))).toEqual({
       status: "invalid",
       reason: "the claims are not those of a platform JWT",
-    });
-    expect(await verify(await signToken(key, { claims: { principalType: "operator" } }))).toMatchObject({
-      status: "invalid",
     });
     const unsigned = `${btoa(JSON.stringify({ alg: "none", kid: "k1" }))}.${btoa(JSON.stringify({ sub: "usr_1" }))}.`;
     expect(await verify(unsigned)).toEqual({
@@ -425,13 +458,20 @@ describe("createProductAuthenticationMiddleware", () => {
     const response = await app.request("/caller", { headers: { authorization: `Bearer ${token}` } });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
+      sub: "usr_1",
       tenantId: "ten_1",
-      principal: { id: "usr_1", type: "user" },
-      actingClientId: "app_1",
-      token,
-      tokenId: "jti_1",
-      issuedAt: Math.floor(Date.now() / 1000),
+      act: { sub: "app_1" },
+      clientId: "platform",
     });
+  });
+
+  it("refuses the JWT of an operator, who has no tenant to act in", async () => {
+    const key = await createKey("k1");
+    const issuers = { ...ISSUERS, operatorIssuer: OPERATOR_ISSUER };
+    const app = await createApp(createVerifier(createFakeJwks([key.jwk]), { issuers }));
+    const token = await signToken(key, { claims: { iss: OPERATOR_ISSUER, tenantId: undefined } });
+    const response = await app.request("/caller", { headers: { authorization: `Bearer ${token}` } });
+    expect(response.status).toBe(401);
   });
 
   it("answers 401 without a valid platform JWT and 503 when the JWKS cannot be read", async () => {

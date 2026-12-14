@@ -255,15 +255,14 @@ product slug) keeps the records of services that share one Valkey apart.
 ## Product authentication with the platform JWT
 
 A product accepts only the JWT the platform mints for every forwarded
-request (ADR G-0011 §6.7,
-ADR G-0012 §4)
-and takes the tenant and the principal only from it.
+request, an RFC 9068 access token, and takes the tenant and the principal
+only from it.
 
 | Export                                  | Purpose                                                                                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createPlatformJwtVerifier`             | Creates a `PlatformJwtVerifier` for the configured platform (`PlatformJwtVerifierInput`); never throws, returns `valid`, `invalid` or `unavailable` |
 | `createProductAuthenticationMiddleware` | Route middleware: `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; sets the `PlatformCaller`      |
-| `readPlatformCaller`                    | The `PlatformCaller` of the request: `tenantId`, `principal` (`id`, `type`), `actingClientId`, the `token` to forward, `tokenId`, `issuedAt`        |
+| `readPlatformCaller`                    | The `PlatformCaller` of the request: `sub`, `tenantId`, `act`, `clientId`                                                                           |
 
 What the verifier checks:
 
@@ -284,11 +283,14 @@ What the verifier checks:
   `issuers.issuerOf(tenantId)` returns for the `tenantId` of the token, so
   the issuer of another tenant, or of a tenant the installation does not
   have, is `invalid`. When `issuerOf` rejects, the token is `unavailable`.
+  A token without `tenantId`, the JWT of an operator, is `invalid` unless
+  `issuers.operatorIssuer` is set and `iss` equals it. The middleware
+  refuses it in any case, because a product serves only tenants.
 - **Audience:** `aud` is required and must be exactly the product slug.
-- **Token:** RS256 with a `kid`, `typ` `JWT`, not expired, at most 60
-  seconds between `iat` and `exp` (5 seconds clock tolerance), with `sub`,
-  `principalType` (`user` or `service_account`), `tenantId` and `jti`;
-  `act.sub` names the acting OAuth client.
+- **Token:** RS256 with a `kid`, `typ` `at+jwt`, at most 60 seconds between
+  `iat` and `exp`, expired for at most 5 seconds, with `sub`, `client_id`
+  and `jti`; `act.sub` names who acts for `sub`. No claim says what kind of
+  principal `sub` is.
 
 ```ts
 // at start (Nitro plugin)
@@ -305,7 +307,7 @@ export default defineHandler({
     createIdempotencyRouteMiddleware({
       scopeOf: (event) => {
         const caller = readPlatformCaller(event);
-        return `${caller.tenantId}:${caller.principal.id}`;
+        return `${caller.tenantId}:${caller.sub}`;
       },
       retentionOf: () => 86_400_000,
       storeOf: (event) => readApplicationContext(event).idempotencyStore,

@@ -19,13 +19,13 @@ export async function forgeToken(service: ContractService): Promise<string> {
           iss: "https://forged.invalid/",
           sub: "usr_contract",
           tenantId: "tnt_contract",
-          principalType: "user",
+          client_id: "platform",
           jti: "jti_contract",
           iat: now,
           exp: now + LIFETIME_SECONDS,
         }
       : decodeJwt(await service.validToken());
   return new SignJWT(claims)
-    .setProtectedHeader({ alg: "RS256", typ: "JWT", kid: "contract-forged" })
+    .setProtectedHeader({ alg: "RS256", typ: "at+jwt", kid: "contract-forged" })
     .sign(privateKey);
 }

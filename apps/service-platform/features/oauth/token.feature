@@ -3,7 +3,7 @@ Feature: Tokens from the token endpoint
   grant: `client_id` is the slug, the secret is the one configured for
   it, and the tenant is named in `resource` (on a tenant host it defaults
   to that tenant). The product must be enabled for the tenant. The credential is a JWT with `aud: platform` and
-  `sub: product:<slug>`, valid five minutes. Applications get no product
+  `sub: product:<slug>`, valid 60 seconds. Applications get no product
   credential.
 
   Applications exchange an authorization code (single use, 60 seconds,
@@ -29,11 +29,10 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response header "Cache-Control" is "no-store"
     And the response value "/token_type" is "Bearer"
-    And the response value "/expires_in" is "300"
+    And the response value "/expires_in" is "60"
     And the access token header "typ" is "at+jwt"
     And the access token claim "aud" is "platform"
     And the access token claim "sub" is "product:notes"
-    And the access token claim "principalType" is "product"
     And the access token claim "client_id" is "notes"
     And the access token claim "tenantId" is "{acme.id}"
     And the access token claim "iss" is "http://{acme.host}/"

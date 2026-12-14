@@ -21,7 +21,6 @@ export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller
   if (
     credential !== undefined &&
     credential.sub === `product:${slug}` &&
-    credential["principalType"] === "product" &&
     typeof credentialTenant === "string" &&
     state.tenants.has(credentialTenant)
   ) {
@@ -29,11 +28,7 @@ export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller
   }
   const forwarded = token === undefined ? undefined : await state.signer.verify(token, slug);
   const principal = forwarded?.sub === undefined ? undefined : state.principals.get(forwarded.sub);
-  if (
-    principal !== undefined &&
-    forwarded?.["tenantId"] === principal.tenantId &&
-    forwarded["principalType"] === principal.type
-  ) {
+  if (principal !== undefined && forwarded?.["tenantId"] === principal.tenantId) {
     return {
       tenantId: principal.tenantId,
       credential: "productJwt",

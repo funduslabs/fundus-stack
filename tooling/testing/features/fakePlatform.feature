@@ -12,22 +12,23 @@ Feature: A product runs against the fake platform
     When "alice" calls GET "/me" on "notes"
     Then the response status is 200
     And the response value "/data/attributes/sub" is "{alice}"
-    And the response value "/data/attributes/principalType" is "user"
+    And the response value "/data/attributes/client_id" is "platform"
     And the response value "/data/attributes/tenantId" is "{acme}"
     And the response value "/data/attributes/aud" is "notes"
     And the response has no value "/data/attributes/act"
+    And the response has no value "/data/attributes/principalType"
 
-  Scenario: An application acting for a user is named in act
+  Scenario: An application that calls for a user is named in client_id
     When "alice" calls GET "/me" on "notes" through the application "claude"
     Then the response status is 200
-    And the response value "/data/attributes/act/sub" is "{claude}"
+    And the response value "/data/attributes/client_id" is "{claude}"
 
   Scenario: A service account calls the product
     Given "robot" is a service account of "acme"
     And "robot" holds the permission "notes.use"
     When "robot" calls GET "/me" on "notes"
     Then the response status is 200
-    And the response value "/data/attributes/principalType" is "service_account"
+    And the response value "/data/attributes/client_id" is "{robot}"
 
   Scenario: The proxy opens a new connection to the product for every call
     # A kept-alive connection the product closes while the proxy reuses it would fail the call with 502.

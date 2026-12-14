@@ -14,7 +14,7 @@ export const productCredentialResponseSchema = z.object({
   /**
    * Seconds; five minutes.
    *
-   * @example 300
+   * @example 60
    */
   expires_in: z.int(),
 });

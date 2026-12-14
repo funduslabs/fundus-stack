@@ -13,7 +13,7 @@ import { readRequestFields } from "./readRequestFields.ts";
  * `unauthenticated` with `WWW-Authenticate: Bearer` (the reason is
  * logged, not returned); when the
  * platform's JWKS cannot be read it is `503` `platform_unavailable`.
- * Otherwise the caller (tenant, principal, acting client, JWT) goes into
+ * Otherwise the caller (`sub`, tenant, `act`, client) goes into
  * the request context, read with `readPlatformCaller`. As route
  * middleware it comes after `describeOperation` and before
  * `createIdempotencyRouteMiddleware`, whose scope it provides.
@@ -34,7 +34,7 @@ export function createProductAuthenticationMiddleware(
       logger.info("A platform JWT was refused.", { reason: verification.reason });
       throw unauthenticated();
     }
-    event.context[platformCallerKey] = callerOf(token, verification.claims);
+    event.context[platformCallerKey] = callerOf(verification.claims);
     return next();
   };
 }
@@ -47,14 +47,13 @@ function unauthenticated(): FundusError {
   });
 }
 
-/** The caller named by the claims of a verified platform JWT. */
-function callerOf(token: string, claims: PlatformJwtClaims): PlatformCaller {
+/** The caller named by the claims of a verified platform JWT; a product serves only tenants. */
+function callerOf(claims: PlatformJwtClaims): PlatformCaller {
+  if (claims.tenantId === undefined) throw unauthenticated();
   return {
+    sub: claims.sub,
     tenantId: claims.tenantId,
-    principal: { id: claims.sub, type: claims.principalType },
-    ...(claims.act === undefined ? {} : { actingClientId: claims.act.sub }),
-    token,
-    tokenId: claims.jti,
-    issuedAt: claims.iat,
+    ...(claims.act === undefined ? {} : { act: claims.act }),
+    clientId: claims.client_id,
   };
 }

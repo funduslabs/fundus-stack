@@ -119,10 +119,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   const answer = async (
     request: SampleRequest,
     jwt: string,
-    claims: PlatformJwtClaims,
+    claims: PlatformJwtClaims & { readonly tenantId: string },
   ): Promise<SampleAnswer> => {
     const { route } = request;
-    const actor = { type: claims.principalType, id: claims.sub };
+    const actor = actorOf(claims);
     if (route === "GET /me") {
       return { status: 200, body: { data: { type: "principals", id: claims.sub, attributes: claims } } };
     }
@@ -154,7 +154,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
             relationship: {
               resource: `notes/notebook:${id}`,
               relation: "owner",
-              subject: `${claims.principalType}:${claims.sub}`,
+              subject: `${actor.type}:${actor.id}`,
             },
           },
         ],
@@ -180,7 +180,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   };
 
   /** One notebook of the caller's tenant, loaded with the tenant filter (ADR G-0011 §7.4.7). */
-  const readNotebook = async (claims: PlatformJwtClaims, id: string): Promise<SampleAnswer> => {
+  const readNotebook = async (
+    claims: PlatformJwtClaims & { readonly tenantId: string },
+    id: string,
+  ): Promise<SampleAnswer> => {
     const [row] = await inTenant(
       claims.tenantId,
       (transaction) =>
@@ -191,7 +194,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   };
 
   /** Deletes a notebook of the caller's tenant and writes `notes.notebook_deleted` with it. */
-  const deleteNotebook = async (claims: PlatformJwtClaims, id: string): Promise<SampleAnswer> => {
+  const deleteNotebook = async (
+    claims: PlatformJwtClaims & { readonly tenantId: string },
+    id: string,
+  ): Promise<SampleAnswer> => {
     const deleted = await inTenant(claims.tenantId, async (transaction) => {
       const rows = await transaction`
         delete from notes.notes_notebook where tenant_id = ${claims.tenantId} and id = ${id} returning id`;
@@ -199,7 +205,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       await enqueueSampleEvent(transaction, {
         type: "notes.notebook_deleted",
         tenantId: claims.tenantId,
-        actor: { type: claims.principalType, id: claims.sub },
+        actor: actorOf(claims),
         data: { notebookId: id },
       });
       return true;
@@ -242,11 +248,12 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     }
     const jwt = BEARER_PATTERN.exec(incoming.headers.authorization ?? "")?.[1];
     const verification = jwt === undefined ? undefined : await verify(jwt);
-    if (jwt === undefined || verification?.status !== "valid") {
+    const claims = verification?.status === "valid" ? verification.claims : undefined;
+    if (jwt === undefined || claims?.tenantId === undefined) {
       send(response, UNAUTHENTICATED);
       return;
     }
-    send(response, await answer(request, jwt, verification.claims));
+    send(response, await answer(request, jwt, { ...claims, tenantId: claims.tenantId }));
   };
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -262,6 +269,18 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       await sql.end();
     },
   };
+}
+
+/**
+ * The caller as the actor of an event and as a SpiceDB subject. The token
+ * does not say what kind of principal `sub` is, so the sample reads the
+ * prefix of the fake platform's ids.
+ */
+function actorOf(claims: PlatformJwtClaims): {
+  readonly type: "user" | "service_account";
+  readonly id: string;
+} {
+  return { type: claims.sub.startsWith("sac_") ? "service_account" : "user", id: claims.sub };
 }
 
 /** Writes an answer: JSON:API, JSON for version and the document, health JSON for health. */

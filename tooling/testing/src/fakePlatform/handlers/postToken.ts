@@ -4,8 +4,8 @@ import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { readBody } from "../services/readBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
-/** Lifetime of a product credential in seconds (ADR G-0012 §5.2). */
-const CREDENTIAL_SECONDS = 300;
+/** Lifetime of a product credential in seconds (policy § 9.6 (2)). */
+const CREDENTIAL_SECONDS = 60;
 
 /** The tenant named in `resource`. */
 const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
@@ -66,7 +66,6 @@ export async function postToken(input: FakeRequest): Promise<void> {
       iss: state.issuer,
       aud: "platform",
       sub: `product:${state.manifest.id}`,
-      principalType: "product",
       tenantId: tenant.id,
       client_id: state.manifest.id,
     },

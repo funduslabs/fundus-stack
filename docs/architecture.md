@@ -371,7 +371,7 @@ the planned ones gets its own ADR before it is implemented.
   assets at `/_modules/` and gives the host navigation and slot fills
   through `products`; notifications in the platform API are planned.
 - **Configuration** (planned): `fundus.config.yaml`.
-- **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): claims, lifetime and key rotation of ADR G-0012 §4.
+- **Request JWT** (`createPlatformJwtVerifier` in `@funduslabs/server`): an RFC 9068 access token with the claims of policy § 9.6, at most 60 seconds; key rotation of ADR G-0012 §4.
 - **Authorisation schema** (planned): base schema and product fragments.
 - **Identity** (`Principal`, `Session` in `@funduslabs/auth`): one tenant per principal.
 - **Errors** (`FundusError`): stable codes, RFC 9457 responses.

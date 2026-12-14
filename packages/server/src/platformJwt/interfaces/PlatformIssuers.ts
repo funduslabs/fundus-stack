@@ -10,4 +10,9 @@ export interface PlatformIssuers {
    * cannot find out; the token is then `unavailable`.
    */
   readonly issuerOf: (tenantId: string) => string | undefined | Promise<string | undefined>;
+  /**
+   * The issuer of the operator address, the only one accepted in a token
+   * without `tenantId`. Without it such a token is `invalid`.
+   */
+  readonly operatorIssuer?: string;
 }

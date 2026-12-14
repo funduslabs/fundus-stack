@@ -1,6 +1,6 @@
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
-import { signPlatformJwt } from "../../../shared/signing/index.ts";
+import { SERVICE_JWT_SECONDS, signServiceJwt } from "../../../shared/signing/index.ts";
 import { tenantIssuerOf } from "../../../shared/tenantIssuerOf.ts";
 import { isProductEnabled } from "../../registry/index.ts";
 import { findTenantById } from "../../tenancy/index.ts";
@@ -9,9 +9,6 @@ import type { ProductCredentialToken } from "../interfaces/ProductCredentialToke
 import { oauthError } from "./oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
-
-/** Lifetime of a product credential (`ProductCredentialClaims`). */
-const PRODUCT_CREDENTIAL_SECONDS = 300;
 
 /** `urn:fundus:tenant:<tenantId>`. */
 const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
@@ -24,7 +21,7 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * `invalid_target`; the operator address needs it). The tenant must exist and
  * have the product enabled, else `invalid_target`. The
  * credential is a JWT with `aud: platform`, `sub: product:<slug>`, the
- * tenant and `client_id`, valid five minutes. A suspended tenant is
+ * tenant and `client_id`, valid 60 seconds. A suspended tenant is
  * `invalid_target` too.
  */
 export async function issueProductCredential(
@@ -53,17 +50,12 @@ export async function issueProductCredential(
   if (tenant?.status !== "active" || !enabled) {
     throw oauthError("invalid_target", "this product is not enabled for the tenant");
   }
-  const jwt = await signPlatformJwt(context, {
-    claims: {
-      iss: tenantIssuerOf(context, tenant),
-      aud: "platform",
-      sub: `product:${product.slug}`,
-      principalType: "product",
-      tenantId,
-      client_id: product.slug,
-    },
-    type: "at+jwt",
-    lifetimeSeconds: PRODUCT_CREDENTIAL_SECONDS,
+  const jwt = await signServiceJwt(context, {
+    issuer: tenantIssuerOf(context, tenant),
+    audience: "platform",
+    subject: `product:${product.slug}`,
+    tenantId,
+    clientId: product.slug,
   });
-  return { access_token: jwt.token, token_type: "Bearer", expires_in: PRODUCT_CREDENTIAL_SECONDS };
+  return { access_token: jwt.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS };
 }

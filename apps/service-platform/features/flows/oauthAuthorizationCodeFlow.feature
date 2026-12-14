@@ -53,7 +53,7 @@ Feature: An MCP client acts as a user in a product
     Then the response status is 200
     And the stub product received GET "/notes/mcp/sales" with a valid platform JWT
     And the platform JWT claim "sub" is "{bob.id}"
-    And the platform JWT claim "act" is "{\"sub\":\"{Claude.clientId}\"}"
+    And the platform JWT claim "client_id" is "{Claude.clientId}"
     When "Claude" sends GET "/api/notes/mcp/support" to tenant "acme"
     Then the response status is 200
     And the stub product received GET "/notes/mcp/support" with a valid platform JWT

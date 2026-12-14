@@ -2634,12 +2634,11 @@ export interface components {
      *       "iss": "https://acme.example.com/",
      *       "aud": "platform",
      *       "sub": "product:mcp-gateway",
-     *       "principalType": "product",
      *       "tenantId": "ten_7Hq2mWc9",
      *       "client_id": "mcp-gateway",
      *       "jti": "jti_9fK2pQ",
      *       "iat": 1796112000,
-     *       "exp": 1796112300
+     *       "exp": 1796112060
      *     }
      */
     ProductCredentialClaims: {
@@ -2652,8 +2651,6 @@ export interface components {
       aud: "platform";
       /** @example product:mcp-gateway */
       sub: string;
-      /** @constant */
-      principalType: "product";
       /** @example ten_7Hq2mWc9 */
       tenantId: string;
       /**
@@ -2663,7 +2660,7 @@ export interface components {
       client_id: string;
       jti: string;
       iat: number;
-      /** @description `iat` + 300. */
+      /** @description `iat` + 60. */
       exp: number;
     };
     /** @description Response to `client_credentials`; no refresh token. */
@@ -2673,8 +2670,8 @@ export interface components {
       /** @constant */
       token_type: "Bearer";
       /**
-       * @description Seconds; five minutes.
-       * @example 300
+       * @description Seconds; one minute.
+       * @example 60
        */
       expires_in: number;
     };

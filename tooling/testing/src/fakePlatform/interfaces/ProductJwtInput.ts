@@ -4,6 +4,6 @@
 export interface ProductJwtInput {
   /** The principal the JWT names. */
   readonly principalId: string;
-  /** The application acting for it, `act.sub`. */
+  /** The application that makes the call, `client_id`. */
   readonly applicationId?: string;
 }
