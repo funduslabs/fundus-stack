@@ -16,3 +16,5 @@ storybook-static/
 .output/
 # The build presets package, also where a global gitignore ignores build/
 !tooling/build/
+test-results/
+playwright-report/

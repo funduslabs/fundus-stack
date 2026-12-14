@@ -42,13 +42,17 @@ jobs:
       - run: pnpm test
       # Version PRs only change versions, changelogs and changesets, and main
       # runs the features before anything is published.
-      # The sign-in screens are tested in a real browser (Playwright).
-      - name: Install Chromium for the features
+      # The sign-in screens are tested in a real browser (Playwright), and so
+      # are the stories of the module tests.
+      - name: Install Chromium for the features and module tests
         if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
         run: pnpm --filter @funduslabs/service-platform exec playwright install --with-deps chromium
       - name: Cucumber features
         if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
         run: pnpm test:features
+      - name: Module tests
+        if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
+        run: pnpm test:modules
       - run: pnpm build
       - run: pnpm publint
 

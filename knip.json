@@ -2,6 +2,9 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreBinaries": ["actionlint", "gitleaks", "oasdiff", "openssl", "shellcheck", "yamllint"],
   "workspaces": {
+    "apps/app-platform": {
+      "entry": ["playwright.config.ts", "test/**/*.spec.ts"]
+    },
     "apps/service-platform": {
       "entry": [
         "src/plugin.ts",

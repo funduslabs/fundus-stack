@@ -29,6 +29,13 @@
     "test:features": {
       "outputs": []
     },
+    "build-storybook": {
+      "outputs": ["storybook-static/**"]
+    },
+    "test:modules": {
+      "dependsOn": ["build-storybook"],
+      "outputs": []
+    },
     "dev": {
       "cache": false,
       "persistent": true

@@ -1,5 +1,5 @@
 {
   "extends": "@funduslabs/tsconfig/app.json",
   "compilerOptions": { "types": ["@rsbuild/core/types"] },
-  "include": ["src", ".storybook", "*.config.ts", "*.setup.ts"]
+  "include": ["src", "test", ".storybook", "*.config.ts", "*.setup.ts"]
 }

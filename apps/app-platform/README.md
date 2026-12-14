@@ -241,6 +241,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 ```bash
 pnpm build                                   # dist/, in both images
 pnpm test                                    # loading rules, layout, i18n, slots, screens, stories, axe
+pnpm test:modules                            # (from the root) builds Storybook, runs test/*.spec.ts in Chromium
 pnpm storybook                               # every route as a story on http://localhost:6008
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 ```
@@ -276,7 +277,10 @@ startup error are stories too.
   waits for `parameters.route.heading` and the page's reads, and runs axe;
   it fails for a route of the router without a story (`uncoveredRoutes`). A
   new page in `hostPages` needs a story there.
-- **End-to-end.** `pnpm build-storybook` writes `storybook-static/` with
-  MSW's worker; a test opens
-  `iframe.html?id=routes--<story>&viewMode=story` (`routes--users`) and
-  waits for the story's heading.
+- **Module tests.** `test/*.spec.ts` are Playwright tests against the
+  built Storybook (`storybook-static/`, with MSW's worker), set up by
+  `playwright.config.ts` with `@funduslabs/storybook/playwright`: a test
+  opens a story with `openStory(page, "routes--sign-in")`, drives the page
+  and checks it with `expectAccessible` (axe, colour contrast included).
+  The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`
+  is the first; the tests of `src/*.test.tsx` move there.
