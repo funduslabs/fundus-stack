@@ -4,7 +4,8 @@
  * process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, the API coverage gate, and the fake
- * platform a product's features run against, with its steps, and the
+ * platform a product's features run against, with its steps, a fake secret
+ * provider, and the
  * contract test suite every service runs (ADR G-0011 §12).
  */
 export { checkApiCoverage } from "./apiCoverage/checkApiCoverage.ts";
@@ -35,6 +36,12 @@ export type { SpiceDbEndpoint } from "./interfaces/SpiceDbEndpoint.ts";
 export type { StartedContainer } from "./interfaces/StartedContainer.ts";
 export type { ValkeyEndpoint } from "./interfaces/ValkeyEndpoint.ts";
 export type { VaultEndpoint } from "./interfaces/VaultEndpoint.ts";
+
+export { startFakeSecretProvider } from "./fakeSecretProvider/startFakeSecretProvider.ts";
+export type { FakeSecretInput } from "./fakeSecretProvider/interfaces/FakeSecretInput.ts";
+export type { FakeSecretProvider } from "./fakeSecretProvider/interfaces/FakeSecretProvider.ts";
+export type { FakeSecretProviderInput } from "./fakeSecretProvider/interfaces/FakeSecretProviderInput.ts";
+export type { FakeSecretResolution } from "./fakeSecretProvider/interfaces/FakeSecretResolution.ts";
 
 export { startFakePlatform } from "./fakePlatform/startFakePlatform.ts";
 export type { AccessTokenInput } from "./fakePlatform/interfaces/AccessTokenInput.ts";

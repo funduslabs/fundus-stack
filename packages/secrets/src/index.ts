@@ -61,4 +61,7 @@ export { needsReEncryption } from "./needsReEncryption.ts";
 export { parseSecretReference } from "./parseSecretReference.ts";
 export { reEncryptSecret } from "./reEncryptSecret.ts";
 export { redactSecrets } from "./redactSecrets.ts";
+export { createSecretProviderClient } from "./secretProvider/createSecretProviderClient.ts";
+export type { SecretProviderClientConfig } from "./secretProvider/interfaces/SecretProviderClientConfig.ts";
+export { secretProviderSchema } from "./secretProvider/secretProviderSchema.ts";
 export { secretReferenceSchema } from "./secretReferenceSchema.ts";

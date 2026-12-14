@@ -1,0 +1,171 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { inspect } from "node:util";
+import { type FakeSecretProvider, startFakeSecretProvider } from "@funduslabs/testing";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import document from "../openapi/secretProvider.v1.json" with { type: "json" };
+import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "./index.ts";
+
+const REFERENCE = "vault://kv/jira#token";
+const SECRET = "s3cret-value";
+
+/** An unsigned JWT of the calling service for one tenant; the fake does not verify it. */
+function token({ tenantId }: { readonly tenantId: string }): Promise<string> {
+  const part = (value: object): string => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return Promise.resolve(`${part({ alg: "RS256" })}.${part({ tenantId })}.signature`);
+}
+
+let provider: FakeSecretProvider;
+
+beforeAll(async () => {
+  provider = await startFakeSecretProvider({ secrets: { ten_a: { [REFERENCE]: SECRET } } });
+});
+
+afterAll(async () => {
+  await provider.stop();
+});
+
+/** A server that gives every request the same answer. */
+async function answering(
+  status: number,
+  body: string,
+  work: (address: string) => Promise<void>,
+): Promise<void> {
+  const server = createServer((_request, response) => {
+    response.writeHead(status, { location: "http://127.0.0.1:1" }).end(body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await work(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
+/** The error of a refused reference. */
+async function failureOf(address: string, reference = REFERENCE): Promise<unknown> {
+  const client = createSecretProviderClient({ address, token, timeout: 1000 });
+  return client.resolve(reference, { tenantId: "ten_a" }).then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+}
+
+describe("createSecretProviderClient", () => {
+  it("returns the secret of a reference for the tenant of the service token", async () => {
+    const client = createSecretProviderClient({ address: `${provider.address}/`, token });
+    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).resolves.toEqual({ value: SECRET });
+    const parsed = parseSecretReference(REFERENCE);
+    if (parsed === undefined) throw new Error("unreachable");
+    await expect(client.resolve(parsed, { tenantId: "ten_a" })).resolves.toEqual({ value: SECRET });
+    expect(provider.resolutions.at(-1)).toEqual({ tenantId: "ten_a", reference: REFERENCE });
+  });
+
+  it("asks on every call, so a changed secret is returned", async () => {
+    const client = createSecretProviderClient({ address: provider.address, token });
+    const input = { tenantId: "ten_b", reference: REFERENCE };
+    provider.setSecret({ ...input, secret: "first" });
+    await expect(client.resolve(REFERENCE, input)).resolves.toEqual({ value: "first" });
+    provider.setSecret({ ...input, secret: "second" });
+    await expect(client.resolve(REFERENCE, input)).resolves.toEqual({ value: "second" });
+    provider.removeSecret(input);
+    await expect(client.resolve(REFERENCE, input)).rejects.toMatchObject({ code: "secret_not_found" });
+  });
+
+  it("refuses an unknown reference", async () => {
+    await expect(failureOf(provider.address, "vault://kv/other#token")).resolves.toMatchObject({
+      code: "secret_not_found",
+      status: 404,
+    });
+  });
+
+  it("sends nothing but a well-formed vault reference", async () => {
+    const before = provider.resolutions.length;
+    for (const reference of ["plain-secret", "azkv://fundus-kv/token", "vault://kv/../other#token"]) {
+      await expect(failureOf(provider.address, reference)).resolves.toMatchObject({
+        code: "invalid_secret_reference",
+      });
+    }
+    expect(provider.resolutions).toHaveLength(before);
+  });
+
+  it("refuses every reference when no provider is configured", async () => {
+    let tokens = 0;
+    const client = createSecretProviderClient({
+      token: (context) => {
+        tokens += 1;
+        return token(context);
+      },
+    });
+    for (const reference of [REFERENCE, "plain-secret"]) {
+      await expect(client.resolve(reference, { tenantId: "ten_a" })).rejects.toMatchObject({
+        code: "secret_provider_missing",
+      });
+    }
+    expect(tokens).toBe(0);
+  });
+
+  it("reports an unreachable provider", async () => {
+    const stopped = await startFakeSecretProvider();
+    await stopped.stop();
+    await expect(failureOf(stopped.address)).resolves.toMatchObject({
+      code: "secret_provider_unavailable",
+      status: 503,
+    });
+  });
+
+  it("maps the other answers without repeating what they say", async () => {
+    for (const [status, code] of [
+      [200, "secret_provider_rejected"],
+      [302, "secret_provider_unavailable"],
+      [400, "secret_provider_rejected"],
+      [401, "secret_provider_auth_failed"],
+      [403, "secret_provider_auth_failed"],
+      [404, "secret_provider_rejected"],
+      [429, "secret_provider_unavailable"],
+      [503, "secret_provider_unavailable"],
+    ] as const) {
+      await answering(status, `{ "leak": "${SECRET}" `, async (address) => {
+        const failure = await failureOf(address);
+        expect(failure).toMatchObject({ code });
+        expect(inspect(failure, { depth: 10 })).not.toContain(SECRET);
+      });
+    }
+  });
+
+  it("is refused by the fake without a token of a tenant", async () => {
+    const client = createSecretProviderClient({
+      address: provider.address,
+      token: () => Promise.resolve("opaque"),
+    });
+    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).rejects.toMatchObject({
+      code: "secret_provider_auth_failed",
+    });
+  });
+});
+
+describe("secret provider configuration and contract", () => {
+  it("accepts an http or https address only", () => {
+    expect(secretProviderSchema.parse({ address: "http://vault-extension:3000/api/x/v1" })).toBeDefined();
+    for (const address of ["vault-extension", "ftp://x", "https://a:b@x", "https://x?y=1", "https://x#y"]) {
+      expect(secretProviderSchema.safeParse({ address }).success).toBe(false);
+      expect(() => createSecretProviderClient({ address, token })).toThrow(
+        expect.objectContaining({ code: "invalid_config" }),
+      );
+    }
+  });
+
+  it("declares in the contract the references the client sends", () => {
+    const { pattern } =
+      document.components.schemas.SecretResolutionRequest.properties.data.properties.attributes.properties
+        .reference;
+    const grammar = new RegExp(pattern, "u");
+    for (const reference of [REFERENCE, "vault://secret/mcp/github?version=3#token"]) {
+      expect(grammar.test(reference)).toBe(true);
+    }
+    for (const reference of ["azkv://kv/secret", "vault://secret#token", "vault://secret/mcp/github"]) {
+      expect(grammar.test(reference)).toBe(false);
+    }
+  });
+});

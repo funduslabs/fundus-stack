@@ -21,6 +21,8 @@ references and resolved at runtime, and logs never show a secret, and people con
 | `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                                                  |
 | `SecretProvider`              | Interface a store implements: `scheme` and `resolve(reference, { tenantId })` → value, version, expiry, lease                                                                                                                                                                             |
 | `createSecretResolver`        | Picks the provider by scheme; `invalid_secret_reference`, `secret_provider_missing`                                                                                                                                                                                                       |
+| `createSecretProviderClient`  | `SecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                                                |
+| `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`                                                                                                                                                                                                                                     |
 | `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                                                 |
 | `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted                                                                                                                                                            |
 | Types                         | `KeyRing`, `KeyRingConfig`, `KeyManagement` (and its configs), `DataKeys`, `DataKeyStore`, `StoredDataKey`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs |
@@ -147,6 +149,39 @@ const { value, expiresAt, lease } = await resolver.resolve("vault://secret/mcp/g
 Providers get the `tenantId` so they can use the tenant's credentials and
 refuse references outside what the tenant may read. `expiresAt` and `lease`
 tell the caller when to resolve or renew again.
+
+## Secret provider
+
+A tenant's secret in its own vault is read through one small HTTP contract,
+the secret provider: a reference goes in, the secret comes out
+([`openapi/secretProvider.v1.json`](./openapi/secretProvider.v1.json), also
+exported as `@funduslabs/secrets/secretProvider.v1.json`). Its address is
+configuration of the installation; without one, every reference is refused.
+
+```ts
+const schema = z.object({ secretProvider: secretProviderSchema.optional() });
+
+const resolver = createSecretProviderClient({
+  ...config.secretProvider, // address, timeout
+  token: ({ tenantId }) => serviceTokenFor(tenantId), // the service's own token
+});
+const { value } = await resolver.resolve("vault://kv/jira#token", { tenantId });
+```
+
+The client asks on every call and never caches, logs or stores a secret. The
+provider takes the tenant from the `tenantId` of the token, so the token must
+be one for the tenant of the reference. It is a `SecretResolver`, so it also
+serves `createOAuthConnectionClient`. For service tests,
+`startFakeSecretProvider` of `@funduslabs/testing` plays the provider.
+
+| Error code                    | Meaning                                                  |
+| ----------------------------- | -------------------------------------------------------- |
+| `secret_provider_missing`     | No address is configured                                 |
+| `invalid_secret_reference`    | Not a `vault://` reference; nothing was sent (400)       |
+| `secret_not_found`            | The provider has no secret at the reference (404)        |
+| `secret_provider_auth_failed` | The provider refused the service or the tenant (502)     |
+| `secret_provider_rejected`    | Another refusal, or an answer without a secret (502)     |
+| `secret_provider_unavailable` | Not reachable, timed out, redirect, `429` or `5xx` (503) |
 
 ## Redaction
 
