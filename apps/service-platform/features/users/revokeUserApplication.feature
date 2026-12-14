@@ -28,7 +28,7 @@ Feature: Revoke an application's access and its tokens
     Then the response status is 204
 
   Scenario: An application never authorised is not found
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/app_unknown" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/01900000-0011-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a credential

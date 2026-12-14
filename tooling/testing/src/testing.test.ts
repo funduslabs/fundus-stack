@@ -79,8 +79,8 @@ describe("readJsonPointer and interpolate", () => {
   });
 
   it("replaces remembered values and fails on unknown names", () => {
-    const values = new Map([["user.id", "usr_1"]]);
-    expect(interpolate("/users/{user.id}", values)).toBe("/users/usr_1");
+    const values = new Map([["user.id", "01900000-0000-7310-8000-000000000000"]]);
+    expect(interpolate("/users/{user.id}", values)).toBe("/users/01900000-0000-7310-8000-000000000000");
     expect(() => interpolate("/users/{other}", values)).toThrow('Nothing was remembered as "other"');
   });
 });

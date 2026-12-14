@@ -27,11 +27,11 @@ import {
 const TABLE = "product.outbox_message";
 
 /** Tenants of the tests. */
-const TENANT_A = "ten_A1";
-const TENANT_B = "ten_B1";
+const TENANT_A = "01900000-0001-7413-8100-000000000000";
+const TENANT_B = "01900000-0001-7423-8100-000000000000";
 
 /** A user actor. */
-const ACTOR = { type: "user" as const, id: "usr_1" };
+const ACTOR = { type: "user" as const, id: "01900000-0000-7310-8000-000000000000" };
 
 let postgresContainer: StartedContainer<PostgresEndpoint>;
 let sql: Sql;
@@ -70,7 +70,7 @@ async function storedMessages(): Promise<
   { tenantId: string; status: string; attempts: number; payload: { kind: string; target?: string } }[]
 > {
   return sql.unsafe(
-    `select tenant_id as "tenantId", status, attempts, payload from ${TABLE} order by created_at, id`,
+    `select tenant_id as "tenantId", status, attempts, payload from ${TABLE} order by position`,
   );
 }
 
@@ -141,7 +141,7 @@ describe("defineOutbox", () => {
   it("refuses an event of another tenant and queues no empty relationship write", async () => {
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const foreign: EventEnvelope = {
-      id: "evt_1",
+      id: "01900000-000c-7310-8000-000000000000",
       type: "product.server_created",
       tenantId: TENANT_B,
       actor: ACTOR,
@@ -414,7 +414,7 @@ describe("createOutboxDispatcher", () => {
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
     const platform = recordingTarget();
     const event = {
-      id: "evt_legacy",
+      id: "01900000-000c-76c6-8567-616379000000",
       type: "product.server_created",
       tenantId: TENANT_A,
       actor: ACTOR,
@@ -423,7 +423,7 @@ describe("createOutboxDispatcher", () => {
     };
     await sql.unsafe(`insert into ${TABLE} (tenant_id, id, payload) values ($1, $2, $3::text::jsonb)`, [
       TENANT_A,
-      "evt_legacy",
+      "01900000-000c-76c6-8567-616379000000",
       JSON.stringify({ kind: "event", event }),
     ]);
 
@@ -644,7 +644,7 @@ describe("delivery to the platform and to subscribers", () => {
         ? {
             status: 201,
             headers: { "fundus-zedtoken": "zed_write", "content-type": "application/vnd.api+json" },
-            body: { data: { type: "relationship-updates", id: "rlu_1" } },
+            body: { data: { type: "relationship-updates", id: "01900000-001b-7310-8000-000000000000" } },
           }
         : { status: 204, headers: { "fundus-zedtoken": "zed_delete" } };
     const written: WrittenZedToken[] = [];
@@ -663,7 +663,11 @@ describe("delivery to the platform and to subscribers", () => {
     });
     const update = {
       operation: "touch" as const,
-      relationship: { resource: "product/server:srv_1", relation: "owner", subject: "user:usr_1" },
+      relationship: {
+        resource: "product/server:srv_1",
+        relation: "owner",
+        subject: "user:01900000-0000-7310-8000-000000000000",
+      },
     };
     for (const tenantId of [TENANT_A, TENANT_B]) {
       await inTenantTransaction(tenantId, async (transaction) => {
@@ -687,7 +691,9 @@ describe("delivery to the platform and to subscribers", () => {
     expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({
       data: { type: "relationship-updates", attributes: { updates: [update] } },
     });
-    expect(calls[0]?.headers["idempotency-key"]).toMatch(/^obx_/u);
+    expect(calls[0]?.headers["idempotency-key"]).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+    );
     expect(written).toEqual([
       {
         tenantId: TENANT_A,
@@ -695,7 +701,13 @@ describe("delivery to the platform and to subscribers", () => {
         resource: "srv_1",
         zedToken: "zed_write",
       },
-      { tenantId: TENANT_A, messageId: expect.stringMatching(/^obx_/u), zedToken: "zed_delete" },
+      {
+        tenantId: TENANT_A,
+        messageId: expect.stringMatching(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+        ),
+        zedToken: "zed_delete",
+      },
     ]);
     const statuses = (await storedMessages()).map(({ tenantId, payload, status }) => [
       tenantId,

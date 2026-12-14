@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { type ContractStepsInput, postgresUrl, useDatabase } from "../../src/index.ts";
 import { sampleWebhookSecret } from "../sampleProduct/sampleWebhookSecret.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
@@ -42,12 +42,12 @@ export const sampleContractOptions: ContractStepsInput = {
     path: "/webhooks/platform",
     secret: sampleWebhookSecret,
     event: () => ({
-      id: createId("evt"),
+      id: createUuidV7(),
       type: "platform.user.deleted",
-      tenantId: createId("tnt"),
+      tenantId: createUuidV7(),
       occurredAt: new Date().toISOString(),
       actor: { type: "system" },
-      data: { userId: createId("usr") },
+      data: { userId: createUuidV7() },
     }),
     processedCount: async (webhookId) => {
       const [row] = await useDatabase(

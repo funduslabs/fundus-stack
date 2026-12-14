@@ -4,10 +4,16 @@ import { lockOpenTokensOfSubject } from "../repositories/lockOpenTokensOfSubject
 import { updateToken } from "../repositories/updateToken.ts";
 
 /** The events whose principal loses its tokens, the data member naming it, and the reason. */
-const REMOVALS: Readonly<Record<string, { readonly member: string; readonly reason: string }>> = {
-  "platform.user.deactivated": { member: "userId", reason: "user_deactivated" },
-  "platform.user.deleted": { member: "userId", reason: "user_deleted" },
-  "platform.service_account.deleted": { member: "serviceAccountId", reason: "service_account_deleted" },
+const REMOVALS: Readonly<
+  Record<string, { readonly principalType: string; readonly member: string; readonly reason: string }>
+> = {
+  "platform.user.deactivated": { principalType: "user", member: "userId", reason: "user_deactivated" },
+  "platform.user.deleted": { principalType: "user", member: "userId", reason: "user_deleted" },
+  "platform.service_account.deleted": {
+    principalType: "service_account",
+    member: "serviceAccountId",
+    reason: "service_account_deleted",
+  },
 };
 
 /**
@@ -34,7 +40,7 @@ export const revokeTokensOfRemovedPrincipal: EventConsumer = async (context, eve
         await emitEvent(transaction, {
           type: "platform.token.revoked",
           actor: event.actor,
-          data: { tokenId: token.id, reason: removal.reason },
+          data: { tokenId: token.id, principalType: removal.principalType, reason: removal.reason },
         });
       }
     },

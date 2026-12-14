@@ -33,17 +33,17 @@ Feature: Delete relationships by filter
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7670-8000-0000{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "globex"
     And the product "notes" holds a credential for "acme"
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[relation]=tenant" to tenant "acme"
     Then the response status is 204
     And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
-    And SpiceDB has the relationship "notes/notebook:nbk_g{scenario}#tenant@tenant:{globex.id}"
+    And SpiceDB has the relationship "notes/notebook:01900000-001e-7670-8000-0000{scenario}#tenant@tenant:{globex.id}"
 
   Scenario: Nothing to delete still answers with a ZedToken
-    When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[subject]=user:usr_nobody" to tenant "acme"
+    When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[subject]=user:01900000-0000-76e6-8f62-6f6479000000" to tenant "acme"
     Then the response status is 204
     And the response has the header "Fundus-ZedToken"
 

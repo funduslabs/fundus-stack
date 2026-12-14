@@ -24,14 +24,14 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201
     And "alice" receives the event "notes.notebook.created"
-    And the streamed event value "/id" is "evt_{scenario}"
+    And the streamed event value "/id" is "01900000-000c-7000-8000-0000{scenario}"
     And the streamed event value "/tenantId" is "{acme.id}"
-    And the streamed event value "/data/notebookId" is "nbk_1"
+    And the streamed event value "/data/notebookId" is "01900000-001e-7310-8000-000000000000"
 
   Scenario: An event for one user reaches only that user
     When "alice" opens the event stream of tenant "acme"
@@ -39,7 +39,7 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "bob" receives the event "notes.notebook.created"
@@ -53,7 +53,7 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "bob" receives the event "notes.notebook.created"
@@ -75,7 +75,7 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.archived"
@@ -87,13 +87,13 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7610-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7620-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.archived"
@@ -106,13 +106,13 @@ Feature: Stream realtime events
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_a{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "id": "01900000-000c-7610-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "evt_b{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_1" } } } }
+      { "data": { "type": "events", "id": "01900000-000c-7620-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" } } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.created"

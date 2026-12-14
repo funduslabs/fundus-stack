@@ -138,7 +138,7 @@ Feature: Start an authorization (code flow with PKCE)
 
     Examples:
       | case                     | client               | redirect                             | method |
-      | an unknown client        | app_unknown          | {mcp.redirectUri}                    | S256   |
+      | an unknown client        | 01900000-0011-7756-8e6b-6e6f776e0000          | {mcp.redirectUri}                    | S256   |
       | an unregistered redirect | {mcp.clientId}       | https://evil.test/callback           | S256   |
       | another loopback path    | {mcp.clientId}       | http://127.0.0.1:7777/other          | S256   |
       | a blocked application    | {blocked.clientId}   | {blocked.redirectUri}                | S256   |

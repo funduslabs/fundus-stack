@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createEmailCode, createOpaqueToken, hashCode, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enforceRateLimit } from "../../../shared/rateLimits/index.ts";
@@ -8,7 +8,6 @@ import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "./partitionOf.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
-import { signInIdPrefixes } from "./signInIdPrefixes.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -37,7 +36,7 @@ export async function startSignIn(context: RequestContext, input: StartSignInInp
     work: async (transaction) => {
       const subjectId = await findSignInSubject(context, { transaction, realm, email });
       return insertSignIn(transaction, {
-        id: createId(signInIdPrefixes[realm.kind]),
+        id: createUuidV7(),
         principalType: realm.kind,
         email,
         subjectId,

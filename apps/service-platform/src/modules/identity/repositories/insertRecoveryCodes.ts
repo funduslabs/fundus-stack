@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { InsertRecoveryCodesInput } from "../interfaces/InsertRecoveryCodesInput.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
@@ -13,7 +13,7 @@ export async function insertRecoveryCodes(
   await transaction.database.insert(identityRecoveryCode).values(
     input.codeHashes.map((codeHash) => ({
       tenantId: transaction.tenantId,
-      id: createId("rcv"),
+      id: createUuidV7(),
       factorId: input.factorId,
       subjectId: input.subjectId,
       codeHash,

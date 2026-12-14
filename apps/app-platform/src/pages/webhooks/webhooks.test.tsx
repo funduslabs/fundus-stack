@@ -50,7 +50,7 @@ function webhooksApi(
   const deliveries: StoredDelivery[] = [
     {
       type: "webhook-deliveries",
-      id: "whd_1",
+      id: "01900000-000e-7310-8000-000000000000",
       attributes: {
         eventType: "mcp-gateway.tool.called",
         status: "succeeded",
@@ -61,7 +61,7 @@ function webhooksApi(
         createdAt: "2026-12-01T10:00:00.000Z",
       },
       relationships: {
-        subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+        subscription: { data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000" } },
         redeliveryOf: { data: null },
       },
     },
@@ -90,7 +90,7 @@ function webhooksApi(
       body,
     });
     const path = url.pathname.slice(API.length);
-    const one = /^\/subscriptions\/(whs_\w+)(\/rotate-secret)?$/u.exec(path);
+    const one = /^\/subscriptions\/([0-9a-f-]{36})(\/rotate-secret)?$/u.exec(path);
     if (path === "/subscriptions" && request.method === "GET") {
       return json(200, { data: [...subscriptions.values()].map(resource), links: { next: null } });
     }
@@ -98,7 +98,7 @@ function webhooksApi(
       if (input.createError !== undefined) return json(422, input.createError);
       const attributes = (body as { data: { attributes: Record<string, unknown> } }).data.attributes;
       const stored = {
-        id: "whs_new",
+        id: "01900000-000f-76e6-8577-000000000000",
         version: 1,
         attributes: { ...attributes, status: "active", disabledReason: null },
       };
@@ -142,17 +142,20 @@ function webhooksApi(
       return new Response(null, { status: 204 });
     }
     if (path === "/deliveries") return json(200, { data: deliveries, links: { next: null } });
-    if (path === "/deliveries/whd_1/redeliver" && input.redeliverError !== undefined) {
+    if (
+      path === "/deliveries/01900000-000e-7310-8000-000000000000/redeliver" &&
+      input.redeliverError !== undefined
+    ) {
       return json(409, input.redeliverError);
     }
-    if (path === "/deliveries/whd_1/redeliver") {
+    if (path === "/deliveries/01900000-000e-7310-8000-000000000000/redeliver") {
       const redelivery = {
         ...deliveries[0],
-        id: `whd_${deliveries.length + 1}`,
+        id: `01900000-000e-73${deliveries.length + 1}0-8000-000000000000`,
         attributes: { ...deliveries[0]?.attributes, status: "pending", attempts: 0, responseStatus: null },
         relationships: {
           ...deliveries[0]?.relationships,
-          redeliveryOf: { data: { type: "webhook-deliveries", id: "whd_1" } },
+          redeliveryOf: { data: { type: "webhook-deliveries", id: "01900000-000e-7310-8000-000000000000" } },
         },
       } as StoredDelivery;
       deliveries.unshift(redelivery);
@@ -164,7 +167,7 @@ function webhooksApi(
 }
 
 const active: StoredSubscription = {
-  id: "whs_1",
+  id: "01900000-000f-7310-8000-000000000000",
   version: 1,
   attributes: {
     url: "https://siem.example.com/fundus",
@@ -184,8 +187,8 @@ async function renderWebhooks(input: {
   language?: "en" | "de";
 }) {
   const session: HostSession = {
-    principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Kestrel Logistics" },
+    principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+    tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: input.permissions ?? ["platform.manage_webhooks"],
     language: input.language ?? "en",
   };
@@ -210,7 +213,11 @@ async function renderWebhooks(input: {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+          <PlatformClientProvider
+            client={client}
+            tenantId="01900000-0001-7310-8000-000000000000"
+            principalId="01900000-0000-7310-8000-000000000000"
+          >
             <RouterProvider router={router} />
           </PlatformClientProvider>
         </QueryClientProvider>
@@ -253,7 +260,7 @@ describe("webhook screens", () => {
     await renderWebhooks({ path: "/organization/webhooks", api: webhooksApi({ subscriptions: [active] }) });
 
     const link = await screen.findByRole("link", { name: "https://siem.example.com/fundus" });
-    expect(link.getAttribute("href")).toBe("/organization/webhooks/whs_1");
+    expect(link.getAttribute("href")).toBe("/organization/webhooks/01900000-000f-7310-8000-000000000000");
     expect(screen.getByText("mcp-gateway.*")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
     expect(
@@ -303,7 +310,7 @@ describe("webhook screens", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     await screen.findByRole("heading", { level: 1, name: "https://siem.example.com/in" });
-    expect(history.location.pathname).toBe("/organization/webhooks/whs_new");
+    expect(history.location.pathname).toBe("/organization/webhooks/01900000-000f-76e6-8577-000000000000");
     expect(screen.queryByDisplayValue("whsec_once")).toBeNull();
   });
 
@@ -336,7 +343,7 @@ describe("webhook screens", () => {
 
   it("show a subscription with its delivery log and redeliver one", async () => {
     const api = webhooksApi({ subscriptions: [active] });
-    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    await renderWebhooks({ path: "/organization/webhooks/01900000-000f-7310-8000-000000000000", api });
 
     await screen.findByRole("heading", { level: 1, name: "https://siem.example.com/fundus" });
     const log = await screen.findByRole("table", { name: "Deliveries of this webhook" });
@@ -347,7 +354,7 @@ describe("webhook screens", () => {
       api.requests
         .find((request) => request.path === `${API}/deliveries`)
         ?.search.get("filter[subscription]"),
-    ).toBe("whs_1");
+    ).toBe("01900000-000f-7310-8000-000000000000");
     expect(await violations()).toEqual([]);
 
     fireEvent.click(within(log).getByRole("button", { name: /^Redeliver mcp-gateway\.tool\.called/u }));
@@ -356,7 +363,9 @@ describe("webhook screens", () => {
     expect(within(log).getByText("Pending")).toBeTruthy();
     expect(
       api.requests.some(
-        (request) => request.method === "POST" && request.path === `${API}/deliveries/whd_1/redeliver`,
+        (request) =>
+          request.method === "POST" &&
+          request.path === `${API}/deliveries/01900000-000e-7310-8000-000000000000/redeliver`,
       ),
     ).toBe(true);
   });
@@ -366,16 +375,24 @@ describe("webhook screens", () => {
       subscriptions: [active],
       redeliverError: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
     });
-    await renderWebhooks({ path: "/organization/webhooks/whs_1", api, language: "de" });
+    await renderWebhooks({
+      path: "/organization/webhooks/01900000-000f-7310-8000-000000000000",
+      api,
+      language: "de",
+    });
     const log = await screen.findByRole("table", { name: "Zustellungen dieses Webhooks" });
     await within(log).findByText("Zugestellt");
-    const before = api.requests.filter((request) => request.path === `${API}/subscriptions/whs_1`).length;
+    const before = api.requests.filter(
+      (request) => request.path === `${API}/subscriptions/01900000-000f-7310-8000-000000000000`,
+    ).length;
 
     fireEvent.click(await within(log).findByRole("button", { name: /^Erneut zustellen/u }));
 
     await vi.waitFor(() =>
       expect(
-        api.requests.filter((request) => request.path === `${API}/subscriptions/whs_1`).length,
+        api.requests.filter(
+          (request) => request.path === `${API}/subscriptions/01900000-000f-7310-8000-000000000000`,
+        ).length,
       ).toBeGreaterThan(before),
     );
   });
@@ -386,7 +403,7 @@ describe("webhook screens", () => {
       attributes: { ...active.attributes, status: "disabled", disabledReason: "consecutive_failures" },
     };
     const api = webhooksApi({ subscriptions: [failing] });
-    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    await renderWebhooks({ path: "/organization/webhooks/01900000-000f-7310-8000-000000000000", api });
 
     expect(await screen.findByText(/Deliveries stopped after repeated failures/u)).toBeTruthy();
     expect(screen.getAllByText("Disabled after failures").length).toBeGreaterThan(0);
@@ -401,13 +418,20 @@ describe("webhook screens", () => {
     const patch = api.requests.find((request) => request.method === "PATCH");
     expect(patch?.headers.get("if-match")).toBe('"1"');
     expect(patch?.body).toEqual({
-      data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } },
+      data: {
+        type: "webhook-subscriptions",
+        id: "01900000-000f-7310-8000-000000000000",
+        attributes: { status: "active" },
+      },
     });
   });
 
   it("rotate the secret after confirming and show the new one once", async () => {
     const api = webhooksApi({ subscriptions: [{ ...active }] });
-    const { queryClient } = await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    const { queryClient } = await renderWebhooks({
+      path: "/organization/webhooks/01900000-000f-7310-8000-000000000000",
+      api,
+    });
     const opener = await screen.findByRole("button", { name: "Rotate secret" });
     fireEvent.click(opener);
     const dialog = await screen.findByRole("alertdialog", { name: "Rotate the signing secret?" });
@@ -425,7 +449,7 @@ describe("webhook screens", () => {
 
   it("keep a rotated secret on screen when reading the subscription again fails", async () => {
     const api = webhooksApi({ subscriptions: [{ ...active }], failReadsAfterRotation: true });
-    await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    await renderWebhooks({ path: "/organization/webhooks/01900000-000f-7310-8000-000000000000", api });
     fireEvent.click(await screen.findByRole("button", { name: "Rotate secret" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Rotate the signing secret?" });
 
@@ -438,7 +462,7 @@ describe("webhook screens", () => {
 
   it("return focus to Delete when deleting is cancelled", async () => {
     await renderWebhooks({
-      path: "/organization/webhooks/whs_1",
+      path: "/organization/webhooks/01900000-000f-7310-8000-000000000000",
       api: webhooksApi({ subscriptions: [{ ...active }] }),
     });
     const opener = await screen.findByRole("button", { name: "Delete" });
@@ -452,7 +476,10 @@ describe("webhook screens", () => {
 
   it("delete a subscription after confirming and return to the list", async () => {
     const api = webhooksApi({ subscriptions: [{ ...active }] });
-    const { history } = await renderWebhooks({ path: "/organization/webhooks/whs_1", api });
+    const { history } = await renderWebhooks({
+      path: "/organization/webhooks/01900000-000f-7310-8000-000000000000",
+      api,
+    });
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Delete this webhook?" });
 
@@ -464,13 +491,16 @@ describe("webhook screens", () => {
   });
 
   it("say that a subscription does not exist", async () => {
-    await renderWebhooks({ path: "/organization/webhooks/whs_gone", api: webhooksApi() });
+    await renderWebhooks({
+      path: "/organization/webhooks/01900000-000f-7676-8f6e-650000000000",
+      api: webhooksApi(),
+    });
     expect(await screen.findByText("This webhook does not exist or was deleted.")).toBeTruthy();
   });
 
   it("speak German", async () => {
     await renderWebhooks({
-      path: "/organization/webhooks/whs_1",
+      path: "/organization/webhooks/01900000-000f-7310-8000-000000000000",
       api: webhooksApi({ subscriptions: [active] }),
       language: "de",
     });

@@ -59,7 +59,7 @@ Feature: Take roles from a team
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
-    When "bob" sends DELETE "/api/platform/v1/organization/teams/tea_unknown/relationships/roles" to tenant "acme"
+    When "bob" sends DELETE "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
     And the response matches the documented schema
 

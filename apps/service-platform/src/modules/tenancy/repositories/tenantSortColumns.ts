@@ -9,5 +9,5 @@ import { tenancyTenant } from "../tables/tenancyTenant.ts";
 export const tenantSortColumns: Readonly<Record<TenantSortField, SQL>> = {
   name: sql`${tenancyTenant.name}`,
   createdAt: sql`date_trunc('milliseconds', ${tenancyTenant.createdAt})`,
-  id: sql`${tenancyTenant.id}`,
+  id: sql`${tenancyTenant.id}::text`,
 };

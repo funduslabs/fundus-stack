@@ -22,9 +22,14 @@ import { z } from "zod";
 export const clientCredentialsRequestSchema = z.object({
   grant_type: z.literal("client_credentials"),
   /**
-   * @example "urn:fundus:tenant:ten_7Hq2mWc9"
+   * @example "urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"
    */
-  resource: z.string().regex(new RegExp("^urn:fundus:tenant:[a-z]{3}_[A-Za-z0-9]+$", "u")).optional(),
+  resource: z
+    .string()
+    .regex(
+      new RegExp("^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u"),
+    )
+    .optional(),
   /**
    * Optional next to `client_assertion`.
    */

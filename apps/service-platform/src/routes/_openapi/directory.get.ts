@@ -268,7 +268,7 @@ defineRouteMeta({
                 type: ["string", "null"],
                 description:
                   "`null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this team. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the team.",
-                examples: [null, "con_8sKd2Lw1"],
+                examples: [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
                 readOnly: true,
               },
               createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },

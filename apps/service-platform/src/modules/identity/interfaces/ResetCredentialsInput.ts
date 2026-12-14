@@ -7,7 +7,7 @@ import type { TenantTransaction } from "../../../shared/database/index.ts";
 export interface ResetCredentialsInput {
   /** The open transaction of the user's tenant. */
   readonly transaction: TenantTransaction;
-  /** Id of the user, `usr_…`. */
+  /** Id of the user. */
   readonly userId: string;
   /** `reason` of the `platform.session.revoked` events. */
   readonly reason: string;

@@ -4,6 +4,6 @@ import type { ListRowsRequest } from "@funduslabs/server";
  * One page of the sessions, authenticator apps or tokens of a user or service account to read.
  */
 export interface SubjectListQuery extends ListRowsRequest {
-  /** The user (`usr_…`) or service account (`sac_…`). */
+  /** The user or service account. */
   readonly subjectId: string;
 }

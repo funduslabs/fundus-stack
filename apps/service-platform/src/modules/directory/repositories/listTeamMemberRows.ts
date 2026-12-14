@@ -4,7 +4,7 @@ import type { TeamMember } from "../interfaces/TeamMember.ts";
 import type { TeamMemberListQuery } from "../interfaces/TeamMemberListQuery.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
-/** The order of members: by kind and id, written `user:usr_…`, the cursor value. */
+/** The order of members: by kind and id, written `user:<id>`, the cursor value. */
 const MEMBER_KEY: SQL = sql`${directoryTeamMember.memberType} || ':' || ${directoryTeamMember.memberId}`;
 
 /**

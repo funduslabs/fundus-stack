@@ -10,7 +10,7 @@ const WILDCARD_PATTERN = /^([a-z0-9_/]+):\*$/u;
 
 /**
  * Reads `<resource>#<relation>@<subject>`
- * (`notes/notebook:nbk_1#tenant@tenant:ten_1`) into a relationship; fails
+ * (`notes/notebook:01900000-001e-7310-8000-000000000000#tenant@tenant:01900000-0001-7310-8000-000000000000`) into a relationship; fails
  * when it is not one. For steps that write or read SpiceDB directly, the
  * subject may be a wildcard (`user:*`), as the platform writes for its own
  * relations; a product's API calls cannot send one.

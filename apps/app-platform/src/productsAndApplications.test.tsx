@@ -135,8 +135,8 @@ function fakePlatform(input: FakePlatformInput = {}) {
 }
 
 const owner: HostSession = {
-  principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Kestrel Logistics" },
+  principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+  tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
   permissions: ["platform.manage_organization", "platform.manage_applications"],
   language: "en",
 };
@@ -264,7 +264,7 @@ describe("products", () => {
 
 describe("applications", () => {
   const mcpClient: StoredApplication = {
-    id: "app_1",
+    id: "01900000-0011-7310-8000-000000000000",
     attributes: {
       clientName: "Claude Desktop",
       status: "active",
@@ -283,13 +283,13 @@ describe("applications", () => {
       "page",
     );
     const row = (await screen.findByText("Claude Desktop")).closest("tr") as HTMLElement;
-    expect(within(row).getByText("app_1")).toBeTruthy();
+    expect(within(row).getByText("01900000-0011-7310-8000-000000000000")).toBeTruthy();
     expect(within(row).getByText("Active")).toBeTruthy();
     fireEvent.click(within(row).getByRole("button", { name: "Block Claude Desktop" }));
     const dialog = within(await screen.findByRole("alertdialog"));
     expect(dialog.getByText(/all its tokens are revoked at once/u)).toBeTruthy();
     // Registration is open: the client id and redirect hosts tell look-alikes apart.
-    expect(dialog.getByText("Client ID: app_1")).toBeTruthy();
+    expect(dialog.getByText("Client ID: 01900000-0011-7310-8000-000000000000")).toBeTruthy();
     expect(dialog.getByText("Redirects to 127.0.0.1:33418, claude.example.com")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Block" }));
     await waitFor(() =>
@@ -300,8 +300,14 @@ describe("applications", () => {
     expect(platform.changes).toEqual([
       expect.objectContaining({
         method: "PATCH",
-        path: `${API}/applications/app_1`,
-        body: { data: { type: "applications", id: "app_1", attributes: { status: "blocked" } } },
+        path: `${API}/applications/01900000-0011-7310-8000-000000000000`,
+        body: {
+          data: {
+            type: "applications",
+            id: "01900000-0011-7310-8000-000000000000",
+            attributes: { status: "blocked" },
+          },
+        },
         headers: expect.objectContaining({ "if-match": '"1"' }),
       }),
     ]);
@@ -309,7 +315,7 @@ describe("applications", () => {
   });
 
   it("keeps the rows it has when a further page fails, and reads that page again", async () => {
-    const second = { ...structuredClone(mcpClient), id: "app_2" };
+    const second = { ...structuredClone(mcpClient), id: "01900000-0011-7320-8000-000000000000" };
     second.attributes = { ...second.attributes, clientName: "Second client" };
     const platform = fakePlatform({
       applications: [structuredClone(mcpClient), second],
@@ -329,14 +335,15 @@ describe("applications", () => {
   });
 
   it("asks only about the application clicked last when reads answer out of order", async () => {
-    const second = { ...structuredClone(mcpClient), id: "app_2" };
+    const second = { ...structuredClone(mcpClient), id: "01900000-0011-7320-8000-000000000000" };
     second.attributes = { ...second.attributes, clientName: "Second client" };
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     const platform = fakePlatform({
       applications: [structuredClone(mcpClient), second],
       hold: (request) =>
-        request.method === "GET" && new URL(request.url).pathname === `${API}/applications/app_1`
+        request.method === "GET" &&
+        new URL(request.url).pathname === `${API}/applications/01900000-0011-7310-8000-000000000000`
           ? held
           : undefined,
     });
@@ -344,12 +351,12 @@ describe("applications", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Block Claude Desktop" }));
     fireEvent.click(screen.getByRole("button", { name: "Block Second client" }));
     const dialog = within(await screen.findByRole("alertdialog"));
-    expect(dialog.getByText("Client ID: app_2")).toBeTruthy();
+    expect(dialog.getByText("Client ID: 01900000-0011-7320-8000-000000000000")).toBeTruthy();
     await act(async () => release());
-    expect(dialog.getByText("Client ID: app_2")).toBeTruthy();
+    expect(dialog.getByText("Client ID: 01900000-0011-7320-8000-000000000000")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Block" }));
     await waitFor(() => expect(platform.changes).toHaveLength(1));
-    expect(platform.changes[0]?.path).toBe(`${API}/applications/app_2`);
+    expect(platform.changes[0]?.path).toBe(`${API}/applications/01900000-0011-7320-8000-000000000000`);
   });
 
   it("blocks an application in use whose last use changed while asking, but not a changed one", async () => {
@@ -392,7 +399,7 @@ describe("applications", () => {
   });
 
   it("filters by status", async () => {
-    const blocked = { ...structuredClone(mcpClient), id: "app_2" };
+    const blocked = { ...structuredClone(mcpClient), id: "01900000-0011-7320-8000-000000000000" };
     blocked.attributes = {
       ...blocked.attributes,
       clientName: "Old client",

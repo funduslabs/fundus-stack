@@ -58,7 +58,7 @@ Feature: Break-glass reset of a tenant owner's access
       """
       { "data": { "type": "owner-access-resets", "attributes": { "email": "{alice.email}", "reason": "Ticket 4711: phone lost" } } }
       """
-    When "olga" sends POST "/api/platform/v1/tenants/ten_unknown/reset-owner-access"
+    When "olga" sends POST "/api/platform/v1/tenants/01900000-0001-7756-8e6b-6e6f776e0000/reset-owner-access"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

@@ -1,5 +1,5 @@
 import { foreignKey, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { oauthGrant } from "./oauthGrant.ts";
 
 /**
@@ -12,13 +12,13 @@ export const oauthAuthorizationCode = platformSchema
     "oauth_authorization_code",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the code, `oac_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the code. */
+      id: uuidColumn("id").notNull(),
       /** SHA-256 of the code. */
       codeHash: text("code_hash").notNull(),
       /** The grant the code belongs to. */
-      grantId: text("grant_id").notNull(),
+      grantId: uuidColumn("grant_id").notNull(),
       /** The `redirect_uri` of the authorization request. */
       redirectUri: text("redirect_uri").notNull(),
       /** The PKCE `code_challenge` (S256). */

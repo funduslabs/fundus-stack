@@ -30,7 +30,7 @@ Feature: Get a user
     And the response value "/data/attributes/mfaEnabled" is "true"
 
   Scenario: An unknown user is not found
-    When "alice" sends GET "/api/platform/v1/organization/users/usr_unknown{scenario}" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f{scenario}" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

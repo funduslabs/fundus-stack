@@ -3,7 +3,7 @@
  * be open at.
  */
 export interface OpenTokenInput {
-  /** Id of the token (`pat_…` or `apt_…`). */
+  /** Id of the token. */
   readonly tokenId: string;
   /** The time the token must not have expired by. */
   readonly at: Date;

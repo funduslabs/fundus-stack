@@ -1,5 +1,5 @@
 import { checkBulkPermissions, type SubjectReference } from "@funduslabs/authz";
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { parseObjectReference } from "../mappers/parseObjectReference.ts";
@@ -83,6 +83,6 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
   const results = allowed.map((value) => ({ allowed: value }));
   sendJson(input.response, {
     status: 200,
-    body: { data: { type: "evaluations", id: createId("evl"), attributes: { results } } },
+    body: { data: { type: "evaluations", id: createUuidV7(), attributes: { results } } },
   });
 }

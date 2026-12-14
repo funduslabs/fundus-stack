@@ -1,5 +1,5 @@
 import { bigint, index, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * Authenticator apps (TOTP) of users and operators. The secret is
@@ -11,11 +11,11 @@ export const identityMfaFactor = platformSchema
     "identity_mfa_factor",
     {
       /** Tenant of the user, or the operator partition. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the factor, `mfa_…`. */
-      id: text("id").notNull(),
-      /** The user (`usr_…`) or operator (`opr_…`) it belongs to. */
-      subjectId: text("subject_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the factor. */
+      id: uuidColumn("id").notNull(),
+      /** The user or operator it belongs to. */
+      subjectId: uuidColumn("subject_id").notNull(),
       /** Name the owner gave it. */
       name: text("name").notNull(),
       /** The base32 TOTP secret, encrypted. */

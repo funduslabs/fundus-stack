@@ -1,5 +1,5 @@
 import { jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * Invitations to join a tenant. The mail carries an opaque token; only its
@@ -10,9 +10,9 @@ export const directoryInvitation = platformSchema
     "directory_invitation",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the invitation, `inv_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the invitation. */
+      id: uuidColumn("id").notNull(),
       /** Invited address, lower case. */
       email: text("email").notNull(),
       /** SHA-256 of the token in the invitation link. */
@@ -21,14 +21,14 @@ export const directoryInvitation = platformSchema
       status: text("status", { enum: ["pending", "accepted", "expired", "revoked"] })
         .notNull()
         .default("pending"),
-      /** Roles (`rol_…`) the user is given on acceptance, e.g. `owner` for the owner invitation of a new tenant; deleted ones are skipped. */
+      /** Roles the user is given on acceptance, e.g. `owner` for the owner invitation of a new tenant; deleted ones are skipped. */
       roles: jsonb("roles").$type<readonly string[]>().notNull().default([]),
-      /** Teams (`tea_…`) the user joins on acceptance; deleted ones are skipped. */
+      /** Teams the user joins on acceptance; deleted ones are skipped. */
       teams: jsonb("teams").$type<readonly string[]>().notNull().default([]),
       /** The user who invited; null for the owner invitation of an operator. */
-      invitedBy: text("invited_by"),
+      invitedBy: uuidColumn("invited_by"),
       /** The user the accepted invitation created. */
-      userId: text("user_id"),
+      userId: uuidColumn("user_id"),
       /** Until when the invitation can be accepted. */
       expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
       /** When the invitation was created. */

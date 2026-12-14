@@ -25,7 +25,7 @@ export const usersAttributesSchema = z.object({
    *
    * Read-only: set by the server, ignored in requests.
    *
-   * @example null, "con_8sKd2Lw1"
+   * @example null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"
    */
   managedBy: z.string().nullable().optional(),
   /**

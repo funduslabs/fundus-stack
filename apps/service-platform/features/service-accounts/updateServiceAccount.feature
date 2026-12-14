@@ -96,7 +96,7 @@ Feature: Update a service account
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "service-accounts", "id": "sac_other", "attributes": { "name": "Wrong" } } }
+      { "data": { "type": "service-accounts", "id": "01900000-0004-76f7-8468-657200000000", "attributes": { "name": "Wrong" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 422

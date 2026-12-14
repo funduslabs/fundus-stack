@@ -2,8 +2,8 @@
  * One user's authorisation of one application.
  */
 export interface UserApplicationInput {
-  /** The user, `usr_…`. */
+  /** The user. */
   readonly userId: string;
-  /** The application, `app_…`. */
+  /** The application. */
   readonly applicationId: string;
 }

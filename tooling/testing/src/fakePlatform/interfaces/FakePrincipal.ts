@@ -4,7 +4,7 @@ import type { FakePrincipalType } from "./FakePrincipalType.ts";
  * A user or service account of the fake platform.
  */
 export interface FakePrincipal {
-  /** The principal id (`usr_…`, `sac_…`), `sub` of its JWTs. */
+  /** The principal id, `sub` of its JWTs. */
   readonly id: string;
   /** User or service account. */
   readonly type: FakePrincipalType;

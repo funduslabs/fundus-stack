@@ -1,5 +1,5 @@
 import { foreignKey, jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { oauthApplication } from "./oauthApplication.ts";
 
 /**
@@ -12,15 +12,15 @@ export const oauthAuthorization = platformSchema
     "oauth_authorization",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the authorization, `azn_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the authorization. */
+      id: uuidColumn("id").notNull(),
       /** The browser session that made the request; only it reads and decides. */
-      sessionId: text("session_id").notNull(),
+      sessionId: uuidColumn("session_id").notNull(),
       /** The signed-in user. */
-      userId: text("user_id").notNull(),
+      userId: uuidColumn("user_id").notNull(),
       /** The application. */
-      applicationId: text("application_id").notNull(),
+      applicationId: uuidColumn("application_id").notNull(),
       /** The `redirect_uri` of the request. */
       redirectUri: text("redirect_uri").notNull(),
       /** The `state` of the request, returned unchanged. */

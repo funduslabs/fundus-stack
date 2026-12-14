@@ -7,7 +7,7 @@ import type { SessionCredential } from "./SessionCredential.ts";
 export interface OperatorPrincipal {
   /** Kind of principal. */
   readonly type: "operator";
-  /** Stable id derived from the address, `opr_…`. */
+  /** Stable id derived from the address. */
   readonly id: string;
   /** The operator's mail address. */
   readonly email: string;

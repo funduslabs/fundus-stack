@@ -9,5 +9,5 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 export const teamSortColumns: Readonly<Record<TeamSortField, SQL>> = {
   name: sql`${directoryTeam.name}`,
   createdAt: sql`date_trunc('milliseconds', ${directoryTeam.createdAt})`,
-  id: sql`${directoryTeam.id}`,
+  id: sql`${directoryTeam.id}::text`,
 };

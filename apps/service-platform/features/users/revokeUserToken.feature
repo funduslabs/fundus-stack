@@ -35,7 +35,7 @@ Feature: Revoke a personal access token
     And the response matches the documented schema
 
   Scenario: An unknown token is not found
-    When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/tokens/pat_unknown" to tenant "acme"
+    When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/tokens/01900000-0009-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a credential nothing is revoked

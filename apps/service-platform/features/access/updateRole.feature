@@ -113,7 +113,7 @@ Feature: Update a role
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "roles", "id": "rol_other", "attributes": { "name": "Other" } } }
+      { "data": { "type": "roles", "id": "01900000-0002-76f7-8468-657200000000", "attributes": { "name": "Other" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
     Then the response status is 422

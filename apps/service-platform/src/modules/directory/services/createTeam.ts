@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -35,7 +35,7 @@ export async function createTeam(context: RequestContext, input: CreateTeamInput
       const refusal = await checkTeamParent(context, { transaction, parentId });
       if (refusal !== undefined) return refusal;
       const team = await insertTeam(transaction, {
-        id: createId("tea"),
+        id: createUuidV7(),
         name: attributes.name,
         description: attributes.description ?? "",
         externalId: attributes.externalId ?? null,

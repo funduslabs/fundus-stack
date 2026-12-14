@@ -1,5 +1,5 @@
 import { foreignKey, jsonb, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { oauthApplication } from "./oauthApplication.ts";
 
 /**
@@ -13,13 +13,13 @@ export const oauthConsent = platformSchema
     "oauth_consent",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the consent, `con_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the consent. */
+      id: uuidColumn("id").notNull(),
       /** The user who consented. */
-      userId: text("user_id").notNull(),
+      userId: uuidColumn("user_id").notNull(),
       /** The application. */
-      applicationId: text("application_id").notNull(),
+      applicationId: uuidColumn("application_id").notNull(),
       /** Slug of the product; null for sign-in with Fundus. */
       product: text("product"),
       /** Identity claims the user agreed to share (`openid`, `profile`, `email`); empty for product consents. */

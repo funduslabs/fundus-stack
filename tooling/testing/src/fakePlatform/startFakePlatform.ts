@@ -10,7 +10,7 @@ import {
   writeSchema,
   type Relationship,
 } from "@funduslabs/authz";
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { namespaceOf, validateManifest } from "@funduslabs/manifest";
 import { startSpiceDb } from "../containers/startSpiceDb.ts";
 import type { FakePlatform } from "./interfaces/FakePlatform.ts";
@@ -151,7 +151,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       state.productUrl = productUrl;
     },
     addOrganization: async (enabled = false) => {
-      const tenantId = createId("ten");
+      const tenantId = createUuidV7();
       state.tenants.set(tenantId, { id: tenantId, enabled: false });
       if (enabled) await setProductEnabled(tenantId, true);
       return { tenantId };
@@ -161,7 +161,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     addPrincipal: async (principalInput) => {
       if (!state.tenants.has(principalInput.tenantId))
         throw new Error(`No organization ${principalInput.tenantId}.`);
-      const id = createId(principalInput.type === "user" ? "usr" : "sac");
+      const id = createUuidV7();
       const principal: FakePrincipal = {
         id,
         type: principalInput.type,

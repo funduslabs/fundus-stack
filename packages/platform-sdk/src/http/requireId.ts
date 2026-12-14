@@ -1,7 +1,7 @@
 import { FundusError } from "@funduslabs/core";
 
-/** A prefixed platform id (`usr_8sKd2Lw1`), the `Id` of the platform API. */
-const ID = /^[a-z]{3}_[A-Za-z0-9]+$/u;
+/** A platform id, a UUID; the `Id` of the platform API. */
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /**
  * Refuses an id that is not a platform id before it becomes a path

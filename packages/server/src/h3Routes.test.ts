@@ -271,7 +271,7 @@ describe("response middleware", () => {
     const response = await createApp().fetch(new Request("http://localhost/things/thg_1"));
     expect(response.headers.get("content-type")).toBe(jsonApiMediaType);
     expect(response.headers.get("etag")).toMatch(/^"[\w-]+"$/u);
-    expect(response.headers.get("x-request-id")).toMatch(/^req_/u);
+    expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/u);
   });
 
   it("answers 406 when Accept rules out the response", async () => {

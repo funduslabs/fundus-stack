@@ -19,8 +19,8 @@ import { FederationProvider } from "./slots/FederationContext.tsx";
 afterEach(cleanup);
 
 const session: HostSession = {
-  principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Kestrel Logistics" },
+  principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+  tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
   permissions: ["notes.use"],
   language: "en",
 };
@@ -123,7 +123,7 @@ async function renderHost(input: {
       session: hostSession,
       products: input.products,
       federation,
-      events: createEventStream({ tenantId: "ten_1" }),
+      events: createEventStream({ tenantId: "01900000-0001-7310-8000-000000000000" }),
       toast: () => {},
     })),
     queryClient,
@@ -145,7 +145,11 @@ async function renderHost(input: {
       >
         <FederationProvider runtime={federation}>
           <QueryClientProvider client={queryClient}>
-            <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+            <PlatformClientProvider
+              client={client}
+              tenantId="01900000-0001-7310-8000-000000000000"
+              principalId="01900000-0000-7310-8000-000000000000"
+            >
               <RouterProvider router={router} />
             </PlatformClientProvider>
           </QueryClientProvider>
@@ -307,12 +311,14 @@ describe("reading the platform", () => {
   const answers: Record<string, unknown> = {
     "/api/platform/v1/auth/me?include=effectivePermissions": {
       data: {
-        id: "usr_1",
+        id: "01900000-0000-7310-8000-000000000000",
         attributes: { displayName: "Ada", email: "ada@example.com", locale: "de" },
         relationships: { effectivePermissions: { data: [{ type: "permissions", id: "notes.use" }] } },
       },
     },
-    "/api/platform/v1/organization": { data: { id: "ten_1", attributes: { name: "Kestrel Logistics" } } },
+    "/api/platform/v1/organization": {
+      data: { id: "01900000-0001-7310-8000-000000000000", attributes: { name: "Kestrel Logistics" } },
+    },
     "/api/platform/v1/organization/products?filter[usable]=true&page[size]=100": {
       data: [
         {
@@ -336,8 +342,8 @@ describe("reading the platform", () => {
   it("reads the session without the email address", async () => {
     const read = await readSession(fetch, "en-US");
     expect(read).toEqual({
-      principal: { id: "usr_1", type: "user", displayName: "Ada" },
-      tenant: { id: "ten_1", name: "Kestrel Logistics" },
+      principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+      tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
       permissions: ["notes.use"],
       language: "de",
     });

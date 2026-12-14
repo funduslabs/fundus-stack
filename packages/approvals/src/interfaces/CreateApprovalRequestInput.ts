@@ -16,7 +16,7 @@ export interface CreateApprovalRequestInput {
   readonly policy: ApprovalPolicy;
   /** From when on the request can no longer be decided; absent: never. */
   readonly expiresAt?: Date;
-  /** Id to use instead of a new `apr_…` id. */
+  /** Id to use instead of a new one. */
   readonly id?: string;
   /** The current time; defaults to now. */
   readonly now?: Date;

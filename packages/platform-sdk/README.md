@@ -102,7 +102,7 @@ Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
 reads one page and returns `{ items, after }`, the `after` to pass for the
 next one. Resources come back flat, `{ id, ...attributes }`; members and
 assignees as `{ type, id }` (assignees with `includeSubteams` and
-`assignedAt`). Ids must be platform ids (`usr_…`, permissions
+`assignedAt`). Ids must be platform ids (UUIDs, permissions
 `<slug>.<name>`), filter lists non-empty with values that are neither
 blank nor hold a comma; anything else is refused (`bad_request`) before
 anything is sent. A next link without a cursor, or a cursor the platform

@@ -32,14 +32,15 @@ Each product owns its data access (ADR G-0011 §7.4.2), so the table is
 definition: `outboxTableSql({ table: "mcp_gateway.outbox_message" })`
 prints it. A product on Drizzle declares the same columns in its schema so
 Drizzle Kit keeps them. The product adds what only it knows: row-level
-security (`FORCE`, `tenant_isolation` on `app.tenant_id`, and a policy that
+security (`FORCE`, `tenant_isolation` with
+`tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid`, and a policy that
 lets the dispatcher's transactions see every tenant's messages), grants and
 the schema.
 
 ```sql
 create table mcp_gateway.outbox_message (
-  tenant_id text not null,
-  id text not null,
+  tenant_id uuid not null,
+  id uuid not null,
   payload jsonb not null,
   status text not null default 'pending' check (status in ('pending', 'processed', 'dead')),
   attempts integer not null default 0,

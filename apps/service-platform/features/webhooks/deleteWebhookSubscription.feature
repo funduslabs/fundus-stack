@@ -39,7 +39,7 @@ Feature: Delete a webhook subscription
 
   Scenario: An unknown subscription is not found
     Given the request header "If-Match" is "{etag}"
-    When "alice" sends DELETE "/api/platform/v1/webhook/subscriptions/whs_unknown" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/webhook/subscriptions/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

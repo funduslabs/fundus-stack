@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
 import type { EventConsumer } from "../../../shared/outbox/index.ts";
@@ -22,7 +22,7 @@ export const scheduleProductDeliveries: EventConsumer = async (context, event) =
       work: async (transaction) => {
         for (const webhook of webhooks) {
           await insertProductDelivery(transaction, {
-            id: createId("whp"),
+            id: createUuidV7(),
             product: product.slug,
             url: webhook.url,
             event,

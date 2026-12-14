@@ -1,5 +1,5 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
 
 /**
@@ -12,9 +12,9 @@ export const eventsReceivedEvent = platformSchema
     "events_received_event",
     {
       /** The tenant, from the product credential. */
-      tenantId: text("tenant_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
       /** The event id from the product's outbox. */
-      id: text("id").notNull(),
+      id: uuidColumn("id").notNull(),
       /** Slug of the product that delivered it. */
       product: text("product").notNull(),
       /** The event as accepted: type, actor, time, data and audience. */

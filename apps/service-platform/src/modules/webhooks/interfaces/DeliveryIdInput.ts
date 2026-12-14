@@ -2,6 +2,6 @@
  * Names one webhook delivery.
  */
 export interface DeliveryIdInput {
-  /** Id of the delivery, `whd_…` (tenant subscription) or `whp_…` (product). */
+  /** Id of the delivery, to a tenant subscription or to a product. */
   readonly deliveryId: string;
 }

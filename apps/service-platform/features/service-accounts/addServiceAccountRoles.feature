@@ -51,7 +51,7 @@ Feature: Give roles to a service account
   Scenario: An unknown role is refused
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "rol_unknown" } ] }
+      { "data": [ { "type": "roles", "id": "01900000-0002-7756-8e6b-6e6f776e0000" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 422
@@ -73,7 +73,7 @@ Feature: Give roles to a service account
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/sac_unknown/relationships/roles" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/01900000-0004-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a credential nothing is given

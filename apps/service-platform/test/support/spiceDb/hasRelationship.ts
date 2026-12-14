@@ -3,9 +3,9 @@ import { parseRelationship } from "./parseRelationship.ts";
 
 /**
  * Whether SpiceDB stores exactly this relationship (fully consistent
- * `ReadRelationships`), e.g. `team:tea_1#member@user:usr_2`,
- * `role:rol_1#assignee@team:tea_1#all_members` or a wildcard
- * `role:rol_1#platform_manage_teams@user:*`.
+ * `ReadRelationships`), e.g. `team:01900000-0003-7310-8000-000000000000#member@user:01900000-0000-7320-8000-000000000000`,
+ * `role:01900000-0002-7310-8000-000000000000#assignee@team:01900000-0003-7310-8000-000000000000#all_members` or a wildcard
+ * `role:01900000-0002-7310-8000-000000000000#platform_manage_teams@user:*`.
  */
 export async function hasRelationship(endpoint: SpiceDbEndpoint, text: string): Promise<boolean> {
   const { resource, relation, subject } = parseRelationship(text);

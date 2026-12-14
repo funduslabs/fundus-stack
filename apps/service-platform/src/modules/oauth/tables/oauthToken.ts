@@ -1,5 +1,5 @@
 import { foreignKey, index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { oauthGrant } from "./oauthGrant.ts";
 
 /**
@@ -12,13 +12,13 @@ export const oauthToken = platformSchema
     "oauth_token",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the token: `oat_…` (access) or `ort_…` (refresh). */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the token. */
+      id: uuidColumn("id").notNull(),
       /** SHA-256 of the token. */
       tokenHash: text("token_hash").notNull(),
       /** The grant it was issued from. */
-      grantId: text("grant_id").notNull(),
+      grantId: uuidColumn("grant_id").notNull(),
       /** `access` or `refresh`. */
       kind: text("kind", { enum: ["access", "refresh"] }).notNull(),
       /** When it stops working. */

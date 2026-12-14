@@ -1,5 +1,5 @@
 import { foreignKey, index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { directoryUser } from "./directoryUser.ts";
 
 /**
@@ -12,9 +12,9 @@ export const directoryServiceAccount = platformSchema
     "directory_service_account",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the service account, `sac_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the service account. */
+      id: uuidColumn("id").notNull(),
       /** Name shown in the platform, unique in the tenant. */
       name: text("name").notNull(),
       /** What the account is for; empty when not set. */
@@ -24,7 +24,7 @@ export const directoryServiceAccount = platformSchema
         .notNull()
         .default("active"),
       /** The user responsible for the account. */
-      ownerId: text("owner_id").notNull(),
+      ownerId: uuidColumn("owner_id").notNull(),
       /** When the account stops working; null for never. */
       expiresAt: timestamp("expires_at", { withTimezone: true }),
       /** When the account was created. */

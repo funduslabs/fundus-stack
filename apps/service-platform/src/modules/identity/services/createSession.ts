@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -8,7 +8,6 @@ import type { IssuedSession } from "../interfaces/IssuedSession.ts";
 import { shortenAddress } from "../mappers/shortenAddress.ts";
 import { insertSession } from "../repositories/insertSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
-import { sessionIdPrefixes } from "./sessionIdPrefixes.ts";
 
 /**
  * Creates a browser session for `durations.session`, records the sign-in
@@ -22,7 +21,7 @@ export async function createSession(
   const token = createOpaqueToken();
   const now = new Date();
   const session = await insertSession(input.transaction, {
-    id: createId(sessionIdPrefixes[input.realm.kind]),
+    id: createUuidV7(),
     tokenHash: hashToken(token),
     principalType: input.realm.kind,
     subjectId: input.subjectId,

@@ -91,8 +91,8 @@ Feature: Create a user
 
     Examples:
       | relationship | id          |
-      | roles        | rol_unknown |
-      | teams        | tea_unknown |
+      | roles        | 01900000-0002-7756-8e6b-6e6f776e0000 |
+      | teams        | 01900000-0003-7756-8e6b-6e6f776e0000 |
 
   Scenario: Roles need platform.manage_access
     Given the organization "acme" has the member "bob"

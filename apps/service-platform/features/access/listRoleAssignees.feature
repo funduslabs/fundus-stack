@@ -40,7 +40,7 @@ Feature: List who holds a role
     And the response matches the documented schema
 
   Scenario: An unknown role is not found
-    When "alice" sends GET "/api/platform/v1/organization/roles/rol_unknown/relationships/assignees" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/roles/01900000-0002-7756-8e6b-6e6f776e0000/relationships/assignees" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is listed

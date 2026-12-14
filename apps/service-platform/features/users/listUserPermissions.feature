@@ -20,7 +20,7 @@ Feature: List the permissions given to a user
     And the response matches the documented schema
 
   Scenario: An unknown user is not found
-    When "alice" sends GET "/api/platform/v1/organization/users/usr_unknown/relationships/permissions" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/relationships/permissions" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is listed

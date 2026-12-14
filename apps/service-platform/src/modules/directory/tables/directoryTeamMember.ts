@@ -1,5 +1,5 @@
 import { foreignKey, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { directoryTeam } from "./directoryTeam.ts";
 
 /**
@@ -11,13 +11,13 @@ export const directoryTeamMember = platformSchema
     "directory_team_member",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
       /** The team. */
-      teamId: text("team_id").notNull(),
+      teamId: uuidColumn("team_id").notNull(),
       /** `user` or `service_account`. */
       memberType: text("member_type", { enum: ["user", "service_account"] }).notNull(),
-      /** Id of the user (`usr_…`) or service account. */
-      memberId: text("member_id").notNull(),
+      /** Id of the user or service account. */
+      memberId: uuidColumn("member_id").notNull(),
       /** When the member joined the team. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     },

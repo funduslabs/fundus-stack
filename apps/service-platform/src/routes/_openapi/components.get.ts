@@ -75,8 +75,8 @@ defineRouteMeta({
         schemas: {
           Id: {
             type: "string",
-            description: "Prefixed, globally unique id (createId).",
-            pattern: "^[a-z]{3}_[A-Za-z0-9]+$",
+            description: "Globally unique id of a resource (UUIDv7).",
+            format: "uuid",
           },
           Timestamp: { type: "string", format: "date-time" },
           ResourceIdentifier: {
@@ -238,7 +238,7 @@ defineRouteMeta({
                 type: ["string", "null"],
                 description:
                   "`null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this user. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the user.",
-                examples: [null, "con_8sKd2Lw1"],
+                examples: [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
                 readOnly: true,
               },
               mfaEnabled: {

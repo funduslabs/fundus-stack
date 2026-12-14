@@ -15,7 +15,7 @@ import { sampleFederation } from "./sampleProduct.tsx";
 
 /** `parameters.route` of a story of `routes.stories.tsx`. */
 export interface RouteParameter {
-  /** The address the story opens, with query and fragment (`/organization/users/usr_bob`). */
+  /** The address the story opens, with query and fragment (`/organization/users/01900000-0000-7626-8f62-000000000000`). */
   readonly path: string;
   /** The page's level-1 heading once its data has loaded; tests and end-to-end runs wait for it. */
   readonly heading: string;

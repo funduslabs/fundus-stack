@@ -38,7 +38,7 @@ type UserAttributes = Omit<User, "id">;
 const USERS = "/api/platform/v1/organization/users";
 
 /** The form of a user id; anything else is not requested, so a path cannot name another resource. */
-const USER_ID = /^usr_[0-9a-z]{1,64}$/u;
+const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /** One user by id with its `ETag`; an id of another form or an answer for another id is not found. */
 async function readUser(fetch: PlatformFetch, userId: string, signal: AbortSignal) {

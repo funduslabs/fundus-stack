@@ -2,7 +2,7 @@ import postgres from "postgres";
 import type { SampleDatabaseInput } from "./interfaces/SampleDatabaseInput.ts";
 
 /** The policy of every tenant table: rows of the transaction's tenant only. */
-const TENANT_POLICY = "tenant_id = current_setting('app.tenant_id', true)";
+const TENANT_POLICY = "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid";
 
 /**
  * Creates the sample product's schema `notes` as its owner role, the way
@@ -17,28 +17,28 @@ export async function migrateSampleDatabase(input: SampleDatabaseInput): Promise
     await sql.unsafe(`
       create schema notes;
       create table notes.notes_notebook (
-        tenant_id text not null,
-        id text not null,
-        owner_id text not null,
+        tenant_id uuid not null,
+        id uuid not null,
+        owner_id uuid not null,
         created_at timestamptz not null default now(),
         primary key (tenant_id, id)
       );
       create table notes.notes_page (
-        tenant_id text not null,
-        id text not null,
-        notebook_id text not null,
+        tenant_id uuid not null,
+        id uuid not null,
+        notebook_id uuid not null,
         primary key (tenant_id, id),
         foreign key (tenant_id, notebook_id) references notes.notes_notebook (tenant_id, id) on delete cascade
       );
       create table notes.notes_received_webhook (
-        tenant_id text not null,
-        id text not null,
+        tenant_id uuid not null,
+        id uuid not null,
         received_at timestamptz not null default now(),
         primary key (tenant_id, id)
       );
       create table notes.notes_outbox (
-        tenant_id text not null,
-        id text not null,
+        tenant_id uuid not null,
+        id uuid not null,
         payload jsonb not null,
         status text not null default 'pending' check (status in ('pending', 'processed', 'dead')),
         attempts integer not null default 0,

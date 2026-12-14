@@ -43,7 +43,7 @@ Feature: Get a service account
     And the response matches the documented schema
 
   Scenario: An unknown service account is not found
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/sac_unknown" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/01900000-0004-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a credential nothing is read

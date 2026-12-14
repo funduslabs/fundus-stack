@@ -8,7 +8,7 @@ Feature: Content negotiation
 
   Scenario: An Accept header that rules out JSON:API is not acceptable
     Given the request header "Accept" is "text/html"
-    When I send GET "/api/platform/v1/auth/sign-ins/sgn_abc123" to tenant "acme"
+    When I send GET "/api/platform/v1/auth/sign-ins/01900000-0005-7616-8263-313233000000" to tenant "acme"
     Then the response status is 406
     And the response is the error "not_acceptable"
     And the error source header is "Accept"

@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
@@ -10,7 +10,6 @@ import type { SignInRealm } from "../interfaces/SignInRealm.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
-import { signInIdPrefixes } from "./signInIdPrefixes.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
@@ -51,7 +50,7 @@ async function signInInvitedUser(context: RequestContext, input: InvitedSignInIn
   const { transaction, realm, user } = input;
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: user.id });
   const signIn = await insertSignIn(transaction, {
-    id: createId(signInIdPrefixes.user),
+    id: createUuidV7(),
     principalType: "user",
     email: user.email,
     subjectId: user.id,

@@ -27,7 +27,7 @@ export async function revokeToken(context: RequestContext, input: RevokeTokenInp
       await emitEvent(transaction, {
         type: "platform.token.revoked",
         actor: principalActorOf(context),
-        data: { tokenId: token.id, reason: "revoked" },
+        data: { tokenId: token.id, principalType: input.holder.type, reason: "revoked" },
       });
     },
   });

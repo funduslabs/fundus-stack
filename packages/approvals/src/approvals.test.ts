@@ -73,7 +73,9 @@ describe("createApprovalRequest", () => {
       createdAt: created.toISOString(),
       expiresAt: later.toISOString(),
     });
-    expect(change.request.id).toMatch(/^apr_/);
+    expect(change.request.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
   });
 
   it("keeps a given id and leaves out a missing expiry", () => {

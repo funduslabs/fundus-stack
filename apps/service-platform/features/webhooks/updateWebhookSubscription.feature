@@ -136,9 +136,9 @@ Feature: Update, disable or enable a webhook subscription
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "webhook-subscriptions", "id": "whs_unknown", "attributes": { "description": "x" } } }
+      { "data": { "type": "webhook-subscriptions", "id": "01900000-000f-7756-8e6b-6e6f776e0000", "attributes": { "description": "x" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/whs_unknown" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/webhook/subscriptions/01900000-000f-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

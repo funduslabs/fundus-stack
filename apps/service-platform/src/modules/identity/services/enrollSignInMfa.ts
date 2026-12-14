@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { encryptSecret } from "@funduslabs/secrets";
 import { createTotpSecret } from "../../../shared/crypto/index.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -15,7 +15,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 import { partitionOf } from "./partitionOf.ts";
-import { signInRealmOfId } from "./signInRealmOfId.ts";
+import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
@@ -30,7 +30,7 @@ export async function enrollSignInMfa(
   context: RequestContext,
   input: EnrollMfaInput,
 ): Promise<SignInOutcome> {
-  const realm = signInRealmOfId(context, input.signInId);
+  const realm = signInRealmOfHost(context);
   const secret = createTotpSecret();
   const keyRing = await mfaKeyRingOf(context, realm);
   return withRealmTransaction(context, {
@@ -47,7 +47,7 @@ export async function enrollSignInMfa(
           data: { factorId: current.pendingFactorId },
         });
       }
-      const id = createId("mfa");
+      const id = createUuidV7();
       const factor = await insertMfaFactor(transaction, {
         id,
         subjectId,

@@ -3,7 +3,7 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import type { CredentialCheckInput } from "../interfaces/CredentialCheckInput.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
 import { isTokenOpen } from "../repositories/isTokenOpen.ts";
-import { operatorPartition } from "./operatorPartition.ts";
+import { operatorPartition } from "../../../shared/operatorPartition.ts";
 
 /**
  * Whether the browser session or the personal access token or API token a

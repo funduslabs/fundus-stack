@@ -22,7 +22,7 @@ async function useUpRateLimit(world: PlatformWorld, client: TestClient): Promise
       request: {
         method: "GET",
         host: testBaseHost,
-        path: "/api/platform/v1/auth/sign-ins/osn_0",
+        path: "/api/platform/v1/auth/sign-ins/01900000-0006-7300-8000-000000000000",
         headers: {},
       },
     });

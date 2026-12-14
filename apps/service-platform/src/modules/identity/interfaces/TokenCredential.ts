@@ -5,6 +5,6 @@
 export interface TokenCredential {
   /** Kind of credential. */
   readonly type: "token";
-  /** Id of the token (`pat_…` or `apt_…`). */
+  /** Id of the token. */
   readonly tokenId: string;
 }

@@ -11,7 +11,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { webhooksSubscription } from "./webhooksSubscription.ts";
 
 /**
@@ -26,13 +26,13 @@ export const webhooksDelivery = platformSchema
     "webhooks_delivery",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the delivery, `whd_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the delivery. */
+      id: uuidColumn("id").notNull(),
       /** The subscription it goes to. */
-      subscriptionId: text("subscription_id").notNull(),
+      subscriptionId: uuidColumn("subscription_id").notNull(),
       /** Id of the event, also the `webhook-id` header. */
-      eventId: text("event_id").notNull(),
+      eventId: uuidColumn("event_id").notNull(),
       /** Type of the event. */
       eventType: text("event_type").notNull(),
       /** The event, posted as the body. */
@@ -51,7 +51,7 @@ export const webhooksDelivery = platformSchema
       /** Why the last attempt failed. */
       lastError: text("last_error"),
       /** The delivery this one repeats (`POST …/redeliver`), or null. */
-      redeliveryOf: text("redelivery_of"),
+      redeliveryOf: uuidColumn("redelivery_of"),
       /** When the delivery was scheduled. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the last attempt ended. */

@@ -1,5 +1,5 @@
 import { boolean, index, integer, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * Browser sessions of users (in their tenant) and of operators (in the
@@ -11,15 +11,15 @@ export const identitySession = platformSchema
     "identity_session",
     {
       /** Tenant of the user, or the operator partition. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the session: `ses_…` for users, `oss_…` for operators. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the session. */
+      id: uuidColumn("id").notNull(),
       /** SHA-256 of the session token in the cookie. */
       tokenHash: text("token_hash").notNull(),
       /** `user` or `operator`. */
       principalType: text("principal_type", { enum: ["user", "operator"] }).notNull(),
-      /** The user (`usr_…`) or operator (`opr_…`). */
-      subjectId: text("subject_id").notNull(),
+      /** The user or operator. */
+      subjectId: uuidColumn("subject_id").notNull(),
       /** Address the session was signed in with. */
       email: text("email").notNull(),
       /** How the session was signed in: `email_code` (`sso` comes with login connectors). */

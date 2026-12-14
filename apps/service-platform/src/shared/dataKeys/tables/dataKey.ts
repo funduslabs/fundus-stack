@@ -1,5 +1,6 @@
-import { integer, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../database/index.ts";
+import { integer, primaryKey, text, timestamp, pgPolicy } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { platformSchema } from "../../database/index.ts";
 
 /**
  * The wrapped data keys of envelope encryption (`@funduslabs/secrets`): one
@@ -20,6 +21,14 @@ export const dataKey = platformSchema
       /** When it was created. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     },
-    (table) => [primaryKey({ columns: [table.tenantId, table.version] }), tenantIsolationPolicy()],
+    (table) => [
+      primaryKey({ columns: [table.tenantId, table.version] }), // The owner is a tenant id or `installation`, so the column stays text.
+      pgPolicy("tenant_isolation", {
+        as: "permissive",
+        for: "all",
+        using: sql`tenant_id = current_setting('app.tenant_id', true)`,
+        withCheck: sql`tenant_id = current_setting('app.tenant_id', true)`,
+      }),
+    ],
   )
   .enableRLS();

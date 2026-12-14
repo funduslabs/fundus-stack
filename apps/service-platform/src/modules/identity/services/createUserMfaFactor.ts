@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { encryptSecret } from "@funduslabs/secrets";
 import { createTotpSecret } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -47,7 +47,7 @@ export async function createUserMfaFactor(
           status: 409,
         });
       }
-      const id = createId("mfa");
+      const id = createUuidV7();
       const factor = await insertMfaFactor(transaction, {
         id,
         subjectId,

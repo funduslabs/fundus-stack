@@ -1,5 +1,5 @@
 import { primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The roles of a tenant: the built-in `owner`, `admin` and `member`, made
@@ -11,9 +11,9 @@ export const accessRole = platformSchema
     "access_role",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the role, `rol_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the role. */
+      id: uuidColumn("id").notNull(),
       /** Name, unique in the tenant. */
       name: text("name").notNull(),
       /** What the role is for; empty when not set. */

@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   actorSchema,
-  createId,
   createLogger,
+  createUuidV7,
   ERROR_CODES,
   err,
   eventEnvelopeSchema,
   FundusError,
   type IError,
   type IResult,
-  idPrefix,
   isErrorCode,
   isFundusError,
+  isUuid,
   type LogEntry,
   loadConfig,
   memoize,
@@ -28,17 +28,22 @@ function catchError(fn: () => unknown): unknown {
   throw new Error("Expected function to throw");
 }
 
-describe("createId", () => {
-  it("prefixes ids and sorts them by creation time", () => {
-    const earlier = createId("evt", 1_700_000_000_000);
-    const later = createId("evt", 1_700_000_000_001);
-    expect(earlier).toMatch(/^evt_[0-9a-z]{26}$/);
-    expect(idPrefix(earlier)).toBe("evt");
+describe("createUuidV7", () => {
+  it("creates UUIDv7 that sort by creation time", () => {
+    const earlier = createUuidV7(1_700_000_000_000);
+    const later = createUuidV7(1_700_000_000_001);
+    expect(earlier).toMatch(/^018bcfe5-6800-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(isUuid(earlier)).toBe(true);
     expect(earlier < later).toBe(true);
   });
 
-  it("rejects invalid prefixes", () => {
-    expect(() => createId("Bad Prefix")).toThrow(TypeError);
+  it("rejects a time that does not fit", () => {
+    expect(() => createUuidV7(-1)).toThrow(TypeError);
+    expect(() => createUuidV7(1.5)).toThrow(TypeError);
+  });
+
+  it("tells other texts apart", () => {
+    expect(isUuid("usr_01jh5x")).toBe(false);
   });
 });
 

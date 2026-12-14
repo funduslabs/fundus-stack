@@ -1,8 +1,6 @@
 import type { EventAudience, EventEnvelope } from "@funduslabs/core";
 import { spiceDbPermissionOf, type TenantPermission } from "../authorization/index.ts";
-
-/** Prefix of tenant ids; events of the operator partition reach no stream. */
-const TENANT_ID_PREFIX = "ten_";
+import { operatorPartition } from "../operatorPartition.ts";
 
 /**
  * The tenant-wide right whose holders administer what the events of a
@@ -36,9 +34,6 @@ const OWN_RESOURCES = new Set([
   "authorized_application",
 ]);
 
-/** Prefix of the API tokens of service accounts; other tokens belong to users. */
-const API_TOKEN_PREFIX = "apt_";
-
 /**
  * The audience of a platform event of a tenant: whoever
  * administers what it is about (`permission` on the tenant: users and
@@ -50,7 +45,8 @@ const API_TOKEN_PREFIX = "apt_";
  * operator partition have none.
  */
 export function platformAudienceOf(event: EventEnvelope): readonly EventAudience[] | undefined {
-  if (!event.tenantId.startsWith(TENANT_ID_PREFIX)) return undefined;
+  // Events of the operator partition reach no stream.
+  if (event.tenantId === operatorPartition) return undefined;
   const resource = event.type.split(".")[1] ?? "";
   const data = isRecord(event.data) ? event.data : {};
   const permission =
@@ -81,10 +77,7 @@ export function platformAudienceOf(event: EventEnvelope): readonly EventAudience
 
 /** Token events: API tokens are administered with service accounts, other tokens with users. */
 function tokenAdminPermissionOf(data: Readonly<Record<string, unknown>>): TenantPermission {
-  const tokenId = data["tokenId"];
-  const serviceAccount =
-    data["principalType"] === "service_account" ||
-    (typeof tokenId === "string" && tokenId.startsWith(API_TOKEN_PREFIX));
+  const serviceAccount = data["principalType"] === "service_account";
   return serviceAccount ? "platform.manage_service_accounts" : "platform.manage_users";
 }
 

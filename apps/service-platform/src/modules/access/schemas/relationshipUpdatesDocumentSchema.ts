@@ -6,6 +6,6 @@ import { z } from "zod";
 export const relationshipUpdatesDocumentSchema = z.object({
   data: z.object({
     type: z.literal("relationship-updates"),
-    id: z.string(),
+    id: z.uuid(),
   }),
 });

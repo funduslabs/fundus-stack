@@ -2,6 +2,6 @@
 export interface AssignmentChange {
   /** The service account. */
   readonly serviceAccountId: string;
-  /** Role ids (`rol_…`) or permission ids (`<slug>.<name>`), at least one. */
+  /** Role ids or permission ids (`<slug>.<name>`), at least one. */
   readonly ids: readonly string[];
 }

@@ -4,7 +4,7 @@ import type { TenantSettings } from "./TenantSettings.ts";
  * A tenant as the rest of the service sees it, e.g. in the request context.
  */
 export interface Tenant {
-  /** Globally unique id (`ten_…`), the `tenantId` of rows, events and tokens. */
+  /** Globally unique id, the `tenantId` of rows, events and tokens. */
   readonly id: string;
   /** Short name of the tenant: a DNS label. */
   readonly slug: string;

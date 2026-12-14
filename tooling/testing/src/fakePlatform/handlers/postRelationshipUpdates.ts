@@ -1,5 +1,5 @@
 import { readRelationships, writeRelationships, type RelationshipUpdate } from "@funduslabs/authz";
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
 import { parseObjectReference } from "../mappers/parseObjectReference.ts";
@@ -51,7 +51,7 @@ export async function postRelationshipUpdates(input: FakeRequest): Promise<void>
   const { state } = input;
   readAuthzQuery(input.url, []);
   const { text, attributes } = await readAttributes(input.request, "relationship-updates");
-  const id = createId("rlu");
+  const id = createUuidV7();
   const header = input.request.headers["idempotency-key"];
   const key = Array.isArray(header) ? header[0] : header;
   if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {

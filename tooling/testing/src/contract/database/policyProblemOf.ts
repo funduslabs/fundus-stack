@@ -1,7 +1,10 @@
 import type { TablePolicy } from "./interfaces/TablePolicy.ts";
 
-/** The row's tenant compared with the transaction's: `tenant_id = current_setting('app.tenant_id', true)`. */
-const TENANT_BINDING_PATTERN = /\btenant_id\s*=\s*current_setting\(/u;
+/**
+ * The row's tenant compared with the transaction's, for a `uuid` column
+ * `tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid`.
+ */
+const TENANT_BINDING_PATTERN = /\btenant_id\s*=\s*\(*(?:nullif\(\s*)?current_setting\(/iu;
 
 /** A worker's own switch: `current_setting('app.outbox_dispatcher', true) = 'on'`. */
 const WORKER_SWITCH_PATTERN = /^\(*current_setting\('[a-z_.]+'(?:::text)?, true\) = '[^']+'(?:::text)?\)*$/u;

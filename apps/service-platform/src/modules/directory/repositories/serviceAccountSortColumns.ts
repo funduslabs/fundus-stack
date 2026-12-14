@@ -9,5 +9,5 @@ import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
 export const serviceAccountSortColumns: Readonly<Record<ServiceAccountSortField, SQL>> = {
   name: sql`${directoryServiceAccount.name}`,
   createdAt: sql`date_trunc('milliseconds', ${directoryServiceAccount.createdAt})`,
-  id: sql`${directoryServiceAccount.id}`,
+  id: sql`${directoryServiceAccount.id}::text`,
 };

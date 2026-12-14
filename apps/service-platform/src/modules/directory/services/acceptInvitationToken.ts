@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { hashToken } from "../../../shared/crypto/index.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -28,7 +28,7 @@ export async function acceptInvitationToken(
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
   if (invitation === undefined || !isAcceptable(invitation)) return undefined;
   const user = await insertUser(transaction, {
-    id: createId("usr"),
+    id: createUuidV7(),
     email: invitation.email,
     displayName: input.displayName,
   });

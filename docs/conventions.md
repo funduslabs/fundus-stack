@@ -100,7 +100,6 @@ product's `<slug>-contracts`, never on its apps.
 | Event type              | `<slug>.<resource>.<event>`, `resource` and `event` in snake_case                                          | `access-reviews.campaign.completed`                    |
 | Permission, tenant-wide | `<slug>.<verb>_<noun>`, name in snake_case, declared in the manifest and given through roles (G-0012 §6.6) | `platform.manage_users`, `mcp-gateway.approve_servers` |
 | Permission, per object  | SpiceDB schema fragment, namespaced `<namespace>/<definition>#<permission>`                                | `audit/audit_log#export`                               |
-| ID prefix               | short, lowercase                                                                                           | `evt_…`, `usr_…`, `rev_…`                              |
 
 ## Packages
 
@@ -163,7 +162,7 @@ the OpenAPI document from the route metadata written next to them
 | Media type     | `application/vnd.api+json`                                                                                      |
 | Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                                    |
 | Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                                  |
-| IDs            | `createId` with a prefix (`usr_…`); never sequences                                                             |
+| IDs            | `createUuidV7` (UUIDv7); never sequences. Declared resources (products, permissions) use their name             |
 | Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next`      |
 | Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                              |
 | Sorting        | `sort=name,-createdAt` on declared fields                                                                       |

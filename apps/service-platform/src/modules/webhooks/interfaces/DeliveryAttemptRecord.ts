@@ -2,7 +2,7 @@
  * The outcome of one delivery attempt as stored.
  */
 export interface DeliveryAttemptRecord {
-  /** Id of the delivery, `whd_…` (tenant subscription) or `whp_…` (product). */
+  /** Id of the delivery, to a tenant subscription or to a product. */
   readonly deliveryId: string;
   /** Status after the attempt. */
   readonly status: "succeeded" | "failed" | "dead";

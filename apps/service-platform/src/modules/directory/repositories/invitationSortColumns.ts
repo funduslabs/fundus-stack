@@ -9,5 +9,5 @@ import { directoryInvitation } from "../tables/directoryInvitation.ts";
 export const invitationSortColumns: Readonly<Record<InvitationSortField, SQL>> = {
   createdAt: sql`date_trunc('milliseconds', ${directoryInvitation.createdAt})`,
   expiresAt: sql`date_trunc('milliseconds', ${directoryInvitation.expiresAt})`,
-  id: sql`${directoryInvitation.id}`,
+  id: sql`${directoryInvitation.id}::text`,
 };

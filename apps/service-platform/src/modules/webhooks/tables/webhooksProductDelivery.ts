@@ -10,7 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * One event of a tenant to deliver to one webhook subscriber of a product
@@ -26,9 +26,9 @@ export const webhooksProductDelivery = platformSchema
     "webhooks_product_delivery",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the delivery, `whp_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the delivery. */
+      id: uuidColumn("id").notNull(),
       /** Slug of the product. */
       product: text("product").notNull(),
       /** URL of the product's subscriber. */
@@ -36,7 +36,7 @@ export const webhooksProductDelivery = platformSchema
       /** Slug of the service that published the event. */
       producer: text("producer").notNull(),
       /** Id of the event, also the `webhook-id` header. */
-      eventId: text("event_id").notNull(),
+      eventId: uuidColumn("event_id").notNull(),
       /** Type of the event. */
       eventType: text("event_type").notNull(),
       /** The event, posted as the body. */

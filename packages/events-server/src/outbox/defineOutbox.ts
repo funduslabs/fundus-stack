@@ -1,4 +1,4 @@
-import { createId, type EventEnvelope } from "@funduslabs/core";
+import { createUuidV7, type EventEnvelope } from "@funduslabs/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@funduslabs/platform-sdk";
 import type { Outbox } from "./interfaces/Outbox.ts";
 import type { OutboxInput } from "./interfaces/OutboxInput.ts";
@@ -31,7 +31,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
     transaction: OutboxTransaction,
     payload: OutboxPayload<TUpdate, TFilter>,
   ): Promise<string> => {
-    const id = createId("obx");
+    const id = createUuidV7();
     await transaction.execute(insertMessageStatement(table, { tenantId: transaction.tenantId, id, payload }));
     return id;
   };
@@ -59,7 +59,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
     eventTargets: [...input.eventTargets],
     emitEvent: async (transaction, event) => {
       const created = {
-        id: createId("evt"),
+        id: createUuidV7(),
         type: event.type,
         tenantId: transaction.tenantId,
         occurredAt: new Date().toISOString(),

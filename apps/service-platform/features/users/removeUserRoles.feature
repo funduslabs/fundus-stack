@@ -25,7 +25,7 @@ Feature: Take roles from a user
   Scenario: Roles the user does not hold are ignored
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{adminRole}" }, { "type": "roles", "id": "rol_unknown" } ] }
+      { "data": [ { "type": "roles", "id": "{adminRole}" }, { "type": "roles", "id": "01900000-0002-7756-8e6b-6e6f776e0000" } ] }
       """
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 204

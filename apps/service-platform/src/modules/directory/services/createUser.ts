@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import {
   assertTenantPermission,
   hasTenantPermission,
@@ -59,7 +59,7 @@ export async function createUser(context: RequestContext, input: CreateUserInput
       if (unknown !== -1) return { kind: "unknown_team", index: unknown };
       const user = await insertUser(transaction, {
         ...attributes,
-        id: createId("usr"),
+        id: createUuidV7(),
         email: attributes.email.toLowerCase(),
       });
       if (user === undefined) return { kind: "already_member" };

@@ -52,7 +52,7 @@ defineRouteMeta({
             authorizationCode: {
               value: {
                 grant_type: "authorization_code",
-                client_id: "app_2Lq8aRk0vY",
+                client_id: "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73",
                 code: "c0d3...",
                 redirect_uri: "http://127.0.0.1:33418/callback",
                 code_verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
@@ -60,7 +60,10 @@ defineRouteMeta({
             },
             productCredential: {
               summary: "Product credential (Authorization: Basic base64(mcp-gateway:<secret>))",
-              value: { grant_type: "client_credentials", resource: "urn:fundus:tenant:ten_7Hq2mWc9" },
+              value: {
+                grant_type: "client_credentials",
+                resource: "urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
+              },
             },
           },
         },

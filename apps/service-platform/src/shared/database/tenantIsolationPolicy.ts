@@ -10,7 +10,7 @@ import { type PgPolicy, pgPolicy } from "drizzle-orm/pg-core";
  * to the migration by hand.
  */
 export function tenantIsolationPolicy(): PgPolicy {
-  const sameTenant = sql`tenant_id = current_setting('app.tenant_id', true)`;
+  const sameTenant = sql`tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid`;
   return pgPolicy("tenant_isolation", {
     as: "permissive",
     for: "all",

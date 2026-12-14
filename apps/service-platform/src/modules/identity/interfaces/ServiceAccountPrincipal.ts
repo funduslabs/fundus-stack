@@ -8,7 +8,7 @@ import type { TokenCredential } from "./TokenCredential.ts";
 export interface ServiceAccountPrincipal {
   /** Kind of principal. */
   readonly type: "service_account";
-  /** Id of the service account, `sac_…`. */
+  /** Id of the service account. */
   readonly id: string;
   /** The account's tenant, always the tenant of the host. */
   readonly tenantId: string;

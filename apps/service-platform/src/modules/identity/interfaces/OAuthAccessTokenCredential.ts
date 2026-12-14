@@ -5,7 +5,7 @@
 export interface OAuthAccessTokenCredential {
   /** Kind of credential. */
   readonly type: "oauthAccessToken";
-  /** Id of the access token, `oat_…`. */
+  /** Id of the access token. */
   readonly tokenId: string;
   /** The grant it was issued from. */
   readonly grantId: string;

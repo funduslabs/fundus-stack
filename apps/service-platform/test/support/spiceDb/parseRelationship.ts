@@ -5,11 +5,14 @@ const RELATIONSHIP = /^([\w/]+):([\w-]+)#(\w+)@([\w/]+):([\w*-]+)(?:#(\w+))?$/u;
 
 /**
  * Parses a relationship written like in SpiceDB, e.g.
- * `team:tem_1#member@user:usr_2`.
+ * `team:01900000-0022-7310-8000-000000000000#member@user:01900000-0000-7320-8000-000000000000`.
  */
 export function parseRelationship(text: string): ParsedRelationship {
   const match = RELATIONSHIP.exec(text);
-  if (match === null) throw new Error(`"${text}" is no relationship like team:tem_1#member@user:usr_2.`);
+  if (match === null)
+    throw new Error(
+      `"${text}" is no relationship like team:01900000-0022-7310-8000-000000000000#member@user:01900000-0000-7320-8000-000000000000.`,
+    );
   const [, resourceType, resourceId, relation, subjectType, subjectId, subjectRelation] =
     match as unknown as [string, string, string, string, string, string, string | undefined];
   return {

@@ -1,5 +1,5 @@
 import { primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The products and enterprise extensions enabled for a tenant: one row per
@@ -12,7 +12,7 @@ export const registryEnabledProduct = platformSchema
     "registry_enabled_product",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
       /** Slug of the product. */
       product: text("product").notNull(),
       /** When it was enabled. */

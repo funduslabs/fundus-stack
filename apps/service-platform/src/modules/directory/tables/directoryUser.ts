@@ -1,5 +1,5 @@
 import { boolean, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The users of a tenant.
@@ -9,9 +9,9 @@ export const directoryUser = platformSchema
     "directory_user",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the user, `usr_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the user. */
+      id: uuidColumn("id").notNull(),
       /** Mail address, lower case, unique in the tenant. */
       email: text("email").notNull(),
       /** Name shown in the platform. */

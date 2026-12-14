@@ -22,7 +22,7 @@ Feature: Read a tenant
       """
 
   Scenario: An unknown tenant is not found
-    When "olga" sends GET "/api/platform/v1/tenants/ten_unknown"
+    When "olga" sends GET "/api/platform/v1/tenants/01900000-0001-7756-8e6b-6e6f776e0000"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

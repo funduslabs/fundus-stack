@@ -9,5 +9,5 @@ import { identityToken } from "../tables/identityToken.ts";
 export const tokenSortColumns: Readonly<Record<TokenSortField, SQL>> = {
   createdAt: sql`date_trunc('milliseconds', ${identityToken.createdAt})`,
   lastUsedAt: sql`coalesce(date_trunc('milliseconds', ${identityToken.lastUsedAt}), '-infinity'::timestamptz)`,
-  id: sql`${identityToken.id}`,
+  id: sql`${identityToken.id}::text`,
 };

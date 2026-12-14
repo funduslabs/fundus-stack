@@ -10,7 +10,7 @@ export const clientRegistrationResponseSchema = z.intersection(
     /**
      * The id of the `applications` resource in `/organization/applications`.
      *
-     * @example "app_2Lq8aRk0vY"
+     * @example "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73"
      */
     client_id: z.string(),
     client_id_issued_at: z.int(),

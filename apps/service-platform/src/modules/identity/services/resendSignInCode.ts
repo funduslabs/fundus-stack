@@ -7,7 +7,7 @@ import { assertResendAvailable } from "./assertResendAvailable.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
-import { signInRealmOfId } from "./signInRealmOfId.ts";
+import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
@@ -20,7 +20,7 @@ export async function resendSignInCode(
   input: SignInRequestInput,
 ): Promise<SignInOutcome> {
   const { durations } = context.config;
-  const realm = signInRealmOfId(context, input.signInId);
+  const realm = signInRealmOfHost(context);
   const code = createEmailCode();
   const codeHash = await hashCode(code);
   const signIn = await withRealmTransaction(context, {

@@ -5,8 +5,8 @@ import type { IssuedCredential } from "../interfaces/IssuedCredential.ts";
 import { formEncode } from "./formEncode.ts";
 import { toCredentialError } from "./toCredentialError.ts";
 
-/** A tenant id as the platform creates it (`ten_…`). */
-const TENANT_ID = /^[a-z]{3}_[A-Za-z0-9]+$/u;
+/** A tenant id as the platform creates it. */
+const TENANT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /**
  * Requests a product credential for one tenant with the client credentials

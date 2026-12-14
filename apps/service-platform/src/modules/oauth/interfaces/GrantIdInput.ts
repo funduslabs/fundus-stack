@@ -2,6 +2,6 @@
  * Names one grant.
  */
 export interface GrantIdInput {
-  /** Id of the grant, `grt_…`. */
+  /** Id of the grant. */
   readonly grantId: string;
 }

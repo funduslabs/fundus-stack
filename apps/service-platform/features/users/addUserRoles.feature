@@ -57,7 +57,7 @@ Feature: Give roles to a user
   Scenario: An unknown role is refused
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{adminRole}" }, { "type": "roles", "id": "rol_unknown" } ] }
+      { "data": [ { "type": "roles", "id": "{adminRole}" }, { "type": "roles", "id": "01900000-0002-7756-8e6b-6e6f776e0000" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 422
@@ -88,7 +88,7 @@ Feature: Give roles to a user
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
-    When "alice" sends POST "/api/platform/v1/organization/users/usr_unknown/relationships/roles" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/relationships/roles" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is given

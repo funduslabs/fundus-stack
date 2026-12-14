@@ -98,7 +98,7 @@ Given(
     const tenantId = interpolate(`{${organization}}`, this.values);
     await this.fakePlatform.writeRelationships(
       Array.from({ length: count }, (_notebook, index) => ({
-        resource: { type: "notes/notebook", id: `nbk_bulk${index}` },
+        resource: { type: "notes/notebook", id: `01900000-001e-7627-856c-6b0000000000${index}` },
         relation: "tenant",
         subject: { type: "tenant", id: tenantId },
       })),

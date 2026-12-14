@@ -35,7 +35,7 @@ Feature: Add users or service accounts to a team
   Scenario: Only users of the organization can be added
     Given the request body is:
       """
-      { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "usr_unknown" } ] }
+      { "data": [ { "type": "users", "id": "{bob.id}" }, { "type": "users", "id": "01900000-0000-7756-8e6b-6e6f776e0000" } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 422

@@ -4,7 +4,7 @@ import type { PublicSigningJwk } from "./PublicSigningJwk.ts";
  * A signing key to store.
  */
 export interface NewSigningKey {
-  /** Key id (`key_…`). */
+  /** Key id. */
   readonly id: string;
   /** The public JWK. */
   readonly publicJwk: PublicSigningJwk;

@@ -1,3 +1,4 @@
+import { isUuid } from "@funduslabs/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
@@ -6,9 +7,6 @@ import { issueProductCredential, oauthError, readClientAuthentication } from "..
 import { authenticateApplication } from "./authenticateApplication.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
 import { refreshTokens } from "./refreshTokens.ts";
-
-/** Ids of applications (`client_id`). */
-const APPLICATION_ID = /^app_/u;
 
 /**
  * The token endpoint by `grant_type`: `authorization_code` and
@@ -32,7 +30,8 @@ export async function issueTokens(
       });
     case "client_credentials": {
       const clientId = readClientAuthentication(context, body)?.clientId ?? "";
-      if (APPLICATION_ID.test(clientId)) {
+      // An application's `client_id` is its id, a UUID; a product's is its slug.
+      if (isUuid(clientId)) {
         await authenticateApplication(context, { body, endpoint: "token" });
         throw oauthError("unauthorized_client", "client_credentials is reserved for products.");
       }

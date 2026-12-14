@@ -141,6 +141,13 @@
       "when": 1797257988395,
       "tag": "0019_registry_product_reason",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797266800642,
+      "tag": "0020_uuid_resource_ids",
+      "breakpoints": true
     }
   ]
 }

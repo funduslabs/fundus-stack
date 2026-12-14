@@ -70,11 +70,11 @@ Feature: Remove an authenticator app
 
   Scenario: Without a session nothing is removed
     Given an organization "acme" with the owner "alice"
-    When I send DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/mfa_unknown" to tenant "acme"
+    When I send DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 401
 
   Scenario: Too many requests are limited
     Given an organization "acme" with the owner "alice"
     And "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/mfa_unknown" to tenant "acme"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 429

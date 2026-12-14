@@ -52,7 +52,7 @@ Feature: Create a service account
     Given the request body is:
       """
       { "data": { "type": "service-accounts", "attributes": { "name": "orphan" },
-        "relationships": { "owner": { "data": { "type": "users", "id": "usr_unknown" } } } } }
+        "relationships": { "owner": { "data": { "type": "users", "id": "01900000-0000-7756-8e6b-6e6f776e0000" } } } } }
       """
     When "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     Then the response status is 422

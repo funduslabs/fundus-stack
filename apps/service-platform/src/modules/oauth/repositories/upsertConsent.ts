@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { Consent } from "../interfaces/Consent.ts";
@@ -14,7 +14,7 @@ export async function upsertConsent(transaction: TenantTransaction, input: Conse
     .insert(oauthConsent)
     .values({
       tenantId: transaction.tenantId,
-      id: createId("con"),
+      id: createUuidV7(),
       userId: input.userId,
       applicationId: input.applicationId,
       product: input.product,

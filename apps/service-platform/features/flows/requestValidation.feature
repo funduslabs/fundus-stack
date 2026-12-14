@@ -52,9 +52,9 @@ Feature: Request validation
   Scenario: An update without If-Match needs a precondition
     Given the request body is:
       """
-      { "data": { "type": "users", "id": "usr_abc123", "attributes": {} } }
+      { "data": { "type": "users", "id": "01900000-0000-7616-8263-313233000000", "attributes": {} } }
       """
-    When "alice" sends PATCH "/api/platform/v1/organization/users/usr_abc123" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/organization/users/01900000-0000-7616-8263-313233000000" to tenant "acme"
     Then the response status is 428
     And the response is the error "precondition_required"
     And the error source header is "If-Match"

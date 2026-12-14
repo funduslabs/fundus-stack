@@ -4,6 +4,6 @@
 export interface TeamMemberReference {
   /** `user` or `service_account`. */
   readonly memberType: "user" | "service_account";
-  /** Id of the user (`usr_…`) or service account. */
+  /** Id of the user or service account. */
   readonly memberId: string;
 }

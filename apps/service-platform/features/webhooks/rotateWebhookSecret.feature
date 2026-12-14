@@ -34,7 +34,7 @@ Feature: Rotate the signing secret of a webhook subscription
     And the response has no value "/data/attributes/secret"
 
   Scenario: An unknown subscription is not found
-    When "alice" sends POST "/api/platform/v1/webhook/subscriptions/whs_unknown/rotate-secret" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/webhook/subscriptions/01900000-000f-7756-8e6b-6e6f776e0000/rotate-secret" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

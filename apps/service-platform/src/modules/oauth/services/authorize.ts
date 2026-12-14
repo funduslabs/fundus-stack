@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -97,7 +97,7 @@ export async function authorize(context: RequestContext, request: AuthorizationR
       if (request.prompt === "none") return { kind: "consent_required" };
       const pending = await insertPendingAuthorization(transaction, {
         ...draft,
-        id: createId("azn"),
+        id: createUuidV7(),
         state: request.state ?? null,
         expiresAt: new Date(Date.now() + context.config.durations.authorizationRequest),
       });

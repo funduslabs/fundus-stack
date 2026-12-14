@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createId, type EventEnvelope } from "@funduslabs/core";
+import { createUuidV7, type EventEnvelope } from "@funduslabs/core";
 import {
   createPlatformClient,
   createProductCredentials,
@@ -126,7 +126,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       return { status: 200, body: { data: { type: "principals", id: claims.sub, attributes: claims } } };
     }
     if (route === "POST /notebooks") {
-      const id = createId("nbk");
+      const id = createUuidV7();
       const event = await inTenant(claims.tenantId, async (transaction) => {
         await transaction`
           insert into notes.notes_notebook (tenant_id, id, owner_id) values (${claims.tenantId}, ${id}, ${claims.sub})`;
@@ -271,15 +271,14 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
 }
 
 /**
- * The caller as the actor of an event and as a SpiceDB subject. The token
- * does not say what kind of principal `sub` is, so the sample reads the
- * prefix of the fake platform's ids.
+ * The caller as the actor of an event and as a SpiceDB subject. A service
+ * account calling for itself is its own OAuth client (`client_id` is `sub`).
  */
 function actorOf(claims: PlatformJwtClaims): {
   readonly type: "user" | "service_account";
   readonly id: string;
 } {
-  return { type: claims.sub.startsWith("sac_") ? "service_account" : "user", id: claims.sub };
+  return { type: claims.client_id === claims.sub ? "service_account" : "user", id: claims.sub };
 }
 
 /** Writes an answer: JSON:API, JSON for version and the document, health JSON for health. */

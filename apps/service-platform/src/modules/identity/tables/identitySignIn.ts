@@ -1,5 +1,5 @@
 import { integer, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * Passwordless sign-ins in progress (ADR G-0012 §3.3): one row per started
@@ -12,15 +12,15 @@ export const identitySignIn = platformSchema
     "identity_sign_in",
     {
       /** Tenant of the user, or the operator partition. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the sign-in: `sgn_…` for users, `osn_…` for operators. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the sign-in. */
+      id: uuidColumn("id").notNull(),
       /** `user` or `operator`. */
       principalType: text("principal_type", { enum: ["user", "operator"] }).notNull(),
       /** The address as entered, lower case. */
       email: text("email").notNull(),
-      /** The user (`usr_…`) or operator (`opr_…`) signing in; null when the address cannot sign in. */
-      subjectId: text("subject_id"),
+      /** The user or operator signing in; null when the address cannot sign in. */
+      subjectId: uuidColumn("subject_id"),
       /** `code_sent`, `mfa_required`, `mfa_enrollment_required`, `completed`, `failed` or `expired`. */
       status: text("status", {
         enum: ["code_sent", "mfa_required", "mfa_enrollment_required", "completed", "failed", "expired"],
@@ -38,9 +38,9 @@ export const identitySignIn = platformSchema
       /** Hash of the interaction cookie of the browser that started the sign-in. */
       interactionHash: text("interaction_hash").notNull(),
       /** The authenticator app being enrolled in `mfa_enrollment_required`. */
-      pendingFactorId: text("pending_factor_id"),
+      pendingFactorId: uuidColumn("pending_factor_id"),
       /** The session the completed sign-in created. */
-      sessionId: text("session_id"),
+      sessionId: uuidColumn("session_id"),
       /** When the sign-in started. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the sign-in last changed. */

@@ -1,4 +1,4 @@
-import { createId, type EventEnvelope } from "@funduslabs/core";
+import { createUuidV7, type EventEnvelope } from "@funduslabs/core";
 import type { TransactionSql } from "postgres";
 import type { SampleOutboxEvent } from "./interfaces/SampleOutboxEvent.ts";
 
@@ -11,9 +11,9 @@ export async function enqueueSampleEvent(
   transaction: TransactionSql,
   input: SampleOutboxEvent,
 ): Promise<EventEnvelope<string, Readonly<Record<string, unknown>>>> {
-  const event = { ...input, id: createId("evt"), occurredAt: new Date().toISOString() };
+  const event = { ...input, id: createUuidV7(), occurredAt: new Date().toISOString() };
   await transaction`
     insert into notes.notes_outbox (tenant_id, id, payload)
-    values (${input.tenantId}, ${createId("obx")}, ${transaction.json({ kind: "event", event } as never)})`;
+    values (${input.tenantId}, ${createUuidV7()}, ${transaction.json({ kind: "event", event } as never)})`;
   return event;
 }

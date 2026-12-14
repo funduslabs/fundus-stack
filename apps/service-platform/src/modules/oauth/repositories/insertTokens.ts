@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { IssuedTokens } from "../interfaces/IssuedTokens.ts";
@@ -18,7 +18,7 @@ export async function insertTokens(
   await transaction.database.insert(oauthToken).values([
     {
       tenantId: transaction.tenantId,
-      id: createId("oat"),
+      id: createUuidV7(),
       tokenHash: hashToken(accessToken),
       grantId: input.grantId,
       kind: "access",
@@ -27,7 +27,7 @@ export async function insertTokens(
     },
     {
       tenantId: transaction.tenantId,
-      id: createId("ort"),
+      id: createUuidV7(),
       tokenHash: hashToken(refreshToken),
       grantId: input.grantId,
       kind: "refresh",

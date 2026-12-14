@@ -59,7 +59,7 @@ function user(id: string, attributes: Record<string, unknown> = {}) {
     id,
     attributes: {
       email: `${id}@kestrel.test`,
-      displayName: id === "usr_ada" ? "Ada" : "Bob",
+      displayName: id === "01900000-0000-7616-8461-000000000000" ? "Ada" : "Bob",
       locale: "en",
       status: "active",
       breakGlass: false,
@@ -76,7 +76,7 @@ function user(id: string, attributes: Record<string, unknown> = {}) {
 
 const organization = {
   type: "organizations",
-  id: "ten_1",
+  id: "01900000-0001-7310-8000-000000000000",
   attributes: {
     name: "Kestrel Logistics",
     slug: "kestrel",
@@ -87,12 +87,15 @@ const organization = {
   },
 };
 
-const usersList = { data: [user("usr_ada"), user("usr_bob")], links: {} };
+const usersList = {
+  data: [user("01900000-0000-7616-8461-000000000000"), user("01900000-0000-7626-8f62-000000000000")],
+  links: {},
+};
 const invitationsList = {
   data: [
     {
       type: "invitations",
-      id: "inv_1",
+      id: "01900000-0010-7310-8000-000000000000",
       attributes: {
         email: "carol@kestrel.test",
         status: "pending",
@@ -111,8 +114,8 @@ async function renderPage(input: {
   language?: "en" | "de";
 }) {
   const session: HostSession = {
-    principal: { id: "usr_ada", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Kestrel Logistics" },
+    principal: { id: "01900000-0000-7616-8461-000000000000", type: "user", displayName: "Ada" },
+    tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: input.permissions,
     language: input.language ?? "en",
   };
@@ -141,7 +144,11 @@ async function renderPage(input: {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_ada">
+          <PlatformClientProvider
+            client={client}
+            tenantId="01900000-0001-7310-8000-000000000000"
+            principalId="01900000-0000-7616-8461-000000000000"
+          >
             <RouterProvider router={router} />
           </PlatformClientProvider>
         </QueryClientProvider>
@@ -175,7 +182,7 @@ describe("users", () => {
     });
     expect(await screen.findByRole("link", { name: "Bob" })).toHaveProperty(
       "href",
-      expect.stringContaining("/organization/users/usr_bob"),
+      expect.stringContaining("/organization/users/01900000-0000-7626-8f62-000000000000"),
     );
     expect(screen.getByRole("heading", { level: 1, name: "Users" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Invite user" })).toBeTruthy();
@@ -264,12 +271,15 @@ describe("users", () => {
       answers: {
         [`GET ${API}/users`]: { status: 200, body: usersList },
         [`GET ${API}/invitations`]: { status: 200, body: invitationsList },
-        [`GET ${API}/invitations/inv_1`]: {
+        [`GET ${API}/invitations/01900000-0010-7310-8000-000000000000`]: {
           status: 200,
           body: { data: invitationsList.data[0] },
           etag: '"7"',
         },
-        [`PATCH ${API}/invitations/inv_1`]: { status: 200, body: { data: invitationsList.data[0] } },
+        [`PATCH ${API}/invitations/01900000-0010-7310-8000-000000000000`]: {
+          status: 200,
+          body: { data: invitationsList.data[0] },
+        },
       },
     });
     fireEvent.click(
@@ -281,20 +291,24 @@ describe("users", () => {
     const patch = received.find((request) => request.method === "PATCH");
     expect(patch?.headers.get("if-match")).toBe('"7"');
     expect(patch?.body).toEqual({
-      data: { type: "invitations", id: "inv_1", attributes: { status: "revoked" } },
+      data: {
+        type: "invitations",
+        id: "01900000-0010-7310-8000-000000000000",
+        attributes: { status: "revoked" },
+      },
     });
   });
 });
 
 describe("a user", () => {
-  const bob = { status: 200, body: { data: user("usr_bob") }, etag: '"3"' };
+  const bob = { status: 200, body: { data: user("01900000-0000-7626-8f62-000000000000") }, etag: '"3"' };
   const sessions = {
     status: 200,
     body: {
       data: [
         {
           type: "sessions",
-          id: "ses_1",
+          id: "01900000-0007-7310-8000-000000000000",
           attributes: {
             method: "email_code",
             current: false,
@@ -311,16 +325,22 @@ describe("a user", () => {
 
   it("shows the profile and credentials, and deactivates with If-Match", async () => {
     const { received } = await renderPage({
-      path: "/organization/users/usr_bob",
+      path: "/organization/users/01900000-0000-7626-8f62-000000000000",
       permissions: ADMIN,
       answers: {
-        [`GET ${API}/users/usr_bob`]: bob,
-        [`GET ${API}/users/usr_bob/mfa`]: { status: 200, body: { data: [], links: {} } },
-        [`GET ${API}/users/usr_bob/sessions`]: sessions,
-        [`GET ${API}/users/usr_bob/tokens`]: { status: 200, body: { data: [], links: {} } },
-        [`PATCH ${API}/users/usr_bob`]: {
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000`]: bob,
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/mfa`]: {
           status: 200,
-          body: { data: user("usr_bob", { status: "deactivated" }) },
+          body: { data: [], links: {} },
+        },
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/sessions`]: sessions,
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/tokens`]: {
+          status: 200,
+          body: { data: [], links: {} },
+        },
+        [`PATCH ${API}/users/01900000-0000-7626-8f62-000000000000`]: {
+          status: 200,
+          body: { data: user("01900000-0000-7626-8f62-000000000000", { status: "deactivated" }) },
           etag: '"4"',
         },
       },
@@ -336,17 +356,21 @@ describe("a user", () => {
     const patch = received.find((request) => request.method === "PATCH");
     expect(patch?.headers.get("if-match")).toBe('"3"');
     expect(patch?.body).toEqual({
-      data: { type: "users", id: "usr_bob", attributes: { status: "deactivated" } },
+      data: {
+        type: "users",
+        id: "01900000-0000-7626-8f62-000000000000",
+        attributes: { status: "deactivated" },
+      },
     });
   });
 
   it("deletes a user and goes back to the list", async () => {
     const { received, router } = await renderPage({
-      path: "/organization/users/usr_bob",
+      path: "/organization/users/01900000-0000-7626-8f62-000000000000",
       permissions: ADMIN,
       answers: {
-        [`GET ${API}/users/usr_bob`]: bob,
-        [`DELETE ${API}/users/usr_bob`]: { status: 204 },
+        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000`]: bob,
+        [`DELETE ${API}/users/01900000-0000-7626-8f62-000000000000`]: { status: 204 },
         [`GET ${API}/users`]: { status: 200, body: usersList },
         [`GET ${API}/invitations`]: { status: 200, body: invitationsList },
       },
@@ -360,9 +384,9 @@ describe("a user", () => {
 
   it("is read-only for a member and leaves out what the platform does not show", async () => {
     await renderPage({
-      path: "/organization/users/usr_bob",
+      path: "/organization/users/01900000-0000-7626-8f62-000000000000",
       permissions: ["platform.view_directory"],
-      answers: { [`GET ${API}/users/usr_bob`]: bob },
+      answers: { [`GET ${API}/users/01900000-0000-7626-8f62-000000000000`]: bob },
     });
     expect(await screen.findByRole("heading", { level: 1, name: "Bob" })).toBeTruthy();
     await waitFor(() => expect(screen.queryByText("Loading…")).toBeNull());
@@ -374,16 +398,25 @@ describe("a user", () => {
 
   it("requests nothing for an id that is not a user id", async () => {
     const { received } = await renderPage({
-      path: "/organization/users/usr_bob%2F..%2Fusr_ada",
+      path: "/organization/users/01900000-0000-7626-8f62-000000000000%2F..%2Fusr_ada",
       permissions: ADMIN,
-      answers: { [`GET ${API}/users/usr_ada`]: { status: 200, body: { data: user("usr_ada") } } },
+      answers: {
+        [`GET ${API}/users/01900000-0000-7616-8461-000000000000`]: {
+          status: 200,
+          body: { data: user("01900000-0000-7616-8461-000000000000") },
+        },
+      },
     });
     expect(await screen.findByRole("heading", { level: 1, name: "User not found" })).toBeTruthy();
     expect(received.some((request) => request.path.startsWith(`${API}/users/`))).toBe(false);
   });
 
   it("is not found when the platform does not show it", async () => {
-    await renderPage({ path: "/organization/users/usr_x", permissions: ADMIN, answers: {} });
+    await renderPage({
+      path: "/organization/users/01900000-0000-7780-8000-000000000000",
+      permissions: ADMIN,
+      answers: {},
+    });
     expect(await screen.findByRole("heading", { level: 1, name: "User not found" })).toBeTruthy();
   });
 });
@@ -410,13 +443,16 @@ describe("pages of a collection", () => {
         [`GET ${API}/users`]: { status: 200, body: usersList },
         [`GET ${API}/invitations`]: (request) =>
           request.path.includes("page%5Bafter%5D=c1")
-            ? page("inv_2", `${API}/users?page[after]=c2`)
-            : page("inv_1", `${API}/invitations?page[after]=c1&filter[status]=accepted`),
+            ? page("01900000-0010-7320-8000-000000000000", `${API}/users?page[after]=c2`)
+            : page(
+                "01900000-0010-7310-8000-000000000000",
+                `${API}/invitations?page[after]=c1&filter[status]=accepted`,
+              ),
       },
     });
     fireEvent.click(await screen.findByRole("button", { name: "Show more invitations" }));
-    expect(await screen.findByText("inv_2@kestrel.test")).toBeTruthy();
-    expect(screen.getByText("inv_1@kestrel.test")).toBeTruthy();
+    expect(await screen.findByText("01900000-0010-7320-8000-000000000000@kestrel.test")).toBeTruthy();
+    expect(screen.getByText("01900000-0010-7310-8000-000000000000@kestrel.test")).toBeTruthy();
     const second = received.find((request) => request.path.includes("page%5Bafter%5D=c1"));
     // The filter and sort of the first request, not those of the link.
     expect(second?.path).toContain("filter%5Bstatus%5D=pending");
@@ -448,7 +484,7 @@ describe("organization settings", () => {
     expect(patch?.body).toEqual({
       data: {
         type: "organizations",
-        id: "ten_1",
+        id: "01900000-0001-7310-8000-000000000000",
         attributes: {
           name: "Kestrel Freight",
           defaultLocale: "de",

@@ -24,7 +24,7 @@ Feature: The proxy to products
   Scenario: A caller with the use permission reaches the product with a JWT
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
     And the request header "traceparent" is "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
-    And the request header "X-Request-Id" is "req_proxy{scenario}"
+    And the request header "X-Request-Id" is "01900000-0021-7707-826f-7879{scenario}"
     When "bob" sends GET "/api/notes/notebooks?limit=5" to tenant "acme"
     Then the response status is 200
     And the response header "x-stub-product" is "notes"
@@ -40,7 +40,7 @@ Feature: The proxy to products
     And the platform JWT claim "tenantId" is "{acme.id}"
     And the platform JWT claim "iss" is "http://{acme.host}/"
     And the platform JWT expires 60 seconds after it was issued
-    And the stub product request header "x-request-id" is "req_proxy{scenario}"
+    And the stub product request header "x-request-id" is "01900000-0021-7707-826f-7879{scenario}"
     And the stub product request header "traceparent" starts with "00-0af7651916cd43dd8448eb211c80319c-"
     And the stub product request has no header "cookie"
 

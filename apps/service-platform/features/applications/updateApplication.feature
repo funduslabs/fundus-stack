@@ -82,7 +82,7 @@ Feature: Block or unblock an application
     Given the request header "If-Match" is "*"
     And the request body is:
       """
-      { "data": { "type": "applications", "id": "app_other", "attributes": { "status": "blocked" } } }
+      { "data": { "type": "applications", "id": "01900000-0011-76f7-8468-657200000000", "attributes": { "status": "blocked" } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 422

@@ -1,5 +1,5 @@
 import { createWebhookSecret } from "@funduslabs/events-server";
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { encryptSecret } from "@funduslabs/secrets";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
@@ -34,7 +34,7 @@ export async function createWebhookSubscription(
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
-      const id = createId("whs");
+      const id = createUuidV7();
       const created = await insertWebhookSubscription(transaction, {
         id,
         url: input.url,

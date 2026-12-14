@@ -1,5 +1,5 @@
+import { createUuidV7 } from "@funduslabs/core";
 import { useDatabase, waitUntil } from "@funduslabs/testing";
-import { randomBytes } from "node:crypto";
 import { applicationUrl } from "../database/applicationUrl.ts";
 import { insertOutboxRelationship } from "../database/insertOutboxRelationship.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
@@ -36,7 +36,7 @@ export async function setProductEnablement(
   await insertOutboxRelationship({
     url,
     tenantId,
-    id: `obx_${randomBytes(8).toString("hex")}`,
+    id: createUuidV7(),
     relationship,
     operation: enabled ? "touch" : "delete",
   });

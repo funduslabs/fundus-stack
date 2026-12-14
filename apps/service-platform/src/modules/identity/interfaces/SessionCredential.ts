@@ -5,7 +5,7 @@
 export interface SessionCredential {
   /** Kind of credential. */
   readonly type: "session";
-  /** Id of the session (`ses_…` or `oss_…`). */
+  /** Id of the session. */
   readonly sessionId: string;
   /** Last time a factor was proven in the session. */
   readonly authenticatedAt: Date;

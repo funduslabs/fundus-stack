@@ -1,6 +1,6 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import type { ExchangeWorld } from "../../interfaces/ExchangeWorld.ts";
 import { queryAsTenant } from "../../postgres/queryAsTenant.ts";
 import { useDatabase } from "../../postgres/useDatabase.ts";
@@ -125,7 +125,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
       const database = databaseOf(this);
       const tables = (await tenantTablesOf(database)).map((table) => table.name);
       const counts = await queryAsTenant(
-        { url: database.applicationUrl, tenantId: createId("tnt") },
+        { url: database.applicationUrl, tenantId: createUuidV7() },
         (transaction) => countVisibleRows(transaction, database.schema, tables),
       );
       const seen = [...counts]

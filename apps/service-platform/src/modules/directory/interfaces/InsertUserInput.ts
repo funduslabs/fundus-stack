@@ -2,7 +2,7 @@
  * A new user.
  */
 export interface InsertUserInput {
-  /** Id, `usr_…`. */
+  /** Id. */
   readonly id: string;
   /** Mail address, lower case. */
   readonly email: string;

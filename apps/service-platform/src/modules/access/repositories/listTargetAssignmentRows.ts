@@ -4,7 +4,7 @@ import type { Assignment } from "../interfaces/Assignment.ts";
 import type { TargetAssignmentListQuery } from "../interfaces/TargetAssignmentListQuery.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
-/** The order of assignees: by kind and id, written `user:usr_…`, the cursor value. */
+/** The order of assignees: by kind and id, written `user:<id>`, the cursor value. */
 const SUBJECT_KEY: SQL = sql`${accessAssignment.subjectType} || ':' || ${accessAssignment.subjectId}`;
 
 /**

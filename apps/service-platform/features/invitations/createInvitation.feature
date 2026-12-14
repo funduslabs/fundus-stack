@@ -64,7 +64,7 @@ Feature: Invite someone by email
   Scenario: An unknown team is refused
     Given the request body is:
       """
-      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "teams": { "data": [ { "type": "teams", "id": "tea_unknown" } ] } } } }
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "teams": { "data": [ { "type": "teams", "id": "01900000-0003-7756-8e6b-6e6f776e0000" } ] } } } }
       """
     When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 422
@@ -75,7 +75,7 @@ Feature: Invite someone by email
   Scenario: An unknown role is refused
     Given the request body is:
       """
-      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "rol_unknown" } ] } } } }
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" }, "relationships": { "roles": { "data": [ { "type": "roles", "id": "01900000-0002-7756-8e6b-6e6f776e0000" } ] } } } }
       """
     When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 422

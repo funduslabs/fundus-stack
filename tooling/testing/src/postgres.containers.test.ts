@@ -110,15 +110,15 @@ describe("queryAsTenant", () => {
           using (tenant_id = current_setting('app.tenant_id', true));
         grant usage on schema wiki to wiki_app;
         grant select on wiki.page to wiki_app;
-        set app.tenant_id = 'ten_a';
-        insert into wiki.page values ('ten_a', 'pag_1');
-        set app.tenant_id = 'ten_b';
-        insert into wiki.page values ('ten_b', 'pag_2');
+        set app.tenant_id = '01900000-0001-7610-8000-000000000000';
+        insert into wiki.page values ('01900000-0001-7610-8000-000000000000', 'pag_1');
+        set app.tenant_id = '01900000-0001-7620-8000-000000000000';
+        insert into wiki.page values ('01900000-0001-7620-8000-000000000000', 'pag_2');
       `);
     });
     const url = postgresUrl({ endpoint, role: product.application });
     const rows = await queryAsTenant(
-      { url, tenantId: "ten_a" },
+      { url, tenantId: "01900000-0001-7610-8000-000000000000" },
       (transaction) => transaction`select id from wiki.page`,
     );
     expect(rows.map((row) => row["id"])).toEqual(["pag_1"]);

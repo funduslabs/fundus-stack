@@ -7,7 +7,7 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 /** The sort expressions of authenticator apps: creation time in milliseconds, then the id. */
 const COLUMNS: Readonly<Record<string, SQL>> = {
   createdAt: sql`date_trunc('milliseconds', ${identityMfaFactor.createdAt})`,
-  id: sql`${identityMfaFactor.id}`,
+  id: sql`${identityMfaFactor.id}::text`,
 };
 
 /**

@@ -40,7 +40,7 @@ Feature: Change relationships in a product's namespace
       """
       { "data": { "type": "relationship-updates", "attributes": { "updates": [
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
-        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "team:tea_none#member" } }
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "team:01900000-0003-76e6-8f6e-650000000000#member" } }
       ] } } }
       """
     When "notes-for-bob" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
@@ -127,7 +127,7 @@ Feature: Change relationships in a product's namespace
     And the product "notes" holds a credential for "globex"
     And the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7670-8000-0000{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "globex"
     And the product "notes" holds a credential for "acme"
@@ -135,8 +135,8 @@ Feature: Change relationships in a product's namespace
     And the request body is:
       """
       { "data": { "type": "relationship-updates", "attributes": { "updates": [
-        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
-        { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "owner", "subject": "user:{bob.id}" } }
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7670-8000-0000{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
+        { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7670-8000-0000{scenario}", "relation": "owner", "subject": "user:{bob.id}" } }
       ] } } }
       """
     When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
@@ -168,19 +168,19 @@ Feature: Change relationships in a product's namespace
   Scenario: A user never writes raw relationships
     Given the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:{alice.id}" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "team:01900000-0003-7310-8000-000000000000", "relation": "member", "subject": "user:{alice.id}" } } ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 403
     And the response content type is "application/vnd.api+json"
     And the response is the error "permission_not_held"
     And the response matches the documented schema
-    And SpiceDB has no relationship "team:tea_1#member@user:{alice.id}"
+    And SpiceDB has no relationship "team:01900000-0003-7310-8000-000000000000#member@user:{alice.id}"
 
   Scenario: A malformed batch is a bad request
     Given the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "upsert", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:{alice.id}" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "upsert", "relationship": { "resource": "team:01900000-0003-7310-8000-000000000000", "relation": "member", "subject": "user:{alice.id}" } } ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 400
@@ -190,7 +190,7 @@ Feature: Change relationships in a product's namespace
   Scenario: Without a credential nothing is written
     Given the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "team:tea_1", "relation": "member", "subject": "user:usr_1" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "team:01900000-0003-7310-8000-000000000000", "relation": "member", "subject": "user:01900000-0000-7310-8000-000000000000" } } ] } } }
       """
     When I send POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 401
@@ -199,7 +199,7 @@ Feature: Change relationships in a product's namespace
     Given "notes" has used up the rate limit
     And the request body is:
       """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_1", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7310-8000-000000000000", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 429

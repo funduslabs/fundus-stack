@@ -17,7 +17,7 @@ Feature: Register an application (Dynamic Client Registration)
     When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
     Then the response status is 201
     And the response header "Cache-Control" is "no-store"
-    And the response value "/client_id" matches "^app_"
+    And the response value "/client_id" matches "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     And the response value "/token_endpoint_auth_method" is "none"
     And the response value "/grant_types" is "[\"authorization_code\",\"refresh_token\"]"
     And the response value "/software_id" is "claude-desktop"

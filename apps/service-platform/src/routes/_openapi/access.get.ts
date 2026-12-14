@@ -246,7 +246,7 @@ defineRouteMeta({
                 required: ["type", "id", "attributes"],
                 properties: {
                   type: { const: "evaluations" },
-                  id: { type: "string" },
+                  id: { type: "string", format: "uuid" },
                   attributes: {
                     type: "object",
                     required: ["results"],
@@ -370,7 +370,10 @@ defineRouteMeta({
               data: {
                 type: "object",
                 required: ["type", "id"],
-                properties: { type: { const: "relationship-updates" }, id: { type: "string" } },
+                properties: {
+                  type: { const: "relationship-updates" },
+                  id: { type: "string", format: "uuid" },
+                },
               },
             },
           },

@@ -4,7 +4,7 @@ import type { EventEnvelope } from "@funduslabs/core";
  * A delivery of one event to one subscription, to schedule.
  */
 export interface NewWebhookDelivery {
-  /** Id, `whd_…`. */
+  /** Id. */
   readonly id: string;
   /** The subscription. */
   readonly subscriptionId: string;

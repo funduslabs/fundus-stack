@@ -4,7 +4,7 @@
 export interface JsonApiResource {
   /** Resource type, plural kebab-case, e.g. `service-accounts`. */
   readonly type: string;
-  /** Prefixed id, e.g. `usr_…`. */
+  /** Id of the resource. */
   readonly id: string;
   /** The resource's attributes, camelCase members. */
   readonly attributes?: Readonly<Record<string, unknown>>;

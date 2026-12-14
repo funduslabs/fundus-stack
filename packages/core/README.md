@@ -15,7 +15,7 @@ runs in Node and the browser.
 - `FundusError`, `isFundusError`, `FundusErrorCode`, `FundusErrorOptions`:
   **deprecated**, the thrown error of code that does not return an `IResult`
   yet
-- `createId(prefix)`, `idPrefix(id)`: prefixed, time-sortable IDs (`evt_01jh...`) and their prefix
+- `createUuidV7(now?)`, `isUuid(text)`: the UUIDv7 id of a resource, and whether a text is written like a UUID
 - `loadConfig(schema)`: validates environment config with zod, fails fast
 - `createLogger()`: structured JSON logging with child loggers (`Logger`,
   `LoggerOptions`, `LogLevel`, `LogFields`, `LogEntry`)

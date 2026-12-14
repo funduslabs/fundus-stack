@@ -11,8 +11,8 @@ export function outboxTableSql(input: OutboxTableInput): string {
   const table = checkedTableName(input.table);
   const name = table.slice(table.lastIndexOf(".") + 1);
   return `create table ${table} (
-  tenant_id text not null,
-  id text not null,
+  tenant_id uuid not null,
+  id uuid not null,
   payload jsonb not null,
   status text not null default 'pending' check (status in ('pending', 'processed', 'dead')),
   attempts integer not null default 0,

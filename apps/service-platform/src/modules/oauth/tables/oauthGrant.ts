@@ -1,5 +1,5 @@
 import { foreignKey, index, jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { oauthApplication } from "./oauthApplication.ts";
 
 /**
@@ -12,13 +12,13 @@ export const oauthGrant = platformSchema
     "oauth_grant",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the grant, `grt_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the grant. */
+      id: uuidColumn("id").notNull(),
       /** The user. */
-      userId: text("user_id").notNull(),
+      userId: uuidColumn("user_id").notNull(),
       /** The application. */
-      applicationId: text("application_id").notNull(),
+      applicationId: uuidColumn("application_id").notNull(),
       /** The `resource` (RFC 8707); null for sign-in only. */
       resource: text("resource"),
       /** Slug of the product of `resource`. */
@@ -30,7 +30,7 @@ export const oauthGrant = platformSchema
       /** Authentication methods (`amr`). */
       amr: jsonb("amr").$type<readonly string[]>().notNull(),
       /** The browser session the user authorized in. */
-      sessionId: text("session_id").notNull(),
+      sessionId: uuidColumn("session_id").notNull(),
       /** When it was granted. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it was revoked. */

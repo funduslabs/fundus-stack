@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -38,7 +38,7 @@ export async function redeliverWebhook(
       });
       if (subscription?.status !== "active") return { kind: "subscription_disabled" };
       const delivery = await insertWebhookDelivery(transaction, {
-        id: createId("whd"),
+        id: createUuidV7(),
         subscriptionId: original.subscriptionId,
         event: original.event,
         redeliveryOf: original.id,

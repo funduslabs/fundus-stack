@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
@@ -24,7 +24,7 @@ export async function createBuiltInRoles(
   for (const [index, definition] of builtInRoleDefinitions.entries()) {
     const row = await insertRole(input.transaction, {
       // One millisecond apart, so the ids keep the definitions' order among rows created at the same time.
-      id: createId("rol", createdAt + index),
+      id: createUuidV7(createdAt + index),
       name: definition.name,
       description: definition.description,
       builtIn: definition.builtIn,

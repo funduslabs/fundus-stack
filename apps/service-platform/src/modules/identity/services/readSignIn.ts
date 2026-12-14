@@ -2,7 +2,7 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
 import { loadSignIn } from "./loadSignIn.ts";
-import { signInRealmOfId } from "./signInRealmOfId.ts";
+import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
@@ -10,7 +10,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
  * login screen can resume after a reload.
  */
 export async function readSignIn(context: RequestContext, input: SignInRequestInput): Promise<SignInOutcome> {
-  const realm = signInRealmOfId(context, input.signInId);
+  const realm = signInRealmOfHost(context);
   const signIn = await withRealmTransaction(context, {
     realm,
     work: (transaction) => loadSignIn(transaction, input),

@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import type { ClientRegistrationRequest } from "../interfaces/ClientRegistrationRequest.ts";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
@@ -56,7 +56,7 @@ export async function registerApplication(
     tenantId: requestTenantOf(context).id,
     work: async (transaction) => {
       const created = await insertApplication(transaction, {
-        id: createId("app"),
+        id: createUuidV7(),
         clientName: request.client_name,
         clientUri: request.client_uri ?? null,
         logoUri: request.logo_uri ?? null,

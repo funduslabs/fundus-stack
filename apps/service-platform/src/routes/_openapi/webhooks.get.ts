@@ -115,7 +115,7 @@ defineRouteMeta({
           WebhookDeliveriesAttributes: {
             type: "object",
             properties: {
-              eventId: { type: "string", readOnly: true },
+              eventId: { type: "string", format: "uuid", readOnly: true },
               eventType: { type: "string", readOnly: true },
               status: {
                 type: "string",

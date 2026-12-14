@@ -1,4 +1,4 @@
-import { createId, ok, type IResult } from "@funduslabs/core";
+import { createUuidV7, ok, type IResult } from "@funduslabs/core";
 import { checkPolicy } from "./checkPolicy.ts";
 import { failure } from "./failure.ts";
 import { isValidDate } from "./isValidDate.ts";
@@ -37,7 +37,7 @@ export function createApprovalRequest(
   return ok({
     kind: "requested",
     request: {
-      id: input.id ?? createId("apr", now.getTime()),
+      id: input.id ?? createUuidV7(now.getTime()),
       tenantId,
       subject: { type: subject.type, id: subject.id },
       requester: actor,

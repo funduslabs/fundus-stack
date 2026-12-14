@@ -6,7 +6,7 @@ import { z } from "zod";
 export const evaluationsDocumentSchema = z.object({
   data: z.object({
     type: z.literal("evaluations"),
-    id: z.string(),
+    id: z.uuid(),
     attributes: z.object({
       /**
        * One per check, in the order of `checks`.

@@ -1,8 +1,8 @@
 import { actorSchema } from "@funduslabs/core";
 import { z } from "zod";
 
-/** A prefixed id (`createId`). */
-const idSchema = z.string().regex(/^[a-z]{3}_[A-Za-z0-9]+$/u);
+/** The id of a resource, a UUID. */
+const idSchema = z.uuid();
 
 /** One entry of an event's `audience` (ADR G-0012 §9.2). */
 const audienceSchema = z.union([

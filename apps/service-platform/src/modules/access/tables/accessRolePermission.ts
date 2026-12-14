@@ -1,5 +1,5 @@
 import { foreignKey, primaryKey, text } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { accessRole } from "./accessRole.ts";
 
 /**
@@ -11,9 +11,9 @@ export const accessRolePermission = platformSchema
     "access_role_permission",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
       /** The role. */
-      roleId: text("role_id").notNull(),
+      roleId: uuidColumn("role_id").notNull(),
       /** Permission id, `<slug>.<name>`. */
       permissionId: text("permission_id").notNull(),
     },

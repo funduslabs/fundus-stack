@@ -4,6 +4,7 @@
  * that tokens are stored hashed. Row-level security and composite keys of
  * every tenant table are checked by the contract features.
  */
+import { createUuidV7 } from "@funduslabs/core";
 import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@funduslabs/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -95,7 +96,7 @@ Then(
       queryAsTenant(
         { url: applicationUrl(this), tenantId: requireTenant(this, writer).id },
         (transaction) =>
-          transaction`insert into platform.outbox_message (tenant_id, id, payload) values (${ownerId}, ${`obx_${this.scenarioId}`}, '{}')`,
+          transaction`insert into platform.outbox_message (tenant_id, id, payload) values (${ownerId}, ${createUuidV7()}, '{}')`,
       ),
       /row-level security/u,
     );

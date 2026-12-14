@@ -11,5 +11,5 @@ export const applicationSortColumns: Readonly<Record<ApplicationSortField, SQL>>
   clientName: sql`${oauthApplication.clientName}`,
   registeredAt: sql`date_trunc('milliseconds', ${oauthApplication.createdAt})`,
   lastUsedAt: sql`coalesce(date_trunc('milliseconds', ${oauthApplication.lastUsedAt}), '-infinity'::timestamptz)`,
-  id: sql`${oauthApplication.id}`,
+  id: sql`${oauthApplication.id}::text`,
 };

@@ -22,7 +22,7 @@ Feature: List the permissions given to a team
     And the response matches the documented schema
 
   Scenario: An unknown team is not found
-    When "alice" sends GET "/api/platform/v1/organization/teams/tea_unknown/relationships/permissions" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f776e0000/relationships/permissions" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is listed

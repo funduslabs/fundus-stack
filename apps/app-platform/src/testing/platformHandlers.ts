@@ -246,7 +246,7 @@ function signIn(status: string, meta?: Record<string, unknown>) {
   return document({
     data: {
       type: "sign-ins",
-      id: "sgn_story",
+      id: "01900000-0005-7737-846f-727900000000",
       attributes: {
         email: "ada@kestrel.example",
         principalType: "user",
@@ -326,7 +326,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.get(`${API}/auth/sessions/current`, () =>
       signedIn
         ? document({
-            data: credentials[persona.userId]?.sessions[0] ?? fixtures.credentials["usr_ada"]?.sessions[0],
+            data:
+              credentials[persona.userId]?.sessions[0] ??
+              fixtures.credentials["01900000-0000-7616-8461-000000000000"]?.sessions[0],
           })
         : refuse(401, "unauthenticated", "Sign in first."),
     ),
@@ -487,7 +489,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       const accountTokens = (tokens[account.id] ??= []);
       const token: Resource = {
         type: "api-tokens",
-        id: `tok_new${accountTokens.length + 1}`,
+        id: `01900000-001d-76e6-8577-000000000000${accountTokens.length + 1}`,
         attributes: {
           name: attributes?.name,
           expiresAt: attributes?.expiresAt ?? null,

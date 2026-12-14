@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -41,7 +41,7 @@ export async function createServiceAccount(
       const expiresAt = expiryOf(attributes.expiresAt);
       if (expiresAt === "passed") return { kind: "expiry_passed" };
       const serviceAccount = await insertServiceAccount(transaction, {
-        id: createId("sac"),
+        id: createUuidV7(),
         name: attributes.name,
         description: attributes.description ?? "",
         status: attributes.status ?? "active",

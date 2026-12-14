@@ -9,7 +9,7 @@ import type { TokenCredential } from "./TokenCredential.ts";
 export interface UserPrincipal {
   /** Kind of principal. */
   readonly type: "user";
-  /** Id of the user, `usr_…`. */
+  /** Id of the user. */
   readonly id: string;
   /** The user's tenant, always the tenant of the host. */
   readonly tenantId: string;

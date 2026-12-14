@@ -9,5 +9,5 @@ import { accessRole } from "../tables/accessRole.ts";
 export const roleSortColumns: Readonly<Record<RoleSortField, SQL>> = {
   name: sql`${accessRole.name}`,
   createdAt: sql`date_trunc('milliseconds', ${accessRole.createdAt})`,
-  id: sql`${accessRole.id}`,
+  id: sql`${accessRole.id}::text`,
 };

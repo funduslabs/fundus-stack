@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createResourceDocument, type OperationResult } from "@funduslabs/server";
 import { evaluatePermissions } from "../services/evaluatePermissions.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -22,7 +22,7 @@ export async function evaluateHandler(
     document: createResourceDocument({
       resource: {
         type: "evaluations",
-        id: createId("evl"),
+        id: createUuidV7(),
         attributes: { results: allowed.map((value) => ({ allowed: value })) },
       },
     }),

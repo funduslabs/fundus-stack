@@ -165,9 +165,9 @@ Feature: Update a user, deactivate or reactivate
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "users", "id": "usr_unknown{scenario}", "attributes": { "displayName": "Nobody" } } }
+      { "data": { "type": "users", "id": "01900000-0000-7756-8e6b-6e6f{scenario}", "attributes": { "displayName": "Nobody" } } }
       """
-    When "alice" sends PATCH "/api/platform/v1/organization/users/usr_unknown{scenario}" to tenant "acme"
+    When "alice" sends PATCH "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f{scenario}" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 

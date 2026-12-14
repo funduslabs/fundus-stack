@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { checkReidentificationApproval } from "./checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
@@ -74,7 +74,7 @@ export async function reidentifyPseudonym(
     );
   }
   const event = {
-    id: createId("evt"),
+    id: createUuidV7(),
     type: `${context.slug}.pseudonym.reidentified`,
     tenantId,
     actor: { type: requester.type, id: requester.id },

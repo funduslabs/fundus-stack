@@ -10,7 +10,7 @@ export function messageStatusesStatement(
   ids: readonly string[],
 ): OutboxStatement {
   return {
-    text: `select id, status from ${table} where tenant_id = $1 and id = any(string_to_array($2, ','))`,
+    text: `select id, status from ${table} where tenant_id = $1 and id = any(string_to_array($2, ',')::uuid[])`,
     values: [tenantId, ids.join(",")],
   };
 }

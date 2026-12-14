@@ -345,8 +345,8 @@ defineRouteMeta({
               grant_type: { const: "client_credentials" },
               resource: {
                 type: "string",
-                pattern: "^urn:fundus:tenant:[a-z]{3}_[A-Za-z0-9]+$",
-                examples: ["urn:fundus:tenant:ten_7Hq2mWc9"],
+                pattern: "^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                examples: ["urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"],
               },
               client_id: {
                 type: "string",
@@ -421,7 +421,7 @@ defineRouteMeta({
               },
               aud: { const: "platform" },
               sub: { type: "string", pattern: "^product:[a-z0-9-]+$", examples: ["product:mcp-gateway"] },
-              tenantId: { type: "string", examples: ["ten_7Hq2mWc9"] },
+              tenantId: { type: "string", examples: ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"] },
               client_id: {
                 type: "string",
                 description: "The product slug (RFC 9068).",
@@ -436,9 +436,9 @@ defineRouteMeta({
                 iss: "https://acme.example.com/",
                 aud: "platform",
                 sub: "product:mcp-gateway",
-                tenantId: "ten_7Hq2mWc9",
+                tenantId: "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
                 client_id: "mcp-gateway",
-                jti: "jti_9fK2pQ",
+                jti: "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",
                 iat: 1796112000,
                 exp: 1796112060,
               },
@@ -451,7 +451,7 @@ defineRouteMeta({
             required: ["iss", "sub", "aud", "exp", "iat", "auth_time", "tenantId"],
             properties: {
               iss: { type: "string", examples: ["https://acme.example.com/"] },
-              sub: { type: "string", examples: ["usr_4Tg8sLp1"] },
+              sub: { type: "string", examples: ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d72"] },
               aud: { type: "string", description: "The `client_id` of the application." },
               azp: { type: "string" },
               exp: { type: "integer" },
@@ -558,7 +558,7 @@ defineRouteMeta({
                   client_id: {
                     type: "string",
                     description: "The id of the `applications` resource in `/organization/applications`.",
-                    examples: ["app_2Lq8aRk0vY"],
+                    examples: ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73"],
                   },
                   client_id_issued_at: { type: "integer" },
                   client_secret: {

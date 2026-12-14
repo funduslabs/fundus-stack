@@ -8,7 +8,7 @@ export const webhookDeliveriesAttributesSchema = z.object({
   /**
    * Read-only: set by the server, ignored in requests.
    */
-  eventId: z.string().optional(),
+  eventId: z.uuid().optional(),
   /**
    * Read-only: set by the server, ignored in requests.
    */

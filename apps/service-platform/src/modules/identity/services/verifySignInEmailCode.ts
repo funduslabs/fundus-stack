@@ -9,7 +9,7 @@ import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
-import { signInRealmOfId } from "./signInRealmOfId.ts";
+import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -26,7 +26,7 @@ export async function verifySignInEmailCode(
   context: RequestContext,
   input: VerifyEmailCodeInput,
 ): Promise<SignInOutcome> {
-  const realm = signInRealmOfId(context, input.signInId);
+  const realm = signInRealmOfHost(context);
   const result = await withRealmTransaction(context, {
     realm,
     work: async (transaction): Promise<VerificationResult> => {

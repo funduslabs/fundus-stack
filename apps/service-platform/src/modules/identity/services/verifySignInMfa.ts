@@ -13,7 +13,7 @@ import { completeSignIn } from "./completeSignIn.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
-import { signInRealmOfId } from "./signInRealmOfId.ts";
+import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -28,7 +28,7 @@ export async function verifySignInMfa(
   context: RequestContext,
   input: VerifyMfaInput,
 ): Promise<SignInOutcome> {
-  const realm = signInRealmOfId(context, input.signInId);
+  const realm = signInRealmOfHost(context);
   const keyRing = await mfaKeyRingOf(context, realm);
   const result = await withRealmTransaction(context, {
     realm,

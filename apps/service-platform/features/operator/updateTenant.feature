@@ -80,7 +80,7 @@ Feature: Rename, suspend or reactivate a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "tenants", "id": "ten_other", "attributes": { "name": "Other" } } }
+      { "data": { "type": "tenants", "id": "01900000-0001-76f7-8468-657200000000", "attributes": { "name": "Other" } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
     Then the response status is 422
@@ -90,9 +90,9 @@ Feature: Rename, suspend or reactivate a tenant
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "tenants", "id": "ten_unknown", "attributes": { "name": "Nobody" } } }
+      { "data": { "type": "tenants", "id": "01900000-0001-7756-8e6b-6e6f776e0000", "attributes": { "name": "Nobody" } } }
       """
-    When "olga" sends PATCH "/api/platform/v1/tenants/ten_unknown"
+    When "olga" sends PATCH "/api/platform/v1/tenants/01900000-0001-7756-8e6b-6e6f776e0000"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

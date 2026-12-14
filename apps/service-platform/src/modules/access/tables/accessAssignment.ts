@@ -1,5 +1,5 @@
 import { boolean, index, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * Direct assignments of roles and permissions to users, teams and service
@@ -12,15 +12,15 @@ export const accessAssignment = platformSchema
     "access_assignment",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
       /** `role` or `permission`. */
       kind: text("kind", { enum: ["role", "permission"] }).notNull(),
-      /** Id of the role (`rol_…`) or the permission (`platform.manage_users`). */
+      /** Id of the role or the permission (`platform.manage_users`). */
       targetId: text("target_id").notNull(),
       /** `user`, `team` or `service_account`. */
       subjectType: text("subject_type", { enum: ["user", "team", "service_account"] }).notNull(),
       /** Id of the user, team or service account. */
-      subjectId: text("subject_id").notNull(),
+      subjectId: uuidColumn("subject_id").notNull(),
       /** Teams only: whether the assignment also reaches the members of every subteam. */
       includeSubteams: boolean("include_subteams").notNull().default(false),
       /** When the assignment was made or last changed. */

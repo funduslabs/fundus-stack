@@ -1,5 +1,5 @@
 import type { SignInRealm } from "../interfaces/SignInRealm.ts";
-import { operatorPartition } from "./operatorPartition.ts";
+import { operatorPartition } from "../../../shared/operatorPartition.ts";
 
 /**
  * The `tenant_id` the rows of a realm are stored under.

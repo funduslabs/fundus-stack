@@ -25,7 +25,7 @@ Feature: Get an invitation
     And the response matches the documented schema
 
   Scenario: An unknown invitation is not found
-    When "alice" sends GET "/api/platform/v1/organization/invitations/inv_unknown{scenario}" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/invitations/01900000-0010-7756-8e6b-6e6f{scenario}" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a session nothing is read

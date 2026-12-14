@@ -4,8 +4,8 @@ import type { HostProduct, HostSession } from "./bootstrap/interfaces.ts";
 import { watchAccess } from "./bootstrap/watchAccess.ts";
 
 const session: HostSession = {
-  principal: { id: "usr_1", type: "user", displayName: "Ada" },
-  tenant: { id: "ten_1", name: "Kestrel Logistics" },
+  principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+  tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
   permissions: ["notes.use"],
   language: "en",
 };
@@ -29,14 +29,16 @@ function platform(state: { permissions: string[]; products: HostProduct[]; error
     if (path.startsWith("/api/platform/v1/auth/me")) {
       return Response.json({
         data: {
-          id: "usr_1",
+          id: "01900000-0000-7310-8000-000000000000",
           attributes: { displayName: "Ada", locale: "en" },
           relationships: { effectivePermissions: { data: state.permissions.map((id) => ({ id })) } },
         },
       });
     }
     if (path === "/api/platform/v1/organization") {
-      return Response.json({ data: { id: "ten_1", attributes: { name: "Kestrel Logistics" } } });
+      return Response.json({
+        data: { id: "01900000-0001-7310-8000-000000000000", attributes: { name: "Kestrel Logistics" } },
+      });
     }
     return Response.json({
       data: state.products.map((product) => ({

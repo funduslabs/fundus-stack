@@ -2,6 +2,6 @@
  * Names one user of the tenant.
  */
 export interface UserIdInput {
-  /** The user, `usr_…`. */
+  /** The user. */
   readonly userId: string;
 }

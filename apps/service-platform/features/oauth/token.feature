@@ -100,7 +100,7 @@ Feature: Tokens from the token endpoint
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """
-      grant_type=client_credentials&resource=urn:fundus:tenant:ten_unknown
+      grant_type=client_credentials&resource=urn:fundus:tenant:01900000-0001-7756-8e6b-6e6f776e0000
       """
     When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response status is 400
@@ -516,8 +516,8 @@ Feature: Tokens from the token endpoint
       | expired               | lifetime | -120                 |
       | valid for too long    | lifetime | 3600                 |
       | wrongly addressed     | audience | https://example.com/ |
-      | another issuer        | issuer   | app_someone          |
-      | another subject       | subject  | app_someone          |
+      | another issuer        | issuer   | 01900000-0011-7736-8f6d-656f6e650000          |
+      | another subject       | subject  | 01900000-0011-7736-8f6d-656f6e650000          |
       | signed with other key | key      | other                |
 
   Scenario: A replayed assertion is refused by every replica

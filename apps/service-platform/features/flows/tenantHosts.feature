@@ -35,7 +35,7 @@ Feature: Tenant hosts
 
   Scenario: A host outside the installation is not found
     Given the request header "Host" is "example.org"
-    When I send GET "/api/platform/v1/auth/sign-ins/sgn_abc123"
+    When I send GET "/api/platform/v1/auth/sign-ins/01900000-0005-7616-8263-313233000000"
     Then the response status is 404
     And the response is the error "not_found"
 

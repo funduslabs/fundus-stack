@@ -2,7 +2,7 @@
  * A webhook subscription to create.
  */
 export interface NewWebhookSubscription {
-  /** Id, `whs_…`. */
+  /** Id. */
   readonly id: string;
   /** Endpoint URL. */
   readonly url: string;

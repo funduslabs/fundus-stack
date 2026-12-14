@@ -3,8 +3,8 @@
  * scenario, and many outbox messages at once, written the way the
  * service writes them, for the replica scenario.
  */
+import { createUuidV7 } from "@funduslabs/core";
 import { useDatabase } from "@funduslabs/testing";
-import { randomBytes } from "node:crypto";
 import { Given } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
@@ -44,7 +44,7 @@ Given(
       await insertOutboxRelationship({
         url: applicationUrl(this),
         tenantId,
-        id: `obx_${randomBytes(8).toString("hex")}`,
+        id: createUuidV7(),
         relationship: `team:tem_${this.scenarioId}_${index}#member@user:usr_${this.scenarioId}`,
       });
     }

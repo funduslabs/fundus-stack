@@ -39,7 +39,7 @@ Feature: Create a team
   Scenario: An unknown parent is refused
     Given the request body is:
       """
-      { "data": { "type": "teams", "attributes": { "name": "Orphans" }, "relationships": { "parent": { "data": { "type": "teams", "id": "tea_unknown" } } } } }
+      { "data": { "type": "teams", "attributes": { "name": "Orphans" }, "relationships": { "parent": { "data": { "type": "teams", "id": "01900000-0003-7756-8e6b-6e6f776e0000" } } } } }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 422

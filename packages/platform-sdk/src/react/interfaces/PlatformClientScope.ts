@@ -7,7 +7,7 @@ export interface PlatformClientScope {
   /** The tenant of the session. */
   readonly tenantId: string;
   /**
-   * The signed-in principal (`usr_…`). Answers depend on its permissions,
+   * The signed-in principal. Answers depend on its permissions,
    * so cached answers of one principal are never shown to another.
    */
   readonly principalId: string;

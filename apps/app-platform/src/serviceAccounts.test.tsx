@@ -10,6 +10,7 @@ import type { HostSession } from "./bootstrap/interfaces.ts";
 import { HostProvider } from "./host/HostContext.tsx";
 import { createHostI18n } from "./i18n/createHostI18n.ts";
 import { createHostRouter } from "./router/createHostRouter.tsx";
+import { testId } from "./testing/testId.ts";
 
 afterEach(cleanup);
 
@@ -35,7 +36,7 @@ function account(id: string, attributes: Record<string, unknown>) {
     type: "service-accounts",
     id,
     attributes: { description: "", expiresAt: null, createdAt: "2026-11-01T10:00:00Z", ...attributes },
-    relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+    relationships: { owner: { data: { type: "users", id: "01900000-0000-7310-8000-000000000000" } } },
   };
 }
 
@@ -54,8 +55,22 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 function inMemoryPlatform() {
   const received: Received[] = [];
   const accounts = new Map([
-    ["sac_1", account("sac_1", { name: "ci", status: "active", updatedAt: "2026-11-01T10:00:00Z" })],
-    ["sac_2", account("sac_2", { name: "nightly", status: "suspended", updatedAt: "2026-11-01T10:00:00Z" })],
+    [
+      "01900000-0004-7310-8000-000000000000",
+      account("01900000-0004-7310-8000-000000000000", {
+        name: "ci",
+        status: "active",
+        updatedAt: "2026-11-01T10:00:00Z",
+      }),
+    ],
+    [
+      "01900000-0004-7320-8000-000000000000",
+      account("01900000-0004-7320-8000-000000000000", {
+        name: "nightly",
+        status: "suspended",
+        updatedAt: "2026-11-01T10:00:00Z",
+      }),
+    ],
   ]);
   const tokens = new Map<string, { type: string; id: string; attributes: Record<string, unknown> }>();
   const roles = new Set<string>();
@@ -67,7 +82,7 @@ function inMemoryPlatform() {
         data: [
           {
             type: "users",
-            id: "usr_1",
+            id: "01900000-0000-7310-8000-000000000000",
             attributes: { displayName: "Ada", email: "ada@example.com", status: "active" },
           },
         ],
@@ -76,8 +91,16 @@ function inMemoryPlatform() {
     if (path === `${base}/roles`) {
       return json({
         data: [
-          { type: "roles", id: "rol_admin", attributes: { name: "Admin", builtIn: "admin" } },
-          { type: "roles", id: "rol_member", attributes: { name: "Member", builtIn: "member" } },
+          {
+            type: "roles",
+            id: "01900000-0002-7616-846d-696e00000000",
+            attributes: { name: "Admin", builtIn: "admin" },
+          },
+          {
+            type: "roles",
+            id: "01900000-0002-76d6-856d-626572000000",
+            attributes: { name: "Member", builtIn: "member" },
+          },
         ],
       });
     }
@@ -92,15 +115,15 @@ function inMemoryPlatform() {
       return json({ data: [...accounts.values()] });
     if (path === `${base}/service-accounts` && method === "POST") {
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
-      const created = account("sac_3", {
+      const created = account("01900000-0004-7330-8000-000000000000", {
         status: "active",
         updatedAt: "2026-12-01T10:00:00Z",
         ...attributes,
       });
-      accounts.set("sac_3", created);
+      accounts.set("01900000-0004-7330-8000-000000000000", created);
       return json({ data: created }, 201, { etag: `"v${version}"` });
     }
-    const item = /^\/api\/platform\/v1\/organization\/service-accounts\/(sac_\d+)(.*)$/u.exec(path);
+    const item = /^\/api\/platform\/v1\/organization\/service-accounts\/([0-9a-f-]{36})(.*)$/u.exec(path);
     const current = accounts.get(item?.[1] ?? "");
     if (item === null || current === undefined)
       return json({ errors: [{ status: "404", code: "not_found" }] }, 404);
@@ -125,13 +148,13 @@ function inMemoryPlatform() {
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
       const token = {
         type: "api-tokens",
-        id: `tok_${tokens.size + 1}`,
+        id: testId(0x1d, tokens.size + 1),
         attributes: { lastUsedAt: null, expiresAt: null, createdAt: "2026-12-01T10:00:00Z", ...attributes },
       };
       tokens.set(token.id, token);
       return json({ data: token, meta: { secret: "fat_s3cr3t" } }, 201);
     }
-    const token = /^\/tokens\/(tok_\d+)$/u.exec(rest ?? "");
+    const token = /^\/tokens\/([0-9a-f-]{36})$/u.exec(rest ?? "");
     if (token !== null && method === "DELETE") {
       tokens.delete(token[1] ?? "");
       return new Response(null, { status: 204 });
@@ -159,8 +182,8 @@ function inMemoryPlatform() {
 async function renderScreens(input: { path: string; permissions?: string[]; language?: "en" | "de" }) {
   const platform = inMemoryPlatform();
   const session: HostSession = {
-    principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Kestrel Logistics" },
+    principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+    tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: input.permissions ?? ADMIN,
     language: input.language ?? "en",
   };
@@ -188,7 +211,11 @@ async function renderScreens(input: { path: string; permissions?: string[]; lang
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+          <PlatformClientProvider
+            client={client}
+            tenantId="01900000-0001-7310-8000-000000000000"
+            principalId="01900000-0000-7310-8000-000000000000"
+          >
             <TooltipProvider>
               <RouterProvider router={router} />
               <Toaster />
@@ -217,7 +244,7 @@ describe("service account screens", () => {
 
     const table = await screen.findByRole("table", { name: "Service accounts of Kestrel Logistics" });
     expect(within(table).getByRole("link", { name: "ci" }).getAttribute("href")).toBe(
-      "/organization/service-accounts/sac_1",
+      "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
     );
     expect(within(table).getByText("Active")).toBeTruthy();
     expect(within(table).getByText("Suspended")).toBeTruthy();
@@ -239,21 +266,23 @@ describe("service account screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("heading", { level: 1, name: "deploy" })).toBeTruthy();
-    expect(router.state.location.pathname).toBe("/organization/service-accounts/sac_3");
+    expect(router.state.location.pathname).toBe(
+      "/organization/service-accounts/01900000-0004-7330-8000-000000000000",
+    );
     const created = received.find((request) => request.method === "POST");
     expect(created?.headers.get("idempotency-key")).toMatch(/^[0-9a-f-]{36}$/u);
     expect(created?.body).toEqual({
       data: {
         type: "service-accounts",
         attributes: { name: "deploy" },
-        relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+        relationships: { owner: { data: { type: "users", id: "01900000-0000-7310-8000-000000000000" } } },
       },
     });
   });
 
   it("creates a token, shows its secret once and revokes it", async () => {
     const { received, tokens, queryClient } = await renderScreens({
-      path: "/organization/service-accounts/sac_1",
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
     });
 
     fireEvent.click(await screen.findByRole("button", { name: "Create token" }));
@@ -289,13 +318,17 @@ describe("service account screens", () => {
 
     await waitFor(() => expect(tokens.size).toBe(0));
     expect(
-      received.some((request) => request.method === "DELETE" && request.path.endsWith("/tokens/tok_1")),
+      received.some(
+        (request) =>
+          request.method === "DELETE" &&
+          request.path.endsWith("/tokens/01900000-001d-7000-9000-000000000001"),
+      ),
     ).toBe(true);
     expect(await screen.findByText("No tokens")).toBeTruthy();
   });
 
   it("returns focus to the opener, or to Create token once the row is gone", async () => {
-    await renderScreens({ path: "/organization/service-accounts/sac_1" });
+    await renderScreens({ path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000" });
 
     const create = await screen.findByRole("button", { name: "Create token" });
     create.focus();
@@ -315,7 +348,9 @@ describe("service account screens", () => {
   });
 
   it("refuses a date that is not one before anything is sent", async () => {
-    const { received } = await renderScreens({ path: "/organization/service-accounts/sac_1" });
+    const { received } = await renderScreens({
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
+    });
 
     fireEvent.click(await screen.findByRole("button", { name: "Create token" }));
     const form = await openDialog();
@@ -328,7 +363,9 @@ describe("service account screens", () => {
   });
 
   it("suspends the account with the ETag it was read with, and reactivates it", async () => {
-    const { received } = await renderScreens({ path: "/organization/service-accounts/sac_1" });
+    const { received } = await renderScreens({
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
+    });
 
     fireEvent.click(await screen.findByRole("button", { name: "Suspend" }));
     const confirm = await screen.findByRole("alertdialog");
@@ -338,7 +375,11 @@ describe("service account screens", () => {
     const patch = received.find((request) => request.method === "PATCH");
     expect(patch?.headers.get("if-match")).toBe('"v1"');
     expect(patch?.body).toEqual({
-      data: { type: "service-accounts", id: "sac_1", attributes: { status: "suspended" } },
+      data: {
+        type: "service-accounts",
+        id: "01900000-0004-7310-8000-000000000000",
+        attributes: { status: "suspended" },
+      },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Reactivate" }));
@@ -346,7 +387,9 @@ describe("service account screens", () => {
   });
 
   it("deletes the account and returns to the list", async () => {
-    const { router } = await renderScreens({ path: "/organization/service-accounts/sac_2" });
+    const { router } = await renderScreens({
+      path: "/organization/service-accounts/01900000-0004-7320-8000-000000000000",
+    });
 
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     const confirm = await screen.findByRole("alertdialog");
@@ -358,7 +401,9 @@ describe("service account screens", () => {
   });
 
   it("gives the account a role and never offers the member role", async () => {
-    const { received } = await renderScreens({ path: "/organization/service-accounts/sac_1" });
+    const { received } = await renderScreens({
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
+    });
 
     expect(await screen.findByText("No roles given directly.")).toBeTruthy();
     fireEvent.click(screen.getByRole("combobox", { name: "Role to add" }));
@@ -371,12 +416,12 @@ describe("service account screens", () => {
     expect(
       received.find((request) => request.method === "POST" && request.path.endsWith("/relationships/roles"))
         ?.body,
-    ).toEqual({ data: [{ type: "roles", id: "rol_admin" }] });
+    ).toEqual({ data: [{ type: "roles", id: "01900000-0002-7616-846d-696e00000000" }] });
   });
 
   it("hides what needs permissions the user does not hold", async () => {
     await renderScreens({
-      path: "/organization/service-accounts/sac_1",
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
       permissions: ["platform.view_directory"],
     });
 

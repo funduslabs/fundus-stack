@@ -13,5 +13,6 @@ export { keysetCondition } from "./keysetCondition.ts";
 export { platformSchema } from "./tables/platformSchema.ts";
 export { tenantIdSetting } from "./tenantIdSetting.ts";
 export { tenantIsolationPolicy } from "./tenantIsolationPolicy.ts";
+export { uuidColumn } from "./uuidColumn.ts";
 export { withTenantTransaction } from "./withTenantTransaction.ts";
 export { withWebhookWorkerTransaction } from "./withWebhookWorkerTransaction.ts";

@@ -994,7 +994,7 @@
                 "authorizationCode": {
                   "value": {
                     "grant_type": "authorization_code",
-                    "client_id": "app_2Lq8aRk0vY",
+                    "client_id": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73",
                     "code": "c0d3...",
                     "redirect_uri": "http://127.0.0.1:33418/callback",
                     "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
@@ -1004,7 +1004,7 @@
                   "summary": "Product credential (Authorization: Basic base64(mcp-gateway:<secret>))",
                   "value": {
                     "grant_type": "client_credentials",
-                    "resource": "urn:fundus:tenant:ten_7Hq2mWc9"
+                    "resource": "urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"
                   }
                 }
               }
@@ -10589,8 +10589,8 @@
           },
           "resource": {
             "type": "string",
-            "pattern": "^urn:fundus:tenant:[a-z]{3}_[A-Za-z0-9]+$",
-            "examples": ["urn:fundus:tenant:ten_7Hq2mWc9"]
+            "pattern": "^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "examples": ["urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"]
           },
           "client_id": {
             "type": "string",
@@ -10716,7 +10716,7 @@
               "client_id": {
                 "type": "string",
                 "description": "The id of the `applications` resource in `/organization/applications`.",
-                "examples": ["app_2Lq8aRk0vY"]
+                "examples": ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73"]
               },
               "client_id_issued_at": {
                 "type": "integer"
@@ -10849,7 +10849,8 @@
                 "const": "evaluations"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               },
               "attributes": {
                 "type": "object",
@@ -11058,8 +11059,8 @@
       },
       "Id": {
         "type": "string",
-        "description": "Prefixed, globally unique id (createId).",
-        "pattern": "^[a-z]{3}_[A-Za-z0-9]+$"
+        "description": "Globally unique id of a resource (UUIDv7).",
+        "format": "uuid"
       },
       "IdTokenClaims": {
         "type": "object",
@@ -11072,7 +11073,7 @@
           },
           "sub": {
             "type": "string",
-            "examples": ["usr_4Tg8sLp1"]
+            "examples": ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d72"]
           },
           "aud": {
             "type": "string",
@@ -12061,7 +12062,7 @@
           },
           "tenantId": {
             "type": "string",
-            "examples": ["ten_7Hq2mWc9"]
+            "examples": ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"]
           },
           "client_id": {
             "type": "string",
@@ -12084,9 +12085,9 @@
             "iss": "https://acme.example.com/",
             "aud": "platform",
             "sub": "product:mcp-gateway",
-            "tenantId": "ten_7Hq2mWc9",
+            "tenantId": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
             "client_id": "mcp-gateway",
-            "jti": "jti_9fK2pQ",
+            "jti": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",
             "iat": 1796112000,
             "exp": 1796112060
           }
@@ -12539,7 +12540,8 @@
                 "const": "relationship-updates"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               }
             }
           }
@@ -13483,7 +13485,7 @@
           "managedBy": {
             "type": ["string", "null"],
             "description": "`null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this team. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the team.",
-            "examples": [null, "con_8sKd2Lw1"],
+            "examples": [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
             "readOnly": true
           },
           "createdAt": {
@@ -14071,7 +14073,7 @@
           "managedBy": {
             "type": ["string", "null"],
             "description": "`null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this user. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the user.",
-            "examples": [null, "con_8sKd2Lw1"],
+            "examples": [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
             "readOnly": true
           },
           "mfaEnabled": {
@@ -14302,6 +14304,7 @@
         "properties": {
           "eventId": {
             "type": "string",
+            "format": "uuid",
             "readOnly": true
           },
           "eventType": {

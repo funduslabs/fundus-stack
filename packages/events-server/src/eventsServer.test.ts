@@ -36,10 +36,10 @@ describe("Standard Webhooks", () => {
     const secret = createWebhookSecret();
     const timestamp = Math.floor(Date.now() / 1000);
     const body = JSON.stringify({ type: "platform.user.created" });
-    const signature = signWebhook({ secret, id: "evt_1", timestamp, body });
+    const signature = signWebhook({ secret, id: "01900000-000c-7310-8000-000000000000", timestamp, body });
     expect(signature).toMatch(/^v1,/u);
     const headers = {
-      "webhook-id": "evt_1",
+      "webhook-id": "01900000-000c-7310-8000-000000000000",
       "webhook-timestamp": String(timestamp),
       "webhook-signature": signature,
     };
@@ -51,9 +51,14 @@ describe("Standard Webhooks", () => {
   it("refuses a timestamp outside the tolerance", () => {
     const secret = createWebhookSecret();
     const timestamp = Math.floor(Date.now() / 1000) - 600;
-    const signature = signWebhook({ secret, id: "evt_1", timestamp, body: "{}" });
+    const signature = signWebhook({
+      secret,
+      id: "01900000-000c-7310-8000-000000000000",
+      timestamp,
+      body: "{}",
+    });
     const headers = {
-      "webhook-id": "evt_1",
+      "webhook-id": "01900000-000c-7310-8000-000000000000",
       "webhook-timestamp": String(timestamp),
       "webhook-signature": signature,
     };
@@ -90,14 +95,14 @@ describe("postWebhook", () => {
     try {
       const status = await postWebhook({
         url: `http://127.0.0.1:${port}/hook`,
-        headers: { "content-type": "application/json", "webhook-id": "evt_1" },
+        headers: { "content-type": "application/json", "webhook-id": "01900000-000c-7310-8000-000000000000" },
         body: '{"a":1}',
         allowedPrivateAddresses: ["127.0.0.1"],
         timeoutMs: 2000,
       });
       expect(status).toBe(204);
       expect(received[0]?.body).toBe('{"a":1}');
-      expect(received[0]?.headers["webhook-id"]).toBe("evt_1");
+      expect(received[0]?.headers["webhook-id"]).toBe("01900000-000c-7310-8000-000000000000");
     } finally {
       server.close();
     }
@@ -219,9 +224,9 @@ describe("dispatchOutboxMessage", () => {
         },
         logger,
       },
-      { id: "obx_1", attempts: 1 },
+      { id: "01900000-000d-7310-8000-000000000000", attempts: 1 },
     );
-    expect(marked).toEqual(["processed:obx_1"]);
+    expect(marked).toEqual(["processed:01900000-000d-7310-8000-000000000000"]);
   });
 
   it("records a failure and never throws", async () => {
@@ -239,7 +244,7 @@ describe("dispatchOutboxMessage", () => {
         },
         logger,
       },
-      { id: "obx_2", attempts: 3 },
+      { id: "01900000-000d-7320-8000-000000000000", attempts: 3 },
     );
     expect(failures).toEqual(["consumer down"]);
     expect(entries.map((entry) => entry.msg)).toEqual([

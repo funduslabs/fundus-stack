@@ -11,7 +11,7 @@ export interface RequestFields {
   readonly request: Request;
   /** The parsed request URL. */
   readonly url: URL;
-  /** Id of the request, from a valid `X-Request-Id` or newly created (`req_…`). */
+  /** Id of the request, from a valid `X-Request-Id` or newly created (a UUIDv7). */
   readonly requestId: string;
   /** Trace context from `traceparent`. */
   readonly trace: TraceContext;

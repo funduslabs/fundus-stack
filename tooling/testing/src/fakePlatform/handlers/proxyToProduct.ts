@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import { checkPermission, spiceDbPermissionNameOf } from "@funduslabs/authz";
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { isNormalizedPath } from "@funduslabs/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
@@ -92,7 +92,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
   }
   headers["authorization"] = `Bearer ${jwt}`;
   headers["traceparent"] = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
-  headers["x-request-id"] = createId("req");
+  headers["x-request-id"] = createUuidV7();
   headers["x-forwarded-for"] = input.request.socket.remoteAddress ?? "127.0.0.1";
   headers["x-forwarded-host"] = input.request.headers.host ?? "";
   headers["x-forwarded-proto"] = "http";

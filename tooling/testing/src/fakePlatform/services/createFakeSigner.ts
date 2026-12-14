@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify, SignJWT } from "jose";
 import type { FakeSigner } from "../interfaces/FakeSigner.ts";
 
@@ -8,7 +8,7 @@ import type { FakeSigner } from "../interfaces/FakeSigner.ts";
  * JWKS, with its `kid` in every token's header.
  */
 export async function createFakeSigner(issuer: () => string): Promise<FakeSigner> {
-  const keyId = createId("key");
+  const keyId = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);
   const jwks = {
@@ -21,7 +21,7 @@ export async function createFakeSigner(issuer: () => string): Promise<FakeSigner
       const issuedAt = Math.floor(Date.now() / 1000);
       return new SignJWT(input.claims)
         .setProtectedHeader({ alg: "RS256", kid: keyId, typ: input.type })
-        .setJti(createId("jti"))
+        .setJti(createUuidV7())
         .setIssuedAt(issuedAt)
         .setExpirationTime(issuedAt + input.lifetimeSeconds)
         .sign(pair.privateKey);

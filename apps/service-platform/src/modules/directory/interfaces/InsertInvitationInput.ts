@@ -2,7 +2,7 @@
  * A new invitation.
  */
 export interface InsertInvitationInput {
-  /** Id, `inv_…`. */
+  /** Id. */
   readonly id: string;
   /** Invited address, lower case. */
   readonly email: string;

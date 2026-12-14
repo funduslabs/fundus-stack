@@ -78,21 +78,27 @@ export const InviteUser = at({
   heading: "Users",
   dialog: "Invite a user",
 });
-export const User = at({ path: "/organization/users/usr_bob", heading: "Bob" });
+export const User = at({ path: "/organization/users/01900000-0000-7626-8f62-000000000000", heading: "Bob" });
 export const Teams = at({ path: "/organization/teams", heading: "Teams" });
 export const CreateTeam = at({
   path: "/organization/teams?action=create",
   heading: "Teams",
   dialog: "Create a team",
 });
-export const Team = at({ path: "/organization/teams/tea_eng", heading: "Engineering" });
+export const Team = at({
+  path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+  heading: "Engineering",
+});
 export const Roles = at({ path: "/organization/roles", heading: "Roles" });
 export const CreateRole = at({
   path: "/organization/roles?action=create",
   heading: "Roles",
   dialog: "Create a role",
 });
-export const Role = at({ path: "/organization/roles/rol_auditor", heading: "Auditor" });
+export const Role = at({
+  path: "/organization/roles/01900000-0002-7617-8564-69746f720000",
+  heading: "Auditor",
+});
 export const Permissions = at({ path: "/organization/permissions", heading: "Permissions" });
 export const Permission = at({ path: "/organization/permissions/notes.use", heading: "Use Notes" });
 export const ServiceAccounts = at({ path: "/organization/service-accounts", heading: "Service accounts" });
@@ -101,7 +107,10 @@ export const CreateServiceAccount = at({
   heading: "Service accounts",
   dialog: "Create service account",
 });
-export const ServiceAccount = at({ path: "/organization/service-accounts/sac_ci", heading: "ci" });
+export const ServiceAccount = at({
+  path: "/organization/service-accounts/01900000-0004-7636-8900-000000000000",
+  heading: "ci",
+});
 export const OrganizationSettings = at({ path: "/organization/settings", heading: "Organization settings" });
 export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
@@ -122,7 +131,7 @@ export const CreateWebhook = at({
   dialog: "Add webhook",
 });
 export const Webhook = at({
-  path: "/organization/webhooks/whs_siem",
+  path: "/organization/webhooks/01900000-000f-7736-8965-6d0000000000",
   heading: "https://siem.kestrel.example/fundus",
 });
 
@@ -152,7 +161,7 @@ export const SignInInGerman = at(
   signedOut,
 );
 export const Consent = at({
-  path: "/consent?authorization=azn_claude",
+  path: "/consent?authorization=01900000-0016-7636-8c61-756465000000",
   heading: "Allow Claude Desktop to act as you in Notes?",
 });
 export const AcceptInvitation = at(

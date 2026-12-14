@@ -21,7 +21,7 @@ Feature: Get an application
     And the response is the error "not_found"
 
   Scenario: An unknown application
-    When "alice" sends GET "/api/platform/v1/organization/applications/app_unknown" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/applications/01900000-0011-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
 
   Scenario: Without a credential

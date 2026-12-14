@@ -55,7 +55,7 @@ Feature: Update a team
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "teams", "id": "{platform.id}", "attributes": {}, "relationships": { "parent": { "data": { "type": "teams", "id": "tea_unknown" } } } } }
+      { "data": { "type": "teams", "id": "{platform.id}", "attributes": {}, "relationships": { "parent": { "data": { "type": "teams", "id": "01900000-0003-7756-8e6b-6e6f776e0000" } } } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization/teams/{platform.id}" to tenant "acme"
     Then the response status is 422

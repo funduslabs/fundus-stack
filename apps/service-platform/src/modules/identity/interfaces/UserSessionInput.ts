@@ -2,8 +2,8 @@
  * Names one session of the user of the path.
  */
 export interface UserSessionInput {
-  /** Id of the user, `usr_…`. */
+  /** Id of the user. */
   readonly userId: string;
-  /** Id of the session, `ses_…`. */
+  /** Id of the session. */
   readonly sessionId: string;
 }

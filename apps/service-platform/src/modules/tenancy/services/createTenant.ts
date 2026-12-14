@@ -1,4 +1,4 @@
-import { createId, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@funduslabs/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -23,7 +23,7 @@ import { settingsWithDefaults } from "./settingsWithDefaults.ts";
  */
 export async function createTenant(context: RequestContext, input: CreateTenantInput): Promise<Tenant> {
   const host = hostOf(context, input);
-  const tenantId = createId("ten");
+  const tenantId = createUuidV7();
   const creation = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<TenantCreation> => {

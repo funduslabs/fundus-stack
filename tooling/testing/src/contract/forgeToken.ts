@@ -17,10 +17,10 @@ export async function forgeToken(service: ContractService): Promise<string> {
     service.validToken === undefined
       ? {
           iss: "https://forged.invalid/",
-          sub: "usr_contract",
-          tenantId: "tnt_contract",
+          sub: "01900000-0000-7636-8f6e-747261637400",
+          tenantId: "01900000-0020-7636-8f6e-747261637400",
           client_id: "platform",
-          jti: "jti_contract",
+          jti: "01900000-001a-7636-8f6e-747261637400",
           iat: now,
           exp: now + LIFETIME_SECONDS,
         }

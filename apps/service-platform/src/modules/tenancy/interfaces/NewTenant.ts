@@ -4,7 +4,7 @@ import type { TenantSettings } from "./TenantSettings.ts";
  * A tenant to create.
  */
 export interface NewTenant {
-  /** Id, `ten_…`. */
+  /** Id. */
   readonly id: string;
   /** Short name: a DNS label. */
   readonly slug: string;

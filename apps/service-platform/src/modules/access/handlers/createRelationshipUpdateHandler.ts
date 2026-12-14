@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createResourceDocument, type OperationResult } from "@funduslabs/server";
 import { writeProductRelationships } from "../services/writeProductRelationships.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -17,6 +17,6 @@ export async function createRelationshipUpdateHandler(
   return {
     status: 201,
     headers: { "fundus-zedtoken": zedToken },
-    document: createResourceDocument({ resource: { type: "relationship-updates", id: createId("rlu") } }),
+    document: createResourceDocument({ resource: { type: "relationship-updates", id: createUuidV7() } }),
   };
 }

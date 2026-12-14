@@ -1,5 +1,5 @@
 import { foreignKey, index, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 import { identityMfaFactor } from "./identityMfaFactor.ts";
 
 /**
@@ -10,13 +10,13 @@ export const identityRecoveryCode = platformSchema
     "identity_recovery_code",
     {
       /** Tenant of the user, or the operator partition. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the code, `rcv_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the code. */
+      id: uuidColumn("id").notNull(),
       /** The authenticator app the code belongs to. */
-      factorId: text("factor_id").notNull(),
+      factorId: uuidColumn("factor_id").notNull(),
       /** The user or operator, for lookup at sign-in. */
-      subjectId: text("subject_id").notNull(),
+      subjectId: uuidColumn("subject_id").notNull(),
       /** SHA-256 of the normalized code. */
       codeHash: text("code_hash").notNull(),
       /** When the code was spent. */

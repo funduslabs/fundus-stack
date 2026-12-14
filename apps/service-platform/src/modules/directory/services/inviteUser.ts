@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { InvitedUser } from "../interfaces/InvitedUser.ts";
@@ -13,7 +13,7 @@ import { insertInvitation } from "../repositories/insertInvitation.ts";
 export async function inviteUser(context: RequestContext, input: InviteUserInput): Promise<InvitedUser> {
   const token = createOpaqueToken();
   const invitation = await insertInvitation(input.transaction, {
-    id: createId("inv"),
+    id: createUuidV7(),
     email: input.email.toLowerCase(),
     tokenHash: hashToken(token),
     roles: input.roles,

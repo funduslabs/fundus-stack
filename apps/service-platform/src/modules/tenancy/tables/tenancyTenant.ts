@@ -1,4 +1,5 @@
 import { jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { uuidColumn } from "../../../shared/database/index.ts";
 import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
 import type { TenantSettings } from "../interfaces/TenantSettings.ts";
 
@@ -10,8 +11,8 @@ import type { TenantSettings } from "../interfaces/TenantSettings.ts";
 export const tenancyTenant = platformSchema.table(
   "tenancy_tenant",
   {
-    /** Globally unique id (`ten_…`); `tenantId` everywhere else. */
-    id: text("id").primaryKey(),
+    /** Globally unique id; `tenantId` everywhere else. */
+    id: uuidColumn("id").primaryKey(),
     /** Short name of the tenant: a DNS label, unique in the installation. */
     slug: text("slug").notNull(),
     /**

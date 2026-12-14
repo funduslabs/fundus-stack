@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The opaque bearer tokens of a tenant (ADR G-0012 §3): personal access
@@ -12,15 +12,15 @@ export const identityToken = platformSchema
     "identity_token",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the token: `pat_…` (personal access token) or `apt_…` (API token). */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the token. */
+      id: uuidColumn("id").notNull(),
       /** SHA-256 of the token. */
       tokenHash: text("token_hash").notNull(),
       /** `user` or `service_account`: who the token identifies. */
       principalType: text("principal_type", { enum: ["user", "service_account"] }).notNull(),
-      /** The user (`usr_…`) or service account (`sac_…`). */
-      subjectId: text("subject_id").notNull(),
+      /** The user or service account. */
+      subjectId: uuidColumn("subject_id").notNull(),
       /** Name shown in the platform, unique among the subject's tokens that are not revoked. */
       name: text("name").notNull(),
       /** When the token stops working; null for never. */

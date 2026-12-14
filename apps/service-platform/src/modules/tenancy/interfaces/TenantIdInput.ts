@@ -2,6 +2,6 @@
  * Names one tenant.
  */
 export interface TenantIdInput {
-  /** Id of the tenant, `ten_…`. */
+  /** Id of the tenant. */
   readonly tenantId: string;
 }

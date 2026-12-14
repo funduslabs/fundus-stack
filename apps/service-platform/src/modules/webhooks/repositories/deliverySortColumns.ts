@@ -7,5 +7,5 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  */
 export const deliverySortColumns: Readonly<Record<string, SQL>> = {
   createdAt: sql`date_trunc('milliseconds', ${webhooksDelivery.createdAt})`,
-  id: sql`${webhooksDelivery.id}`,
+  id: sql`${webhooksDelivery.id}::text`,
 };

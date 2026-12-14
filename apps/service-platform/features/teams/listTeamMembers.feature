@@ -28,7 +28,7 @@ Feature: List team members (linkage)
     Then the response lists 1 resource
 
   Scenario: The members of an unknown team are not found
-    When "bob" sends GET "/api/platform/v1/organization/teams/tea_unknown{scenario}/relationships/members" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/teams/01900000-0003-7756-8e6b-6e6f{scenario}/relationships/members" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

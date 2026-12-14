@@ -1,4 +1,5 @@
 import type { components } from "@funduslabs/platform-sdk";
+import { testId } from "./testId.ts";
 
 /** A resource of the OpenAPI document of `service-platform`, by schema name. */
 type Schema<Name extends keyof components["schemas"]> = components["schemas"][Name];
@@ -26,7 +27,7 @@ const PLATFORM_PERMISSIONS = [
 
 /** The owner of the organization: every `platform.*` permission and every product. */
 export const ADMIN: Persona = {
-  userId: "usr_ada",
+  userId: "01900000-0000-7616-8461-000000000000",
   permissions: [
     ...PLATFORM_PERMISSIONS.map(([id]) => id),
     "notes.use",
@@ -38,7 +39,7 @@ export const ADMIN: Persona = {
 
 /** A member: the directory and the sample product, nothing to manage. */
 export const MEMBER: Persona = {
-  userId: "usr_bob",
+  userId: "01900000-0000-7626-8f62-000000000000",
   permissions: ["platform.view_directory", "notes.use"],
 };
 
@@ -52,7 +53,7 @@ function daysAgo(days: number, hour = 9): string {
 
 export const organization: Schema<"Organizations"> = {
   type: "organizations",
-  id: "ten_kestrel",
+  id: "01900000-0001-76b6-8573-7472656c0000",
   attributes: {
     name: "Kestrel Logistics",
     slug: "kestrel",
@@ -157,14 +158,14 @@ function handleOf(name: string): string {
 const directoryUsers = DIRECTORY.map((name, index) => {
   const handle = handleOf(name);
   const deactivated = index % 11 === 7;
-  return user(`usr_${handle.replace(".", "_")}`, name, {
+  return user(testId(0, index), name, {
     email: `${handle}@kestrel.example`,
     locale: index % 4 === 1 ? "de" : "en",
     status: deactivated ? "deactivated" : "active",
     mfaEnabled: index % 5 !== 3,
     // Every third user comes from the identity provider (SCIM).
     externalId: index % 3 === 0 ? `entra-${1000 + index}` : null,
-    managedBy: index % 3 === 0 ? "con_entra" : null,
+    managedBy: index % 3 === 0 ? "01900000-0015-7656-8e74-726100000000" : null,
     lastSignInAt: index % 9 === 4 ? null : daysAgo((index * 5) % 40, 8 + (index % 9)),
     createdAt: daysAgo(60 + index * 6),
     updatedAt: daysAgo((index * 3) % 30),
@@ -172,9 +173,9 @@ const directoryUsers = DIRECTORY.map((name, index) => {
 });
 
 export const users: Schema<"Users">[] = [
-  user("usr_ada", "Ada"),
-  user("usr_bob", "Bob", { mfaEnabled: false }),
-  user("usr_carol", "Carol", { status: "deactivated", lastSignInAt: null }),
+  user("01900000-0000-7616-8461-000000000000", "Ada"),
+  user("01900000-0000-7626-8f62-000000000000", "Bob", { mfaEnabled: false }),
+  user("01900000-0000-7636-8172-6f6c00000000", "Carol", { status: "deactivated", lastSignInAt: null }),
   ...directoryUsers,
 ];
 
@@ -186,7 +187,7 @@ function member(n: number): string {
 export const invitations: Schema<"Invitations">[] = [
   {
     type: "invitations",
-    id: "inv_dave",
+    id: "01900000-0010-7646-8176-650000000000",
     attributes: {
       email: "dave@kestrel.example",
       status: "pending",
@@ -197,7 +198,7 @@ export const invitations: Schema<"Invitations">[] = [
   ...["sven.olsen", "maria.lopez", "tobias.keller", "keiko.mori", "pieter.dejong", "rachel.adams"].map(
     (handle, index): Schema<"Invitations"> => ({
       type: "invitations",
-      id: `inv_${handle.replace(".", "_")}`,
+      id: testId(0x10, index),
       attributes: {
         email: `${handle}@kestrel.example`,
         status: "pending",
@@ -217,11 +218,11 @@ export const credentials: Record<
     readonly tokens: Schema<"PersonalAccessTokens">[];
   }
 > = {
-  usr_ada: {
+  "01900000-0000-7616-8461-000000000000": {
     mfa: [
       {
         type: "mfa-factors",
-        id: "mfa_ada",
+        id: "01900000-0012-7616-8461-000000000000",
         attributes: {
           kind: "totp",
           name: "Work phone",
@@ -234,7 +235,7 @@ export const credentials: Record<
     sessions: [
       {
         type: "sessions",
-        id: "ses_ada",
+        id: "01900000-0007-7616-8461-000000000000",
         attributes: {
           method: "email_code",
           mfa: true,
@@ -250,17 +251,17 @@ export const credentials: Record<
     tokens: [
       {
         type: "personal-access-tokens",
-        id: "pat_ada",
+        id: "01900000-0009-7616-8461-000000000000",
         attributes: { name: "Laptop CLI", expiresAt: null, lastUsedAt: UPDATED, createdAt: CREATED },
       },
     ],
   },
-  usr_bob: {
+  "01900000-0000-7626-8f62-000000000000": {
     mfa: [],
     sessions: [
       {
         type: "sessions",
-        id: "ses_bob",
+        id: "01900000-0007-7626-8f62-000000000000",
         attributes: {
           method: "email_code",
           mfa: false,
@@ -280,64 +281,96 @@ export const credentials: Record<
 export const teams: Schema<"Teams">[] = [
   {
     type: "teams",
-    id: "tea_eng",
+    id: "01900000-0003-7656-8e67-000000000000",
     attributes: { name: "Engineering", description: "Builds the products", managedBy: null },
     relationships: { parent: { data: null } },
   },
   {
     type: "teams",
-    id: "tea_web",
+    id: "01900000-0003-7776-8562-000000000000",
     attributes: { name: "Web", description: "", managedBy: null },
-    relationships: { parent: { data: { type: "teams", id: "tea_eng" } } },
+    relationships: { parent: { data: { type: "teams", id: "01900000-0003-7656-8e67-000000000000" } } },
   },
   {
     type: "teams",
-    id: "tea_ops",
+    id: "01900000-0003-76f7-8073-000000000000",
     attributes: { name: "Operations", description: "Runs the platform", managedBy: null },
     relationships: { parent: { data: null } },
   },
   ...(
     [
-      ["tea_platform", "Platform", "The shared platform and its APIs", "tea_eng"],
-      ["tea_data", "Data", "Pipelines, warehouse and analytics", "tea_eng"],
-      ["tea_mobile", "Mobile", "", "tea_eng"],
-      ["tea_security", "Security", "Security engineering and incident response", null],
-      ["tea_soc", "Security operations", "Watches alerts around the clock", "tea_security"],
-      ["tea_sales", "Sales", "", null],
-      ["tea_sales_dach", "Sales DACH", "Germany, Austria and Switzerland", "tea_sales"],
-      ["tea_support", "Customer support", "First and second level support", null],
-      ["tea_finance", "Finance", "", null],
-      ["tea_people", "People", "Hiring and onboarding", null],
+      [
+        "01900000-0003-7706-8c61-74666f726d00",
+        "Platform",
+        "The shared platform and its APIs",
+        "01900000-0003-7656-8e67-000000000000",
+      ],
+      [
+        "01900000-0003-7646-8174-610000000000",
+        "Data",
+        "Pipelines, warehouse and analytics",
+        "01900000-0003-7656-8e67-000000000000",
+      ],
+      ["01900000-0003-76d6-8f62-696c65000000", "Mobile", "", "01900000-0003-7656-8e67-000000000000"],
+      [
+        "01900000-0003-7736-8563-757269747900",
+        "Security",
+        "Security engineering and incident response",
+        null,
+      ],
+      [
+        "01900000-0003-7736-8f63-000000000000",
+        "Security operations",
+        "Watches alerts around the clock",
+        "01900000-0003-7736-8563-757269747900",
+      ],
+      ["01900000-0003-7736-816c-657300000000", "Sales", "", null],
+      [
+        "01900000-0003-7736-816c-65738790847e",
+        "Sales DACH",
+        "Germany, Austria and Switzerland",
+        "01900000-0003-7736-816c-657300000000",
+      ],
+      ["01900000-0003-7737-8570-706f72740000", "Customer support", "First and second level support", null],
+      ["01900000-0003-7666-896e-616e63650000", "Finance", "", null],
+      ["01900000-0003-7706-856f-706c65000000", "People", "Hiring and onboarding", null],
     ] as const
   ).map(([id, name, description, parent]): Schema<"Teams"> => ({
     type: "teams",
     id,
-    attributes: { name, description, managedBy: id === "tea_sales" ? "con_entra" : null },
+    attributes: {
+      name,
+      description,
+      managedBy:
+        id === "01900000-0003-7736-816c-657300000000" ? "01900000-0015-7656-8e74-726100000000" : null,
+    },
     relationships: { parent: { data: parent === null ? null : { type: "teams", id: parent } } },
   })),
 ];
 
 /** Direct members of each team. */
 export const teamMembers: Record<string, { type: "users" | "service-accounts"; id: string }[]> = {
-  tea_eng: [
-    { type: "users", id: "usr_ada" },
-    { type: "users", id: "usr_bob" },
+  "01900000-0003-7656-8e67-000000000000": [
+    { type: "users", id: "01900000-0000-7616-8461-000000000000" },
+    { type: "users", id: "01900000-0000-7626-8f62-000000000000" },
   ],
-  tea_web: [{ type: "users", id: "usr_bob" }],
-  tea_ops: [{ type: "service-accounts", id: "sac_ci" }],
+  "01900000-0003-7776-8562-000000000000": [{ type: "users", id: "01900000-0000-7626-8f62-000000000000" }],
+  "01900000-0003-76f7-8073-000000000000": [
+    { type: "service-accounts", id: "01900000-0004-7636-8900-000000000000" },
+  ],
   // Each of the further teams gets a slice of the directory.
   ...Object.fromEntries(
     [
-      "tea_platform",
-      "tea_data",
-      "tea_mobile",
-      "tea_security",
-      "tea_soc",
-      "tea_sales",
-      "tea_sales_dach",
-      "tea_support",
-      "tea_finance",
-      "tea_people",
+      "01900000-0003-7706-8c61-74666f726d00",
+      "01900000-0003-7646-8174-610000000000",
+      "01900000-0003-76d6-8f62-696c65000000",
+      "01900000-0003-7736-8563-757269747900",
+      "01900000-0003-7736-8f63-000000000000",
+      "01900000-0003-7736-816c-657300000000",
+      "01900000-0003-7736-816c-65738790847e",
+      "01900000-0003-7737-8570-706f72740000",
+      "01900000-0003-7666-896e-616e63650000",
+      "01900000-0003-7706-856f-706c65000000",
     ].map((team, index) => [
       team,
       Array.from({ length: 3 + ((index * 5) % 8) }, (_, n) => ({
@@ -365,27 +398,33 @@ function role(
 }
 
 export const roles: Schema<"Roles">[] = [
-  role("rol_owner", "Owner", "owner", []),
-  role("rol_admin", "Admin", "admin", [
+  role("01900000-0002-76f7-876e-657200000000", "Owner", "owner", []),
+  role("01900000-0002-7616-846d-696e00000000", "Admin", "admin", [
     "platform.view_directory",
     "platform.manage_users",
     "platform.manage_teams",
   ]),
-  role("rol_member", "Member", "member", ["platform.view_directory"]),
-  role("rol_auditor", "Auditor", null, ["platform.view_directory", "platform.view_access"]),
-  role("rol_helpdesk", "Helpdesk", null, ["platform.view_directory", "platform.manage_users"]),
-  role("rol_security", "Security officer", null, [
+  role("01900000-0002-76d6-856d-626572000000", "Member", "member", ["platform.view_directory"]),
+  role("01900000-0002-7617-8564-69746f720000", "Auditor", null, [
+    "platform.view_directory",
+    "platform.view_access",
+  ]),
+  role("01900000-0002-7686-856c-706465736b00", "Helpdesk", null, [
+    "platform.view_directory",
+    "platform.manage_users",
+  ]),
+  role("01900000-0002-7736-8563-757269747900", "Security officer", null, [
     "platform.view_directory",
     "platform.view_access",
     "platform.manage_access",
     "platform.manage_webhooks",
   ]),
-  role("rol_integrations", "Integrations", null, [
+  role("01900000-0002-7696-8e74-6567a2e1a877", "Integrations", null, [
     "platform.manage_service_accounts",
     "platform.manage_applications",
     "platform.manage_webhooks",
   ]),
-  role("rol_notes_editor", "Notes editor", null, ["notes.use", "notes.manage_notebooks"]),
+  role("01900000-0002-76e6-8f74-6573ceaca33f", "Notes editor", null, ["notes.use", "notes.manage_notebooks"]),
 ];
 
 export const permissions: Schema<"Permissions">[] = [
@@ -417,21 +456,50 @@ export interface Assignment {
 }
 
 export const assignments: Assignment[] = [
-  { subject: { type: "users", id: "usr_ada" }, kind: "roles", id: "rol_owner" },
-  { subject: { type: "teams", id: "tea_eng" }, kind: "roles", id: "rol_auditor", includeSubteams: true },
-  { subject: { type: "teams", id: "tea_eng" }, kind: "permissions", id: "notes.use" },
-  { subject: { type: "service-accounts", id: "sac_ci" }, kind: "permissions", id: "notes.manage_notebooks" },
-  { subject: { type: "users", id: "usr_bob" }, kind: "roles", id: "rol_admin" },
   {
-    subject: { type: "teams", id: "tea_security" },
+    subject: { type: "users", id: "01900000-0000-7616-8461-000000000000" },
     kind: "roles",
-    id: "rol_security",
+    id: "01900000-0002-76f7-876e-657200000000",
+  },
+  {
+    subject: { type: "teams", id: "01900000-0003-7656-8e67-000000000000" },
+    kind: "roles",
+    id: "01900000-0002-7617-8564-69746f720000",
     includeSubteams: true,
   },
-  { subject: { type: "teams", id: "tea_support" }, kind: "roles", id: "rol_helpdesk" },
-  { subject: { type: "teams", id: "tea_platform" }, kind: "roles", id: "rol_integrations" },
   {
-    subject: { type: "teams", id: "tea_sales" },
+    subject: { type: "teams", id: "01900000-0003-7656-8e67-000000000000" },
+    kind: "permissions",
+    id: "notes.use",
+  },
+  {
+    subject: { type: "service-accounts", id: "01900000-0004-7636-8900-000000000000" },
+    kind: "permissions",
+    id: "notes.manage_notebooks",
+  },
+  {
+    subject: { type: "users", id: "01900000-0000-7626-8f62-000000000000" },
+    kind: "roles",
+    id: "01900000-0002-7616-846d-696e00000000",
+  },
+  {
+    subject: { type: "teams", id: "01900000-0003-7736-8563-757269747900" },
+    kind: "roles",
+    id: "01900000-0002-7736-8563-757269747900",
+    includeSubteams: true,
+  },
+  {
+    subject: { type: "teams", id: "01900000-0003-7737-8570-706f72740000" },
+    kind: "roles",
+    id: "01900000-0002-7686-856c-706465736b00",
+  },
+  {
+    subject: { type: "teams", id: "01900000-0003-7706-8c61-74666f726d00" },
+    kind: "roles",
+    id: "01900000-0002-7696-8e74-6567a2e1a877",
+  },
+  {
+    subject: { type: "teams", id: "01900000-0003-7736-816c-657300000000" },
     kind: "permissions",
     id: "notes.use",
     includeSubteams: true,
@@ -439,14 +507,14 @@ export const assignments: Assignment[] = [
   ...Array.from({ length: 12 }, (_, n): Assignment => ({
     subject: { type: "users", id: member(n * 4) },
     kind: "roles",
-    id: n % 3 === 0 ? "rol_notes_editor" : "rol_member",
+    id: n % 3 === 0 ? "01900000-0002-76e6-8f74-6573ceaca33f" : "01900000-0002-76d6-856d-626572000000",
   })),
 ];
 
 export const serviceAccounts: Schema<"ServiceAccounts">[] = [
   {
     type: "service-accounts",
-    id: "sac_ci",
+    id: "01900000-0004-7636-8900-000000000000",
     attributes: {
       name: "ci",
       description: "Deploys from CI",
@@ -455,11 +523,11 @@ export const serviceAccounts: Schema<"ServiceAccounts">[] = [
       createdAt: CREATED,
       updatedAt: CREATED,
     },
-    relationships: { owner: { data: { type: "users", id: "usr_ada" } } },
+    relationships: { owner: { data: { type: "users", id: "01900000-0000-7616-8461-000000000000" } } },
   },
   {
     type: "service-accounts",
-    id: "sac_nightly",
+    id: "01900000-0004-76e6-8967-68746c790000",
     attributes: {
       name: "nightly",
       description: "",
@@ -468,18 +536,18 @@ export const serviceAccounts: Schema<"ServiceAccounts">[] = [
       createdAt: CREATED,
       updatedAt: UPDATED,
     },
-    relationships: { owner: { data: { type: "users", id: "usr_bob" } } },
+    relationships: { owner: { data: { type: "users", id: "01900000-0000-7626-8f62-000000000000" } } },
   },
   ...(
     [
-      ["sac_backup", "backup", "Nightly export of notebooks"],
-      ["sac_siem", "siem-forwarder", "Forwards events to the SIEM"],
-      ["sac_terraform", "terraform", "Manages the organization as code"],
-      ["sac_reporting", "reporting", "Builds the weekly usage report"],
-      ["sac_chatbot", "support-bot", "Answers support questions in chat"],
-      ["sac_migration", "migration-2025", "One-off import from the old wiki"],
-      ["sac_monitoring", "monitoring", "Checks that every product answers"],
-      ["sac_hr_sync", "hr-sync", "Syncs teams from the HR system"],
+      ["01900000-0004-7626-8163-6b7570000000", "backup", "Nightly export of notebooks"],
+      ["01900000-0004-7736-8965-6d0000000000", "siem-forwarder", "Forwards events to the SIEM"],
+      ["01900000-0004-7746-8572-7261666f726d", "terraform", "Manages the organization as code"],
+      ["01900000-0004-7726-8570-6f7274696e67", "reporting", "Builds the weekly usage report"],
+      ["01900000-0004-7636-8861-74626f740000", "support-bot", "Answers support questions in chat"],
+      ["01900000-0004-76d6-8967-726174696f6e", "migration-2025", "One-off import from the old wiki"],
+      ["01900000-0004-76d6-8f6e-6974c1ab9924", "monitoring", "Checks that every product answers"],
+      ["01900000-0004-7687-825f-73796e630000", "hr-sync", "Syncs teams from the HR system"],
     ] as const
   ).map(([id, name, description], index): Schema<"ServiceAccounts"> => ({
     type: "service-accounts",
@@ -498,10 +566,10 @@ export const serviceAccounts: Schema<"ServiceAccounts">[] = [
 
 /** API tokens, by service account. */
 export const serviceAccountTokens: Record<string, Schema<"ApiTokens">[]> = {
-  sac_ci: [
+  "01900000-0004-7636-8900-000000000000": [
     {
       type: "api-tokens",
-      id: "tok_deploy",
+      id: "01900000-001d-7646-8570-6c6f79000000",
       attributes: {
         name: "deploy",
         expiresAt: "2027-03-01T00:00:00Z",
@@ -662,7 +730,7 @@ export const products: Schema<"Products">[] = [
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",
-    id: "app_claude",
+    id: "01900000-0011-7636-8c61-756465000000",
     attributes: {
       clientName: "Claude Desktop",
       clientUri: "https://claude.example.com",
@@ -676,7 +744,7 @@ export const applications: Schema<"Applications">[] = [
   },
   {
     type: "applications",
-    id: "app_scraper",
+    id: "01900000-0011-7736-8372-617065720000",
     attributes: {
       clientName: "Unknown scraper",
       clientUri: null,
@@ -690,14 +758,14 @@ export const applications: Schema<"Applications">[] = [
   },
   ...(
     [
-      ["app_cursor", "Cursor", "https://cursor.example.com"],
-      ["app_vscode", "VS Code", "https://code.example.com"],
-      ["app_zed", "Zed", "https://zed.example.dev"],
-      ["app_raycast", "Raycast", "https://raycast.example.com"],
-      ["app_n8n", "n8n workflows", "https://n8n.kestrel.example"],
-      ["app_obsidian", "Obsidian sync", null],
-      ["app_cli", "Fundus CLI", null],
-      ["app_test", "Test client", null],
+      ["01900000-0011-7637-8572-736f72000000", "Cursor", "https://cursor.example.com"],
+      ["01900000-0011-7767-8363-6f6465000000", "VS Code", "https://code.example.com"],
+      ["01900000-0011-77a6-8564-000000000000", "Zed", "https://zed.example.dev"],
+      ["01900000-0011-7726-8179-636173740000", "Raycast", "https://raycast.example.com"],
+      ["01900000-0011-76e3-886e-000000000000", "n8n workflows", "https://n8n.kestrel.example"],
+      ["01900000-0011-76f6-8273-696469616e00", "Obsidian sync", null],
+      ["01900000-0011-7636-8c69-000000000000", "Fundus CLI", null],
+      ["01900000-0011-7746-8573-740000000000", "Test client", null],
     ] as const
   ).map(([id, clientName, clientUri], index): Schema<"Applications"> => ({
     type: "applications",
@@ -719,10 +787,10 @@ export const applications: Schema<"Applications">[] = [
 
 /** The applications each user allowed to act as them. */
 export const authorizedApplications: Record<string, Schema<"AuthorizedApplications">[]> = {
-  usr_ada: [
+  "01900000-0000-7616-8461-000000000000": [
     {
       type: "authorized-applications",
-      id: "app_claude",
+      id: "01900000-0011-7636-8c61-756465000000",
       attributes: {
         name: "Claude Desktop",
         clientUri: "https://claude.example.com",
@@ -740,7 +808,7 @@ export const authorizedApplications: Record<string, Schema<"AuthorizedApplicatio
 /** A pending authorization of an OAuth client, as the consent screen reads it. */
 export const authorization: Schema<"Authorizations"> = {
   type: "authorizations",
-  id: "azn_claude",
+  id: "01900000-0016-7636-8c61-756465000000",
   attributes: {
     status: "pending",
     clientName: "Claude Desktop",
@@ -757,7 +825,7 @@ export const authorization: Schema<"Authorizations"> = {
 export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   {
     type: "webhook-subscriptions",
-    id: "whs_siem",
+    id: "01900000-000f-7736-8965-6d0000000000",
     attributes: {
       url: "https://siem.kestrel.example/fundus",
       description: "SIEM",
@@ -770,7 +838,7 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   },
   {
     type: "webhook-subscriptions",
-    id: "whs_chat",
+    id: "01900000-000f-7636-8861-740000000000",
     attributes: {
       url: "https://chat.kestrel.example/hooks/fundus",
       description: "Chat notifications",
@@ -783,15 +851,30 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   },
   ...(
     [
-      ["whs_datalake", "https://ingest.datalake.kestrel.example/events", "Data lake", ["*"]],
       [
-        "whs_hr",
+        "01900000-000f-7646-8174-616c616b6500",
+        "https://ingest.datalake.kestrel.example/events",
+        "Data lake",
+        ["*"],
+      ],
+      [
+        "01900000-000f-7687-8200-000000000000",
         "https://hr.kestrel.example/api/fundus",
         "HR system",
         ["platform.user.*", "platform.team.*"],
       ],
-      ["whs_billing", "https://billing.kestrel.example/webhooks", "Billing", ["platform.product.*"]],
-      ["whs_audit", "https://audit.kestrel.example/collect", "Audit archive", ["*"]],
+      [
+        "01900000-000f-7626-896c-6c696e670000",
+        "https://billing.kestrel.example/webhooks",
+        "Billing",
+        ["platform.product.*"],
+      ],
+      [
+        "01900000-000f-7617-8564-697400000000",
+        "https://audit.kestrel.example/collect",
+        "Audit archive",
+        ["*"],
+      ],
     ] as const
   ).map(([id, url, description, eventTypes], index): Schema<"WebhookSubscriptions"> => ({
     type: "webhook-subscriptions",
@@ -811,9 +894,9 @@ export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
 export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
   {
     type: "webhook-deliveries",
-    id: "whd_1",
+    id: "01900000-000e-7310-8000-000000000000",
     attributes: {
-      eventId: "evt_1",
+      eventId: "01900000-000c-7310-8000-000000000000",
       eventType: "notes.notebook.created",
       status: "succeeded",
       attempts: 1,
@@ -823,15 +906,15 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
       createdAt: "2026-12-01T10:00:00Z",
     },
     relationships: {
-      subscription: { data: { type: "webhook-subscriptions", id: "whs_siem" } },
+      subscription: { data: { type: "webhook-subscriptions", id: "01900000-000f-7736-8965-6d0000000000" } },
       redeliveryOf: { data: null },
     },
   },
   {
     type: "webhook-deliveries",
-    id: "whd_2",
+    id: "01900000-000e-7320-8000-000000000000",
     attributes: {
-      eventId: "evt_2",
+      eventId: "01900000-000c-7320-8000-000000000000",
       eventType: "platform.user.deactivated",
       status: "failed",
       attempts: 3,
@@ -841,7 +924,7 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
       createdAt: "2026-12-01T11:00:00Z",
     },
     relationships: {
-      subscription: { data: { type: "webhook-subscriptions", id: "whs_siem" } },
+      subscription: { data: { type: "webhook-subscriptions", id: "01900000-000f-7736-8965-6d0000000000" } },
       redeliveryOf: { data: null },
     },
   },
@@ -857,9 +940,9 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
     const at = daysAgo(Math.floor(n / 4), 8 + (n % 10));
     return {
       type: "webhook-deliveries",
-      id: `whd_${n + 3}`,
+      id: testId(0x0e, n + 3),
       attributes: {
-        eventId: `evt_${n + 3}`,
+        eventId: testId(0x0c, n + 3),
         eventType: eventTypes[n % eventTypes.length]!,
         status,
         attempts:
@@ -886,7 +969,10 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
       },
       relationships: {
         subscription: {
-          data: { type: "webhook-subscriptions", id: n % 3 === 0 ? "whs_datalake" : "whs_siem" },
+          data: {
+            type: "webhook-subscriptions",
+            id: n % 3 === 0 ? "01900000-000f-7646-8174-616c616b6500" : "01900000-000f-7736-8965-6d0000000000",
+          },
         },
         redeliveryOf: { data: null },
       },

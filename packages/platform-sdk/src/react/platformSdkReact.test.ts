@@ -27,18 +27,34 @@ const PLATFORM_URL = location.origin;
 /** The JSON:API answer of the in-memory platform to one request. */
 function answerTo(url: URL): unknown {
   if (url.pathname === "/api/platform/v1/webhook/subscriptions")
-    return { data: [{ type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } }] };
-  if (url.pathname === "/api/platform/v1/webhook/subscriptions/whs_1")
-    return { data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "active" } } };
+    return {
+      data: [
+        {
+          type: "webhook-subscriptions",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: { status: "active" },
+        },
+      ],
+    };
+  if (url.pathname === "/api/platform/v1/webhook/subscriptions/01900000-000f-7310-8000-000000000000")
+    return {
+      data: {
+        type: "webhook-subscriptions",
+        id: "01900000-000f-7310-8000-000000000000",
+        attributes: { status: "active" },
+      },
+    };
   if (url.pathname === "/api/platform/v1/webhook/deliveries") {
     return {
       data: [
         {
           type: "webhook-deliveries",
-          id: "whd_1",
+          id: "01900000-000e-7310-8000-000000000000",
           attributes: { status: "succeeded" },
           relationships: {
-            subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+            subscription: {
+              data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000" },
+            },
             redeliveryOf: { data: null },
           },
         },
@@ -48,25 +64,44 @@ function answerTo(url: URL): unknown {
   const path = url.pathname.replace("/api/platform/v1/organization", "");
   if (path === "/users") {
     return url.searchParams.get("page[after]") === "c2"
-      ? { data: [{ type: "users", id: "usr_2", attributes: {} }], links: { next: null } }
+      ? {
+          data: [{ type: "users", id: "01900000-0000-7320-8000-000000000000", attributes: {} }],
+          links: { next: null },
+        }
       : {
-          data: [{ type: "users", id: "usr_1", attributes: { displayName: "Ada" } }],
+          data: [
+            { type: "users", id: "01900000-0000-7310-8000-000000000000", attributes: { displayName: "Ada" } },
+          ],
           links: { next: "/api/platform/v1/organization/users?page%5Bafter%5D=c2" },
         };
   }
-  if (path === "/users/usr_1")
-    return { data: { type: "users", id: "usr_1", attributes: { displayName: "Ada" } } };
-  if (path === "/applications/app_1") {
-    return { data: { type: "applications", id: "app_1", attributes: { clientName: "Claude" } } };
+  if (path === "/users/01900000-0000-7310-8000-000000000000")
+    return {
+      data: { type: "users", id: "01900000-0000-7310-8000-000000000000", attributes: { displayName: "Ada" } },
+    };
+  if (path === "/applications/01900000-0011-7310-8000-000000000000") {
+    return {
+      data: {
+        type: "applications",
+        id: "01900000-0011-7310-8000-000000000000",
+        attributes: { clientName: "Claude" },
+      },
+    };
   }
-  if (path === "/teams/tea_1/relationships/members") return { data: [{ type: "users", id: "usr_1" }] };
-  if (path === "/roles/rol_1/relationships/assignees") return { data: [{ type: "users", id: "usr_1" }] };
-  if (path === "/service-accounts/sac_1/tokens") {
-    return { data: [{ type: "api-tokens", id: "tok_1", attributes: { name: "deploy" } }] };
+  if (path === "/teams/01900000-0003-7310-8000-000000000000/relationships/members")
+    return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
+  if (path === "/roles/01900000-0002-7310-8000-000000000000/relationships/assignees")
+    return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
+  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/tokens") {
+    return {
+      data: [
+        { type: "api-tokens", id: "01900000-001d-7310-8000-000000000000", attributes: { name: "deploy" } },
+      ],
+    };
   }
-  if (path === "/service-accounts/sac_1/relationships/roles")
-    return { data: [{ type: "roles", id: "rol_1" }] };
-  if (path === "/service-accounts/sac_1/relationships/permissions") {
+  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/relationships/roles")
+    return { data: [{ type: "roles", id: "01900000-0002-7310-8000-000000000000" }] };
+  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/relationships/permissions") {
     return { data: [{ type: "permissions", id: "mcp-gateway.use" }] };
   }
   return undefined;
@@ -74,7 +109,7 @@ function answerTo(url: URL): unknown {
 
 /** Renders the hooks under a fresh query client and a client whose `fetch` is the in-memory platform. */
 function setup(
-  principalId = "usr_1",
+  principalId = "01900000-0000-7310-8000-000000000000",
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
 ): {
   wrapper: (props: { children: ReactNode }) => ReactNode;
@@ -99,7 +134,11 @@ function setup(
     createElement(
       QueryClientProvider,
       { client: queryClient },
-      createElement(PlatformClientProvider, { client, tenantId: "ten_A1", principalId }, children),
+      createElement(
+        PlatformClientProvider,
+        { client, tenantId: "01900000-0001-7413-8100-000000000000", principalId },
+        children,
+      ),
     );
   return { wrapper, requests, queryClient };
 }
@@ -115,8 +154,8 @@ describe("@funduslabs/platform-sdk/react", () => {
 
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
     expect(result.current.data?.pages.flatMap((page) => page.items)).toEqual([
-      { id: "usr_1", displayName: "Ada" },
-      { id: "usr_2" },
+      { id: "01900000-0000-7310-8000-000000000000", displayName: "Ada" },
+      { id: "01900000-0000-7320-8000-000000000000" },
     ]);
     expect(result.current.hasNextPage).toBe(false);
   });
@@ -130,16 +169,27 @@ describe("@funduslabs/platform-sdk/react", () => {
 
     expect(result.current.fetchStatus).toBe("idle");
     expect(requests).toHaveLength(0);
-    rerender({ id: "app_1" });
+    rerender({ id: "01900000-0011-7310-8000-000000000000" });
 
-    await waitFor(() => expect(result.current.data).toEqual({ id: "app_1", clientName: "Claude" }));
+    await waitFor(() =>
+      expect(result.current.data).toEqual({
+        id: "01900000-0011-7310-8000-000000000000",
+        clientName: "Claude",
+      }),
+    );
   });
 
   it("keys every query by the tenant and the principal", async () => {
     const { wrapper, queryClient } = setup();
-    const { result } = renderHook(() => ({ user: useUser("usr_1"), application: useApplication("app_1") }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => ({
+        user: useUser("01900000-0000-7310-8000-000000000000"),
+        application: useApplication("01900000-0011-7310-8000-000000000000"),
+      }),
+      {
+        wrapper,
+      },
+    );
 
     await waitFor(() =>
       expect(result.current.user.isSuccess && result.current.application.isSuccess).toBe(true),
@@ -147,24 +197,39 @@ describe("@funduslabs/platform-sdk/react", () => {
 
     expect(
       queryClient.getQueryData(
-        platformQueryKey({ tenantId: "ten_A1", principalId: "usr_1" }, "users", "get", "usr_1"),
+        platformQueryKey(
+          {
+            tenantId: "01900000-0001-7413-8100-000000000000",
+            principalId: "01900000-0000-7310-8000-000000000000",
+          },
+          "users",
+          "get",
+          "01900000-0000-7310-8000-000000000000",
+        ),
       ),
     ).toEqual({
-      id: "usr_1",
+      id: "01900000-0000-7310-8000-000000000000",
       displayName: "Ada",
     });
     expect(
       queryClient
         .getQueryCache()
         .getAll()
-        .every((query) => query.queryKey.slice(0, 3).join() === "fundus-platform,ten_A1,usr_1"),
+        .every(
+          (query) =>
+            query.queryKey.slice(0, 3).join() ===
+            "fundus-platform,01900000-0001-7413-8100-000000000000,01900000-0000-7310-8000-000000000000",
+        ),
     ).toBe(true);
   });
 
   it("reads team members and role assignees", async () => {
     const { wrapper } = setup();
     const { result } = renderHook(
-      () => ({ members: useTeamMembers("tea_1"), assignees: useRoleAssignees("rol_1") }),
+      () => ({
+        members: useTeamMembers("01900000-0003-7310-8000-000000000000"),
+        assignees: useRoleAssignees("01900000-0002-7310-8000-000000000000"),
+      }),
       { wrapper },
     );
 
@@ -172,9 +237,11 @@ describe("@funduslabs/platform-sdk/react", () => {
       expect(result.current.members.isSuccess && result.current.assignees.isSuccess).toBe(true),
     );
 
-    expect(result.current.members.data?.pages[0]?.items).toEqual([{ type: "users", id: "usr_1" }]);
+    expect(result.current.members.data?.pages[0]?.items).toEqual([
+      { type: "users", id: "01900000-0000-7310-8000-000000000000" },
+    ]);
     expect(result.current.assignees.data?.pages[0]?.items).toEqual([
-      { type: "users", id: "usr_1", includeSubteams: false },
+      { type: "users", id: "01900000-0000-7310-8000-000000000000", includeSubteams: false },
     ]);
   });
 
@@ -182,9 +249,9 @@ describe("@funduslabs/platform-sdk/react", () => {
     const { wrapper, requests } = setup();
     const { result } = renderHook(
       () => ({
-        tokens: useServiceAccountTokens("sac_1"),
-        roles: useServiceAccountRoles("sac_1"),
-        permissions: useServiceAccountPermissions("sac_1"),
+        tokens: useServiceAccountTokens("01900000-0004-7310-8000-000000000000"),
+        roles: useServiceAccountRoles("01900000-0004-7310-8000-000000000000"),
+        permissions: useServiceAccountPermissions("01900000-0004-7310-8000-000000000000"),
         waiting: useServiceAccountTokens(undefined),
       }),
       { wrapper },
@@ -198,8 +265,10 @@ describe("@funduslabs/platform-sdk/react", () => {
       ).toBe(true),
     );
 
-    expect(result.current.tokens.data?.pages[0]?.items).toEqual([{ id: "tok_1", name: "deploy" }]);
-    expect(result.current.roles.data).toEqual([{ id: "rol_1" }]);
+    expect(result.current.tokens.data?.pages[0]?.items).toEqual([
+      { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
+    ]);
+    expect(result.current.roles.data).toEqual([{ id: "01900000-0002-7310-8000-000000000000" }]);
     expect(result.current.permissions.data).toEqual([{ id: "mcp-gateway.use" }]);
     expect(result.current.waiting.fetchStatus).toBe("idle");
     expect(requests).toHaveLength(3);
@@ -207,7 +276,7 @@ describe("@funduslabs/platform-sdk/react", () => {
 
   it("surfaces platform errors as FundusError", async () => {
     const { wrapper } = setup();
-    const { result } = renderHook(() => useUser("usr_404"), { wrapper });
+    const { result } = renderHook(() => useUser("01900000-0000-7343-8034-000000000000"), { wrapper });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -218,16 +287,20 @@ describe("@funduslabs/platform-sdk/react", () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, placeholderData: keepPreviousData } },
     });
-    const admin = setup("usr_1", queryClient);
-    const { result: adminResult } = renderHook(() => useApplication("app_1"), { wrapper: admin.wrapper });
+    const admin = setup("01900000-0000-7310-8000-000000000000", queryClient);
+    const { result: adminResult } = renderHook(() => useApplication("01900000-0011-7310-8000-000000000000"), {
+      wrapper: admin.wrapper,
+    });
     await waitFor(() => expect(adminResult.current.isSuccess).toBe(true));
-    let principalId = "usr_1";
+    let principalId = "01900000-0000-7310-8000-000000000000";
     const switching = (props: { children: ReactNode }): ReactNode =>
       setup(principalId, queryClient).wrapper(props);
-    const { result, rerender } = renderHook(() => useApplication("app_1"), { wrapper: switching });
+    const { result, rerender } = renderHook(() => useApplication("01900000-0011-7310-8000-000000000000"), {
+      wrapper: switching,
+    });
     await waitFor(() => expect(result.current.data?.clientName).toBe("Claude"));
 
-    principalId = "usr_2";
+    principalId = "01900000-0000-7320-8000-000000000000";
     rerender();
 
     expect(result.current.data).toBeUndefined();
@@ -243,14 +316,18 @@ describe("@funduslabs/platform-sdk/react", () => {
       }),
     });
     const queryClient = new QueryClient();
-    renderHook(() => useUser("usr_1"), {
+    renderHook(() => useUser("01900000-0000-7310-8000-000000000000"), {
       wrapper: ({ children }) =>
         createElement(
           QueryClientProvider,
           { client: queryClient },
           createElement(
             PlatformClientProvider,
-            { client, tenantId: "ten_A1", principalId: "usr_1" },
+            {
+              client,
+              tenantId: "01900000-0001-7413-8100-000000000000",
+              principalId: "01900000-0000-7310-8000-000000000000",
+            },
             children,
           ),
         ),
@@ -267,8 +344,10 @@ describe("@funduslabs/platform-sdk/react", () => {
     const { result } = renderHook(
       () => ({
         list: useWebhookSubscriptions(),
-        one: useWebhookSubscription("whs_1"),
-        deliveries: useWebhookDeliveries({ filter: { subscription: ["whs_1"] } }),
+        one: useWebhookSubscription("01900000-000f-7310-8000-000000000000"),
+        deliveries: useWebhookDeliveries({
+          filter: { subscription: ["01900000-000f-7310-8000-000000000000"] },
+        }),
       }),
       { wrapper },
     );
@@ -276,12 +355,25 @@ describe("@funduslabs/platform-sdk/react", () => {
     await waitFor(() => expect(result.current.deliveries.isSuccess).toBe(true));
     await waitFor(() => expect(result.current.one.isSuccess).toBe(true));
 
-    expect(result.current.list.data?.pages[0]?.items).toEqual([{ id: "whs_1", status: "active" }]);
-    expect(result.current.one.data).toEqual({ id: "whs_1", status: "active", etag: '"e1"' });
-    expect(result.current.deliveries.data?.pages[0]?.items).toEqual([
-      { id: "whd_1", status: "succeeded", subscriptionId: "whs_1", redeliveryOf: null },
+    expect(result.current.list.data?.pages[0]?.items).toEqual([
+      { id: "01900000-000f-7310-8000-000000000000", status: "active" },
     ]);
-    expect(requests.map((url) => url.searchParams.get("filter[subscription]"))).toContain("whs_1");
+    expect(result.current.one.data).toEqual({
+      id: "01900000-000f-7310-8000-000000000000",
+      status: "active",
+      etag: '"e1"',
+    });
+    expect(result.current.deliveries.data?.pages[0]?.items).toEqual([
+      {
+        id: "01900000-000e-7310-8000-000000000000",
+        status: "succeeded",
+        subscriptionId: "01900000-000f-7310-8000-000000000000",
+        redeliveryOf: null,
+      },
+    ]);
+    expect(requests.map((url) => url.searchParams.get("filter[subscription]"))).toContain(
+      "01900000-000f-7310-8000-000000000000",
+    );
   });
 
   it("refuses a platform URL of another origin than the page", () => {

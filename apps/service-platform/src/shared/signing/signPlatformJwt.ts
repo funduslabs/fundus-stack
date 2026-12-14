@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { type CryptoKey, importJWK, SignJWT } from "jose";
 import { decryptSecret, installationKeyOwner } from "@funduslabs/secrets";
 import type { SignedJwt } from "./interfaces/SignedJwt.ts";
@@ -14,7 +14,7 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  */
 export async function signPlatformJwt(context: SigningContext, input: SignJwtInput): Promise<SignedJwt> {
   const { signing } = await loadSigningKeySet(context);
-  const id = createId("jti");
+  const id = createUuidV7();
   const issuedAt = Math.floor(Date.now() / 1000);
   const token = await new SignJWT(input.claims)
     .setProtectedHeader({ alg: "RS256", kid: signing.id, typ: input.type })

@@ -8,7 +8,7 @@ export interface InviteUserInput {
   readonly transaction: TenantTransaction;
   /** Invited address. */
   readonly email: string;
-  /** Roles (`rol_…`) given on acceptance, e.g. the tenant's `owner` role. */
+  /** Roles given on acceptance, e.g. the tenant's `owner` role. */
   readonly roles: readonly string[];
   /** Teams the user joins on acceptance. */
   readonly teams: readonly string[];

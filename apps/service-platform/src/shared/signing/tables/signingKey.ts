@@ -1,3 +1,4 @@
+import { uuidColumn } from "../../database/index.ts";
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../database/tables/platformSchema.ts";
 import type { PublicSigningJwk } from "../interfaces/PublicSigningJwk.ts";
@@ -10,8 +11,8 @@ import type { PublicSigningJwk } from "../interfaces/PublicSigningJwk.ts";
  * and when an older key leaves the JWKS follows from the creation times.
  */
 export const signingKey = platformSchema.table("signing_key", {
-  /** Key id, the `kid` of JWTs and the JWKS (`key_…`). */
-  id: text("id").primaryKey(),
+  /** Key id, the `kid` of JWTs and the JWKS. */
+  id: uuidColumn("id").primaryKey(),
   /** The public key as a JWK, published in the JWKS. */
   publicJwk: jsonb("public_jwk").$type<PublicSigningJwk>().notNull(),
   /** The private key as a JWK, encrypted with the data key of the installation. */

@@ -3,7 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { readRelationships, type Relationship } from "@funduslabs/authz";
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import type { FakePrincipal } from "../fakePlatform/interfaces/FakePrincipal.ts";
 import type { ReceivedPlatformEvent } from "../fakePlatform/interfaces/ReceivedPlatformEvent.ts";
 import { fakePlatformErrorHeader } from "../fakePlatform/services/fakePlatformErrorHeader.ts";
@@ -191,7 +191,7 @@ async function callProduct(world: FakePlatformWorld, input: ProductCallStepInput
   const principal = requirePrincipal(world, input.name);
   let token = principal.token;
   if (input.application !== undefined) {
-    const applicationId = world.values.get(input.application) ?? createId("app");
+    const applicationId = world.values.get(input.application) ?? createUuidV7();
     world.values.set(input.application, applicationId);
     token = world.fakePlatform.issueAccessToken({ principalId: principal.id, applicationId });
   }

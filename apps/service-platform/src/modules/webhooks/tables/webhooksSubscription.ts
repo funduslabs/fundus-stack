@@ -1,5 +1,5 @@
 import { integer, jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The webhook subscriptions of a tenant (ADR G-0012 §9.4): an endpoint, the
@@ -12,9 +12,9 @@ export const webhooksSubscription = platformSchema
     "webhooks_subscription",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the subscription, `whs_…`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the subscription. */
+      id: uuidColumn("id").notNull(),
       /** Endpoint the deliveries are posted to. */
       url: text("url").notNull(),
       /** What the subscription is for, shown to admins. */

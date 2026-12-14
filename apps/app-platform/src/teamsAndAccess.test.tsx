@@ -65,20 +65,37 @@ const refuse = (status: number, code: string, detail: string) =>
  */
 function fakePlatform(held: readonly string[]) {
   const teams: FakeTeam[] = [
-    { id: "tea_eng", name: "Engineering", description: "Builds things", parentId: null, version: 1 },
-    { id: "tea_web", name: "Web", description: "", parentId: "tea_eng", version: 1 },
+    {
+      id: "01900000-0003-7656-8e67-000000000000",
+      name: "Engineering",
+      description: "Builds things",
+      parentId: null,
+      version: 1,
+    },
+    {
+      id: "01900000-0003-7776-8562-000000000000",
+      name: "Web",
+      description: "",
+      parentId: "01900000-0003-7656-8e67-000000000000",
+      version: 1,
+    },
   ];
   const users = [
-    { id: "usr_ada", displayName: "Ada", email: "ada@example.com" },
-    { id: "usr_bob", displayName: "Bob", email: "bob@example.com" },
+    { id: "01900000-0000-7616-8461-000000000000", displayName: "Ada", email: "ada@example.com" },
+    { id: "01900000-0000-7626-8f62-000000000000", displayName: "Bob", email: "bob@example.com" },
   ];
   const members = new Map<string, { type: string; id: string }[]>([
-    ["tea_eng", []],
-    ["tea_web", []],
+    ["01900000-0003-7656-8e67-000000000000", []],
+    ["01900000-0003-7776-8562-000000000000", []],
   ]);
   const access = new Map<string, { type: string; id: string; meta: { includeSubteams: boolean } }[]>();
+  const roleIdOf: Record<string, string> = {
+    owner: "01900000-0002-76f7-876e-657200000000",
+    admin: "01900000-0002-7616-846d-696e00000000",
+    member: "01900000-0002-76d6-856d-626572000000",
+  };
   const roles = ["owner", "admin", "member"].map((builtIn) => ({
-    id: `rol_${builtIn}`,
+    id: roleIdOf[builtIn]!,
     name: builtIn[0]?.toUpperCase() + builtIn.slice(1),
     builtIn,
     permissionIds: builtIn === "admin" ? ["platform.view_directory"] : [],
@@ -129,7 +146,7 @@ function fakePlatform(held: readonly string[]) {
         }
       ).data;
       const team: FakeTeam = {
-        id: `tea_${teams.length + 1}`,
+        id: `01900000-0003-73${teams.length + 1}0-8000-000000000000`,
         name: data.attributes.name,
         description: data.attributes.description,
         parentId: data.relationships?.parent.data.id ?? null,
@@ -268,8 +285,8 @@ async function renderConsole(input: {
 }) {
   const platform = fakePlatform(input.permissions);
   const session: HostSession = {
-    principal: { id: "usr_ada", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Kestrel Logistics" },
+    principal: { id: "01900000-0000-7616-8461-000000000000", type: "user", displayName: "Ada" },
+    tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: input.permissions,
     language: input.language ?? "en",
   };
@@ -291,7 +308,11 @@ async function renderConsole(input: {
         }}
       >
         <QueryClientProvider client={queryClient}>
-          <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_ada">
+          <PlatformClientProvider
+            client={client}
+            tenantId="01900000-0001-7310-8000-000000000000"
+            principalId="01900000-0000-7616-8461-000000000000"
+          >
             <RouterProvider router={router} />
           </PlatformClientProvider>
         </QueryClientProvider>
@@ -329,7 +350,7 @@ describe("teams", () => {
     await renderConsole({ path: "/organization/teams", permissions: ADMIN });
     const list = await screen.findByRole("list", { name: "Teams" });
     expect(within(list).getByRole("link", { name: "Engineering" }).getAttribute("href")).toBe(
-      "/organization/teams/tea_eng",
+      "/organization/teams/01900000-0003-7656-8e67-000000000000",
     );
     expect(within(list).queryByRole("link", { name: "Web" })).toBeNull();
     fireEvent.click(within(list).getByRole("button", { name: "Show subteams of Engineering" }));
@@ -343,7 +364,9 @@ describe("teams", () => {
     const form = await dialog();
     fireEvent.change(form.getByLabelText(/Name/), { target: { value: "Platform" } });
     fireEvent.click(form.getByRole("button", { name: "Create team" }));
-    await waitFor(() => expect(history.location.pathname).toBe("/organization/teams/tea_3"));
+    await waitFor(() =>
+      expect(history.location.pathname).toBe("/organization/teams/01900000-0003-7330-8000-000000000000"),
+    );
     const created = platform.received.find(
       (request) => request.method === "POST" && request.path === "/teams",
     );
@@ -355,26 +378,34 @@ describe("teams", () => {
   });
 
   it("renames a team with the version it read", async () => {
-    const { platform } = await renderConsole({ path: "/organization/teams/tea_eng", permissions: ADMIN });
+    const { platform } = await renderConsole({
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+      permissions: ADMIN,
+    });
     fireEvent.click(await screen.findByRole("button", { name: "Rename" }));
     const form = await dialog();
     fireEvent.change(form.getByLabelText(/Name/), { target: { value: "R&D" } });
     fireEvent.click(form.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("heading", { level: 1, name: "R&D" })).toBeTruthy();
     const patch = platform.received.find((request) => request.method === "PATCH");
-    expect(patch?.headers.get("if-match")).toBe('"tea_eng-1"');
+    expect(patch?.headers.get("if-match")).toBe('"01900000-0003-7656-8e67-000000000000-1"');
   });
 
   it("adds members and gives the team a permission with its subteams", async () => {
     const held = [...ADMIN, "mcp-gateway.use"];
-    const { platform } = await renderConsole({ path: "/organization/teams/tea_eng", permissions: held });
+    const { platform } = await renderConsole({
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+      permissions: held,
+    });
     fireEvent.click(await screen.findByRole("button", { name: "Add members" }));
     let form = await dialog();
     fireEvent.click(await form.findByRole("checkbox", { name: "Bob" }));
     fireEvent.click(form.getByRole("button", { name: "Add" }));
     const members = await screen.findByRole("table", { name: "Members" });
     expect(await within(members).findByText("Bob")).toBeTruthy();
-    expect(platform.members.get("tea_eng")).toEqual([{ type: "users", id: "usr_bob" }]);
+    expect(platform.members.get("01900000-0003-7656-8e67-000000000000")).toEqual([
+      { type: "users", id: "01900000-0000-7626-8f62-000000000000" },
+    ]);
 
     fireEvent.click(await screen.findByRole("button", { name: "Assign permissions" }));
     form = await dialog();
@@ -384,13 +415,16 @@ describe("teams", () => {
     const permissions = await screen.findByRole("table", { name: "Permissions" });
     expect(await within(permissions).findByText("Use MCP Gateway")).toBeTruthy();
     expect(within(permissions).getByText("Members and subteams")).toBeTruthy();
-    expect(platform.access.get("tea_eng:permissions")).toEqual([
+    expect(platform.access.get("01900000-0003-7656-8e67-000000000000:permissions")).toEqual([
       { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
   });
 
   it("shows the refusal of a permission the user does not hold", async () => {
-    await renderConsole({ path: "/organization/teams/tea_eng", permissions: ADMIN });
+    await renderConsole({
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+      permissions: ADMIN,
+    });
     fireEvent.click(await screen.findByRole("button", { name: "Assign permissions" }));
     const form = await dialog();
     fireEvent.click(await form.findByRole("checkbox", { name: /Use MCP Gateway/ }));
@@ -403,7 +437,7 @@ describe("teams", () => {
 
   it("offers no changes to members without the permissions", async () => {
     await renderConsole({
-      path: "/organization/teams/tea_eng",
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
       permissions: ["platform.view_directory", "platform.view_access"],
     });
     expect(await screen.findByRole("heading", { level: 1, name: "Engineering" })).toBeTruthy();
@@ -414,18 +448,28 @@ describe("teams", () => {
   });
 
   it("says when a team does not exist", async () => {
-    await renderConsole({ path: "/organization/teams/tea_gone", permissions: ADMIN });
+    await renderConsole({
+      path: "/organization/teams/01900000-0003-7676-8f6e-650000000000",
+      permissions: ADMIN,
+    });
     expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
   });
 
   it("speaks German", async () => {
-    await renderConsole({ path: "/organization/teams/tea_eng", permissions: ADMIN, language: "de" });
+    await renderConsole({
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+      permissions: ADMIN,
+      language: "de",
+    });
     expect(await screen.findByRole("button", { name: "Mitglieder hinzufügen" })).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Berechtigungen vergeben" })).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {
-    await renderConsole({ path: "/organization/teams/tea_eng", permissions: ADMIN });
+    await renderConsole({
+      path: "/organization/teams/01900000-0003-7656-8e67-000000000000",
+      permissions: ADMIN,
+    });
     await screen.findByRole("table", { name: "Permissions" });
     fireEvent.click(await screen.findByRole("button", { name: "Assign permissions" }));
     await (await dialog()).findByRole("checkbox", { name: /Use MCP Gateway/ });
@@ -455,18 +499,20 @@ describe("roles and permissions", () => {
   });
 
   it("saves a role's permissions as a whole set with the version it read", async () => {
-    const { platform } = await renderConsole({ path: "/organization/roles/rol_admin", permissions: ADMIN });
+    const { platform } = await renderConsole({
+      path: "/organization/roles/01900000-0002-7616-846d-696e00000000",
+      permissions: ADMIN,
+    });
     const permissions = await screen.findByRole("checkbox", { name: /Manage teams/ });
     fireEvent.click(permissions);
     fireEvent.click(screen.getByRole("button", { name: "Save permissions" }));
     await waitFor(() =>
-      expect(platform.roles.find((role) => role.id === "rol_admin")?.permissionIds).toEqual([
-        "platform.view_directory",
-        "platform.manage_teams",
-      ]),
+      expect(
+        platform.roles.find((role) => role.id === "01900000-0002-7616-846d-696e00000000")?.permissionIds,
+      ).toEqual(["platform.view_directory", "platform.manage_teams"]),
     );
     const patch = platform.received.find((request) => request.method === "PATCH");
-    expect(patch?.headers.get("if-match")).toBe('"rol_admin-1"');
+    expect(patch?.headers.get("if-match")).toBe('"01900000-0002-7616-846d-696e00000000-1"');
   });
 
   it("gives a permission to a team from its page and leaves a team that holds it as it is", async () => {
@@ -476,7 +522,7 @@ describe("roles and permissions", () => {
       permissions: held,
     });
     // Web already holds it with its subteams, which must not be narrowed.
-    platform.access.set("tea_web:permissions", [
+    platform.access.set("01900000-0003-7776-8562-000000000000:permissions", [
       { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
     fireEvent.click(await screen.findByRole("button", { name: "Assign" }));
@@ -488,14 +534,17 @@ describe("roles and permissions", () => {
     // The batch is done when the dialog closes.
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() =>
-      expect(platform.access.get("tea_eng:permissions")).toEqual([
+      expect(platform.access.get("01900000-0003-7656-8e67-000000000000:permissions")).toEqual([
         { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: false } },
       ]),
     );
     expect(
-      platform.received.some((request) => request.method === "POST" && request.path.includes("tea_web")),
+      platform.received.some(
+        (request) =>
+          request.method === "POST" && request.path.includes("01900000-0003-7776-8562-000000000000"),
+      ),
     ).toBe(false);
-    expect(platform.access.get("tea_web:permissions")).toEqual([
+    expect(platform.access.get("01900000-0003-7776-8562-000000000000:permissions")).toEqual([
       { type: "permissions", id: "mcp-gateway.use", meta: { includeSubteams: true } },
     ]);
   });

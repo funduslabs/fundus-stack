@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { notFoundError } from "../../../shared/authorization/index.ts";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
@@ -36,7 +36,7 @@ export async function createToken(context: RequestContext, input: CreateTokenInp
       if (expiry.kind !== "accepted") return expiry;
       const secret = `${kind.secretPrefix}${createOpaqueToken()}`;
       const token = await insertToken(transaction, {
-        id: createId(kind.idPrefix),
+        id: createUuidV7(),
         tokenHash: hashToken(secret),
         principalType: holder.type,
         subjectId: holder.id,

@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { exportJWK, generateKeyPair } from "jose";
 import { encryptSecret, type KeyRing } from "@funduslabs/secrets";
 import type { NewSigningKey } from "./interfaces/NewSigningKey.ts";
@@ -10,7 +10,7 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  * key of the installation (`keyRing`), bound to the key's row.
  */
 export async function createSigningKey(keyRing: KeyRing, createdAt: Date): Promise<NewSigningKey> {
-  const id = createId("key");
+  const id = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);
   const privateJwk = await exportJWK(pair.privateKey);

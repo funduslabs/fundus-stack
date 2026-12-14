@@ -2,6 +2,6 @@
  * Names one pending authorization.
  */
 export interface AuthorizationIdInput {
-  /** Id of the authorization, `azn_…`. */
+  /** Id of the authorization. */
   readonly authorizationId: string;
 }

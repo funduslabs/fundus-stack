@@ -1,3 +1,4 @@
+import { uuidColumn } from "../../database/index.ts";
 import type { RelationshipFilter, RelationshipUpdate } from "@funduslabs/authz";
 import type { OutboxPayload } from "@funduslabs/events-server";
 import { sql } from "drizzle-orm";
@@ -18,9 +19,9 @@ export const outboxMessage = platformSchema
     "outbox_message",
     {
       /** Tenant of the state change. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the message, `obx_…` (events of older releases: the event id). */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the message. */
+      id: uuidColumn("id").notNull(),
       /** What the message carries: an event or SpiceDB relationship changes. */
       payload: jsonb("payload").$type<OutboxPayload<RelationshipUpdate, RelationshipFilter>>().notNull(),
       /** `pending` until worked off, then `processed`, or `dead` after the last failed attempt. */

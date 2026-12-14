@@ -9,5 +9,5 @@ import { identitySession } from "../tables/identitySession.ts";
 export const sessionSortColumns: Readonly<Record<SessionSortField, SQL>> = {
   createdAt: sql`date_trunc('milliseconds', ${identitySession.createdAt})`,
   lastActiveAt: sql`date_trunc('milliseconds', ${identitySession.lastActiveAt})`,
-  id: sql`${identitySession.id}`,
+  id: sql`${identitySession.id}::text`,
 };

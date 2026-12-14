@@ -1,4 +1,4 @@
-import { createId } from "@funduslabs/core";
+import { createUuidV7 } from "@funduslabs/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { IssueCodeInput } from "../interfaces/IssueCodeInput.ts";
@@ -19,7 +19,7 @@ export async function issueAuthorizationCode(
   const { transaction, draft } = input;
   const at = new Date();
   const grant = await insertGrant(transaction, {
-    id: createId("grt"),
+    id: createUuidV7(),
     userId: draft.userId,
     applicationId: draft.applicationId,
     resource: draft.resource,
@@ -32,7 +32,7 @@ export async function issueAuthorizationCode(
   });
   const code = createOpaqueToken();
   await insertAuthorizationCode(transaction, {
-    id: createId("oac"),
+    id: createUuidV7(),
     codeHash: hashToken(code),
     grantId: grant.id,
     redirectUri: draft.redirectUri,

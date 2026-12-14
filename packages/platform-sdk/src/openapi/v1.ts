@@ -2100,7 +2100,7 @@ export interface components {
        * @enum {string}
        */
       grant_type: "client_credentials";
-      /** @example urn:fundus:tenant:ten_7Hq2mWc9 */
+      /** @example urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70 */
       resource?: string;
       /**
        * @description Optional next to `client_assertion`.
@@ -2165,7 +2165,7 @@ export interface components {
     ClientRegistrationResponse: components["schemas"]["ClientRegistrationRequest"] & {
       /**
        * @description The id of the `applications` resource in `/organization/applications`.
-       * @example app_2Lq8aRk0vY
+       * @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d73
        */
       client_id: string;
       client_id_issued_at: number;
@@ -2219,6 +2219,7 @@ export interface components {
       data: {
         /** @constant */
         type: "evaluations";
+        /** Format: uuid */
         id: string;
         attributes: {
           /** @description One per check, in the order of `checks`. */
@@ -2292,7 +2293,10 @@ export interface components {
     EventsDocument: {
       data: components["schemas"]["Events"];
     };
-    /** @description Prefixed, globally unique id (createId). */
+    /**
+     * Format: uuid
+     * @description Globally unique id of a resource (UUIDv7).
+     */
     Id: string;
     /**
      * @description Payload of an ID token (OIDC Core §2). Header: `alg: RS256`, `kid`.
@@ -2304,7 +2308,7 @@ export interface components {
     IdTokenClaims: {
       /** @example https://acme.example.com/ */
       iss: string;
-      /** @example usr_4Tg8sLp1 */
+      /** @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d72 */
       sub: string;
       /** @description The `client_id` of the application. */
       aud: string;
@@ -2696,9 +2700,9 @@ export interface components {
      *       "iss": "https://acme.example.com/",
      *       "aud": "platform",
      *       "sub": "product:mcp-gateway",
-     *       "tenantId": "ten_7Hq2mWc9",
+     *       "tenantId": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
      *       "client_id": "mcp-gateway",
-     *       "jti": "jti_9fK2pQ",
+     *       "jti": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",
      *       "iat": 1796112000,
      *       "exp": 1796112060
      *     }
@@ -2713,7 +2717,7 @@ export interface components {
       aud: "platform";
       /** @example product:mcp-gateway */
       sub: string;
-      /** @example ten_7Hq2mWc9 */
+      /** @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70 */
       tenantId: string;
       /**
        * @description The product slug (RFC 9068).
@@ -2903,6 +2907,7 @@ export interface components {
       data: {
         /** @constant */
         type: "relationship-updates";
+        /** Format: uuid */
         id: string;
       };
     };
@@ -3254,7 +3259,7 @@ export interface components {
       /**
        * @description `null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this team. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the team.
        * @example null
-       * @example con_8sKd2Lw1
+       * @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71
        */
       readonly managedBy?: string | null;
       readonly createdAt?: components["schemas"]["Timestamp"];
@@ -3516,7 +3521,7 @@ export interface components {
       /**
        * @description `null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this user. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the user.
        * @example null
-       * @example con_8sKd2Lw1
+       * @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71
        */
       readonly managedBy?: string | null;
       /** @description Has at least one active authenticator app. */
@@ -3604,6 +3609,7 @@ export interface components {
       };
     };
     WebhookDeliveriesAttributes: {
+      /** Format: uuid */
       readonly eventId?: string;
       readonly eventType?: string;
       /**

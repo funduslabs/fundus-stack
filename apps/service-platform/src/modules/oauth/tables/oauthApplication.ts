@@ -1,6 +1,6 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import type { ClientJwks } from "../../../shared/clientKeys/index.ts";
-import { platformSchema, tenantIsolationPolicy } from "../../../shared/database/index.ts";
+import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
 
 /**
  * The applications (OAuth clients) of a tenant (ADR G-0012 §7.4): what an
@@ -13,9 +13,9 @@ export const oauthApplication = platformSchema
     "oauth_application",
     {
       /** The tenant. */
-      tenantId: text("tenant_id").notNull(),
-      /** Id of the application, `app_…`, which is also its `client_id`. */
-      id: text("id").notNull(),
+      tenantId: uuidColumn("tenant_id").notNull(),
+      /** Id of the application, which is also its `client_id`. */
+      id: uuidColumn("id").notNull(),
       /** Name shown on the consent screen and in the lists. */
       clientName: text("client_name").notNull(),
       /** Home page of the application. */

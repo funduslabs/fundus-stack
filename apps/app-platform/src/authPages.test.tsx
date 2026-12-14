@@ -35,7 +35,7 @@ function signIn(
   meta?: SignInDocument["meta"],
 ): SignInDocument {
   return {
-    data: { id: "sgn_1", attributes: { status, ...extra } },
+    data: { id: "01900000-0005-7310-8000-000000000000", attributes: { status, ...extra } },
     ...(meta === undefined ? {} : { meta }),
   };
 }
@@ -159,10 +159,12 @@ describe("the sign-in", () => {
     expect(api.start).toHaveBeenCalledWith("ada@example.com");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Check your email");
     expect(screen.getByText(/If ada@example.com can sign in here/)).toBeTruthy();
-    expect(history.state).toMatchObject({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } });
+    expect(history.state).toMatchObject({
+      fundusSignIn: { id: "01900000-0005-7310-8000-000000000000", email: "ada@example.com" },
+    });
     await type("Code from the email", "123456");
     await click("Verify");
-    expect(api.verifyEmailCode).toHaveBeenCalledWith("sgn_1", "123456");
+    expect(api.verifyEmailCode).toHaveBeenCalledWith("01900000-0005-7310-8000-000000000000", "123456");
     expect(onComplete).toHaveBeenCalledOnce();
     expect(history.state?.fundusSignIn).toBeUndefined();
   });
@@ -245,12 +247,12 @@ describe("the sign-in", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Set up an authenticator app");
     await type("Name of the app", "Phone");
     await click("Continue");
-    expect(api.enrollMfa).toHaveBeenCalledWith("sgn_1", "Phone");
+    expect(api.enrollMfa).toHaveBeenCalledWith("01900000-0005-7310-8000-000000000000", "Phone");
     expect(screen.getByText("JBSW Y3DP EHPK 3PXP")).toBeTruthy();
     await noViolations();
     await type("Authenticator code", "654321");
     await click("Verify");
-    expect(api.verifyMfa).toHaveBeenCalledWith("sgn_1", { code: "654321" });
+    expect(api.verifyMfa).toHaveBeenCalledWith("01900000-0005-7310-8000-000000000000", { code: "654321" });
     const list = screen.getByRole("list", { name: "Recovery codes" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(10);
     expect(onComplete).not.toHaveBeenCalled();
@@ -275,20 +277,32 @@ describe("the sign-in", () => {
     await click("Use a recovery code instead");
     await type("Recovery code", "abcde-fghij");
     await click("Verify");
-    expect(api.verifyMfa).toHaveBeenCalledWith("sgn_1", { recoveryCode: "abcde-fghij" });
+    expect(api.verifyMfa).toHaveBeenCalledWith("01900000-0005-7310-8000-000000000000", {
+      recoveryCode: "abcde-fghij",
+    });
   });
 
   it("resumes the sign-in of this history entry after a reload", async () => {
-    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    history.replaceState(
+      { fundusSignIn: { id: "01900000-0005-7310-8000-000000000000", email: "ada@example.com" } },
+      "",
+      "/sign-in",
+    );
     const api = fakeApi({ read: vi.fn<SignInApi["read"]>(async () => signIn("mfa_required")) });
     await renderSignIn(api);
-    expect(api.read).toHaveBeenCalledWith("sgn_1");
+    expect(api.read).toHaveBeenCalledWith("01900000-0005-7310-8000-000000000000");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Two-factor authentication");
   });
 
   it("says the recovery codes are lost after a reload before they were confirmed", async () => {
     history.replaceState(
-      { fundusSignIn: { id: "sgn_1", email: "ada@example.com", enrolling: true } },
+      {
+        fundusSignIn: {
+          id: "01900000-0005-7310-8000-000000000000",
+          email: "ada@example.com",
+          enrolling: true,
+        },
+      },
       "",
       "/sign-in",
     );
@@ -302,7 +316,11 @@ describe("the sign-in", () => {
   });
 
   it("never continues with another account's session after a reload", async () => {
-    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    history.replaceState(
+      { fundusSignIn: { id: "01900000-0005-7310-8000-000000000000", email: "ada@example.com" } },
+      "",
+      "/sign-in",
+    );
     const api = fakeApi({
       read: vi.fn<SignInApi["read"]>(async () => signIn("completed")),
       sessionEmail: vi.fn<SignInApi["sessionEmail"]>(async () => "eve@example.com"),
@@ -332,7 +350,11 @@ describe("the sign-in", () => {
   });
 
   it("keeps the sign-in when its state cannot be read and tries again", async () => {
-    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    history.replaceState(
+      { fundusSignIn: { id: "01900000-0005-7310-8000-000000000000", email: "ada@example.com" } },
+      "",
+      "/sign-in",
+    );
     const api = fakeApi({
       read: vi
         .fn<SignInApi["read"]>()
@@ -343,13 +365,17 @@ describe("the sign-in", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "The platform could not be reached. Try again in a moment.",
     );
-    expect(history.state).toMatchObject({ fundusSignIn: { id: "sgn_1" } });
+    expect(history.state).toMatchObject({ fundusSignIn: { id: "01900000-0005-7310-8000-000000000000" } });
     await click("Try again");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Two-factor authentication");
   });
 
   it("starts again when the sign-in is gone", async () => {
-    history.replaceState({ fundusSignIn: { id: "sgn_1", email: "ada@example.com" } }, "", "/sign-in");
+    history.replaceState(
+      { fundusSignIn: { id: "01900000-0005-7310-8000-000000000000", email: "ada@example.com" } },
+      "",
+      "/sign-in",
+    );
     const api = fakeApi({
       read: vi.fn<SignInApi["read"]>(async () => {
         throw new FundusError("not_found", "Not found.", { status: 404 });
@@ -390,7 +416,7 @@ function fetchAnswering(answers: Record<string, () => Response>) {
 describe("the consent screen", () => {
   const authorization = {
     data: {
-      id: "azn_1",
+      id: "01900000-0016-7310-8000-000000000000",
       attributes: {
         status: "pending",
         clientName: "Claude",
@@ -403,7 +429,10 @@ describe("the consent screen", () => {
     },
   };
 
-  async function renderConsent(fetch: ReturnType<typeof fetchAnswering>, id: string | null = "azn_1") {
+  async function renderConsent(
+    fetch: ReturnType<typeof fetchAnswering>,
+    id: string | null = "01900000-0016-7310-8000-000000000000",
+  ) {
     const navigate = vi.fn<(url: string) => void>();
     await act(async () => {
       render(<ConsentPage i18n={en} fetch={fetch} authorizationId={id} navigate={navigate} />);
@@ -413,8 +442,9 @@ describe("the consent screen", () => {
 
   it("shows what the application asks for and returns to it after approval", async () => {
     const fetch = fetchAnswering({
-      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+        Response.json(authorization),
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
         Response.json({
           ...authorization,
           meta: { redirectUri: "http://127.0.0.1:7777/callback?code=c&state=s" },
@@ -437,8 +467,9 @@ describe("the consent screen", () => {
 
   it("follows only the callback it showed", async () => {
     const fetch = fetchAnswering({
-      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+        Response.json(authorization),
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
         Response.json({ ...authorization, meta: { redirectUri: "https://evil.example/callback?code=c" } }),
     });
     const { navigate } = await renderConsent(fetch);
@@ -457,8 +488,9 @@ describe("the consent screen", () => {
       },
     };
     const fetch = fetchAnswering({
-      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(withQuery),
-      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+        Response.json(withQuery),
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
         Response.json({
           ...withQuery,
           meta: { redirectUri: "http://127.0.0.1:7777/callback?tenant=b&code=c" },
@@ -477,15 +509,19 @@ describe("the consent screen", () => {
       },
     };
     await renderConsent(
-      fetchAnswering({ "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(native) }),
+      fetchAnswering({
+        "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+          Response.json(native),
+      }),
     );
     expect(screen.getByText("com.example.app://trusted.example")).toBeTruthy();
   });
 
   it("never follows a redirect URI that runs a script", async () => {
     const fetch = fetchAnswering({
-      "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(authorization),
-      "/api/platform/v1/auth/authorizations/azn_1/decision": () =>
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+        Response.json(authorization),
+      "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000/decision": () =>
         Response.json({ ...authorization, meta: { redirectUri: "javascript:alert(1)" } }),
     });
     const { navigate } = await renderConsent(fetch);
@@ -497,7 +533,7 @@ describe("the consent screen", () => {
   it("says when the request is gone or was answered", async () => {
     await renderConsent(
       fetchAnswering({
-        "/api/platform/v1/auth/authorizations/azn_1": () => {
+        "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () => {
           throw new FundusError("not_found", "Not found.", { status: 404 });
         },
       }),
@@ -516,7 +552,10 @@ describe("the consent screen", () => {
       },
     };
     await renderConsent(
-      fetchAnswering({ "/api/platform/v1/auth/authorizations/azn_1": () => Response.json(signInOnly) }),
+      fetchAnswering({
+        "/api/platform/v1/auth/authorizations/01900000-0016-7310-8000-000000000000": () =>
+          Response.json(signInOnly),
+      }),
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       "Sign in to Claude with your account?",
@@ -551,7 +590,7 @@ describe("accepting an invitation", () => {
           i18n={en}
           api={api}
           retryAfter={() => undefined}
-          token="tok_1"
+          token="01900000-001d-7310-8000-000000000000"
           onComplete={onComplete}
         />,
       );
@@ -559,7 +598,7 @@ describe("accepting an invitation", () => {
     await noViolations();
     await type("Your name", "Ada Lovelace");
     await click("Accept invitation");
-    expect(api.acceptInvitation).toHaveBeenCalledWith("tok_1", "Ada Lovelace");
+    expect(api.acceptInvitation).toHaveBeenCalledWith("01900000-001d-7310-8000-000000000000", "Ada Lovelace");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Set up an authenticator app");
     expect(onComplete).not.toHaveBeenCalled();
   });
@@ -577,7 +616,7 @@ describe("accepting an invitation", () => {
           i18n={en}
           api={api}
           retryAfter={() => 10}
-          token="tok_1"
+          token="01900000-001d-7310-8000-000000000000"
           onComplete={() => {}}
         />,
       );
@@ -604,7 +643,7 @@ describe("accepting an invitation", () => {
           i18n={en}
           api={api}
           retryAfter={() => undefined}
-          token="tok_1"
+          token="01900000-001d-7310-8000-000000000000"
           onComplete={() => {}}
         />,
       );
@@ -619,12 +658,13 @@ describe("accepting an invitation", () => {
 
 describe("my applications", () => {
   const session: HostSession = {
-    principal: { id: "usr_1", type: "user", displayName: "Ada" },
-    tenant: { id: "ten_1", name: "Kestrel Logistics" },
+    principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
+    tenant: { id: "01900000-0001-7310-8000-000000000000", name: "Kestrel Logistics" },
     permissions: [],
     language: "en",
   };
-  const listPath = "/api/platform/v1/organization/users/usr_1/applications?page[size]=100&sort=-authorizedAt";
+  const listPath =
+    "/api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/applications?page[size]=100&sort=-authorizedAt";
 
   it("lists the applications the user allowed and revokes one", async () => {
     let revoked = false;
@@ -646,7 +686,7 @@ describe("my applications", () => {
             : [
                 {
                   type: "authorized-applications",
-                  id: "app_1",
+                  id: "01900000-0011-7310-8000-000000000000",
                   attributes: {
                     name: "Claude",
                     applicationStatus: "active",
@@ -669,7 +709,7 @@ describe("my applications", () => {
         session,
         products: [],
         federation: { registerRemotes: () => {}, loadRemote: async () => undefined },
-        events: createEventStream({ tenantId: "ten_1" }),
+        events: createEventStream({ tenantId: "01900000-0001-7310-8000-000000000000" }),
         toast: () => {},
       })),
       queryClient,
@@ -679,7 +719,11 @@ describe("my applications", () => {
       render(
         <HostProvider value={{ session, loaded, unavailable, i18n: en, signOut: () => {}, fetch }}>
           <QueryClientProvider client={queryClient}>
-            <PlatformClientProvider client={client} tenantId="ten_1" principalId="usr_1">
+            <PlatformClientProvider
+              client={client}
+              tenantId="01900000-0001-7310-8000-000000000000"
+              principalId="01900000-0000-7310-8000-000000000000"
+            >
               <RouterProvider router={router} />
             </PlatformClientProvider>
           </QueryClientProvider>
@@ -696,6 +740,8 @@ describe("my applications", () => {
       fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Revoke" }));
     });
     expect(await screen.findByText("No applications yet")).toBeTruthy();
-    expect(requests).toContain("DELETE /api/platform/v1/organization/users/usr_1/applications/app_1");
+    expect(requests).toContain(
+      "DELETE /api/platform/v1/organization/users/01900000-0000-7310-8000-000000000000/applications/01900000-0011-7310-8000-000000000000",
+    );
   });
 });

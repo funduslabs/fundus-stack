@@ -123,7 +123,9 @@ type ChecksDocument = { readonly data: { readonly attributes: { readonly checks:
 /** The answer of an evaluation with these results. */
 function evaluations(...allowed: boolean[]): unknown {
   const results = allowed.map((value) => ({ allowed: value }));
-  return { data: { type: "evaluations", id: "evl_1", attributes: { results } } };
+  return {
+    data: { type: "evaluations", id: "01900000-001c-7310-8000-000000000000", attributes: { results } },
+  };
 }
 
 /** A resource of `GET /authz/resources`. */
@@ -140,20 +142,22 @@ function productCredentials(): ProductCredentials {
   });
 }
 
-/** A client of tenant `ten_A1` with a forwarded JWT. */
+/** A client of tenant `01900000-0001-7413-8100-000000000000` with a forwarded JWT. */
 function forwardingClient(): ReturnType<typeof createPlatformClient> {
   return createPlatformClient({
     platformUrl: platform.url,
-    transport: forwardedJwt(jwt({ iss: `${platform.url}/`, tenantId: "ten_A1" })),
+    transport: forwardedJwt(
+      jwt({ iss: `${platform.url}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
+    ),
   });
 }
 
-/** A client of tenant `ten_A1` with a product credential. */
+/** A client of tenant `01900000-0001-7413-8100-000000000000` with a product credential. */
 function productClient(): ReturnType<typeof createPlatformClient> {
   issueCredentials();
   return createPlatformClient({
     platformUrl: platform.url,
-    transport: productCredentials().forTenant("ten_A1"),
+    transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
   });
 }
 
@@ -187,7 +191,7 @@ describe("product credential", () => {
     allowEverything();
     const platformClient = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     await platformClient.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
@@ -200,9 +204,11 @@ describe("product credential", () => {
     );
     expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
       grant_type: "client_credentials",
-      resource: "urn:fundus:tenant:ten_A1",
+      resource: "urn:fundus:tenant:01900000-0001-7413-8100-000000000000",
     });
-    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({ tenantId: "ten_A1" });
+    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
+      tenantId: "01900000-0001-7413-8100-000000000000",
+    });
   });
 
   it("caches one credential per tenant and shares concurrent requests", async () => {
@@ -211,11 +217,11 @@ describe("product credential", () => {
     const credentials = productCredentials();
     const tenantA = createPlatformClient({
       platformUrl: platform.url,
-      transport: credentials.forTenant("ten_A1"),
+      transport: credentials.forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const tenantB = createPlatformClient({
       platformUrl: platform.url,
-      transport: credentials.forTenant("ten_B2"),
+      transport: credentials.forTenant("01900000-0001-7423-8200-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -225,13 +231,13 @@ describe("product credential", () => {
     expect(requestsTo(TOKEN)).toHaveLength(2);
     const credentialsUsed = requestsTo(EVALUATIONS).map((request) => bearerClaims(request));
     expect(credentialsUsed.map((claims) => claims.tenantId).toSorted()).toEqual([
-      "ten_A1",
-      "ten_A1",
-      "ten_A1",
-      "ten_B2",
+      "01900000-0001-7413-8100-000000000000",
+      "01900000-0001-7413-8100-000000000000",
+      "01900000-0001-7413-8100-000000000000",
+      "01900000-0001-7423-8200-000000000000",
     ]);
     const tokensOfTenantA = credentialsUsed
-      .filter((claims) => claims.tenantId === "ten_A1")
+      .filter((claims) => claims.tenantId === "01900000-0001-7413-8100-000000000000")
       .map((claims) => claims.n);
     expect(new Set(tokensOfTenantA).size).toBe(1);
   });
@@ -242,7 +248,7 @@ describe("product credential", () => {
     allowEverything();
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -270,7 +276,7 @@ describe("product credential", () => {
     });
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(
@@ -286,7 +292,7 @@ describe("product credential", () => {
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -301,7 +307,7 @@ describe("product credential", () => {
   it("refuses a tenant id that is none", async () => {
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1&resource=x"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000&resource=x"),
     });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
@@ -314,7 +320,7 @@ describe("product credential", () => {
     platform.answer(EVALUATIONS, () => ({ status: 401 }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
@@ -332,7 +338,7 @@ describe("product credential", () => {
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: productCredentials().forTenant("ten_A1"),
+      transport: productCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
@@ -344,7 +350,11 @@ describe("product credential", () => {
 describe("forwarded JWT", () => {
   it("sends the JWT of the request to its tenant", async () => {
     allowEverything();
-    const token = jwt({ iss: `${platform.url}/`, tenantId: "ten_A1", aud: "mcp-gateway" });
+    const token = jwt({
+      iss: `${platform.url}/`,
+      tenantId: "01900000-0001-7413-8100-000000000000",
+      aud: "mcp-gateway",
+    });
     const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
 
     await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
@@ -354,7 +364,7 @@ describe("forwarded JWT", () => {
   });
 
   it("never sends a token to an issuer outside the platform", async () => {
-    const token = jwt({ iss: "http://attacker.test/", tenantId: "ten_A1" });
+    const token = jwt({ iss: "http://attacker.test/", tenantId: "01900000-0001-7413-8100-000000000000" });
     const client = createPlatformClient({ platformUrl: platform.url, transport: forwardedJwt(token) });
 
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
@@ -372,7 +382,9 @@ describe("forwarded JWT", () => {
     const sentTo: string[] = [];
     const client = createPlatformClient({
       platformUrl: `${platform.url}//`,
-      transport: forwardedJwt(jwt({ iss: `${platform.url}/`, tenantId: "ten_A1" })),
+      transport: forwardedJwt(
+        jwt({ iss: `${platform.url}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
+      ),
       fetch: (request) => {
         sentTo.push(request.url);
         return fetch(request);
@@ -407,7 +419,11 @@ describe("authz", () => {
     const allowed = await forwardingClient().authz.evaluate({
       checks: [
         { resource: "mcp_gateway/server:srv_1", permission: "call" },
-        { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
+        {
+          resource: "mcp_gateway/server:srv_2",
+          permission: "call",
+          subject: "user:01900000-0000-7320-8000-000000000000",
+        },
       ],
       consistency: { kind: "atLeastAsFresh", zedToken: "zed_1" },
     });
@@ -422,7 +438,11 @@ describe("authz", () => {
         attributes: {
           checks: [
             { resource: "mcp_gateway/server:srv_1", permission: "call" },
-            { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
+            {
+              resource: "mcp_gateway/server:srv_2",
+              permission: "call",
+              subject: "user:01900000-0000-7320-8000-000000000000",
+            },
           ],
         },
       },
@@ -478,14 +498,18 @@ describe("authz", () => {
   });
 
   it("lists relationships with a filter", async () => {
-    const relationship = { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" };
+    const relationship = {
+      resource: "mcp_gateway/server:srv_1",
+      relation: "owner",
+      subject: "user:01900000-0000-7310-8000-000000000000",
+    };
     platform.answer(RELATIONSHIPS, () => ({
       status: 200,
       body: {
         data: [
           {
             type: "relationships",
-            id: "mcp_gateway/server:srv_1#owner@user:usr_1",
+            id: "mcp_gateway/server:srv_1#owner@user:01900000-0000-7310-8000-000000000000",
             attributes: relationship,
           },
         ],
@@ -512,12 +536,16 @@ describe("authz", () => {
     platform.answer(RELATIONSHIP_UPDATES, () => ({
       status: 201,
       headers: { "fundus-zedtoken": "zed_write" },
-      body: { data: { type: "relationship-updates", id: "rlu_1" } },
+      body: { data: { type: "relationship-updates", id: "01900000-001b-7310-8000-000000000000" } },
     }));
     platform.answer(RELATIONSHIPS, () => ({ status: 204, headers: { "fundus-zedtoken": "zed_delete" } }));
     const update = {
       operation: "touch" as const,
-      relationship: { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" },
+      relationship: {
+        resource: "mcp_gateway/server:srv_1",
+        relation: "owner",
+        subject: "user:01900000-0000-7310-8000-000000000000",
+      },
     };
 
     const written = await forwardingClient().authz.updateRelationships({
@@ -564,7 +592,7 @@ describe("authz", () => {
       forwardingClient().authz.check({
         resource: "mcp_gateway/server:srv_1",
         permission: "call",
-        subject: "user:usr_2",
+        subject: "user:01900000-0000-7320-8000-000000000000",
       }),
     );
 
@@ -600,7 +628,9 @@ describe("authz", () => {
     const unreachable = `http://127.0.0.1:1`;
     const offline = createPlatformClient({
       platformUrl: unreachable,
-      transport: forwardedJwt(jwt({ iss: `${unreachable}/`, tenantId: "ten_A1" })),
+      transport: forwardedJwt(
+        jwt({ iss: `${unreachable}/`, tenantId: "01900000-0001-7413-8100-000000000000" }),
+      ),
     });
 
     const error = await rejectionOf(offline.authz.check({ resource: "a:b", permission: "c" }));
@@ -610,13 +640,17 @@ describe("authz", () => {
 });
 
 describe("events", () => {
-  /** An outbox event of tenant `ten_A1`, whose actor carries more than the envelope holds. */
+  /** An outbox event of tenant `01900000-0001-7413-8100-000000000000`, whose actor carries more than the envelope holds. */
   const event: DeliverableEvent = {
-    id: "evt_1",
+    id: "01900000-000c-7310-8000-000000000000",
     type: "mcp-gateway.virtual_server.created",
-    tenantId: "ten_A1",
+    tenantId: "01900000-0001-7413-8100-000000000000",
     occurredAt: "2026-12-01T10:00:00.000Z",
-    actor: { type: "user", id: "usr_1", displayName: "Ada" } as DeliverableEvent["actor"],
+    actor: {
+      type: "user",
+      id: "01900000-0000-7310-8000-000000000000",
+      displayName: "Ada",
+    } as DeliverableEvent["actor"],
     data: { virtualServerId: "vsv_1" },
   };
 
@@ -632,14 +666,17 @@ describe("events", () => {
 
     const [request] = requestsTo(EVENTS);
     expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
-    expect(bearerClaims(request)).toMatchObject({ tenantId: "ten_A1", sub: "product:mcp-gateway" });
+    expect(bearerClaims(request)).toMatchObject({
+      tenantId: "01900000-0001-7413-8100-000000000000",
+      sub: "product:mcp-gateway",
+    });
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {
         type: "events",
         id: event.id,
         attributes: {
           type: "mcp-gateway.virtual_server.created",
-          actor: { type: "user", id: "usr_1" },
+          actor: { type: "user", id: "01900000-0000-7310-8000-000000000000" },
           occurredAt: event.occurredAt,
           data: { virtualServerId: "vsv_1" },
           audience: [{ kind: "tenant" }],
@@ -653,7 +690,11 @@ describe("events", () => {
       status: 201,
       body: { data: { type: "events", id: event.id, attributes: {} } },
     }));
-    const actor = { type: "service_account" as const, id: "sac_1", act: { sub: "usr_1" } };
+    const actor = {
+      type: "service_account" as const,
+      id: "01900000-0004-7310-8000-000000000000",
+      act: { sub: "01900000-0000-7310-8000-000000000000" },
+    };
 
     await productClient().events.publish({ ...event, actor });
 
@@ -681,7 +722,10 @@ describe("events", () => {
 
   it("never delivers with a credential of another tenant, also on the retry", async () => {
     platform.answer(EVENTS, () => ({ status: 401 }));
-    const credentials: PlatformCredential[] = ["ten_A1", "ten_B2"].map((tenantId) => ({
+    const credentials: PlatformCredential[] = [
+      "01900000-0001-7413-8100-000000000000",
+      "01900000-0001-7423-8200-000000000000",
+    ].map((tenantId) => ({
       token: jwt({ iss: `${platform.url}/`, tenantId }),
       issuer: `${platform.url}/`,
       tenantId,
@@ -692,11 +736,15 @@ describe("events", () => {
     });
 
     expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
-    expect(requestsTo(EVENTS).map((request) => bearerClaims(request).tenantId)).toEqual(["ten_A1"]);
+    expect(requestsTo(EVENTS).map((request) => bearerClaims(request).tenantId)).toEqual([
+      "01900000-0001-7413-8100-000000000000",
+    ]);
   });
 
   it("refuses an event of another tenant before sending it", async () => {
-    const error = await rejectionOf(productClient().events.publish({ ...event, tenantId: "ten_B2" }));
+    const error = await rejectionOf(
+      productClient().events.publish({ ...event, tenantId: "01900000-0001-7423-8200-000000000000" }),
+    );
 
     expect(error.code).toBe("forbidden");
     expect(requestsTo(EVENTS)).toHaveLength(0);
@@ -735,13 +783,22 @@ describe("organization resources", () => {
   it("lists users over every page with filters, sort and the JSON:API media type", async () => {
     platform.answer(`${ORGANIZATION}/users`, (request) =>
       request.url.searchParams.get("page[after]") === "c2"
-        ? { status: 200, body: { data: [resource("users", "usr_3")], links: { next: null } } }
+        ? {
+            status: 200,
+            body: {
+              data: [resource("users", "01900000-0000-7330-8000-000000000000")],
+              links: { next: null },
+            },
+          }
         : {
             status: 200,
             body: {
               data: [
-                resource("users", "usr_1", { displayName: "Ada", status: "active" }),
-                resource("users", "usr_2"),
+                resource("users", "01900000-0000-7310-8000-000000000000", {
+                  displayName: "Ada",
+                  status: "active",
+                }),
+                resource("users", "01900000-0000-7320-8000-000000000000"),
               ],
               links: { next: `${ORGANIZATION}/users?page%5Bafter%5D=c2&page%5Bsize%5D=2` },
             },
@@ -750,50 +807,60 @@ describe("organization resources", () => {
 
     const users = await collect(
       forwardingClient().users.list({
-        filter: { status: ["active", "deactivated"], search: "ad", managedBy: [null, "con_1"] },
+        filter: {
+          status: ["active", "deactivated"],
+          search: "ad",
+          managedBy: [null, "01900000-0015-7310-8000-000000000000"],
+        },
         sort: "-createdAt",
         pageSize: 2,
       }),
     );
 
     expect(users).toEqual([
-      { id: "usr_1", displayName: "Ada", status: "active" },
-      { id: "usr_2" },
-      { id: "usr_3" },
+      { id: "01900000-0000-7310-8000-000000000000", displayName: "Ada", status: "active" },
+      { id: "01900000-0000-7320-8000-000000000000" },
+      { id: "01900000-0000-7330-8000-000000000000" },
     ]);
     const [first, second] = requestsTo(`${ORGANIZATION}/users`);
     expect(Object.fromEntries(first?.url.searchParams ?? [])).toEqual({
       "filter[status]": "active,deactivated",
       "filter[search]": "ad",
-      "filter[managedBy]": "null,con_1",
+      "filter[managedBy]": "null,01900000-0015-7310-8000-000000000000",
       sort: "-createdAt",
       "page[size]": "2",
     });
     expect(second?.url.searchParams.get("page[after]")).toBe("c2");
     expect(first?.headers.accept).toBe("application/vnd.api+json");
-    expect(bearerClaims(first)).toMatchObject({ tenantId: "ten_A1" });
+    expect(bearerClaims(first)).toMatchObject({ tenantId: "01900000-0001-7413-8100-000000000000" });
   });
 
   it("reads one page and the cursor of the next", async () => {
     platform.answer(`${ORGANIZATION}/teams`, () => ({
       status: 200,
-      body: { data: [resource("teams", "tea_1", { name: "Platform" })], links: { next: "?page[after]=c9" } },
+      body: {
+        data: [resource("teams", "01900000-0003-7310-8000-000000000000", { name: "Platform" })],
+        links: { next: "?page[after]=c9" },
+      },
     }));
 
     const page = await forwardingClient().teams.page({ after: "c1" });
 
-    expect(page).toEqual({ items: [{ id: "tea_1", name: "Platform" }], after: "c9" });
+    expect(page).toEqual({
+      items: [{ id: "01900000-0003-7310-8000-000000000000", name: "Platform" }],
+      after: "c9",
+    });
     expect(requestsTo(`${ORGANIZATION}/teams`)[0]?.url.searchParams.get("page[after]")).toBe("c1");
   });
 
   it("gets one resource of every kind by its id", async () => {
     const kinds = [
-      ["users", "usr_1"],
-      ["teams", "tea_1"],
-      ["service-accounts", "sac_1"],
-      ["applications", "app_1"],
+      ["users", "01900000-0000-7310-8000-000000000000"],
+      ["teams", "01900000-0003-7310-8000-000000000000"],
+      ["service-accounts", "01900000-0004-7310-8000-000000000000"],
+      ["applications", "01900000-0011-7310-8000-000000000000"],
       ["permissions", "mcp-gateway.use"],
-      ["roles", "rol_1"],
+      ["roles", "01900000-0002-7310-8000-000000000000"],
     ] as const;
     for (const [type, id] of kinds) {
       platform.answer(`${ORGANIZATION}/${type}/${id}`, () => ({
@@ -804,12 +871,12 @@ describe("organization resources", () => {
     const client = forwardingClient();
 
     const read = await Promise.all([
-      client.users.get("usr_1"),
-      client.teams.get("tea_1"),
-      client.serviceAccounts.get("sac_1"),
-      client.applications.get("app_1"),
+      client.users.get("01900000-0000-7310-8000-000000000000"),
+      client.teams.get("01900000-0003-7310-8000-000000000000"),
+      client.serviceAccounts.get("01900000-0004-7310-8000-000000000000"),
+      client.applications.get("01900000-0011-7310-8000-000000000000"),
       client.permissions.get("mcp-gateway.use"),
-      client.roles.get("rol_1"),
+      client.roles.get("01900000-0002-7310-8000-000000000000"),
     ]);
 
     expect(read).toEqual(kinds.map(([type, id]) => ({ id, name: type })));
@@ -825,7 +892,7 @@ describe("organization resources", () => {
     const client = forwardingClient();
 
     const lists = await Promise.all([
-      collect(client.serviceAccounts.list({ filter: { owner: ["usr_1"] } })),
+      collect(client.serviceAccounts.list({ filter: { owner: ["01900000-0000-7310-8000-000000000000"] } })),
       collect(client.applications.list({ filter: { status: ["active"] } })),
       collect(client.permissions.list({ filter: { namespace: ["mcp_gateway"] } })),
       collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["mcp-gateway.use"] } })),
@@ -841,38 +908,53 @@ describe("organization resources", () => {
   });
 
   it("lists the members of a team and the assignees of roles and permissions", async () => {
-    platform.answer(`${ORGANIZATION}/teams/tea_1/relationships/members`, () => ({
-      status: 200,
-      body: {
-        data: [
-          { type: "users", id: "usr_1" },
-          { type: "service-accounts", id: "sac_1" },
-        ],
-      },
-    }));
-    platform.answer(`${ORGANIZATION}/roles/rol_1/relationships/assignees`, () => ({
-      status: 200,
-      body: {
-        data: [
-          { type: "teams", id: "tea_1", meta: { includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" } },
-        ],
-      },
-    }));
+    platform.answer(
+      `${ORGANIZATION}/teams/01900000-0003-7310-8000-000000000000/relationships/members`,
+      () => ({
+        status: 200,
+        body: {
+          data: [
+            { type: "users", id: "01900000-0000-7310-8000-000000000000" },
+            { type: "service-accounts", id: "01900000-0004-7310-8000-000000000000" },
+          ],
+        },
+      }),
+    );
+    platform.answer(
+      `${ORGANIZATION}/roles/01900000-0002-7310-8000-000000000000/relationships/assignees`,
+      () => ({
+        status: 200,
+        body: {
+          data: [
+            {
+              type: "teams",
+              id: "01900000-0003-7310-8000-000000000000",
+              meta: { includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
+            },
+          ],
+        },
+      }),
+    );
     platform.answer(`${ORGANIZATION}/permissions/mcp-gateway.use/relationships/assignees`, () => ({
       status: 200,
-      body: { data: [{ type: "users", id: "usr_2" }] },
+      body: { data: [{ type: "users", id: "01900000-0000-7320-8000-000000000000" }] },
     }));
     const client = forwardingClient();
 
-    expect(await collect(client.teams.members("tea_1"))).toEqual([
-      { type: "users", id: "usr_1" },
-      { type: "service-accounts", id: "sac_1" },
+    expect(await collect(client.teams.members("01900000-0003-7310-8000-000000000000"))).toEqual([
+      { type: "users", id: "01900000-0000-7310-8000-000000000000" },
+      { type: "service-accounts", id: "01900000-0004-7310-8000-000000000000" },
     ]);
-    expect(await collect(client.roles.assignees("rol_1"))).toEqual([
-      { type: "teams", id: "tea_1", includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
+    expect(await collect(client.roles.assignees("01900000-0002-7310-8000-000000000000"))).toEqual([
+      {
+        type: "teams",
+        id: "01900000-0003-7310-8000-000000000000",
+        includeSubteams: true,
+        assignedAt: "2026-12-01T00:00:00Z",
+      },
     ]);
     expect((await client.permissions.assigneesPage("mcp-gateway.use", { pageSize: 10 })).items).toEqual([
-      { type: "users", id: "usr_2", includeSubteams: false },
+      { type: "users", id: "01900000-0000-7320-8000-000000000000", includeSubteams: false },
     ]);
   });
 
@@ -889,11 +971,11 @@ describe("organization resources", () => {
   });
 
   it("refuses a resource of another type and maps errors to FundusError", async () => {
-    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+    platform.answer(`${ORGANIZATION}/users/01900000-0000-7310-8000-000000000000`, () => ({
       status: 200,
-      body: { data: resource("teams", "usr_1") },
+      body: { data: resource("teams", "01900000-0000-7310-8000-000000000000") },
     }));
-    platform.answer(`${ORGANIZATION}/applications/app_1`, () => ({
+    platform.answer(`${ORGANIZATION}/applications/01900000-0011-7310-8000-000000000000`, () => ({
       status: 404,
       body: {
         errors: [{ status: "404", code: "not_found", detail: "No such application." }],
@@ -901,8 +983,11 @@ describe("organization resources", () => {
     }));
     const client = forwardingClient();
 
-    expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
-    expect(await rejectionOf(client.applications.get("app_1"))).toMatchObject({
+    expect(await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"))).toMatchObject({
+      code: "internal",
+      status: 502,
+    });
+    expect(await rejectionOf(client.applications.get("01900000-0011-7310-8000-000000000000"))).toMatchObject({
       code: "not_found",
       status: 404,
     });
@@ -913,14 +998,20 @@ describe("organization answers and inputs", () => {
   it("refuses ids that would change the route and blank filter values", async () => {
     const client = forwardingClient();
 
-    for (const id of [".", "..", "usr_1/x", "usr_1?x", " usr_1"]) {
+    for (const id of [
+      ".",
+      "..",
+      "01900000-0000-7310-8000-000000000000/x",
+      "01900000-0000-7310-8000-000000000000?x",
+      " 01900000-0000-7310-8000-000000000000",
+    ]) {
       expect((await rejectionOf(client.users.get(id))).code).toBe("bad_request");
     }
     expect((await rejectionOf(client.permissions.get("../x"))).code).toBe("bad_request");
     expect((await rejectionOf(client.teams.page({ filter: { id: [" "] } }))).code).toBe("bad_request");
     expect((await rejectionOf(client.users.page({ filter: { search: "  " } }))).code).toBe("bad_request");
-    const withHole: string[] = ["usr_1"];
-    withHole[2] = "usr_2";
+    const withHole: string[] = ["01900000-0000-7310-8000-000000000000"];
+    withHole[2] = "01900000-0000-7320-8000-000000000000";
     expect((await rejectionOf(client.users.page({ filter: { id: withHole } }))).code).toBe("bad_request");
     expect(
       (await rejectionOf(client.users.page({ filter: { "id]=x&filter[status": ["a"] } as never }))).code,
@@ -929,9 +1020,9 @@ describe("organization answers and inputs", () => {
   });
 
   it("refuses a resource without attributes and malformed next links", async () => {
-    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+    platform.answer(`${ORGANIZATION}/users/01900000-0000-7310-8000-000000000000`, () => ({
       status: 200,
-      body: { data: { type: "users", id: "usr_1" } },
+      body: { data: { type: "users", id: "01900000-0000-7310-8000-000000000000" } },
     }));
     platform.answer(`${ORGANIZATION}/teams`, (request) => ({
       status: 200,
@@ -947,7 +1038,10 @@ describe("organization answers and inputs", () => {
     }));
     const client = forwardingClient();
 
-    expect(await rejectionOf(client.users.get("usr_1"))).toMatchObject({ code: "internal", status: 502 });
+    expect(await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"))).toMatchObject({
+      code: "internal",
+      status: 502,
+    });
     expect(await rejectionOf(client.teams.page({ filter: { search: "no" } }))).toMatchObject({ status: 502 });
     expect(await rejectionOf(client.teams.page())).toMatchObject({ status: 502 });
     expect(await rejectionOf(client.teams.page({ filter: { search: "twice" } }))).toMatchObject({
@@ -962,7 +1056,7 @@ describe("organization answers and inputs", () => {
     platform.answer(`${ORGANIZATION}/roles`, (request) => ({
       status: 200,
       body: {
-        data: [resource("roles", "rol_1")],
+        data: [resource("roles", "01900000-0002-7310-8000-000000000000")],
         links: { next: `?page[after]=${request.url.searchParams.get("page[after]") === "c1" ? "c2" : "c1"}` },
       },
     }));
@@ -976,20 +1070,20 @@ describe("organization answers and inputs", () => {
 
 describe("service account management", () => {
   const ACCOUNTS = `${ORGANIZATION}/service-accounts`;
-  const ACCOUNT = `${ACCOUNTS}/sac_1`;
+  const ACCOUNT = `${ACCOUNTS}/01900000-0004-7310-8000-000000000000`;
   /** The account as the platform keeps it, with its owner linked. */
   const attributes = { name: "ci", status: "active", updatedAt: "2026-12-01T10:00:00Z" };
   const stored = {
-    ...resource("service-accounts", "sac_1", attributes),
-    relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+    ...resource("service-accounts", "01900000-0004-7310-8000-000000000000", attributes),
+    relationships: { owner: { data: { type: "users", id: "01900000-0000-7310-8000-000000000000" } } },
   };
   /** The account as the client read it. */
   const read = {
-    id: "sac_1",
+    id: "01900000-0004-7310-8000-000000000000",
     name: "ci",
     status: "active",
     updatedAt: "2026-12-01T10:00:00Z",
-    ownerId: "usr_1",
+    ownerId: "01900000-0000-7310-8000-000000000000",
   } as const;
 
   it("creates an account with its owner as JSON:API and reads the owner back", async () => {
@@ -997,7 +1091,7 @@ describe("service account management", () => {
 
     const created = await forwardingClient().serviceAccounts.create({
       name: "ci",
-      ownerId: "usr_1",
+      ownerId: "01900000-0000-7310-8000-000000000000",
       expiresAt: "2027-01-01T00:00:00Z",
       idempotencyKey: "create-ci-1",
     });
@@ -1011,7 +1105,7 @@ describe("service account management", () => {
       data: {
         type: "service-accounts",
         attributes: { name: "ci", expiresAt: "2027-01-01T00:00:00Z" },
-        relationships: { owner: { data: { type: "users", id: "usr_1" } } },
+        relationships: { owner: { data: { type: "users", id: "01900000-0000-7310-8000-000000000000" } } },
       },
     });
   });
@@ -1040,7 +1134,11 @@ describe("service account management", () => {
     expect(patch?.method).toBe("PATCH");
     expect(patch?.headers["if-match"]).toBe('"v1"');
     expect(JSON.parse(patch?.body ?? "")).toEqual({
-      data: { type: "service-accounts", id: "sac_1", attributes: { status: "suspended" } },
+      data: {
+        type: "service-accounts",
+        id: "01900000-0004-7310-8000-000000000000",
+        attributes: { status: "suspended" },
+      },
     });
     expect(remove?.method).toBe("DELETE");
     expect(remove?.headers["if-match"]).toBe('"v1"');
@@ -1081,39 +1179,60 @@ describe("service account management", () => {
         ? {
             status: 201,
             body: {
-              data: resource("api-tokens", "tok_1", { name: "deploy" }),
+              data: resource("api-tokens", "01900000-001d-7310-8000-000000000000", { name: "deploy" }),
               meta: { secret: "fat_secret" },
             },
           }
         : {
             status: 200,
-            body: { data: [resource("api-tokens", "tok_1", { name: "deploy", lastUsedAt: null })] },
+            body: {
+              data: [
+                resource("api-tokens", "01900000-001d-7310-8000-000000000000", {
+                  name: "deploy",
+                  lastUsedAt: null,
+                }),
+              ],
+            },
           },
     );
-    platform.answer(`${ACCOUNT}/tokens/tok_1`, () => ({ status: 204 }));
+    platform.answer(`${ACCOUNT}/tokens/01900000-001d-7310-8000-000000000000`, () => ({ status: 204 }));
     const tokens = forwardingClient().serviceAccounts.tokens;
 
-    const created = await tokens.create({ serviceAccountId: "sac_1", name: "deploy" });
-    const listed = await collect(tokens.list("sac_1"));
-    await tokens.revoke({ serviceAccountId: "sac_1", tokenId: "tok_1" });
+    const created = await tokens.create({
+      serviceAccountId: "01900000-0004-7310-8000-000000000000",
+      name: "deploy",
+    });
+    const listed = await collect(tokens.list("01900000-0004-7310-8000-000000000000"));
+    await tokens.revoke({
+      serviceAccountId: "01900000-0004-7310-8000-000000000000",
+      tokenId: "01900000-001d-7310-8000-000000000000",
+    });
 
-    expect(created).toEqual({ token: { id: "tok_1", name: "deploy" }, secret: "fat_secret" });
-    expect(listed).toEqual([{ id: "tok_1", name: "deploy", lastUsedAt: null }]);
+    expect(created).toEqual({
+      token: { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
+      secret: "fat_secret",
+    });
+    expect(listed).toEqual([
+      { id: "01900000-001d-7310-8000-000000000000", name: "deploy", lastUsedAt: null },
+    ]);
     expect(JSON.parse(requestsTo(`${ACCOUNT}/tokens`)[0]?.body ?? "")).toEqual({
       data: { type: "api-tokens", attributes: { name: "deploy" } },
     });
-    expect(requestsTo(`${ACCOUNT}/tokens/tok_1`)[0]?.method).toBe("DELETE");
+    expect(requestsTo(`${ACCOUNT}/tokens/01900000-001d-7310-8000-000000000000`)[0]?.method).toBe("DELETE");
   });
 
   it("refuses a created token without its secret", async () => {
     platform.answer(`${ACCOUNT}/tokens`, () => ({
       status: 201,
-      body: { data: resource("api-tokens", "tok_1", { name: "deploy" }) },
+      body: { data: resource("api-tokens", "01900000-001d-7310-8000-000000000000", { name: "deploy" }) },
     }));
 
     expect(
       await rejectionOf(
-        forwardingClient().serviceAccounts.tokens.create({ serviceAccountId: "sac_1", name: "x" }),
+        forwardingClient().serviceAccounts.tokens.create({
+          serviceAccountId: "01900000-0004-7310-8000-000000000000",
+          name: "x",
+        }),
       ),
     ).toMatchObject({ code: "internal", status: 502 });
   });
@@ -1123,7 +1242,15 @@ describe("service account management", () => {
       request.method === "GET"
         ? {
             status: 200,
-            body: { data: [{ type: "roles", id: "rol_1", meta: { assignedAt: "2026-12-01T10:00:00Z" } }] },
+            body: {
+              data: [
+                {
+                  type: "roles",
+                  id: "01900000-0002-7310-8000-000000000000",
+                  meta: { assignedAt: "2026-12-01T10:00:00Z" },
+                },
+              ],
+            },
           }
         : { status: 204 },
     );
@@ -1134,14 +1261,26 @@ describe("service account management", () => {
     );
     const accounts = forwardingClient().serviceAccounts;
 
-    expect(await accounts.roles("sac_1")).toEqual([{ id: "rol_1", assignedAt: "2026-12-01T10:00:00Z" }]);
-    expect(await accounts.permissions("sac_1")).toEqual([{ id: "mcp-gateway.use" }]);
-    await accounts.addRoles({ serviceAccountId: "sac_1", ids: ["rol_2"] });
-    await accounts.removePermissions({ serviceAccountId: "sac_1", ids: ["mcp-gateway.use"] });
+    expect(await accounts.roles("01900000-0004-7310-8000-000000000000")).toEqual([
+      { id: "01900000-0002-7310-8000-000000000000", assignedAt: "2026-12-01T10:00:00Z" },
+    ]);
+    expect(await accounts.permissions("01900000-0004-7310-8000-000000000000")).toEqual([
+      { id: "mcp-gateway.use" },
+    ]);
+    await accounts.addRoles({
+      serviceAccountId: "01900000-0004-7310-8000-000000000000",
+      ids: ["01900000-0002-7320-8000-000000000000"],
+    });
+    await accounts.removePermissions({
+      serviceAccountId: "01900000-0004-7310-8000-000000000000",
+      ids: ["mcp-gateway.use"],
+    });
 
     const [, addRoles] = requestsTo(`${ACCOUNT}/relationships/roles`);
     expect(addRoles?.method).toBe("POST");
-    expect(JSON.parse(addRoles?.body ?? "")).toEqual({ data: [{ type: "roles", id: "rol_2" }] });
+    expect(JSON.parse(addRoles?.body ?? "")).toEqual({
+      data: [{ type: "roles", id: "01900000-0002-7320-8000-000000000000" }],
+    });
     const [, removePermissions] = requestsTo(`${ACCOUNT}/relationships/permissions`);
     expect(removePermissions?.method).toBe("DELETE");
     expect(JSON.parse(removePermissions?.body ?? "")).toEqual({
@@ -1152,14 +1291,32 @@ describe("service account management", () => {
   it("refuses empty or malformed ids before anything is sent", async () => {
     const accounts = forwardingClient().serviceAccounts;
 
-    expect((await rejectionOf(accounts.addRoles({ serviceAccountId: "sac_1", ids: [] }))).code).toBe(
-      "bad_request",
-    );
     expect(
-      (await rejectionOf(accounts.addPermissions({ serviceAccountId: "sac_1", ids: ["../x"] }))).code,
+      (
+        await rejectionOf(
+          accounts.addRoles({ serviceAccountId: "01900000-0004-7310-8000-000000000000", ids: [] }),
+        )
+      ).code,
     ).toBe("bad_request");
     expect(
-      (await rejectionOf(accounts.tokens.revoke({ serviceAccountId: "sac_1", tokenId: "../x" }))).code,
+      (
+        await rejectionOf(
+          accounts.addPermissions({
+            serviceAccountId: "01900000-0004-7310-8000-000000000000",
+            ids: ["../x"],
+          }),
+        )
+      ).code,
+    ).toBe("bad_request");
+    expect(
+      (
+        await rejectionOf(
+          accounts.tokens.revoke({
+            serviceAccountId: "01900000-0004-7310-8000-000000000000",
+            tokenId: "../x",
+          }),
+        )
+      ).code,
     ).toBe("bad_request");
     expect((await rejectionOf(accounts.create({ name: "ci", ownerId: "../x" }))).code).toBe("bad_request");
     expect(platform.requests).toHaveLength(0);
@@ -1191,7 +1348,7 @@ function delivery(id: string, attributes: Record<string, unknown>, redeliveryOf:
     id,
     attributes,
     relationships: {
-      subscription: { data: { type: "webhook-subscriptions", id: "whs_1" } },
+      subscription: { data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000" } },
       redeliveryOf: { data: redeliveryOf === null ? null : { type: "webhook-deliveries", id: redeliveryOf } },
     },
   };
@@ -1205,7 +1362,7 @@ describe("webhooks", () => {
       body: {
         data: {
           type: "webhook-subscriptions",
-          id: "whs_1",
+          id: "01900000-000f-7310-8000-000000000000",
           attributes: { url: "https://siem.test/in", status: "active" },
         },
         meta: { secret: "whsec_abc" },
@@ -1219,7 +1376,12 @@ describe("webhooks", () => {
     });
 
     expect(created).toEqual({
-      subscription: { id: "whs_1", url: "https://siem.test/in", status: "active", etag: '"v1"' },
+      subscription: {
+        id: "01900000-000f-7310-8000-000000000000",
+        url: "https://siem.test/in",
+        status: "active",
+        etag: '"v1"',
+      },
       secret: "whsec_abc",
     });
     const [sent] = requestsTo(`${WEBHOOKS}/subscriptions`);
@@ -1236,27 +1398,38 @@ describe("webhooks", () => {
   });
 
   it("changes and deletes a subscription with If-Match", async () => {
-    platform.answer(`${WEBHOOKS}/subscriptions/whs_1`, (request) =>
+    platform.answer(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`, (request) =>
       request.method === "DELETE"
         ? { status: 204 }
         : {
             status: 200,
             headers: { etag: '"v2"' },
             body: {
-              data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "disabled" } },
+              data: {
+                type: "webhook-subscriptions",
+                id: "01900000-000f-7310-8000-000000000000",
+                attributes: { status: "disabled" },
+              },
             },
           },
     );
     const client = forwardingClient();
 
-    const updated = await client.webhookSubscriptions.update("whs_1", { etag: '"v1"', status: "disabled" });
-    await client.webhookSubscriptions.delete("whs_1", { etag: '"v2"' });
+    const updated = await client.webhookSubscriptions.update("01900000-000f-7310-8000-000000000000", {
+      etag: '"v1"',
+      status: "disabled",
+    });
+    await client.webhookSubscriptions.delete("01900000-000f-7310-8000-000000000000", { etag: '"v2"' });
 
-    expect(updated).toEqual({ id: "whs_1", status: "disabled", etag: '"v2"' });
-    const [patch, remove] = requestsTo(`${WEBHOOKS}/subscriptions/whs_1`);
+    expect(updated).toEqual({ id: "01900000-000f-7310-8000-000000000000", status: "disabled", etag: '"v2"' });
+    const [patch, remove] = requestsTo(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`);
     expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
     expect(JSON.parse(patch?.body ?? "")).toEqual({
-      data: { type: "webhook-subscriptions", id: "whs_1", attributes: { status: "disabled" } },
+      data: {
+        type: "webhook-subscriptions",
+        id: "01900000-000f-7310-8000-000000000000",
+        attributes: { status: "disabled" },
+      },
     });
     expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
   });
@@ -1266,75 +1439,109 @@ describe("webhooks", () => {
       status: 200,
       headers: { etag: '"v3"' },
       body: {
-        data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} },
+        data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
         meta: { secret: "whsec_new" },
       },
     };
-    platform.answer(`${WEBHOOKS}/subscriptions/whs_1/rotate-secret`, () => answer);
+    platform.answer(
+      `${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000/rotate-secret`,
+      () => answer,
+    );
     const client = forwardingClient();
 
-    expect(await client.webhookSubscriptions.rotateSecret("whs_1")).toEqual({
-      subscription: { id: "whs_1", etag: '"v3"' },
+    expect(await client.webhookSubscriptions.rotateSecret("01900000-000f-7310-8000-000000000000")).toEqual({
+      subscription: { id: "01900000-000f-7310-8000-000000000000", etag: '"v3"' },
       secret: "whsec_new",
     });
-    answer = { ...answer, body: { data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} } } };
-    expect(await rejectionOf(client.webhookSubscriptions.rotateSecret("whs_1"))).toMatchObject({
+    answer = {
+      ...answer,
+      body: {
+        data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
+      },
+    };
+    expect(
+      await rejectionOf(client.webhookSubscriptions.rotateSecret("01900000-000f-7310-8000-000000000000")),
+    ).toMatchObject({
       code: "internal",
       status: 502,
     });
-    platform.answer(`${WEBHOOKS}/subscriptions/whs_1`, () => ({
+    platform.answer(`${WEBHOOKS}/subscriptions/01900000-000f-7310-8000-000000000000`, () => ({
       status: 200,
-      body: { data: { type: "webhook-subscriptions", id: "whs_1", attributes: {} } },
+      body: {
+        data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
+      },
     }));
-    expect((await rejectionOf(client.webhookSubscriptions.get("whs_1"))).status).toBe(502);
+    expect(
+      (await rejectionOf(client.webhookSubscriptions.get("01900000-000f-7310-8000-000000000000"))).status,
+    ).toBe(502);
   });
 
   it("lists the deliveries of a subscription with their subscription and redelivers one", async () => {
     platform.answer(`${WEBHOOKS}/deliveries`, () => ({
       status: 200,
-      body: { data: [delivery("whd_2", { status: "succeeded", attempts: 1, responseStatus: 204 }, "whd_1")] },
+      body: {
+        data: [
+          delivery(
+            "01900000-000e-7320-8000-000000000000",
+            { status: "succeeded", attempts: 1, responseStatus: 204 },
+            "01900000-000e-7310-8000-000000000000",
+          ),
+        ],
+      },
     }));
-    platform.answer(`${WEBHOOKS}/deliveries/whd_2/redeliver`, () => ({
+    platform.answer(`${WEBHOOKS}/deliveries/01900000-000e-7320-8000-000000000000/redeliver`, () => ({
       status: 201,
       headers: { etag: '"d3"' },
-      body: { data: delivery("whd_3", { status: "pending", attempts: 0 }, "whd_2") },
+      body: {
+        data: delivery(
+          "01900000-000e-7330-8000-000000000000",
+          { status: "pending", attempts: 0 },
+          "01900000-000e-7320-8000-000000000000",
+        ),
+      },
     }));
     const client = forwardingClient();
 
-    const page = await client.webhookDeliveries.page({ filter: { subscription: ["whs_1"] } });
-    const redelivery = await client.webhookDeliveries.redeliver("whd_2");
+    const page = await client.webhookDeliveries.page({
+      filter: { subscription: ["01900000-000f-7310-8000-000000000000"] },
+    });
+    const redelivery = await client.webhookDeliveries.redeliver("01900000-000e-7320-8000-000000000000");
 
     expect(page.items).toEqual([
       {
-        id: "whd_2",
+        id: "01900000-000e-7320-8000-000000000000",
         status: "succeeded",
         attempts: 1,
         responseStatus: 204,
-        subscriptionId: "whs_1",
-        redeliveryOf: "whd_1",
+        subscriptionId: "01900000-000f-7310-8000-000000000000",
+        redeliveryOf: "01900000-000e-7310-8000-000000000000",
       },
     ]);
     expect(redelivery).toEqual({
-      id: "whd_3",
+      id: "01900000-000e-7330-8000-000000000000",
       status: "pending",
       attempts: 0,
-      subscriptionId: "whs_1",
-      redeliveryOf: "whd_2",
+      subscriptionId: "01900000-000f-7310-8000-000000000000",
+      redeliveryOf: "01900000-000e-7320-8000-000000000000",
     });
     expect(requestsTo(`${WEBHOOKS}/deliveries`)[0]?.url.searchParams.get("filter[subscription]")).toBe(
-      "whs_1",
+      "01900000-000f-7310-8000-000000000000",
     );
-    expect(requestsTo(`${WEBHOOKS}/deliveries/whd_2/redeliver`)[0]?.method).toBe("POST");
+    expect(
+      requestsTo(`${WEBHOOKS}/deliveries/01900000-000e-7320-8000-000000000000/redeliver`)[0]?.method,
+    ).toBe("POST");
   });
 
   it("maps a refused redelivery to FundusError and refuses ids that are none", async () => {
-    platform.answer(`${WEBHOOKS}/deliveries/whd_1/redeliver`, () => ({
+    platform.answer(`${WEBHOOKS}/deliveries/01900000-000e-7310-8000-000000000000/redeliver`, () => ({
       status: 409,
       body: { errors: [{ status: "409", code: "subscription_disabled", detail: "Disabled." }] },
     }));
     const client = forwardingClient();
 
-    expect(await rejectionOf(client.webhookDeliveries.redeliver("whd_1"))).toMatchObject({
+    expect(
+      await rejectionOf(client.webhookDeliveries.redeliver("01900000-000e-7310-8000-000000000000")),
+    ).toMatchObject({
       code: "subscription_disabled",
       status: 409,
     });
@@ -1347,14 +1554,14 @@ describe("webhooks", () => {
 
 describe("module fetch", () => {
   it("sends requests through the module's fetch without a bearer token", async () => {
-    platform.answer(`${ORGANIZATION}/users/usr_1`, () => ({
+    platform.answer(`${ORGANIZATION}/users/01900000-0000-7310-8000-000000000000`, () => ({
       status: 200,
-      body: { data: resource("users", "usr_1") },
+      body: { data: resource("users", "01900000-0000-7310-8000-000000000000") },
     }));
     allowEverything();
     const { client, sent } = moduleClient();
 
-    await client.users.get("usr_1");
+    await client.users.get("01900000-0000-7310-8000-000000000000");
     await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
 
     expect(sent.map((request) => request.redirect)).toEqual(["error", "error"]);
@@ -1373,7 +1580,7 @@ describe("module fetch", () => {
       transport: moduleFetch(() => Promise.reject(thrown)),
     });
 
-    const error = await rejectionOf(client.users.get("usr_1"));
+    const error = await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"));
 
     expect(error).toBe(thrown);
   });
@@ -1398,7 +1605,7 @@ describe("module fetch", () => {
       transport: moduleFetch(() => Promise.reject(thrown)),
     });
 
-    const error = await rejectionOf(client.users.get("usr_1"));
+    const error = await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"));
 
     expect(error).toMatchObject({
       code: "server_exists",
@@ -1412,11 +1619,11 @@ describe("module fetch", () => {
   it("does not deliver events from the browser", async () => {
     const { client } = moduleClient();
     const event: DeliverableEvent = {
-      id: "evt_1",
+      id: "01900000-000c-7310-8000-000000000000",
       type: "mcp-gateway.virtual_server.created",
-      tenantId: "ten_A1",
+      tenantId: "01900000-0001-7413-8100-000000000000",
       occurredAt: "2026-12-01T10:00:00.000Z",
-      actor: { type: "user", id: "usr_1" },
+      actor: { type: "user", id: "01900000-0000-7310-8000-000000000000" },
       data: { virtualServerId: "vsv_1" },
     };
 
