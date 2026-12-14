@@ -19,5 +19,11 @@
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "publint": "publint --pack pnpm --strict"
+  },
+  "devDependencies": {
+    "publint": "catalog:"
   }
 }
