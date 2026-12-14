@@ -1,5 +1,14 @@
 # @funduslabs/config
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [1681358]
+- Updated dependencies [edb8908]
+- Updated dependencies [c6b048d]
+  - @funduslabs/core@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes

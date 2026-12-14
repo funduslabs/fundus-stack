@@ -1,5 +1,26 @@
 # @funduslabs/secrets
 
+## 0.4.0
+
+### Minor Changes
+
+- a94faa9: Envelope encryption: `createDataKeys` keeps one data key per tenant (and one
+  of the installation), wrapped by an exchangeable key management interface,
+  with implementations for a key file and for the transit engine of OpenBao and
+  HashiCorp Vault (`keyManagementSchema`, `createKeyManagement`).
+- 9624b2d: Secret provider: the HTTP contract through which a service reads a secret of a
+  customer (`openapi/secretProvider.v1.json`), its client
+  `createSecretProviderClient`, which is a `SecretResolver` and refuses every
+  reference without a configured address, and `secretProviderSchema` for that
+  setting.
+
+### Patch Changes
+
+- Updated dependencies [1681358]
+- Updated dependencies [edb8908]
+- Updated dependencies [c6b048d]
+  - @funduslabs/core@0.2.0
+
 ## 0.3.1
 
 ### Patch Changes

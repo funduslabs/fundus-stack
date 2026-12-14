@@ -1,5 +1,11 @@
 # @funduslabs/tsconfig
 
+## 0.1.1
+
+### Patch Changes
+
+- 8277f07: The package is checked with publint before it is published.
+
 ## 0.1.0
 
 ### Minor Changes

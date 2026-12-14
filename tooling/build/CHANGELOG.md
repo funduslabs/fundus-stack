@@ -1,5 +1,11 @@
 # @funduslabs/build
 
+## 0.1.2
+
+### Patch Changes
+
+- e76cda0: The peer dependencies name a version range instead of `catalog:`.
+
 ## 0.1.1
 
 ### Patch Changes
