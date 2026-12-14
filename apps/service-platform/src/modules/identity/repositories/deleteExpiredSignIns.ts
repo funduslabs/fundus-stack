@@ -1,19 +1,15 @@
-import { and, eq, lt } from "drizzle-orm";
-import type { TenantTransaction } from "../../../shared/database/index.ts";
+import { lt } from "drizzle-orm";
+import type { PlatformTransaction } from "../../../shared/database/interfaces/PlatformTransaction.ts";
 import type { DeleteExpiredInput } from "../interfaces/DeleteExpiredInput.ts";
 import { identitySignIn } from "../tables/identitySignIn.ts";
 
-/** Deletes the sign-ins of the transaction's partition that expired before the given time. */
+/**
+ * Deletes the sign-ins of every partition that expired before the given time,
+ * in a transaction of the session purge worker.
+ */
 export async function deleteExpiredSignIns(
-  transaction: TenantTransaction,
+  database: PlatformTransaction,
   input: DeleteExpiredInput,
 ): Promise<void> {
-  await transaction.database
-    .delete(identitySignIn)
-    .where(
-      and(
-        eq(identitySignIn.tenantId, transaction.tenantId),
-        lt(identitySignIn.expiresAt, input.expiredBefore),
-      ),
-    );
+  await database.delete(identitySignIn).where(lt(identitySignIn.expiresAt, input.expiredBefore));
 }

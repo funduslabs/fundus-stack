@@ -148,6 +148,13 @@
       "when": 1797266800642,
       "tag": "0020_uuid_resource_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797285192804,
+      "tag": "0021_session_purge_policies",
+      "breakpoints": true
     }
   ]
 }

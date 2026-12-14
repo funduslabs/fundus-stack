@@ -1,5 +1,10 @@
 import { integer, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import {
+  platformSchema,
+  sessionPurgePolicies,
+  tenantIsolationPolicy,
+  uuidColumn,
+} from "../../../shared/database/index.ts";
 
 /**
  * Passwordless sign-ins in progress (ADR G-0012 §3.3): one row per started
@@ -46,6 +51,10 @@ export const identitySignIn = platformSchema
       /** When the sign-in last changed. */
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     },
-    (table) => [primaryKey({ columns: [table.tenantId, table.id] }), tenantIsolationPolicy()],
+    (table) => [
+      primaryKey({ columns: [table.tenantId, table.id] }),
+      tenantIsolationPolicy(),
+      ...sessionPurgePolicies(),
+    ],
   )
   .enableRLS();

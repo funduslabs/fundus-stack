@@ -1,9 +1,7 @@
 import { startPollingWorker } from "@funduslabs/events-server";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withSessionPurgeTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { operatorPartition } from "../../../shared/operatorPartition.ts";
 import type { BackgroundWorker } from "../../../shared/startup/interfaces/BackgroundWorker.ts";
-import { listTenantIds } from "../../tenancy/index.ts";
 import { deleteExpiredSessions } from "../repositories/deleteExpiredSessions.ts";
 import { deleteExpiredSignIns } from "../repositories/deleteExpiredSignIns.ts";
 
@@ -25,16 +23,11 @@ export function startSessionPurgeWorker(context: ApplicationContext): Background
   });
 }
 
-/** One transaction per partition, as row-level security admits no more. */
+/** One transaction for all partitions, so a round takes no longer with more tenants. */
 async function purgeExpired(context: ApplicationContext): Promise<void> {
   const expiredBefore = new Date(Date.now() - context.config.durations.sessionRetention);
-  for (const tenantId of [operatorPartition, ...(await listTenantIds(context))]) {
-    await withTenantTransaction(context, {
-      tenantId,
-      work: async (transaction) => {
-        await deleteExpiredSessions(transaction, { expiredBefore });
-        await deleteExpiredSignIns(transaction, { expiredBefore });
-      },
-    });
-  }
+  await withSessionPurgeTransaction(context, async (database) => {
+    await deleteExpiredSessions(database, { expiredBefore });
+    await deleteExpiredSignIns(database, { expiredBefore });
+  });
 }

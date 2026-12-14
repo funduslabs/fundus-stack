@@ -1,5 +1,10 @@
 import { boolean, index, integer, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shared/database/index.ts";
+import {
+  platformSchema,
+  sessionPurgePolicies,
+  tenantIsolationPolicy,
+  uuidColumn,
+} from "../../../shared/database/index.ts";
 
 /**
  * Browser sessions of users (in their tenant) and of operators (in the
@@ -50,6 +55,7 @@ export const identitySession = platformSchema
       uniqueIndex("identity_session_token").on(table.tenantId, table.tokenHash),
       index("identity_session_subject").on(table.tenantId, table.subjectId),
       tenantIsolationPolicy(),
+      ...sessionPurgePolicies(),
     ],
   )
   .enableRLS();

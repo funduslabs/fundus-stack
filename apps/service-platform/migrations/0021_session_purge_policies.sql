@@ -1,0 +1,4 @@
+CREATE POLICY "session_purge_select" ON "platform"."identity_session" AS PERMISSIVE FOR SELECT TO public USING (current_setting('app.session_purge', true) = 'on');--> statement-breakpoint
+CREATE POLICY "session_purge_delete" ON "platform"."identity_session" AS PERMISSIVE FOR DELETE TO public USING (current_setting('app.session_purge', true) = 'on');--> statement-breakpoint
+CREATE POLICY "session_purge_select" ON "platform"."identity_sign_in" AS PERMISSIVE FOR SELECT TO public USING (current_setting('app.session_purge', true) = 'on');--> statement-breakpoint
+CREATE POLICY "session_purge_delete" ON "platform"."identity_sign_in" AS PERMISSIVE FOR DELETE TO public USING (current_setting('app.session_purge', true) = 'on');
