@@ -5,7 +5,7 @@ import { serverTabs } from "../mcpGateway/extensionPoints/serverTabs.ts";
 export default defineModule({
   slug: "x-costs",
   version: "0.1.0",
-  // Set by the build preset once it exists (FUN-204), by hand until then.
+  // Set by the build preset in a module; here by hand, because no build runs.
   platform: "^0.5",
   plugins: [
     definePlugin(serverTabs, {

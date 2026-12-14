@@ -3,8 +3,8 @@
 The module contract of the Fundus host `app-platform` and every module
 `module-<slug>`.
 A module talks to the platform only through this package. It is a strict
-singleton: the host provides it, remotes never bundle a copy
-(`@funduslabs/build`).
+singleton: the host provides it, modules never bundle a copy
+(`@funduslabs/module-sdk/build`).
 
 `@funduslabs/module-sdk` (modules and the host):
 
@@ -41,6 +41,13 @@ singleton: the host provides it, remotes never bundle a copy
 | `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                         |
 | Deprecated, removed with FUN-210: `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                     | Mounting a `./routes` entry                                    |
 
+`@funduslabs/module-sdk/build` (the build of every module, in Node.js):
+
+| Export                                                         | Purpose                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `defineModuleConfig(args, config?)`, `IDefineModuleConfigArgs` | The Rsbuild configuration of a module, see [The build of a module](#the-build-of-a-module) |
+| `SHARED_SINGLETONS`, `ISharedSingletonPackage`                 | The strict singletons and the import paths shared with them                                |
+
 `@funduslabs/module-sdk/testing`:
 
 | Export                                                                         | Purpose                                                         |
@@ -65,7 +72,6 @@ import { serverTabs } from "@funduslabs/mcp-gateway-contracts";
 export default defineModule({
   slug: "mcp-gateway",
   version: "1.4.0",
-  platform: "^0.5", // set by the build preset once it exists (FUN-204)
   isEnabled: ({ permissions }) => permissions.has("mcp-gateway.use"),
   extensionPoints: [serverTabs],
   plugins: [
@@ -81,9 +87,9 @@ export default defineModule({
 });
 ```
 
-- `platform`, the semver range of the platform the module supports, is
-  required. The build preset (FUN-204) will set it from the installed module
-  SDK; until then a module sets it by hand.
+- `platform`, the semver range of the platform the module supports, is set
+  by the build preset from the installed module SDK and never written by
+  hand. The host rejects a module without it.
 - `isEnabled` of the module and of every plugin is synchronous, gets
   `{ principal, tenant, permissions }`, runs again when the permissions
   change and only hides the user interface. `false` is normal; an exception
@@ -161,6 +167,51 @@ Every returned route MUST be a child of `parentRoute`, at any depth: no root
 route, nothing outside `/<slug>`. The host refuses anything else.
 `ModuleParentRoute` types the context (`context.platform`), not the path:
 navigate with relative paths or the route objects.
+
+## The build of a module
+
+```ts
+// apps/module-mcp-gateway/rsbuild.config.ts
+import { defineModuleConfig } from "@funduslabs/module-sdk/build";
+
+export default defineModuleConfig({ slug: "mcp-gateway", module: "./src/module.ts" });
+```
+
+`@rsbuild/core` is an optional peer dependency: only the build of a module
+needs it. The preset fixes what every module has in common:
+
+| Setting     | Value                                                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Remote name | `fundus_<slug>` with `-` replaced by `_` (`fundus_mcp_gateway`, `fundus_x_invoices`); `platform` is reserved                       |
+| Exposes     | Only `./module`: the file of `module`, with the field `platform` set                                                               |
+| Entry       | `mf-manifest.json` at the root of `dist/`, the only file without a content hash; no HTML page, entries of `config` are replaced    |
+| File names  | A content hash in every other file name, the remote entry included, in every mode; the statistics of Module Federation are dropped |
+| Addresses   | Relative to the entry (`assetPrefix` `auto`), so one build loads behind the module proxy and from `http://localhost:<port>`        |
+| `platform`  | `^<major>.<minor>` of the installed `@funduslabs/module-sdk`, which is released in one version with the platform                   |
+| Shared      | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version       |
+| Types       | No federated type generation: types stop at the module boundary                                                                    |
+| Dev server  | Port 3001 or `port`, `strictPort`, no HMR or live reload; CORS headers (`GET`, `HEAD`) only for the origins in `hostOrigins`       |
+
+`config` is merged into the result (aliases, `source.define`, further
+plugins). The preset applies its fixed settings again in late config hooks
+(`order: "post"`, globally and per environment), and the build fails when
+
+- the final Rspack config has another federation, container or sharing
+  plugin than the preset's, or the preset's plugin runs with other options,
+  for example a second exposed file;
+- an emitted chunk contains a module of a shared singleton, also inside a
+  concatenated module, identified by the `name` of the nearest
+  `package.json` above its real path; a copy that tree shaking removed does
+  not count;
+- a file other than the entry has no content hash in its name; or
+- the emitted `mf-manifest.json` has another name, exposes anything but
+  `./module`, has absolute addresses, or shares something else or in
+  another version.
+
+`hostOrigins` lists the origins of the host pages that load the module from
+its development server as a local module (`https://acme.fundus.example`).
+Without it the development server sends no CORS headers; the preview server
+and the build never do.
 
 ## A product's `./routes` (deprecated)
 
@@ -401,6 +452,11 @@ note _Module SDK_ (`moduleConfiguration.test.tsx`, also at type level), every
 check of the host (`checks.test.ts`), the rules of plugins and conflicts
 (`pluginRules.test.ts`), `usePlugin` (`usePlugin.test.tsx`), mounting pages
 (`createModulePagesRoute.test.tsx`), `defineRoutes`, the platform object,
-`fetch`, the event stream and the React hooks. The smoke
-test of `@funduslabs/build` builds a sample remote that uses this package
-and loads it in a sample host.
+`fetch`, the event stream and the React hooks. The tests of `/build`
+(`build*.test.ts`) build sample modules: what the build emits and fixes,
+that it fails for a second exposed file, a bundled singleton (nested and
+linked; a tree-shaken copy passes), changed shared options and a file
+without a content hash, and the CORS headers of the development server.
+The smoke test of `@funduslabs/build` builds a sample module with this
+preset and loads the same build in a sample host behind a proxy path and
+from `http://localhost:<port>`.

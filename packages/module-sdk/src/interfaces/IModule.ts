@@ -13,11 +13,11 @@ export interface IModule {
   /** Semver of the module, shown to admins. */
   readonly version: string;
   /**
-   * Semver range of the platform (`^3.2`) the module supports. The build preset
-   * (FUN-204) will set it from the installed module SDK; until then the module
-   * sets it by hand.
+   * Semver range of the platform (`^3.2`) the module supports. The build
+   * preset `defineModuleConfig` sets it from the installed module SDK and
+   * replaces any value written here; the host rejects a module without it.
    */
-  readonly platform: string;
+  readonly platform?: string;
   /** Whether the module is active for the current user; active for everyone without it. */
   readonly isEnabled?: IIsEnabled;
   /** The extension points this module offers. */
