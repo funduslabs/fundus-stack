@@ -1,0 +1,4 @@
+# Labels of runners that actionlint does not know
+self-hosted-runner:
+  labels:
+    - blacksmith-4vcpu-ubuntu-2404

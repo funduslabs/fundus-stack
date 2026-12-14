@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +54,7 @@ jobs:
 
   # The image of app-platform, started on its own.
   app-image:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -64,7 +64,7 @@ jobs:
 
   # The image fundus-platform and deploy/compose from an empty volume (ADR 0017).
   compose:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     defaults:
       run:
         working-directory: deploy/compose
@@ -85,7 +85,7 @@ jobs:
   # validated by the API server, and the evaluation values installed on kind
   # with the image built from this checkout, upgraded, and smoke-tested.
   chart:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
       CHART: deploy/charts/fundus-platform
     steps:
