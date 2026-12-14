@@ -53,7 +53,7 @@ export { oauthError } from "./services/oauthError.ts";
 export { readClientAuthentication } from "./services/readClientAuthentication.ts";
 export { secretMatches } from "./services/secretMatches.ts";
 export { clientCredentialsRequestSchema } from "./schemas/clientCredentialsRequestSchema.ts";
-export { acceptInvitationRequestBodySchema } from "./schemas/acceptInvitationRequestBodySchema.ts";
+export { invitationAcceptancesCreateDocumentSchema } from "./schemas/invitationAcceptancesCreateDocumentSchema.ts";
 export { apiTokensCreateDocumentSchema } from "./schemas/apiTokensCreateDocumentSchema.ts";
 export { apiTokensListDocumentSchema } from "./schemas/apiTokensListDocumentSchema.ts";
 export { createServiceAccountTokenHeadersSchema } from "./schemas/createServiceAccountTokenHeadersSchema.ts";

@@ -1,11 +1,11 @@
-import type { EvaluationRequest } from "./EvaluationRequest.ts";
+import type { EvaluationsCreate } from "./EvaluationsCreate.ts";
 
 /**
  * Permission checks of `POST /authz/evaluations`.
  */
 export interface EvaluateInput {
-  /** The validated request body. */
-  readonly request: EvaluationRequest;
+  /** The checks of the request document. */
+  readonly request: EvaluationsCreate;
   /** `Fundus-Consistency` of the request. */
   readonly consistency?: string;
 }

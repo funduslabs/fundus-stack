@@ -1,5 +1,5 @@
 import { readRelationships, writeRelationships, type RelationshipUpdate } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { createId, FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
 import { parseObjectReference } from "../mappers/parseObjectReference.ts";
@@ -12,10 +12,9 @@ import { serializeWrite } from "../services/serializeWrite.ts";
 import { assertOwnNamespace } from "../services/assertOwnNamespace.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
-import { assertJsonContentType } from "../services/assertJsonContentType.ts";
-import { parseJsonObject } from "../services/parseJsonObject.ts";
+import { readAttributes } from "../services/readAttributes.ts";
+import { sendJson } from "../services/sendJson.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
-import { readBody } from "../services/readBody.ts";
 
 /** Most updates of one batch. */
 const MAX_UPDATES = 1000;
@@ -33,25 +32,26 @@ const RELATION_PATTERN = /^[a-z0-9_]+$/u;
 const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/u;
 
 /**
- * `PATCH /api/platform/v1/authz/relationships` (ADR G-0012 §6.3, §6.5): the
- * product applies a batch of `touch`, `create` and `delete` updates
+ * `POST /api/platform/v1/authz/relationship-updates` (ADR G-0012 §6.3,
+ * §6.5): the product applies the batch of `touch`, `create` and `delete` updates
  * atomically, only to resources of its namespace and only in its token's
  * tenant: a `tenant` relation must name that tenant, a resource that joins
  * a tenant in the batch must not belong to another, every other resource
  * and subject must belong to the tenant (`403`). A `create` of an existing
  * relationship fails the batch (`409`), and so does deleting a `tenant`
  * link while other relationships of the resource remain. Writes run one
- * after another. `204` with `Fundus-ZedToken`.
+ * after another. `201` with `Fundus-ZedToken` and the `relationship-updates`
+ * resource, which is not stored.
  * With `Idempotency-Key`, a retry with the same body gets the first
  * answer again; the key with another body is `422`, while the first still
  * runs `409`.
  */
-export async function patchRelationships(input: FakeRequest): Promise<void> {
+export async function postRelationshipUpdates(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
   const { state } = input;
   readAuthzQuery(input.url, []);
-  const text = await readBody(input.request);
-  assertJsonContentType(input.request, text);
+  const { text, attributes } = await readAttributes(input.request, "relationship-updates");
+  const id = createId("rlu");
   const header = input.request.headers["idempotency-key"];
   const key = Array.isArray(header) ? header[0] : header;
   if (key !== undefined && key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
@@ -65,7 +65,7 @@ export async function patchRelationships(input: FakeRequest): Promise<void> {
     );
   }
   if (key === undefined || key === "") {
-    send(input, await writeTenantRelationships(input, { caller, text }));
+    send(input, { id, zedToken: await writeTenantRelationships(input, { caller, attributes }) });
     return;
   }
   const storeKey = `${caller.tenantId}:${caller.subject === undefined ? "product" : formatSubjectReference(caller.subject)}:${key}`;
@@ -91,23 +91,27 @@ export async function patchRelationships(input: FakeRequest): Promise<void> {
         },
       );
     }
-    send(input, stored.zedToken);
+    send(input, { id: stored.id, zedToken: stored.zedToken });
     return;
   }
-  const write: IdempotentWrite = { fingerprint: text };
+  const write: IdempotentWrite = { fingerprint: text, id };
   state.idempotentWrites.set(storeKey, write);
   try {
-    write.zedToken = await writeTenantRelationships(input, { caller, text });
+    write.zedToken = await writeTenantRelationships(input, { caller, attributes });
   } catch (error) {
     state.idempotentWrites.delete(storeKey);
     throw error;
   }
-  send(input, write.zedToken);
+  send(input, { id, zedToken: write.zedToken });
 }
 
-/** Answers `204` with the ZedToken of the write. */
-function send(input: FakeRequest, zedToken: string): void {
-  input.response.writeHead(204, { "fundus-zedtoken": zedToken }).end();
+/** Answers `201` with the resource of the batch and the ZedToken of the write. */
+function send(input: FakeRequest, written: { readonly id: string; readonly zedToken: string }): void {
+  sendJson(input.response, {
+    status: 201,
+    headers: { "fundus-zedtoken": written.zedToken },
+    body: { data: { type: "relationship-updates", id: written.id } },
+  });
 }
 
 /** Checks and applies the batch of a request body; returns the ZedToken. */
@@ -117,7 +121,7 @@ async function writeTenantRelationships(
 ): Promise<string> {
   const { state } = input;
   const { caller } = request;
-  const updates = toUpdates(parseJsonObject(request.text)["updates"]);
+  const updates = toUpdates(request.attributes["updates"]);
   assertOwnNamespace({
     namespace: state.namespace,
     types: updates.map((update) => update.relationship.resource.type),
@@ -143,7 +147,7 @@ async function writeTenantRelationships(
         updates.filter((update) => update.operation === "delete").map((update) => update.relationship),
       );
       for (const key of joining) {
-        const resource = parseObjectReference(key, { pointer: "/updates" });
+        const resource = parseObjectReference(key, { pointer: "/data/attributes/updates" });
         const owners = await readRelationships(state, {
           filter: { resourceType: resource.type, resourceId: resource.id, relation: "tenant" },
           consistency: { kind: "full" },
@@ -181,7 +185,7 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
     throw new FundusError("invalid_request", `updates must hold 1 to ${MAX_UPDATES} updates.`, {
       status: 400,
-      details: { source: { pointer: "/updates" } },
+      details: { source: { pointer: "/data/attributes/updates" } },
     });
   }
   return value.map((item: unknown, index) => {
@@ -194,10 +198,16 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
     const operation = update["operation"];
     const relation = relationship["relation"];
     if (typeof operation !== "string" || !OPERATIONS.has(operation)) {
-      throw invalid(`/updates/${index}/operation`, "operation must be touch, create or delete.");
+      throw invalid(
+        `/data/attributes/updates/${index}/operation`,
+        "operation must be touch, create or delete.",
+      );
     }
     if (typeof relation !== "string" || !RELATION_PATTERN.test(relation)) {
-      throw invalid(`/updates/${index}/relationship/relation`, "relation must be a relation name.");
+      throw invalid(
+        `/data/attributes/updates/${index}/relationship/relation`,
+        "relation must be a relation name.",
+      );
     }
     const expiresAt = relationship["expiresAt"];
     if (
@@ -208,7 +218,7 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
     ) {
       // Like the platform, a valid expiry is accepted and not applied.
       throw invalid(
-        `/updates/${index}/relationship/expiresAt`,
+        `/data/attributes/updates/${index}/relationship/expiresAt`,
         "expiresAt must be a timestamp with an offset.",
       );
     }
@@ -216,11 +226,11 @@ function toUpdates(value: unknown): RelationshipUpdate[] {
       operation: operation as RelationshipUpdate["operation"],
       relationship: {
         resource: parseObjectReference(relationship["resource"], {
-          pointer: `/updates/${index}/relationship/resource`,
+          pointer: `/data/attributes/updates/${index}/relationship/resource`,
         }),
         relation,
         subject: parseSubjectReference(relationship["subject"], {
-          pointer: `/updates/${index}/relationship/subject`,
+          pointer: `/data/attributes/updates/${index}/relationship/subject`,
         }),
       },
     };

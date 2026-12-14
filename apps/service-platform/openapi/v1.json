@@ -3,7 +3,7 @@
   "info": {
     "title": "Fundus platform API",
     "version": "1.0.0",
-    "description": "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except `/authz/*`, the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the operator address (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `400` `invalid_request` for query parameters, headers or a request body that do not match this document (one error object per problem, with `source.parameter`, `source.header` or `source.pointer`), `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
+    "description": "The one API of service-platform, for every principal. JSON:API 1.1 (ADR G-0012) except the event stream `GET /events` and the OAuth and OpenID Connect endpoints `/auth/oauth/*` and `/.well-known/*`, which follow their RFCs. Customers see their tenant as an organization (`/organization`); operators manage tenants (`/tenants`), and `tenantId` names it in tokens and events. On a tenant origin the organization is resolved from the host. Every operation is open to every principal type; SpiceDB decides access, and a missing or denied resource is a 404. Operators are the email addresses in `platform.operators` of `fundus.config.yaml`; they belong to no tenant, sign in with the same `/auth/*` API on the operator address (`principalType: operator`) and use the operations tagged `operator` there, with the operator session. Statuses every operation can answer are not repeated per operation: `400` `invalid_request` for query parameters, headers or a request body that do not match this document (one error object per problem, with `source.parameter`, `source.header` or `source.pointer`), `404` on a host that does not serve the operation (its `servers`, or the origin of a suspended tenant), `405` for another method of a known path, `406` when `Accept` rules out the response media type, `415` for a request body of another media type, and, for requests with `Idempotency-Key`, `409` `idempotency_key_in_use` while the first request runs and `422` `idempotency_key_reused` for a key used with another request."
   },
   "servers": [
     {
@@ -365,7 +365,11 @@
     "/api/platform/v1/auth/invitations/accept": {
       "post": {
         "tags": ["auth"],
-        "parameters": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
         "responses": {
           "201": {
             "description": "Created",
@@ -377,6 +381,9 @@
               }
             }
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "422": {
             "$ref": "#/components/responses/Unprocessable"
           },
@@ -386,7 +393,7 @@
         },
         "operationId": "acceptInvitation",
         "summary": "Accept an invitation and sign in",
-        "description": "The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA.",
+        "description": "The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA. A retry with the same `Idempotency-Key` is `409`: the answer sets a session cookie and is not kept.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -400,16 +407,31 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/vnd.api+json": {
               "schema": {
                 "type": "object",
-                "required": ["token", "displayName"],
+                "required": ["data"],
                 "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "displayName": {
-                    "type": "string"
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "attributes"],
+                    "properties": {
+                      "type": {
+                        "const": "invitation-acceptances"
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "required": ["token", "displayName"],
+                        "properties": {
+                          "token": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -1819,15 +1841,15 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": {
+              "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EvaluationResult"
+                  "$ref": "#/components/schemas/EvaluationsDocument"
                 }
               }
             }
           },
           "400": {
-            "$ref": "#/components/responses/AuthzBadRequest"
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1841,7 +1863,7 @@
         },
         "operationId": "evaluate",
         "summary": "Evaluate permissions",
-        "description": "Plain JSON. Evaluates 1 to 500 checks and returns one result per item, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with an item per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
+        "description": "Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1855,9 +1877,9 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/vnd.api+json": {
               "schema": {
-                "$ref": "#/components/schemas/EvaluationRequest"
+                "$ref": "#/components/schemas/EvaluationsCreateDocument"
               }
             }
           }
@@ -1875,6 +1897,84 @@
         ],
         "x-fundus-events": [],
         "x-fundus-permission": "self; another subject needs platform.view_access or a product principal"
+      }
+    },
+    "/api/platform/v1/authz/relationship-updates": {
+      "post": {
+        "tags": ["authz"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Written.",
+            "headers": {
+              "Fundus-ZedToken": {
+                "$ref": "#/components/headers/FundusZedToken"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipUpdatesDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthzForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/AuthzConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createRelationshipUpdate",
+        "summary": "Change relationships in the product's namespace",
+        "description": "One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipUpdatesCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-events": [],
+        "x-fundus-permission": "product principal; own namespace and tenant only"
       }
     },
     "/api/platform/v1/authz/relationships": {
@@ -1899,7 +1999,7 @@
             "$ref": "#/components/responses/RelationshipsWritten"
           },
           "400": {
-            "$ref": "#/components/responses/AuthzBadRequest"
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1913,7 +2013,7 @@
         },
         "operationId": "deleteRelationships",
         "summary": "Delete the relationships matching a filter",
-        "description": "Plain JSON errors. Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.",
+        "description": "Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1954,10 +2054,20 @@
             "$ref": "#/components/parameters/RelationshipSubject"
           },
           {
-            "$ref": "#/components/parameters/AuthzPageSize"
+            "$ref": "#/components/parameters/PageSize"
           },
           {
             "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[relationships]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Consistency"
@@ -1967,15 +2077,15 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": {
+              "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RelationshipsList"
+                  "$ref": "#/components/schemas/RelationshipsListDocument"
                 }
               }
             }
           },
           "400": {
-            "$ref": "#/components/responses/AuthzBadRequest"
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1989,7 +2099,7 @@
         },
         "operationId": "listRelationships",
         "summary": "List relationships",
-        "description": "Plain JSON. For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.",
+        "description": "For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -2012,70 +2122,6 @@
           }
         ],
         "x-fundus-permission": "product principal, own namespace; or platform.view_access"
-      },
-      "patch": {
-        "tags": ["authz"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/RelationshipsWritten"
-          },
-          "400": {
-            "$ref": "#/components/responses/AuthzBadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/AuthzForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AuthzConflict"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "updateRelationships",
-        "summary": "Change relationships in the product's namespace",
-        "description": "Plain JSON. Applies 1 to 1000 updates atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RelationshipsPatch"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-events": [],
-        "x-fundus-permission": "product principal; own namespace and tenant only"
       }
     },
     "/api/platform/v1/authz/resources": {
@@ -2110,10 +2156,20 @@
             "description": "Defaults to the caller."
           },
           {
-            "$ref": "#/components/parameters/AuthzPageSize"
+            "$ref": "#/components/parameters/PageSize"
           },
           {
             "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[resources]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Consistency"
@@ -2123,15 +2179,15 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": {
+              "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthorizedResourcesList"
+                  "$ref": "#/components/schemas/ResourcesListDocument"
                 }
               }
             }
           },
           "400": {
-            "$ref": "#/components/responses/AuthzBadRequest"
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -2145,7 +2201,7 @@
         },
         "operationId": "listAuthorizedResources",
         "summary": "List resource ids a subject has a permission on",
-        "description": "Plain JSON. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
+        "description": "Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9415,16 +9471,6 @@
       }
     },
     "parameters": {
-      "AuthzPageSize": {
-        "name": "page[size]",
-        "in": "query",
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 100
-        }
-      },
       "Consistency": {
         "name": "Fundus-Consistency",
         "in": "header",
@@ -9525,20 +9571,10 @@
       }
     },
     "responses": {
-      "AuthzBadRequest": {
-        "description": "Invalid query parameters or body (`code`: `invalid_request`).",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorDocument"
-            }
-          }
-        }
-      },
       "AuthzConflict": {
         "description": "A `create` update names a relationship that exists; nothing was written (`code`: `conflict`).",
         "content": {
-          "application/json": {
+          "application/vnd.api+json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorDocument"
             }
@@ -9548,7 +9584,7 @@
       "AuthzForbidden": {
         "description": "Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`).",
         "content": {
-          "application/json": {
+          "application/vnd.api+json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorDocument"
             }
@@ -10531,21 +10567,6 @@
           }
         }
       },
-      "AuthorizedResourcesList": {
-        "type": "object",
-        "required": ["resourceIds", "links"],
-        "properties": {
-          "resourceIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "links": {
-            "$ref": "#/components/schemas/ListLinks"
-          }
-        }
-      },
       "ClientCredentialsRequest": {
         "type": "object",
         "description": "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml` as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
@@ -10775,33 +10796,66 @@
           }
         }
       },
-      "EvaluationRequest": {
+      "EvaluationsCreateDocument": {
         "type": "object",
-        "required": ["items"],
+        "required": ["data"],
         "properties": {
-          "items": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 500,
-            "items": {
-              "$ref": "#/components/schemas/EvaluationItem"
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "evaluations"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["checks"],
+                "properties": {
+                  "checks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "items": {
+                      "$ref": "#/components/schemas/EvaluationItem"
+                    }
+                  }
+                }
+              }
             }
           }
         }
       },
-      "EvaluationResult": {
+      "EvaluationsDocument": {
         "type": "object",
-        "required": ["results"],
+        "required": ["data"],
         "properties": {
-          "results": {
-            "type": "array",
-            "description": "One per item, in the order of `items`.",
-            "items": {
-              "type": "object",
-              "required": ["allowed"],
-              "properties": {
-                "allowed": {
-                  "type": "boolean"
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "evaluations"
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["results"],
+                "properties": {
+                  "results": {
+                    "type": "array",
+                    "description": "One per check, in the order of `checks`.",
+                    "items": {
+                      "type": "object",
+                      "required": ["allowed"],
+                      "properties": {
+                        "allowed": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -12429,32 +12483,97 @@
           }
         }
       },
-      "RelationshipsList": {
+      "RelationshipUpdatesCreateDocument": {
         "type": "object",
-        "required": ["relationships", "links"],
+        "required": ["data"],
         "properties": {
-          "relationships": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "relationship-updates"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["updates"],
+                "properties": {
+                  "updates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "items": {
+                      "$ref": "#/components/schemas/RelationshipUpdate"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "RelationshipUpdatesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id"],
+            "properties": {
+              "type": {
+                "const": "relationship-updates"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "RelationshipsAttributes": {
+        "type": "object",
+        "description": "The members of `Relationship`; `fields[relationships]` leaves some out.",
+        "properties": {
+          "resource": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "relation": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectRef"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
+      },
+      "RelationshipsListDocument": {
+        "type": "object",
+        "required": ["data", "links"],
+        "properties": {
+          "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Relationship"
+              "type": "object",
+              "required": ["type", "id"],
+              "properties": {
+                "type": {
+                  "const": "relationships"
+                },
+                "id": {
+                  "type": "string",
+                  "description": "`<resource>#<relation>@<subject>`."
+                },
+                "attributes": {
+                  "$ref": "#/components/schemas/RelationshipsAttributes"
+                }
+              }
             }
           },
           "links": {
             "$ref": "#/components/schemas/ListLinks"
-          }
-        }
-      },
-      "RelationshipsPatch": {
-        "type": "object",
-        "required": ["updates"],
-        "properties": {
-          "updates": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 1000,
-            "items": {
-              "$ref": "#/components/schemas/RelationshipUpdate"
-            }
           }
         }
       },
@@ -12467,6 +12586,40 @@
           },
           "id": {
             "type": "string"
+          }
+        }
+      },
+      "ResourcesListDocument": {
+        "type": "object",
+        "required": ["data", "links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "id"],
+              "properties": {
+                "type": {
+                  "const": "resources"
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The id of the resource within `resourceType`."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "resourceType": {
+                      "type": "string",
+                      "examples": ["mcp_gateway/server"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
           }
         }
       },

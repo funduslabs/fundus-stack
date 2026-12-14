@@ -1,4 +1,5 @@
 import type { StoredRelationship } from "@funduslabs/authz";
+import type { ListPage } from "@funduslabs/server";
 import {
   hasTenantPermission,
   permissionNotHeldError,
@@ -6,13 +7,12 @@ import {
 } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { namespaceOf } from "../../../shared/products/index.ts";
-import type { IdPage } from "../interfaces/IdPage.ts";
 import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertOwnNamespace } from "./assertOwnNamespace.ts";
 import { consistencyOf } from "./consistencyOf.ts";
-import { pageOf } from "./pageOf.ts";
+import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { readMatchingRelationships } from "./readMatchingRelationships.ts";
 import { relationshipFilterOf } from "./relationshipFilterOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
@@ -27,7 +27,7 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
 export async function listTenantRelationships(
   context: RequestContext,
   input: RelationshipsQueryInput,
-): Promise<IdPage<StoredRelationship>> {
+): Promise<ListPage<StoredRelationship>> {
   const product = productOf(context);
   const namespace = product === undefined ? undefined : namespaceOf(product);
   const filter = relationshipFilterOf(input.query);
@@ -49,15 +49,10 @@ export async function listTenantRelationships(
     });
     return read.filter((_relationship, index) => inTenant[index] === true);
   });
-  return pageOf({
-    items: relationships.toSorted((left, right) => (keyOf(left) < keyOf(right) ? -1 : 1)),
-    keyOf,
-    size: input.query["page[size]"] ?? 100,
-    after: input.query["page[after]"],
-  });
+  return pageByIdentifier({ items: relationships, idOf: keyOf, query: input.query });
 }
 
-/** The sort key and cursor value of a relationship: `resource#relation@subject`. */
+/** The identifier of a relationship, its sort key and cursor: `resource#relation@subject`. */
 function keyOf(relationship: StoredRelationship): string {
   return `${formatSubjectReference(relationship.resource)}#${relationship.relation}@${formatSubjectReference(relationship.subject)}`;
 }

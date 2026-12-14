@@ -55,10 +55,10 @@ const SIGN_INS = "/api/platform/v1/auth/sign-ins";
  * `fetch`.
  */
 export function createSignInApi(fetch: PlatformFetch): SignInApi {
-  const call = async (path: string, init: { method: "GET" | "POST"; body?: unknown; json?: boolean }) => {
+  const call = async (path: string, init: { method: "GET" | "POST"; body?: unknown }) => {
     const headers: Record<string, string> = { accept: JSON_API };
     if (init.method === "POST") headers["idempotency-key"] = randomKey();
-    if (init.body !== undefined) headers["content-type"] = init.json === true ? "application/json" : JSON_API;
+    if (init.body !== undefined) headers["content-type"] = JSON_API;
     const response = await fetch(path, {
       method: init.method,
       headers,
@@ -89,8 +89,7 @@ export function createSignInApi(fetch: PlatformFetch): SignInApi {
     acceptInvitation: (token, displayName) =>
       call("/api/platform/v1/auth/invitations/accept", {
         method: "POST",
-        body: { token, displayName },
-        json: true,
+        body: { data: { type: "invitation-acceptances", attributes: { token, displayName } } },
       }),
     sessionEmail: async () => {
       try {

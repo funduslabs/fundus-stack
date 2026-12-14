@@ -1,13 +1,13 @@
 import { lookupResources } from "@funduslabs/authz";
+import type { ListPage } from "@funduslabs/server";
 import { subjectOf } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";
-import type { IdPage } from "../interfaces/IdPage.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";
 import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertMayAskAbout } from "./assertMayAskAbout.ts";
 import { consistencyOf } from "./consistencyOf.ts";
-import { pageOf } from "./pageOf.ts";
+import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 
 /**
@@ -19,12 +19,12 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
 export async function listAuthorizedResourceIds(
   context: RequestContext,
   input: AuthorizedResourcesInput,
-): Promise<IdPage<string>> {
+): Promise<ListPage<string>> {
   const { query } = input;
   const named = query["filter[subject]"];
   const subject = named === undefined ? subjectOf(context) : toSubjectReference(named);
   await assertMayAskAbout(context, subject === undefined ? [] : [subject]);
-  if (subject === undefined) return { items: [] };
+  if (subject === undefined) return { rows: [] };
   const consistency = consistencyOf(input.consistency);
   const ids = await askSpiceDb(async () => {
     const [inTenant] = await subjectsInTenant(context, { subjects: [subject], consistency });
@@ -36,10 +36,5 @@ export async function listAuthorizedResourceIds(
       consistency,
     });
   });
-  return pageOf({
-    items: [...new Set(ids)].toSorted(),
-    keyOf: (id) => id,
-    size: query["page[size]"] ?? 100,
-    after: query["page[after]"],
-  });
+  return pageByIdentifier({ items: [...new Set(ids)], idOf: (id) => id, query });
 }

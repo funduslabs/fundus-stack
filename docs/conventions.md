@@ -179,8 +179,10 @@ the OpenAPI document from the route metadata written next to them
 | OpenAPI        | 3.1, from `defineRouteMeta` of each route; served at `/_openapi.json`, snapshot `openapi/v1.json` checked in CI |
 | SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`        |
 
-Exceptions are documented in the OpenAPI document: the platform's
-authorisation API (`/authz/*`, plain JSON), protocol endpoints with their own
+A batch is one resource that holds a list (`evaluations` with `checks`,
+`relationship-updates` with `updates`), applied or answered as a whole.
+
+Exceptions are documented in the OpenAPI document: protocol endpoints with their own
 standards (OIDC, OAuth, SSE, health, version) and product
 protocols such as MCP.
 

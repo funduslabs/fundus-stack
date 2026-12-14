@@ -649,10 +649,14 @@ describe("delivery to the platform and to subscribers", () => {
   });
 
   it("applies a tenant's queued relationships at once and hands back the ZedToken", async () => {
-    answer = (request) => ({
-      status: 204,
-      headers: { "fundus-zedtoken": request.method === "PATCH" ? "zed_write" : "zed_delete" },
-    });
+    answer = (request) =>
+      request.method === "POST"
+        ? {
+            status: 201,
+            headers: { "fundus-zedtoken": "zed_write", "content-type": "application/vnd.api+json" },
+            body: { data: { type: "relationship-updates", id: "rlu_1" } },
+          }
+        : { status: 204, headers: { "fundus-zedtoken": "zed_delete" } };
     const written: WrittenZedToken[] = [];
     const outbox = defineOutbox({ table: TABLE, source: "fundus-product", eventTargets: ["platform"] });
     const dispatcher = dispatcherOf({
@@ -683,12 +687,16 @@ describe("delivery to the platform and to subscribers", () => {
 
     await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A });
 
-    const calls = requests.filter((request) => request.path === "/api/platform/v1/authz/relationships");
+    const calls = requests.filter((request) =>
+      request.path.startsWith("/api/platform/v1/authz/relationship"),
+    );
     expect(calls.map((call) => [call.method, tenantOf(call)])).toEqual([
-      ["PATCH", TENANT_A],
+      ["POST", TENANT_A],
       ["DELETE", TENANT_A],
     ]);
-    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ updates: [update] });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({
+      data: { type: "relationship-updates", attributes: { updates: [update] } },
+    });
     expect(calls[0]?.headers["idempotency-key"]).toMatch(/^obx_/u);
     expect(written).toEqual([
       {

@@ -1,7 +1,6 @@
 /**
  * @file `Then` steps on error responses: JSON:API error documents and the
- * OAuth error format of `/auth/oauth/*`. The authorisation API
- * (`/authz/*`) answers its errors as plain `application/json`.
+ * OAuth error format of `/auth/oauth/*`.
  */
 import { readJsonPointer, requireLastExchange } from "@funduslabs/testing";
 import { ok, strictEqual } from "node:assert/strict";
@@ -10,10 +9,7 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 Then("the response is the error {string}", function (this: PlatformWorld, code: string) {
   const { response } = requireLastExchange(this);
-  const expected = requireLastExchange(this).request.path.startsWith("/api/platform/v1/authz/")
-    ? "application/json"
-    : "application/vnd.api+json";
-  strictEqual(response.headers["content-type"]?.split(";")[0], expected);
+  strictEqual(response.headers["content-type"]?.split(";")[0], "application/vnd.api+json");
   strictEqual(readJsonPointer(response.json, "/errors/0/code"), code, response.text);
   strictEqual(readJsonPointer(response.json, "/errors/0/status"), String(response.status));
   ok(readJsonPointer(response.json, "/errors/0/meta/traceId"), "The error has no meta.traceId.");

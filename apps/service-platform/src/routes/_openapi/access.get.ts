@@ -212,39 +212,58 @@ defineRouteMeta({
               subject: { $ref: "#/components/schemas/SubjectRef", description: "Defaults to the caller." },
             },
           },
-          EvaluationRequest: {
+          EvaluationsCreateDocument: {
             type: "object",
-            required: ["items"],
+            required: ["data"],
             properties: {
-              items: {
-                type: "array",
-                minItems: 1,
-                maxItems: 500,
-                items: { $ref: "#/components/schemas/EvaluationItem" },
-              },
-            },
-          },
-          EvaluationResult: {
-            type: "object",
-            required: ["results"],
-            properties: {
-              results: {
-                type: "array",
-                description: "One per item, in the order of `items`.",
-                items: {
-                  type: "object",
-                  required: ["allowed"],
-                  properties: { allowed: { type: "boolean" } },
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "evaluations" },
+                  attributes: {
+                    type: "object",
+                    required: ["checks"],
+                    properties: {
+                      checks: {
+                        type: "array",
+                        minItems: 1,
+                        maxItems: 500,
+                        items: { $ref: "#/components/schemas/EvaluationItem" },
+                      },
+                    },
+                  },
                 },
               },
             },
           },
-          AuthorizedResourcesList: {
+          EvaluationsDocument: {
             type: "object",
-            required: ["resourceIds", "links"],
+            required: ["data"],
             properties: {
-              resourceIds: { type: "array", items: { type: "string" } },
-              links: { $ref: "#/components/schemas/ListLinks" },
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "evaluations" },
+                  id: { type: "string" },
+                  attributes: {
+                    type: "object",
+                    required: ["results"],
+                    properties: {
+                      results: {
+                        type: "array",
+                        description: "One per check, in the order of `checks`.",
+                        items: {
+                          type: "object",
+                          required: ["allowed"],
+                          properties: { allowed: { type: "boolean" } },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
             },
           },
           Relationship: {
@@ -260,11 +279,54 @@ defineRouteMeta({
               },
             },
           },
-          RelationshipsList: {
+          RelationshipsAttributes: {
             type: "object",
-            required: ["relationships", "links"],
+            description: "The members of `Relationship`; `fields[relationships]` leaves some out.",
             properties: {
-              relationships: { type: "array", items: { $ref: "#/components/schemas/Relationship" } },
+              resource: { $ref: "#/components/schemas/ObjectRef" },
+              relation: { type: "string", pattern: "^[a-z0-9_]+$" },
+              subject: { $ref: "#/components/schemas/SubjectRef" },
+              expiresAt: { $ref: "#/components/schemas/Timestamp" },
+            },
+          },
+          RelationshipsListDocument: {
+            type: "object",
+            required: ["data", "links"],
+            properties: {
+              data: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["type", "id"],
+                  properties: {
+                    type: { const: "relationships" },
+                    id: { type: "string", description: "`<resource>#<relation>@<subject>`." },
+                    attributes: { $ref: "#/components/schemas/RelationshipsAttributes" },
+                  },
+                },
+              },
+              links: { $ref: "#/components/schemas/ListLinks" },
+            },
+          },
+          ResourcesListDocument: {
+            type: "object",
+            required: ["data", "links"],
+            properties: {
+              data: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["type", "id"],
+                  properties: {
+                    type: { const: "resources" },
+                    id: { type: "string", description: "The id of the resource within `resourceType`." },
+                    attributes: {
+                      type: "object",
+                      properties: { resourceType: { type: "string", examples: ["mcp_gateway/server"] } },
+                    },
+                  },
+                },
+              },
               links: { $ref: "#/components/schemas/ListLinks" },
             },
           },
@@ -276,33 +338,57 @@ defineRouteMeta({
               relationship: { $ref: "#/components/schemas/Relationship" },
             },
           },
-          RelationshipsPatch: {
+          RelationshipUpdatesCreateDocument: {
             type: "object",
-            required: ["updates"],
+            required: ["data"],
             properties: {
-              updates: {
-                type: "array",
-                minItems: 1,
-                maxItems: 1000,
-                items: { $ref: "#/components/schemas/RelationshipUpdate" },
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "relationship-updates" },
+                  attributes: {
+                    type: "object",
+                    required: ["updates"],
+                    properties: {
+                      updates: {
+                        type: "array",
+                        minItems: 1,
+                        maxItems: 1000,
+                        items: { $ref: "#/components/schemas/RelationshipUpdate" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          RelationshipUpdatesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id"],
+                properties: { type: { const: "relationship-updates" }, id: { type: "string" } },
               },
             },
           },
         },
         responses: {
-          AuthzBadRequest: {
-            description: "Invalid query parameters or body (`code`: `invalid_request`).",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
-          },
           AuthzForbidden: {
             description:
               "Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`).",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+            content: {
+              "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } },
+            },
           },
           AuthzConflict: {
             description:
               "A `create` update names a relationship that exists; nothing was written (`code`: `conflict`).",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+            content: {
+              "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } },
+            },
           },
           RelationshipsWritten: {
             description: "Written.",
@@ -310,11 +396,6 @@ defineRouteMeta({
           },
         },
         parameters: {
-          AuthzPageSize: {
-            name: "page[size]",
-            in: "query",
-            schema: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
-          },
           Consistency: {
             name: "Fundus-Consistency",
             in: "header",

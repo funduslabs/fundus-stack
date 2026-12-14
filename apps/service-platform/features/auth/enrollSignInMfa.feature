@@ -28,10 +28,10 @@ Feature: Enrol an authenticator app during sign-in
     Given a tenant "acme" that requires MFA with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     And I remember the response value "/data/id" as "bobSignIn"

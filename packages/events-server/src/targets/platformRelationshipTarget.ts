@@ -6,8 +6,8 @@ import { platformClientOf } from "./platformClientOf.ts";
 
 /**
  * The relationship target of a product (ADR G-0011 §7.4.10): queued
- * updates go to `PATCH /authz/relationships` (the message id as
- * `Idempotency-Key`), deletes to `DELETE /authz/relationships`, with the
+ * updates go to `POST /authz/relationship-updates` (the message id
+ * as `Idempotency-Key`), deletes to `DELETE /authz/relationships`, with the
  * product credential of the message's tenant. The returned ZedToken goes
  * to `onZedToken`, so the product stores it with its resource (§7.4.9).
  */

@@ -6,6 +6,6 @@ export interface PageInput<T> {
   readonly items: readonly T[];
   /** The sort key and cursor of an item. */
   readonly keyOf: (item: T) => string;
-  /** The request URL with `page[size]` and `page[after]`. */
+  /** The request URL with `page[…]`. */
   readonly url: URL;
 }

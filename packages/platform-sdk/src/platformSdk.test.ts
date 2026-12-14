@@ -42,6 +42,7 @@ const TOKEN = "/api/platform/v1/auth/oauth/token";
 const EVALUATIONS = "/api/platform/v1/authz/evaluations";
 const RESOURCES = "/api/platform/v1/authz/resources";
 const RELATIONSHIPS = "/api/platform/v1/authz/relationships";
+const RELATIONSHIP_UPDATES = "/api/platform/v1/authz/relationship-updates";
 const EVENTS = "/api/platform/v1/events";
 const ORGANIZATION = "/api/platform/v1/organization";
 
@@ -112,10 +113,22 @@ function issueCredentials(expiresIn = 300): void {
 function allowEverything(): void {
   platform.answer(EVALUATIONS, (request) => ({
     status: 200,
-    body: {
-      results: (JSON.parse(request.body) as { items: unknown[] }).items.map(() => ({ allowed: true })),
-    },
+    body: evaluations(...(JSON.parse(request.body) as ChecksDocument).data.attributes.checks.map(() => true)),
   }));
+}
+
+/** The request document of an evaluation. */
+type ChecksDocument = { readonly data: { readonly attributes: { readonly checks: unknown[] } } };
+
+/** The answer of an evaluation with these results. */
+function evaluations(...allowed: boolean[]): unknown {
+  const results = allowed.map((value) => ({ allowed: value }));
+  return { data: { type: "evaluations", id: "evl_1", attributes: { results } } };
+}
+
+/** A resource of `GET /authz/resources`. */
+function resourceOf(id: string): unknown {
+  return { type: "resources", id, attributes: { resourceType: "mcp_gateway/server" } };
 }
 
 /** The product credentials of the stub product. */
@@ -253,7 +266,7 @@ describe("product credential", () => {
             status: 401,
             body: { errors: [{ status: "401", code: "unauthenticated", title: "Unauthorized" }] },
           }
-        : { status: 200, body: { results: [{ allowed: false }] } };
+        : { status: 200, body: evaluations(false) };
     });
     const client = createPlatformClient({
       platformUrl: platform.url,
@@ -388,7 +401,7 @@ describe("authz", () => {
   it("evaluates several checks in order and sends the consistency", async () => {
     platform.answer(EVALUATIONS, () => ({
       status: 200,
-      body: { results: [{ allowed: true }, { allowed: false }] },
+      body: evaluations(true, false),
     }));
 
     const allowed = await forwardingClient().authz.evaluate({
@@ -402,11 +415,17 @@ describe("authz", () => {
     expect(allowed).toEqual([true, false]);
     const [request] = requestsTo(EVALUATIONS);
     expect(request?.headers["fundus-consistency"]).toBe("at-least-as-fresh=zed_1");
+    expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
     expect(JSON.parse(request?.body ?? "")).toEqual({
-      items: [
-        { resource: "mcp_gateway/server:srv_1", permission: "call" },
-        { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
-      ],
+      data: {
+        type: "evaluations",
+        attributes: {
+          checks: [
+            { resource: "mcp_gateway/server:srv_1", permission: "call" },
+            { resource: "mcp_gateway/server:srv_2", permission: "call", subject: "user:usr_2" },
+          ],
+        },
+      },
     });
   });
 
@@ -427,11 +446,11 @@ describe("authz", () => {
   it("lists resources over every page", async () => {
     platform.answer(RESOURCES, (request) =>
       request.url.searchParams.get("page[after]") === "c1"
-        ? { status: 200, body: { resourceIds: ["srv_3"], links: { next: null } } }
+        ? { status: 200, body: { data: [resourceOf("srv_3")], links: { next: null } } }
         : {
             status: 200,
             body: {
-              resourceIds: ["srv_1", "srv_2"],
+              data: [resourceOf("srv_1"), resourceOf("srv_2")],
               links: { next: `${RESOURCES}?page%5Bsize%5D=2&page%5Bafter%5D=c1` },
             },
           },
@@ -462,7 +481,16 @@ describe("authz", () => {
     const relationship = { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" };
     platform.answer(RELATIONSHIPS, () => ({
       status: 200,
-      body: { relationships: [relationship], links: {} },
+      body: {
+        data: [
+          {
+            type: "relationships",
+            id: "mcp_gateway/server:srv_1#owner@user:usr_1",
+            attributes: relationship,
+          },
+        ],
+        links: {},
+      },
     }));
 
     const relationships = [];
@@ -481,10 +509,12 @@ describe("authz", () => {
   });
 
   it("returns the ZedToken of relationship writes and deletes", async () => {
-    platform.answer(RELATIONSHIPS, (request) => ({
-      status: 204,
-      headers: { "fundus-zedtoken": request.method === "PATCH" ? "zed_write" : "zed_delete" },
+    platform.answer(RELATIONSHIP_UPDATES, () => ({
+      status: 201,
+      headers: { "fundus-zedtoken": "zed_write" },
+      body: { data: { type: "relationship-updates", id: "rlu_1" } },
     }));
+    platform.answer(RELATIONSHIPS, () => ({ status: 204, headers: { "fundus-zedtoken": "zed_delete" } }));
     const update = {
       operation: "touch" as const,
       relationship: { resource: "mcp_gateway/server:srv_1", relation: "owner", subject: "user:usr_1" },
@@ -501,10 +531,13 @@ describe("authz", () => {
 
     expect(written).toEqual({ zedToken: "zed_write" });
     expect(deleted).toEqual({ zedToken: "zed_delete" });
-    const [patch, remove] = requestsTo(RELATIONSHIPS);
-    expect(patch?.method).toBe("PATCH");
-    expect(patch?.headers["idempotency-key"]).toBe("msg_1");
-    expect(JSON.parse(patch?.body ?? "")).toEqual({ updates: [update] });
+    const [post] = requestsTo(RELATIONSHIP_UPDATES);
+    const [remove] = requestsTo(RELATIONSHIPS);
+    expect(post?.method).toBe("POST");
+    expect(post?.headers["idempotency-key"]).toBe("msg_1");
+    expect(JSON.parse(post?.body ?? "")).toEqual({
+      data: { type: "relationship-updates", attributes: { updates: [update] } },
+    });
     expect(remove?.method).toBe("DELETE");
     expect(Object.fromEntries(remove?.url.searchParams ?? [])).toEqual({
       "filter[resourceType]": "mcp_gateway/server",

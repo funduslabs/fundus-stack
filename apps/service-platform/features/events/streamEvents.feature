@@ -61,16 +61,16 @@ Feature: Stream realtime events
     And "alice" receives no event "notes.notebook_created"
 
   Scenario: An event for a permission reaches those who hold it
-    Given the request header "Content-Type" is "application/json"
+    Given the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "updates": [
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "user:{alice.id}" } },
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "reader", "subject": "user:{bob.id}" } }
-      ] }
+      ] } } }
       """
-    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
     Given the request header "Content-Type" is "application/vnd.api+json"

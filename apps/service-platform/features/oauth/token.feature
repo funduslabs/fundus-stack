@@ -39,15 +39,15 @@ Feature: Tokens from the token endpoint
     And the response matches the documented schema
     And I remember the response value "/access_token" as "credential"
     Given "notes" uses the bearer token "{credential}"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
       """
-      { "items": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] }
+      { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use", "subject": "user:{alice.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/allowed" is "true"
 
   Scenario: On the tenant host the tenant is the host's
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="

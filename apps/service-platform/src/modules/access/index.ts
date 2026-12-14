@@ -4,6 +4,7 @@
  * from. Subjects (users, teams) belong to the directory, which calls the
  * assignment services inside its own transactions.
  */
+export { createRelationshipUpdateHandler } from "./handlers/createRelationshipUpdateHandler.ts";
 export { createRoleHandler } from "./handlers/createRoleHandler.ts";
 export { deleteRelationshipsHandler } from "./handlers/deleteRelationshipsHandler.ts";
 export { deleteRoleHandler } from "./handlers/deleteRoleHandler.ts";
@@ -16,7 +17,6 @@ export { listPermissionsHandler } from "./handlers/listPermissionsHandler.ts";
 export { listRelationshipsHandler } from "./handlers/listRelationshipsHandler.ts";
 export { listRoleAssigneesHandler } from "./handlers/listRoleAssigneesHandler.ts";
 export { listRolesHandler } from "./handlers/listRolesHandler.ts";
-export { updateRelationshipsHandler } from "./handlers/updateRelationshipsHandler.ts";
 export { updateRoleHandler } from "./handlers/updateRoleHandler.ts";
 export type { Assignment } from "./interfaces/Assignment.ts";
 export type { AssignmentKind } from "./interfaces/AssignmentKind.ts";
@@ -39,14 +39,14 @@ export { ownerRoleIdOf } from "./services/ownerRoleIdOf.ts";
 export { removeSubjectAssignments } from "./services/removeSubjectAssignments.ts";
 export { takeAssignments } from "./services/takeAssignments.ts";
 export { assigneeLinkageDocumentSchema } from "./schemas/assigneeLinkageDocumentSchema.ts";
-export { authorizedResourcesListSchema } from "./schemas/authorizedResourcesListSchema.ts";
+export { createRelationshipUpdateHeadersSchema } from "./schemas/createRelationshipUpdateHeadersSchema.ts";
 export { createRoleHeadersSchema } from "./schemas/createRoleHeadersSchema.ts";
 export { deleteRelationshipsQuerySchema } from "./schemas/deleteRelationshipsQuerySchema.ts";
 export { deleteRoleHeadersSchema } from "./schemas/deleteRoleHeadersSchema.ts";
 export { deleteRolePathSchema } from "./schemas/deleteRolePathSchema.ts";
 export { evaluateHeadersSchema } from "./schemas/evaluateHeadersSchema.ts";
-export { evaluationRequestSchema } from "./schemas/evaluationRequestSchema.ts";
-export { evaluationResultSchema } from "./schemas/evaluationResultSchema.ts";
+export { evaluationsCreateDocumentSchema } from "./schemas/evaluationsCreateDocumentSchema.ts";
+export { evaluationsDocumentSchema } from "./schemas/evaluationsDocumentSchema.ts";
 export { getPermissionPathSchema } from "./schemas/getPermissionPathSchema.ts";
 export { getPermissionQuerySchema } from "./schemas/getPermissionQuerySchema.ts";
 export { getRolePathSchema } from "./schemas/getRolePathSchema.ts";
@@ -63,12 +63,13 @@ export { listRoleAssigneesQuerySchema } from "./schemas/listRoleAssigneesQuerySc
 export { listRolesQuerySchema } from "./schemas/listRolesQuerySchema.ts";
 export { permissionsDocumentSchema } from "./schemas/permissionsDocumentSchema.ts";
 export { permissionsListDocumentSchema } from "./schemas/permissionsListDocumentSchema.ts";
-export { relationshipsListSchema } from "./schemas/relationshipsListSchema.ts";
-export { relationshipsPatchSchema } from "./schemas/relationshipsPatchSchema.ts";
+export { relationshipUpdatesCreateDocumentSchema } from "./schemas/relationshipUpdatesCreateDocumentSchema.ts";
+export { relationshipUpdatesDocumentSchema } from "./schemas/relationshipUpdatesDocumentSchema.ts";
+export { relationshipsListDocumentSchema } from "./schemas/relationshipsListDocumentSchema.ts";
+export { resourcesListDocumentSchema } from "./schemas/resourcesListDocumentSchema.ts";
 export { rolesCreateDocumentSchema } from "./schemas/rolesCreateDocumentSchema.ts";
 export { rolesDocumentSchema } from "./schemas/rolesDocumentSchema.ts";
 export { rolesListDocumentSchema } from "./schemas/rolesListDocumentSchema.ts";
 export { rolesUpdateDocumentSchema } from "./schemas/rolesUpdateDocumentSchema.ts";
-export { updateRelationshipsHeadersSchema } from "./schemas/updateRelationshipsHeadersSchema.ts";
 export { updateRoleHeadersSchema } from "./schemas/updateRoleHeadersSchema.ts";
 export { updateRolePathSchema } from "./schemas/updateRolePathSchema.ts";

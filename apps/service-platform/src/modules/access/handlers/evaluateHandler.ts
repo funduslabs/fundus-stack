@@ -1,10 +1,12 @@
-import type { OperationResult } from "@funduslabs/server";
+import { createId } from "@funduslabs/core";
+import { createResourceDocument, type OperationResult } from "@funduslabs/server";
 import { evaluatePermissions } from "../services/evaluatePermissions.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { EvaluateRequest } from "../interfaces/EvaluateRequest.ts";
 
 /**
- * `POST /authz/evaluations`: answers permission checks (plain JSON).
+ * `POST /authz/evaluations`: answers a batch of permission checks. The
+ * evaluation is one resource, which is not stored.
  */
 export async function evaluateHandler(
   context: RequestContext,
@@ -12,8 +14,17 @@ export async function evaluateHandler(
 ): Promise<OperationResult> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluatePermissions(context, {
-    request: input.body,
+    request: input.body.data.attributes,
     ...(consistency === undefined ? {} : { consistency }),
   });
-  return { status: 200, document: { results: allowed.map((value) => ({ allowed: value })) } };
+  return {
+    status: 200,
+    document: createResourceDocument({
+      resource: {
+        type: "evaluations",
+        id: createId("evl"),
+        attributes: { results: allowed.map((value) => ({ allowed: value })) },
+      },
+    }),
+  };
 }

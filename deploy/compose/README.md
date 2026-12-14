@@ -135,8 +135,8 @@ links to `…/invitations/accept#token=<token>`, a screen of
 `module-platform`; post the token instead. Accepting signs the owner in.
 
 ```bash
-curl -s -c "$JARS/owner" -b "$JARS/owner" -H 'content-type: application/json' $TENANT_API/auth/invitations/accept \
-  -d '{"token":"<token>","displayName":"Olivia Owner"}'
+curl -s -c "$JARS/owner" -b "$JARS/owner" -H "$JSONAPI" $TENANT_API/auth/invitations/accept \
+  -d '{"data":{"type":"invitation-acceptances","attributes":{"token":"<token>","displayName":"Olivia Owner"}}}'
 curl -s -b "$JARS/owner" $TENANT_API/auth/me
 ```
 

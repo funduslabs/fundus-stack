@@ -1,12 +1,17 @@
-import { readValidatedHeaders, readValidatedQuery, readValidatedRequestBody } from "@funduslabs/server";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
 import {
   evaluateHandler,
   evaluateHeadersSchema,
-  evaluationRequestSchema,
-  evaluationResultSchema,
+  evaluationsCreateDocumentSchema,
+  evaluationsDocumentSchema,
 } from "../../../../../modules/access/index.ts";
 import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
 
@@ -16,19 +21,23 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "Evaluate permissions",
     description:
-      "Plain JSON. Evaluates 1 to 500 checks and returns one result per item, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with an item per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
+      "Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Consistency" }],
     requestBody: {
       required: true,
-      content: { "application/json": { schema: { $ref: "#/components/schemas/EvaluationRequest" } } },
+      content: {
+        "application/vnd.api+json": { schema: { $ref: "#/components/schemas/EvaluationsCreateDocument" } },
+      },
     },
     responses: {
       "200": {
         description: "OK",
-        content: { "application/json": { schema: { $ref: "#/components/schemas/EvaluationResult" } } },
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/EvaluationsDocument" } },
+        },
       },
-      "400": { $ref: "#/components/responses/AuthzBadRequest" },
+      "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
@@ -46,16 +55,15 @@ export default defineHandler({
       operationId: "evaluate",
       servers: ["tenantHost"],
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
-      errorFormat: { kind: "jsonApi", contentType: "application/json" },
     }),
-    operationResponses({ "200": { contentType: "application/json", schema: evaluationResultSchema } }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: evaluationsDocumentSchema } }),
   ],
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const headers = readValidatedHeaders(event, evaluateHeadersSchema);
     const body = await readValidatedRequestBody(event, {
-      contentType: "application/json",
-      schema: evaluationRequestSchema,
+      contentType: jsonApiMediaType,
+      schema: evaluationsCreateDocumentSchema,
     });
     return evaluateHandler(readRequestContext(event), { headers, body });
   },

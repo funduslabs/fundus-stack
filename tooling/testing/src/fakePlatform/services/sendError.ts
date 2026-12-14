@@ -8,15 +8,9 @@ import { sendJson } from "./sendJson.ts";
  * `status`, `code`, `title` (the reason phrase, as on the platform),
  * `detail` and `source` of a `FundusError`;
  * anything else is `500` `internal`. The header `fakePlatformErrorHeader`
- * marks the answer as the fake platform's own, not the product's; the
- * media type is `application/vnd.api+json` unless `contentType` names
- * another (`application/json` for the authorisation API).
+ * marks the answer as the fake platform's own, not the product's.
  */
-export function sendError(
-  response: ServerResponse,
-  error: unknown,
-  options: { readonly contentType?: string | undefined } = {},
-): void {
+export function sendError(response: ServerResponse, error: unknown): void {
   const fundusError =
     error instanceof FundusError
       ? error
@@ -24,7 +18,6 @@ export function sendError(
   const source = fundusError.details?.["source"];
   sendJson(response, {
     status: fundusError.status,
-    ...(options.contentType === undefined ? {} : { contentType: options.contentType }),
     headers: { [fakePlatformErrorHeader]: fundusError.code },
     body: {
       errors: [

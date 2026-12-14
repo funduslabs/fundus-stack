@@ -69,6 +69,6 @@ async function signInInvitedUser(context: RequestContext, input: InvitedSignInIn
 function invalidToken(): FundusError {
   return new FundusError("validation_failed", "The invitation is not valid.", {
     status: 422,
-    details: { source: { pointer: "/token" } },
+    details: { source: { pointer: "/data/attributes/token" } },
   });
 }

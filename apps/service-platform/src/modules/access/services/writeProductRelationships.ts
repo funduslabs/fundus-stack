@@ -28,7 +28,7 @@ export async function writeProductRelationships(
 ): Promise<string> {
   const namespace = productNamespaceOf(context);
   const tenantId = requestTenantOf(context).id;
-  const updates: RelationshipUpdate[] = input.patch.updates.map((update) => ({
+  const updates: RelationshipUpdate[] = input.batch.updates.map((update) => ({
     operation: update.operation,
     relationship: {
       resource: toObjectReference(update.relationship.resource),

@@ -1,4 +1,5 @@
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { fieldsetOf } from "../mappers/fieldsetOf.ts";
 import { formatRelationship } from "../mappers/formatRelationship.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { toRelationshipObject } from "../mappers/toRelationshipObject.ts";
@@ -26,6 +27,8 @@ export async function getRelationships(input: FakeRequest): Promise<void> {
     "filter[subject]",
     "page[size]",
     "page[after]",
+    "page[before]",
+    "fields[relationships]",
   ]);
   const relationships = await askSpiceDb(() =>
     readTenantRelationships({
@@ -36,9 +39,10 @@ export async function getRelationships(input: FakeRequest): Promise<void> {
     }),
   );
   const page = pageOf({ items: relationships, keyOf: formatRelationship, url });
-  sendJson(input.response, {
-    status: 200,
-    contentType: "application/json",
-    body: { relationships: page.items.map(toRelationshipObject), links: page.links },
-  });
+  const data = page.items.map((relationship) => ({
+    type: "relationships",
+    id: formatRelationship(relationship),
+    attributes: fieldsetOf(url.searchParams, "relationships", toRelationshipObject(relationship)),
+  }));
+  sendJson(input.response, { status: 200, body: { data, links: page.links } });
 }

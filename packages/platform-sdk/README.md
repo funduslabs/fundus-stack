@@ -69,7 +69,7 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
 | `authz.check({ resource, permission })`  | One check through the same operation                                                      |
 | `authz.listResources({ type, ... })`     | `GET /authz/resources`; an async iterable of ids over every page                          |
 | `authz.listRelationships(filter)`        | `GET /authz/relationships`; an async iterable of relationships over every page            |
-| `authz.updateRelationships({ updates })` | `PATCH /authz/relationships`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)          |
+| `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)    |
 | `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`            |
 | `events.publish(event)`                  | `POST /events` with an outbox `FundusEvent`; `{ status: "created" \| "alreadyAccepted" }` |
 

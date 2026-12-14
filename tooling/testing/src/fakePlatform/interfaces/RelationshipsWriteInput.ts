@@ -6,6 +6,6 @@ import type { FakeCaller } from "./FakeCaller.ts";
 export interface RelationshipsWriteInput {
   /** Who writes. */
   readonly caller: FakeCaller;
-  /** The request body. */
-  readonly text: string;
+  /** The attributes of the request document. */
+  readonly attributes: Record<string, unknown>;
 }

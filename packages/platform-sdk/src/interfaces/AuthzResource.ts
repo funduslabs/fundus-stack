@@ -17,7 +17,7 @@ export interface AuthzResource {
   readonly listResources: (input: ListResourcesInput) => AsyncIterable<string>;
   /** `GET /authz/relationships`: every matching relationship, page by page. */
   readonly listRelationships: (input?: ListRelationshipsInput) => AsyncIterable<Relationship>;
-  /** `PATCH /authz/relationships`: an atomic batch in the product's namespace. */
+  /** `POST /authz/relationship-updates`: an atomic batch in the product's namespace. */
   readonly updateRelationships: (input: UpdateRelationshipsInput) => Promise<RelationshipsWritten>;
   /** `DELETE /authz/relationships`: every relationship matching the filter. */
   readonly deleteRelationships: (input: DeleteRelationshipsInput) => Promise<RelationshipsWritten>;

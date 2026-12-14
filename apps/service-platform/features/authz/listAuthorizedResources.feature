@@ -13,24 +13,25 @@ Feature: List the resources a subject may use
   Scenario: A member lists the teams it may see
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=view&page[size]=1" to tenant "acme"
     Then the response status is 200
-    And the response content type is "application/json"
-    And the response value "/resourceIds/0" is "{platform.id}"
+    And the response content type is "application/vnd.api+json"
+    And the response value "/data/0/id" is "{platform.id}"
     And the response matches the documented schema
     And I remember the response value "/links/next" as "next"
     Given the request header "Fundus-Consistency" is "full"
     When "bob" sends GET "{next}" to tenant "acme"
-    Then the response value "/resourceIds" is "[\"{backend.id}\"]"
+    Then the response value "/data/0/id" is "{backend.id}"
+    And the response has no value "/data/1"
     And the response value "/links/next" is "null"
 
   Scenario: A member may manage no team
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=manage" to tenant "acme"
     Then the response status is 200
-    And the response value "/resourceIds" is "[]"
+    And the response value "/data" is "[]"
 
   Scenario: An owner lists what another user may see
     When "alice" sends GET "/api/platform/v1/authz/resources?filter[type]=user&filter[permission]=view&filter[subject]=user:{bob.id}" to tenant "acme"
     Then the response status is 200
-    And the response has the value "/resourceIds/1"
+    And the response has the value "/data/1/id"
 
   Scenario: Asking about another subject needs platform.view_access
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=manage&filter[subject]=user:{alice.id}" to tenant "acme"

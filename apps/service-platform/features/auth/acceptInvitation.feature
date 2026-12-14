@@ -1,16 +1,16 @@
 Feature: Accept an invitation
-  `POST /auth/invitations/accept` takes the token of an invitation link and
-  signs the new user in without an email code, since the link proves the
+  `POST /auth/invitations/accept` takes the token of an invitation link in
+  an `invitation-acceptances` document, never in path or query, and signs the new user in without an email code, since the link proves the
   address. The owner invitation of a new tenant makes the user its owner.
 
   Scenario: The invited owner joins and is signed in
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     Then the response status is 201
@@ -28,10 +28,10 @@ Feature: Accept an invitation
     Given a tenant "acme" that requires MFA with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     Then the response status is 201
@@ -43,21 +43,43 @@ Feature: Accept an invitation
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob again" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob again" } } }
       """
     When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
-    And the error source pointer is "/token"
+    And the error source pointer is "/data/attributes/token"
+    And the response matches the documented schema
+
+  Scenario: A repeated acceptance with the same Idempotency-Key keeps no answer
+    Given a tenant "acme" with the invited owner "bob"
+    And "bob" receives a mail with the subject "You are invited to acme"
+    And I remember the text matching "token=([\w-]+)" in the mail as "token"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "accept-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
+      """
+    And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "accept-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
+      """
+    When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "conflict"
     And the response matches the documented schema
 
   Scenario: An expired invitation cannot be accepted
@@ -65,10 +87,10 @@ Feature: Accept an invitation
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
     When 6 seconds pass
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     And I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     Then the response status is 422
@@ -78,10 +100,10 @@ Feature: Accept an invitation
     And a tenant "globex"
     And "bob" receives a mail with the subject "You are invited to acme"
     And I remember the text matching "token=([\w-]+)" in the mail as "token"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "{token}", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "{token}", "displayName": "Bob" } } }
       """
     When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "globex"
     Then the response status is 422
@@ -89,10 +111,10 @@ Feature: Accept an invitation
   Scenario: Requests per client are limited
     Given a tenant "acme"
     And I have used up my rate limit
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "token": "unknown", "displayName": "Bob" }
+      { "data": { "type": "invitation-acceptances", "attributes": { "token": "unknown", "displayName": "Bob" } } }
       """
     When I send POST "/api/platform/v1/auth/invitations/accept" to tenant "acme"
     Then the response status is 429

@@ -1,10 +1,14 @@
 import { jsonApiMediaType, readValidatedQuery, readValidatedRequestBody } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
 import {
   acceptInvitationHandler,
-  acceptInvitationRequestBodySchema,
+  invitationAcceptancesCreateDocumentSchema,
   signInsDocumentSchema,
 } from "../../../../../../modules/identity/index.ts";
 import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
@@ -15,16 +19,30 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Accept an invitation and sign in",
     description:
-      "The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA.",
+      "The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA. A retry with the same `Idempotency-Key` is `409`: the answer sets a session cookie and is not kept.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {
       required: true,
       content: {
-        "application/json": {
+        "application/vnd.api+json": {
           schema: {
             type: "object",
-            required: ["token", "displayName"],
-            properties: { token: { type: "string" }, displayName: { type: "string" } },
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "invitation-acceptances" },
+                  attributes: {
+                    type: "object",
+                    required: ["token", "displayName"],
+                    properties: { token: { type: "string" }, displayName: { type: "string" } },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -34,6 +52,7 @@ defineRouteMeta({
         description: "Created",
         content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/SignInsDocument" } } },
       },
+      "409": { $ref: "#/components/responses/Conflict" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
@@ -47,13 +66,14 @@ defineRouteMeta({
 export default defineHandler({
   middleware: [
     ...operationMiddleware({ operationId: "acceptInvitation", servers: ["tenantHost"], security: [] }),
+    idempotency({ replay: "conflict" }),
     operationResponses({ "201": { contentType: jsonApiMediaType, schema: signInsDocumentSchema } }),
   ],
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
     const body = await readValidatedRequestBody(event, {
-      contentType: "application/json",
-      schema: acceptInvitationRequestBodySchema,
+      contentType: jsonApiMediaType,
+      schema: invitationAcceptancesCreateDocumentSchema,
     });
     return acceptInvitationHandler(readRequestContext(event), { body });
   },

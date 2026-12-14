@@ -9,25 +9,25 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And "bob" is a user of "acme"
 
   Scenario: A forwarded JWT acts as the product, with its principal as default subject
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the JWT of "alice" and:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the JWT of "alice" and:
       """
-      {"updates": [
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [
         {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "tenant", "subject": "tenant:{acme}"}},
         {"operation": "create", "relationship": {"resource": "notes/notebook:nbk_fwd", "relation": "owner", "subject": "user:{bob}"}}
-      ]}
+      ]} } }
       """
-    Then the response status is 204
+    Then the response status is 201
     And the response has the header "Fundus-ZedToken"
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
       """
-      {"items": [
+      { "data": { "type": "evaluations", "attributes": {"checks": [
         {"resource": "notes/notebook:nbk_fwd", "permission": "view"},
         {"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}
-      ]}
+      ]} } }
       """
     Then the response status is 200
-    And the response value "/results/0/allowed" is "false"
-    And the response value "/results/1/allowed" is "true"
+    And the response value "/data/attributes/results/0/allowed" is "false"
+    And the response value "/data/attributes/results/1/allowed" is "true"
 
   Scenario: A forwarded JWT does not deliver events
     When the product calls POST "/api/platform/v1/events" on the platform with the JWT of "alice" and:
@@ -42,52 +42,52 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the relationship "notes/notebook:nbk_globex#reader@user:*" exists
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
       """
-      {"items": [
+      { "data": { "type": "evaluations", "attributes": {"checks": [
         {"resource": "notes/notebook:nbk_globex", "permission": "reader", "subject": "user:{alice}"},
         {"resource": "notes/notebook:nbk_globex", "permission": "view", "subject": "user:{alice}"}
-      ]}
+      ]} } }
       """
     Then the response status is 200
-    And the response value "/results/0/allowed" is "false"
-    And the response value "/results/1/allowed" is "false"
+    And the response value "/data/attributes/results/0/allowed" is "false"
+    And the response value "/data/attributes/results/1/allowed" is "false"
     When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=reader&filter[subject]=user:{alice}" on the platform for "acme"
     Then the response status is 200
-    And the response has no value "/resourceIds/0"
+    And the response has no value "/data/0"
 
   Scenario: An unknown permission is the caller's mistake
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
       """
-      {"items": [{"resource": "notes/notebook:nbk_nowhere", "permission": "fly", "subject": "user:{alice}"}]}
+      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_nowhere", "permission": "fly", "subject": "user:{alice}"}]} } }
       """
     Then the response status is 400
     And the response value "/errors/0/code" is "invalid_request"
 
   Scenario: A wildcard subject is refused, as on the platform
     Given the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}" exists
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "reader", "subject": "user:*"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "reader", "subject": "user:*"}}]} } }
       """
     Then the response status is 400
     And the response value "/errors/0/code" is "invalid_request"
     And the response value "/errors/0/title" is "Bad Request"
-    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/subject"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/updates/0/relationship/subject"
     And SpiceDB has no relationship "notes/notebook:nbk_w#reader@user:*"
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
       """
-      {"items": [{"resource": "notes/notebook:nbk_w", "permission": "view", "subject": "service_account:*"}]}
+      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_w", "permission": "view", "subject": "service_account:*"}]} } }
       """
     Then the response status is 400
-    And the response value "/errors/0/source/pointer" is "/items/0/subject"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/checks/0/subject"
     When the product calls GET "/api/platform/v1/authz/relationships?filter[subject]=user:*" on the platform for "acme"
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[subject]"
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:*", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:*", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
     Then the response status is 400
-    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/resource"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/updates/0/relationship/resource"
 
   Scenario: A wildcard in a filter, a delete, a lookup or one update of a batch is refused
     Given the relationship "notes/notebook:nbk_w#tenant@tenant:{acme}" exists
@@ -100,15 +100,15 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view&filter[subject]=user:*" on the platform for "acme"
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[subject]"
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [
         {"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "owner", "subject": "user:{alice}"}},
         {"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_w", "relation": "reader", "subject": "service_account:*"}}
-      ]}
+      ]} } }
       """
     Then the response status is 400
-    And the response value "/errors/0/source/pointer" is "/updates/1/relationship/subject"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/updates/1/relationship/subject"
     And SpiceDB has no relationship "notes/notebook:nbk_w#owner@user:{alice}"
 
   Scenario: A repeated query parameter counts with its last value, as on the platform
@@ -125,7 +125,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the relationship "notes/notebook:nbk_u#owner@user:{alice}" exists
     When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[resourceID]=nbk_u&filter[relation]=owner" on the platform for "acme"
     Then the response status is 400
-    And the response content type is "application/json"
+    And the response content type is "application/vnd.api+json"
     And the response value "/errors/0/code" is "invalid_request"
     And the response value "/errors/0/source/parameter" is "filter[resourceID]"
     And SpiceDB has the relationship "notes/notebook:nbk_u#owner@user:{alice}"
@@ -135,18 +135,18 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     When the product calls GET "/api/platform/v1/authz/relationships?filter[resourceType]=Notes" on the platform for "acme"
     Then the response status is 400
     And the response value "/errors/0/source/parameter" is "filter[resourceType]"
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform as "text/plain" for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform as "text/plain" for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}"}}]} } }
       """
     Then the response status is 415
     And the response value "/errors/0/source/header" is "Content-Type"
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}", "expiresAt": "tomorrow"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_u", "relation": "reader", "subject": "user:{bob}", "expiresAt": "tomorrow"}}]} } }
       """
     Then the response status is 400
-    And the response value "/errors/0/source/pointer" is "/updates/0/relationship/expiresAt"
+    And the response value "/errors/0/source/pointer" is "/data/attributes/updates/0/relationship/expiresAt"
     And SpiceDB has no relationship "notes/notebook:nbk_u#reader@user:{bob}"
 
   Scenario: The product reads only relationships of its namespace and tenant
@@ -154,33 +154,33 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     And the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists
     When the product calls GET "/api/platform/v1/authz/relationships" on the platform for "acme"
     Then the response status is 200
-    And the response value "/relationships/0/resource" is "notes/notebook:nbk_a"
-    And the response has no value "/relationships/1"
+    And the response value "/data/0/attributes/resource" is "notes/notebook:nbk_a"
+    And the response has no value "/data/1"
 
   Scenario: A product cannot claim a resource of another tenant
     Given the relationship "notes/notebook:nbk_g#tenant@tenant:{globex}" exists
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_g", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_g", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
     Then the response status is 403
     And the response value "/errors/0/code" is "permission_not_held"
     And SpiceDB has no relationship "notes/notebook:nbk_g#tenant@tenant:{acme}"
 
   Scenario: A retried write with the same Idempotency-Key is answered once more
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the key "write-1" for "acme" with:
       """
-      {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
-    Then the response status is 204
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+    Then the response status is 201
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the key "write-1" for "acme" with:
       """
-      {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "create", "relationship": {"resource": "notes/notebook:nbk_i", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
-    Then the response status is 204
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform with the key "write-1" for "acme" with:
+    Then the response status is 201
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform with the key "write-1" for "acme" with:
       """
-      {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_j", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "touch", "relationship": {"resource": "notes/notebook:nbk_j", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
     Then the response status is 422
     And the response value "/errors/0/code" is "idempotency_key_reused"
@@ -225,28 +225,28 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
 
   Scenario: Two tenants claiming one resource at the same time cannot both win
     When the products of "acme" and "globex" claim "notes/notebook:nbk_race" at the same time
-    Then exactly one of the last two responses is 204
+    Then exactly one of the last two responses is 201
     And exactly one of the last two responses is 403
 
   Scenario: A tenant link goes last, so no relationship is left without a tenant
     Given the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}" exists
     And the relationship "notes/notebook:nbk_a#owner@user:{alice}" exists
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [{"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "tenant", "subject": "tenant:{acme}"}}]}
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [{"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "tenant", "subject": "tenant:{acme}"}}]} } }
       """
     Then the response status is 409
     When the product calls DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[relation]=tenant" on the platform for "acme"
     Then the response status is 409
     And SpiceDB has the relationship "notes/notebook:nbk_a#tenant@tenant:{acme}"
-    When the product calls PATCH "/api/platform/v1/authz/relationships" on the platform for "acme" with:
+    When the product calls POST "/api/platform/v1/authz/relationship-updates" on the platform for "acme" with:
       """
-      {"updates": [
+      { "data": { "type": "relationship-updates", "attributes": {"updates": [
         {"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "owner", "subject": "user:{alice}"}},
         {"operation": "delete", "relationship": {"resource": "notes/notebook:nbk_a", "relation": "tenant", "subject": "tenant:{acme}"}}
-      ]}
+      ]} } }
       """
-    Then the response status is 204
+    Then the response status is 201
     And SpiceDB has no relationship "notes/notebook:nbk_a#tenant@tenant:{acme}"
 
   Scenario: Deleting more than one batch of relationships

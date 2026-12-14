@@ -2,36 +2,57 @@ import { FundusError } from "@funduslabs/core";
 import type { FakePage } from "../interfaces/FakePage.ts";
 import type { PageInput } from "../interfaces/PageInput.ts";
 
-/** Default `page[size]` of the authorisation API's lists. */
-const DEFAULT_PAGE_SIZE = 100;
+/** Default `page[size]` of a list. */
+const DEFAULT_PAGE_SIZE = 50;
 
-/** Largest `page[size]` of the authorisation API's lists. */
-const MAX_PAGE_SIZE = 1000;
+/** Largest `page[size]` of a list. */
+const MAX_PAGE_SIZE = 200;
 
 /**
- * One page of sorted items by the cursor pagination profile: the items
- * after the key `page[after]`, at most `page[size]`, and `links.next`
- * when more follow.
+ * One page of sorted items by the cursor pagination profile: at most
+ * `page[size]` items after the key `page[after]` or before the key
+ * `page[before]`, with `links.next` and `links.prev`, null at the ends.
+ * `page[after]` and `page[before]` together are a `400`.
  */
 export function pageOf<T>(input: PageInput<T>): FakePage<T> {
-  const sizeParameter = input.url.searchParams.get("page[size]");
+  const query = input.url.searchParams;
+  const sizeParameter = query.get("page[size]");
   const size = sizeParameter === null ? DEFAULT_PAGE_SIZE : Number(sizeParameter);
   if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) {
-    throw new FundusError("invalid_request", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`, {
-      status: 400,
-      details: { source: { parameter: "page[size]" } },
-    });
+    throw refused("page[size]", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`);
   }
-  const after = input.url.searchParams.get("page[after]");
+  const after = query.get("page[after]");
+  const before = query.get("page[before]");
+  if (after !== null && before !== null) {
+    throw refused("page[before]", "Use either page[after] or page[before], not both.");
+  }
   const sorted = input.items.toSorted((left, right) => (input.keyOf(left) < input.keyOf(right) ? -1 : 1));
-  const rest = after === null ? sorted : sorted.filter((item) => input.keyOf(item) > after);
-  const items = rest.slice(0, size);
-  const last = items.at(-1);
-  let next: string | null = null;
-  if (rest.length > size && last !== undefined) {
-    const nextUrl = new URL(input.url);
-    nextUrl.searchParams.set("page[after]", input.keyOf(last));
-    next = `${nextUrl.pathname}${nextUrl.search}`;
-  }
-  return { items, links: { self: `${input.url.pathname}${input.url.search}`, next } };
+  const rest = sorted.filter((item) => {
+    if (after !== null) return input.keyOf(item) > after;
+    return before === null || input.keyOf(item) < before;
+  });
+  const items = before === null ? rest.slice(0, size) : rest.slice(-size);
+  const hasNext = before !== null || rest.length > size;
+  const hasPrevious = before === null ? after !== null : rest.length > size;
+  const link = (parameter: string, item: T | undefined): string | null => {
+    if (item === undefined) return null;
+    const url = new URL(input.url);
+    url.searchParams.delete("page[after]");
+    url.searchParams.delete("page[before]");
+    url.searchParams.set(parameter, input.keyOf(item));
+    return `${url.pathname}${url.search}`;
+  };
+  return {
+    items,
+    links: {
+      self: `${input.url.pathname}${input.url.search}`,
+      next: hasNext ? link("page[after]", items.at(-1)) : null,
+      prev: hasPrevious ? link("page[before]", items[0]) : null,
+    },
+  };
+}
+
+/** `400` `invalid_request` for a query parameter. */
+function refused(parameter: string, detail: string): FundusError {
+  return new FundusError("invalid_request", detail, { status: 400, details: { source: { parameter } } });
 }

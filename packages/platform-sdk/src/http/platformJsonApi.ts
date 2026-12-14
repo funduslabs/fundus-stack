@@ -5,7 +5,7 @@ export const {
   answerOf,
   listOperations,
   malformedAnswer,
-  nextCursor,
+  readDocument,
   reach: reachPlatform,
   readPages,
   readResource,

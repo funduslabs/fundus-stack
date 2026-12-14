@@ -117,16 +117,21 @@ When(
         tenantId,
       });
       return callPlatform(this, {
-        method: "PATCH",
-        path: "/api/platform/v1/authz/relationships",
+        method: "POST",
+        path: "/api/platform/v1/authz/relationship-updates",
         token,
         body: JSON.stringify({
-          updates: [
-            {
-              operation: "touch",
-              relationship: { resource, relation: "tenant", subject: `tenant:${tenantId}` },
+          data: {
+            type: "relationship-updates",
+            attributes: {
+              updates: [
+                {
+                  operation: "touch",
+                  relationship: { resource, relation: "tenant", subject: `tenant:${tenantId}` },
+                },
+              ],
             },
-          ],
+          },
         }),
       });
     });

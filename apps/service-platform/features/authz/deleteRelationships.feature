@@ -9,15 +9,15 @@ Feature: Delete relationships by filter
     And "alice" created the team "platform" in "acme"
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "updates": [
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } },
         { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "owner", "subject": "user:{alice.id}" } }
-      ] }
+      ] } } }
       """
-    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
 
   Scenario: A product deletes the relationships of a deleted resource
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[resourceId]=nbk_{scenario}" to tenant "acme"
@@ -30,12 +30,12 @@ Feature: Delete relationships by filter
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "globex"
     And the product "notes" holds a credential for "globex"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_g{scenario}", "relation": "tenant", "subject": "tenant:{globex.id}" } } ] } } }
       """
-    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "globex"
+    And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "globex"
     And the product "notes" holds a credential for "acme"
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[relation]=tenant" to tenant "acme"
     Then the response status is 204
@@ -56,7 +56,7 @@ Feature: Delete relationships by filter
   Scenario: A user never deletes raw relationships
     When "alice" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=team&filter[resourceId]={platform.id}" to tenant "acme"
     Then the response status is 403
-    And the response content type is "application/json"
+    And the response content type is "application/vnd.api+json"
     And the response is the error "permission_not_held"
     And the response matches the documented schema
     And SpiceDB has the relationship "team:{platform.id}#tenant@tenant:{acme.id}"

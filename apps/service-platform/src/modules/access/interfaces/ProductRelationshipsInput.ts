@@ -1,9 +1,9 @@
-import type { RelationshipsPatch } from "./RelationshipsPatch.ts";
+import type { RelationshipUpdatesCreate } from "./RelationshipUpdatesCreate.ts";
 
 /**
  * A product's batch of relationship updates.
  */
 export interface ProductRelationshipsInput {
-  /** The validated request body. */
-  readonly patch: RelationshipsPatch;
+  /** The updates of the request document. */
+  readonly batch: RelationshipUpdatesCreate;
 }

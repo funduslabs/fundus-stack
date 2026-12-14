@@ -14,17 +14,9 @@ const PROTOCOLS: ReadonlySet<string> = new Set([
 
 /**
  * Paths that are not JSON:API yet and implement no protocol: FUN-250 moves
- * health and version, FUN-251 turns the others into JSON:API.
+ * health and version.
  */
-const NOT_YET_JSON_API: ReadonlySet<string> = new Set([
-  "/health/live",
-  "/health/ready",
-  "/version",
-  "/api/platform/v1/auth/invitations/accept",
-  "/api/platform/v1/authz/evaluations",
-  "/api/platform/v1/authz/relationships",
-  "/api/platform/v1/authz/resources",
-]);
+const NOT_YET_JSON_API: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
 
 /** The parts of an operation that say which format it speaks. */
 export interface FormatOfOperation {

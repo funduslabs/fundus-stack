@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "Delete the relationships matching a filter",
     description:
-      "Plain JSON errors. Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.",
+      "Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/RelationshipResourceTypeRequired" },
@@ -23,7 +23,7 @@ defineRouteMeta({
     ],
     responses: {
       "204": { $ref: "#/components/responses/RelationshipsWritten" },
-      "400": { $ref: "#/components/responses/AuthzBadRequest" },
+      "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
@@ -41,7 +41,6 @@ export default defineHandler({
       operationId: "deleteRelationships",
       servers: ["tenantHost"],
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
-      errorFormat: { kind: "jsonApi", contentType: "application/json" },
     }),
     operationResponses({ "204": { headers: ["Fundus-ZedToken"] } }),
   ],

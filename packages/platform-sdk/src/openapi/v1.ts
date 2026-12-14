@@ -151,7 +151,7 @@ export interface paths {
     put?: never;
     /**
      * Accept an invitation and sign in
-     * @description The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA.
+     * @description The token is in the body, never in the path, so it does not reach access logs. The invitation link proves the address, so no email code follows: the returned sign-in is `completed`, or `mfa_enrollment_required` when the tenant requires MFA. A retry with the same `Idempotency-Key` is `409`: the answer sets a session cookie and is not kept.
      */
     post: operations["acceptInvitation"];
     delete?: never;
@@ -560,9 +560,29 @@ export interface paths {
     put?: never;
     /**
      * Evaluate permissions
-     * @description Plain JSON. Evaluates 1 to 500 checks and returns one result per item, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with an item per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.
+     * @description Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.
      */
     post: operations["evaluate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/authz/relationship-updates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change relationships in the product's namespace
+     * @description One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.
+     */
+    post: operations["createRelationshipUpdate"];
     delete?: never;
     options?: never;
     head?: never;
@@ -578,23 +598,19 @@ export interface paths {
     };
     /**
      * List relationships
-     * @description Plain JSON. For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.
+     * @description For debugging and reconciling a product's relationships with its data. A product principal reads its own namespace; `platform.view_access` reads every namespace of the tenant, including the platform's base schema.
      */
     get: operations["listRelationships"];
     put?: never;
     post?: never;
     /**
      * Delete the relationships matching a filter
-     * @description Plain JSON errors. Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.
+     * @description Deletes every relationship in the product's namespace that matches all given filters, e.g. all relationships of a deleted resource. `filter[resourceType]` is required so a call never empties a namespace by accident.
      */
     delete: operations["deleteRelationships"];
     options?: never;
     head?: never;
-    /**
-     * Change relationships in the product's namespace
-     * @description Plain JSON. Applies 1 to 1000 updates atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.
-     */
-    patch: operations["updateRelationships"];
+    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/authz/resources": {
@@ -606,7 +622,7 @@ export interface paths {
     };
     /**
      * List resource ids a subject has a permission on
-     * @description Plain JSON. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).
+     * @description Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).
      */
     get: operations["listAuthorizedResources"];
     put?: never;
@@ -2062,10 +2078,6 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
-    AuthorizedResourcesList: {
-      resourceIds: string[];
-      links: components["schemas"]["ListLinks"];
-    };
     /**
      * @description A product's credential for one tenant (ADR G-0012 §5.2). The product
      *     authenticates with `client_id` = its slug and the secret referenced
@@ -2194,14 +2206,27 @@ export interface components {
       /** @description Defaults to the caller. */
       subject?: components["schemas"]["SubjectRef"];
     };
-    EvaluationRequest: {
-      items: components["schemas"]["EvaluationItem"][];
+    EvaluationsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "evaluations";
+        attributes: {
+          checks: components["schemas"]["EvaluationItem"][];
+        };
+      };
     };
-    EvaluationResult: {
-      /** @description One per item, in the order of `items`. */
-      results: {
-        allowed: boolean;
-      }[];
+    EvaluationsDocument: {
+      data: {
+        /** @constant */
+        type: "evaluations";
+        id: string;
+        attributes: {
+          /** @description One per check, in the order of `checks`. */
+          results: {
+            allowed: boolean;
+          }[];
+        };
+      };
     };
     Events: {
       /** @constant */
@@ -2873,16 +2898,55 @@ export interface components {
       operation: "touch" | "create" | "delete";
       relationship: components["schemas"]["Relationship"];
     };
-    RelationshipsList: {
-      relationships: components["schemas"]["Relationship"][];
-      links: components["schemas"]["ListLinks"];
+    RelationshipUpdatesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "relationship-updates";
+        attributes: {
+          updates: components["schemas"]["RelationshipUpdate"][];
+        };
+      };
     };
-    RelationshipsPatch: {
-      updates: components["schemas"]["RelationshipUpdate"][];
+    RelationshipUpdatesDocument: {
+      data: {
+        /** @constant */
+        type: "relationship-updates";
+        id: string;
+      };
+    };
+    /** @description The members of `Relationship`; `fields[relationships]` leaves some out. */
+    RelationshipsAttributes: {
+      resource?: components["schemas"]["ObjectRef"];
+      relation?: string;
+      subject?: components["schemas"]["SubjectRef"];
+      expiresAt?: components["schemas"]["Timestamp"];
+    };
+    RelationshipsListDocument: {
+      data: {
+        /** @constant */
+        type: "relationships";
+        /** @description `<resource>#<relation>@<subject>`. */
+        id: string;
+        attributes?: components["schemas"]["RelationshipsAttributes"];
+      }[];
+      links: components["schemas"]["ListLinks"];
     };
     ResourceIdentifier: {
       type: string;
       id: string;
+    };
+    ResourcesListDocument: {
+      data: {
+        /** @constant */
+        type: "resources";
+        /** @description The id of the resource within `resourceType`. */
+        id: string;
+        attributes?: {
+          /** @example mcp_gateway/server */
+          resourceType?: string;
+        };
+      }[];
+      links: components["schemas"]["ListLinks"];
     };
     RoleIdentifier: {
       /** @constant */
@@ -3633,22 +3697,13 @@ export interface components {
     };
   };
   responses: {
-    /** @description Invalid query parameters or body (`code`: `invalid_request`). */
-    AuthzBadRequest: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["ErrorDocument"];
-      };
-    };
     /** @description A `create` update names a relationship that exists; nothing was written (`code`: `conflict`). */
     AuthzConflict: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["ErrorDocument"];
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
       };
     };
     /** @description Another subject without `platform.view_access`, or a namespace or tenant other than the product's own (`code`: `permission_not_held`). */
@@ -3657,7 +3712,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["ErrorDocument"];
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
       };
     };
     /** @description Invalid query parameters or document (`code`: `invalid_request`). */
@@ -3780,7 +3835,6 @@ export interface components {
     };
   };
   parameters: {
-    AuthzPageSize: number;
     /** @description Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`. */
     Consistency: string;
     Id: components["schemas"]["Id"];
@@ -3976,15 +4030,23 @@ export interface operations {
   acceptInvitation: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
       path?: never;
       cookie?: never;
     };
     requestBody: {
       content: {
-        "application/json": {
-          token: string;
-          displayName: string;
+        "application/vnd.api+json": {
+          data: {
+            /** @constant */
+            type: "invitation-acceptances";
+            attributes: {
+              token: string;
+              displayName: string;
+            };
+          };
         };
       };
     };
@@ -3998,6 +4060,7 @@ export interface operations {
           "application/vnd.api+json": components["schemas"]["SignInsDocument"];
         };
       };
+      409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -4589,7 +4652,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["EvaluationRequest"];
+        "application/vnd.api+json": components["schemas"]["EvaluationsCreateDocument"];
       };
     };
     responses: {
@@ -4599,12 +4662,44 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["EvaluationResult"];
+          "application/vnd.api+json": components["schemas"]["EvaluationsDocument"];
         };
       };
-      400: components["responses"]["AuthzBadRequest"];
+      400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["AuthzForbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createRelationshipUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["RelationshipUpdatesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Written. */
+      201: {
+        headers: {
+          "Fundus-ZedToken": components["headers"]["FundusZedToken"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["RelationshipUpdatesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["AuthzForbidden"];
+      409: components["responses"]["AuthzConflict"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -4615,9 +4710,12 @@ export interface operations {
         "filter[resourceId]"?: components["parameters"]["RelationshipResourceId"];
         "filter[relation]"?: components["parameters"]["RelationshipRelation"];
         "filter[subject]"?: components["parameters"]["RelationshipSubject"];
-        "page[size]"?: components["parameters"]["AuthzPageSize"];
+        "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[relationships]"?: string;
       };
       header?: {
         /** @description Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`. */
@@ -4634,10 +4732,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["RelationshipsList"];
+          "application/vnd.api+json": components["schemas"]["RelationshipsListDocument"];
         };
       };
-      400: components["responses"]["AuthzBadRequest"];
+      400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["AuthzForbidden"];
       429: components["responses"]["TooManyRequests"];
@@ -4658,32 +4756,9 @@ export interface operations {
     requestBody?: never;
     responses: {
       204: components["responses"]["RelationshipsWritten"];
-      400: components["responses"]["AuthzBadRequest"];
+      400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["AuthzForbidden"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  updateRelationships: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RelationshipsPatch"];
-      };
-    };
-    responses: {
-      204: components["responses"]["RelationshipsWritten"];
-      400: components["responses"]["AuthzBadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["AuthzForbidden"];
-      409: components["responses"]["AuthzConflict"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -4694,9 +4769,12 @@ export interface operations {
         "filter[permission]": string;
         /** @description Defaults to the caller. */
         "filter[subject]"?: components["schemas"]["SubjectRef"];
-        "page[size]"?: components["parameters"]["AuthzPageSize"];
+        "page[size]"?: components["parameters"]["PageSize"];
         /** @description Cursor from `links.next`. */
         "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[resources]"?: string;
       };
       header?: {
         /** @description Default: minimize latency. `at-least-as-fresh=<ZedToken>` with the ZedToken stored with a resource, or `full`. */
@@ -4713,10 +4791,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["AuthorizedResourcesList"];
+          "application/vnd.api+json": components["schemas"]["ResourcesListDocument"];
         };
       };
-      400: components["responses"]["AuthzBadRequest"];
+      400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["AuthzForbidden"];
       429: components["responses"]["TooManyRequests"];

@@ -1,0 +1,87 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@funduslabs/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import {
+  createRelationshipUpdateHandler,
+  createRelationshipUpdateHeadersSchema,
+  relationshipUpdatesCreateDocumentSchema,
+  relationshipUpdatesDocumentSchema,
+} from "../../../../../modules/access/index.ts";
+import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createRelationshipUpdate",
+    tags: ["authz"],
+    summary: "Change relationships in the product's namespace",
+    description:
+      "One `relationship-updates` resource holds 1 to 1000 updates, applied atomically: all or none. `touch` writes a relationship whether or not it exists; `create` fails the whole batch with `409` if one exists; `delete` removes one exact relationship and is a no-op if it is missing. The resource is not stored. Platform relationships change only through resource endpoints. Writes belong in the same outbox as the data change. Store the returned ZedToken with the resource.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/RelationshipUpdatesCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Written.",
+        headers: { "Fundus-ZedToken": { $ref: "#/components/headers/FundusZedToken" } },
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/RelationshipUpdatesDocument" },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/AuthzForbidden" },
+      "409": { $ref: "#/components/responses/AuthzConflict" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-events": [],
+    "x-fundus-permission": "product principal; own namespace and tenant only",
+  },
+});
+
+/** `POST /authz/relationship-updates`: Change relationships in the product's namespace. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createRelationshipUpdate",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": {
+        contentType: jsonApiMediaType,
+        headers: ["Fundus-ZedToken"],
+        schema: relationshipUpdatesDocumentSchema,
+      },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createRelationshipUpdateHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: relationshipUpdatesCreateDocumentSchema,
+    });
+    return createRelationshipUpdateHandler(readRequestContext(event), { headers, body });
+  },
+});

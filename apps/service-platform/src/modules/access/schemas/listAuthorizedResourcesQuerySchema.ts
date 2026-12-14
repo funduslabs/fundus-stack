@@ -15,11 +15,16 @@ export const listAuthorizedResourcesQuerySchema = z.object({
    */
   "filter[subject]": subjectRefSchema.optional(),
   /**
-   * @default 100
+   * @default 50
    */
-  "page[size]": z.coerce.number().int().min(1).max(1000).default(100),
+  "page[size]": z.coerce.number().int().min(1).max(200).default(50),
   /**
    * Cursor from `links.next`.
    */
   "page[after]": z.string().optional(),
+  /**
+   * Cursor from `links.prev`.
+   */
+  "page[before]": z.string().optional(),
+  "fields[resources]": z.string().optional(),
 });

@@ -55,18 +55,18 @@ Feature: Tokens act as their principal everywhere
     When "robot" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 200
     And the response lists 4 resources
-    Given the request header "Content-Type" is "application/json"
+    Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
       """
-      { "items": [
+      { "data": { "type": "evaluations", "attributes": { "checks": [
         { "resource": "tenant:{acme.id}", "permission": "platform_view_access" },
         { "resource": "tenant:{acme.id}", "permission": "platform_manage_users" }
-      ] }
+      ] } } }
       """
     When "robot" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/results" is "[{\"allowed\":true},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false}]"
 
   Scenario: Webhooks: a service account with the permission subscribes an endpoint
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_webhooks"

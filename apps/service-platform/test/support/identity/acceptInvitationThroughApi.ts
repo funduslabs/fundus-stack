@@ -22,8 +22,9 @@ export async function acceptInvitationThroughApi(
     method: "POST",
     host: tenant.host,
     path: "/api/platform/v1/auth/invitations/accept",
-    body: { token, displayName: input.displayName },
-    contentType: "application/json",
+    body: {
+      data: { type: "invitation-acceptances", attributes: { token, displayName: input.displayName } },
+    },
     expectedStatus: 201,
   })) as SignInState;
   return finishMfaStep({ environment, client, host: tenant.host, signIn });

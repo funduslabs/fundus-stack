@@ -1,9 +1,9 @@
-import { readValidatedHeaders, readValidatedQuery } from "@funduslabs/server";
+import { jsonApiMediaType, readValidatedHeaders, readValidatedQuery } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../http/readRequestContext.ts";
 import {
-  authorizedResourcesListSchema,
+  resourcesListDocumentSchema,
   listAuthorizedResourcesHandler,
   listAuthorizedResourcesHeadersSchema,
   listAuthorizedResourcesQuerySchema,
@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "List resource ids a subject has a permission on",
     description:
-      "Plain JSON. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
+      "Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       {
@@ -36,16 +36,20 @@ defineRouteMeta({
         schema: { $ref: "#/components/schemas/SubjectRef" },
         description: "Defaults to the caller.",
       },
-      { $ref: "#/components/parameters/AuthzPageSize" },
+      { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      { name: "fields[resources]", in: "query", schema: { type: "string" } },
       { $ref: "#/components/parameters/Consistency" },
     ],
     responses: {
       "200": {
         description: "OK",
-        content: { "application/json": { schema: { $ref: "#/components/schemas/AuthorizedResourcesList" } } },
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ResourcesListDocument" } },
+        },
       },
-      "400": { $ref: "#/components/responses/AuthzBadRequest" },
+      "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/AuthzForbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
@@ -62,9 +66,8 @@ export default defineHandler({
       operationId: "listAuthorizedResources",
       servers: ["tenantHost"],
       security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
-      errorFormat: { kind: "jsonApi", contentType: "application/json" },
     }),
-    operationResponses({ "200": { contentType: "application/json", schema: authorizedResourcesListSchema } }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: resourcesListDocumentSchema } }),
   ],
   handler: async (event) => {
     const query = await readValidatedQuery(event, { schema: listAuthorizedResourcesQuerySchema });

@@ -14,12 +14,20 @@ Feature: List relationships
   Scenario: An owner reads the relationships of a team
     When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team&filter[resourceId]={platform.id}" to tenant "acme"
     Then the response status is 200
-    And the response content type is "application/json"
+    And the response content type is "application/vnd.api+json"
     And the response body contains:
       """
-      { "relationships": [
-        { "resource": "team:{platform.id}", "relation": "member", "subject": "user:{bob.id}" },
-        { "resource": "team:{platform.id}", "relation": "tenant", "subject": "tenant:{acme.id}" }
+      { "data": [
+        {
+          "type": "relationships",
+          "id": "team:{platform.id}#member@user:{bob.id}",
+          "attributes": { "resource": "team:{platform.id}", "relation": "member", "subject": "user:{bob.id}" }
+        },
+        {
+          "type": "relationships",
+          "id": "team:{platform.id}#tenant@tenant:{acme.id}",
+          "attributes": { "resource": "team:{platform.id}", "relation": "tenant", "subject": "tenant:{acme.id}" }
+        }
       ] }
       """
     And the response matches the documented schema
@@ -27,11 +35,27 @@ Feature: List relationships
   Scenario: Relationships are found by subject and paged
     When "alice" sends GET "/api/platform/v1/authz/relationships?filter[subject]=user:{bob.id}&page[size]=1" to tenant "acme"
     Then the response status is 200
-    And the response value "/relationships/0/resource" is "team:{platform.id}"
+    And the response value "/data/0/attributes/resource" is "team:{platform.id}"
     And I remember the response value "/links/next" as "next"
     Given the request header "Fundus-Consistency" is "full"
     When "alice" sends GET "{next}" to tenant "acme"
-    Then the response value "/relationships/0/resource" is "tenant:{acme.id}"
+    Then the response value "/data/0/attributes/resource" is "tenant:{acme.id}"
+    And I remember the response value "/links/prev" as "previous"
+    Given the request header "Fundus-Consistency" is "full"
+    When "alice" sends GET "{previous}" to tenant "acme"
+    Then the response value "/data/0/attributes/resource" is "team:{platform.id}"
+    And the response value "/links/prev" is "null"
+
+  Scenario: A sparse fieldset keeps the named attributes
+    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[subject]=user:{bob.id}&fields[relationships]=relation" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/0/attributes" is "{\"relation\":\"member\"}"
+    And the response matches the documented schema
+
+  Scenario: One cursor at a time
+    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team&page[after]=WyJhIl0&page[before]=WyJiIl0" to tenant "acme"
+    Then the response status is 400
+    And the error source parameter is "page[before]"
 
   Scenario: A member without platform.view_access is refused
     When "bob" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
@@ -57,20 +81,25 @@ Feature: List relationships
   Scenario: A product reads only its own namespace
     Given the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
-    And the request header "Content-Type" is "application/json"
+    And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] }
+      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
       """
-    And "notes" sends PATCH "/api/platform/v1/authz/relationships" to tenant "acme"
+    And "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     And the request header "Fundus-Consistency" is "full"
     When "notes" sends GET "/api/platform/v1/authz/relationships" to tenant "acme"
     Then the response status is 200
     And the response body contains:
       """
-      { "relationships": [ { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" } ] }
+      { "data": [
+        {
+          "type": "relationships",
+          "attributes": { "resource": "notes/notebook:nbk_{scenario}", "relation": "tenant", "subject": "tenant:{acme.id}" }
+        }
+      ] }
       """
-    And the response has no value "/relationships/1"
+    And the response has no value "/data/1"
     When "notes" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_not_held"

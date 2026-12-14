@@ -19,14 +19,14 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
  */
 export async function evaluatePermissions(context: RequestContext, input: EvaluateInput): Promise<boolean[]> {
   const caller = subjectOf(context);
-  const subjects = input.request.items.map((item): SubjectReference =>
+  const subjects = input.request.checks.map((item): SubjectReference =>
     item.subject === undefined ? (caller ?? { type: "user", id: "" }) : toSubjectReference(item.subject),
   );
   await assertMayAskAbout(context, subjects);
   const consistency = consistencyOf(input.consistency);
   return askSpiceDb(async () => {
     const inTenant = await subjectsInTenant(context, { subjects, consistency });
-    const checks = input.request.items.flatMap((item, index) => {
+    const checks = input.request.checks.flatMap((item, index) => {
       const subject = subjects[index];
       return inTenant[index] === true && subject !== undefined
         ? [

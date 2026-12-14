@@ -1,6 +1,7 @@
 import { lookupResources } from "@funduslabs/authz";
 import { FundusError } from "@funduslabs/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import { fieldsetOf } from "../mappers/fieldsetOf.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import { assertQueryPattern } from "../services/assertQueryPattern.ts";
@@ -27,6 +28,8 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
     "filter[subject]",
     "page[size]",
     "page[after]",
+    "page[before]",
+    "fields[resources]",
   ]);
   const query = url.searchParams;
   assertQueryPattern(query, { name: "filter[type]", pattern: /^[a-z0-9_/]+$/u, required: true });
@@ -60,9 +63,10 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
     return found.filter((_id, index) => inTenant[index] === true);
   });
   const page = pageOf({ items: ids, keyOf: (id) => id, url });
-  sendJson(input.response, {
-    status: 200,
-    contentType: "application/json",
-    body: { resourceIds: page.items, links: page.links },
-  });
+  const data = page.items.map((id) => ({
+    type: "resources",
+    id,
+    attributes: fieldsetOf(query, "resources", { resourceType }),
+  }));
+  sendJson(input.response, { status: 200, body: { data, links: page.links } });
 }

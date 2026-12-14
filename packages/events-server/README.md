@@ -13,7 +13,7 @@ this package owns the statements, the order of the steps and the protocol.
 | `createOutboxDispatcher`     | `dispatchBatch`, `applyQueuedRelationships`, `purgeProcessed`, `start` (the replica's loop)                                                                           |
 | `outboxTableSql`             | The table and indexes the product copies into its migrations                                                                                                          |
 | `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant                                                                                        |
-| `platformRelationshipTarget` | Relationship target: `PATCH`/`DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                                                         |
+| `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                             |
 | `webhookEventTarget`         | Event target: a subscriber in `fundus.config.yaml`, as a signed Standard Webhook                                                                                      |
 | `dispatchOutboxMessage`      | Works off one claimed message with the service's `process`, `markProcessed`, `markFailed`; never throws                                                               |
 | `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged                                                                  |
@@ -171,8 +171,8 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
 - **Platform events** (ADR G-0012 §5.3): `POST /events` with the product
   credential of the event's tenant; the event id makes a retry idempotent
   (`200`), a `409` (same id, other content) fails until the message is dead.
-- **Relationships** (ADR G-0011 §7.4.9–10): updates go to `PATCH
-  /authz/relationships` with the message id as `Idempotency-Key`, deletes to
+- **Relationships** (ADR G-0011 §7.4.9–10): updates go to `POST
+  /authz/relationship-updates` with the message id as `Idempotency-Key`, deletes to
   `DELETE /authz/relationships`; `onZedToken` gets the ZedToken to store
   with the resource. When `onZedToken` throws, the message is retried.
 - **Webhooks:** the event as JSON with `webhook-id` (the event id),

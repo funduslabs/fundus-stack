@@ -10,7 +10,7 @@ export async function callPlatform(world: FakePlatformWorld, input: PlatformCall
     path: interpolate(input.path, world.values),
     headers: {
       authorization: `Bearer ${input.token}`,
-      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...(body === undefined ? {} : { "content-type": "application/vnd.api+json" }),
       ...input.headers,
     },
     ...(body === undefined ? {} : { body }),

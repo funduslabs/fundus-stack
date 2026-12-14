@@ -12,8 +12,8 @@ export async function acceptInvitationHandler(
   input: AcceptInvitationRequest,
 ): Promise<OperationResult> {
   const outcome = await acceptInvitation(context, {
-    token: input.body.token,
-    displayName: input.body.displayName,
+    token: input.body.data.attributes.token,
+    displayName: input.body.data.attributes.displayName,
   });
   return toSignInResult(context, { outcome, status: 201 });
 }
