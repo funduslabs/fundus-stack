@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader } from "../../components/Card.tsx";
 import { Readout } from "../../components/Readout.tsx";
 import { StatusIndicator } from "../../components/StatusIndicator.tsx";
 import { Timeline } from "../../components/Timeline.tsx";
-import { toast } from "../../components/Toast.tsx";
+import { toast } from "../../lib/toast.ts";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
 import type { Navigate } from "./Console.tsx";
 import { approvals, hourlyCalls } from "./data.ts";

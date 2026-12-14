@@ -223,7 +223,9 @@ export {
 } from "./components/Table.tsx";
 export { Tabs, TabsContent, TabsList, type TabsListProps, TabsTrigger } from "./components/Tabs.tsx";
 export { Timeline, type TimelineItem, type TimelineProps } from "./components/Timeline.tsx";
-export { Toaster, type ToasterProps, toast } from "./components/Toast.tsx";
+export { Toaster, type ToasterProps } from "./components/Toast.tsx";
+export type { IToastOptions } from "./interfaces/IToastOptions.ts";
+export { toast } from "./lib/toast.ts";
 export {
   Toggle,
   ToggleGroup,

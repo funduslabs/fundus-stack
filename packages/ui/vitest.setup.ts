@@ -4,7 +4,7 @@ import preview from "./.storybook/preview.tsx";
 // Stories rendered in tests get the same decorators as in Storybook.
 setProjectAnnotations(preview);
 
-// Browser APIs that jsdom lacks but Radix, cmdk and sonner use.
+// Browser APIs that jsdom lacks but Radix and cmdk use.
 class ResizeObserverStub {
   observe() {}
   unobserve() {}

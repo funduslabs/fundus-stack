@@ -22,7 +22,7 @@ import {
 import { IconButton } from "../../components/IconButton.tsx";
 import { Input } from "../../components/Input.tsx";
 import { SegmentedControl, SegmentedControlItem } from "../../components/SegmentedControl.tsx";
-import { toast } from "../../components/Toast.tsx";
+import { toast } from "../../lib/toast.ts";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
 import type { Navigate } from "./Console.tsx";
 import { type McpServer, servers, statusLabel, statusTone } from "./data.ts";

@@ -56,6 +56,6 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@rsbuild/core": "catalog:"
+    "@rsbuild/core": "^2.3.5"
   }
 }

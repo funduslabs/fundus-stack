@@ -156,27 +156,27 @@ zod schemas in code are the source of validation and types; Nitro generates
 the OpenAPI document from the route metadata written next to them
 (ADR G-0013).
 
-| Topic          | Rule                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                      |
-| Media type     | `application/vnd.api+json`                                                                                      |
-| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                                    |
-| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                                  |
-| IDs            | `createUuidV7` (UUIDv7); never sequences. Declared resources (products, permissions) use their name             |
-| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next`      |
-| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                              |
-| Sorting        | `sort=name,-createdAt` on declared fields                                                                       |
-| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                                |
-| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`platform.user.deactivated`)           |
-| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                     |
-| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)                 |
-| Retries        | `Idempotency-Key` on every `POST` that creates something                                                        |
-| Secrets        | returned once, in `meta.secret` of the `201` response                                                           |
-| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`           |
-| Not found      | a missing resource and a denied one are both `404`                                                              |
-| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                            |
-| OpenAPI        | 3.1, from `defineRouteMeta` of each route; served at `/_openapi.json`, snapshot `openapi/v1.json` checked in CI |
-| SDK            | one hand-written `<slug>-sdk` on `openapi-typescript` types and `openapi-fetch`, React hooks in `/react`        |
+| Topic          | Rule                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Paths          | `/api/<slug>/v1/<resources>`; a breaking change gets `/v2`                                                              |
+| Media type     | `application/vnd.api+json`                                                                                              |
+| Resource types | plural, kebab-case: `service-accounts`, `webhook-deliveries`                                                            |
+| Members        | camelCase: `displayName`, `expiresAt`; timestamps ISO 8601 UTC                                                          |
+| IDs            | `createUuidV7` (UUIDv7); never sequences. Declared resources (products, permissions) use their name                     |
+| Lists          | cursor pagination profile: `page[size]` (default 50, max 200), `page[after]`, `page[before]`, `links.next`              |
+| Filters        | `filter[<field>]=a,b` (equality, comma = in); `filter[search]` only where declared                                      |
+| Sorting        | `sort=name,-createdAt` on declared fields                                                                               |
+| Includes       | `include` of declared relationships, one level deep; `fields[<type>]` everywhere                                        |
+| State changes  | `PATCH` of an attribute (`status: deactivated`); the event type follows (`platform.user.deactivated`)                   |
+| Commands       | `POST /<resources>/{id}/<verb>` (`/invitations/{id}/resend`), returning a resource document                             |
+| Concurrency    | strong `ETag` on every resource; `PATCH` and `DELETE` of configuration require `If-Match` (412)                         |
+| Retries        | `Idempotency-Key` on every `POST` that creates something                                                                |
+| Secrets        | returned once, in `meta.secret` of the `201` response                                                                   |
+| Errors         | JSON:API `errors` with `status`, `code` (the `FundusError` code), `title`, `detail`, `source.pointer`                   |
+| Not found      | a missing resource and a denied one are both `404`                                                                      |
+| Rate limits    | `429` with `Retry-After`, `RateLimit` and `RateLimit-Policy` headers                                                    |
+| OpenAPI        | 3.1, from `defineRouteMeta` of each route; served at `/_openapi.json`, snapshot `openapi/v1.json` checked in CI         |
+| SDK            | one hand-written `<slug>-sdk` on types generated from the OpenAPI document and `openapi-fetch`, React hooks in `/react` |
 
 A batch is one resource that holds a list (`evaluations` with `checks`,
 `relationship-updates` with `updates`), applied or answered as a whole.

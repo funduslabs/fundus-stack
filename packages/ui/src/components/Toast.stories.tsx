@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { toast } from "../lib/toast.ts";
 import { Button } from "./Button.tsx";
-import { Toaster, toast } from "./Toast.tsx";
+import { Toaster } from "./Toast.tsx";
 
 const meta = {
   title: "Overlays/Toast",

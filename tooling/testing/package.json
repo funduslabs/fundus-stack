@@ -54,6 +54,6 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@cucumber/cucumber": "catalog:"
+    "@cucumber/cucumber": "^13.3.0"
   }
 }

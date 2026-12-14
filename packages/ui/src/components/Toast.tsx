@@ -1,52 +1,62 @@
-import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
-import { Portal } from "radix-ui";
-import { Toaster as Sonner, type ToasterProps as SonnerProps, toast } from "sonner";
-import { Spinner } from "./Spinner.tsx";
+import { Portal, Toast as ToastPrimitive } from "radix-ui";
+import { type ReactNode, useSyncExternalStore } from "react";
+import { cn } from "../lib/cn.ts";
+import { toastStore } from "../lib/toastStore.ts";
+import { ToastCard } from "./ToastCard.tsx";
 
-export type ToasterProps = Omit<SonnerProps, "toastOptions" | "icons" | "theme">;
+const positions = {
+  "top-left": "top-0 left-0",
+  "top-center": "top-0 left-1/2 -translate-x-1/2",
+  "top-right": "top-0 right-0",
+  "bottom-left": "bottom-0 left-0 flex-col-reverse",
+  "bottom-center": "bottom-0 left-1/2 -translate-x-1/2 flex-col-reverse",
+  "bottom-right": "right-0 bottom-0 flex-col-reverse",
+} as const;
+
+/** Props of {@link Toaster}. */
+export interface ToasterProps {
+  /** The corner or edge of the window the toasts stack at. */
+  readonly position?: keyof typeof positions;
+  /** Milliseconds a toast stays open unless it says otherwise. */
+  readonly duration?: number;
+  /** Word screen readers hear before the text of a toast, translated. */
+  readonly label?: string;
+  /** Accessible name of the list of toasts, translated; `{hotkey}` is the key that focuses it. */
+  readonly listLabel?: string;
+}
 
 /**
  * Renders toasts. Place once at the root of the app, then call `toast(...)`,
  * `toast.success(...)`, `toast.error(...)` or `toast.promise(...)` anywhere.
  * Portals into `document.body`, so toasts always sit at the edge of the
  * window, even when an ancestor creates a containing block (transform, filter).
+ *
+ * @param props See {@link ToasterProps}.
+ * @returns The toasts of the page.
  */
-export function Toaster({ position = "top-right", ...props }: ToasterProps) {
+export function Toaster({
+  position = "top-right",
+  duration = 4000,
+  label = "Notification",
+  listLabel = "Notifications ({hotkey})",
+}: ToasterProps): ReactNode {
+  const toasts = useSyncExternalStore(toastStore.subscribe, toastStore.read, toastStore.read);
   return (
-    <Portal.Root asChild>
-      <div data-slot="toaster">
-        <Sonner
-          position={position}
-          gap={8}
-          icons={{
-            success: <CircleCheck className="size-4 text-success" />,
-            error: <CircleX className="size-4 text-danger" />,
-            warning: <TriangleAlert className="size-4 text-warning" />,
-            info: <Info className="size-4 text-info" />,
-            loading: <Spinner className="size-4 text-fg-muted" />,
-          }}
-          toastOptions={{
-            unstyled: true,
-            classNames: {
-              toast:
-                "group flex w-(--width) items-start gap-3 rounded-lg border border-border bg-surface-raised p-4 text-base text-fg shadow-popover",
-              icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
-              content: "flex min-w-0 flex-1 flex-col gap-0.5",
-              title: "font-medium",
-              description: "text-fg-muted",
-              actionButton:
-                "ml-auto inline-flex h-7 shrink-0 items-center rounded-md border border-transparent bg-primary px-2.5 text-sm font-medium text-on-primary hover:bg-primary-hover focus-ring",
-              cancelButton:
-                "inline-flex h-7 shrink-0 items-center rounded-md border border-border bg-control px-2.5 text-sm font-medium text-fg shadow-raised hover:bg-control-hover focus-ring",
-              closeButton:
-                "absolute -top-1.5 -left-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-control text-fg-muted shadow-raised hover:text-fg [&_svg]:size-3",
-            },
-          }}
-          {...props}
-        />
-      </div>
-    </Portal.Root>
+    <ToastPrimitive.Provider duration={duration} label={label}>
+      {toasts.map((entry) => (
+        <ToastCard key={entry.id} toast={entry} />
+      ))}
+      <Portal.Root asChild>
+        <div data-slot="toaster">
+          <ToastPrimitive.Viewport
+            label={listLabel}
+            className={cn(
+              "fixed z-[100] flex max-h-dvh w-full max-w-sm flex-col gap-2 p-4 outline-none",
+              positions[position],
+            )}
+          />
+        </div>
+      </Portal.Root>
+    </ToastPrimitive.Provider>
   );
 }
-
-export { toast };

@@ -8,7 +8,7 @@ setProjectAnnotations(preview);
 // MSW's server answers the stories' `parameters.mockApi.handlers`; an unanswered request below `/api/` fails.
 setupMockApi();
 
-// Browser APIs that jsdom lacks but Radix and sonner use.
+// Browser APIs that jsdom lacks but Radix uses.
 class ResizeObserverStub {
   observe() {}
   unobserve() {}

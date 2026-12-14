@@ -21,7 +21,7 @@ import {
 } from "../../components/Table.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/Tabs.tsx";
 import { Timeline } from "../../components/Timeline.tsx";
-import { toast } from "../../components/Toast.tsx";
+import { toast } from "../../lib/toast.ts";
 import { Code } from "../../components/Typography.tsx";
 import { Page, PageHeader } from "../../layouts/Page.tsx";
 import { type McpServer, statusLabel, statusTone, tools } from "./data.ts";

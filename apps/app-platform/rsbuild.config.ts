@@ -14,6 +14,17 @@ import { defineConfig } from "@rsbuild/core";
 const platformUrl = process.env["FUNDUS_PLATFORM_URL"] ?? "http://localhost:3000";
 const devRemotes = devRemotesOf(process.env["FUNDUS_DEV_REMOTES"]);
 
+/** The fonts the build ships. Their licence, OFL-1.1, asks for its text next to every copy. */
+const fontLicences = [
+  "@fontsource-variable/geist",
+  "@fontsource-variable/inter",
+  "@fontsource/dm-mono",
+  "@fontsource/space-mono",
+].map((font) => ({
+  from: `${import.meta.dirname}/node_modules/${font}/LICENSE`,
+  to: `licenses/${font}/LICENSE.txt`,
+}));
+
 export default defineConfig(
   defineHostConfig(
     { port: 3100, devRemotes },
@@ -21,7 +32,7 @@ export default defineConfig(
       root: import.meta.dirname,
       source: { entry: { index: "./src/index.tsx" } },
       html: { title: "Fundus", template: "./src/index.html" },
-      output: { distPath: { root: "dist" }, cleanDistPath: true },
+      output: { distPath: { root: "dist" }, cleanDistPath: true, copy: fontLicences },
       server: {
         proxy: {
           "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
