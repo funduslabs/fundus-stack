@@ -1,9 +1,8 @@
 # @funduslabs/secrets
 
-Secrets and credentials of every Fundus deployable (ADR G-0011 §3.3): stored
+Secrets and credentials of every Fundus deployable: stored
 secrets are envelope encrypted with a data key per tenant, external secrets are kept only as
-references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth
-(ADR 0015).
+references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth.
 
 | Export                        | Purpose                                                                                                                                                                                                                                                                                   |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
