@@ -1,6 +1,6 @@
 # @funduslabs/platform-sdk
 
-The client of the Fundus platform API for products (ADR G-0012 §5, §6, §11):
+The client of the Fundus platform API for products:
 hand-written and domain-shaped, on types that
 `scripts/generateOpenApiTypes.ts` generates from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Errors are `FundusError`s. The
@@ -51,7 +51,7 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
   than requested is refused.
 - **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
   requests through the platform's `fetch`, which carries the session; the
-  module never sees a token (ADR G-0011). `platformUrl` must be the origin
+  module never sees a token. `platformUrl` must be the origin
   the page runs on (`location.origin`); another origin is refused when the
   client is created, and every request goes to that origin, whatever path
   it has. Redirects are refused here too. Event delivery needs a server
@@ -110,7 +110,7 @@ already gave, is a malformed answer (`internal`, `502`). `page` and `get`
 take `{ signal }` to abort the request.
 
 **Managing service accounts** (`platform.manage_service_accounts`; roles and
-permissions need `platform.manage_access`, ADR G-0012 §3, §8):
+permissions need `platform.manage_access`):
 
 | Call                                                                                   | Operation                                                                     |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -138,8 +138,7 @@ application names into product data to work around it.
 
 ### Webhooks
 
-The organisation's webhook subscriptions and their delivery log (ADR
-G-0011 §8.6, G-0012 §9.4). Every call needs `platform.manage_webhooks`;
+The organisation's webhook subscriptions and their delivery log. Every call needs `platform.manage_webhooks`;
 without it lists are empty and single resources `not_found`.
 
 | Call                                                    | Operation                                                                              |
@@ -192,7 +191,7 @@ the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
 `@funduslabs/platform-sdk/react` wraps the organisation and webhook resources in
 TanStack Query hooks. `react` and `@tanstack/react-query` are optional peer
-dependencies, shared singletons of the platform (ADR G-0011).
+dependencies, shared singletons of the platform.
 
 ```tsx
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
