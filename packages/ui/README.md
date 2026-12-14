@@ -96,7 +96,8 @@ Components with props of their own export them as `<Name>Props` (`ButtonProps`, 
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
 `SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
 `PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction`,
-`MfaSubmission`, `CommandMenuGroup`, `CommandMenuItem` and `CommandMenuLabels`.
+`MfaSubmission`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
+`CommandMenuLabels`.
 
 `CommandMenu` is the command palette of a console, opened by
 `CommandMenuTrigger` and by ⌘K or Ctrl+K (`useCommandMenuShortcut`). It
@@ -154,7 +155,13 @@ the host calls the sign-in API and passes the current `LoginStep` (`email`,
 only its form fields. It enforces the input and display rules every host
 needs: six-digit code fields with `autocomplete="one-time-code"`, no hint
 whether an address exists, and secrets (the authenticator key, recovery
-codes) rendered from props only, never stored. `breakGlassOnly` on the
+codes) rendered from props only, never stored.
+
+`methods` lists the sign-in methods of the host as `IAuthMethod`s: at most
+one `email-code` (`IEmailCodeMethod`, the 6-digit code by email) and one
+`oidc` entry per identity provider (`ISsoMethod`, a single sign-on button that
+calls `onSsoSignIn`). There are no passwords, and MFA is a step the server
+decides, not a method. `isBreakGlassOnly` on the
 `email-code` method puts the code form behind an emergency-account entry,
 and `disabledActions` turns off the step's `submit` or the `resend` alone
 while a rate limit (`Retry-After`) lasts.

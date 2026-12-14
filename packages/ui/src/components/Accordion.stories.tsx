@@ -19,7 +19,7 @@ const faq = [
   {
     value: "sso",
     question: "Which identity providers are supported?",
-    answer: "Any OpenID Connect or SAML provider, including Microsoft Entra ID, Okta and ADFS.",
+    answer: "Any OpenID Connect provider, including Microsoft Entra ID, Okta and Keycloak.",
   },
   {
     value: "audit",

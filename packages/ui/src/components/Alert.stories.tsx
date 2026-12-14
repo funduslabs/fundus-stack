@@ -31,8 +31,8 @@ export const Tones: Story = {
       <Alert tone="success" title="SSO configured">
         Members now sign in with Microsoft Entra ID.
       </Alert>
-      <Alert tone="warning" title="Certificate expires in 7 days">
-        Upload a new SAML signing certificate to avoid sign-in failures.
+      <Alert tone="warning" title="Client secret expires in 7 days">
+        Renew the client secret of the identity provider to avoid sign-in failures.
       </Alert>
       <Alert tone="danger" title="Server unreachable">
         jira has not responded for 5 hours.

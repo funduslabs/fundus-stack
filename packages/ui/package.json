@@ -40,7 +40,6 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@funduslabs/auth": "workspace:^",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "cmdk": "catalog:",
