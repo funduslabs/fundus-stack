@@ -1,7 +1,6 @@
 # @funduslabs/config
 
-Loads the section of `fundus.config.yaml` that a deployable owns (ADR G-0011
-§3) and validates it with the deployable's own zod schema. Secrets are never
+Loads the section of `fundus.config.yaml` that a deployable owns and validates it with the deployable's own zod schema. Secrets are never
 in the file, only referenced.
 
 | Export                  | Purpose                                                                                                      |
