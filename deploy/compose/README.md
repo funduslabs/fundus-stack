@@ -166,7 +166,7 @@ part (ADR G-0011 §3.4, ADR G-0012 §12).
 
 1. **`{ slug, origin }`** under `platform.products`:
    replace `products: []` with a list like the commented `example`. The
-   platform reads `<origin>/fundus-manifest.json` at start and every minute;
+   platform reads `<origin>/.well-known/fundus-manifest` at start and every minute;
    the product is `available` once its manifest fits. A product running on
    your machine is reached at `http://host.docker.internal:<port>`; a product
    container joins the network `fundus_fundus` and is reached by its service

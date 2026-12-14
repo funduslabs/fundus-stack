@@ -4,10 +4,10 @@ import type { ProductManifest, ProductStatus } from "../../../shared/products/in
  * What reading one product's manifest gave.
  */
 export interface ManifestReading {
-  /** `available` with a fitting manifest, `incompatible` or `unreachable` without. */
+  /** `available`, `incompatible` or `unreachable`. */
   readonly status: ProductStatus;
-  /** The manifest, when it fits. */
+  /** The manifest, when one fits. */
   readonly manifest?: ProductManifest;
-  /** Why it does not, for the log. */
+  /** Why it could not be read or does not fit, for the log and the administrators. */
   readonly reason?: string;
 }

@@ -26,6 +26,12 @@ export const productsAttributesSchema = z.object({
    */
   status: z.enum(["available", "incompatible", "unreachable"]).optional(),
   /**
+   * Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  statusReason: z.string().optional(),
+  /**
    * Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it.
    *
    * Read-only: set by the server, ignored in requests.

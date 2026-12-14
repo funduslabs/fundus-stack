@@ -1,0 +1,1 @@
+ALTER TABLE "platform"."registry_product" ADD COLUMN "reason" text;

@@ -132,16 +132,17 @@ from `@funduslabs/config` and reads only its own section.
   use the product and only for the accepted version (static files, no
   credentials forwarded). Remotes are trusted code: the module rules are
   enforced by the build preset, lint and review.
-- Each product serves `<origin>/fundus-manifest.json` (schema in
-  `@funduslabs/manifest`, ADR G-0016): `manifestVersion`, id,
-  localized name and description, version, `requiredPlatformVersion`,
-  `eventPrefix`, the module entry, navigation, command-menu commands,
-  permissions, SpiceDB schema
-  fragment, event types, notification templates, `apiRoutes`, OAuth
-  resources (paths, optionally with `{parameter}` segments such as
-  `/mcp/{virtualServer}`, ADR 0011) and plugin slots; unknown members are
-  rejected. The platform's registry fetches and validates it (an event
-  prefix stays with the product listed first); the browser never does.
+- Each product serves `<origin>/.well-known/fundus-manifest` (schema in
+  `@funduslabs/manifest`): `slug`, localized name and description,
+  `requiredPlatformVersion`, permissions with title and description, SpiceDB
+  schema fragment, notification templates and OAuth resources (paths,
+  optionally with `{parameter}` segments such as `/mcp/{virtualServer}`,
+  ADR 0011); unknown members are rejected. The platform still reads the
+  members of the earlier format (version, event prefix, module entry,
+  navigation, commands, event types, `apiRoutes`, slots) and the earlier
+  path until every product and the host have moved. The platform's registry
+  fetches and validates it; the browser never does. A product keeps its last
+  valid manifest while it cannot be fetched.
 - After login the host loads only the products that are enabled for the tenant
   and whose `<slug>.use` the user holds, registers their remotes,
   loads their `./routes`, builds the route tree and starts the router. It
@@ -369,8 +370,8 @@ the planned ones gets its own ADR before it is implemented.
   `./routes` with `defineRoutes`, `usePlatform`, shared singletons and the
   version policy.
 - **Manifest** (`manifestSchema` in `@funduslabs/manifest`, ADR G-0016):
-  `fundus-manifest.json`, its fields, validation rules and how the platform
-  reads it. The registry and proxy check it; the platform serves module
+  `/.well-known/fundus-manifest`, its fields, validation rules and how the
+  platform reads it. The registry and proxy check it; the platform serves module
   assets at `/_modules/` and gives the host navigation and slot fills
   through `products`; notifications in the platform API are planned.
 - **Configuration** (planned): `fundus.config.yaml`.

@@ -20,7 +20,7 @@ function text(words: string): LocalizedText {
 
 const minimal = {
   manifestVersion: 1,
-  id: "notes",
+  slug: "notes",
   name: { en: "Notes", de: "Notizen" },
   version: "1.2.0",
   requiredPlatformVersion: "1.x",
@@ -55,7 +55,7 @@ const full = {
     { id: "archive", label: text("Archive"), path: "/archive", icon: "archive" },
   ],
   permissions: [
-    { name: "manage_notes", label: text("Manage notes"), description: text("Create and delete notes") },
+    { name: "manage_notes", title: text("Manage notes"), description: text("Create and delete notes") },
   ],
   schema: "definition notes/note {\n  relation tenant: tenant\n}",
   events: ["note.note_created", "note.note_shared"],
@@ -126,7 +126,7 @@ describe("manifestSchema", () => {
     expect(
       problemsOf({
         ...full,
-        permissions: [{ name: "edit", label: text("Edit"), description: text("E"), x: 1 }],
+        permissions: [{ name: "edit", title: text("Edit"), description: text("E"), x: 1 }],
       }),
     ).toEqual(["permissions.0"]);
   });
@@ -140,13 +140,13 @@ describe("validateManifest", () => {
   it("lists every problem of the members with its location", () => {
     const failing = {
       manifestVersion: 2,
-      id: "Notes",
+      slug: "Notes",
       name: { en: "Notes" },
       version: "1.2.0-beta.1",
       requiredPlatformVersion: "0.x",
       eventPrefix: "platform",
       module: { entry: "/remoteEntry.js" },
-      permissions: [{ name: "use", label: text("Use"), description: text("Use") }],
+      permissions: [{ name: "use", title: text("Use"), description: text("Use") }],
       apiRoutes: [{ pathPrefix: "admin", methods: ["post"], permission: "Manage" }],
       oauthResources: ["mcp"],
     };
@@ -156,18 +156,18 @@ describe("validateManifest", () => {
     expect(result.error.code).toBe("invalid_manifest");
     expect(result.error.status).toBe(422);
     expect(problemsOf(failing)).toEqual([
-      "manifestVersion",
-      "id",
+      "slug",
       "name.de",
-      "version",
       "requiredPlatformVersion",
+      "permissions.0.name",
+      "oauthResources.0",
+      "manifestVersion",
+      "version",
       "eventPrefix",
       "module.entry",
-      "permissions.0.name",
       "apiRoutes.0.pathPrefix",
       "apiRoutes.0.methods.0",
       "apiRoutes.0.permission",
-      "oauthResources.0",
     ]);
     expect(result.error.message).toContain("permissions.0.name: use is implicit.");
   });
@@ -263,9 +263,7 @@ describe("validateManifest", () => {
     }
   });
 
-  it("requires the fields of a notification and limits permission descriptions to 200 characters", () => {
-    const { fields: _fields, ...withoutFields } = full.notifications[0] ?? {};
-    expect(problemsOf({ ...full, notifications: [withoutFields] })).toEqual(["notifications.0.fields"]);
+  it("limits permission descriptions to 200 characters", () => {
     const permission = { name: "edit", label: text("Edit"), description: text("x".repeat(201)) };
     expect(problemsOf({ ...minimal, permissions: [permission] })).toEqual([
       "permissions.0.description.en",
@@ -355,6 +353,51 @@ describe("validateManifest", () => {
   });
 });
 
+describe("the current format", () => {
+  const current = {
+    slug: "mcp-gateway",
+    requiredPlatformVersion: "^3.2",
+    name: text("MCP gateway"),
+    description: text("Serves MCP servers."),
+    permissions: [{ name: "approve_servers", title: text("Approve servers"), description: text("Approve") }],
+    schema: "definition mcp_gateway/server { relation tenant: tenant }",
+    notifications: [
+      { event: "mcp-gateway.server.approved", title: text("Approved"), body: text("{name} was approved.") },
+    ],
+    oauthResources: ["/v1/mcp/{virtualServer}"],
+  };
+
+  it("accepts a manifest with only the current members", () => {
+    expect(validateManifest(current).ok).toBe(true);
+  });
+
+  it("refuses a notification of another product's event and a broken placeholder", () => {
+    const notification = { event: "wiki.page.published", title: text("Published"), body: text("{a b}") };
+    expect(problemsOf({ ...current, notifications: [notification] })).toEqual([
+      "notifications.0.event",
+      "notifications.0.body.en",
+      "notifications.0.body.de",
+    ]);
+  });
+
+  it("reads the member names of the earlier format", () => {
+    const { slug, permissions, ...rest } = current;
+    const earlier = {
+      ...rest,
+      id: slug,
+      permissions: permissions.map(({ title, ...permission }) => ({ ...permission, label: title })),
+    };
+    const result = validateManifest(earlier);
+    expect(result.ok && result.value).toMatchObject({ slug, permissions });
+  });
+
+  it("refuses a member that is named both ways", () => {
+    expect(validateManifest({ ...current, id: "mcp-gateway" }).ok).toBe(false);
+    const permission = { ...current.permissions[0], label: text("Approve") };
+    expect(validateManifest({ ...current, permissions: [permission] }).ok).toBe(false);
+  });
+});
+
 describe("satisfiesVersionRange", () => {
   it.each([
     ["1.x", "1.0.0", true],
@@ -398,7 +441,7 @@ describe("defineManifest", () => {
   it("returns the manifest unchanged and keeps its literal types", () => {
     const manifest = defineManifest({ ...minimal, events: ["note.note_created"] });
     expect(manifest).toEqual({ ...minimal, events: ["note.note_created"] });
-    expectTypeOf(manifest.id).toEqualTypeOf<"notes">();
+    expectTypeOf(manifest.slug).toEqualTypeOf<"notes">();
     expectTypeOf(manifest).toExtend<FundusManifestInput>();
   });
 

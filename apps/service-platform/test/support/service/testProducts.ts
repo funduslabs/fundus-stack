@@ -3,7 +3,8 @@ import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
 
 /**
  * The products of the test installation, all served by the stub product
- * under their slug except `offline`, whose origin answers nothing:
+ * under their slug except `offline`, whose origin answers nothing (`wiki`
+ * still serves the earlier path and format):
  * `notes` (a declared permission, a route permission, a
  * SpiceDB fragment and events), `wiki` (a small rate limit per
  * credential and a webhook subscriber), `legacy` (its manifest needs another platform version),

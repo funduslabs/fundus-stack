@@ -32,7 +32,7 @@ export function defineManifestSteps(options: ContractStepsInput): void {
       const result = validateManifest(await readServedManifest(this, options));
       ok(result.ok, "The manifest is not valid.");
       const problem = schemaFragmentProblemOf({
-        namespace: namespaceOf(result.value.id),
+        namespace: namespaceOf(result.value.slug),
         fragment: result.value.schema,
       });
       ok(problem === undefined, `The schema fragment breaks ADR G-0011 §7.4.6: ${problem}`);

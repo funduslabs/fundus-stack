@@ -18,8 +18,12 @@ export function claimEventPrefixes(input: EventPrefixClaims): EventPrefixClaims 
   const stored = new Map<string, ProductManifest>();
   for (const slug of input.slugs) {
     const manifest = input.stored.get(slug);
-    if (manifest === undefined || holders.has(manifest.eventPrefix)) continue;
-    holders.set(manifest.eventPrefix, slug);
+    if (manifest === undefined) continue;
+    const { eventPrefix } = manifest;
+    if (eventPrefix !== undefined) {
+      if (holders.has(eventPrefix)) continue;
+      holders.set(eventPrefix, slug);
+    }
     stored.set(slug, manifest);
   }
   const readings = input.readings.map((reading, index): ManifestReading => {

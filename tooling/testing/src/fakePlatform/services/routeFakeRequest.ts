@@ -42,7 +42,7 @@ export async function routeFakeRequest(input: FakeRequest): Promise<void> {
       return;
     }
     const match = PROXY_PATH.exec(input.url.pathname);
-    if (match?.[1] === input.state.manifest.id) {
+    if (match?.[1] === input.state.manifest.slug) {
       await proxyToProduct({ ...input, path: match[2] ?? "/" });
       return;
     }

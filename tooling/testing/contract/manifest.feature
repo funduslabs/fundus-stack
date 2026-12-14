@@ -1,6 +1,6 @@
 @contract @product
 Feature: Contract: the product's manifest
-  A product serves its manifest at `/fundus-manifest.json`. It validates
+  A product serves its manifest at `/.well-known/fundus-manifest`. It validates
   against the schema of `@funduslabs/manifest` and names the platform
   versions the product needs (ADR G-0011 §12, ADR G-0016), and its SpiceDB
   fragment keeps every resource in its tenant: each definition has

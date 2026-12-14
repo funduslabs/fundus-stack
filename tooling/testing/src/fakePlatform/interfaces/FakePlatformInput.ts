@@ -7,8 +7,8 @@ import type { SpiceDbEndpoint } from "../../interfaces/SpiceDbEndpoint.ts";
  */
 export interface FakePlatformInput {
   /**
-   * The product's manifest, as it serves it as `fundus-manifest.json`: its
-   * `id` is the slug, its permissions, SpiceDB fragment, event types and
+   * The product's manifest, as it serves it at `/.well-known/fundus-manifest`: its
+   * `slug`, its permissions, SpiceDB fragment, event types and
    * route rules are what the fake platform enforces.
    */
   readonly manifest: FundusManifestInput;

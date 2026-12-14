@@ -56,11 +56,11 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }
   if (!hasEnabledProduct(state.tenants.get(principal.tenantId))) {
-    throw new FundusError("not_found", `No product is called ${state.manifest.id}.`, { status: 404 });
+    throw new FundusError("not_found", `No product is called ${state.manifest.slug}.`, { status: 404 });
   }
   const method = input.request.method ?? "GET";
   const needed = [
-    `${state.manifest.id}.use`,
+    `${state.manifest.slug}.use`,
     routePermissionOf({ manifest: state.manifest, method, path: input.path }),
   ];
   for (const permission of needed) {
@@ -78,7 +78,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     }
   }
   if (state.productUrl === undefined) {
-    throw new FundusError("product_unavailable", `${state.manifest.id} has no URL yet.`, { status: 503 });
+    throw new FundusError("product_unavailable", `${state.manifest.slug} has no URL yet.`, { status: 503 });
   }
   const jwt = await mintProductJwt(state, {
     principalId: principal.id,
@@ -105,7 +105,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
       incoming.on("error", reject);
     });
     outgoing.on("error", () => {
-      reject(new FundusError("bad_gateway", `${state.manifest.id} cannot be reached.`, { status: 502 }));
+      reject(new FundusError("bad_gateway", `${state.manifest.slug} cannot be reached.`, { status: 502 }));
     });
     input.response.once("close", () => {
       if (!input.response.writableFinished) {

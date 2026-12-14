@@ -2788,6 +2788,8 @@ export interface components {
       readonly version?: string;
       /** @enum {string} */
       readonly status?: "available" | "incompatible" | "unreachable";
+      /** @description Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well. */
+      readonly statusReason?: string;
       /** @description Declares OAuth protected resource paths in its manifest. */
       readonly oauthResource?: boolean;
       /** @description Whether the product is enabled for the organization. A product that is not enabled answers `404` and none of its permissions is granted; the owner and the admins see it marked as not enabled, everybody else does not see it. */

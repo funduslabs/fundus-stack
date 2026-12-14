@@ -11,6 +11,11 @@ export async function storeProduct(transaction: RegistryTransaction, input: Stor
     .values(input)
     .onConflictDoUpdate({
       target: registryProduct.slug,
-      set: { status: input.status, manifest: input.manifest, checkedAt: input.checkedAt },
+      set: {
+        status: input.status,
+        manifest: input.manifest,
+        reason: input.reason,
+        checkedAt: input.checkedAt,
+      },
     });
 }

@@ -5,7 +5,8 @@ import type { ProductModuleView } from "../interfaces/ProductModuleView.ts";
 /**
  * Turns an installed product into its `products` resource: what its
  * manifest says, in English (the slug as name until one was read), its
- * status, whether it is enabled for the organization and, for a product the
+ * status, for an administrator why it is off or runs on its last manifest
+ * (`statusReason`), whether it is enabled for the organization and, for a product the
  * caller may use, what the host loads (`module`, `navigation`, `commands`,
  * `slotFills`; `null` and empty otherwise).
  */
@@ -13,6 +14,7 @@ export function toProductResource(
   product: RegisteredProduct,
   enabled: boolean,
   moduleView: ProductModuleView | undefined,
+  administrator: boolean,
 ): JsonApiResource {
   const manifest = product.manifest;
   return {
@@ -23,6 +25,7 @@ export function toProductResource(
       description: manifest?.description?.en ?? "",
       version: manifest?.version ?? "",
       status: product.status,
+      ...(administrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
       enabled,
       oauthResource: (manifest?.oauthResources.length ?? 0) > 0,
       ...(manifest === undefined ? {} : { localizedName: manifest.name }),

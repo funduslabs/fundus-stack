@@ -12,8 +12,10 @@ export interface RegisteredProduct {
   readonly namespace: string;
   /** Its entry in `fundus.config.yaml`. */
   readonly config: ProductConfig;
-  /** The last manifest that fitted; kept while the product is unreachable, so its permissions stay. */
+  /** The last manifest that fitted; kept while the product is unreachable, so it stays in use. */
   readonly manifest?: ProductManifest;
   /** Whether it can be served now. */
   readonly status: ProductStatus;
+  /** Why it is off, or why its last manifest is in use. */
+  readonly reason?: string;
 }

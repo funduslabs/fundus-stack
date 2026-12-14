@@ -55,5 +55,10 @@ async function writeChanged(
 /** The product as `incompatible` with its stored manifest, or none when none was ever stored. */
 function fallBack(product: RegisteredProduct, stored: ProductManifest | undefined): RegisteredProduct {
   const { manifest: _manifest, ...rest } = product;
-  return { ...rest, status: "incompatible", ...(stored === undefined ? {} : { manifest: stored }) };
+  return {
+    ...rest,
+    status: "incompatible",
+    reason: "SpiceDB refused its schema",
+    ...(stored === undefined ? {} : { manifest: stored }),
+  };
 }

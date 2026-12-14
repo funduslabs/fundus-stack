@@ -4,6 +4,7 @@ import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
+import type { ManifestFailure } from "./interfaces/ManifestFailure.ts";
 import type { ProductRequest } from "./interfaces/ProductRequest.ts";
 import type { StubProduct } from "./interfaces/StubProduct.ts";
 import type { StubProductInput } from "./interfaces/StubProductInput.ts";
@@ -15,8 +16,11 @@ import { verifyPlatformJwt } from "./verifyPlatformJwt.ts";
 /** Matches `Authorization: Bearer <token>`. */
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 
-/** `/<product>/fundus-manifest.json`. */
-const MANIFEST_PATTERN = /^\/([a-z-]+)\/fundus-manifest\.json$/;
+/** `/<product>/.well-known/fundus-manifest`, or the earlier `/<product>/fundus-manifest.json`. */
+const MANIFEST_PATTERN = /^\/([a-z-]+)\/(\.well-known\/fundus-manifest|fundus-manifest\.json)$/;
+
+/** The product that still serves its manifest at the earlier path only, in the earlier format. */
+const EARLIER_PRODUCT = "wiki";
 
 /** `/…/stream/<kind>`: an answer of server-sent events. */
 const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
@@ -30,8 +34,9 @@ const SLOW_MS = 3000;
 /**
  * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
  * test product under its slug. It serves their manifests
- * (`/<product>/fundus-manifest.json`, not recorded; `moved`'s as a
- * redirect to the one of `notes`, `garbled`'s as malformed JSON) and answers every
+ * (`/<product>/.well-known/fundus-manifest`, `wiki`'s at the earlier path,
+ * not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
+ * as malformed JSON; failing as `failManifest` says) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
  * with server-sent events, see `answerWithEventStream`,
@@ -47,18 +52,18 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   let recorded: ProductRequest[] = [];
   let closedEarly: string[] = [];
   let failuresByPath = new Map<string, number>();
+  let manifestFailures = new Map<string, ManifestFailure>();
+  const manifestReads = new Map<string, number>();
   const server = createServer(async (request, response) => {
-    if (request.url === "/moved/fundus-manifest.json") {
-      response.writeHead(302, { location: "/notes/fundus-manifest.json" }).end();
+    const [, product = "", manifestPath] = MANIFEST_PATTERN.exec(request.url ?? "") ?? [];
+    const isCurrentPath = manifestPath === ".well-known/fundus-manifest";
+    if (manifestPath !== undefined && isCurrentPath === (product === EARLIER_PRODUCT)) {
+      response.writeHead(404).end();
       return;
     }
-    if (request.url === "/garbled/fundus-manifest.json") {
-      response.writeHead(200, { "content-type": "application/json" }).end('{"manifestVersion": 1, "id":');
-      return;
-    }
-    const manifest = stubManifests[MANIFEST_PATTERN.exec(request.url ?? "")?.[1] ?? ""];
-    if (manifest !== undefined) {
-      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(manifest));
+    if (manifestPath !== undefined) {
+      manifestReads.set(product, (manifestReads.get(product) ?? 0) + 1);
+      answerWithManifest(response, product, manifestFailures.get(product));
       return;
     }
     const received = await readIncomingRequest(request);
@@ -120,13 +125,50 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
     failNext: (path, count) => {
       failuresByPath.set(path, count);
     },
+    failManifest: (product, failure) => {
+      if (failure === undefined) manifestFailures.delete(product);
+      else manifestFailures.set(product, failure);
+    },
+    manifestReads: (product) => manifestReads.get(product) ?? 0,
     clear: () => {
+      manifestFailures = new Map();
       recorded = [];
       closedEarly = [];
       failuresByPath = new Map();
     },
     stop: () => closeServer(server),
   };
+}
+
+/** Answers a request for a product's manifest, `404` for a product without one. */
+function answerWithManifest(
+  response: ServerResponse,
+  product: string,
+  failure: ManifestFailure | undefined,
+): void {
+  if (failure === "unavailable") {
+    response.writeHead(503).end();
+    return;
+  }
+  if (product === "moved") {
+    response.writeHead(302, { location: "/notes/.well-known/fundus-manifest" }).end();
+    return;
+  }
+  const json = { "content-type": "application/json" };
+  if (product === "garbled") {
+    response.writeHead(200, json).end('{"slug": "garbled", "name":');
+    return;
+  }
+  if (failure === "invalid") {
+    response.writeHead(200, json).end(JSON.stringify({ slug: product }));
+    return;
+  }
+  const manifest = stubManifests[product];
+  if (manifest === undefined) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, json).end(JSON.stringify(manifest));
 }
 
 /** Answers with a file of the sample remote, `302` for `redirect.js`, `404` when there is none. */

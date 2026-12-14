@@ -2,7 +2,7 @@ import { manifestMaxBytes, validateManifest } from "@funduslabs/manifest";
 import type { ProductConfig } from "../../../shared/products/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ManifestReading } from "../interfaces/ManifestReading.ts";
-import { manifestUrlOf } from "../mappers/manifestUrlOf.ts";
+import { manifestUrlsOf } from "../mappers/manifestUrlsOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
 
@@ -13,8 +13,8 @@ const JSON_CONTENT_TYPE_PATTERN = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/iu
 const LISTED_PROBLEMS = 5;
 
 /**
- * Reads a product's manifest from `<origin>/fundus-manifest.json` (ADR
- * G-0016 §6.3.1): `GET` without credentials, within
+ * Reads a product's manifest (`manifestUrlsOf`; the earlier path only when
+ * the current one answers `404`): `GET` without credentials, within
  * `durations.manifestTimeout`, following no redirect, and only a JSON
  * content type. `unreachable` when it cannot be fetched, redirects or is
  * not served as JSON; `incompatible` when it is larger than 256 KiB,
@@ -27,12 +27,12 @@ export async function readManifest(
 ): Promise<ManifestReading> {
   let text: string | undefined;
   try {
-    const response = await fetch(manifestUrlOf(product), {
-      headers: { accept: "application/json" },
-      credentials: "omit",
-      redirect: "manual",
-      signal: AbortSignal.timeout(context.config.durations.manifestTimeout),
-    });
+    const [url, earlierUrl] = manifestUrlsOf(product);
+    let response = await request(context, url);
+    if (response.status === 404) {
+      await response.body?.cancel();
+      response = await request(context, earlierUrl);
+    }
     if (!response.ok) {
       await response.body?.cancel();
       return { status: "unreachable", reason: `the manifest answered ${response.status}` };
@@ -43,7 +43,8 @@ export async function readManifest(
     }
     text = await readLimitedText(response, manifestMaxBytes);
   } catch (error) {
-    return { status: "unreachable", reason: error instanceof Error ? error.message : String(error) };
+    const message = error instanceof Error ? error.message : String(error);
+    return { status: "unreachable", reason: `the manifest cannot be fetched: ${message}` };
   }
   if (text === undefined) {
     return { status: "incompatible", reason: `the manifest is larger than ${manifestMaxBytes} bytes` };
@@ -65,4 +66,14 @@ export async function readManifest(
   const mismatch = manifestMismatchOf(product, validated.value, context.build.version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
   return { status: "available", manifest: validated.value };
+}
+
+/** `GET` of a manifest address, without credentials and following no redirect. */
+function request(context: ApplicationContext, url: string): Promise<Response> {
+  return fetch(url, {
+    headers: { accept: "application/json" },
+    credentials: "omit",
+    redirect: "manual",
+    signal: AbortSignal.timeout(context.config.durations.manifestTimeout),
+  });
 }

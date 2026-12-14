@@ -17,6 +17,12 @@ defineRouteMeta({
               description: { type: "string", readOnly: true },
               version: { type: "string", readOnly: true },
               status: { type: "string", enum: ["available", "incompatible", "unreachable"], readOnly: true },
+              statusReason: {
+                type: "string",
+                description:
+                  "Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well.",
+                readOnly: true,
+              },
               oauthResource: {
                 type: "boolean",
                 description: "Declares OAuth protected resource paths in its manifest.",

@@ -47,7 +47,7 @@ const UNAUTHENTICATED: SampleAnswer = {
  * PostgreSQL under row-level security as the application role, and writes
  * an event to its outbox with every change. It delivers the event to the
  * platform right away, where a product's outbox dispatcher would, so the
- * features see it. Public: `/_openapi.json`, `/fundus-manifest.json`,
+ * features see it. Public: `/_openapi.json`, `/.well-known/fundus-manifest`,
  * health, version and the Standard Webhooks endpoint `POST
  * /webhooks/platform`; with a product JWT: `GET /me`, `POST /notebooks`,
  * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`
@@ -59,11 +59,11 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     // The fake platform signs every organisation as one issuer, its own address.
     issuers: { issuerOf: () => new URL("/", input.platformUrl).href },
     platformUrl: input.platformUrl,
-    audience: sampleManifest.id,
+    audience: sampleManifest.slug,
   });
   const credentials = createProductCredentials({
     platformUrl: input.platformUrl,
-    productSlug: sampleManifest.id,
+    productSlug: sampleManifest.slug,
     clientSecret: input.clientSecret,
   });
 
@@ -81,7 +81,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
   /** Answers a request that needs no credentials, or `undefined` when it needs them. */
   const answerPublic = async (request: SampleRequest): Promise<SampleAnswer | undefined> => {
     if (request.route === "GET /_openapi.json") return { status: 200, body: sampleOpenApiDocument };
-    if (request.route === "GET /fundus-manifest.json") return { status: 200, body: sampleManifest };
+    if (request.route === "GET /.well-known/fundus-manifest") return { status: 200, body: sampleManifest };
     if (request.route === "GET /health/live") return { status: 200, body: { status: "pass" } };
     if (request.route === "GET /health/ready") {
       const ready = await sql`select 1`.then(
@@ -90,8 +90,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       );
       return { status: ready ? 200 : 503, body: { status: ready ? "pass" : "fail" } };
     }
-    if (request.route === "GET /version")
-      return { status: 200, body: { name: "notes", version: sampleManifest.version } };
+    if (request.route === "GET /version") return { status: 200, body: { name: "notes", version: "1.0.0" } };
     if (request.route === "POST /webhooks/platform") return receiveWebhook(request);
     return undefined;
   };

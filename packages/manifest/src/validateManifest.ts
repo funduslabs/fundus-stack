@@ -4,7 +4,7 @@ import { manifestMaxBytes } from "./manifestMaxBytes.ts";
 import { manifestSchema } from "./manifestSchema.ts";
 
 /**
- * Validates a value, typically the parsed body of `fundus-manifest.json`,
+ * Validates a value, typically the parsed body of `fundus-manifest`,
  * against {@link manifestSchema} and the size limit of
  * {@link manifestMaxBytes} as JSON. On success returns the manifest with
  * every default applied; otherwise a `FundusError` (`invalid_manifest`,

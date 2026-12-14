@@ -8,7 +8,7 @@ Feature: List the products of the installation
   included), malformed, larger than 256 KiB, needs another platform version, claims
   an event prefix another product holds or its SpiceDB fragment breaks
   the isolation rules (every permission ends with `& tenant->member`),
-  `unreachable` when it cannot be read or redirects. For a product the
+  `unreachable` when it has none and it cannot be read or redirects. For a product the
   caller may use (`available`, enabled, `<slug>.use` held) the list
   also says
   what the host loads (ADR G-0016 §6.3.5): the remote and its entry on the

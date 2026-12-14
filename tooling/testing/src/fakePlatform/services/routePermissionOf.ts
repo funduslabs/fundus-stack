@@ -24,5 +24,5 @@ export function routePermissionOf(input: RouteCallInput): string | undefined {
           : longest,
       undefined,
     );
-  return rule === undefined ? undefined : `${input.manifest.id}.${rule.permission}`;
+  return rule === undefined ? undefined : `${input.manifest.slug}.${rule.permission}`;
 }

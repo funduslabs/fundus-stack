@@ -13,15 +13,16 @@ function text(words: string): { en: string; de: string } {
 const [major = "0", minor = "0"] = packageJson.version.split(".");
 const platformRange = major === "0" ? `^0.${minor}` : `${major}.x`;
 
-/** What every valid test manifest has: manifest version, platform range and remote. */
+/** What every test manifest has: the platform range and, until the dropped members go, the remote. */
 const base = {
-  manifestVersion: 1,
   requiredPlatformVersion: platformRange,
   module: { entry: "/mf-manifest.json" },
 };
 
 /**
- * The manifests the stub product serves at `/<product>/fundus-manifest.json`.
+ * The manifests the stub product serves (see `startStubProduct`): `wiki`'s
+ * in the earlier format (`id`), the others in the current one with the
+ * members the platform still reads.
  * `notes` has a navigation entry, a command and a fill of the platform's home page
  * only for holders of `notes.manage`, and fills a slot `wiki` offers, but
  * for a version of `wiki` that is not the one served; `wiki` emits events under the prefix `encyclopedia`, not its namespace;
@@ -35,7 +36,7 @@ const base = {
 export const stubManifests: Readonly<Record<string, unknown>> = {
   notes: {
     ...base,
-    id: "notes",
+    slug: "notes",
     name: { en: "Notes", de: "Notizen" },
     description: { en: "Shared notebooks.", de: "Geteilte Notizbücher." },
     version: "1.4.0",
@@ -77,10 +78,10 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     permissions: [
       {
         name: "edit",
-        label: { en: "Edit notebooks", de: "Notizbücher bearbeiten" },
+        title: { en: "Edit notebooks", de: "Notizbücher bearbeiten" },
         description: text("Write in the notebooks one owns."),
       },
-      { name: "manage", label: text("Manage notes"), description: text("Change the settings of notes.") },
+      { name: "manage", title: text("Manage notes"), description: text("Change the settings of notes.") },
     ],
     schema: [
       "/** A notebook of the notes product. */",
@@ -101,6 +102,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   wiki: {
     ...base,
+    manifestVersion: 1,
     id: "wiki",
     name: text("Wiki"),
     version: "2.0.0",
@@ -110,7 +112,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   ungated: {
     ...base,
-    id: "ungated",
+    slug: "ungated",
     name: text("Ungated"),
     version: "1.0.0",
     eventPrefix: "ungated",
@@ -124,7 +126,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   legacy: {
     ...base,
-    id: "legacy",
+    slug: "legacy",
     name: text("Legacy"),
     version: "0.1.0",
     eventPrefix: "legacy",
@@ -132,15 +134,15 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   wonky: {
     ...base,
-    id: "wonky",
+    slug: "wonky",
     name: text("Wonky"),
     eventPrefix: "wonky",
-    permissions: [{ name: "use", label: text("Use"), description: text("Use") }],
+    permissions: [{ name: "use", title: text("Use"), description: text("Use") }],
     apiRoute: [{ pathPrefix: "/admin", permission: "use" }],
   },
   copycat: {
     ...base,
-    id: "copycat",
+    slug: "copycat",
     name: text("Copycat"),
     version: "1.0.0",
     eventPrefix: "notes",
@@ -148,7 +150,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
   },
   bulky: {
     ...base,
-    id: "bulky",
+    slug: "bulky",
     name: text("Bulky"),
     version: "1.0.0",
     eventPrefix: "bulky",

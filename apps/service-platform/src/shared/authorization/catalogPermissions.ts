@@ -24,7 +24,7 @@ export function catalogPermissions(context: RegistryContext): PermissionDefiniti
       },
       ...manifest.permissions.map((permission) => ({
         id: `${product.slug}.${permission.name}`,
-        name: permission.label.en,
+        name: permission.title.en,
         description: permission.description.en,
         namespace: product.slug,
         product: product.slug,

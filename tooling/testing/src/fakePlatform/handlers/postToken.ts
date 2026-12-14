@@ -30,7 +30,7 @@ export async function postToken(input: FakeRequest): Promise<void> {
   const client = clientOf(input.request.headers.authorization);
   if (
     client === undefined ||
-    client.id !== state.manifest.id ||
+    client.id !== state.manifest.slug ||
     !sameSecret(client.secret, state.clientSecret)
   ) {
     sendJson(response, {
@@ -65,9 +65,9 @@ export async function postToken(input: FakeRequest): Promise<void> {
     claims: {
       iss: state.issuer,
       aud: "platform",
-      sub: `product:${state.manifest.id}`,
+      sub: `product:${state.manifest.slug}`,
       tenantId: tenant.id,
-      client_id: state.manifest.id,
+      client_id: state.manifest.slug,
     },
     type: "at+jwt",
     lifetimeSeconds: CREDENTIAL_SECONDS,

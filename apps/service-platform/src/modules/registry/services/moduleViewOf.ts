@@ -33,7 +33,9 @@ export async function moduleViewOf(
 ): Promise<ProductModuleView | undefined> {
   const { product, enabled } = view;
   const manifest = product.manifest;
-  if (product.status !== "available" || manifest === undefined) return undefined;
+  if (product.status !== "available" || manifest?.module === undefined || manifest.version === undefined) {
+    return undefined;
+  }
   if (!enabled) return undefined;
   const permissionOf = (name: string | undefined): string => `${product.slug}.${name ?? "use"}`;
   const named = [
@@ -109,5 +111,5 @@ function slotAccepts(
   if (offering?.status !== "available" || offered === undefined) return false;
   if (!offered.slots.offers.some((offer) => offer.id === fill.slot)) return false;
   if (fill.targetVersion === undefined) return owner === product.slug;
-  return satisfiesVersionRange(fill.targetVersion, offered.version);
+  return offered.version !== undefined && satisfiesVersionRange(fill.targetVersion, offered.version);
 }

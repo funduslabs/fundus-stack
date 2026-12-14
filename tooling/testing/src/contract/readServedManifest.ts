@@ -6,7 +6,7 @@ import { sendContractRequest } from "./sendContractRequest.ts";
 
 /**
  * The manifest the product serves, read once per scenario: from the
- * `manifest` option, or else from `GET /fundus-manifest.json`, which must
+ * `manifest` option, or else from `GET /.well-known/fundus-manifest`, which must
  * answer `200` with JSON.
  */
 export async function readServedManifest(
@@ -24,10 +24,10 @@ export async function readServedManifest(
     options,
     method: "GET",
     host: options.service(world).host,
-    path: "/fundus-manifest.json",
+    path: "/.well-known/fundus-manifest",
   });
-  ok(response.status === 200, `GET /fundus-manifest.json answered ${response.status}.`);
-  ok(response.json !== undefined, "GET /fundus-manifest.json did not answer JSON.");
+  ok(response.status === 200, `GET /.well-known/fundus-manifest answered ${response.status}.`);
+  ok(response.json !== undefined, "GET /.well-known/fundus-manifest did not answer JSON.");
   state.manifest = response.json;
   return state.manifest;
 }

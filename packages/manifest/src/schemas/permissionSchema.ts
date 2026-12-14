@@ -6,8 +6,8 @@ import { nameSchema } from "./nameSchema.ts";
 export const permissionSchema = z.strictObject({
   /** Name after the slug, e.g. `edit` for `notes.edit`. */
   name: nameSchema.refine((name) => name !== "use", "use is implicit."),
-  /** Label shown to admins. */
-  label: localizedTextSchema(200),
+  /** Name shown to admins. */
+  title: localizedTextSchema(200),
   /** What the permission allows. */
   description: localizedTextSchema(200),
 });

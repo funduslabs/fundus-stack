@@ -48,9 +48,10 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   const validated = validateManifest(input.manifest);
   if (!validated.ok) throw validated.error;
   const manifest = validated.value;
-  const namespace = namespaceOf(manifest.id);
+  const namespace = namespaceOf(manifest.slug);
   const problem = schemaFragmentProblemOf({ namespace, fragment: manifest.schema });
-  if (problem !== undefined) throw new Error(`The SpiceDB fragment of ${manifest.id} is invalid: ${problem}`);
+  if (problem !== undefined)
+    throw new Error(`The SpiceDB fragment of ${manifest.slug} is invalid: ${problem}`);
   const ownSpiceDb = input.spiceDb === undefined ? await startSpiceDb() : undefined;
   const spiceDb = input.spiceDb ?? ownSpiceDb?.endpoint;
   if (spiceDb === undefined) throw new Error("No SpiceDB.");
@@ -75,14 +76,14 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       permissions: [
         ...platformPermissions.map((id) => ({ id, namespace: "platform" })),
         ...["use", ...manifest.permissions.map((permission) => permission.name)].map((name) => ({
-          id: `${manifest.id}.${name}`,
-          namespace: manifest.id,
+          id: `${manifest.slug}.${name}`,
+          namespace: manifest.slug,
         })),
       ],
       products: [{ namespace, fragment: manifest.schema }],
     }),
   );
-  const product = { type: "product", id: manifest.id };
+  const product = { type: "product", id: manifest.slug };
   /** Every user and service account is a principal of the product, reached while the product is enabled for the organisation. */
   const productPrincipals: Relationship[] = ["user", "service_account"].map((type) => ({
     resource: product,
@@ -143,7 +144,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     url,
     port,
     issuer: state.issuer,
-    productSlug: manifest.id,
+    productSlug: manifest.slug,
     namespace,
     spiceDb,
     setProductUrl: (productUrl) => {

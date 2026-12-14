@@ -29,7 +29,7 @@ export interface ContractStepsInput {
    * what the requests need, e.g. a tenant whose host `hostOf` names.
    */
   readonly prepare?: (world: ExchangeWorld) => Promise<void>;
-  /** The manifest the product serves; by default fetched from `/fundus-manifest.json`. */
+  /** The manifest the product serves; by default fetched from `/.well-known/fundus-manifest`. */
   readonly manifest?: (world: ExchangeWorld) => Promise<unknown>;
   /** The service's PostgreSQL schema and roles, for the data isolation and module features. */
   readonly database?: (world: ExchangeWorld) => ContractDatabase;

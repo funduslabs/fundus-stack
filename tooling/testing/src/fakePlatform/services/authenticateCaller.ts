@@ -15,7 +15,7 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
 export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller> {
   const { state } = input;
   const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
-  const slug = state.manifest.id;
+  const slug = state.manifest.slug;
   const credential = token === undefined ? undefined : await state.signer.verify(token, "platform");
   const credentialTenant = credential?.["tenantId"];
   if (

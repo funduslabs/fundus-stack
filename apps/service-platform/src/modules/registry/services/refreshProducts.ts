@@ -11,6 +11,7 @@ import { storeProduct } from "../repositories/storeProduct.ts";
 import { registryRefreshLockKey } from "../registryRefreshLockKey.ts";
 import { claimEventPrefixes } from "./claimEventPrefixes.ts";
 import { readManifest } from "./readManifest.ts";
+import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
 
 /**
@@ -18,7 +19,7 @@ import { writeProductSchema } from "./writeProductSchema.ts";
  * one replica at a time under an advisory lock: forgets products no
  * longer configured (releasing their event prefixes), reads every
  * manifest, keeps the last fitting manifest of a product that is
- * unreachable or no longer fits (so its permissions, definitions and
+ * unreachable (it stays in use, `registeredOutcomeOf`) or no longer fits (so its permissions, definitions and
  * event prefix stay) unless it no longer validates or its SpiceDB
  * fragment breaks the rules checked now (ADR G-0011 §7.4.6), keeps every
  * event prefix with one product (`claimEventPrefixes`), composes and
@@ -42,9 +43,10 @@ async function refreshLockedProducts(
 ): Promise<void> {
   const slugs = context.config.products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
+  const rows = await listStoredProducts(transaction);
   const claims = claimEventPrefixes({
     slugs,
-    stored: new Map((await listStoredProducts(transaction)).flatMap((row) => storedManifestOf(context, row))),
+    stored: new Map(rows.flatMap((row) => storedManifestOf(context, row))),
     readings: await Promise.all(context.config.products.map((product) => readManifest(context, product))),
   });
   const stored = claims.stored;
@@ -56,14 +58,14 @@ async function refreshLockedProducts(
         reason: reading.reason,
       });
     }
-    const manifest = reading.manifest ?? stored.get(config.slug);
-    return {
-      slug: config.slug,
-      namespace: namespaceOf(config.slug),
-      config,
-      status: reading.status,
-      ...(manifest === undefined ? {} : { manifest }),
-    };
+    const outcome = registeredOutcomeOf({
+      product: config,
+      reading,
+      stored: stored.get(config.slug),
+      previous: rows.find((row) => row.slug === config.slug),
+      platformVersion: context.build.version,
+    });
+    return { slug: config.slug, namespace: namespaceOf(config.slug), config, ...outcome };
   });
   const products = await writeProductSchema(context, { products: read, stored });
   const checkedAt = new Date();
@@ -72,6 +74,7 @@ async function refreshLockedProducts(
       slug: product.slug,
       status: product.status,
       manifest: product.manifest ?? null,
+      reason: product.reason ?? null,
       checkedAt,
     });
   }

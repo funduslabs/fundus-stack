@@ -35,10 +35,10 @@ export async function postEvents(input: FakeRequest): Promise<void> {
   }
   const { id, attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;
-  if (!type.startsWith(`${state.manifest.id}.`)) {
+  if (!type.startsWith(`${state.manifest.slug}.`)) {
     throw new FundusError(
       "validation_failed",
-      `An event type of ${state.manifest.id} starts with its slug.`,
+      `An event type of ${state.manifest.slug} starts with its slug.`,
       {
         status: 422,
         details: { source: { pointer: "/data/attributes/type" } },

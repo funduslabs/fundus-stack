@@ -19,7 +19,7 @@ export async function mintProductJwt(state: FakePlatformState, input: ProductJwt
   return state.signer.sign({
     claims: {
       iss: state.issuer,
-      aud: state.manifest.id,
+      aud: state.manifest.slug,
       sub: principal.id,
       tenantId: principal.tenantId,
       client_id: input.applicationId ?? ownClientId,

@@ -10,8 +10,8 @@ const MAX_NAVIGATION_ENTRIES = 20;
 const MAX_COMMANDS = 20;
 
 /**
- * The rules of ADR G-0016 §6.1 that span several members of a manifest
- * whose members are each valid: event types under `eventPrefix`, every
+ * The rules that span several members of a manifest whose members are each
+ * valid: event types under `eventPrefix`, every
  * referenced permission declared, unique names and ids, at most 20
  * navigation entries and 20 commands, no two API routes for the same prefix and method,
  * offered slots under the product's slug, `targetVersion` on fills of
@@ -33,7 +33,7 @@ export function manifestIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
 /** Event types outside the prefix, and repeated ones. */
 function eventIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
   return manifest.events.flatMap((type, index) => [
-    ...(type.startsWith(`${manifest.eventPrefix}.`)
+    ...(manifest.eventPrefix === undefined || type.startsWith(`${manifest.eventPrefix}.`)
       ? []
       : [{ path: ["events", index], message: `must start with ${manifest.eventPrefix}.` }]),
     ...repeated(manifest.events, index, ["events", index]),
@@ -127,13 +127,13 @@ function slotIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
   const ids = manifest.slots.offers.map((offer) => offer.id);
   return [
     ...manifest.slots.offers.flatMap((offer, index) => [
-      ...(offer.id.startsWith(`${manifest.id}.`)
+      ...(offer.id.startsWith(`${manifest.slug}.`)
         ? []
-        : [{ path: ["slots", "offers", index, "id"], message: `must start with ${manifest.id}.` }]),
+        : [{ path: ["slots", "offers", index, "id"], message: `must start with ${manifest.slug}.` }]),
       ...repeated(ids, index, ["slots", "offers", index, "id"]),
     ]),
     ...manifest.slots.fills.flatMap((fill, index) =>
-      fill.slot.startsWith(`${manifest.id}.`) || fill.targetVersion !== undefined
+      fill.slot.startsWith(`${manifest.slug}.`) || fill.targetVersion !== undefined
         ? []
         : [
             {
@@ -145,7 +145,11 @@ function slotIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
   ];
 }
 
-/** Templates of unlisted events, repeated fields and placeholders that break ADR G-0016 §6.2. */
+/**
+ * Templates of events that are not the product's, repeated fields and broken
+ * placeholders. A manifest of the earlier format lists its events and the
+ * fields of a template; then both are checked against those lists.
+ */
 function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
   return manifest.notifications.flatMap((notification, index) => {
     const at = (...path: (string | number)[]): (string | number)[] => ["notifications", index, ...path];
@@ -155,7 +159,7 @@ function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
         if (names === undefined) {
           return [{ path: at(member, language), message: "{ and } may only form {field} placeholders." }];
         }
-        const unlisted = names.find((name) => !notification.fields.includes(name));
+        const unlisted = names.find((name) => notification.fields?.includes(name) === false);
         return unlisted === undefined
           ? []
           : [{ path: at(member, language), message: `{${unlisted}} is not a listed field.` }];
@@ -164,16 +168,22 @@ function notificationIssuesOf(manifest: ParsedManifest): ManifestIssue[] {
     const linkProblem =
       notification.link === undefined ? undefined : linkProblemOf(notification.link, notification.fields);
     return [
-      ...(manifest.events.includes(notification.event)
-        ? []
-        : [{ path: at("event"), message: "must be one of the listed events." }]),
-      ...notification.fields.flatMap((_field, fieldIndex) =>
-        repeated(notification.fields, fieldIndex, at("fields", fieldIndex)),
+      ...eventProblemOf(manifest, notification.event).map((message) => ({ path: at("event"), message })),
+      ...(notification.fields ?? []).flatMap((_field, fieldIndex) =>
+        repeated(notification.fields ?? [], fieldIndex, at("fields", fieldIndex)),
       ),
       ...texts,
       ...(linkProblem === undefined ? [] : [{ path: at("link"), message: linkProblem }]),
     ];
   });
+}
+
+/** Why an event cannot create a notification of this product, if it cannot. */
+function eventProblemOf(manifest: ParsedManifest, event: string): string[] {
+  if (manifest.events.length > 0) {
+    return manifest.events.includes(event) ? [] : ["must be one of the listed events."];
+  }
+  return event.startsWith(`${manifest.slug}.`) ? [] : [`must start with ${manifest.slug}.`];
 }
 
 /** An issue when the value at `index` already occurred before it. */
