@@ -1,6 +1,6 @@
 @contract @webhooks
 Feature: Contract: the service receives only signed webhooks, once
-  A service that receives Standard Webhooks (ADR G-0011 §8.3) refuses a
+  A service that receives Standard Webhooks refuses a
   delivery that is unsigned, signed with another secret or older than the
   5-minute tolerance without processing it, and is idempotent by
   `webhook-id`: a delivery that arrives again, signed anew, is accepted and

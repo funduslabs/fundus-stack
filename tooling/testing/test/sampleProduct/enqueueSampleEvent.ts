@@ -4,8 +4,7 @@ import type { SampleOutboxEvent } from "./interfaces/SampleOutboxEvent.ts";
 
 /**
  * Writes a `EventEnvelope` to the sample product's outbox in the transaction
- * of the change, as `defineOutbox` of `@funduslabs/events-server` does
- * (ADR G-0011 §8.2), and returns it.
+ * of the change, as `defineOutbox` of `@funduslabs/events-server` does, and returns it.
  */
 export async function enqueueSampleEvent(
   transaction: TransactionSql,

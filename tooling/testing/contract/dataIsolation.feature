@@ -1,7 +1,6 @@
 @contract
 Feature: Contract: tenants stay apart in PostgreSQL
-  The data layer keeps tenants apart, whatever SpiceDB says (ADR G-0011
-  §7.4): the service serves with an application role that is no superuser,
+  The data layer keeps tenants apart, whatever SpiceDB says: the service serves with an application role that is no superuser,
   cannot bypass row-level security and owns no table, and neither is any
   role granted to it. Every table of the
   service's schema but the global ones it declares has `tenant_id`, forces
@@ -9,8 +8,7 @@ Feature: Contract: tenants stay apart in PostgreSQL
   with the transaction's (`app.tenant_id`) or are a worker's own switch, keys on `tenant_id` first and references other
   tenant tables with it. A transaction of one tenant sees no row of
   another, and the application role sees none outside a tenant
-  transaction. Inspected on the database schema from `Then` steps (ADR
-  G-0013 §3.8).
+  transaction. Inspected on the database schema from `Then` steps.
 
   Background:
     Given the service is ready for the contract tests

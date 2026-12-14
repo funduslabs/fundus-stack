@@ -2,10 +2,10 @@
 Feature: Contract: the product's manifest
   A product serves its manifest at `/.well-known/fundus-manifest`. It validates
   against the schema of `@funduslabs/manifest` and names the platform
-  versions the product needs (ADR G-0011 §12, ADR G-0016), and its SpiceDB
+  versions the product needs, and its SpiceDB
   fragment keeps every resource in its tenant: each definition has
   `relation tenant: tenant` and each permission ends with
-  `& tenant->member` (ADR G-0011 §7.4.6), as `schemaFragmentProblemOf` of
+  `& tenant->member`, as `schemaFragmentProblemOf` of
   `@funduslabs/authz` checks before the platform composes the schema.
 
   Background:

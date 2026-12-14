@@ -2,7 +2,7 @@
 Feature: Contract: no operation answers without valid credentials
   Every operation of the service's `/_openapi.json` that states a security
   requirement refuses a request without valid credentials with `401`
-  before it reads anything (ADR G-0011 §12): without any, with a malformed
+  before it reads anything: without any, with a malformed
   bearer token, and with a JWT signed by a key the service never trusted.
   For a product, this is every route without a valid platform JWT.
 
