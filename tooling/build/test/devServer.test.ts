@@ -32,9 +32,12 @@ function sendRaw(method: string, path: string): Promise<number | undefined> {
 }
 
 beforeAll(async () => {
-  // Stands in for a remote's dev server and records what the host forwards.
+  // Stands in for a remote's dev server and records what the host forwards. Only paths
+  // below /_modules/ count: another process on this machine may probe the free port.
   const upstream: Server = createServer((request, response) => {
-    received.push({ method: request.method, url: request.url, headers: request.headers });
+    if (request.url?.startsWith("/_modules/")) {
+      received.push({ method: request.method, url: request.url, headers: request.headers });
+    }
     response.writeHead(200, { "content-type": "application/json", "set-cookie": "remote=1" }).end("{}");
   });
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
