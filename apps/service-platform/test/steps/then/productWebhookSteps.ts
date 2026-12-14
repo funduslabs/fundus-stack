@@ -69,23 +69,6 @@ Then(
   },
 );
 
-// For events that queue behind those of every tenant the run created so far, such as the ones a start
-// without operators emits when it enables the installed products for all of them.
-Then(
-  "the product {string} receives a signed delivery of {string} whose {string} is {string} within {int} seconds",
-  { timeout: 200_000 },
-  async function (
-    this: PlatformWorld,
-    product: string,
-    eventType: string,
-    pointer: string,
-    expected: string,
-    seconds: number,
-  ) {
-    await receiveSignedDelivery(this, { product, eventType, pointer, expected, timeoutMs: seconds * 1_000 });
-  },
-);
-
 Then(
   "the product {string} receives {int} deliveries of {string} with the same webhook-id",
   async function (this: PlatformWorld, product: string, count: number, eventType: string) {
