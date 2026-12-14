@@ -1,5 +1,5 @@
 /**
- * @file `Then` steps that inspect PostgreSQL (ADR G-0013 §3.8): the schema
+ * @file `Then` steps that inspect PostgreSQL: the schema
  * the service migrated, its roles, the outbox under row-level security, and
  * that tokens are stored hashed. Row-level security and composite keys of
  * every tenant table are checked by the contract features.

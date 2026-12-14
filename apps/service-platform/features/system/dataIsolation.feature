@@ -1,6 +1,6 @@
 Feature: Data isolation in PostgreSQL
   What the platform adds to the data isolation feature of the contract
-  tests (`@funduslabs/testing`, ADR G-0011 §7.4): the owner role owns every
+  tests (`@funduslabs/testing`): the owner role owns every
   table and the migration records are out of the application role's
   reach, and a transaction only sees and writes the outbox messages of its
   tenant (`app.tenant_id`).

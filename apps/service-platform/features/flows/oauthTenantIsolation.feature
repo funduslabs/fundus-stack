@@ -1,5 +1,5 @@
 Feature: OAuth stays inside its organization
-  The two-tenant check of ADR G-0011 §7.4.11 for the authorization
+  The two-tenant check for the authorization
   server: applications, consents, pending authorizations and tokens of
   one organization do not exist for another, on its host or with its
   credentials.

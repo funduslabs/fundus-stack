@@ -1,9 +1,9 @@
 Feature: The host page on the tenant origin
-  The image serves `app-platform` itself (ADR G-0011 §2.2): on a tenant
+  The image serves `app-platform` itself: on a tenant
   origin every `GET` outside the API, module assets and the service's
   endpoints answers a file of the host's build or, for a path without an
   extension, its page with a Content Security Policy that allows scripts,
-  styles and connections of the tenant origin only (ADR G-0016 §3.3). Style
+  styles and connections of the tenant origin only. Style
   elements that libraries add at runtime need the nonce the page carries; a
   fresh one for every answer. The router of the host handles the path. The
   API keeps its JSON answers.

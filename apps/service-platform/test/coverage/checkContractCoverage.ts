@@ -1,5 +1,5 @@
 /**
- * @file The run-level part of the contract tests (ADR G-0011 §12), run
+ * @file The run-level part of the contract tests, run
  * after Cucumber by `pnpm test:features`: every operation that addresses a
  * tenant's resource by path was probed from another organization, and
  * every operation that declares events wrote one of them to the outbox.

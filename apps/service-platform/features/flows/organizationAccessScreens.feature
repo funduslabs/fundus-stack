@@ -1,6 +1,6 @@
 Feature: Admins build teams and give them access in the console
   `app-platform` has organisation screens for teams, roles and
-  permissions (ADR G-0012 §6.6). Admins create teams, add members and give
+  permissions. Admins create teams, add members and give
   a team a product's `<slug>.use`, which its members then hold. The
   API enforces "no escalation" (`platform.manage_access` and every
   permission given); the screens show its refusals and offer no changes to

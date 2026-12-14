@@ -1,6 +1,5 @@
 Feature: Traces and request metrics
-  Every request runs in an OpenTelemetry span named after its operation
-  (ADR G-0011 §10). The span continues the caller's W3C trace context, its
+  Every request runs in an OpenTelemetry span named after its operation. The span continues the caller's W3C trace context, its
   ids are the request's `traceresponse`, and products behind the proxy get
   it as their parent. Spans and metrics go to the OTLP collector configured
   in `fundus.config.yaml`. Request counts, durations and server errors per

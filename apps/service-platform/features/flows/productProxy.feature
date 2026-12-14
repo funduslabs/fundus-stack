@@ -1,16 +1,15 @@
 Feature: The proxy to products
-  Every request to `/api/<slug>/…` of a product goes through the platform
-  (ADR G-0011 §6.6): the tenant comes from the host, the caller
+  Every request to `/api/<slug>/…` of a product goes through the platform: the tenant comes from the host, the caller
   authenticates with a session, personal access token or API token, the
   product must be enabled for the organization (else `404`, the answer of a
   product that does not exist) and the caller must hold
   `<slug>.use` and the permission of the matching API route rule
   with the longest prefix (on segment boundaries); a path that is not in
-  normalized form is refused with `400` first (ADR G-0016 §6.1.7). The
+  normalized form is refused with `400` first. The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
   context and request id, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
-  streamed (Streamable HTTP and SSE, ADR G-0012 §7.2): only the status and
+  streamed (Streamable HTTP and SSE): only the status and
   headers must arrive within `durations.proxyTimeout` (2 s in tests), a
   stream is closed when it stays silent for `durations.proxyIdleTimeout`
   (1 s in tests), and a client that goes away cancels the request to the

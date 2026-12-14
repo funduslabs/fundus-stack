@@ -1,5 +1,5 @@
 # Configuration for running service-platform locally (`pnpm start`).
-# Installations mount their own fundus.config.yaml; see ADR G-0011 §3.
+# Installations mount their own fundus.config.yaml (see deploy/).
 # Secrets come from the environment: PLATFORM_DATABASE_URL (application
 # role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
 # PLATFORM_MASTER_KEY_FILE (the path of the master key file).

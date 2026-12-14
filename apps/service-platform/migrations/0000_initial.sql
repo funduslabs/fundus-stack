@@ -16,7 +16,7 @@ CREATE TABLE "platform"."outbox_message" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform"."outbox_message" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
--- Added by hand: every tenant table forces row-level security, also for its owner (ADR G-0011 §7.4.3).
+-- Added by hand: every tenant table forces row-level security, also for its owner.
 ALTER TABLE "platform"."outbox_message" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "platform"."tenancy_tenant" (
 	"id" text PRIMARY KEY NOT NULL,

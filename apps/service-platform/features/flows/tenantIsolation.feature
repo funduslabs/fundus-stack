@@ -1,5 +1,5 @@
 Feature: Organizations stay apart
-  The two-tenant isolation check of ADR G-0011 §7.4.11: a user of one
+  The two-tenant isolation check: a user of one
   organization, on its own host and with its own session, reaches nothing
   of another organization. Resources of the other organization are `404`
   (the same as missing ones), lists leave them out, and its webhooks get

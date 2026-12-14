@@ -2,7 +2,7 @@ Feature: Access follows roles, permissions and teams
   What a user may do on every endpoint is the union of what it was given
   directly, through its roles (`member` included) and through its teams,
   evaluated by SpiceDB with full consistency, so a change applies to the
-  next request (ADR G-0012 §6.6). There are no denials.
+  next request. There are no denials.
 
   Background:
     Given an organization "acme" with the owner "alice"

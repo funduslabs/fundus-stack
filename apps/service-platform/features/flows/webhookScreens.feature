@@ -1,6 +1,5 @@
 Feature: Admins forward events to their own endpoints in the console
-  The host `app-platform` has the organization's webhook screens
-  (ADR G-0011 §8.6, ADR G-0012 §9.4): subscriptions with their status,
+  The host `app-platform` has the organization's webhook screens: subscriptions with their status,
   adding one whose signing secret is shown once, and per subscription the
   delivery log of the last 30 days with redelivery. A SIEM receives the
   audit events of a product this way. The screens need
