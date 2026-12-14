@@ -220,7 +220,10 @@ Then(
   async function (this: PlatformWorld, tenant: string, type: string, list: string) {
     const products = list.split(",").map((name) => name.trim());
     const events = await eventsOfTypeIn(this, { tenant, type });
-    deepStrictEqual(events.map((event) => event.productId).sort(), [...products].sort());
+    deepStrictEqual(
+      events.map((event) => event.productId).toSorted((a, b) => (a ?? "").localeCompare(b ?? "")),
+      products.toSorted((a, b) => a.localeCompare(b)),
+    );
   },
 );
 

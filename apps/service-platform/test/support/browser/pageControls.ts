@@ -90,9 +90,8 @@ export function fillIn(page: HostPage, input: HTMLInputElement | HTMLTextAreaEle
     input instanceof window.HTMLTextAreaElement
       ? window.HTMLTextAreaElement.prototype
       : window.HTMLInputElement.prototype;
-  const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
   input.focus();
-  setter?.call(input, value);
+  Reflect.set(prototype, "value", value, input);
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
 }
 
