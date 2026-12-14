@@ -1,6 +1,6 @@
 # @funduslabs/events-server
 
-Event delivery for Fundus services (ADR G-0011 §8): the transactional outbox
+Event delivery for Fundus services: the transactional outbox
 a state change writes its `EventEnvelope` and its SpiceDB relationship changes
 into, the dispatcher that delivers them (to the platform, to webhook
 subscribers, to the authorisation API), background polling loops and
@@ -27,7 +27,7 @@ this package owns the statements, the order of the steps and the protocol.
 
 ## The outbox table
 
-Each product owns its data access (ADR G-0011 §7.4.2), so the table is
+Each product owns its data access, so the table is
 **SQL the product copies into its own migrations**, not a shared Drizzle
 definition: `outboxTableSql({ table: "mcp_gateway.outbox_message" })`
 prints it. A product on Drizzle declares the same columns in its schema so
@@ -168,10 +168,10 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
   event message without a target (written by an outbox with a single target
   before targets existed) goes to the only target; before adding a second
   target, let such messages drain.
-- **Platform events** (ADR G-0012 §5.3): `POST /events` with the product
+- **Platform events**: `POST /events` with the product
   credential of the event's tenant; the event id makes a retry idempotent
   (`200`), a `409` (same id, other content) fails until the message is dead.
-- **Relationships** (ADR G-0011 §7.4.9–10): updates go to `POST
+- **Relationships**: updates go to `POST
   /authz/relationship-updates` with the message id as `Idempotency-Key`, deletes to
   `DELETE /authz/relationships`; `onZedToken` gets the ZedToken to store
   with the resource. When `onZedToken` throws, the message is retried.
