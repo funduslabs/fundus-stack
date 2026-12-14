@@ -49,13 +49,13 @@ function approvedRequest(pseudonym: string, overrides: Partial<ApprovalRequest> 
     reason: "Suspected data exfiltration",
     policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
   });
-  if (!created.ok) throw new Error(created.error.code);
+  if (!created.isOk) throw new Error(created.error.code);
   const approved = approveApprovalRequest({
     request: created.value.request,
     approver: APPROVER,
     tenantId: TENANT,
   });
-  if (!approved.ok) throw new Error(approved.error.code);
+  if (!approved.isOk) throw new Error(approved.error.code);
   return { ...approved.value.request, ...overrides };
 }
 
@@ -297,10 +297,10 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       reason: "Suspected data exfiltration",
       policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
     });
-    if (!created.ok) throw new Error(created.error.code);
+    if (!created.isOk) throw new Error(created.error.code);
     const approver = { type: "user", id: createPseudonym() } as const;
     const approved = approveApprovalRequest({ request: created.value.request, approver, tenantId: TENANT });
-    if (!approved.ok) throw new Error(approved.error.code);
+    if (!approved.isOk) throw new Error(approved.error.code);
     expect(await refusal(approved.value.request)).toMatchObject({ code: "reidentification_not_approved" });
   });
 

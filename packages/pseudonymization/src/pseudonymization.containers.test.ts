@@ -92,9 +92,9 @@ function approvalFor(tenantId: string, pseudonym: string): ApprovalRequest {
     reason: "Suspected data exfiltration",
     policy: { requiredApprovals: 1, separation: "four_eyes", decisionReason: "optional" },
   });
-  if (!created.ok) throw new Error(created.error.code);
+  if (!created.isOk) throw new Error(created.error.code);
   const approved = approveApprovalRequest({ request: created.value.request, approver: APPROVER, tenantId });
-  if (!approved.ok) throw new Error(approved.error.code);
+  if (!approved.isOk) throw new Error(approved.error.code);
   return approved.value.request;
 }
 
