@@ -63,7 +63,7 @@ export const SsoOnly: Story = {
   args: {
     methods: [
       { type: "oidc", id: "entra", label: "Microsoft Entra ID" },
-      { type: "saml", id: "okta", label: "Okta" },
+      { type: "oidc", id: "okta", label: "Okta" },
     ],
   },
 };
@@ -73,7 +73,7 @@ export const SsoEnforced: Story = {
   args: {
     methods: [
       { type: "oidc", id: "entra", label: "Microsoft Entra ID" },
-      { type: "email-code", breakGlassOnly: true },
+      { type: "email-code", isBreakGlassOnly: true },
     ],
   },
 };

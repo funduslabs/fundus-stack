@@ -1,5 +1,12 @@
-import { Alert, AuthLayout, Button, LoginScreen, loginScreenLabels, Spinner } from "@funduslabs/ui";
-import type { AuthMethod } from "@funduslabs/auth";
+import {
+  Alert,
+  AuthLayout,
+  Button,
+  type IAuthMethod,
+  LoginScreen,
+  loginScreenLabels,
+  Spinner,
+} from "@funduslabs/ui";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
@@ -9,7 +16,7 @@ import type { HostI18n } from "../i18n/createHostI18n.ts";
  * part of the open-source platform yet, so it is the email code only
  * (ADR 0014 §1).
  */
-const METHODS: readonly AuthMethod[] = [{ type: "email-code" }];
+const METHODS: readonly IAuthMethod[] = [{ type: "email-code" }];
 
 export interface SignInPageProps {
   readonly i18n: HostI18n;

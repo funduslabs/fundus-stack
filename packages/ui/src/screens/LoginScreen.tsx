@@ -1,4 +1,3 @@
-import { type AuthMethod, emailCodeMethod, type SsoMethod, ssoMethods } from "@funduslabs/auth";
 import { Download } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Alert } from "../components/Alert.tsx";
@@ -10,6 +9,10 @@ import { Input } from "../components/Input.tsx";
 import { QrCode } from "../components/QrCode.tsx";
 import { Separator } from "../components/Separator.tsx";
 import { AuthLayout } from "../layouts/AuthLayout.tsx";
+import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
+import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
+import { emailCodeMethod } from "../lib/emailCodeMethod.ts";
+import { ssoMethods } from "../lib/ssoMethods.ts";
 
 /**
  * Where the sign-in stands. The host maps the status of the platform's
@@ -197,11 +200,11 @@ export const loginScreenLabels: Readonly<Record<"en" | "de", LoginScreenLabels>>
 export interface LoginScreenProps {
   /** Shown in the title, e.g. "Fundus". */
   productName: string;
-  /** Sign-in methods offered on this host (from `@funduslabs/auth`). */
-  methods: readonly AuthMethod[];
+  /** Sign-in methods offered on this host. */
+  methods: readonly IAuthMethod[];
   /** The current step, mapped from the sign-in's status. Defaults to `email`. */
   step?: LoginStep;
-  onSsoSignIn?: (method: SsoMethod) => void | Promise<void>;
+  onSsoSignIn?: (method: ISsoMethod) => void | Promise<void>;
   onEmailSubmit?: (email: string) => void | Promise<void>;
   onEmailCodeSubmit?: (code: string) => void | Promise<void>;
   onResendCode?: () => void | Promise<void>;
@@ -414,7 +417,7 @@ function EmailStep({
   const emailCode = emailCodeMethod(methods);
   // With SSO enforced the code form is for emergency accounts only, behind an extra click.
   const [breakGlassOpen, setBreakGlassOpen] = useState(false);
-  const behindBreakGlass = Boolean(emailCode?.breakGlassOnly) && sso.length > 0 && !breakGlassOpen;
+  const behindBreakGlass = Boolean(emailCode?.isBreakGlassOnly) && sso.length > 0 && !breakGlassOpen;
   const emailInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

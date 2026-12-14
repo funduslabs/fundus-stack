@@ -1,7 +1,8 @@
-import type { AuthMethod, SsoMethod } from "@funduslabs/auth";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
+import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
 import { type LoginStep, LoginScreen, loginScreenLabels, type MfaSubmission } from "./LoginScreen.tsx";
 
 async function axeViolations() {
@@ -17,7 +18,7 @@ afterEach(() => {
 });
 
 const entra = { type: "oidc", id: "entra", label: "Microsoft Entra ID" } as const;
-const methods: AuthMethod[] = [entra, { type: "email-code" }];
+const methods: IAuthMethod[] = [entra, { type: "email-code" }];
 const codeStep = (resendAvailableAt: string | null, attemptsRemaining?: number): LoginStep => ({
   kind: "email-code",
   email: "ada@example.com",
@@ -28,7 +29,7 @@ const past = "2000-01-01T00:00:00Z";
 
 describe("LoginScreen: email", () => {
   it("renders one button per SSO method and starts SSO", () => {
-    const onSsoSignIn = vi.fn<(method: SsoMethod) => void>();
+    const onSsoSignIn = vi.fn<(method: ISsoMethod) => void>();
     render(<LoginScreen productName="Fundus" methods={methods} onSsoSignIn={onSsoSignIn} />);
     fireEvent.click(screen.getByRole("button", { name: "Continue with Microsoft Entra ID" }));
     expect(onSsoSignIn).toHaveBeenCalledWith(entra);
@@ -53,15 +54,15 @@ describe("LoginScreen: email", () => {
 
   it("hides the code form behind the emergency entry when SSO is enforced", () => {
     render(
-      <LoginScreen productName="Fundus" methods={[entra, { type: "email-code", breakGlassOnly: true }]} />,
+      <LoginScreen productName="Fundus" methods={[entra, { type: "email-code", isBreakGlassOnly: true }]} />,
     );
     expect(screen.queryByLabelText("Email")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign in with an emergency account" }));
     expect(document.activeElement).toBe(screen.getByLabelText("Email"));
   });
 
-  it("shows the code form directly when breakGlassOnly comes without SSO buttons", () => {
-    render(<LoginScreen productName="Fundus" methods={[{ type: "email-code", breakGlassOnly: true }]} />);
+  it("shows the code form directly when isBreakGlassOnly comes without SSO buttons", () => {
+    render(<LoginScreen productName="Fundus" methods={[{ type: "email-code", isBreakGlassOnly: true }]} />);
     expect(screen.getByLabelText("Email")).toBeTruthy();
   });
 });

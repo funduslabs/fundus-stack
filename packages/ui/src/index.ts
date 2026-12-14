@@ -224,6 +224,9 @@ export {
 export { Tabs, TabsContent, TabsList, type TabsListProps, TabsTrigger } from "./components/Tabs.tsx";
 export { Timeline, type TimelineItem, type TimelineProps } from "./components/Timeline.tsx";
 export { Toaster, type ToasterProps } from "./components/Toast.tsx";
+export type { IAuthMethod } from "./interfaces/IAuthMethod.ts";
+export type { IEmailCodeMethod } from "./interfaces/IEmailCodeMethod.ts";
+export type { ISsoMethod } from "./interfaces/ISsoMethod.ts";
 export type { IToastOptions } from "./interfaces/IToastOptions.ts";
 export { toast } from "./lib/toast.ts";
 export {

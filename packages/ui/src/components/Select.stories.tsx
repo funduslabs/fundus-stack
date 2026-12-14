@@ -56,9 +56,9 @@ export const Placeholder: Story = {
           </SelectGroup>
           <SelectSeparator />
           <SelectGroup>
-            <SelectLabel>SAML</SelectLabel>
-            <SelectItem value="adfs">ADFS</SelectItem>
-            <SelectItem value="saml">Other SAML provider</SelectItem>
+            <SelectLabel>Self-hosted</SelectLabel>
+            <SelectItem value="keycloak">Keycloak</SelectItem>
+            <SelectItem value="other">Other OpenID Connect provider</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>
