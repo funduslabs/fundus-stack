@@ -1,1 +1,4 @@
+# Git sets GIT_DIR for hooks in a linked worktree; without this, Git commands of
+# the checks that run in a package's folder take that folder for the worktree's root.
+unset GIT_DIR
 pnpm check:push
