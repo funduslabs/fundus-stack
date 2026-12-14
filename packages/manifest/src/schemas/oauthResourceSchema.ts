@@ -13,7 +13,7 @@ const OAUTH_RESOURCE_PATTERN = /^(?:\/(?:[^/{}]*|\{[A-Za-z][A-Za-z0-9_]*\}))+$/u
  * G-0012 §7.3), e.g. `/mcp` or `/mcp/{virtualServer}`; a `{parameter}`
  * segment makes one resource per value of that segment.
  */
-export const oauthResourceSchema = z
+export const oauthResourceSchema: z.ZodString = z
   .string()
   .max(1000)
   .refine(

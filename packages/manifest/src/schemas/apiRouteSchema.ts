@@ -3,7 +3,26 @@ import { nameSchema } from "./nameSchema.ts";
 import { pathSchema } from "./pathSchema.ts";
 
 /** A coarse permission the proxy checks for a path prefix (ADR G-0011 §6.6.4, G-0016 §6.1.8). */
-export const apiRouteSchema = z.strictObject({
+export const apiRouteSchema: z.ZodObject<
+  {
+    pathPrefix: z.ZodString;
+    methods: z.ZodOptional<
+      z.ZodArray<
+        z.ZodEnum<{
+          GET: "GET";
+          HEAD: "HEAD";
+          POST: "POST";
+          PUT: "PUT";
+          PATCH: "PATCH";
+          DELETE: "DELETE";
+          OPTIONS: "OPTIONS";
+        }>
+      >
+    >;
+    permission: z.ZodString;
+  },
+  z.core.$strict
+> = z.strictObject({
   /** Path below `/api/<slug>`, e.g. `/admin`; matches it and everything below it. */
   pathPrefix: pathSchema.refine(
     (path) => path === "/" || !path.endsWith("/"),

@@ -11,7 +11,13 @@ const NOT_PLAIN_PATTERN = /[\p{Cc}<]/u;
  * keyed by language tag, each plain text of 1 to `maxLength` characters
  * without control characters or markup.
  */
-export function localizedTextSchema(maxLength: number) {
+export function localizedTextSchema(maxLength: number): z.ZodObject<
+  {
+    en: z.ZodString;
+    de: z.ZodString;
+  },
+  z.core.$catchall<z.ZodString>
+> {
   const text = z
     .string()
     .max(maxLength)
