@@ -1,6 +1,6 @@
 {
   "name": "@funduslabs/module-platform",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "description": "The Module Federation host of the Fundus platform: layout, navigation, product switcher, plugin slots and the loading of the product remotes a user may use.",
   "license": "Apache-2.0",
