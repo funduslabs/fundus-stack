@@ -230,7 +230,10 @@ describe("product credential", () => {
 
     expect(requestsTo(TOKEN)).toHaveLength(2);
     const credentialsUsed = requestsTo(EVALUATIONS).map((request) => bearerClaims(request));
-    expect(credentialsUsed.map((claims) => claims.tenantId).toSorted()).toEqual([
+    const tenantIds = credentialsUsed.flatMap((claims) =>
+      typeof claims.tenantId === "string" ? [claims.tenantId] : [],
+    );
+    expect(tenantIds.toSorted((a, b) => a.localeCompare(b))).toEqual([
       "01900000-0001-7413-8100-000000000000",
       "01900000-0001-7413-8100-000000000000",
       "01900000-0001-7413-8100-000000000000",

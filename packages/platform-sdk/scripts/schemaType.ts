@@ -48,7 +48,7 @@ export function documentationOf(source: Documented): string {
 }
 
 function textOf(value: unknown): string {
-  return typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
 }
 
 export function typeOfSchema(schema: Schema, context: SchemaContext): string {
