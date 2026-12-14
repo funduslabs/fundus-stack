@@ -3,42 +3,66 @@
 Making AI usable in **large organisations**: AI products, agents and vibe
 coding, in a way enterprise architects, security and compliance can approve.
 
-Fundus publishes one open-source project per problem, each in its own
-repository, self-hosted and standalone under Apache-2.0. **This repository
-holds the shared building blocks** they all use, so every product has the same
-login, roles, errors, logging and event format.
+Every Fundus product runs on one **platform**: one host that loads the
+modules of every product, one entry point, one sign-in and one model of
+roles and permissions for every product and every tenant. **This repository
+holds that platform and the shared packages** every product is built with.
+Each product lives in its own repository and is self-hosted together with
+the platform, under Apache-2.0.
 
 ## Products
 
-| Product            | Repository                                                             | Status         |
-| ------------------ | ---------------------------------------------------------------------- | -------------- |
-| Fundus MCP Gateway | [fundus-mcp-gateway](https://github.com/funduslabs/fundus-mcp-gateway) | in development |
+| Product            | Repository                                                             |
+| ------------------ | ---------------------------------------------------------------------- |
+| Fundus MCP Gateway | [fundus-mcp-gateway](https://github.com/funduslabs/fundus-mcp-gateway) |
 
-**Fundus Cloud** runs the same projects integrated with each other, and adds
-a central audit trail, compliance features, additional login methods and SLAs.
-
-## Packages
-
-| Package                                      | What it gives every product                                                               |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`@funduslabs/core`](./packages/core)        | `IResult`, `ERROR_CODES`, `memoize`, `createUuidV7`, `loadConfig`, `createLogger`         |
-| [`@funduslabs/auth`](./packages/auth)        | `Principal`, `Session`, `AuthMethod`, `AuthProvider`                                      |
-| [`@funduslabs/ui`](./packages/ui)            | Design system: components, layouts, `LoginScreen` (Storybook: `pnpm storybook`)           |
-| [`@funduslabs/secrets`](./packages/secrets)  | Key ring encryption of stored secrets, secret references, `SecretProvider`, log redaction |
-| [`@funduslabs/tsconfig`](./tooling/tsconfig) | Strict TypeScript configs                                                                 |
-| [`@funduslabs/build`](./tooling/build)       | Rsbuild and Module Federation presets for the host and product remotes                    |
-
-More are planned, see [docs/architecture.md](./docs/architecture.md).
+**Fundus Cloud** runs the platform with every product in one installation,
+as a service.
 
 ## Platform
 
-The platform (`apps/service-platform`) ships as the image
-`ghcr.io/funduslabs/fundus-platform`. To develop a product against it,
-run it locally with [`deploy/compose/`](./deploy/compose/README.md):
+| Deployable                                              | What it is                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`app-platform`](./apps/app-platform/README.md)         | The host: router, layout, navigation, sign-in and administration screens; loads the module of every product |
+| [`service-platform`](./apps/service-platform/README.md) | Tenants, users, teams, service accounts, sign-in, authorisation API, products, webhooks                     |
+
+The platform ships as the image `ghcr.io/funduslabs/fundus-platform`. To
+develop a product against it, run it locally with
+[`deploy/compose/`](./deploy/compose/README.md):
 `./generate-env.sh && docker compose up -d` in that folder. On Kubernetes,
-install the Helm chart [`deploy/charts/fundus-platform/`](./deploy/charts/fundus-platform/README.md)
-(`oci://ghcr.io/funduslabs/charts/fundus-platform`), which product charts
-depend on.
+install the Helm chart
+[`deploy/charts/fundus-platform/`](./deploy/charts/fundus-platform/README.md)
+(`oci://ghcr.io/funduslabs/charts/fundus-platform`).
+
+## Packages
+
+Every package has a README that lists its exports. Until the packages move
+to npm under `@fundusstack`, they are published as `@funduslabs/*` on
+GitHub Packages.
+
+| Package                                                         | What it gives every product                                                              |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`core`](./packages/core)                                       | Errors, results, IDs, logging and the event envelope                                     |
+| [`config`](./packages/config)                                   | Loads and validates a deployable's section of `fundus.config.yaml`                       |
+| [`server`](./packages/server)                                   | The HTTP layer of a service on Nitro: request fields, access log, errors, telemetry      |
+| [`auth`](./packages/auth)                                       | Principals, sessions and sign-in methods                                                 |
+| [`authz`](./packages/authz)                                     | A client for SpiceDB's HTTP API                                                          |
+| [`events-server`](./packages/events-server)                     | The transactional outbox and the delivery of events and webhooks                         |
+| [`manifest`](./packages/manifest)                               | Schema and validation of the manifest every product serves                               |
+| [`platform-sdk`](./packages/platform-sdk)                       | The client of the platform API                                                           |
+| [`api-client`](./packages/api-client)                           | The JSON:API client core of every SDK                                                    |
+| [`module-sdk`](./packages/module-sdk)                           | The contract between the host and the module of a product                                |
+| [`ui`](./packages/ui)                                           | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`) |
+| [`secrets`](./packages/secrets)                                 | Envelope encryption of stored secrets, secret references, log redaction                  |
+| [`secrets-vault`](./packages/secrets-vault)                     | HashiCorp Vault provider for `secrets`                                                   |
+| [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Azure Key Vault provider for `secrets`                                                   |
+| [`approvals`](./packages/approvals)                             | Approval requests with four-eyes decisions                                               |
+| [`pseudonymization`](./packages/pseudonymization)               | Pseudonyms for people in records and events                                              |
+
+Development packages in [`tooling/`](./tooling): [`tsconfig`](./tooling/tsconfig),
+[`build`](./tooling/build) (Rsbuild and Module Federation presets),
+[`testing`](./tooling/testing) (the black-box test setup and the contract
+tests of a service) and [`storybook`](./tooling/storybook).
 
 ## Development
 
@@ -51,18 +75,20 @@ pnpm check        # check:push and the Cucumber features
 pnpm check:push   # every check that needs no service tests (pre-push hook)
 ```
 
-| Command                             | What it does                               |
-| ----------------------------------- | ------------------------------------------ |
-| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo) |
-| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                             |
-| `pnpm knip`                         | Unused files, exports and dependencies     |
-| `pnpm sherif`                       | Monorepo `package.json` consistency        |
-| `pnpm publint`                      | Builds, then checks the packed packages    |
-| `pnpm check:commits <base> <head>`  | Checks every commit after the base         |
-| `pnpm storybook`                    | Storybook of `@funduslabs/ui` on port 6006 |
-| `pnpm changeset`                    | Records a change for the next release      |
+| Command                             | What it does                                        |
+| ----------------------------------- | --------------------------------------------------- |
+| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)          |
+| `pnpm test:features`                | The Cucumber features of the services               |
+| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                                      |
+| `pnpm knip`                         | Unused files, exports and dependencies              |
+| `pnpm sherif`                       | Monorepo `package.json` consistency                 |
+| `pnpm publint`                      | Builds, then checks the packed packages             |
+| `pnpm openapi:export`               | Rewrites the OpenAPI document of `service-platform` |
+| `pnpm check:commits <base> <head>`  | Checks every commit after the base                  |
+| `pnpm storybook`                    | Storybook of the UI package on port 6006            |
+| `pnpm changeset`                    | Records a change for the next release               |
 
-Conventions: [docs/conventions.md](./docs/conventions.md). Architecture decisions are recorded in the internal `workspace` repository.
+How to contribute: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
