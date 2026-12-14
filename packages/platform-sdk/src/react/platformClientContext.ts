@@ -1,5 +1,7 @@
-import { createContext } from "react";
+import { createContext, type Context } from "react";
 import type { PlatformClientScope } from "./interfaces/PlatformClientScope.ts";
 
 /** The context `PlatformClientProvider` fills and the hooks read. */
-export const platformClientContext = createContext<PlatformClientScope | undefined>(undefined);
+export const platformClientContext: Context<PlatformClientScope | undefined> = createContext<
+  PlatformClientScope | undefined
+>(undefined);
