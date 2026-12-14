@@ -23,7 +23,8 @@ function answerWith(status: number, body: string): FetchMock {
 
 /** The JSON body of the n-th recorded call. */
 function sentBody(fetchMock: FetchMock, index = 0): unknown {
-  return JSON.parse(String(fetchMock.mock.calls[index]?.[1].body));
+  const body = fetchMock.mock.calls[index]?.[1].body;
+  return typeof body === "string" ? JSON.parse(body) : undefined;
 }
 
 afterEach(() => {
