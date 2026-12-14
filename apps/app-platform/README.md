@@ -1,13 +1,16 @@
 # app-platform
 
-The Module Federation host of the Fundus platform (`fundus_platform`,
-ADR G-0011 §4;
-ADR G-0016).
+The Module Federation host of the Fundus platform (`fundus_platform`).
 It owns the router, the layout, the navigation, the product switcher and the
 plugin slots; every product's console runs inside it. It is not published as
 a package. It is a deployable of its own with its own image, and
 `service-platform` still serves its build on every tenant origin from the image
 `fundus-platform`, until `service-gateway` forwards the page.
+
+This README describes the code as it is today. The target architecture of the
+platform differs in places (among them a gateway service of its own, a module
+image and a service image per product, and service accounts instead of
+personal access tokens); see "Where the rules live" in `AGENTS.md`.
 
 ## Image
 
@@ -28,7 +31,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
    effective permissions (`GET /auth/me?include=effectivePermissions`,
    `GET /organization`) and the products the user may use
    (`GET /organization/products?filter[usable]=true`: the product is enabled
-   and `<slug>.use` held, ADR G-0012 §6.6, §12.5). The platform hands
+   and `<slug>.use` held). The platform hands
    it, per product, the remote (`fundus_<namespace>`,
    `/_modules/<slug>/<version>/mf-manifest.json`), the navigation, the
    commands and the slot fills the user may see; product origins never
@@ -65,7 +68,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
    of `@funduslabs/module-sdk` (`platform.home.widgets` on the home page).
 6. **Starting again.** When the access check sees other permissions or
    products or an ended session, the page loads again, which discards the
-   router, the query cache and every remote's state (ADR G-0016 §4.4). The
+   router, the query cache and every remote's state. The
    check runs every minute while visible, when the page becomes visible and
    at once on product and access events (`platform.product.*`, permission, role and
    team membership changes); admins receive those for their own changes,
@@ -74,7 +77,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
    user. Module assets are revalidated by the platform on each load, so
    revoked access is not served from the browser cache.
 
-7. **Organisation screens** (ADR G-0011 §9), pages of the host itself:
+7. **Organisation screens**, pages of the host itself:
    - `/organization/users` (`platform.view_directory`): the users with
      search, status filter and sorting (hooks of
      `@funduslabs/platform-sdk/react`); with `platform.manage_users` also
@@ -107,8 +110,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
      application at once; unblocking restores nothing. Without the
      permission nothing is read. Logos are not shown (the host's Content
      Security Policy allows images of the tenant origin only).
-   - `/organization/webhooks` (`platform.manage_webhooks`, ADR G-0011
-     §8.6, G-0012 §9.4): the subscriptions with their status (also
+   - `/organization/webhooks` (`platform.manage_webhooks`): the subscriptions with their status (also
      disabled after repeated failures), adding one whose signing secret is
      shown once, kept only in the dialog and never in the query cache.
    - `/organization/webhooks/<id>`: enabling and disabling, rotating the
@@ -136,11 +138,11 @@ Some addresses start without the console (`src/auth/`): they load no
 product and need no session to start, and leave with a full navigation, so
 the console starts afresh with the new session.
 
-| Path                          | Screen                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/sign-in?returnTo=…`         | The `LoginScreen` of `@funduslabs/ui` on `/auth/sign-ins` (ADR 0014): email, 6-digit code, authenticator code or its first enrolment with recovery codes, then `returnTo` (a path of the own origin, else `/`). It never says whether an address exists. With a session it continues at once, unless `prompt=login`. A reload resumes the sign-in from `history.state`. |
-| `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint (ADR G-0012 §7.5): application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                |
-| `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                           |
+| Path                          | Screen                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/sign-in?returnTo=…`         | The `LoginScreen` of `@funduslabs/ui` on `/auth/sign-ins`: email, 6-digit code, authenticator code or its first enrolment with recovery codes, then `returnTo` (a path of the own origin, else `/`). It never says whether an address exists. With a session it continues at once, unless `prompt=login`. A reload resumes the sign-in from `history.state`. |
+| `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint: application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                       |
+| `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                |
 
 Any other address without a session shows the sign-in, which returns to it.
 "My applications" (`/account/applications`, from the user menu) lists the
@@ -148,7 +150,7 @@ applications the user allowed to act as them and revokes them.
 
 ## Organisation screens: teams, roles and permissions
 
-Pages of the host below `/organization/` (ADR G-0012 §6.6), in
+Pages of the host below `/organization/`, in
 `src/organization/`, for admins of a self-hosted bundle:
 
 | Path                                      | Shows                                                                             | Sidebar needs             |

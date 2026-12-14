@@ -2,7 +2,7 @@ import { defineHostConfig } from "@funduslabs/build";
 import { defineConfig } from "@rsbuild/core";
 
 /**
- * The host `fundus_platform` (ADR G-0016 §5): the preset provides the shared
+ * The host `fundus_platform`: the preset provides the shared
  * singletons and registers no remotes; the host registers the products a
  * user may use at runtime. `pnpm dev` serves it on port 3100 and proxies
  * `/api/` to a running platform (`FUNDUS_PLATFORM_URL`, default
