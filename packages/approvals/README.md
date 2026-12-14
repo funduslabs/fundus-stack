@@ -1,7 +1,7 @@
 # @funduslabs/approvals
 
 Approval requests with configurable four-eyes decisions, as pure domain
-rules. The product stores requests in its own tables (ADR G-0011 §7: there is
+rules. The product stores requests in its own tables (there is
 no shared database package), owns the transaction and emits the
 `EventEnvelope`. Who may approve is the product's SpiceDB permission check,
 made before it calls this package.
@@ -88,5 +88,4 @@ await db.transaction(async (tx) => {
 ```
 
 Not part of this package yet: approval channels (Teams, Slack, ServiceNow)
-and blocking runtime approvals of tool calls (needs an extension point ADR,
-G-0011 §8.8).
+and blocking runtime approvals of tool calls (they need an extension point).
