@@ -1,11 +1,8 @@
 import { Switch as SwitchPrimitive } from "radix-ui";
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
+import { useFieldControl } from "../hooks/useFieldControl.ts";
+import type { ISwitchProps } from "../interfaces/ISwitchProps.ts";
 import { cn } from "../services/cn.ts";
-import { useFieldControl } from "./Field.tsx";
-
-export interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root> {
-  size?: "sm" | "md";
-}
 
 /** An on/off toggle for settings that apply immediately. */
 export function Switch({
@@ -17,7 +14,7 @@ export function Switch({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: SwitchProps): JSX.Element {
+}: ISwitchProps): JSX.Element {
   const { labelId: _labelId, ...control } = useFieldControl({
     id,
     required,

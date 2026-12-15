@@ -15,11 +15,11 @@ const meta: Meta<typeof Alert> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Tones: Story = {
+export const Tones: IStory = {
   render: () => (
     <div className="flex flex-col gap-3">
       <Alert tone="neutral" title="Read-only">
@@ -41,7 +41,7 @@ export const Tones: Story = {
   ),
 };
 
-export const WithActions: Story = {
+export const WithActions: IStory = {
   args: {
     tone: "warning",
     title: "3 tools changed their schema",
@@ -60,6 +60,6 @@ export const WithActions: Story = {
   },
 };
 
-export const TitleOnly: Story = {
+export const TitleOnly: IStory = {
   args: { tone: "success", title: "All changes saved", children: undefined },
 };

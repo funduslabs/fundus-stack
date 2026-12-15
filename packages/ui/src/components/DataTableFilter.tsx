@@ -1,6 +1,7 @@
 import { ListFilter, X } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IDataTableFilterProps } from "../interfaces/IDataTableFilterProps.ts";
 import { cn } from "../services/cn.ts";
 import { Button } from "./Button.tsx";
 import {
@@ -14,33 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "./DropdownMenu.tsx";
 
-export interface DataTableFilterOption {
-  value: string;
-  label: string;
-}
-
-/** One property the rows are filtered by, e.g. the status, with the values to pick from. */
-export interface DataTableFilterGroup {
-  id: string;
-  label: string;
-  options: readonly DataTableFilterOption[];
-  /** The picked values; none picked means this property does not filter. */
-  value: readonly string[];
-  onValueChange: (value: string[]) => void;
-}
-
-export interface DataTableFilterProps {
-  groups: readonly DataTableFilterGroup[];
-  className?: string;
-}
-
 /**
  * Filters for a `DataTableToolbar`: a menu with one checkable list per
  * property, and a removable chip for each property that filters. Several
  * values of one property match any of them. Presentational: the product
  * filters the rows.
  */
-export function DataTableFilter({ groups, className }: DataTableFilterProps): JSX.Element {
+export function DataTableFilter({ groups, className }: IDataTableFilterProps): JSX.Element {
   const t = useUiTranslation();
   const active = groups.filter((group) => group.value.length > 0);
   const count = active.reduce((sum, group) => sum + group.value.length, 0);
@@ -85,9 +66,9 @@ export function DataTableFilter({ groups, className }: DataTableFilterProps): JS
                   checked={group.value.includes(option.value)}
                   // Stays open, so several values can be picked in a row.
                   onSelect={(event) => event.preventDefault()}
-                  onCheckedChange={(checked) =>
+                  onCheckedChange={(isChecked) =>
                     group.onValueChange(
-                      checked
+                      isChecked
                         ? [...group.value, option.value]
                         : group.value.filter((value) => value !== option.value),
                     )

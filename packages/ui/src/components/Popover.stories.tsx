@@ -11,7 +11,7 @@ const meta: Meta<typeof Popover> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function FilterPopover({ defaultOpen = false }: { defaultOpen?: boolean }) {
   return (
@@ -51,6 +51,6 @@ function FilterPopover({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export const Default: Story = { render: () => <FilterPopover /> };
+export const Default: IStory = { render: () => <FilterPopover /> };
 
-export const Open: Story = { tags: ["!autodocs"], render: () => <FilterPopover defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <FilterPopover defaultOpen /> };

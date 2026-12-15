@@ -8,9 +8,9 @@ const meta: Meta = {
 };
 
 export default meta;
-type Story = StoryObj;
+type IStory = StoryObj;
 
-const faq = [
+const FAQ = [
   {
     value: "self-hosted",
     question: "Can we run it in our own data centre?",
@@ -26,12 +26,12 @@ const faq = [
     question: "Is every decision logged?",
     answer: "Every state change emits an event with tenant, actor and time, ready for your SIEM.",
   },
-];
+] as const;
 
-export const Single: Story = {
+export const Single: IStory = {
   render: () => (
     <Accordion type="single" collapsible defaultValue="sso">
-      {faq.map((item) => (
+      {FAQ.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionContent>{item.answer}</AccordionContent>
@@ -41,10 +41,10 @@ export const Single: Story = {
   ),
 };
 
-export const Multiple: Story = {
+export const Multiple: IStory = {
   render: () => (
     <Accordion type="multiple" defaultValue={["self-hosted", "audit"]}>
-      {faq.map((item) => (
+      {FAQ.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionContent>{item.answer}</AccordionContent>

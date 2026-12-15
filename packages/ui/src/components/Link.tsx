@@ -1,16 +1,10 @@
 import { Slot } from "radix-ui";
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
+import type { ILinkProps } from "../interfaces/ILinkProps.ts";
 import { cn } from "../services/cn.ts";
 
-export interface LinkProps extends ComponentProps<"a"> {
-  /** Style a router link (e.g. `<RouterLink>`) instead of rendering an `<a>`. */
-  asChild?: boolean;
-  /** `inline` links are underlined so they stand out within text. */
-  variant?: "default" | "inline" | "muted";
-}
-
 /** A text link. Wrap your router's link component with `asChild`. */
-export function Link({ asChild = false, variant = "default", className, ...props }: LinkProps): JSX.Element {
+export function Link({ asChild = false, variant = "default", className, ...props }: ILinkProps): JSX.Element {
   const Component = asChild ? Slot.Root : "a";
   return (
     <Component

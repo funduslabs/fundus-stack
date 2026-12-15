@@ -13,11 +13,11 @@ const meta: Meta<typeof Progress> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Tones: Story = {
+export const Tones: IStory = {
   render: () => (
     <div className="flex flex-col gap-4">
       <Progress value={30} aria-label="Data" />
@@ -29,4 +29,4 @@ export const Tones: Story = {
   ),
 };
 
-export const Indeterminate: Story = { args: { value: null } };
+export const Indeterminate: IStory = { args: { value: null } };

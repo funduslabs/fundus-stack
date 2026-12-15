@@ -26,7 +26,7 @@ import {
   EmptyState,
   Page,
   PageHeader,
-  type PageHeaderProps,
+  type IPageHeaderProps,
   Skeleton,
   toast,
 } from "@fundusstack/ui";
@@ -139,7 +139,7 @@ function WebhookOverview({
 }: {
   subscription: VersionedWebhookSubscription;
   breadcrumb: ReactNode;
-  back: NonNullable<PageHeaderProps["back"]>;
+  back: NonNullable<IPageHeaderProps["back"]>;
   rotateButton: RefObject<HTMLButtonElement | null>;
   /** Shows a new secret; held by the page so it outlives this view. */
   onSecret: (secret: string) => void;
@@ -221,7 +221,7 @@ function WebhookOverview({
   const actions = (
     <div className="flex flex-wrap gap-2">
       <Button
-        loading={setStatus.isPending}
+        isLoading={setStatus.isPending}
         disabled={refreshing}
         onClick={() => setStatus.mutate(active ? "disabled" : "active")}
       >

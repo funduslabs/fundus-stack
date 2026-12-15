@@ -1,13 +1,6 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import type { IEmptyStateProps } from "../interfaces/IEmptyStateProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title"> {
-  icon?: ReactNode;
-  title: ReactNode;
-  description?: ReactNode;
-  /** Usually one primary button that resolves the empty state. */
-  actions?: ReactNode;
-}
 
 /** What to show when there is nothing yet, or no results. */
 export function EmptyState({
@@ -17,7 +10,7 @@ export function EmptyState({
   actions,
   className,
   ...props
-}: EmptyStateProps): JSX.Element {
+}: IEmptyStateProps): JSX.Element {
   return (
     <div
       data-slot="empty-state"

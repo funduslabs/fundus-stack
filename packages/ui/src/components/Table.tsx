@@ -1,4 +1,5 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { ComponentProps, JSX } from "react";
+import type { ITableCellTextProps } from "../interfaces/ITableCellTextProps.ts";
 import { cn } from "../services/cn.ts";
 
 /**
@@ -110,28 +111,20 @@ export function TableCaption({ className, ...props }: ComponentProps<"caption">)
   );
 }
 
-export interface TableCellTextProps {
-  /** The main text, often a link to the row's page. */
-  title: ReactNode;
-  /** A quieter line below, e.g. an email address or a description. Left out when empty. */
-  description?: ReactNode;
-  /** Cuts both lines off with an ellipsis instead of wrapping them, e.g. for URLs. */
-  truncate?: boolean;
-  className?: string;
-}
-
 /** A cell's main text with a quieter line below, e.g. a name and its email address. */
 export function TableCellText({
   title,
   description,
-  truncate = false,
+  shouldTruncate = false,
   className,
-}: TableCellTextProps): JSX.Element {
+}: ITableCellTextProps): JSX.Element {
   return (
     <div data-slot="table-cell-text" className={cn("flex min-w-0 flex-col items-start", className)}>
-      <span className={cn("max-w-full leading-tight font-medium", truncate && "truncate")}>{title}</span>
+      <span className={cn("max-w-full leading-tight font-medium", shouldTruncate && "truncate")}>
+        {title}
+      </span>
       {description !== undefined && description !== null && description !== "" && (
-        <span className={cn("max-w-full text-sm leading-tight text-fg-muted", truncate && "truncate")}>
+        <span className={cn("max-w-full text-sm leading-tight text-fg-muted", shouldTruncate && "truncate")}>
           {description}
         </span>
       )}

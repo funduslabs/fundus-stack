@@ -114,7 +114,7 @@ function AssignAccessForm({ subject, kind, assigned, onOpenChange }: AssignAcces
         <Button type="button" onClick={() => onOpenChange(false)}>
           {i18n.t("orgAccess.cancel")}
         </Button>
-        <Button type="submit" variant="primary" loading={write.isPending} disabled={selected.size === 0}>
+        <Button type="submit" variant="primary" isLoading={write.isPending} disabled={selected.size === 0}>
           {i18n.t("orgAccess.grants.assign.submit")}
         </Button>
       </DialogFooter>

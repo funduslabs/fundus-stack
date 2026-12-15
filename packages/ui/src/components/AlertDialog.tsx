@@ -1,8 +1,9 @@
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
+import type { IAlertDialogActionProps } from "../interfaces/IAlertDialogActionProps.ts";
+import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
-import { buttonVariants } from "./Button.tsx";
-import { overlayClasses } from "./Dialog.tsx";
 
 export const AlertDialog: typeof AlertDialogPrimitive.Root = AlertDialogPrimitive.Root;
 export const AlertDialogTrigger: typeof AlertDialogPrimitive.Trigger = AlertDialogPrimitive.Trigger;
@@ -17,7 +18,7 @@ export function AlertDialogContent({
 }: ComponentProps<typeof AlertDialogPrimitive.Content>): JSX.Element {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Overlay className={overlayClasses} />
+      <AlertDialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
@@ -64,15 +65,11 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">
   );
 }
 
-export interface AlertDialogActionProps extends ComponentProps<typeof AlertDialogPrimitive.Action> {
-  variant?: "primary" | "danger";
-}
-
 export function AlertDialogAction({
   variant = "primary",
   className,
   ...props
-}: AlertDialogActionProps): JSX.Element {
+}: IAlertDialogActionProps): JSX.Element {
   return <AlertDialogPrimitive.Action className={cn(buttonVariants({ variant }), className)} {...props} />;
 }
 

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
+import { Code } from "../../../components/Code.tsx";
 import { CodeBlock } from "../../../components/CodeBlock.tsx";
 import { Kbd } from "../../../components/Kbd.tsx";
-import { Code } from "../../../components/Typography.tsx";
 import { SpecimenRow } from "./SpecimenRow.tsx";
 import { SpecimenSection } from "./SpecimenSection.tsx";
 
@@ -160,7 +160,7 @@ unless { context.approval.status == "approved" };`}
               Search <Kbd>⌘K</Kbd>
             </Button>
             <Badge tone="accent">Observe mode</Badge>
-            <Badge tone="warning" dot>
+            <Badge tone="warning" hasDot>
               Degraded
             </Badge>
           </div>

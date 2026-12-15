@@ -18,9 +18,9 @@ const meta: Meta<typeof Select> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <Field label="Retention">
       <Select defaultValue="90">
@@ -40,7 +40,7 @@ export const Default: Story = {
   ),
 };
 
-export const Placeholder: Story = {
+export const Placeholder: IStory = {
   render: () => (
     <Field label="Identity provider" description="Members of this tenant sign in here.">
       <Select>
@@ -66,7 +66,7 @@ export const Placeholder: Story = {
   ),
 };
 
-export const Invalid: Story = {
+export const Invalid: IStory = {
   render: () => (
     <Field label="Region" error="Choose where data is stored.">
       <Select>
@@ -82,7 +82,7 @@ export const Invalid: Story = {
   ),
 };
 
-export const Small: Story = {
+export const Small: IStory = {
   render: () => (
     <Select defaultValue="all">
       <SelectTrigger size="sm" aria-label="Status" className="w-36">

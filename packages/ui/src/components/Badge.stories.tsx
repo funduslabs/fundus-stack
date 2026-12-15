@@ -5,7 +5,7 @@ import { Badge } from "./Badge.tsx";
 const meta: Meta<typeof Badge> = {
   title: "Components/Badge",
   component: Badge,
-  args: { children: "Active", tone: "success", dot: true },
+  args: { children: "Active", tone: "success", hasDot: true },
   argTypes: {
     tone: {
       control: "select",
@@ -15,11 +15,11 @@ const meta: Meta<typeof Badge> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Tones: Story = {
+export const Tones: IStory = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="neutral">Draft</Badge>
@@ -33,19 +33,19 @@ export const Tones: Story = {
   ),
 };
 
-export const StatusDots: Story = {
+export const StatusDots: IStory = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge tone="success" dot>
+      <Badge tone="success" hasDot>
         Healthy
       </Badge>
-      <Badge tone="warning" dot>
+      <Badge tone="warning" hasDot>
         Degraded
       </Badge>
-      <Badge tone="danger" dot>
+      <Badge tone="danger" hasDot>
         Offline
       </Badge>
-      <Badge tone="neutral" dot>
+      <Badge tone="neutral" hasDot>
         Unknown
       </Badge>
     </div>
@@ -53,29 +53,29 @@ export const StatusDots: Story = {
 };
 
 /** `animated`: active and invited ping, pending ticks, failed shakes. Off by default. */
-export const AnimatedDots: Story = {
+export const AnimatedDots: IStory = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge tone="success" dot animated>
+      <Badge tone="success" hasDot isAnimated>
         Active
       </Badge>
-      <Badge tone="info" dot animated>
+      <Badge tone="info" hasDot isAnimated>
         Invited
       </Badge>
-      <Badge tone="warning" dot animated>
+      <Badge tone="warning" hasDot isAnimated>
         Pending
       </Badge>
-      <Badge tone="danger" dot animated>
+      <Badge tone="danger" hasDot isAnimated>
         Failed
       </Badge>
-      <Badge tone="neutral" dot animated>
+      <Badge tone="neutral" hasDot isAnimated>
         Deactivated
       </Badge>
     </div>
   ),
 };
 
-export const WithIcon: Story = {
+export const WithIcon: IStory = {
   render: () => (
     <Badge tone="accent">
       <ShieldCheck /> SSO enforced

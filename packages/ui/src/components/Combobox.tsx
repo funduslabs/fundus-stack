@@ -1,41 +1,13 @@
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { type JSX, type ReactNode, useState } from "react";
-import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../services/cn.ts";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
-import { useFieldControl } from "./Field.tsx";
-import { fieldBoxVariants } from "./Input.tsx";
+import { type JSX, useState } from "react";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
-
-export interface ComboboxOption {
-  value: string;
-  label: string;
-  /** Extra words that should match the search, e.g. an email for a person. */
-  keywords?: readonly string[];
-  description?: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-}
-
-export interface ComboboxProps {
-  options: readonly ComboboxOption[];
-  value: string | null;
-  onValueChange: (value: string | null) => void;
-  /** Shown while nothing is selected; "Select…" in the page's language by default. */
-  placeholder?: string;
-  /** "Search…" in the page's language by default. */
-  searchPlaceholder?: string;
-  /** Shown when nothing matches the search; "No results" in the page's language by default. */
-  emptyText?: string;
-  /** Selecting the current option again clears the value. */
-  clearable?: boolean;
-  disabled?: boolean;
-  size?: "sm" | "md" | "lg";
-  id?: string;
-  "aria-label"?: string;
-  className?: string;
-}
+import { useFieldControl } from "../hooks/useFieldControl.ts";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IComboboxProps } from "../interfaces/IComboboxProps.ts";
+import { cn } from "../services/cn.ts";
+import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 
 /** A select with search, for long lists (users, groups, resources). */
 export function Combobox({
@@ -45,26 +17,26 @@ export function Combobox({
   placeholder,
   searchPlaceholder,
   emptyText,
-  clearable = false,
+  isClearable = false,
   disabled,
   size,
   id,
   "aria-label": ariaLabel,
   className,
-}: ComboboxProps): JSX.Element {
+}: IComboboxProps): JSX.Element {
   const t = useUiTranslation();
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const { labelId, required: _required, ...control } = useFieldControl({ id, disabled });
   const selected = options.find((option) => option.value === value);
 
   return (
-    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+    <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
         type="button"
         // Select-only combobox (ARIA APG pattern); Radix sets aria-controls at runtime.
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props
         role="combobox"
-        aria-expanded={open}
+        aria-expanded={isOpen}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : labelId}
         data-slot="combobox-trigger"
@@ -105,7 +77,7 @@ export function Combobox({
                     keywords={[option.label, ...(option.keywords ?? [])]}
                     disabled={option.disabled ?? false}
                     onSelect={() => {
-                      onValueChange(clearable && option.value === value ? null : option.value);
+                      onValueChange(isClearable && option.value === value ? null : option.value);
                       setOpen(false);
                     }}
                     className="h-auto min-h-9 py-2"

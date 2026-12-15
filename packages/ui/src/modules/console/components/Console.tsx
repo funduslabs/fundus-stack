@@ -111,14 +111,14 @@ function ConsoleSidebar({ page, navigate }: { page: ConsolePage; navigate: Navig
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarItem icon={<Inbox />} count={3} {...item("overview")} active={false}>
+          <SidebarItem icon={<Inbox />} count={3} {...item("overview")} isActive={false}>
             {t("console.console.approvals")}
           </SidebarItem>
           <SidebarItem icon={<LayoutDashboard />} {...item("overview")}>
             {t("console.console.overview")}
           </SidebarItem>
         </SidebarGroup>
-        <SidebarGroup label={t("console.console.gateway")} collapsible>
+        <SidebarGroup label={t("console.console.gateway")} isCollapsible>
           <SidebarItem icon={<Server />} count={servers.length} {...item("servers")}>
             {t("console.console.servers")}
           </SidebarItem>
@@ -130,9 +130,9 @@ function ConsoleSidebar({ page, navigate }: { page: ConsolePage; navigate: Navig
             {t("console.console.auditLog")}
           </SidebarItem>
         </SidebarGroup>
-        <SidebarGroup label={t("console.console.access")} collapsible>
+        <SidebarGroup label={t("console.console.access")} isCollapsible>
           <SidebarItem icon={<Users />}>{t("console.console.members")}</SidebarItem>
-          <SidebarItem icon={<KeyRound />} {...item("settings")} active={false}>
+          <SidebarItem icon={<KeyRound />} {...item("settings")} isActive={false}>
             {t("console.console.apiKeys")}
           </SidebarItem>
           <SidebarItem icon={<Settings />} {...item("settings")}>
@@ -238,7 +238,7 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
                 }}
               >
                 <Server /> {candidate.name}
-                <Badge tone={statusTone[candidate.status]} dot className="ml-auto">
+                <Badge tone={statusTone[candidate.status]} hasDot className="ml-auto">
                   {statusLabel[candidate.status]}
                 </Badge>
               </CommandItem>

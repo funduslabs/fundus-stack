@@ -1,11 +1,7 @@
 import { Separator as SeparatorPrimitive } from "radix-ui";
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import type { ISeparatorProps } from "../interfaces/ISeparatorProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface SeparatorProps extends ComponentProps<typeof SeparatorPrimitive.Root> {
-  /** Optional text in the middle of a horizontal separator, e.g. "or". */
-  label?: ReactNode;
-}
 
 /** A thin dividing line. Decorative by default. */
 export function Separator({
@@ -14,7 +10,7 @@ export function Separator({
   label,
   className,
   ...props
-}: SeparatorProps): JSX.Element {
+}: ISeparatorProps): JSX.Element {
   if (label && orientation === "horizontal") {
     return (
       <div data-slot="separator" className={cn("flex items-center gap-3", className)}>

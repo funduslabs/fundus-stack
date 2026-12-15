@@ -1,9 +1,12 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
+import { SHEET_SIDES } from "../constants/SHEET_SIDES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { ISheetContentProps } from "../interfaces/ISheetContentProps.ts";
 import { cn } from "../services/cn.ts";
-import { DialogDescription, DialogTitle, overlayClasses } from "./Dialog.tsx";
+import { DialogDescription, DialogTitle } from "./Dialog.tsx";
 import { IconButton } from "./IconButton.tsx";
 
 export const Sheet: typeof DialogPrimitive.Root = DialogPrimitive.Root;
@@ -12,46 +15,30 @@ export const SheetClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
 export const SheetTitle: typeof DialogTitle = DialogTitle;
 export const SheetDescription: typeof DialogDescription = DialogDescription;
 
-const sides = {
-  right:
-    "inset-y-0 right-0 h-full w-[min(100%_-_3rem,var(--sheet-size,26rem))] border-l data-[state=open]:animate-sheet-in-right data-[state=closed]:animate-sheet-out-right",
-  left: "inset-y-0 left-0 h-full w-[min(100%_-_3rem,var(--sheet-size,26rem))] border-r data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left",
-  top: "inset-x-0 top-0 max-h-[85dvh] border-b data-[state=open]:animate-sheet-in-top data-[state=closed]:animate-sheet-out-top",
-  bottom:
-    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t data-[state=open]:animate-sheet-in-bottom data-[state=closed]:animate-sheet-out-bottom",
-} as const;
-
-export interface SheetContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
-  side?: keyof typeof sides;
-  /** Accessible name of the close button; "Close" in the page's language by default. */
-  closeLabel?: string;
-  hideClose?: boolean;
-}
-
 /** A panel sliding in from an edge: detail views, filters, mobile navigation. */
 export function SheetContent({
   side = "right",
   closeLabel,
-  hideClose = false,
+  isCloseHidden = false,
   className,
   children,
   ...props
-}: SheetContentProps): JSX.Element {
+}: ISheetContentProps): JSX.Element {
   const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={overlayClasses} />
+      <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
           "fixed z-50 flex flex-col border-border bg-surface text-fg shadow-dialog outline-none",
-          sides[side],
+          SHEET_SIDES[side],
           className,
         )}
         {...props}
       >
         {children}
-        {!hideClose && (
+        {!isCloseHidden && (
           <DialogPrimitive.Close asChild>
             <IconButton
               label={closeLabel ?? t("sheet.close")}

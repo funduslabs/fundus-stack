@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommandMenu, type CommandMenuGroup } from "./CommandMenu.tsx";
+import type { ICommandMenuGroup } from "../interfaces/ICommandMenuGroup.ts";
+import { CommandMenu } from "./CommandMenu.tsx";
 import {
   commandMenuShortcutKeys,
   CommandMenuTrigger,
@@ -14,7 +15,7 @@ const selected = () => screen.getByRole("option", { selected: true }).textConten
 
 const options = () => screen.queryAllByRole("option").map((option) => option.textContent);
 
-function groups(onSelect = vi.fn<() => void>()): CommandMenuGroup[] {
+function groups(onSelect = vi.fn<() => void>()): ICommandMenuGroup[] {
   return [
     {
       id: "actions",
@@ -33,17 +34,17 @@ function groups(onSelect = vi.fn<() => void>()): CommandMenuGroup[] {
 }
 
 /** A menu that owns its open state, as an app would. */
-function Menu(props: { groups: CommandMenuGroup[]; loading?: boolean; initiallyOpen?: boolean }) {
-  const [open, setOpen] = useState(props.initiallyOpen ?? true);
-  useCommandMenuShortcut(() => setOpen((current) => !current));
+function Menu(props: { groups: ICommandMenuGroup[]; loading?: boolean; initiallyOpen?: boolean }) {
+  const [isOpen, setOpen] = useState(props.initiallyOpen ?? true);
+  useCommandMenuShortcut(() => setOpen((isCurrent) => !isCurrent));
   return (
     <>
       <CommandMenuTrigger label="Search" onClick={() => setOpen(true)} />
       <CommandMenu
-        open={open}
+        open={isOpen}
         onOpenChange={setOpen}
         groups={props.groups}
-        loading={props.loading ?? false}
+        isLoading={props.loading ?? false}
       />
     </>
   );
@@ -77,7 +78,7 @@ describe("CommandMenu", () => {
   });
 
   it("shows items of groups that do not filter as they are", () => {
-    const found: CommandMenuGroup = {
+    const found: ICommandMenuGroup = {
       id: "users",
       heading: "Users",
       shouldFilter: false,

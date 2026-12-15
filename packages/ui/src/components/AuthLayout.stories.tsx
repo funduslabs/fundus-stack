@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { AuthLayout } from "./AuthLayout.tsx";
 import { Button } from "./Button.tsx";
 import { Field } from "./Field.tsx";
 import { Input } from "./Input.tsx";
 import { Link } from "./Link.tsx";
-import { AuthLayout } from "./AuthLayout.tsx";
 
 const meta: Meta<typeof AuthLayout> = {
   title: "Layouts/AuthLayout",
@@ -31,6 +31,6 @@ const meta: Meta<typeof AuthLayout> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};

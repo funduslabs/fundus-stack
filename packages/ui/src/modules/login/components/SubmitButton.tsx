@@ -16,7 +16,7 @@ export function SubmitButton({ isDisabled, isPending, children }: ISubmitButtonP
       size="lg"
       className="mt-1 w-full"
       disabled={isDisabled}
-      loading={isPending}
+      isLoading={isPending}
     >
       {children}
     </Button>

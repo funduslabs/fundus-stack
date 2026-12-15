@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import type { IComboboxOption } from "../interfaces/IComboboxOption.ts";
 import { Avatar } from "./Avatar.tsx";
-import { Combobox, type ComboboxOption } from "./Combobox.tsx";
+import { Combobox } from "./Combobox.tsx";
 import { Field } from "./Field.tsx";
 
-const people: ComboboxOption[] = [
+const people: IComboboxOption[] = [
   { name: "Ada Lovelace", email: "ada@example.com" },
   { name: "Alan Turing", email: "alan@example.com" },
   { name: "Grace Hopper", email: "grace@example.com" },
@@ -27,9 +28,9 @@ const meta: Meta<typeof Combobox> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: function DefaultStory(args) {
     const [value, setValue] = useState<string | null>("grace@example.com");
     return (
@@ -40,7 +41,7 @@ export const Default: Story = {
   },
 };
 
-export const Empty: Story = {
+export const Empty: IStory = {
   render: function EmptyStory(args) {
     const [value, setValue] = useState<string | null>(null);
     return (
@@ -48,7 +49,7 @@ export const Empty: Story = {
         {...args}
         aria-label="Owner"
         placeholder="Assign an owner"
-        clearable
+        isClearable
         value={value}
         onValueChange={setValue}
       />

@@ -1,42 +1,23 @@
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import { createContext, type JSX, type ReactNode, useContext } from "react";
+import { type JSX, useContext } from "react";
+import type { ITooltipProps } from "../interfaces/ITooltipProps.ts";
+import type { ITooltipProviderProps } from "../interfaces/ITooltipProviderProps.ts";
+import { TooltipProviderContext } from "../providers/TooltipProviderContext.ts";
 import { cn } from "../services/cn.ts";
 import { KbdShortcut } from "./Kbd.tsx";
-
-const ProviderContext = createContext(false);
-
-export interface TooltipProviderProps {
-  children: ReactNode;
-  /** Hover delay before the first tooltip opens, in ms. */
-  delayDuration?: number;
-}
 
 /**
  * Place once near the root of the app so moving between tooltips is instant.
  * Tooltips also work without it.
  */
-export function TooltipProvider({ children, delayDuration = 400 }: TooltipProviderProps): JSX.Element {
+export function TooltipProvider({ children, delayDuration = 400 }: ITooltipProviderProps): JSX.Element {
   return (
-    <ProviderContext.Provider value={true}>
+    <TooltipProviderContext.Provider value={true}>
       <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={300}>
         {children}
       </TooltipPrimitive.Provider>
-    </ProviderContext.Provider>
+    </TooltipProviderContext.Provider>
   );
-}
-
-export interface TooltipProps {
-  /** The element that shows the tooltip on hover and keyboard focus. Must be focusable. */
-  children: ReactNode;
-  content: ReactNode;
-  /** Keyboard shortcut shown next to the content, e.g. `["⌘", "K"]`. */
-  shortcut?: readonly string[];
-  side?: "top" | "right" | "bottom" | "left";
-  align?: "start" | "center" | "end";
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  className?: string;
 }
 
 /**
@@ -51,8 +32,8 @@ export function Tooltip({
   align = "center",
   className,
   ...rootProps
-}: TooltipProps): JSX.Element {
-  const hasProvider = useContext(ProviderContext);
+}: ITooltipProps): JSX.Element {
+  const hasProvider = useContext(TooltipProviderContext);
   const tooltip = (
     <TooltipPrimitive.Root {...rootProps}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>

@@ -12,8 +12,9 @@ import {
   DialogTrigger,
 } from "./Dialog.tsx";
 import { Field } from "./Field.tsx";
-import { Input, Textarea } from "./Input.tsx";
+import { Input } from "./Input.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select.tsx";
+import { Textarea } from "./Textarea.tsx";
 
 const meta: Meta<typeof Dialog> = {
   title: "Overlays/Dialog",
@@ -21,7 +22,7 @@ const meta: Meta<typeof Dialog> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function NewServerDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
   return (
@@ -70,14 +71,14 @@ function NewServerDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export const Default: Story = { render: () => <NewServerDialog /> };
+export const Default: IStory = { render: () => <NewServerDialog /> };
 
-export const Open: Story = { tags: ["!autodocs"], render: () => <NewServerDialog defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <NewServerDialog defaultOpen /> };
 
 /** The close button's name follows the language of the page. */
-export const OpenInGerman: Story = { ...Open, globals: { language: "de" } };
+export const OpenInGerman: IStory = { ...Open, globals: { language: "de" } };
 
-export const Small: Story = {
+export const Small: IStory = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
@@ -88,7 +89,7 @@ export const Small: Story = {
           <DialogTitle>Rename policy</DialogTitle>
         </DialogHeader>
         <DialogBody>
-          <Field label="Name" hideLabel>
+          <Field label="Name" isLabelHidden>
             <Input defaultValue="Block write tools on weekends" />
           </Field>
         </DialogBody>

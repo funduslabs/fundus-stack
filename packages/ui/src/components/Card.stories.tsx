@@ -13,9 +13,9 @@ const meta: Meta<typeof Card> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: (args) => (
     <Card {...args}>
       <CardHeader
@@ -25,7 +25,7 @@ export const Default: Story = {
       />
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <Badge tone="success" dot>
+          <Badge tone="success" hasDot>
             Healthy
           </Badge>
           <Badge>24 tools</Badge>
@@ -48,7 +48,7 @@ export const Default: Story = {
   ),
 };
 
-export const Variants: Story = {
+export const Variants: IStory = {
   render: () => (
     <div className="flex flex-col gap-3">
       {(["raised", "outline", "sunken"] as const).map((variant) => (
@@ -61,7 +61,7 @@ export const Variants: Story = {
   ),
 };
 
-export const Stats: Story = {
+export const Stats: IStory = {
   decorators: [(Story) => <div className="w-[40rem]">{Story()}</div>],
   render: () => (
     <div className="grid grid-cols-3 gap-3">
@@ -84,7 +84,7 @@ export const Stats: Story = {
   ),
 };
 
-export const Notched: Story = {
+export const Notched: IStory = {
   decorators: [(Story) => <div className="w-[44rem]">{Story()}</div>],
   render: () => (
     <div className="grid grid-cols-2 gap-3">
@@ -95,7 +95,7 @@ export const Notched: Story = {
         },
         { title: "Audit trail", description: "Each call leaves a record that compliance can read back." },
       ].map((feature) => (
-        <Card key={feature.title} variant="outline" notched>
+        <Card key={feature.title} variant="outline" isNotched>
           <CardHeader title={feature.title} description={feature.description} />
           <CardContent>
             <div className="h-32" />
@@ -107,9 +107,9 @@ export const Notched: Story = {
 };
 
 /** A tinted footer carries a notice about the whole card, edge to edge like a dialog footer. */
-export const WarningFooter: Story = {
+export const WarningFooter: IStory = {
   render: () => (
-    <Card notched>
+    <Card isNotched>
       <CardHeader title="Legacy" description="A product whose version this platform does not support." />
       <CardContent>
         <div className="h-16" />

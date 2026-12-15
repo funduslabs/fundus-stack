@@ -8,13 +8,13 @@ const meta: Meta<typeof Separator> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {};
+export const Horizontal: IStory = {};
 
-export const WithLabel: Story = { args: { label: "or" } };
+export const WithLabel: IStory = { args: { label: "or" } };
 
-export const Vertical: Story = {
+export const Vertical: IStory = {
   render: () => (
     <div className="flex h-5 items-center gap-3 text-base text-fg-muted">
       <span>Policies</span>

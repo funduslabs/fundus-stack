@@ -9,12 +9,12 @@ const meta: Meta<typeof Link> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-export const Muted: Story = { args: { variant: "muted" } };
+export const Default: IStory = {};
+export const Muted: IStory = { args: { variant: "muted" } };
 
-export const Inline: Story = {
+export const Inline: IStory = {
   render: () => (
     <p className="max-w-sm text-base text-fg">
       Requests are logged for 90 days. See{" "}

@@ -63,16 +63,16 @@ Missing faces fall back to Inter and then the system font.
 
 ## Components
 
-| Area         | Exports                                                                                                                                                                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `navigationIcons` that manifests name) |
-| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                                                                                                               |
-| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`                                                                                                                 |
-| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                            |
-| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                 |
-| Layouts      | `AppShell`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                         |
-| Screens      | `LoginScreen`                                                                                                                                                                                                                                                                              |
-| Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                               |
+| Area         | Exports                                                                                                                                                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `NAVIGATION_ICONS` that manifests name, checked by `isNavigationIconName`) |
+| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                                                                                                                                                   |
+| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`                                                                                                                                                     |
+| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                                                                |
+| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
+| Layouts      | `AppShell`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                                             |
+| Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
+| Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
 
 Compound components export their parts:
 
@@ -96,18 +96,23 @@ Compound components export their parts:
 | `Tabs`             | `TabsList`, `TabsTrigger`, `TabsContent`                                                                                                                                                                                                                                                  |
 | `ToggleGroup`      | `ToggleGroupItem`                                                                                                                                                                                                                                                                         |
 
-Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
-…). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
-`SortDirection`, `DescriptionListItem`, `TimelineItem`, `ILoginStep`, `ILoginAction`,
-`IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
+Every interface and type is named `I<Name>` (policy 07 § 7.6): components with props of their own export
+them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
+`IDataTableColumn`, `IDataTableSort`, `ISortDirection`, `IDescriptionListItem`, `ITimelineItem`, `ILoginStep`, `ILoginAction`,
+`IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `ICommandMenuGroup`, `ICommandMenuItem` and
 `IUiTranslationProviderProps`.
 
 A control that shows more text than its label, such as the keys of a
 shortcut, keeps that text out of its visible label (WCAG 2.5.3, Label in
-Name): `KbdShortcut` with `decorative` draws its keys as generated content
+Name): `KbdShortcut` with `isDecorative` draws its keys as generated content
 and hides them from assistive technology, and `Avatar` draws its initials
 the same way, like a picture. `CommandMenuTrigger` names its button by
 `label` alone and states the shortcut in `aria-keyshortcuts`.
+
+Boolean props of the kit's own start with `is`, `has` or `should` (`isLoading`, `hasDot`, `isCloseHidden`,
+`isLabelHidden`, `isCaptionShown`, `isSortable`, `isCollapsible`, `isActive`, `shouldTruncate`, …); props
+that keep the name of the HTML attribute or Radix prop they pass on stay as they are (`disabled`,
+`required`, `open`, `defaultOpen`, `asChild`).
 
 `CommandMenu` is the command palette of a console, opened by
 `CommandMenuTrigger` and by ⌘K or Ctrl+K (`useCommandMenuShortcut`). It
@@ -116,7 +121,7 @@ description, icon (a name of the icon set), keywords and shortcut, and an
 `onSelect` that runs once the menu has closed and given focus back. It
 filters by the search itself (each word typed starts a word of the label
 or description, or is a keyword in full); a group with `shouldFilter: false` holds
-results the app already searched for, e.g. on a server, with `loading`
+results the app already searched for, e.g. on a server, with `isLoading`
 while they are on their way:
 
 ```tsx
@@ -130,7 +135,7 @@ useCommandMenuShortcut(() => setOpen((current) => !current));
   onOpenChange={setOpen}
   search={search}
   onSearchChange={setSearch}
-  loading={users.isFetching}
+  isLoading={users.isFetching}
   groups={[
     { id: "pages", heading: t("goTo"), items: pages },
     { id: "users", heading: t("users"), shouldFilter: false, items: foundUsers },
@@ -196,7 +201,7 @@ building product UI:
 | Key      | `bg-control` + `border`; `bg-primary` for the main action   | Buttons, toggles, active items      |
 
 Cards that introduce a feature, a product or an option cut their top-right
-corner: `notch` utility or `<Card notched>`. Drawings beside them are hairline
+corner: `notch` utility or `<Card isNotched>`. Drawings beside them are hairline
 axonometric outlines with one part in the `data` green.
 
 Only floating panels (menus, popovers, dialogs) cast a shadow. Details:

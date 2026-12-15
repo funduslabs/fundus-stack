@@ -1,13 +1,15 @@
-import { useConsoleText } from "../hooks/useConsoleText.ts";
 import { Check, Pencil, RotateCw, ShieldAlert, TriangleAlert } from "lucide-react";
+import type { JSX } from "react/jsx-runtime";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Card, CardContent, CardHeader } from "../../../components/Card.tsx";
+import { Code } from "../../../components/Code.tsx";
 import { CodeBlock } from "../../../components/CodeBlock.tsx";
 import { CopyButton } from "../../../components/CopyButton.tsx";
 import { DescriptionList } from "../../../components/DescriptionList.tsx";
 import { Field } from "../../../components/Field.tsx";
 import { Input } from "../../../components/Input.tsx";
+import { Page, PageHeader } from "../../../components/Page.tsx";
 import { Progress } from "../../../components/Progress.tsx";
 import {
   Select,
@@ -29,10 +31,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/Tabs.tsx";
 import { Timeline } from "../../../components/Timeline.tsx";
 import { toast } from "../../../services/toast.ts";
-import { Code } from "../../../components/Typography.tsx";
-import { Page, PageHeader } from "../../../components/Page.tsx";
 import { type McpServer, statusLabel, statusTone, tools } from "../constants/data.ts";
-import type { JSX } from "react/jsx-runtime";
+import { useConsoleText } from "../hooks/useConsoleText.ts";
 
 export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element {
   const t = useConsoleText();
@@ -55,7 +55,7 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
         title={
           <span className="flex flex-wrap items-center gap-3">
             {server.name}
-            <Badge tone={statusTone[server.status]} dot>
+            <Badge tone={statusTone[server.status]} hasDot>
               {statusLabel[server.status]}
             </Badge>
           </span>

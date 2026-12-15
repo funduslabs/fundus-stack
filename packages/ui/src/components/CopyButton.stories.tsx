@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Code } from "./Code.tsx";
 import { CopyButton } from "./CopyButton.tsx";
-import { Code } from "./Typography.tsx";
 
 const meta: Meta<typeof CopyButton> = {
   title: "Components/CopyButton",
@@ -9,9 +9,9 @@ const meta: Meta<typeof CopyButton> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: (args) => (
     <div className="flex items-center gap-1">
       <Code>{args.value}</Code>

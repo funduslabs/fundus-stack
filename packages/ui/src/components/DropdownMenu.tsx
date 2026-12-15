@@ -1,13 +1,14 @@
 import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
 import { type ComponentProps, type JSX, useRef } from "react";
-import { cn } from "../services/cn.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_DANGER_ITEM_CLASSES } from "../constants/MENU_DANGER_ITEM_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
 import { MENU_LABEL_CLASSES } from "../constants/MENU_LABEL_CLASSES.ts";
 import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
 import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
+import type { IDropdownMenuItemProps } from "../interfaces/IDropdownMenuItemProps.ts";
+import { cn } from "../services/cn.ts";
 
 export const DropdownMenu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
 export const DropdownMenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
@@ -65,19 +66,13 @@ export function DropdownMenuContent({
   );
 }
 
-export interface DropdownMenuItemProps extends ComponentProps<typeof MenuPrimitive.Item> {
-  variant?: "default" | "danger";
-  /** Keyboard shortcut shown on the right. Display only; bind the key yourself. */
-  shortcut?: string;
-}
-
 export function DropdownMenuItem({
   variant = "default",
   shortcut,
   className,
   children,
   ...props
-}: DropdownMenuItemProps): JSX.Element {
+}: IDropdownMenuItemProps): JSX.Element {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"

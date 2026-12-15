@@ -10,8 +10,8 @@ import {
   DataTable,
   DataTableFilter,
   DataTableToolbar,
-  type DataTableColumn,
-  type DataTableSort,
+  type IDataTableColumn,
+  type IDataTableSort,
   EmptyState,
   Input,
   Page,
@@ -46,7 +46,7 @@ export function UsersPage() {
   const canManage = session.permissions.includes("platform.manage_users");
   const [query, setQuery] = useState("");
   const [statuses, setStatuses] = useState<string[]>([]);
-  const [sort, setSort] = useState<DataTableSort | null>({ columnId: "displayName", direction: "asc" });
+  const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "displayName", direction: "asc" });
   const navigate = useNavigate();
   const search = useDeferredValue(query.trim());
   const users = useUsers({
@@ -58,11 +58,11 @@ export function UsersPage() {
   });
   const rows = users.data?.pages.flatMap((page) => page.items) ?? [];
 
-  const columns: DataTableColumn<User>[] = [
+  const columns: IDataTableColumn<User>[] = [
     {
       id: "displayName",
       header: i18n.t("users.name"),
-      sortable: true,
+      isSortable: true,
       cell: (user) => (
         <TableCellText
           title={
@@ -78,7 +78,7 @@ export function UsersPage() {
       id: "status",
       header: i18n.t("users.status"),
       cell: (user) => (
-        <Badge tone={userStatusTone(user.status)} dot>
+        <Badge tone={userStatusTone(user.status)} hasDot>
           {i18n.t(`users.statuses.${user.status ?? "active"}`)}
         </Badge>
       ),
@@ -91,7 +91,7 @@ export function UsersPage() {
     {
       id: "lastSignInAt",
       header: i18n.t("users.lastSignIn"),
-      sortable: true,
+      isSortable: true,
       align: "end",
       cell: (user) => (
         <span className="text-fg-muted">{formatDateTime(i18n.language, user.lastSignInAt)}</span>
@@ -155,7 +155,7 @@ export function UsersPage() {
             getRowLabel={(user) => user.displayName ?? user.id}
             sort={sort}
             onSortChange={(next) => setSort(next !== null && !SORTABLE.has(next.columnId) ? sort : next)}
-            loading={users.isPending}
+            isLoading={users.isPending}
             emptyState={
               <EmptyState
                 icon={<Users />}

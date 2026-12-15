@@ -11,12 +11,12 @@ const meta: Meta<typeof CommandMenuTrigger> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 /** The keys of the platform: ⌘K on Apple devices, Ctrl+K elsewhere. */
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const WithOtherKeys: Story = { args: { shortcut: ["/"] } };
+export const WithOtherKeys: IStory = { args: { shortcut: ["/"] } };
 
 /** Reports the page an item goes to. */
 const go = (page: string) => () => action("select")(page);
@@ -46,4 +46,4 @@ function Palette({ label }: { label: string }) {
 }
 
 /** Opens the menu on click and on ⌘K or Ctrl+K anywhere on the page. */
-export const WithMenu: Story = { render: ({ label }) => <Palette label={label} /> };
+export const WithMenu: IStory = { render: ({ label }) => <Palette label={label} /> };

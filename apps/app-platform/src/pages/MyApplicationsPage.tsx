@@ -14,7 +14,7 @@ import {
   Badge,
   Button,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   EmptyState,
   Page,
   PageHeader,
@@ -85,7 +85,7 @@ export function MyApplicationsPage() {
   const dateOf = (timestamp: string | null) =>
     timestamp === null ? i18n.t("myApplications.never") : dates.format(new Date(timestamp));
 
-  const columns: DataTableColumn<AuthorizedApplication>[] = [
+  const columns: IDataTableColumn<AuthorizedApplication>[] = [
     {
       id: "name",
       header: i18n.t("myApplications.application"),
@@ -156,7 +156,7 @@ export function MyApplicationsPage() {
           rows={rows}
           getRowId={(application) => application.id}
           getRowLabel={(application) => application.attributes.name}
-          loading={applications.isPending}
+          isLoading={applications.isPending}
           emptyState={
             <EmptyState
               icon={<AppWindow />}
@@ -168,7 +168,10 @@ export function MyApplicationsPage() {
       )}
       {applications.hasNextPage && (
         <div className="mt-4 flex justify-center">
-          <Button loading={applications.isFetchingNextPage} onClick={() => void applications.fetchNextPage()}>
+          <Button
+            isLoading={applications.isFetchingNextPage}
+            onClick={() => void applications.fetchNextPage()}
+          >
             {i18n.t("myApplications.more")}
           </Button>
         </div>
@@ -193,7 +196,7 @@ function RevokeButton({
       <AlertDialogTrigger asChild>
         <Button
           size="sm"
-          loading={pending}
+          isLoading={pending}
           aria-label={i18n.t("myApplications.revokeOne", { application: name })}
         >
           {i18n.t("myApplications.revoke")}

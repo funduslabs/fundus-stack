@@ -201,7 +201,7 @@ export function CreateWebhookDialog({
             <Button type="button" variant="secondary" disabled={pending} onClick={() => close(false)}>
               {i18n.t("webhooks.form.cancel")}
             </Button>
-            <Button type="submit" variant="primary" loading={pending}>
+            <Button type="submit" variant="primary" isLoading={pending}>
               {i18n.t("webhooks.form.submit")}
             </Button>
           </DialogFooter>

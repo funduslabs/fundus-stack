@@ -11,11 +11,11 @@ const meta: Meta<typeof Slider> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const InField: Story = {
+export const InField: IStory = {
   render: function InFieldStory() {
     const [value, setValue] = useState([60]);
     return (
@@ -26,8 +26,8 @@ export const InField: Story = {
   },
 };
 
-export const Range: Story = {
+export const Range: IStory = {
   args: { defaultValue: [20, 80], thumbLabels: ["Minimum", "Maximum"] },
 };
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled: IStory = { args: { disabled: true } };

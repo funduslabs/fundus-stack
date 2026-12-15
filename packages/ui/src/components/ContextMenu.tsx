@@ -1,13 +1,14 @@
 import { Check, ChevronRight } from "lucide-react";
 import { ContextMenu as MenuPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../services/cn.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_DANGER_ITEM_CLASSES } from "../constants/MENU_DANGER_ITEM_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
 import { MENU_LABEL_CLASSES } from "../constants/MENU_LABEL_CLASSES.ts";
 import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
 import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
+import type { IContextMenuItemProps } from "../interfaces/IContextMenuItemProps.ts";
+import { cn } from "../services/cn.ts";
 
 export const ContextMenu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
 export const ContextMenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
@@ -36,18 +37,13 @@ export function ContextMenuContent({
   );
 }
 
-export interface ContextMenuItemProps extends ComponentProps<typeof MenuPrimitive.Item> {
-  variant?: "default" | "danger";
-  shortcut?: string;
-}
-
 export function ContextMenuItem({
   variant = "default",
   shortcut,
   className,
   children,
   ...props
-}: ContextMenuItemProps): JSX.Element {
+}: IContextMenuItemProps): JSX.Element {
   return (
     <MenuPrimitive.Item
       data-slot="context-menu-item"

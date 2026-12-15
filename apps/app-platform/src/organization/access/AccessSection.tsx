@@ -3,7 +3,7 @@ import {
   Button,
   Code,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   IconButton,
   Link,
   PageSection,
@@ -154,7 +154,7 @@ function AccessTable({
           columns={columns}
           rows={rows}
           getRowId={(row) => row.id}
-          loading={loading}
+          isLoading={loading}
           emptyState={i18n.t(`orgAccess.grants.${kind}Empty`, { name: subjectName })}
         />
       ) : (
@@ -191,8 +191,8 @@ function accessColumns({
   teams,
   removing,
   onRemove,
-}: AccessColumnsInput): DataTableColumn<AccessRow>[] {
-  const columns: DataTableColumn<AccessRow>[] = [
+}: AccessColumnsInput): IDataTableColumn<AccessRow>[] {
+  const columns: IDataTableColumn<AccessRow>[] = [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),

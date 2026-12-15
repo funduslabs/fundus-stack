@@ -2,15 +2,12 @@ import { ChevronRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IBreadcrumbLinkProps } from "../interfaces/IBreadcrumbLinkProps.ts";
+import type { IBreadcrumbProps } from "../interfaces/IBreadcrumbProps.ts";
 import { cn } from "../services/cn.ts";
 
-export interface BreadcrumbProps extends ComponentProps<"nav"> {
-  /** Accessible name of the navigation landmark; "Breadcrumb" in the page's language by default. */
-  "aria-label"?: string;
-}
-
 /** Where the current page sits in the hierarchy. */
-export function Breadcrumb({ "aria-label": ariaLabel, className, ...props }: BreadcrumbProps): JSX.Element {
+export function Breadcrumb({ "aria-label": ariaLabel, className, ...props }: IBreadcrumbProps): JSX.Element {
   const t = useUiTranslation();
   return (
     <nav
@@ -35,12 +32,7 @@ export function BreadcrumbItem({ className, ...props }: ComponentProps<"li">): J
   return <li className={cn("inline-flex min-w-0 items-center gap-1", className)} {...props} />;
 }
 
-export interface BreadcrumbLinkProps extends ComponentProps<"a"> {
-  /** Render your router's link component. */
-  asChild?: boolean;
-}
-
-export function BreadcrumbLink({ asChild = false, className, ...props }: BreadcrumbLinkProps): JSX.Element {
+export function BreadcrumbLink({ asChild = false, className, ...props }: IBreadcrumbLinkProps): JSX.Element {
   const Component = asChild ? Slot.Root : "a";
   return (
     <Component

@@ -171,7 +171,7 @@ export function ConsentPage({ i18n, fetch, authorizationId, navigate }: ConsentP
             className="flex-1"
             size="lg"
             variant="primary"
-            loading={pending}
+            isLoading={pending}
             disabled={pending}
             onClick={() => void decide(true)}
           >

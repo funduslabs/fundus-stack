@@ -18,7 +18,7 @@ const meta: Meta<typeof AlertDialog> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function RevokeDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
   return (
@@ -42,6 +42,6 @@ function RevokeDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export const Default: Story = { render: () => <RevokeDialog /> };
+export const Default: IStory = { render: () => <RevokeDialog /> };
 
-export const Open: Story = { tags: ["!autodocs"], render: () => <RevokeDialog defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <RevokeDialog defaultOpen /> };

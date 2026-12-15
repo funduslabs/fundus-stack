@@ -34,7 +34,7 @@ export function WebhookSecretDialog({
   return (
     <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
       <DialogContent
-        hideClose
+        isCloseHidden
         onInteractOutside={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           const target = returnFocusTo?.current;

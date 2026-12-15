@@ -7,11 +7,11 @@ const meta: Meta<typeof ScrollArea> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 const tools = Array.from({ length: 40 }, (_, index) => `tool_${String(index + 1).padStart(2, "0")}`);
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <ScrollArea
       className="h-64 w-56 rounded-lg border border-border bg-surface"

@@ -1,13 +1,7 @@
-import { type JSX, type ReactNode, useMemo } from "react";
+import { type JSX, useMemo } from "react";
+import type { IUiTranslationProviderProps } from "../interfaces/IUiTranslationProviderProps.ts";
 import { createUiTranslate } from "../services/createUiTranslate.ts";
 import { UiTranslationContext } from "./UiTranslationContext.ts";
-
-/** Props of {@link UiTranslationProvider}. */
-export interface IUiTranslationProviderProps {
-  /** The language of the page, a BCP 47 tag such as `de`; the kit falls back to English for others. */
-  readonly language: string;
-  readonly children?: ReactNode;
-}
 
 /**
  * Sets the language of every component of the UI kit below it. The host

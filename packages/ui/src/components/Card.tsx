@@ -1,21 +1,23 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { ComponentProps, JSX } from "react";
+import { CARD_FOOTER_TONES } from "../constants/CARD_FOOTER_TONES.ts";
+import type { ICardFooterProps } from "../interfaces/ICardFooterProps.ts";
+import type { ICardHeaderProps } from "../interfaces/ICardHeaderProps.ts";
+import type { ICardProps } from "../interfaces/ICardProps.ts";
 import { cn } from "../services/cn.ts";
 
-export interface CardProps extends ComponentProps<"div"> {
-  /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */
-  variant?: "raised" | "outline" | "sunken";
-  /** Cut the top-right corner (ADR 0012), for cards that introduce a feature or product. */
-  notched?: boolean;
-}
-
 /** A container that groups related content. */
-export function Card({ variant = "raised", notched = false, className, ...props }: CardProps): JSX.Element {
+export function Card({
+  variant = "raised",
+  isNotched = false,
+  className,
+  ...props
+}: ICardProps): JSX.Element {
   return (
     <div
       data-slot="card"
       className={cn(
         "flex flex-col rounded-xl border text-fg",
-        notched && "notch",
+        isNotched && "notch",
         variant === "raised" && "border-border bg-surface shadow-card",
         variant === "outline" && "border-border bg-surface",
         variant === "sunken" && "border-border-subtle bg-surface-sunken shadow-sunken",
@@ -26,15 +28,6 @@ export function Card({ variant = "raised", notched = false, className, ...props 
   );
 }
 
-export interface CardHeaderProps extends Omit<ComponentProps<"div">, "title"> {
-  title?: ReactNode;
-  description?: ReactNode;
-  /** Buttons or menus on the right. */
-  actions?: ReactNode;
-  /** Heading level of the title. */
-  titleAs?: "h2" | "h3" | "h4";
-}
-
 export function CardHeader({
   title,
   description,
@@ -43,7 +36,7 @@ export function CardHeader({
   className,
   children,
   ...props
-}: CardHeaderProps): JSX.Element {
+}: ICardHeaderProps): JSX.Element {
   return (
     <div
       data-slot="card-header"
@@ -66,23 +59,16 @@ export function CardContent({ className, ...props }: ComponentProps<"div">): JSX
   return <div data-slot="card-content" className={cn("px-5 py-2 last:pb-5", className)} {...props} />;
 }
 
-const footerTones = {
-  neutral: "rule-t bg-surface-sunken/60",
-  warning: "border-t border-warning/30 bg-warning-subtle [&>svg]:text-warning",
-  danger: "border-t border-danger/25 bg-danger-subtle [&>svg]:text-danger",
-} as const;
-
-export interface CardFooterProps extends ComponentProps<"div"> {
-  /** `warning` and `danger` tint the footer, for a notice about the whole card, like a dialog footer. */
-  tone?: keyof typeof footerTones;
-}
-
 /** The bottom strip of a card, edge to edge: actions, or a notice about the card. */
-export function CardFooter({ tone = "neutral", className, ...props }: CardFooterProps): JSX.Element {
+export function CardFooter({ tone = "neutral", className, ...props }: ICardFooterProps): JSX.Element {
   return (
     <div
       data-slot="card-footer"
-      className={cn("mt-4 flex items-center gap-2 rounded-b-xl px-5 py-3.5", footerTones[tone], className)}
+      className={cn(
+        "mt-4 flex items-center gap-2 rounded-b-xl px-5 py-3.5",
+        CARD_FOOTER_TONES[tone],
+        className,
+      )}
       {...props}
     />
   );

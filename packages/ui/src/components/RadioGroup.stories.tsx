@@ -9,9 +9,9 @@ const meta: Meta<typeof RadioGroup> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: (args) => (
     <RadioGroup {...args}>
       <RadioGroupItem value="allow" label="Allow" />
@@ -21,7 +21,7 @@ export const Default: Story = {
   ),
 };
 
-export const WithDescriptions: Story = {
+export const WithDescriptions: IStory = {
   render: () => (
     <Fieldset legend="When no policy matches" className="w-96">
       <RadioGroup defaultValue="block" aria-label="When no policy matches">
@@ -43,7 +43,7 @@ export const WithDescriptions: Story = {
   ),
 };
 
-export const Horizontal: Story = {
+export const Horizontal: IStory = {
   render: () => (
     <RadioGroup orientation="horizontal" defaultValue="eu" aria-label="Region">
       <RadioGroupItem value="eu" label="EU" />

@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
-  type ButtonProps,
+  type IButtonProps,
 } from "@fundusstack/ui";
 import type { ReactNode } from "react";
 import { useHost } from "../host/HostContext.tsx";
@@ -23,8 +23,8 @@ interface ConfirmButtonProps {
   /** The label of the confirming action. */
   readonly confirm: string;
   readonly onConfirm: () => void;
-  readonly variant?: ButtonProps["variant"];
-  readonly size?: ButtonProps["size"];
+  readonly variant?: IButtonProps["variant"];
+  readonly size?: IButtonProps["size"];
   readonly disabled?: boolean;
   /** `danger` for actions that cannot be undone. */
   readonly tone?: "primary" | "danger";

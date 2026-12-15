@@ -1,18 +1,14 @@
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, type JSX, useContext } from "react";
+import type { ITabsListProps } from "../interfaces/ITabsListProps.ts";
+import type { ITabsVariant } from "../interfaces/ITabsVariant.ts";
 import { cn } from "../services/cn.ts";
 
-type TabsVariant = "underline" | "segmented";
-const VariantContext = createContext<TabsVariant>("underline");
+const VariantContext = createContext<ITabsVariant>("underline");
 
 export const Tabs: typeof TabsPrimitive.Root = TabsPrimitive.Root;
 
-export interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List> {
-  /** `underline` for page sections, `segmented` for compact switches inside panels. */
-  variant?: TabsVariant;
-}
-
-export function TabsList({ variant = "underline", className, ...props }: TabsListProps): JSX.Element {
+export function TabsList({ variant = "underline", className, ...props }: ITabsListProps): JSX.Element {
   return (
     <VariantContext.Provider value={variant}>
       <TabsPrimitive.List

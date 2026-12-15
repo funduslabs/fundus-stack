@@ -2,7 +2,7 @@ import type { Permission } from "@fundusstack/platform-sdk";
 import {
   Code,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   Link,
   Page,
   PageHeader,
@@ -56,7 +56,7 @@ export function PermissionsPage() {
 }
 
 /** The columns of a permissions table: label with description (linking to the permission) and id. */
-function permissionColumns(i18n: HostI18n): DataTableColumn<Permission>[] {
+function permissionColumns(i18n: HostI18n): IDataTableColumn<Permission>[] {
   return [
     {
       id: "name",

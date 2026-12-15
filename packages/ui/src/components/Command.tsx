@@ -1,12 +1,14 @@
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { Search } from "lucide-react";
 import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui";
-import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../services/cn.ts";
-import { overlayClasses } from "./Dialog.tsx";
+import type { ComponentProps, JSX } from "react";
+import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import { MENU_ITEM_BASE_CLASSES } from "../constants/MENU_ITEM_BASE_CLASSES.ts";
 import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
 import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
+import type { ICommandDialogProps } from "../interfaces/ICommandDialogProps.ts";
+import type { ICommandSeparatorProps } from "../interfaces/ICommandSeparatorProps.ts";
+import { cn } from "../services/cn.ts";
 
 /** A searchable list of actions: the base of command palettes and comboboxes. */
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>): JSX.Element {
@@ -94,11 +96,6 @@ export function CommandItem({
   );
 }
 
-export interface CommandSeparatorProps extends ComponentProps<"div"> {
-  /** Keep the separator while the user is searching (hidden by default). */
-  alwaysRender?: boolean;
-}
-
 /**
  * Visual divider between groups. Purely decorative: cmdk's own separator has
  * `role="separator"`, which is not allowed inside a listbox.
@@ -107,9 +104,9 @@ export function CommandSeparator({
   alwaysRender = false,
   className,
   ...props
-}: CommandSeparatorProps): JSX.Element | null {
-  const searching = useCommandState((state) => state.search !== "");
-  if (searching && !alwaysRender) return null;
+}: ICommandSeparatorProps): JSX.Element | null {
+  const isSearching = useCommandState((state) => state.search !== "");
+  if (isSearching && !alwaysRender) return null;
   return (
     <div
       aria-hidden="true"
@@ -124,16 +121,6 @@ export function CommandShortcut({ className, ...props }: ComponentProps<"span">)
   return <span className={cn(MENU_SHORTCUT_CLASSES, className)} {...props} />;
 }
 
-export interface CommandDialogProps extends ComponentProps<typeof DialogPrimitive.Root> {
-  /** Accessible name of the palette, e.g. "Command menu". Visually hidden. */
-  title: string;
-  /** Hint at the bottom, e.g. keyboard instructions. */
-  footer?: ReactNode;
-  commandProps?: ComponentProps<typeof CommandPrimitive>;
-  /** Props of the dialog panel, e.g. `onCloseAutoFocus`; `className` is merged. */
-  contentProps?: Omit<ComponentProps<typeof DialogPrimitive.Content>, "children" | "asChild">;
-}
-
 /** A command palette in a dialog, usually opened with ⌘K. */
 export function CommandDialog({
   title,
@@ -142,11 +129,11 @@ export function CommandDialog({
   contentProps,
   children,
   ...props
-}: CommandDialogProps): JSX.Element {
+}: ICommandDialogProps): JSX.Element {
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={overlayClasses} />
+        <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           {...contentProps}

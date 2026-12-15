@@ -2,7 +2,7 @@ import {
   Button,
   Combobox,
   Heading,
-  type ComboboxOption,
+  type IComboboxOption,
   IconButton,
   Table,
   TableBody,
@@ -41,7 +41,7 @@ export interface AssignmentEditorLabels {
 export interface AssignmentEditorProps {
   readonly items: readonly AssignedItem[];
   /** What can be added: everything not assigned yet. */
-  readonly options: readonly ComboboxOption[];
+  readonly options: readonly IComboboxOption[];
   /** Shows the picker and the remove buttons; the API decides either way. */
   readonly canManage: boolean;
   /** While a change is sent; the controls wait. */

@@ -77,7 +77,7 @@ export const Overview: Story = {
 
         <Material name="Status pixels" utility="led">
           <div className="flex h-40 flex-col justify-center gap-3 rounded-xl border border-border bg-surface p-5">
-            <StatusIndicator tone="success" live>
+            <StatusIndicator tone="success" isLive>
               Live
             </StatusIndicator>
             <StatusIndicator tone="warning">Degraded latency</StatusIndicator>

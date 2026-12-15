@@ -8,7 +8,7 @@ import {
   Button,
   Card,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   EmptyState,
   Link as UiLink,
   Page,
@@ -45,7 +45,7 @@ export function ServiceAccountsPage() {
   const { nameOf } = useUserNames();
   const rows = accounts.data?.pages.flatMap((page) => page.items) ?? [];
   const never = i18n.t("serviceAccounts.never");
-  const columns: DataTableColumn<ServiceAccount>[] = [
+  const columns: IDataTableColumn<ServiceAccount>[] = [
     {
       id: "name",
       header: i18n.t("serviceAccounts.columns.name"),
@@ -115,7 +115,7 @@ export function ServiceAccountsPage() {
             rows={rows}
             getRowId={(account) => account.id}
             onRowClick={(account) => void navigate({ to: `/organization/service-accounts/${account.id}` })}
-            loading={accounts.isPending}
+            isLoading={accounts.isPending}
             emptyState={
               <EmptyState
                 icon={<Bot />}

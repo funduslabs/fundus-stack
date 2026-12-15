@@ -44,7 +44,7 @@ export function RecoveryCodesStep(props: IRecoveryCodesStepProps): JSX.Element {
         size="lg"
         className="w-full"
         disabled={!isSaved || props.disabledActions.includes("submit")}
-        loading={isPending}
+        isLoading={isPending}
         onClick={handleContinueClick}
       >
         {t("loginScreen.continue")}

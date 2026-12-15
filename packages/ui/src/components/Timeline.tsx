@@ -1,32 +1,10 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import { TIMELINE_TONES } from "../constants/TIMELINE_TONES.ts";
+import type { ITimelineProps } from "../interfaces/ITimelineProps.ts";
 import { cn } from "../services/cn.ts";
 
-const tones = {
-  neutral: "text-fg-muted",
-  data: "text-data-fg",
-  accent: "text-accent-fg",
-  success: "text-success-fg",
-  warning: "text-warning-fg",
-  danger: "text-danger-fg",
-} as const;
-
-export interface TimelineItem {
-  id: string;
-  title: ReactNode;
-  description?: ReactNode;
-  /** Pre-formatted time, e.g. "2 min ago". Use `dateTime` for the machine-readable value. */
-  time?: ReactNode;
-  dateTime?: string;
-  icon?: ReactNode;
-  tone?: keyof typeof tones;
-}
-
-export interface TimelineProps extends ComponentProps<"ol"> {
-  items: readonly TimelineItem[];
-}
-
 /** A chronological list of events, e.g. an activity or audit feed. */
-export function Timeline({ items, className, ...props }: TimelineProps): JSX.Element {
+export function Timeline({ items, className, ...props }: ITimelineProps): JSX.Element {
   return (
     <ol data-slot="timeline" className={cn("flex flex-col", className)} {...props}>
       {items.map((item) => (
@@ -39,7 +17,7 @@ export function Timeline({ items, className, ...props }: TimelineProps): JSX.Ele
             aria-hidden="true"
             className={cn(
               "relative grid size-7 shrink-0 place-items-center rounded-full border border-border bg-control shadow-raised [&_svg]:size-4",
-              tones[item.tone ?? "neutral"],
+              TIMELINE_TONES[item.tone ?? "neutral"],
             )}
           >
             {item.icon ?? <span className="size-1.5 rounded-full bg-current" />}

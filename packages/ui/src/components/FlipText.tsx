@@ -1,23 +1,7 @@
-import { type ComponentProps, type JSX, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type JSX, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { FLIP_TEXT_FLIPS } from "../constants/FLIP_TEXT_FLIPS.ts";
+import type { IFlipTextProps } from "../interfaces/IFlipTextProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface FlipTextProps extends Omit<ComponentProps<"span">, "children"> {
-  /** What is shown, e.g. the selected product's name. When it changes, the box turns. */
-  value: string;
-  /** The content of the box's front, e.g. the name with a chevron; `value` by default. */
-  children?: ReactNode;
-  /**
-   * Where `value` stands in the list it was picked from. The box rolls
-   * towards it: a later item turns up from below, an earlier one down from
-   * above. Without it, the box always turns up from below.
-   */
-  order?: number;
-}
-
-const flips = {
-  up: { in: "animate-flip-in", out: "animate-flip-out" },
-  down: { in: "animate-flip-in-down", out: "animate-flip-out-down" },
-} as const;
 
 /**
  * A label that turns like a rotating number plate when its `value`
@@ -33,11 +17,11 @@ export function FlipText({
   order,
   className,
   ...props
-}: FlipTextProps): JSX.Element {
+}: IFlipTextProps): JSX.Element {
   const [leaving, setLeaving] = useState<{
     content: ReactNode;
     turn: number;
-    direction: keyof typeof flips;
+    direction: keyof typeof FLIP_TEXT_FLIPS;
   }>();
   const shown = useRef({ value, children, order });
   const turns = useRef(0);
@@ -64,13 +48,16 @@ export function FlipText({
         <span
           key={`leaving-${leaving.turn}`}
           aria-hidden="true"
-          className={cn(face, flips[leaving.direction].out)}
+          className={cn(face, FLIP_TEXT_FLIPS[leaving.direction].out)}
           onAnimationEnd={() => setLeaving(undefined)}
         >
           {leaving.content}
         </span>
       )}
-      <span key={`shown-${leaving?.turn ?? 0}`} className={cn(face, leaving && flips[leaving.direction].in)}>
+      <span
+        key={`shown-${leaving?.turn ?? 0}`}
+        className={cn(face, leaving && FLIP_TEXT_FLIPS[leaving.direction].in)}
+      >
         {children}
       </span>
     </span>

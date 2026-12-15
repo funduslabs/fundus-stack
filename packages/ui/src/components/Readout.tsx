@@ -1,20 +1,7 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import { READOUT_SIZES } from "../constants/READOUT_SIZES.ts";
+import type { IReadoutProps } from "../interfaces/IReadoutProps.ts";
 import { cn } from "../services/cn.ts";
-
-const sizes = {
-  sm: "px-2 py-1 text-base",
-  md: "px-2.5 py-1.5 text-lg",
-  lg: "px-3 py-2 text-2xl",
-} as const;
-
-export interface ReadoutProps extends Omit<ComponentProps<"div">, "children"> {
-  label: ReactNode;
-  value: ReactNode;
-  unit?: ReactNode;
-  size?: keyof typeof sizes;
-  /** Status LED in the corner of the display, e.g. for live values. */
-  indicator?: ReactNode;
-}
 
 /**
  * A recessed display for a live number: requests per second, open sessions,
@@ -28,14 +15,14 @@ export function Readout({
   indicator,
   className,
   ...props
-}: ReadoutProps): JSX.Element {
+}: IReadoutProps): JSX.Element {
   return (
     <div data-slot="readout" className={cn("flex min-w-0 flex-col gap-1.5", className)} {...props}>
       <span className="label-caps">{label}</span>
       <span
         className={cn(
           "relative flex items-baseline gap-1.5 rounded-md border border-border-subtle bg-surface-sunken font-mono font-medium text-fg tabular-nums shadow-sunken",
-          sizes[size],
+          READOUT_SIZES[size],
         )}
       >
         {value}

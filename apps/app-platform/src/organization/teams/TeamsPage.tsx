@@ -43,7 +43,7 @@ export function TeamsPage() {
           )
         }
       />
-      <Field label={i18n.t("orgAccess.teams.search")} hideLabel className="mb-6 max-w-sm">
+      <Field label={i18n.t("orgAccess.teams.search")} isLabelHidden className="mb-6 max-w-sm">
         <Input
           type="search"
           placeholder={i18n.t("orgAccess.teams.search")}

@@ -188,7 +188,7 @@ function CandidateList<TItem>({
         <Button
           type="button"
           variant="ghost"
-          loading={query.isFetchingNextPage}
+          isLoading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           {i18n.t("orgAccess.loadMore")}

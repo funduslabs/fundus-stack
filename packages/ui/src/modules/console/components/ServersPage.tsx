@@ -7,12 +7,7 @@ import { Avatar } from "../../../components/Avatar.tsx";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Card } from "../../../components/Card.tsx";
-import {
-  DataTable,
-  type DataTableColumn,
-  type DataTableSort,
-  DataTableToolbar,
-} from "../../../components/DataTable.tsx";
+import { DataTable, DataTableToolbar } from "../../../components/DataTable.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,16 +17,18 @@ import {
 } from "../../../components/DropdownMenu.tsx";
 import { IconButton } from "../../../components/IconButton.tsx";
 import { Input } from "../../../components/Input.tsx";
-import { SegmentedControl, SegmentedControlItem } from "../../../components/SegmentedControl.tsx";
-import { toast } from "../../../services/toast.ts";
 import { Page, PageHeader } from "../../../components/Page.tsx";
+import { SegmentedControl, SegmentedControlItem } from "../../../components/SegmentedControl.tsx";
+import type { IDataTableColumn } from "../../../interfaces/IDataTableColumn.ts";
+import type { IDataTableSort } from "../../../interfaces/IDataTableSort.ts";
+import { toast } from "../../../services/toast.ts";
+import { servers, statusLabel, statusTone, type McpServer } from "../constants/data.ts";
 import type { Navigate } from "./Console.tsx";
-import { type McpServer, servers, statusLabel, statusTone } from "../constants/data.ts";
 
 export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
   const t = useConsoleText();
   const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
-  const [sort, setSort] = useState<DataTableSort | null>(null);
+  const [sort, setSort] = useState<IDataTableSort | null>(null);
   const [view, setView] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -45,11 +42,11 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
       return sort.direction === "asc" ? order : -order;
     });
 
-  const columns: DataTableColumn<McpServer>[] = [
+  const columns: IDataTableColumn<McpServer>[] = [
     {
       id: "name",
       header: "Name",
-      sortable: true,
+      isSortable: true,
       cell: (server) => (
         <div className="flex flex-col">
           <button
@@ -66,18 +63,18 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
     {
       id: "status",
       header: "Status",
-      sortable: true,
+      isSortable: true,
       cell: (server) => (
-        <Badge tone={statusTone[server.status]} dot>
+        <Badge tone={statusTone[server.status]} hasDot>
           {statusLabel[server.status]}
         </Badge>
       ),
     },
-    { id: "tools", header: "Tools", sortable: true, align: "end", cell: (server) => server.tools },
+    { id: "tools", header: "Tools", isSortable: true, align: "end", cell: (server) => server.tools },
     {
       id: "calls",
       header: "Calls today",
-      sortable: true,
+      isSortable: true,
       align: "end",
       cell: (server) => <span className="tabular-nums">{server.calls.toLocaleString("en")}</span>,
     },

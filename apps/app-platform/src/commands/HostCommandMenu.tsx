@@ -26,7 +26,7 @@ export function HostCommandMenu() {
         groups={groups}
         search={search}
         onSearchChange={setSearch}
-        loading={isSearching}
+        isLoading={isSearching}
         placeholder={i18n.t("commandMenu.placeholder")}
       />
     </>

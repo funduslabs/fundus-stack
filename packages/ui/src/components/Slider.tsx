@@ -1,15 +1,8 @@
 import { Slider as SliderPrimitive } from "radix-ui";
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
+import { useFieldControl } from "../hooks/useFieldControl.ts";
+import type { ISliderProps } from "../interfaces/ISliderProps.ts";
 import { cn } from "../services/cn.ts";
-import { useFieldControl } from "./Field.tsx";
-
-export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root> {
-  /**
-   * Accessible names of the thumbs, e.g. `["Minimum", "Maximum"]` for a range.
-   * Inside a `Field`, a single thumb is labelled by the field label.
-   */
-  thumbLabels?: readonly string[];
-}
 
 /** Pick a number (one thumb) or a range (two thumbs) on a track. */
 export function Slider({
@@ -19,7 +12,7 @@ export function Slider({
   defaultValue,
   disabled,
   ...props
-}: SliderProps): JSX.Element {
+}: ISliderProps): JSX.Element {
   const { labelId, id } = useFieldControl({});
   const count = (value ?? defaultValue ?? [0]).length;
   return (

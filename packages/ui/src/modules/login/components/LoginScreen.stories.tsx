@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, KeyRound } from "lucide-react";
-import { Link } from "../../../components/Link.tsx";
 import { type ComponentProps, useState } from "react";
+import { Link } from "../../../components/Link.tsx";
 import { LoginScreen } from "./LoginScreen.tsx";
 
 function Logo() {
@@ -53,13 +53,13 @@ const meta: Meta<typeof LoginScreen> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const SsoAndEmailCode: Story = {};
+export const SsoAndEmailCode: IStory = {};
 
-export const EmailCodeOnly: Story = { args: { methods: [{ type: "email-code" }] } };
+export const EmailCodeOnly: IStory = { args: { methods: [{ type: "email-code" }] } };
 
-export const SsoOnly: Story = {
+export const SsoOnly: IStory = {
   args: {
     methods: [
       { type: "oidc", id: "entra", label: "Microsoft Entra ID" },
@@ -69,7 +69,7 @@ export const SsoOnly: Story = {
 };
 
 /** A login connector enforces SSO: the code form is behind the emergency entry. */
-export const SsoEnforced: Story = {
+export const SsoEnforced: IStory = {
   args: {
     methods: [
       { type: "oidc", id: "entra", label: "Microsoft Entra ID" },
@@ -78,13 +78,13 @@ export const SsoEnforced: Story = {
   },
 };
 
-export const SignInExpired: Story = {
+export const SignInExpired: IStory = {
   args: { error: "The sign-in expired. Enter your email to get a new code." },
 };
 
-export const Pending: Story = { args: { isPending: true } };
+export const Pending: IStory = { args: { isPending: true } };
 
-export const EmailCode: Story = {
+export const EmailCode: IStory = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: inSeconds(-1) } },
 };
 
@@ -96,13 +96,13 @@ function CoolingDown(props: ComponentProps<typeof LoginScreen>) {
   );
 }
 
-export const EmailCodeCoolingDown: Story = { render: (args) => <CoolingDown {...args} /> };
+export const EmailCodeCoolingDown: IStory = { render: (args) => <CoolingDown {...args} /> };
 
-export const EmailCodeResendExhausted: Story = {
+export const EmailCodeResendExhausted: IStory = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: null } },
 };
 
-export const EmailCodeWrong: Story = {
+export const EmailCodeWrong: IStory = {
   args: {
     step: {
       kind: "email-code",
@@ -114,14 +114,14 @@ export const EmailCodeWrong: Story = {
   },
 };
 
-export const Mfa: Story = { args: { step: { kind: "mfa" } } };
+export const Mfa: IStory = { args: { step: { kind: "mfa" } } };
 
-export const MfaWrongCode: Story = {
+export const MfaWrongCode: IStory = {
   args: { step: { kind: "mfa" }, error: "This code is not correct. Wait for the next code and try again." },
 };
 
 /** A `429` on verify: only the submit is off until `Retry-After`. */
-export const MfaRateLimited: Story = {
+export const MfaRateLimited: IStory = {
   args: {
     step: { kind: "mfa" },
     disabledActions: ["submit"],
@@ -129,33 +129,33 @@ export const MfaRateLimited: Story = {
   },
 };
 
-export const MfaEnrollmentName: Story = { args: { step: { kind: "mfa-enrollment" } } };
+export const MfaEnrollmentName: IStory = { args: { step: { kind: "mfa-enrollment" } } };
 
-export const MfaEnrollmentScan: Story = {
+export const MfaEnrollmentScan: IStory = {
   args: { step: { kind: "mfa-enrollment", otpauthUri: OTPAUTH_URI } },
 };
 
-export const RecoveryCodes: Story = {
+export const RecoveryCodes: IStory = {
   args: { step: { kind: "recovery-codes", recoveryCodes: RECOVERY_CODES } },
 };
 
-export const German: Story = {
+export const German: IStory = {
   globals: { language: "de" },
   args: { footer: undefined },
 };
 
-export const GermanEmailCode: Story = {
+export const GermanEmailCode: IStory = {
   globals: { language: "de" },
   args: { footer: undefined },
   render: (args) => <CoolingDown {...args} />,
 };
 
-export const GermanMfaEnrollmentScan: Story = {
+export const GermanMfaEnrollmentScan: IStory = {
   globals: { language: "de" },
   args: { footer: undefined, step: { kind: "mfa-enrollment", otpauthUri: OTPAUTH_URI } },
 };
 
-export const GermanRecoveryCodes: Story = {
+export const GermanRecoveryCodes: IStory = {
   globals: { language: "de" },
   args: { footer: undefined, step: { kind: "recovery-codes", recoveryCodes: RECOVERY_CODES } },
 };

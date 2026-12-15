@@ -17,9 +17,9 @@ const meta: Meta<typeof Toaster> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Variants: Story = {
+export const Variants: IStory = {
   render: () => (
     <div className="flex flex-wrap gap-2">
       <Button onClick={() => toast("Policy saved as draft")}>Default</Button>

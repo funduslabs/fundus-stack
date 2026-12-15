@@ -1,16 +1,9 @@
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
+import type { ISpinnerProps } from "../interfaces/ISpinnerProps.ts";
 import { cn } from "../services/cn.ts";
 
-export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
-  /**
-   * Announced to screen readers. Leave empty when the surrounding element
-   * already communicates the busy state (e.g. a loading button).
-   */
-  label?: string;
-}
-
 /** Indeterminate loading indicator. Inherits size (1em) and colour. */
-export function Spinner({ label, className, ...props }: SpinnerProps): JSX.Element {
+export function Spinner({ label, className, ...props }: ISpinnerProps): JSX.Element {
   const svg = (
     <svg
       viewBox="0 0 16 16"
