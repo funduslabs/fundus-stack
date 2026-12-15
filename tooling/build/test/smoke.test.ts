@@ -81,7 +81,8 @@ async function serve(host: string, resolve: (path: string) => string | undefined
     response.writeHead(200, { "content-type": CONTENT_TYPES[extname(file)] ?? "application/octet-stream" });
     createReadStream(file).pipe(response);
   });
-  await new Promise<void>((done) => server.listen(0, host, done));
+  // localhost listens on every address: Node may bind it to ::1 and fetch reach it on 127.0.0.1.
+  await new Promise<void>((done) => server.listen(0, host === "localhost" ? undefined : host, done));
   closers.push(() => new Promise((done) => server.close(() => done())));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("No port.");
