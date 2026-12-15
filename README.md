@@ -74,19 +74,20 @@ pnpm check        # check:push, the Cucumber features and the module tests
 pnpm check:push   # every check that needs no service tests (pre-push hook)
 ```
 
-| Command                             | What it does                                        |
-| ----------------------------------- | --------------------------------------------------- |
-| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)          |
-| `pnpm test:features`                | The Cucumber features of the services               |
-| `pnpm test:modules`                 | Playwright module tests against the built Storybook |
-| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                                      |
-| `pnpm knip`                         | Unused files, exports and dependencies              |
-| `pnpm sherif`                       | Monorepo `package.json` consistency                 |
-| `pnpm publint`                      | Builds, then checks the packed packages             |
-| `pnpm openapi:export`               | Rewrites the OpenAPI document of `service-platform` |
-| `pnpm check:commits <base> <head>`  | Checks every commit after the base                  |
-| `pnpm storybook`                    | Storybook of the UI package on port 6006            |
-| `pnpm changeset`                    | Records a change for the next release               |
+| Command                             | What it does                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)                                       |
+| `pnpm test:features`                | The Cucumber features of the services                                            |
+| `pnpm test:modules`                 | Playwright module tests against the built Storybook                              |
+| `pnpm lint` / `pnpm format`         | oxlint / oxfmt                                                                   |
+| `pnpm knip`                         | Unused files, exports and dependencies                                           |
+| `pnpm sherif`                       | Monorepo `package.json` consistency                                              |
+| `pnpm publint`                      | Builds, then checks the packed packages                                          |
+| `pnpm openapi:export`               | Rewrites the OpenAPI document of `service-platform`                              |
+| `pnpm check:commits <base> <head>`  | Checks every commit after the base                                               |
+| `pnpm scan:dependencies`            | Trivy: vulnerabilities and licences of the direct dependencies, as CI scans them |
+| `pnpm storybook`                    | Storybook of the UI package on port 6006                                         |
+| `pnpm changeset`                    | Records a change for the next release                                            |
 
 How to contribute: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
