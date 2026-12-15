@@ -77,3 +77,8 @@ the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
 service that cannot be reached or answers with a redirect is `unavailable`
 (`503`); a success answer that is not the documented body is `internal`
 (`502`).
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/api-client`, as its consumers do.
