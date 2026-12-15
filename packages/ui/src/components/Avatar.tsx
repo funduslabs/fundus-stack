@@ -54,7 +54,12 @@ export function Avatar({ name, src, size, shape, className, ...props }: AvatarPr
     >
       {src && <AvatarPrimitive.Image src={src} alt={name} className="size-full object-cover" />}
       <AvatarPrimitive.Fallback delayMs={src ? 400 : 0} className="leading-none">
-        <span aria-hidden="true">{initials(name)}</span>
+        {/* As generated content, like a picture: not text that a button around it would have to name (WCAG 2.5.3). */}
+        <span
+          aria-hidden="true"
+          data-initials={initials(name)}
+          className="before:content-[attr(data-initials)]"
+        />
         <span className="sr-only">{name}</span>
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>

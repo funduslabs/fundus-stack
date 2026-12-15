@@ -102,6 +102,13 @@ Components with props of their own export them as `<Name>Props` (`ButtonProps`, 
 `MfaSubmission`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
 `IUiTranslationProviderProps`.
 
+A control that shows more text than its label, such as the keys of a
+shortcut, keeps that text out of its visible label (WCAG 2.5.3, Label in
+Name): `KbdShortcut` with `decorative` draws its keys as generated content
+and hides them from assistive technology, and `Avatar` draws its initials
+the same way, like a picture. `CommandMenuTrigger` names its button by
+`label` alone and states the shortcut in `aria-keyshortcuts`.
+
 `CommandMenu` is the command palette of a console, opened by
 `CommandMenuTrigger` and by ⌘K or Ctrl+K (`useCommandMenuShortcut`). It
 takes data, not children: groups of items with a label, an optional

@@ -139,6 +139,9 @@ describe("CommandMenuTrigger", () => {
     expect(button.getAttribute("aria-haspopup")).toBe("dialog");
     expect(button.getAttribute("aria-keyshortcuts")).toMatch(/^(Meta|Control)\+K$/u);
     expect(commandMenuShortcutKeys()).toContain("K");
-    expect(button.textContent).toContain(commandMenuShortcutKeys().join(""));
+    // The keys are drawn as generated content, so the button's text is only its label (WCAG 2.5.3).
+    const keys = [...button.querySelectorAll("[data-key]")].map((key) => key.getAttribute("data-key"));
+    expect(keys).toEqual(commandMenuShortcutKeys());
+    expect(button.textContent).toBe("Search or run a command");
   });
 });
