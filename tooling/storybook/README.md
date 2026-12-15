@@ -8,6 +8,12 @@ against a built Storybook (`iframe.html?id=<story-id>`), so a page can be
 changed and tested without the platform, the product's service or a sign-in.
 A development package: it belongs in `devDependencies`, next to `msw`.
 
+A module with a module configuration (`./module`) mounts its pages and
+plugins with `ModuleRouteStory`, `PluginStory` and `uncoveredRoutes` of
+`@fundusstack/module-sdk/testing`; `ModuleRoutesStory` here mounts the
+deprecated `./routes`. The MSW loader, the Vite plugin, the Vitest setup and
+the module tests stay here.
+
 | Export                                                   | Purpose                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `mockApiLoader`                                          | Storybook loader: answers the story's requests with `parameters.mockApi.handlers`     |

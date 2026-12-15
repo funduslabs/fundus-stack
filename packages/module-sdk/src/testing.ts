@@ -15,3 +15,4 @@ export type { IPluginStoryProps } from "./interfaces/IPluginStoryProps.ts";
 export { DevHost } from "./components/DevHost.tsx";
 export { mountDevHost } from "./services/mountDevHost.tsx";
 export type { IDevHostProps } from "./interfaces/IDevHostProps.ts";
+export { uncoveredRoutes } from "./services/uncoveredRoutes.ts";

@@ -6,6 +6,7 @@ import {
   createTestPlatform,
   ModuleRouteStory,
   PluginStory,
+  uncoveredRoutes,
 } from "@fundusstack/module-sdk/testing";
 import costs from "./fixtures/costs/module.ts";
 import { serverTabs } from "./fixtures/mcpGateway/extensionPoints/serverTabs.ts";
@@ -88,5 +89,17 @@ describe("PluginStory", () => {
         ),
     );
     expect(await screen.findByText("Costs of srv_2")).toBeTruthy();
+  });
+});
+
+describe("uncoveredRoutes", () => {
+  it("lists the pages of a module that no story opens", async () => {
+    const { router } = await createModulePagesRouter({
+      module: mcpGateway,
+      platformVersion: "0.5.0",
+      permissions: ["mcp-gateway.use"],
+    });
+    expect(uncoveredRoutes(router, [])).toEqual(["/mcp-gateway/approvals"]);
+    expect(uncoveredRoutes(router, ["/mcp-gateway/approvals?status=open"])).toEqual([]);
   });
 });
