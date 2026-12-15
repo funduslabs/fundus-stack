@@ -84,3 +84,8 @@ import { validateManifest } from "@fundusstack/manifest";
 
 expect(validateManifest(manifest).ok).toBe(true);
 ```
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/manifest`, as its consumers do.
