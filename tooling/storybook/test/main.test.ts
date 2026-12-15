@@ -11,7 +11,7 @@ describe("mockServiceWorker", () => {
       root: import.meta.dirname,
       logLevel: "silent",
       plugins: [mockServiceWorker()],
-      build: { write: false, lib: { entry: "fixtures/entry.js", formats: ["es"] } },
+      build: { write: false, lib: { entry: "fixtures/entry.ts", formats: ["es"] } },
     });
     const files = (Array.isArray(output) ? output : [output]).flatMap((result) =>
       "output" in result ? result.output : [],

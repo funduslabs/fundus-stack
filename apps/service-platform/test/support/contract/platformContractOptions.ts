@@ -1,6 +1,6 @@
 import type { ApiOperation, ContractStepsInput, ExchangeWorld } from "@fundusstack/testing";
 import { join } from "node:path";
-import { recordApiCall } from "../../coverage/recordApiCall.ts";
+import { recordApiCall } from "../recordApiCall.ts";
 import { appDirectory } from "../appDirectory.ts";
 import { coverageDirectory } from "../coverageDirectory.ts";
 import { applicationUrl } from "../database/applicationUrl.ts";

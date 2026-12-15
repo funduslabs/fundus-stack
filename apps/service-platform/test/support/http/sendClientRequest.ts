@@ -1,6 +1,6 @@
 import { sendHttpRequest } from "@fundusstack/testing";
 import type { HttpExchange } from "@fundusstack/testing";
-import { recordApiCall } from "../../coverage/recordApiCall.ts";
+import { recordApiCall } from "../recordApiCall.ts";
 import type { ClientRequestInput } from "../interfaces/ClientRequestInput.ts";
 import { cookieHeaderOf } from "./cookieHeaderOf.ts";
 import { storeCookies } from "./storeCookies.ts";

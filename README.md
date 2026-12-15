@@ -58,11 +58,12 @@ restricted access: to install them, be a member of the npm organisation
 | [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Azure Key Vault provider for `secrets`                                                   |
 | [`approvals`](./packages/approvals)                             | Approval requests with four-eyes decisions                                               |
 | [`pseudonymization`](./packages/pseudonymization)               | Pseudonyms for people in records and events                                              |
+| [`testing`](./packages/testing)                                 | The black-box test setup of a service, the fake platform and the contract tests          |
+| [`tsconfig`](./packages/tsconfig)                               | The shared TypeScript configurations                                                     |
 
-Development packages in [`tooling/`](./tooling): [`tsconfig`](./tooling/tsconfig),
-[`build`](./tooling/build) (Rsbuild and Module Federation presets),
-[`testing`](./tooling/testing) (the black-box test setup and the contract
-tests of a service) and [`storybook`](./tooling/storybook).
+Development packages in [`tooling/`](./tooling): [`build`](./tooling/build) (the Rsbuild and
+Module Federation preset of the host, private) and [`storybook`](./tooling/storybook) (still
+published until modules use `@fundusstack/module-sdk/testing` instead).
 
 ## Development
 

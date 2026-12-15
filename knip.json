@@ -29,11 +29,11 @@
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
     },
-    "tooling/testing": {
-      "entry": ["test/steps/**/*.ts"]
+    "packages/testing": {
+      "entry": ["test/steps/**/*.ts", "test/support/hooks.ts"]
     },
     "tooling/storybook": {
-      "entry": ["test/fixtures/entry.js"]
+      "entry": ["test/fixtures/entry.ts"]
     },
     "apps/service-gateway": {
       "entry": ["src/plugin.ts", "src/errorHandler.ts", "src/middleware/*.ts", "src/routes/**/*.ts"]

@@ -5,20 +5,22 @@
  * overrides the number.
  */
 import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
 
 /** Most workers a run starts, however many cores there are. */
 const MAX_WORKERS = 4;
+
+/** The contract features of `@fundusstack/testing` that apply to the platform. */
+const CONTRACT_FEATURES = ["authentication", "dataIsolation", "events", "moduleBoundaries", "system"];
 
 const requested = Number.parseInt(process.env.CUCUMBER_PARALLEL ?? "", 10);
 
 export default {
   paths: [
     "features/**/*.feature",
-    "node_modules/@fundusstack/testing/contract/authentication.feature",
-    "node_modules/@fundusstack/testing/contract/dataIsolation.feature",
-    "node_modules/@fundusstack/testing/contract/events.feature",
-    "node_modules/@fundusstack/testing/contract/moduleBoundaries.feature",
-    "node_modules/@fundusstack/testing/contract/system.feature",
+    ...CONTRACT_FEATURES.map((name) =>
+      fileURLToPath(import.meta.resolve(`@fundusstack/testing/contract/${name}.feature`)),
+    ),
   ],
   import: ["test/support/hooks.ts", "test/steps/**/*.ts"],
   format: ["progress"],

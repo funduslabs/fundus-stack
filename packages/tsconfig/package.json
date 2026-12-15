@@ -1,0 +1,30 @@
+{
+  "name": "@fundusstack/tsconfig",
+  "version": "0.1.1",
+  "description": "Shared TypeScript configurations for the Fundus Stack.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "packages/tsconfig"
+  },
+  "files": [
+    "*.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./library.json": "./library.json",
+    "./react-library.json": "./react-library.json",
+    "./app.json": "./app.json"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "publint": "publint --pack pnpm --strict"
+  },
+  "devDependencies": {
+    "publint": "catalog:"
+  }
+}

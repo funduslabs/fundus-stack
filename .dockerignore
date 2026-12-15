@@ -5,7 +5,6 @@
 **/.turbo
 **/dist
 **/coverage
-!apps/*/test/coverage
 **/storybook-static
 **/*.tsbuildinfo
 **/*.log
