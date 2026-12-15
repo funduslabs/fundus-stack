@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { PLATFORM_EXTENSION_POINTS } from "../constants/PLATFORM_EXTENSION_POINTS.ts";
-import type { IExtensionPoint } from "../interfaces/IExtensionPoint.ts";
+import type { IComponentExtensionPoint } from "../interfaces/IComponentExtensionPoint.ts";
 import type { IPluginStoryProps } from "../interfaces/IPluginStoryProps.ts";
 import type { ITestPlatform } from "../interfaces/ITestPlatform.ts";
 import { createTestPlatform } from "./createTestPlatform.ts";
@@ -19,7 +19,7 @@ export async function registerForPluginStory({
   props: _props,
   index: _index,
   ...args
-}: IPluginStoryProps<IExtensionPoint & { readonly kind: "component" }>): Promise<ITestPlatform> {
+}: IPluginStoryProps<IComponentExtensionPoint>): Promise<ITestPlatform> {
   const isOffered =
     PLATFORM_EXTENSION_POINTS.some(({ id }) => id === extensionPoint.id) ||
     (module.extensionPoints ?? []).some(({ id }) => id === extensionPoint.id);

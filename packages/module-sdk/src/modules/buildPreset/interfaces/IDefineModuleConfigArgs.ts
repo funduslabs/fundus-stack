@@ -1,3 +1,5 @@
+import type { IDevHostOptions } from "./IDevHostOptions.ts";
+
 /** The arguments of `defineModuleConfig`. */
 export interface IDefineModuleConfigArgs {
   /** The slug of the module, `x-<name>` for a customer module. */
@@ -12,4 +14,10 @@ export interface IDefineModuleConfigArgs {
    * get CORS headers, and only from the development server.
    */
   readonly hostOrigins?: readonly string[];
+  /**
+   * The development host `pnpm dev` starts next to the development server,
+   * on port `3000` unless given: a page that loads the module as
+   * `app-platform` does, without a tenant. `false` starts none.
+   */
+  readonly devHost?: IDevHostOptions | false;
 }

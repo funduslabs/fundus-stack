@@ -20,7 +20,7 @@ function fetchFrom(origin: string, path: string, pageOrigin: string, method = "G
 
 beforeAll(async () => {
   const root = await sampleModule(SCRATCH, "dev");
-  const args = { port: 0, hostOrigins: [HOST_ORIGIN] };
+  const args = { port: 0, hostOrigins: [HOST_ORIGIN], devHost: false as const };
   const config = { server: { host: "127.0.0.1" } };
   const dev = await createModuleRsbuild(root, { ...config, mode: "development" }, args);
   const devServer = await dev.startDevServer();

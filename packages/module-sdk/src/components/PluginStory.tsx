@@ -1,12 +1,10 @@
 import { type JSX, Suspense, use, useState, useSyncExternalStore } from "react";
-import type { IExtensionPoint } from "../interfaces/IExtensionPoint.ts";
+import type { IComponentExtensionPoint } from "../interfaces/IComponentExtensionPoint.ts";
 import type { IPluginStoryProps } from "../interfaces/IPluginStoryProps.ts";
+import type { IRegisteredPluginProps } from "../interfaces/IRegisteredPluginProps.ts";
 import type { ITestPlatform } from "../interfaces/ITestPlatform.ts";
 import { TestPlatformProvider } from "../providers/TestPlatformProvider.tsx";
 import { registerForPluginStory } from "../services/registerForPluginStory.ts";
-
-/** An extension point whose plugins are React components. */
-type IComponentExtensionPoint = IExtensionPoint & { readonly kind: "component" };
 
 /**
  * Renders one plugin of a module configuration for a `component` extension
@@ -32,11 +30,6 @@ export function PluginStory<TPoint extends IComponentExtensionPoint>(
       <RegisteredPlugin registered={registered} {...props} />
     </Suspense>
   );
-}
-
-/** The props of the plugin once its module is registered. */
-interface IRegisteredPluginProps extends IPluginStoryProps<IComponentExtensionPoint> {
-  readonly registered: Promise<ITestPlatform>;
 }
 
 /** The plugin in the test platform once its module is registered. */

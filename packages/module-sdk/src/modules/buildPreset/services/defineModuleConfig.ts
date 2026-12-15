@@ -29,7 +29,7 @@ import { writeModuleEntry } from "./writeModuleEntry.ts";
  * @returns The Rsbuild configuration.
  */
 export function defineModuleConfig(args: IDefineModuleConfigArgs, config: RsbuildConfig = {}): RsbuildConfig {
-  const { slug, module, port = 3001, hostOrigins = [] } = args;
+  const { slug, module, port = 3001, hostOrigins = [], devHost = {} } = args;
   for (const origin of hostOrigins) {
     if (URL.parse(origin)?.origin !== origin) throw new Error(`Invalid host origin "${origin}".`);
   }
@@ -46,10 +46,16 @@ export function defineModuleConfig(args: IDefineModuleConfigArgs, config: Rsbuil
     ...config,
     root,
     plugins: [
-      pluginReact(),
+      // No HMR, so no React Refresh: its calls would need a runtime that no host page has.
+      pluginReact({ fastRefresh: false }),
       ...(config.plugins ?? []),
       pluginModuleFederation(structuredClone(federation)),
-      pluginFundusModule({ federation, port, hostOrigins }),
+      pluginFundusModule({
+        federation,
+        port,
+        hostOrigins,
+        devHost: { root, slug, remoteName: federation.name, devHost },
+      }),
     ],
   };
 }

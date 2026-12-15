@@ -24,10 +24,11 @@ export interface ITestPlatform {
   /**
    * Checks a module configuration as the host does and registers its plugins
    * and listeners. A configuration without `platform` gets the range the
-   * build preset would set.
+   * build preset would set. Like the host, it takes anything: the default
+   * export of a module's `./module`, unchecked.
    */
   register(
-    module: IModule,
+    module: unknown,
     registration?: ITestModuleRegistration,
   ): Promise<IResult<IModule, IPluginProblem>>;
   /** The platform object of a registered module, or of the module under test; `undefined` for any other slug. */
