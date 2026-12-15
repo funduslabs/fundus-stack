@@ -1,7 +1,7 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { inspect } from "node:util";
 import { type FakeSecretProvider, startFakeSecretProvider } from "@fundusstack/testing";
+import { http, HttpResponse, type HttpHandler } from "msw";
+import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import document from "@fundusstack/secrets/secretProvider.v1.json" with { type: "json" };
 import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "@fundusstack/secrets";
@@ -25,20 +25,19 @@ afterAll(async () => {
   await provider.stop();
 });
 
-/** A server that gives every request the same answer. */
-async function answering(
-  status: number,
-  body: string,
-  work: (address: string) => Promise<void>,
-): Promise<void> {
-  const server = createServer((_request, response) => {
-    response.writeHead(status, { location: "http://127.0.0.1:1" }).end(body);
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+/** The address MSW answers for in `withProvider`. */
+const MOCKED_ADDRESS = "http://127.0.0.1:8430";
+
+/**
+ * Runs `work` while MSW answers the requests to `MOCKED_ADDRESS` with
+ * `answer`; outside it the fake provider of `@fundusstack/testing` answers.
+ */
+async function withProvider(answer: HttpHandler["resolver"], work: (address: string) => Promise<void>) {
+  const server = setupServer(http.all(`${MOCKED_ADDRESS}/*`, answer));
+  server.listen({ onUnhandledFrame: "error" });
   try {
-    await work(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+    await work(MOCKED_ADDRESS);
   } finally {
-    server.closeAllConnections();
     server.close();
   }
 }
@@ -107,12 +106,15 @@ describe("createSecretProviderClient", () => {
   });
 
   it("reports an unreachable provider", async () => {
-    const stopped = await startFakeSecretProvider();
-    await stopped.stop();
-    await expect(failureOf(stopped.address)).resolves.toMatchObject({
-      code: "secret_provider_unavailable",
-      status: 503,
-    });
+    await withProvider(
+      () => HttpResponse.error(),
+      async (address) => {
+        await expect(failureOf(address)).resolves.toMatchObject({
+          code: "secret_provider_unavailable",
+          status: 503,
+        });
+      },
+    );
   });
 
   it("maps the other answers without repeating what they say", async () => {
@@ -126,7 +128,9 @@ describe("createSecretProviderClient", () => {
       [429, "secret_provider_unavailable"],
       [503, "secret_provider_unavailable"],
     ] as const) {
-      await answering(status, `{ "leak": "${SECRET}" `, async (address) => {
+      const answer = () =>
+        new HttpResponse(`{ "leak": "${SECRET}" `, { status, headers: { location: "http://127.0.0.1:1" } });
+      await withProvider(answer, async (address) => {
         const failure = await failureOf(address);
         expect(failure).toMatchObject({ code });
         expect(inspect(failure, { depth: 10 })).not.toContain(SECRET);
