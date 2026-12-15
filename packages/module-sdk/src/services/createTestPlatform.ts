@@ -9,6 +9,7 @@ import type { ITestPlatform } from "../interfaces/ITestPlatform.ts";
 import type { ITestPublishedEvent } from "../interfaces/ITestPublishedEvent.ts";
 import type { Platform, PlatformModule, PlatformToast } from "../interfaces/Platform.ts";
 import { createEventBus } from "./createEventBus.ts";
+import { fieldOfModule } from "./fieldOfModule.ts";
 import { createPluginRegistry } from "./createPluginRegistry.ts";
 import { createPreferencesStore } from "./createPreferencesStore.ts";
 import { createRecordingBus } from "./createRecordingBus.ts";
@@ -98,13 +99,13 @@ export function createTestPlatform(args: ICreateTestPlatformArgs = {}): ITestPla
     runtime,
     registry,
     register(module, registration = {}) {
-      const { slug } = module;
+      const slug = String(fieldOfModule(module, "slug"));
       const name = registration.name ?? slug;
       const position = registration.position ?? registered;
       registered = Math.max(registered, position + 1);
       let modulePlatform = platform;
       try {
-        modulePlatform = platformFor({ slug, name, version: module.version });
+        modulePlatform = platformFor({ slug, name, version: String(fieldOfModule(module, "version")) });
       } catch {
         // An invalid slug: the registry refuses the module with its reason.
       }

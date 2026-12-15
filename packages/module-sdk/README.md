@@ -48,10 +48,10 @@ singleton: the host provides it, modules never bundle a copy
 
 `@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
-| Export                                                         | Purpose                                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `defineModuleConfig(args, config?)`, `IDefineModuleConfigArgs` | The Rsbuild configuration of a module, see [The build of a module](#the-build-of-a-module) |
-| `SHARED_SINGLETONS`, `ISharedSingletonPackage`                 | The strict singletons and the import paths shared with them                                |
+| Export                                                                            | Purpose                                                                                                             |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `defineModuleConfig(args, config?)`, `IDefineModuleConfigArgs`, `IDevHostOptions` | The Rsbuild configuration of a module and its development host, see [The build of a module](#the-build-of-a-module) |
+| `SHARED_SINGLETONS`, `ISharedSingletonPackage`                                    | The strict singletons and the import paths shared with them                                                         |
 
 `@fundusstack/module-sdk/testing` (tests and stories of every module):
 
@@ -61,6 +61,7 @@ singleton: the host provides it, modules never bundle a copy
 | `TestPlatformProvider`, `ITestPlatformProviderProps`                                                                                   | Renders module components without the host                                                            |
 | `ModuleRouteStory`, `createModulePagesRouter(args)`, `ICreateModulePagesRouterArgs`, `IModulePagesRouter`                              | A page of a module configuration below `/<slug>`, as a story or a router for tests                    |
 | `PluginStory`, `IPluginStoryProps`                                                                                                     | One plugin of a module configuration for a `component` extension point                                |
+| `DevHost`, `mountDevHost(element, props)`, `IDevHostProps`                                                                             | The development host of `pnpm dev`, see [`pnpm dev`](#pnpm-dev-the-development-host)                  |
 
 See [Tests and stories](#tests-and-stories).
 
@@ -196,17 +197,18 @@ export default defineModuleConfig({ slug: "mcp-gateway", module: "./src/module.t
 `@rsbuild/core` is an optional peer dependency: only the build of a module
 needs it. The preset fixes what every module has in common:
 
-| Setting     | Value                                                                                                                              |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Remote name | `fundus_<slug>` with `-` replaced by `_` (`fundus_mcp_gateway`, `fundus_x_invoices`); `platform` is reserved                       |
-| Exposes     | Only `./module`: the file of `module`, with the field `platform` set                                                               |
-| Entry       | `mf-manifest.json` at the root of `dist/`, the only file without a content hash; no HTML page, entries of `config` are replaced    |
-| File names  | A content hash in every other file name, the remote entry included, in every mode; the statistics of Module Federation are dropped |
-| Addresses   | Relative to the entry (`assetPrefix` `auto`), so one build loads behind the module proxy and from `http://localhost:<port>`        |
-| `platform`  | `^<major>.<minor>` of the installed `@fundusstack/module-sdk`, which is released in one version with the platform                  |
-| Shared      | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version       |
-| Types       | No federated type generation: types stop at the module boundary                                                                    |
-| Dev server  | Port 3001 or `port`, `strictPort`, no HMR or live reload; CORS headers (`GET`, `HEAD`) only for the origins in `hostOrigins`       |
+| Setting     | Value                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remote name | `fundus_<slug>` with `-` replaced by `_` (`fundus_mcp_gateway`, `fundus_x_invoices`); `platform` is reserved                                |
+| Exposes     | Only `./module`: the file of `module`, with the field `platform` set                                                                        |
+| Entry       | `mf-manifest.json` at the root of `dist/`, the only file without a content hash; no HTML page, entries of `config` are replaced             |
+| File names  | A content hash in every other file name, the remote entry included, in every mode; the statistics of Module Federation are dropped          |
+| Addresses   | Relative to the entry (`assetPrefix` `auto`), so one build loads behind the module proxy and from `http://localhost:<port>`                 |
+| `platform`  | `^<major>.<minor>` of the installed `@fundusstack/module-sdk`, which is released in one version with the platform                           |
+| Shared      | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version                |
+| Types       | No federated type generation: types stop at the module boundary                                                                             |
+| Dev server  | Port 3001 or `port`, `strictPort`, no HMR, live reload or React Refresh; CORS headers (`GET`, `HEAD`) only for the origins in `hostOrigins` |
+| Dev host    | Started with the dev server on port 3000 or `devHost.port`, see [`pnpm dev`](#pnpm-dev-the-development-host); `devHost: false` starts none  |
 
 `config` is merged into the result (aliases, `source.define`, further
 plugins). The preset applies its fixed settings again in late config hooks
@@ -228,6 +230,41 @@ plugins). The preset applies its fixed settings again in late config hooks
 its development server as a local module (`https://acme.fundus.example`).
 Without it the development server sends no CORS headers; the preview server
 and the build never do.
+
+### `pnpm dev`: the development host
+
+A module runs without a tenant, a platform or a sign-in: `rsbuild dev`
+(the module's `pnpm dev`) also starts the development host, a small host
+page on `http://localhost:3000/`.
+
+```ts
+// rsbuild.config.ts
+export default defineModuleConfig({
+  slug: "x-invoices",
+  module: "./src/module.ts",
+  devHost: { port: 3100, proxy: { "/api/": "http://localhost:4000" } }, // both optional
+});
+```
+
+- It loads the module from its development server through Module
+  Federation, as `app-platform` does: the module's `mf-manifest.json` on the
+  host's own origin below `/_module/`, the shared singletons provided by the
+  host in the versions the module installed. The module therefore needs
+  `react-dom`, `@tanstack/react-router` and `@tanstack/react-query`
+  installed, `react-dom` as a development dependency is enough.
+- It checks the module configuration with the checks of the host
+  ([The host](#the-host)) and shows every problem, renders the module's pages
+  below `/<slug>` in the address bar, its navigation items, and its plugins
+  for the command menu, the home page and the extension points of other
+  modules (a `component` plugin with props entered as JSON).
+- The developer sets the permissions of the test user, the language and the
+  theme (`data-theme` and `color-scheme` on `<html>`); they are kept across
+  reloads. A change of permissions runs `isEnabled` again and renders the
+  pages anew.
+- There is no HMR: reload the page after a change.
+- `platform.fetch` sends requests to the host's origin; `devHost.proxy`
+  (Rsbuild's `server.proxy`) forwards them, for example `/api/` to a
+  platform or a mock server.
 
 ## A product's `./routes` (deprecated)
 
@@ -601,6 +638,11 @@ without a reload included. The tests of `/build`
 that it fails for a second exposed file, a bundled singleton (nested and
 linked; a tree-shaken copy passes), changed shared options and a file
 without a content hash, and the CORS headers of the development server.
+`buildDevHost.test.ts` starts the development server of a sample module
+with its development host and loads the host page in JSDOM: the module
+through Module Federation, its page, navigation and a plugin for another
+module's extension point, the settings kept across reloads, and the module
+off without its permission.
 The smoke test of `@fundusstack/build` builds a sample module with this
 preset and loads the same build in a sample host behind a proxy path and
 from `http://localhost:<port>`.

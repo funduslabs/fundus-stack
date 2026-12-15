@@ -12,3 +12,6 @@ export type { ITestPlatformProviderProps } from "./interfaces/ITestPlatformProvi
 export type { ICreateModulePagesRouterArgs } from "./interfaces/ICreateModulePagesRouterArgs.ts";
 export type { IModulePagesRouter } from "./interfaces/IModulePagesRouter.ts";
 export type { IPluginStoryProps } from "./interfaces/IPluginStoryProps.ts";
+export { DevHost } from "./components/DevHost.tsx";
+export { mountDevHost } from "./services/mountDevHost.tsx";
+export type { IDevHostProps } from "./interfaces/IDevHostProps.ts";

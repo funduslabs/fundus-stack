@@ -5,11 +5,13 @@ import { applyFixedConfig } from "./applyFixedConfig.ts";
 import { checkBuild } from "./checkBuild.ts";
 import { checkFederationBeforeBuild } from "./checkFederationBeforeBuild.ts";
 import { recordBuild } from "./recordBuild.ts";
+import { registerDevHost } from "./registerDevHost.ts";
 
 /**
  * The Rsbuild plugin of the module preset: it keeps what the preset fixes
- * and fails the build when it changed anyway.
- * @param args The Module Federation options, the port and the host origins.
+ * and fails the build when it changed anyway, and starts the development
+ * host with the development server.
+ * @param args The Module Federation options, the port, the host origins and the development host.
  * @returns The plugin.
  */
 export function pluginFundusModule(args: IPluginFundusModuleArgs): RsbuildPlugin {
@@ -21,6 +23,7 @@ export function pluginFundusModule(args: IPluginFundusModuleArgs): RsbuildPlugin
       checkFederationBeforeBuild(api, { ...args.federation });
       recordBuild(api, record);
       checkBuild(api, record, args.federation);
+      registerDevHost(api, args.devHost);
     },
   };
 }
