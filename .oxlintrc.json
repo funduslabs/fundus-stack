@@ -27,6 +27,18 @@
         "no-var": "error",
         "typescript/no-floating-promises": "error"
       }
+    },
+    {
+      "files": ["packages/ui/**/*.tsx"],
+      "rules": {
+        "react/jsx-no-literals": "error"
+      }
+    },
+    {
+      "files": ["packages/ui/**/*.stories.tsx"],
+      "rules": {
+        "react/jsx-no-literals": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/storybook-static/**"]

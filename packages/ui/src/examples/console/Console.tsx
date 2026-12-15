@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 import {
   Bell,
   Bot,
@@ -70,16 +71,17 @@ export interface Navigate {
   (page: ConsolePage, serverId?: string): void;
 }
 
-const titles: Record<ConsolePage, string> = {
-  overview: "Overview",
-  servers: "Servers",
-  server: "Servers",
-  policies: "Policies",
-  audit: "Audit log",
-  settings: "Settings",
-};
+const TITLES = {
+  overview: "console.console.overview",
+  servers: "console.console.servers",
+  server: "console.console.servers",
+  policies: "console.console.policies",
+  audit: "console.console.auditLog",
+  settings: "console.console.settings",
+} as const satisfies Record<ConsolePage, string>;
 
 function ConsoleSidebar({ page, navigate }: { page: ConsolePage; navigate: Navigate }) {
+  const t = useConsoleText();
   const item = (target: ConsolePage) => ({
     active: page === target || (target === "servers" && page === "server"),
     onClick: () => navigate(target),
@@ -89,58 +91,60 @@ function ConsoleSidebar({ page, navigate }: { page: ConsolePage; navigate: Navig
       <SidebarHeader>
         <DropdownMenu>
           <DropdownMenuTrigger className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-start hover:bg-hover focus-ring">
-            <Avatar name="Acme Corp" shape="square" size="md" />
-            <span className="flex-1 truncate font-semibold">Acme Corp</span>
+            <Avatar name={t("console.console.acmeCorp")} shape="square" size="md" />
+            <span className="flex-1 truncate font-semibold">{t("console.console.acmeCorp")}</span>
             <ChevronsUpDown className="size-3.5 text-fg-subtle" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuLabel>Tenants</DropdownMenuLabel>
-            <DropdownMenuItem>Acme Corp</DropdownMenuItem>
-            <DropdownMenuItem>Acme Staging</DropdownMenuItem>
+            <DropdownMenuLabel>{t("console.console.tenants")}</DropdownMenuLabel>
+            <DropdownMenuItem>{t("console.console.acmeCorp")}</DropdownMenuItem>
+            <DropdownMenuItem>{t("console.console.acmeStaging")}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              <LogOut /> Sign out
+              <LogOut /> {t("console.console.signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Tooltip content="Notifications" shortcut={["G", "N"]}>
-          <IconButton label="Notifications" icon={<Bell />} size="sm" />
+        <Tooltip content={t("console.console.notifications")} shortcut={["G", "N"]}>
+          <IconButton label={t("console.console.notifications")} icon={<Bell />} size="sm" />
         </Tooltip>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarItem icon={<Inbox />} count={3} {...item("overview")} active={false}>
-            Approvals
+            {t("console.console.approvals")}
           </SidebarItem>
           <SidebarItem icon={<LayoutDashboard />} {...item("overview")}>
-            Overview
+            {t("console.console.overview")}
           </SidebarItem>
         </SidebarGroup>
-        <SidebarGroup label="Gateway" collapsible>
+        <SidebarGroup label={t("console.console.gateway")} collapsible>
           <SidebarItem icon={<Server />} count={servers.length} {...item("servers")}>
-            Servers
+            {t("console.console.servers")}
           </SidebarItem>
-          <SidebarItem icon={<Bot />}>Agents</SidebarItem>
+          <SidebarItem icon={<Bot />}>{t("console.console.agents")}</SidebarItem>
           <SidebarItem icon={<Shield />} count={policies.length} {...item("policies")}>
-            Policies
+            {t("console.console.policies")}
           </SidebarItem>
           <SidebarItem icon={<FileText />} {...item("audit")}>
-            Audit log
+            {t("console.console.auditLog")}
           </SidebarItem>
         </SidebarGroup>
-        <SidebarGroup label="Access" collapsible>
-          <SidebarItem icon={<Users />}>Members</SidebarItem>
+        <SidebarGroup label={t("console.console.access")} collapsible>
+          <SidebarItem icon={<Users />}>{t("console.console.members")}</SidebarItem>
           <SidebarItem icon={<KeyRound />} {...item("settings")} active={false}>
-            API keys
+            {t("console.console.apiKeys")}
           </SidebarItem>
           <SidebarItem icon={<Settings />} {...item("settings")}>
-            Settings
+            {t("console.console.settings")}
           </SidebarItem>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <SidebarItem icon={<CircleHelp />}>Help & docs</SidebarItem>
-        <SidebarItem icon={<Avatar name="Ada Lovelace" size="sm" />}>Ada Lovelace</SidebarItem>
+        <SidebarItem icon={<CircleHelp />}>{t("console.console.helpDocs")}</SidebarItem>
+        <SidebarItem icon={<Avatar name={t("console.console.adaLovelace")} size="sm" />}>
+          {t("console.console.adaLovelace")}
+        </SidebarItem>
       </SidebarFooter>
     </Sidebar>
   );
@@ -152,6 +156,7 @@ export interface ConsoleProps {
 
 /** A small, navigable admin console built only from @fundusstack/ui. */
 export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element {
+  const t = useConsoleText();
   const [page, setPage] = useState<ConsolePage>(initialPage);
   const [serverId, setServerId] = useState(servers[0]?.id ?? "");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -183,7 +188,7 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <button type="button" onClick={() => navigate("servers")}>
-                      Servers
+                      {t("console.console.servers")}
                     </button>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -194,14 +199,14 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
               </>
             ) : (
               <BreadcrumbItem>
-                <BreadcrumbPage>{titles[page]}</BreadcrumbPage>
+                <BreadcrumbPage>{t(TITLES[page])}</BreadcrumbPage>
               </BreadcrumbItem>
             )}
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ml-auto flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={() => setPaletteOpen(true)}>
-            <Search /> Search <Kbd className="ml-1">⌘K</Kbd>
+            <Search /> {t("console.console.search")} <Kbd className="ml-1">{t("console.console.k")}</Kbd>
           </Button>
         </div>
       </AppShellHeader>
@@ -214,11 +219,15 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
         {page === "settings" && <SettingsPage />}
       </AppShellBody>
 
-      <CommandDialog title="Command menu" open={paletteOpen} onOpenChange={setPaletteOpen}>
-        <CommandInput placeholder="Search servers, policies or actions…" />
+      <CommandDialog
+        title={t("console.console.commandMenu")}
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+      >
+        <CommandInput placeholder={t("console.console.searchServersPoliciesOrActions")} />
         <CommandList>
-          <CommandEmpty>No results.</CommandEmpty>
-          <CommandGroup heading="Servers">
+          <CommandEmpty>{t("console.console.noResults")}</CommandEmpty>
+          <CommandGroup heading={t("console.console.servers")}>
             {servers.map((candidate) => (
               <CommandItem
                 key={candidate.id}
@@ -235,7 +244,7 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
               </CommandItem>
             ))}
           </CommandGroup>
-          <CommandGroup heading="Go to">
+          <CommandGroup heading={t("console.console.goTo")}>
             {(["overview", "policies", "audit", "settings"] as const).map((target) => (
               <CommandItem
                 key={target}
@@ -244,16 +253,18 @@ export function Console({ initialPage = "overview" }: ConsoleProps): JSX.Element
                   navigate(target);
                 }}
               >
-                {titles[target]}
+                {t(TITLES[target])}
               </CommandItem>
             ))}
           </CommandGroup>
-          <CommandGroup heading="Actions">
+          <CommandGroup heading={t("console.console.actions")}>
             <CommandItem onSelect={() => setPaletteOpen(false)}>
-              <Plus /> Connect server <CommandShortcut>C S</CommandShortcut>
+              <Plus /> {t("console.console.connectServer")}{" "}
+              <CommandShortcut>{t("console.console.cS")}</CommandShortcut>
             </CommandItem>
             <CommandItem onSelect={() => setPaletteOpen(false)}>
-              <Shield /> New policy <CommandShortcut>C P</CommandShortcut>
+              <Shield /> {t("console.console.newPolicy")}{" "}
+              <CommandShortcut>{t("console.console.cP")}</CommandShortcut>
             </CommandItem>
           </CommandGroup>
         </CommandList>

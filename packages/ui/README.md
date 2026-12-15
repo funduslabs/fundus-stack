@@ -222,7 +222,11 @@ text in the page's language shows.
 
 Policy 07 § 7.15 (1) applies to every file of the kit except `*.stories.tsx`:
 no literal is a JSX text or the value of `aria-label`, `title`, `alt` or
-`placeholder`.
+`placeholder`. oxlint's `react/jsx-no-literals` enforces it for JSX text in
+every `.tsx` file of the package but the stories (§ 7.16). The example console
+in `src/examples/` is held to the same rule: its texts are the English
+resources `src/locales/en/examples.json`, read through `useConsoleText()`, and
+are not part of the published package.
 
 ## Branding
 

@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 import { Plus } from "lucide-react";
 import { useState, type JSX } from "react";
 import { Badge } from "../../components/Badge.tsx";
@@ -24,6 +25,7 @@ unless:
   approval.status: approved`;
 
 export function PoliciesPage(): JSX.Element {
+  const t = useConsoleText();
   const [selectedId, setSelectedId] = useState(policies[0]?.id ?? "");
   const [format, setFormat] = useState("cedar");
   const selected = policies.find((policy) => policy.id === selectedId) ?? policies[0];
@@ -31,16 +33,16 @@ export function PoliciesPage(): JSX.Element {
   return (
     <Page>
       <PageHeader
-        title="Policies"
-        description="Rules that decide which agent may call which tool, when, and on whose behalf. Policies are evaluated in order; the first forbid wins."
+        title={t("console.policiesPage.policies")}
+        description={t("console.policiesPage.rulesThatDecideWhichAgent")}
         actions={
           <Button variant="primary">
-            <Plus /> New policy
+            <Plus /> {t("console.policiesPage.newPolicy")}
           </Button>
         }
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <ul className="flex flex-col gap-3" aria-label="Policies">
+        <ul className="flex flex-col gap-3" aria-label={t("console.policiesPage.policies")}>
           {policies.map((policy) => (
             <li key={policy.id}>
               <button
@@ -58,8 +60,12 @@ export function PoliciesPage(): JSX.Element {
                 <span className="text-base text-fg-muted">{policy.description}</span>
                 <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
                   <span>{policy.scope}</span>
-                  <span className="tabular-nums">{policy.decisions24h.toLocaleString("en")} decisions</span>
-                  <span className="tabular-nums">{policy.blocked24h.toLocaleString("en")} blocked</span>
+                  <span className="tabular-nums">
+                    {policy.decisions24h.toLocaleString("en")} {t("console.policiesPage.decisions")}
+                  </span>
+                  <span className="tabular-nums">
+                    {policy.blocked24h.toLocaleString("en")} {t("console.policiesPage.blocked")}
+                  </span>
                 </span>
               </button>
             </li>
@@ -88,18 +94,28 @@ export function PoliciesPage(): JSX.Element {
               />
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-base font-semibold">Definition</h3>
-                  <SegmentedControl aria-label="Format" size="sm" value={format} onValueChange={setFormat}>
-                    <SegmentedControlItem value="cedar">Cedar</SegmentedControlItem>
-                    <SegmentedControlItem value="yaml">YAML</SegmentedControlItem>
+                  <h3 className="text-base font-semibold">{t("console.policiesPage.definition")}</h3>
+                  <SegmentedControl
+                    aria-label={t("console.policiesPage.format")}
+                    size="sm"
+                    value={format}
+                    onValueChange={setFormat}
+                  >
+                    <SegmentedControlItem value="cedar">
+                      {t("console.policiesPage.cedar")}
+                    </SegmentedControlItem>
+                    <SegmentedControlItem value="yaml">{t("console.policiesPage.yaml")}</SegmentedControlItem>
                   </SegmentedControl>
                 </div>
-                <CodeBlock code={format === "cedar" ? cedarPolicy : yamlPolicy} copyLabel="Copy policy" />
+                <CodeBlock
+                  code={format === "cedar" ? cedarPolicy : yamlPolicy}
+                  copyLabel={t("console.policiesPage.copyPolicy")}
+                />
               </div>
             </CardContent>
             <CardFooter className="justify-end">
-              <Button>Simulate</Button>
-              <Button variant="primary">Edit policy</Button>
+              <Button>{t("console.policiesPage.simulate")}</Button>
+              <Button variant="primary">{t("console.policiesPage.editPolicy")}</Button>
             </CardFooter>
           </Card>
         )}

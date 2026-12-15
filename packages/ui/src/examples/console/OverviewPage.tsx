@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 import { ArrowRight, Check, Pencil, ShieldAlert, UserPlus } from "lucide-react";
 import { Alert } from "../../components/Alert.tsx";
 import { Avatar } from "../../components/Avatar.tsx";
@@ -38,7 +39,11 @@ const stats = [
   },
 ];
 
+/** The times under the chart's axis. */
+const AXIS_HOURS = ["00:00", "06:00", "12:00", "18:00", "23:00"] as const;
+
 function CallsChart() {
+  const t = useConsoleText();
   const max = Math.max(...hourlyCalls);
   const total = hourlyCalls.reduce((sum, value) => sum + value, 0);
   return (
@@ -47,16 +52,16 @@ function CallsChart() {
         <span className="text-3xl font-display font-medium tracking-display tabular-nums">
           {total.toLocaleString("en")}
         </span>
-        <span className="text-sm text-fg-muted">calls in the last 24 hours</span>
+        <span className="text-sm text-fg-muted">{t("console.overviewPage.callsInTheLast24")}</span>
       </div>
       <p className="sr-only">
-        Tool calls per hour over the last 24 hours, peaking at {max.toLocaleString("en")}.
+        {t("console.overviewPage.toolCallsPerHourOver", { max: max.toLocaleString("en") })}
       </p>
       <div aria-hidden="true" className="grid h-36 grid-cols-[auto_1fr] gap-3">
         <div className="flex flex-col justify-between text-end text-xs text-fg-muted tabular-nums">
           <span>{max.toLocaleString("en")}</span>
           <span>{Math.round(max / 2).toLocaleString("en")}</span>
-          <span>0</span>
+          <span>{0}</span>
         </div>
         <div className="flex items-end gap-1 border-b border-l border-border-subtle pl-1">
           {hourlyCalls.map((value, hour) => (
@@ -70,27 +75,26 @@ function CallsChart() {
         </div>
       </div>
       <div className="mt-2 ml-12 flex justify-between text-xs text-fg-muted tabular-nums">
-        <span>00:00</span>
-        <span>06:00</span>
-        <span>12:00</span>
-        <span>18:00</span>
-        <span>23:00</span>
+        {AXIS_HOURS.map((hour) => (
+          <span key={hour}>{hour}</span>
+        ))}
       </div>
     </div>
   );
 }
 
 export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element {
+  const t = useConsoleText();
   return (
     <Page>
       <PageHeader
-        title="Good afternoon, Ada"
-        description="Here is what your agents did today and what needs your attention."
+        title={t("console.overviewPage.goodAfternoonAda")}
+        description={t("console.overviewPage.hereIsWhatYourAgents")}
         actions={
           <>
-            <Button onClick={() => navigate("audit")}>View audit log</Button>
+            <Button onClick={() => navigate("audit")}>{t("console.overviewPage.viewAuditLog")}</Button>
             <Button variant="primary" onClick={() => navigate("servers")}>
-              Manage servers <ArrowRight />
+              {t("console.overviewPage.manageServers")} <ArrowRight />
             </Button>
           </>
         }
@@ -98,34 +102,37 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
 
       <Alert
         tone="info"
-        title="Observe mode is on for 1 policy"
+        title={t("console.overviewPage.observeModeIsOnFor")}
         className="mb-6"
         actions={
           <Button size="sm" onClick={() => navigate("policies")}>
-            Review policies
+            {t("console.overviewPage.reviewPolicies")}
           </Button>
         }
       >
-        “Agents may only post to their own channels” logs decisions but does not block requests yet. 15
-        requests would have been blocked in the last 24 hours.
+        {t("console.overviewPage.agentsMayOnlyPostTo")}
       </Alert>
 
       <Card className="mb-6">
         <CardHeader
-          title="Gateway"
-          description="eu-central-1 · 3 nodes · v2026.11.3"
+          title={t("console.overviewPage.gateway")}
+          description={t("console.overviewPage.euCentral13Nodes")}
           titleAs="h2"
           actions={
             <StatusIndicator tone="success" live>
-              Online
+              {t("console.overviewPage.online")}
             </StatusIndicator>
           }
         />
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Readout label="Requests / s" value="312" />
-          <Readout label="Open sessions" value="1,204" />
-          <Readout label="Gateway overhead" value="9" unit="ms" />
-          <Readout label="Uptime" value="41d 07:12" />
+          <Readout label={t("console.overviewPage.requestsS")} value="312" />
+          <Readout label={t("console.overviewPage.openSessions")} value="1,204" />
+          <Readout
+            label={t("console.overviewPage.gatewayOverhead")}
+            value="9"
+            unit={t("console.overviewPage.ms")}
+          />
+          <Readout label={t("console.overviewPage.uptime")} value="41d 07:12" />
         </CardContent>
       </Card>
 
@@ -146,7 +153,11 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
-          <CardHeader title="Tool calls" description="All servers, all agents" titleAs="h2" />
+          <CardHeader
+            title={t("console.overviewPage.toolCalls")}
+            description={t("console.overviewPage.allServersAllAgents")}
+            titleAs="h2"
+          />
           <CardContent>
             <CallsChart />
           </CardContent>
@@ -154,8 +165,8 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
 
         <Card>
           <CardHeader
-            title="Pending approvals"
-            description="Requests waiting for you"
+            title={t("console.overviewPage.pendingApprovals")}
+            description={t("console.overviewPage.requestsWaitingForYou")}
             titleAs="h2"
             actions={<Badge tone="data">{approvals.length}</Badge>}
           />
@@ -167,10 +178,11 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
                   <div className="min-w-0 flex-1">
                     <p className="text-base">
                       <span className="font-medium">{approval.who}</span>{" "}
-                      <span className="text-fg-muted">requests</span> {approval.what}
+                      <span className="text-fg-muted">{t("console.overviewPage.requests")}</span>{" "}
+                      {approval.what}
                     </p>
                     <p className="text-sm text-fg-muted">
-                      “{approval.why}” · {approval.age} ago
+                      {t("console.overviewPage.approvalReason", { why: approval.why, age: approval.age })}
                     </p>
                   </div>
                 </div>
@@ -180,10 +192,10 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
                     variant="primary"
                     onClick={() => toast.success(`Approved for ${approval.who}`)}
                   >
-                    Approve
+                    {t("console.overviewPage.approve")}
                   </Button>
                   <Button size="sm" onClick={() => toast(`Denied for ${approval.who}`)}>
-                    Deny
+                    {t("console.overviewPage.deny")}
                   </Button>
                 </div>
               </div>
@@ -193,7 +205,7 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
       </div>
 
       <Card className="mt-4">
-        <CardHeader title="Recent activity" titleAs="h2" />
+        <CardHeader title={t("console.overviewPage.recentActivity")} titleAs="h2" />
         <CardContent>
           <Timeline
             items={[
@@ -201,8 +213,9 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
                 id: "1",
                 title: (
                   <>
-                    <strong className="font-medium">Grace Hopper</strong> approved access to{" "}
-                    <strong className="font-medium">warehouse</strong>
+                    <strong className="font-medium">{t("console.overviewPage.graceHopper")}</strong>{" "}
+                    {t("console.overviewPage.approvedAccessTo")}{" "}
+                    <strong className="font-medium">{t("console.overviewPage.warehouse")}</strong>
                   </>
                 ),
                 description: "Valid for 8 hours. Justification: quarterly report.",
