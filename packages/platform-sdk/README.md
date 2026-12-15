@@ -336,6 +336,10 @@ query aborts its request. A hook throws the error of a failed result as a
 `FundusError`, the way TanStack Query takes a failure; `valueOrThrow(result)`
 does the same in a host's or module's own `queryFn` and `mutationFn`.
 
+The entry is `src/react.ts`; the hooks are in `src/hooks/`, the provider and its context in
+`src/providers/`, and their types (`IPlatformClientScope`, `IPlatformQueryScope`,
+`IPlatformClientProviderProps`) in `src/interfaces/`, as policy 07 lays them out.
+
 ## Tests
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
