@@ -3,7 +3,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { type IServerEventEnvelope, type Platform, useEvent, usePublish } from "@funduslabs/module-sdk";
 import { createPlatform, PlatformProvider, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
-import { createTestPlatform, type TestPlatform } from "@funduslabs/module-sdk/testing";
+import { createTestPlatform, type ITestPlatform } from "@funduslabs/module-sdk/testing";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
 
 /** The platform object of another module on the same page as `test`. */
@@ -47,7 +47,7 @@ function Receiver({ seen }: { readonly seen: string[] }) {
 }
 
 /** Renders `children` as the module `slug`, on the page of `test`. */
-function As({ test, slug, children }: { test: TestPlatform; slug: string; children: React.ReactNode }) {
+function As({ test, slug, children }: { test: ITestPlatform; slug: string; children: React.ReactNode }) {
   const [platform] = useState(() => moduleOf(slug));
   return (
     <PlatformRuntimeProvider runtime={test.runtime}>

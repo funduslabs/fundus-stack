@@ -1,7 +1,7 @@
 {
   "name": "@funduslabs/module-sdk",
   "version": "0.6.0",
-  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, and a test provider.",
+  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, and a fake platform with story helpers in /testing.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -17,7 +17,7 @@
     ".": "./src/index.ts",
     "./host": "./src/host.ts",
     "./build": "./src/build.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing.ts"
   },
   "publishConfig": {
     "exports": {
@@ -34,8 +34,8 @@
         "default": "./dist/build.js"
       },
       "./testing": {
-        "types": "./dist/testing/index.d.ts",
-        "default": "./dist/testing/index.js"
+        "types": "./dist/testing.d.ts",
+        "default": "./dist/testing.js"
       }
     },
     "registry": "https://npm.pkg.github.com"

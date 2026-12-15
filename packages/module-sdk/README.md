@@ -53,12 +53,14 @@ singleton: the host provides it, modules never bundle a copy
 | `defineModuleConfig(args, config?)`, `IDefineModuleConfigArgs` | The Rsbuild configuration of a module, see [The build of a module](#the-build-of-a-module) |
 | `SHARED_SINGLETONS`, `ISharedSingletonPackage`                 | The strict singletons and the import paths shared with them                                |
 
-`@funduslabs/module-sdk/testing`:
+`@funduslabs/module-sdk/testing` (tests and stories of every module):
 
-| Export                                                                         | Purpose                                                                                                                 |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `createTestPlatform`, `CreateTestPlatformOptions`, `TestPlatform`, `TestEvent` | A platform object with an event bus, `emit`, `publish`, `setLanguage`, `setTheme`, recorded toasts, requests and errors |
-| `TestPlatformProvider`, `TestPlatformProviderProps`                            | Renders module components without the host                                                                              |
+| Export                                                                                                                                 | Purpose                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `createTestPlatform(args)`, `ICreateTestPlatformArgs`, `ITestPlatform`, `ITestEvent`, `ITestPublishedEvent`, `ITestModuleRegistration` | A fake platform: user, tenant, changing permissions, event bus, plugins, recorded toasts and requests |
+| `TestPlatformProvider`, `ITestPlatformProviderProps`                                                                                   | Renders module components without the host                                                            |
+| `ModuleRouteStory`, `createModulePagesRouter(args)`, `ICreateModulePagesRouterArgs`, `IModulePagesRouter`                              | A page of a module configuration below `/<slug>`, as a story or a router for tests                    |
+| `PluginStory`, `IPluginStoryProps`                                                                                                     | One plugin of a module configuration for a `component` extension point                                |
 
 See [Tests and stories](#tests-and-stories).
 
@@ -480,44 +482,105 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
 
 ## Tests and stories
 
-`@funduslabs/module-sdk/testing` renders module components without the host:
+`@funduslabs/module-sdk/testing` runs a module without the host, the
+platform or a sign-in: a fake platform with the host's checks for tests,
+and story helpers that mount the module configuration as the host does.
 
 ```tsx
 import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
+import module from "../src/module.ts";
 
 const test = createTestPlatform({
-  permissions: ["mcp-gateway.approve_servers"],
+  module: { slug: "mcp-gateway" },
+  permissions: ["mcp-gateway.use"],
   language: "de",
   fetch: (request) => Response.json({ data: [] }),
 });
+await test.register(module); // the checks of the host; its plugins and listeners run
 render(
   <TestPlatformProvider platform={test}>
     <ServerList />
   </TestPlatformProvider>,
 );
-act(() => void test.emit({ type: "mcp-gateway.server.approved", data: { serverId: "srv_1" } }));
+act(() => test.setPermissions(["mcp-gateway.use", "mcp-gateway.approve_servers"])); // isEnabled runs again
 act(() => test.publish(handoffOpened, { handoffId: "hnd_1" })); // as its owner
+act(() => void test.emit({ type: "mcp-gateway.server.approved", data: { serverId: "srv_1" } }));
 act(() => test.setTheme("dark")); // useTheme() renders again
+expect(test.published).toContainEqual({
+  publisher: "mcp-gateway",
+  event: "handoff.open_requested",
+  payload: { handoffId: "hnd_1" },
+});
 expect(test.toasts).toEqual([{ title: "Approved", tone: "success" }]);
 expect(test.requests.map((request) => request.url)).toContain(
   `${location.origin}/api/mcp-gateway/v1/servers`,
 );
-
-// Storybook: a decorator
-export const decorators = [
-  (Story) => (
-    <TestPlatformProvider language="de">
-      <Story />
-    </TestPlatformProvider>
-  ),
-];
 ```
 
-The test platform has a test user (`usr_test`) in a test tenant (`ten_test`),
-module `sample` unless given, no permissions unless given, English and the
-light theme unless given, and applies the host's `fetch` rules; without a
-`fetch` handler requests go to the global `fetch`, for MSW. Errors of event
-handlers are collected in `errors`.
+- The test platform has a test user (`usr_test`) in a test tenant
+  (`ten_test`), module `sample` unless given, no permissions unless given,
+  English and the light theme unless given, and applies the host's `fetch`
+  rules; without a `fetch` handler requests go to the global `fetch`, for
+  MSW. Errors of event handlers and listeners are collected in `errors`.
+- `register` checks a module configuration as the host does
+  ([The host](#the-host)) and returns the problem of a defective module. A
+  configuration imported from its source has no `platform` yet: it gets the
+  range the build preset would set from `platformVersion`, the version of
+  the installed module SDK unless given.
+- The host's extension points are offered. A plugin for an extension point
+  of another owner (from a contracts package) needs that extension point in
+  `extensionPoints`, unless its owner is registered too.
+- `setPermissions` changes the permissions of every platform object of the
+  test platform and runs `isEnabled` again; `TestPlatformProvider` renders
+  its children anew, as the host does on a change of access.
+- `published` lists every browser event the bus delivered, whoever
+  published it; `test.runtime.bus.subscribe(event, handler)` receives
+  events like `useEvent`.
+
+### Stories
+
+One story per route of a module, and one per plugin for an extension point
+that renders a component (policy 06 § 6.4):
+
+```tsx
+// src/module.stories.tsx
+import { ModuleRouteStory, PluginStory } from "@funduslabs/module-sdk/testing";
+import { serverTabs } from "@funduslabs/mcp-gateway-contracts";
+import module from "./module.ts";
+
+export const Approvals: Story = {
+  render: () => <ModuleRouteStory module={module} path="/approvals" permissions={["mcp-gateway.use"]} />,
+};
+
+export const CostsTab: Story = {
+  render: () => (
+    <PluginStory
+      module={module}
+      extensionPoint={serverTabs}
+      props={{ serverId: "srv_1" }}
+      permissions={["x-costs.view"]}
+    />
+  ),
+};
+```
+
+- `ModuleRouteStory` registers the module in a test platform, loads the
+  values of its enabled `platformRoutes` plugins and mounts them below
+  `/<slug>` with `createModulePagesRoute`, as the host does, at `path`
+  (with search parameters). `createModulePagesRouter` returns the same
+  router, its query client and the test platform for a test; it rejects
+  for a defective module.
+- `PluginStory` renders the plugin of the module for `extensionPoint` (the
+  one at `index` among them, `0` by default) with `props`, lazily, in its
+  error boundary and the platform context of its module, and nothing while
+  the module or the plugin is not enabled. It offers the extension point
+  unless the host or the module itself does.
+- Both take the arguments of `createTestPlatform`, or a test platform as
+  `platform` for a story or test that changes permissions or publishes
+  events. Created by the story, the test platform answers `fetch` with the
+  global `fetch`, so MSW's handlers of the story answer it.
+- In a test, render them inside `await act(async () => …)`: they suspend
+  until the module is registered.
 
 ## Tests of this package
 
@@ -530,7 +593,9 @@ check of the host (`checks.test.ts`), the rules of plugins and conflicts
 `fetch` (against MSW), the event stream, the event bus with both
 directions, a publisher that is not allowed and the listeners of the
 example configuration (`events.test.tsx`, `eventBus.test.ts`,
-`listeners.test.ts`), and the React hooks, a new language and theme
+`listeners.test.ts`), the test platform with a change of permissions and
+events in both directions (`testPlatform.test.tsx`), the story helpers
+(`stories.test.tsx`), and the React hooks, a new language and theme
 without a reload included. The tests of `/build`
 (`build*.test.ts`) build sample modules: what the build emits and fixes,
 that it fails for a second exposed file, a bundled singleton (nested and
