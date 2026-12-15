@@ -12,6 +12,6 @@ export interface PollingWorkerInput {
   readonly intervalMs: number;
   /** Where a failed round is reported (`warn`). */
   readonly logger: Logger;
-  /** Log message of a failed round, e.g. `outbox dispatch failed`. */
-  readonly failureMessage: string;
+  /** Which worker a failed round belongs to, e.g. `outbox`; the field `worker` of its log entry. */
+  readonly name: string;
 }

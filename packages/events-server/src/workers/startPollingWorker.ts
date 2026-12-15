@@ -23,9 +23,7 @@ export function startPollingWorker(input: PollingWorkerInput): PollingWorker {
 async function runLoop(input: PollingWorkerInput, signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     const outcome = await input.runRound().catch((error: unknown) => {
-      input.logger.warn(input.failureMessage, {
-        reason: error instanceof Error ? error.message : String(error),
-      });
+      input.logger.warn("background round failed", { worker: input.name, error });
       return "idle" as const;
     });
     if (outcome === "more") continue;

@@ -21,7 +21,7 @@ export function startWebhookDeliveryWorker(context: ApplicationContext): Backgro
     whenIdle: () => purgeDeliveries(context),
     intervalMs: context.config.durations.webhookPoll,
     logger: context.logger,
-    failureMessage: "webhook delivery round failed",
+    name: "webhookDelivery",
   });
 }
 
@@ -29,9 +29,7 @@ export function startWebhookDeliveryWorker(context: ApplicationContext): Backgro
 async function purgeDeliveries(context: ApplicationContext): Promise<void> {
   await purgeExpiredDeliveries(context, { createdBefore: deliveryRetentionStartOf(context) }).catch(
     (error: unknown) => {
-      context.logger.warn("purging webhook deliveries failed", {
-        reason: error instanceof Error ? error.message : String(error),
-      });
+      context.logger.warn("purging webhook deliveries failed", { error });
     },
   );
 }
@@ -42,10 +40,7 @@ async function runRound(context: ApplicationContext): Promise<number> {
   await Promise.all(
     deliveries.map((delivery) =>
       deliverClaimedDelivery(context, delivery).catch((error: unknown) => {
-        context.logger.warn("webhook delivery failed", {
-          deliveryId: delivery.id,
-          reason: error instanceof Error ? error.message : String(error),
-        });
+        context.logger.warn("webhook delivery failed", { deliveryId: delivery.id, error });
       }),
     ),
   );

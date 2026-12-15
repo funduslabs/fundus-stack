@@ -19,7 +19,7 @@ export function startSessionPurgeWorker(context: ApplicationContext): Background
     },
     intervalMs: context.config.durations.sessionPurge,
     logger: context.logger,
-    failureMessage: "purging expired sessions and sign-ins failed",
+    name: "sessionPurge",
   });
 }
 

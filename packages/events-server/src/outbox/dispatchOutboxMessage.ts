@@ -15,16 +15,15 @@ export async function dispatchOutboxMessage<TMessage extends ClaimedMessage>(
     await handling.markProcessed(message);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    handling.logger.warn("outbox message failed", {
+    // The last attempt failed for good; before it, the backoff recovers.
+    const isLast = handling.maxAttempts !== undefined && message.attempts >= handling.maxAttempts;
+    handling.logger[isLast ? "error" : "warn"]("outbox message failed", {
       messageId: message.id,
       attempts: message.attempts,
-      reason,
+      error,
     });
     await handling.markFailed({ message, error: reason }).catch((failure: unknown) => {
-      handling.logger.warn("outbox failure not recorded", {
-        messageId: message.id,
-        reason: failure instanceof Error ? failure.message : String(failure),
-      });
+      handling.logger.warn("outbox failure not recorded", { messageId: message.id, error: failure });
     });
   }
 }

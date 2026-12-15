@@ -203,13 +203,15 @@ describe("startPollingWorker", () => {
       },
       intervalMs: 5,
       logger,
-      failureMessage: "round failed",
+      name: "rounds",
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
     await worker.stop();
     expect(rounds).toBeGreaterThanOrEqual(3);
     expect(idle).toBeGreaterThanOrEqual(2);
-    expect(entries.find((entry) => entry.msg === "round failed")?.["reason"]).toBe("broken");
+    const failed = entries.find((entry) => entry.msg === "background round failed");
+    expect(failed).toMatchObject({ level: "warn", worker: "rounds", error: { name: "Error" } });
+    expect(JSON.stringify(failed)).not.toContain("broken");
     const after = rounds;
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(rounds).toBe(after);
@@ -250,14 +252,16 @@ describe("dispatchOutboxMessage", () => {
           throw new Error("database down");
         },
         logger,
+        maxAttempts: 3,
       },
       { id: "01900000-000d-7320-8000-000000000000", attempts: 3 },
     );
     expect(failures).toEqual(["consumer down"]);
-    expect(entries.map((entry) => entry.msg)).toEqual([
-      "outbox message failed",
-      "outbox failure not recorded",
+    expect(entries.map((entry) => [entry.level, entry.msg])).toEqual([
+      ["error", "outbox message failed"],
+      ["warn", "outbox failure not recorded"],
     ]);
+    expect(JSON.stringify(entries)).not.toMatch(/consumer down|database down/u);
   });
 });
 

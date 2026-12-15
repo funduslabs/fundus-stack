@@ -107,10 +107,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     try {
       return (await execute(renewClaimStatement(table, message, settings.leaseMs))).length > 0;
     } catch (error) {
-      logger.warn("outbox claim not renewed", {
-        messageId: message.id,
-        reason: error instanceof Error ? error.message : String(error),
-      });
+      logger.warn("outbox claim not renewed", { messageId: message.id, error });
       return false;
     }
   };
@@ -145,6 +142,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
           );
         },
         logger,
+        maxAttempts: settings.maxAttempts,
       },
       message,
     );
@@ -177,7 +175,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     if (Date.now() - lastPurge < PURGE_INTERVAL_MS) return;
     lastPurge = Date.now();
     await purgeProcessed().catch((error: unknown) => {
-      logger.warn("outbox purge failed", { reason: error instanceof Error ? error.message : String(error) });
+      logger.warn("outbox purge failed", { error });
     });
   };
 
@@ -210,10 +208,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
           await sleep(RELATIONSHIP_POLL_MS);
         }
       } catch (error) {
-        logger.warn("queued relationships not applied", {
-          tenantId,
-          reason: error instanceof Error ? error.message : String(error),
-        });
+        logger.warn("queued relationships not applied", { tenantId, error });
         return { applied: false };
       }
     },
@@ -225,7 +220,7 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
         },
         intervalMs: settings.pollMs,
         logger,
-        failureMessage: "outbox dispatch failed",
+        name: "outbox",
       }),
   };
 }

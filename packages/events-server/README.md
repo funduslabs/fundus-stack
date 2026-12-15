@@ -15,7 +15,7 @@ this package owns the statements, the order of the steps and the protocol.
 | `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant                                                                                        |
 | `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                             |
 | `dispatchOutboxMessage`      | Works off one claimed message with the service's `process`, `markProcessed`, `markFailed`; never throws                                                               |
-| `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged                                                                  |
+| `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged under `name`                                                     |
 | `exponentialBackoff`         | `baseMs` doubled with every further attempt                                                                                                                           |
 | `createWebhookSecret`        | `whsec_<base64>` signing secret                                                                                                                                       |
 | `signWebhook`                | `webhook-signature` `v1,<base64 HMAC-SHA256>` of `<id>.<timestamp>.<body>`                                                                                            |
