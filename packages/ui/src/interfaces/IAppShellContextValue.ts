@@ -1,4 +1,6 @@
+/** What the parts of an `AppShell` read from it: the drawer and which bars there are. */
 export interface IAppShellContextValue {
+  /** Opens or closes the navigation drawer on small screens. */
   readonly setMobileNavOpen: (isOpen: boolean) => void;
   /** Whether a top bar holds the drawer's button, so the content header does not. */
   readonly hasTopBar: boolean;

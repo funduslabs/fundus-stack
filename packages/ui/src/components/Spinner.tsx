@@ -2,7 +2,12 @@ import type { JSX } from "react";
 import type { ISpinnerProps } from "../interfaces/ISpinnerProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** Indeterminate loading indicator. Inherits size (1em) and colour. */
+/**
+ * Indeterminate loading indicator. Inherits size (1em) and colour.
+ *
+ * @param props See {@link ISpinnerProps}.
+ * @returns The spinner, with its label for screen readers when there is one.
+ */
 export function Spinner({ label, className, ...props }: ISpinnerProps): JSX.Element {
   const svg = (
     <svg

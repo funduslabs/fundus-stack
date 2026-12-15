@@ -2,7 +2,12 @@ import type { JSX } from "react";
 import type { IEmptyStateProps } from "../interfaces/IEmptyStateProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** What to show when there is nothing yet, or no results. */
+/**
+ * What to show when there is nothing yet, or no results.
+ *
+ * @param props See {@link IEmptyStateProps}.
+ * @returns The icon, the title, the description and the actions, centred.
+ */
 export function EmptyState({
   icon,
   title,

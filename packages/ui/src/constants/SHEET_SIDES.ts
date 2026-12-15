@@ -1,3 +1,4 @@
+/** The position, size and slide animation of a `SheetContent` by the `side` it comes in from. */
 export const SHEET_SIDES = {
   right:
     "inset-y-0 right-0 h-full w-[min(100%_-_3rem,var(--sheet-size,26rem))] border-l data-[state=open]:animate-sheet-in-right data-[state=closed]:animate-sheet-out-right",

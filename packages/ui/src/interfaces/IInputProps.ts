@@ -2,6 +2,7 @@ import { type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import type { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
+/** Props of {@link Input}. */
 export interface IInputProps
   extends Omit<ComponentProps<"input">, "size">, VariantProps<typeof fieldBoxVariants> {
   /** Icon or text inside the box, before the value (e.g. a search icon). */

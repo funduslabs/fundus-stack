@@ -6,6 +6,9 @@ import { cn } from "../services/cn.ts";
 /**
  * A QR code as an inline SVG. Always dark on white with a quiet zone, so it
  * scans in dark mode too. Rendered from `value` only; nothing is stored.
+ *
+ * @param props See {@link IQrCodeProps}.
+ * @returns The SVG, with `label` as its accessible name.
  */
 export function QrCode({ value, label, className, ...props }: IQrCodeProps): JSX.Element {
   const { size, path } = useMemo(() => {

@@ -99,6 +99,9 @@ function DataTableFilterMenu({ groups, count }: IDataTableFilterMenuProps): JSX.
  * property, and a removable chip for each property that filters. Several
  * values of one property match any of them. Presentational: the product
  * filters the rows.
+ *
+ * @param props See {@link IDataTableFilterProps}.
+ * @returns The chips of the active filters and the menu.
  */
 export function DataTableFilter({ groups, className }: IDataTableFilterProps): JSX.Element {
   const t = useUiTranslation();

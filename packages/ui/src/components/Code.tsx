@@ -1,7 +1,12 @@
 import type { ComponentProps, JSX } from "react";
 import { cn } from "../services/cn.ts";
 
-/** Inline code, identifiers and IDs. */
+/**
+ * Inline code, identifiers and IDs.
+ *
+ * @param props The props of a `<code>`, passed on.
+ * @returns The code.
+ */
 export function Code({ className, ...props }: ComponentProps<"code">): JSX.Element {
   return (
     <code

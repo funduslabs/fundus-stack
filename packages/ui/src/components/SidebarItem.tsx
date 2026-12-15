@@ -19,6 +19,9 @@ function SidebarItemCount({ children }: ISidebarItemPartProps): JSX.Element | nu
 /**
  * One navigation entry. Renders a link with `href`, a button without, to
  * which `Slot` passes the props on.
+ *
+ * @param props See {@link ISidebarItemProps}.
+ * @returns The entry, with its icon, label and count.
  */
 export function SidebarItem({
   icon,

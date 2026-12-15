@@ -11,21 +11,43 @@ import { SELECT_TRIGGER_CLASSES } from "../constants/SELECT_TRIGGER_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
-/** The `Root` part of Radix, as `Select`. */
+/**
+ * Holds the value and open state of a select; renders the Radix `Select.Root`.
+ *
+ * @param props The props of the Radix `Select.Root`, passed on.
+ * @returns The root of the select.
+ */
 export function Select(props: ComponentProps<typeof SelectPrimitive.Root>): JSX.Element {
   return <SelectPrimitive.Root {...props} />;
 }
 
-/** The `Group` part of Radix, as `SelectGroup`. */
+/**
+ * Groups related options, e.g. under a `SelectLabel`; renders the Radix `Select.Group`.
+ *
+ * @param props The props of the Radix `Select.Group`, passed on.
+ * @returns The group.
+ */
 export function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>): JSX.Element {
   return <SelectPrimitive.Group {...props} />;
 }
 
-/** The `Value` part of Radix, as `SelectValue`. */
+/**
+ * Shows the chosen option inside the `SelectTrigger`, or the `placeholder`; renders the Radix `Select.Value`.
+ *
+ * @param props The props of the Radix `Select.Value`, passed on.
+ * @returns The value.
+ */
 export function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>): JSX.Element {
   return <SelectPrimitive.Value {...props} />;
 }
 
+/**
+ * The button of a select, in the box of a text input, with a chevron on the right.
+ *
+ * @param props See {@link ISelectTriggerProps}; inside a `Field`, id, description and state come from the
+ * field.
+ * @returns The button.
+ */
 export function SelectTrigger({
   size,
   className,
@@ -61,6 +83,13 @@ export function SelectTrigger({
   );
 }
 
+/**
+ * The list of options of a select, as wide as its trigger, with scroll buttons when it is long.
+ *
+ * @param props The props of the Radix `Select.Content`, passed on; placed below the trigger (`popper`) by
+ * default.
+ * @returns The list, in a portal.
+ */
 export function SelectContent({
   className,
   children,
@@ -94,6 +123,12 @@ export function SelectContent({
   );
 }
 
+/**
+ * One option of a select, with a check mark while it is chosen.
+ *
+ * @param props The props of the Radix `Select.Item`, passed on.
+ * @returns The option.
+ */
 export function SelectItem({
   className,
   children,
@@ -113,6 +148,12 @@ export function SelectItem({
   );
 }
 
+/**
+ * A heading inside the list, e.g. above a `SelectGroup`; not an option.
+ *
+ * @param props The props of the Radix `Select.Label`, passed on.
+ * @returns The label.
+ */
 export function SelectLabel({
   className,
   ...props
@@ -120,6 +161,12 @@ export function SelectLabel({
   return <SelectPrimitive.Label className={cn(MENU_LABEL_CLASSES, className)} {...props} />;
 }
 
+/**
+ * A line between groups of options.
+ *
+ * @param props The props of the Radix `Select.Separator`, passed on.
+ * @returns The separator.
+ */
 export function SelectSeparator({
   className,
   ...props

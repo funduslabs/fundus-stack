@@ -5,7 +5,12 @@ import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { ICopyButtonProps } from "../interfaces/ICopyButtonProps.ts";
 import { IconButton } from "./IconButton.tsx";
 
-/** Copies a value (an ID, a URL, a token) to the clipboard and confirms it. */
+/**
+ * Copies a value (an ID, a URL, a token) to the clipboard and confirms it.
+ *
+ * @param props See {@link ICopyButtonProps}.
+ * @returns The button, and a live region that announces the result.
+ */
 export function CopyButton({
   value,
   label,

@@ -1,3 +1,4 @@
+/** The colour of the marker of a `Timeline` event by its `tone`. */
 export const TIMELINE_TONES = {
   neutral: "text-fg-muted",
   data: "text-data-fg",

@@ -3,7 +3,12 @@ import type { JSX } from "react";
 import type { ISeparatorProps } from "../interfaces/ISeparatorProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A thin dividing line. Decorative by default. */
+/**
+ * A thin dividing line. Decorative by default.
+ *
+ * @param props See {@link ISeparatorProps}.
+ * @returns The line, with the label in the middle when there is one.
+ */
 export function Separator({
   orientation = "horizontal",
   decorative = true,

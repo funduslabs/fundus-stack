@@ -7,8 +7,11 @@ import { cn } from "../services/cn.ts";
 import { KbdShortcut } from "./Kbd.tsx";
 
 /**
- * Place once near the root of the app so moving between tooltips is instant.
- * Tooltips also work without it.
+ * Shares one hover delay between the tooltips inside. Place it once near the root of the app so moving
+ * between tooltips is instant; tooltips also work without it.
+ *
+ * @param props See {@link ITooltipProviderProps}; the delay is 400 ms by default.
+ * @returns The provider.
  */
 export function TooltipProvider({ children, delayDuration = 400 }: ITooltipProviderProps): JSX.Element {
   return (
@@ -23,6 +26,9 @@ export function TooltipProvider({ children, delayDuration = 400 }: ITooltipProvi
 /**
  * A short hint for a control. Supplementary only: never put information
  * here that users cannot get otherwise (touch devices do not show tooltips).
+ *
+ * @param props See {@link ITooltipProps}.
+ * @returns The element and, while open, the tooltip in a portal.
  */
 export function Tooltip({
   children,

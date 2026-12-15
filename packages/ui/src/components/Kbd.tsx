@@ -2,7 +2,12 @@ import type { ComponentProps, JSX } from "react";
 import type { IKbdShortcutProps } from "../interfaces/IKbdShortcutProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A single key, rendered as a small keycap. */
+/**
+ * A single key, rendered as a small keycap.
+ *
+ * @param props The props of a `<kbd>`, passed on.
+ * @returns The keycap.
+ */
 export function Kbd({ className, ...props }: ComponentProps<"kbd">): JSX.Element {
   return (
     <kbd
@@ -17,7 +22,12 @@ export function Kbd({ className, ...props }: ComponentProps<"kbd">): JSX.Element
   );
 }
 
-/** A key combination such as ⌘ K. */
+/**
+ * A key combination such as ⌘ K.
+ *
+ * @param props See {@link IKbdShortcutProps}.
+ * @returns One keycap per key.
+ */
 export function KbdShortcut({
   keys,
   isDecorative = false,

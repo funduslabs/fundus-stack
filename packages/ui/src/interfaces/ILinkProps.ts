@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+/** Props of {@link Link}. */
 export interface ILinkProps extends ComponentProps<"a"> {
   /** Style a router link (e.g. `<RouterLink>`) instead of rendering an `<a>`. */
   readonly asChild?: boolean;

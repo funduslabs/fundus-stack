@@ -2,6 +2,7 @@
 export interface ICommandMenuItem {
   /** Unique within the menu. */
   readonly id: string;
+  /** The text of the item; the search matches it. */
   readonly label: string;
   /** Secondary text after the label, e.g. an email address or the product of a page. */
   readonly description?: string;

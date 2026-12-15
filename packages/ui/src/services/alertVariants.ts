@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of an `Alert`: its border, background and icon colour by `tone`. */
 export const alertVariants: (
   props?: {
     tone?: "info" | "neutral" | "success" | "warning" | "danger" | null | undefined;

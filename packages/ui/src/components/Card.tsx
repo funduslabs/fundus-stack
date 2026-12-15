@@ -5,7 +5,12 @@ import type { ICardHeaderProps } from "../interfaces/ICardHeaderProps.ts";
 import type { ICardProps } from "../interfaces/ICardProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A container that groups related content. */
+/**
+ * A container that groups related content.
+ *
+ * @param props See {@link ICardProps}.
+ * @returns The card.
+ */
 export function Card({
   variant = "raised",
   isNotched = false,
@@ -28,6 +33,12 @@ export function Card({
   );
 }
 
+/**
+ * The top of a card: its title, a description and actions on the right.
+ *
+ * @param props See {@link ICardHeaderProps}.
+ * @returns The header.
+ */
 export function CardHeader({
   title,
   description,
@@ -55,11 +66,22 @@ export function CardHeader({
   );
 }
 
+/**
+ * The main content of a card, padded to line up with the header.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The content.
+ */
 export function CardContent({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div data-slot="card-content" className={cn("px-5 py-2 last:pb-5", className)} {...props} />;
 }
 
-/** The bottom strip of a card, edge to edge: actions, or a notice about the card. */
+/**
+ * The bottom strip of a card, edge to edge: actions, or a notice about the card.
+ *
+ * @param props See {@link ICardFooterProps}.
+ * @returns The footer.
+ */
 export function CardFooter({ tone = "neutral", className, ...props }: ICardFooterProps): JSX.Element {
   return (
     <div

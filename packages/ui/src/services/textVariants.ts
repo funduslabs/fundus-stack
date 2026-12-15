@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of a `Text` by its `size`, `tone` and `weight`. */
 export const textVariants: (
   props?: {
     size?: "xs" | "sm" | "base" | "md" | "lg" | null | undefined;

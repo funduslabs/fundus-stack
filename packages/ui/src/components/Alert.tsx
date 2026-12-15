@@ -10,6 +10,9 @@ import { IconButton } from "./IconButton.tsx";
 /**
  * An inline message about the surrounding content. Pass `role="alert"` when it
  * appears in response to an action and must be announced immediately.
+ *
+ * @param props See {@link IAlertProps}.
+ * @returns The message, with its icon, actions and close button.
  */
 export function Alert({
   tone,

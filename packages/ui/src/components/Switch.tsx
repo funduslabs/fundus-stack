@@ -7,7 +7,12 @@ import { SWITCH_THUMB_CLASSES } from "../constants/SWITCH_THUMB_CLASSES.ts";
 
 import { cn } from "../services/cn.ts";
 
-/** An on/off toggle for settings that apply immediately. */
+/**
+ * An on/off toggle for settings that apply immediately.
+ *
+ * @param props See {@link ISwitchProps}.
+ * @returns The switch.
+ */
 export function Switch({
   size = "md",
   className,

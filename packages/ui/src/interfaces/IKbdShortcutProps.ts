@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+/** Props of {@link KbdShortcut}. */
 export interface IKbdShortcutProps extends Omit<ComponentProps<"kbd">, "children"> {
   /** Keys pressed together, e.g. `["⌘", "K"]`. */
   readonly keys: readonly string[];

@@ -13,7 +13,12 @@ function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** A picture of a user, team or service, falling back to initials on green. */
+/**
+ * A picture of a user, team or service, falling back to initials on green.
+ *
+ * @param props See {@link IAvatarProps}.
+ * @returns The avatar.
+ */
 export function Avatar({ name, src, size, shape, className, ...props }: IAvatarProps): JSX.Element {
   return (
     <AvatarPrimitive.Root
@@ -35,7 +40,12 @@ export function Avatar({ name, src, size, shape, className, ...props }: IAvatarP
   );
 }
 
-/** Overlapping avatars, e.g. the members of a team. */
+/**
+ * Overlapping avatars, e.g. the members of a team.
+ *
+ * @param props See {@link IAvatarGroupProps}.
+ * @returns The avatars, and a "+N" counter for those left out.
+ */
 export function AvatarGroup({
   max,
   size = "md",

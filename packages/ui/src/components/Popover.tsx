@@ -2,27 +2,53 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { cn } from "../services/cn.ts";
 
-/** The `Root` part of Radix, as `Popover`. */
+/**
+ * Holds the open state of a popover; renders the Radix `Popover.Root`.
+ *
+ * @param props The props of the Radix `Popover.Root`, passed on.
+ * @returns The root of the popover.
+ */
 export function Popover(props: ComponentProps<typeof PopoverPrimitive.Root>): JSX.Element {
   return <PopoverPrimitive.Root {...props} />;
 }
 
-/** The `Trigger` part of Radix, as `PopoverTrigger`. */
+/**
+ * Opens the popover when clicked; renders the Radix `Popover.Trigger`.
+ *
+ * @param props The props of the Radix `Popover.Trigger`, passed on.
+ * @returns The trigger.
+ */
 export function PopoverTrigger(props: ComponentProps<typeof PopoverPrimitive.Trigger>): JSX.Element {
   return <PopoverPrimitive.Trigger {...props} />;
 }
 
-/** The `Anchor` part of Radix, as `PopoverAnchor`. */
+/**
+ * Places the popover against another element than its trigger; renders the Radix `Popover.Anchor`.
+ *
+ * @param props The props of the Radix `Popover.Anchor`, passed on.
+ * @returns The anchor.
+ */
 export function PopoverAnchor(props: ComponentProps<typeof PopoverPrimitive.Anchor>): JSX.Element {
   return <PopoverPrimitive.Anchor {...props} />;
 }
 
-/** The `Close` part of Radix, as `PopoverClose`. */
+/**
+ * Closes the popover when clicked; renders the Radix `Popover.Close`.
+ *
+ * @param props The props of the Radix `Popover.Close`, passed on.
+ * @returns The close control.
+ */
 export function PopoverClose(props: ComponentProps<typeof PopoverPrimitive.Close>): JSX.Element {
   return <PopoverPrimitive.Close {...props} />;
 }
 
-/** Floating panel for rich, interactive content anchored to a trigger. */
+/**
+ * Floating panel for rich, interactive content anchored to a trigger.
+ *
+ * @param props The props of the Radix `Popover.Content`, passed on; centred, 6 pixels from the trigger by
+ * default.
+ * @returns The panel, in a portal.
+ */
 export function PopoverContent({
   className,
   align = "center",

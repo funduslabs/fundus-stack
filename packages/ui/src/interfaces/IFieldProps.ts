@@ -1,12 +1,16 @@
 import { type ComponentProps, type ReactNode } from "react";
 
+/** Props of {@link Field}. */
 export interface IFieldProps extends Omit<ComponentProps<"div">, "children"> {
+  /** The label of the control. */
   readonly label: ReactNode;
   /** Help text below the control. */
   readonly description?: ReactNode;
   /** Validation message. Marks the control as invalid. */
   readonly error?: ReactNode;
+  /** The control must be filled in; marks the label and the control. */
   readonly required?: boolean;
+  /** Disables the control and dims the label. */
   readonly disabled?: boolean;
   /** Hide the label visually; it stays available to screen readers. */
   readonly isLabelHidden?: boolean;
@@ -19,5 +23,6 @@ export interface IFieldProps extends Omit<ComponentProps<"div">, "children"> {
   readonly controlPlacement?: "start" | "end";
   /** Id of the control. Generated when omitted. */
   readonly controlId?: string;
+  /** The form control, e.g. an `Input`. */
   readonly children: ReactNode;
 }

@@ -11,27 +11,53 @@ import type { IDropdownMenuItemProps } from "../interfaces/IDropdownMenuItemProp
 import { useMenuFocusReturn } from "../hooks/useMenuFocusReturn.ts";
 import { cn } from "../services/cn.ts";
 
-/** The `Root` part of Radix, as `DropdownMenu`. */
+/**
+ * Holds the open state of a menu; renders the Radix `DropdownMenu.Root`.
+ *
+ * @param props The props of the Radix `DropdownMenu.Root`, passed on.
+ * @returns The root of the menu.
+ */
 export function DropdownMenu(props: ComponentProps<typeof MenuPrimitive.Root>): JSX.Element {
   return <MenuPrimitive.Root {...props} />;
 }
 
-/** The `Trigger` part of Radix, as `DropdownMenuTrigger`. */
+/**
+ * Opens the menu when clicked or on the arrow keys; renders the Radix `DropdownMenu.Trigger`.
+ *
+ * @param props The props of the Radix `DropdownMenu.Trigger`, passed on.
+ * @returns The trigger.
+ */
 export function DropdownMenuTrigger(props: ComponentProps<typeof MenuPrimitive.Trigger>): JSX.Element {
   return <MenuPrimitive.Trigger {...props} />;
 }
 
-/** The `Group` part of Radix, as `DropdownMenuGroup`. */
+/**
+ * Groups related items of the menu, e.g. under a `DropdownMenuLabel`; renders the Radix `DropdownMenu.Group`.
+ *
+ * @param props The props of the Radix `DropdownMenu.Group`, passed on.
+ * @returns The group.
+ */
 export function DropdownMenuGroup(props: ComponentProps<typeof MenuPrimitive.Group>): JSX.Element {
   return <MenuPrimitive.Group {...props} />;
 }
 
-/** The `Sub` part of Radix, as `DropdownMenuSub`. */
+/**
+ * Holds the open state of a submenu; renders the Radix `DropdownMenu.Sub`.
+ *
+ * @param props The props of the Radix `DropdownMenu.Sub`, passed on.
+ * @returns The root of the submenu.
+ */
 export function DropdownMenuSub(props: ComponentProps<typeof MenuPrimitive.Sub>): JSX.Element {
   return <MenuPrimitive.Sub {...props} />;
 }
 
-/** The `RadioGroup` part of Radix, as `DropdownMenuRadioGroup`. */
+/**
+ * Holds the value of a set of `DropdownMenuRadioItem`s, of which one is chosen; renders the Radix
+ * `DropdownMenu.RadioGroup`.
+ *
+ * @param props The props of the Radix `DropdownMenu.RadioGroup`, passed on.
+ * @returns The group.
+ */
 export function DropdownMenuRadioGroup(props: ComponentProps<typeof MenuPrimitive.RadioGroup>): JSX.Element {
   return <MenuPrimitive.RadioGroup {...props} />;
 }
@@ -40,6 +66,10 @@ export function DropdownMenuRadioGroup(props: ComponentProps<typeof MenuPrimitiv
  * The menu. Closed with the keyboard, it hands focus back to its trigger;
  * closed with the pointer, it does not, since the browser would then show
  * the trigger's focus ring as if the keyboard had been used.
+ *
+ * @param props The props of the Radix `DropdownMenu.Content`, passed on; 4 pixels from the trigger by
+ * default.
+ * @returns The menu, in a portal.
  */
 export function DropdownMenuContent({
   className,
@@ -75,6 +105,12 @@ export function DropdownMenuContent({
   );
 }
 
+/**
+ * One action in the menu.
+ *
+ * @param props See {@link IDropdownMenuItemProps}.
+ * @returns The item, with its shortcut on the right.
+ */
 export function DropdownMenuItem({
   variant = "default",
   shortcut,
@@ -94,6 +130,12 @@ export function DropdownMenuItem({
   );
 }
 
+/**
+ * An item that turns an option on or off, with a check mark while it is on.
+ *
+ * @param props The props of the Radix `DropdownMenu.CheckboxItem`, passed on.
+ * @returns The item.
+ */
 export function DropdownMenuCheckboxItem({
   className,
   children,
@@ -109,6 +151,12 @@ export function DropdownMenuCheckboxItem({
   );
 }
 
+/**
+ * One choice of a `DropdownMenuRadioGroup`, with a dot while it is chosen.
+ *
+ * @param props The props of the Radix `DropdownMenu.RadioItem`, passed on.
+ * @returns The item.
+ */
 export function DropdownMenuRadioItem({
   className,
   children,
@@ -124,6 +172,12 @@ export function DropdownMenuRadioItem({
   );
 }
 
+/**
+ * A heading inside the menu, e.g. above a group; not an item.
+ *
+ * @param props The props of the Radix `DropdownMenu.Label`, passed on.
+ * @returns The label.
+ */
 export function DropdownMenuLabel({
   className,
   ...props
@@ -131,6 +185,12 @@ export function DropdownMenuLabel({
   return <MenuPrimitive.Label className={cn(MENU_LABEL_CLASSES, className)} {...props} />;
 }
 
+/**
+ * A line between groups of items.
+ *
+ * @param props The props of the Radix `DropdownMenu.Separator`, passed on.
+ * @returns The separator.
+ */
 export function DropdownMenuSeparator({
   className,
   ...props
@@ -138,6 +198,12 @@ export function DropdownMenuSeparator({
   return <MenuPrimitive.Separator className={cn(MENU_SEPARATOR_CLASSES, className)} {...props} />;
 }
 
+/**
+ * The item that opens a submenu, with a chevron on the right.
+ *
+ * @param props The props of the Radix `DropdownMenu.SubTrigger`, passed on.
+ * @returns The item.
+ */
 export function DropdownMenuSubTrigger({
   className,
   children,
@@ -154,6 +220,12 @@ export function DropdownMenuSubTrigger({
   );
 }
 
+/**
+ * The panel of a submenu, beside its trigger.
+ *
+ * @param props The props of the Radix `DropdownMenu.SubContent`, passed on.
+ * @returns The panel, in a portal.
+ */
 export function DropdownMenuSubContent({
   className,
   ...props

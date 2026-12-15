@@ -4,7 +4,12 @@ import type { IInputProps } from "../interfaces/IInputProps.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
-/** Single-line text input. Use inside a `Field` for label and errors. */
+/**
+ * Single-line text input. Use inside a `Field` for label and errors.
+ *
+ * @param props See {@link IInputProps}; inside a `Field`, id, description and state come from the field.
+ * @returns The box with the input and its leading and trailing content.
+ */
 export function Input({
   size,
   leading,

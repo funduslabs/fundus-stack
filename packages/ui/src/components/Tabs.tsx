@@ -6,11 +6,22 @@ import { cn } from "../services/cn.ts";
 
 const VariantContext = createContext<ITabsVariant>("underline");
 
-/** The `Root` part of Radix, as `Tabs`. */
+/**
+ * Holds which tab is active; renders the Radix `Tabs.Root`.
+ *
+ * @param props The props of the Radix `Tabs.Root`, passed on.
+ * @returns The root of the tabs.
+ */
 export function Tabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Element {
   return <TabsPrimitive.Root {...props} />;
 }
 
+/**
+ * The row of tabs; its `variant` sets the look of every `TabsTrigger` inside.
+ *
+ * @param props See {@link ITabsListProps}.
+ * @returns The list.
+ */
 export function TabsList({ variant = "underline", className, ...props }: ITabsListProps): JSX.Element {
   return (
     <VariantContext.Provider value={variant}>
@@ -29,6 +40,12 @@ export function TabsList({ variant = "underline", className, ...props }: ITabsLi
   );
 }
 
+/**
+ * One tab, which shows its panel when chosen.
+ *
+ * @param props The props of the Radix `Tabs.Trigger`, passed on.
+ * @returns The tab.
+ */
 export function TabsTrigger({
   className,
   ...props
@@ -51,6 +68,12 @@ export function TabsTrigger({
   );
 }
 
+/**
+ * The panel of one tab, shown while the tab is active.
+ *
+ * @param props The props of the Radix `Tabs.Content`, passed on.
+ * @returns The panel.
+ */
 export function TabsContent({
   className,
   ...props

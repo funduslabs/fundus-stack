@@ -6,7 +6,12 @@ import type { ICheckboxProps } from "../interfaces/ICheckboxProps.ts";
 import { TOGGLE_KEY_CLASSES } from "../constants/TOGGLE_KEY_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 
-/** A checkbox. Supports `checked="indeterminate"` for "some selected". */
+/**
+ * A checkbox. Supports `checked="indeterminate"` for "some selected".
+ *
+ * @param props See {@link ICheckboxProps}; inside a `Field`, id, description and state come from the field.
+ * @returns The checkbox.
+ */
 export function Checkbox({
   className,
   id,

@@ -3,7 +3,12 @@ import { TIMELINE_TONES } from "../constants/TIMELINE_TONES.ts";
 import type { ITimelineProps } from "../interfaces/ITimelineProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A chronological list of events, e.g. an activity or audit feed. */
+/**
+ * A chronological list of events, e.g. an activity or audit feed.
+ *
+ * @param props See {@link ITimelineProps}.
+ * @returns The ordered list of events.
+ */
 export function Timeline({ items, className, ...props }: ITimelineProps): JSX.Element {
   return (
     <ol data-slot="timeline" className={cn("flex flex-col", className)} {...props}>

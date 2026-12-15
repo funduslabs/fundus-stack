@@ -13,6 +13,9 @@ import { cn } from "../services/cn.ts";
  * into a box that clips its overflow: clipping stops the header from
  * sticking and from drawing over the frame. On narrow screens the table
  * scrolls sideways instead, and the header does not stick.
+ *
+ * @param props The props of a `<table>`, passed on.
+ * @returns The table, in a box that scrolls sideways on narrow screens.
  */
 export function Table({ className, ...props }: ComponentProps<"table">): JSX.Element {
   return (
@@ -36,6 +39,12 @@ export function Table({ className, ...props }: ComponentProps<"table">): JSX.Ele
   );
 }
 
+/**
+ * The header rows of a `Table`; it sticks to the top of the page and draws the frame's top edge.
+ *
+ * @param props The props of a `<thead>`, passed on.
+ * @returns The header.
+ */
 export function TableHeader({ className, ...props }: ComponentProps<"thead">): JSX.Element {
   return (
     <thead
@@ -54,10 +63,22 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">): J
   );
 }
 
+/**
+ * The rows of a `Table`.
+ *
+ * @param props The props of a `<tbody>`, passed on.
+ * @returns The body.
+ */
 export function TableBody({ className, ...props }: ComponentProps<"tbody">): JSX.Element {
   return <tbody data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
 }
 
+/**
+ * The rows at the bottom of a `Table`, e.g. totals.
+ *
+ * @param props The props of a `<tfoot>`, passed on.
+ * @returns The footer.
+ */
 export function TableFooter({ className, ...props }: ComponentProps<"tfoot">): JSX.Element {
   return (
     <tfoot
@@ -68,6 +89,12 @@ export function TableFooter({ className, ...props }: ComponentProps<"tfoot">): J
   );
 }
 
+/**
+ * One row of a `Table`, highlighted while `data-state="selected"`.
+ *
+ * @param props The props of a `<tr>`, passed on.
+ * @returns The row.
+ */
 export function TableRow({ className, ...props }: ComponentProps<"tr">): JSX.Element {
   return (
     <tr
@@ -81,6 +108,12 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">): JSX.Ele
   );
 }
 
+/**
+ * A header cell of a `Table`.
+ *
+ * @param props The props of a `<th>`, passed on.
+ * @returns The cell.
+ */
 export function TableHead({ className, ...props }: ComponentProps<"th">): JSX.Element {
   return (
     <th
@@ -95,6 +128,12 @@ export function TableHead({ className, ...props }: ComponentProps<"th">): JSX.El
   );
 }
 
+/**
+ * A cell of a `Table`.
+ *
+ * @param props The props of a `<td>`, passed on.
+ * @returns The cell.
+ */
 export function TableCell({ className, ...props }: ComponentProps<"td">): JSX.Element {
   return (
     <td
@@ -105,13 +144,24 @@ export function TableCell({ className, ...props }: ComponentProps<"td">): JSX.El
   );
 }
 
+/**
+ * The caption of a `Table`, its accessible name.
+ *
+ * @param props The props of a `<caption>`, passed on.
+ * @returns The caption.
+ */
 export function TableCaption({ className, ...props }: ComponentProps<"caption">): JSX.Element {
   return (
     <caption data-slot="table-caption" className={cn("mt-3 text-sm text-fg-muted", className)} {...props} />
   );
 }
 
-/** A cell's main text with a quieter line below, e.g. a name and its email address. */
+/**
+ * A cell's main text with a quieter line below, e.g. a name and its email address.
+ *
+ * @param props See {@link ITableCellTextProps}.
+ * @returns Both lines.
+ */
 export function TableCellText({
   title,
   description,

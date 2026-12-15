@@ -10,31 +10,63 @@ import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
 import type { IContextMenuItemProps } from "../interfaces/IContextMenuItemProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** The `Root` part of Radix, as `ContextMenu`. */
+/**
+ * Holds the open state of a context menu; renders the Radix `ContextMenu.Root`.
+ *
+ * @param props The props of the Radix `ContextMenu.Root`, passed on.
+ * @returns The root of the menu.
+ */
 export function ContextMenu(props: ComponentProps<typeof MenuPrimitive.Root>): JSX.Element {
   return <MenuPrimitive.Root {...props} />;
 }
 
-/** The `Trigger` part of Radix, as `ContextMenuTrigger`. */
+/**
+ * The area that opens the menu on a right click or a long press; renders the Radix `ContextMenu.Trigger`.
+ *
+ * @param props The props of the Radix `ContextMenu.Trigger`, passed on.
+ * @returns The trigger.
+ */
 export function ContextMenuTrigger(props: ComponentProps<typeof MenuPrimitive.Trigger>): JSX.Element {
   return <MenuPrimitive.Trigger {...props} />;
 }
 
-/** The `Group` part of Radix, as `ContextMenuGroup`. */
+/**
+ * Groups related items of the menu, e.g. under a `ContextMenuLabel`; renders the Radix `ContextMenu.Group`.
+ *
+ * @param props The props of the Radix `ContextMenu.Group`, passed on.
+ * @returns The group.
+ */
 export function ContextMenuGroup(props: ComponentProps<typeof MenuPrimitive.Group>): JSX.Element {
   return <MenuPrimitive.Group {...props} />;
 }
 
-/** The `Sub` part of Radix, as `ContextMenuSub`. */
+/**
+ * Holds the open state of a submenu; renders the Radix `ContextMenu.Sub`.
+ *
+ * @param props The props of the Radix `ContextMenu.Sub`, passed on.
+ * @returns The root of the submenu.
+ */
 export function ContextMenuSub(props: ComponentProps<typeof MenuPrimitive.Sub>): JSX.Element {
   return <MenuPrimitive.Sub {...props} />;
 }
 
-/** The `RadioGroup` part of Radix, as `ContextMenuRadioGroup`. */
+/**
+ * Holds the value of a set of `ContextMenuRadioItem`s, of which one is chosen; renders the Radix
+ * `ContextMenu.RadioGroup`.
+ *
+ * @param props The props of the Radix `ContextMenu.RadioGroup`, passed on.
+ * @returns The group.
+ */
 export function ContextMenuRadioGroup(props: ComponentProps<typeof MenuPrimitive.RadioGroup>): JSX.Element {
   return <MenuPrimitive.RadioGroup {...props} />;
 }
 
+/**
+ * The menu, at the pointer, kept 8 pixels from the edges of the window.
+ *
+ * @param props The props of the Radix `ContextMenu.Content`, passed on.
+ * @returns The menu, in a portal.
+ */
 export function ContextMenuContent({
   className,
   collisionPadding = 8,
@@ -56,6 +88,12 @@ export function ContextMenuContent({
   );
 }
 
+/**
+ * One action in the menu.
+ *
+ * @param props See {@link IContextMenuItemProps}.
+ * @returns The item, with its shortcut on the right.
+ */
 export function ContextMenuItem({
   variant = "default",
   shortcut,
@@ -75,6 +113,12 @@ export function ContextMenuItem({
   );
 }
 
+/**
+ * An item that turns an option on or off, with a check mark while it is on.
+ *
+ * @param props The props of the Radix `ContextMenu.CheckboxItem`, passed on.
+ * @returns The item.
+ */
 export function ContextMenuCheckboxItem({
   className,
   children,
@@ -90,6 +134,12 @@ export function ContextMenuCheckboxItem({
   );
 }
 
+/**
+ * One choice of a `ContextMenuRadioGroup`, with a dot while it is chosen.
+ *
+ * @param props The props of the Radix `ContextMenu.RadioItem`, passed on.
+ * @returns The item.
+ */
 export function ContextMenuRadioItem({
   className,
   children,
@@ -105,6 +155,12 @@ export function ContextMenuRadioItem({
   );
 }
 
+/**
+ * A heading inside the menu, e.g. above a group; not an item.
+ *
+ * @param props The props of the Radix `ContextMenu.Label`, passed on.
+ * @returns The label.
+ */
 export function ContextMenuLabel({
   className,
   ...props
@@ -112,6 +168,12 @@ export function ContextMenuLabel({
   return <MenuPrimitive.Label className={cn(MENU_LABEL_CLASSES, className)} {...props} />;
 }
 
+/**
+ * A line between groups of items.
+ *
+ * @param props The props of the Radix `ContextMenu.Separator`, passed on.
+ * @returns The separator.
+ */
 export function ContextMenuSeparator({
   className,
   ...props
@@ -119,6 +181,12 @@ export function ContextMenuSeparator({
   return <MenuPrimitive.Separator className={cn(MENU_SEPARATOR_CLASSES, className)} {...props} />;
 }
 
+/**
+ * The item that opens a submenu, with a chevron on the right.
+ *
+ * @param props The props of the Radix `ContextMenu.SubTrigger`, passed on.
+ * @returns The item.
+ */
 export function ContextMenuSubTrigger({
   className,
   children,
@@ -135,6 +203,12 @@ export function ContextMenuSubTrigger({
   );
 }
 
+/**
+ * The panel of a submenu, beside its trigger.
+ *
+ * @param props The props of the Radix `ContextMenu.SubContent`, passed on.
+ * @returns The panel, in a portal.
+ */
 export function ContextMenuSubContent({
   className,
   ...props

@@ -13,6 +13,9 @@ import { Table, TableCaption, TableHead, TableHeader, TableRow } from "./Table.t
  * The bar above a data table, outside its card: search on the left, filters
  * on the right. It sticks to the top of the page and tells the table header,
  * through `--data-table-toolbar-height` on its parent, to stick below it.
+ *
+ * @param props See {@link IDataTableToolbarProps}.
+ * @returns The toolbar.
  */
 export function DataTableToolbar({ children, search, className }: IDataTableToolbarProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
@@ -46,6 +49,9 @@ export function DataTableToolbar({ children, search, className }: IDataTableTool
 /**
  * A presentational data table. It renders whatever `rows` it gets: sorting,
  * filtering and pagination happen in the product (usually on the server).
+ *
+ * @param props See {@link IDataTableProps}.
+ * @returns The table, with its caption, header and body.
  */
 export function DataTable<TRow>(props: IDataTableProps<TRow>): JSX.Element {
   const { columns, rows, sort, onSortChange, selectedRowIds, isLoading = false, className } = props;
