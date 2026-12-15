@@ -6,6 +6,73 @@ A module talks to the platform only through this package. It is a strict
 singleton: the host provides it, modules never bundle a copy
 (`@fundusstack/module-sdk/build`).
 
+## Getting started: a module of your own
+
+Everything a module needs is in this package; no repository of the
+platform and no tenant is needed to develop one. A customer module's slug
+starts with `x-`.
+
+The packages are restricted on npm: reading them needs a token of the npm
+organisation `fundusstack`, which Fundus gives you. In `.npmrc`:
+
+```ini
+@fundusstack:registry=https://registry.npmjs.org/
+//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+```bash
+pnpm add @fundusstack/module-sdk react @tanstack/react-router @tanstack/react-query
+pnpm add -D @rsbuild/core react-dom typescript
+```
+
+```ts
+// rsbuild.config.ts
+import { defineModuleConfig } from "@fundusstack/module-sdk/build";
+
+export default defineModuleConfig({ slug: "x-invoices", module: "./src/module.ts" });
+```
+
+```ts
+// src/module.ts
+import { defineModule, definePlugin, platformNavigationItems, platformRoutes } from "@fundusstack/module-sdk";
+
+export default defineModule({
+  slug: "x-invoices",
+  version: "0.1.0",
+  isEnabled: ({ permissions }) => permissions.has("x-invoices.use"),
+  plugins: [
+    definePlugin(platformRoutes, { load: () => import("./routes.tsx").then((file) => file.routes) }),
+    definePlugin(platformNavigationItems, {
+      meta: { label: { en: "Invoices", de: "Rechnungen" }, icon: "receipt", path: "/invoices" },
+    }),
+  ],
+});
+```
+
+```tsx
+// src/routes.tsx
+import { type ICreateModuleRoutes, usePlatform } from "@fundusstack/module-sdk";
+import { createRoute } from "@tanstack/react-router";
+
+function Invoices() {
+  return <h1>{`Invoices of ${usePlatform().principal.displayName}`}</h1>;
+}
+
+export const routes: ICreateModuleRoutes = (parentRoute) => [
+  createRoute({ getParentRoute: () => parentRoute, path: "invoices", component: Invoices }),
+];
+```
+
+1. `rsbuild dev` (as the script `dev`: `pnpm dev`) starts the module and its
+   development host on `http://localhost:3000/`: grant the test user
+   `x-invoices.use` and open `/x-invoices/invoices`
+   ([`pnpm dev`](#pnpm-dev-the-development-host)).
+2. Give every page and every plugin that renders a component a story with
+   `ModuleRouteStory` or `PluginStory`, and keep it so with
+   `uncoveredRoutes` ([Tests and stories](#tests-and-stories)).
+3. `rsbuild build` writes `dist/` with `mf-manifest.json`, the build the
+   platform loads ([The build of a module](#the-build-of-a-module)).
+
 `@fundusstack/module-sdk` (modules and the host):
 
 | Export                                                                                                                                                                                      | Purpose                                                                                                     |
@@ -60,6 +127,7 @@ singleton: the host provides it, modules never bundle a copy
 | `createTestPlatform(args)`, `ICreateTestPlatformArgs`, `ITestPlatform`, `ITestEvent`, `ITestPublishedEvent`, `ITestModuleRegistration` | A fake platform: user, tenant, changing permissions, event bus, plugins, recorded toasts and requests |
 | `TestPlatformProvider`, `ITestPlatformProviderProps`                                                                                   | Renders module components without the host                                                            |
 | `ModuleRouteStory`, `createModulePagesRouter(args)`, `ICreateModulePagesRouterArgs`, `IModulePagesRouter`                              | A page of a module configuration below `/<slug>`, as a story or a router for tests                    |
+| `uncoveredRoutes(router, paths)`                                                                                                       | The pages of a router that no story opens: `[]` once every page has a story                           |
 | `PluginStory`, `IPluginStoryProps`                                                                                                     | One plugin of a module configuration for a `component` extension point                                |
 | `DevHost`, `mountDevHost(element, props)`, `IDevHostProps`                                                                             | The development host of `pnpm dev`, see [`pnpm dev`](#pnpm-dev-the-development-host)                  |
 
@@ -618,6 +686,10 @@ export const CostsTab: Story = {
   global `fetch`, so MSW's handlers of the story answer it.
 - In a test, render them inside `await act(async () => …)`: they suspend
   until the module is registered.
+- `uncoveredRoutes(router, paths)` lists the pages (routes without
+  children) of the router of `createModulePagesRouter` that none of the
+  addresses opens; a test asserts `[]` with the addresses of the stories
+  (`/<slug><path>`).
 
 ## Tests of this package
 
