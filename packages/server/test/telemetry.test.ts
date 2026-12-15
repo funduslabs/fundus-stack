@@ -15,7 +15,7 @@ import {
   type Telemetry,
   type TelemetryConfig,
   telemetryConfigSchema,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 /** A stub OpenTelemetry collector that keeps the OTLP/HTTP JSON bodies it receives per path. */
 interface StubCollector {

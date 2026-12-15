@@ -320,3 +320,8 @@ export default defineHandler({
     ),
 });
 ```
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/server`, as its consumers do.

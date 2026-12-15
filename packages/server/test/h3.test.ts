@@ -11,7 +11,7 @@ import {
   type HttpApplication,
   logAccess,
   readRequestFields,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 /** An h3 app wired like a Nitro service: global middlewares, route middleware and the error handler. */
 function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
