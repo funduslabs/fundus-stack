@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 const sizes = {
   sm: "px-2 py-1 text-base",

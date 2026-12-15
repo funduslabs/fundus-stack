@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
 import { Children, type ComponentProps, type JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import type { ClassProp } from "class-variance-authority/types";
 
 const avatarVariants: (

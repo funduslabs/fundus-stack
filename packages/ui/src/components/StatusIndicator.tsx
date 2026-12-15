@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 const leds = {
   neutral: "[--led:var(--fui-fg-subtle)] [--led-glow:transparent]",

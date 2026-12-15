@@ -224,8 +224,8 @@ Policy 07 § 7.15 (1) applies to every file of the kit except `*.stories.tsx`:
 no literal is a JSX text or the value of `aria-label`, `title`, `alt` or
 `placeholder`. oxlint's `react/jsx-no-literals` enforces it for JSX text in
 every `.tsx` file of the package but the stories (§ 7.16). The example console
-in `src/examples/` is held to the same rule: its texts are the English
-resources `src/locales/en/examples.json`, read through `useConsoleText()`, and
+in `src/modules/console/` is held to the same rule: its texts are the English
+resources `src/modules/console/locales/en/console.json`, read through `useConsoleText()`, and
 are not part of the published package.
 
 ## Branding
@@ -270,6 +270,15 @@ The Storybook toolbar switches theme, language (English, German) and the heading
 Hanken Grotesk, Schibsted Grotesk, Inter). "Examples / Gateway console" is a small
 navigable app and "Foundations / Type specimen" shows every text style, for
 judging both on realistic content.
+
+The folders of `src/` follow policy 07 § 7.2: the kit's components (layouts
+such as `AppShell` and `Page` included) are in `components/`, its hooks,
+interfaces, services and constants in folders of those names. Code of one
+domain is in `modules/<domain>/`: `login` holds the `LoginScreen` and its
+sign-in methods, `console` the example console and `foundations` the pages
+about tokens, materials and type, with the introduction next to them. Only
+`src/index.ts` decides what the package exports; `console` and
+`foundations` are shown in Storybook only.
 
 Every component has stories in `*.stories.tsx` next to it. `src/stories.test.tsx`
 renders every story in Vitest and fails on axe violations, so a new story is

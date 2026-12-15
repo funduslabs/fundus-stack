@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 /** A single key, rendered as a small keycap. */
 export function Kbd({ className, ...props }: ComponentProps<"kbd">): JSX.Element {

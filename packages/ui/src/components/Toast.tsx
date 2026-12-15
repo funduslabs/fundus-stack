@@ -1,8 +1,8 @@
 import { Portal, Toast as ToastPrimitive } from "radix-ui";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
-import { toastStore } from "../lib/toastStore.ts";
+import { cn } from "../services/cn.ts";
+import { toastStore } from "../services/toastStore.ts";
 import { ToastCard } from "./ToastCard.tsx";
 
 const positions = {

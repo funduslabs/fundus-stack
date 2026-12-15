@@ -1,5 +1,5 @@
 // Foundations
-export { cn } from "./lib/cn.ts";
+export { cn } from "./services/cn.ts";
 
 // Components
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/Accordion.tsx";
@@ -221,11 +221,11 @@ export {
 export { Tabs, TabsContent, TabsList, type TabsListProps, TabsTrigger } from "./components/Tabs.tsx";
 export { Timeline, type TimelineItem, type TimelineProps } from "./components/Timeline.tsx";
 export { Toaster, type ToasterProps } from "./components/Toast.tsx";
-export type { IAuthMethod } from "./interfaces/IAuthMethod.ts";
-export type { IEmailCodeMethod } from "./interfaces/IEmailCodeMethod.ts";
-export type { ISsoMethod } from "./interfaces/ISsoMethod.ts";
+export type { IAuthMethod } from "./modules/login/interfaces/IAuthMethod.ts";
+export type { IEmailCodeMethod } from "./modules/login/interfaces/IEmailCodeMethod.ts";
+export type { ISsoMethod } from "./modules/login/interfaces/ISsoMethod.ts";
 export type { IToastOptions } from "./interfaces/IToastOptions.ts";
-export { toast } from "./lib/toast.ts";
+export { toast } from "./services/toast.ts";
 export {
   Toggle,
   ToggleGroup,
@@ -253,8 +253,8 @@ export {
   type AppShellTopBarItemProps,
   type AppShellTopBarProps,
   useInAppShellDrawer,
-} from "./layouts/AppShell.tsx";
-export { AuthLayout, type AuthLayoutProps } from "./layouts/AuthLayout.tsx";
+} from "./components/AppShell.tsx";
+export { AuthLayout, type AuthLayoutProps } from "./components/AuthLayout.tsx";
 export {
   Page,
   PageHeader,
@@ -262,7 +262,7 @@ export {
   type PageProps,
   PageSection,
   type PageSectionProps,
-} from "./layouts/Page.tsx";
+} from "./components/Page.tsx";
 export {
   Sidebar,
   SidebarContent,
@@ -275,7 +275,7 @@ export {
   type SidebarItemProps,
   SidebarStack,
   type SidebarStackProps,
-} from "./layouts/Sidebar.tsx";
+} from "./components/Sidebar.tsx";
 
 // Translation
 export {
@@ -290,4 +290,4 @@ export {
   type LoginScreenProps,
   type LoginStep,
   type MfaSubmission,
-} from "./screens/LoginScreen.tsx";
+} from "./modules/login/components/LoginScreen.tsx";

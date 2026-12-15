@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { toast } from "../lib/toast.ts";
+import { toast } from "../services/toast.ts";
 import { Button } from "./Button.tsx";
 import { Toaster } from "./Toast.tsx";
 

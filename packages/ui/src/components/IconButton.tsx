@@ -1,6 +1,6 @@
 import { Slot } from "radix-ui";
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { type ButtonProps, buttonVariants } from "./Button.tsx";
 import { Spinner } from "./Spinner.tsx";
 

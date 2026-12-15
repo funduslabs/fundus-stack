@@ -1,5 +1,5 @@
 import { type ComponentProps, type JSX, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface FlipTextProps extends Omit<ComponentProps<"span">, "children"> {
   /** What is shown, e.g. the selected product's name. When it changes, the box turns. */

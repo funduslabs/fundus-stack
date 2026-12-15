@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 /** Placeholder shape shown while content loads. Size it with `className`. */
 export function Skeleton({ className, ...props }: ComponentProps<"div">): JSX.Element {

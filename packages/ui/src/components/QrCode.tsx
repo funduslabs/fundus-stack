@@ -1,6 +1,6 @@
 import { type ComponentProps, type JSX, useMemo } from "react";
 import { encode } from "uqr";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface QrCodeProps extends Omit<ComponentProps<"svg">, "children" | "viewBox" | "role"> {
   /** The text to encode, e.g. an `otpauth://` URI. */

@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 /**
  * Table primitives. For column definitions, sorting and selection use `DataTable`.

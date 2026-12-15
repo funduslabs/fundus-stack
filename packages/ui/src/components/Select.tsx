@@ -1,10 +1,13 @@
 import { Check, ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 import { fieldBoxVariants } from "./Input.tsx";
-import { menuContentClasses, menuItemClasses, menuLabelClasses, menuSeparatorClasses } from "./menu.ts";
+import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
+import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
+import { MENU_LABEL_CLASSES } from "../constants/MENU_LABEL_CLASSES.ts";
+import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
 
 export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
 export const SelectGroup: typeof SelectPrimitive.Group = SelectPrimitive.Group;
@@ -70,7 +73,7 @@ export function SelectContent({
         position={position}
         sideOffset={sideOffset}
         className={cn(
-          menuContentClasses,
+          MENU_CONTENT_CLASSES,
           "max-h-(--radix-select-content-available-height) origin-(--radix-select-content-transform-origin) p-0",
           position === "popper" && "w-full min-w-(--radix-select-trigger-width)",
           className,
@@ -97,7 +100,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(menuItemClasses, "pr-8", className)}
+      className={cn(MENU_ITEM_CLASSES, "pr-8", className)}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -112,12 +115,12 @@ export function SelectLabel({
   className,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Label>): JSX.Element {
-  return <SelectPrimitive.Label className={cn(menuLabelClasses, className)} {...props} />;
+  return <SelectPrimitive.Label className={cn(MENU_LABEL_CLASSES, className)} {...props} />;
 }
 
 export function SelectSeparator({
   className,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Separator>): JSX.Element {
-  return <SelectPrimitive.Separator className={cn(menuSeparatorClasses, className)} {...props} />;
+  return <SelectPrimitive.Separator className={cn(MENU_SEPARATOR_CLASSES, className)} {...props} />;
 }

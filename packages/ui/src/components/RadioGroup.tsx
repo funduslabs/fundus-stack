@@ -1,6 +1,6 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { toggleKeyClasses } from "./Checkbox.tsx";
 
 export type RadioGroupProps = ComponentProps<typeof RadioGroupPrimitive.Root>;

@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { type ComponentProps, type JSX, useEffect, useRef } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { KbdShortcut } from "./Kbd.tsx";
 
 /** Whether the browser runs on an Apple platform, where the shortcut is ⌘K instead of Ctrl+K. */

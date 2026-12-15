@@ -1,6 +1,6 @@
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, type JSX, useContext } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 type TabsVariant = "underline" | "segmented";
 const VariantContext = createContext<TabsVariant>("underline");

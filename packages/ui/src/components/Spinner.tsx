@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
   /**

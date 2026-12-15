@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 
 export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root> {
