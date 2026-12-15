@@ -49,7 +49,6 @@ store, `server`).
 | `handOverErrors`                | Nitro middleware        | Hands errors to the `errorHandler` as handled `HTTPError`s, so h3 prints none; other errors as `500` `internal`   |
 | `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors |
 | `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers                          |
-| `createRequestFields`           | function                | The request fields of a plain `Request` (used by the middleware and the error handler)                            |
 
 ```ts
 // src/middleware/01.requestId.ts
@@ -190,10 +189,9 @@ logged; the service keeps running without the endpoint
 
 `createResourceDocument`, `createResourceResult`, `createCollectionDocument`,
 `readListPage`, `pageRowsInMemory`, `encodeCursor`, `decodeCursor`,
-`parsePageParameters`, `parseSort`, `parseFilters`, `parseInclude`,
-`parseFieldsets`, `applySparseFieldsets`, `splitList`, `rejectUndeclared`,
-`computeEtag`, `assertIfMatch`, `assertDocumentId`, `createValidationError`,
-`jsonApiMediaType`, `createJsonResponse`, `readCookie`, `serializeCookie`,
+`parseSort`, `parseFilters`, `parseInclude`, `parseFieldsets`,
+`applySparseFieldsets`, `splitList`, `computeEtag`, `assertIfMatch`,
+`assertDocumentId`, `jsonApiMediaType`, `readCookie`, `serializeCookie`,
 `readBearerToken`, `formatTraceparent`.
 
 ## Streaming

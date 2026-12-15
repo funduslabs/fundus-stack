@@ -24,8 +24,6 @@ export type { ResponseMiddlewareInput } from "./h3/interfaces/ResponseMiddleware
 export type { RequestFieldsMiddlewareInput } from "./h3/interfaces/RequestFieldsMiddlewareInput.ts";
 export type { ErrorFormat } from "./jsonApi/interfaces/ErrorFormat.ts";
 
-export { createRequestFields } from "./createRequestFields.ts";
-export { createJsonResponse } from "./createJsonResponse.ts";
 export { formatTraceparent } from "./requests/formatTraceparent.ts";
 export { readBearerToken } from "./requests/readBearerToken.ts";
 export { limitIdleTime } from "./streams/limitIdleTime.ts";
@@ -43,7 +41,6 @@ export type { ProtectedAddressGuardInput } from "./egress/interfaces/ProtectedAd
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
 export type { LogCaller } from "./interfaces/LogCaller.ts";
 export type { HttpApplication } from "./interfaces/HttpApplication.ts";
-export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";
 export type { OAuthErrorFormat } from "./interfaces/OAuthErrorFormat.ts";
 export type { ReadinessCheck } from "./interfaces/ReadinessCheck.ts";
 export type { RequestFields } from "./interfaces/RequestFields.ts";
@@ -84,7 +81,6 @@ export { computeEtag } from "./jsonApi/computeEtag.ts";
 export { createCollectionDocument } from "./jsonApi/createCollectionDocument.ts";
 export { createResourceDocument } from "./jsonApi/createResourceDocument.ts";
 export { createResourceResult } from "./jsonApi/createResourceResult.ts";
-export { createValidationError } from "./jsonApi/createValidationError.ts";
 export { decodeCursor } from "./jsonApi/decodeCursor.ts";
 export { encodeCursor } from "./jsonApi/encodeCursor.ts";
 export { jsonApiMediaType } from "./jsonApi/jsonApiMediaType.ts";
@@ -92,10 +88,8 @@ export { pageRowsInMemory } from "./jsonApi/pageRowsInMemory.ts";
 export { parseFieldsets } from "./jsonApi/parseFieldsets.ts";
 export { parseFilters } from "./jsonApi/parseFilters.ts";
 export { parseInclude } from "./jsonApi/parseInclude.ts";
-export { parsePageParameters } from "./jsonApi/parsePageParameters.ts";
 export { parseSort } from "./jsonApi/parseSort.ts";
 export { readListPage } from "./jsonApi/readListPage.ts";
-export { rejectUndeclared } from "./jsonApi/rejectUndeclared.ts";
 export { splitList } from "./jsonApi/splitList.ts";
 export type { CollectionDocument } from "./jsonApi/interfaces/CollectionDocument.ts";
 export type { CollectionDocumentInput } from "./jsonApi/interfaces/CollectionDocumentInput.ts";
@@ -122,7 +116,6 @@ export type { ResourceDocumentInput } from "./jsonApi/interfaces/ResourceDocumen
 export type { ResourceResultInput } from "./jsonApi/interfaces/ResourceResultInput.ts";
 export type { SortField } from "./jsonApi/interfaces/SortField.ts";
 export type { SparseFieldsetInput } from "./jsonApi/interfaces/SparseFieldsetInput.ts";
-export type { ValidationErrorInput } from "./jsonApi/interfaces/ValidationErrorInput.ts";
 export type { ValidationIssue } from "./jsonApi/interfaces/ValidationIssue.ts";
 
 export { createPlatformJwtVerifier } from "./platformJwt/createPlatformJwtVerifier.ts";
