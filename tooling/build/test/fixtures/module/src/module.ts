@@ -1,7 +1,7 @@
-import { defineModule, definePlugin, platformRoutes } from "@funduslabs/module-sdk";
+import { defineModule, definePlugin, platformRoutes, type IModule } from "@funduslabs/module-sdk";
 
 /** The module configuration of a sample module, without `platform`: the build preset sets it. */
-export default defineModule({
+const config: IModule = defineModule({
   slug: "sample",
   version: "1.0.0",
   plugins: [
@@ -10,3 +10,4 @@ export default defineModule({
     }),
   ],
 });
+export default config;
