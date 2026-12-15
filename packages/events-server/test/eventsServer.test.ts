@@ -14,7 +14,7 @@ import {
   signWebhook,
   startPollingWorker,
   verifyWebhookSignature,
-} from "./index.ts";
+} from "@fundusstack/events-server";
 
 /** A logger that keeps its entries. */
 function recordingLogger(): {

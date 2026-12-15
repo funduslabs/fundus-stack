@@ -21,7 +21,7 @@ import {
   verifyWebhookSignature,
   webhookEventTarget,
   type WrittenZedToken,
-} from "./index.ts";
+} from "@fundusstack/events-server";
 
 /** The product's outbox table under test. */
 const TABLE = "product.outbox_message";
