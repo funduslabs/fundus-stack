@@ -11,7 +11,7 @@
 # FUNDUS_CONFIG) and pass its secrets as environment variables.
 
 # Tag and digest; Renovate updates both.
-ARG NODE_IMAGE=node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+ARG NODE_IMAGE=node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 
 # The build output is plain JavaScript (no native modules), so it is built
 # once on the build machine's platform for every target platform.
