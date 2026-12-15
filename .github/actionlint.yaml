@@ -1,4 +1,4 @@
-# Labels of runners that actionlint does not know
+# The label of our runners (04 Continuous integration § 4.6).
 self-hosted-runner:
   labels:
-    - blacksmith-4vcpu-ubuntu-2404
+    - fundus-hetzner
