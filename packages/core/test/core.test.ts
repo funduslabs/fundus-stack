@@ -17,7 +17,7 @@ import {
   loadConfig,
   memoize,
   ok,
-} from "../src/index.ts";
+} from "@fundusstack/core";
 
 function catchError(fn: () => unknown): unknown {
   try {

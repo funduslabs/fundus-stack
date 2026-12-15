@@ -24,3 +24,8 @@ runs in Node and the browser.
   service sends and every webhook receives. `data` and `actor` carry ids,
   never names; a pseudonymised person is a `user` whose `id` is a pseudonym
   (`psn_…`)
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/core`, as its consumers do.
