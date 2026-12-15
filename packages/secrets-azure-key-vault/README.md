@@ -145,7 +145,7 @@ provider logs nothing.
 The tests are in `test/` and import the package only by its name
 `@fundusstack/secrets-azure-key-vault`, as its consumers do.
 
-`pnpm test` runs the tests against a local HTTP stub of the Entra token
+`pnpm test` runs the tests against an MSW stub of the Entra token
 endpoint, the managed identity endpoint and the Key Vault REST API (there
 is no official Key Vault emulator).
 
