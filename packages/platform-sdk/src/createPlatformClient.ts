@@ -6,6 +6,7 @@ import type { PlatformClient } from "./interfaces/PlatformClient.ts";
 import type { PlatformClientInput } from "./interfaces/PlatformClientInput.ts";
 import type { paths } from "./openapi/v1.ts";
 import { createApplicationsResource } from "./organization/createApplicationsResource.ts";
+import { createCustomerServicesResource } from "./registry/createCustomerServicesResource.ts";
 import { createPermissionsResource } from "./organization/createPermissionsResource.ts";
 import { createRolesResource } from "./organization/createRolesResource.ts";
 import { createServiceAccountsResource } from "./organization/createServiceAccountsResource.ts";
@@ -37,6 +38,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     applications: createApplicationsResource(api),
     permissions: createPermissionsResource(api),
     roles: createRolesResource(api),
+    customerServices: createCustomerServicesResource(api),
     webhookSubscriptions: createWebhookSubscriptionsResource(api),
     webhookDeliveries: createWebhookDeliveriesResource(api),
   };

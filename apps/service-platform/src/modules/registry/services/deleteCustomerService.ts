@@ -1,0 +1,43 @@
+import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
+import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
+import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
+import { lockCustomerService } from "../repositories/lockCustomerService.ts";
+
+/**
+ * Removes a customer service and emits `platform.customer_service.deleted`.
+ * Needs `platform.manage_services` (else `403`); a missing service is
+ * `404`, a stale `If-Match` `412`.
+ */
+export async function deleteCustomerService(
+  context: RequestContext,
+  input: DeleteCustomerServiceInput,
+): Promise<void> {
+  const tenantId = requestTenantOf(context).id;
+  await assertTenantPermission(context, { permission: "platform.manage_services" });
+  const deleted = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction) => {
+      const current = await lockCustomerService(transaction, input);
+      if (current === undefined) return false;
+      assertIfMatch({
+        ifMatch: input.ifMatch,
+        currentEtag: computeEtag(toCustomerServiceResource(current)),
+      });
+      await deleteCustomerServiceRow(transaction, input);
+      await emitEvent(transaction, {
+        type: "platform.customer_service.deleted",
+        actor: principalActorOf(context),
+        data: { customerServiceId: current.id, slug: current.slug },
+      });
+      return true;
+    },
+  });
+  if (!deleted) throw notFoundError("The customer service");
+}

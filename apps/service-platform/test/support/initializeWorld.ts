@@ -2,12 +2,15 @@ import { randomBytes } from "node:crypto";
 import { createTestClient } from "./createTestClient.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
+import { certificateValueOf } from "./registry/certificateValueOf.ts";
 import { webhookReceiverUrlOf } from "./webhooks/webhookReceiverUrlOf.ts";
 
 /**
  * Gives the world of a new scenario its state: the shared environment, a
  * random scenario id (remembered as `{scenario}`), the scenario's own URL at
- * the webhook receiver (`{webhookReceiver}`), its own client, and empty tenants,
+ * the webhook receiver (`{webhookReceiver}`), the certificates of the customer service
+ * features (`{customerAuthority}`, `{otherCustomerAuthority}` and the certificate that is
+ * no authority, `{customerServerCertificate}`), its own client, and empty tenants,
  * principals, values, exchanges, replicas, paused containers, host pages and
  * real browsers.
  * Called by the `Before` hook, so no state leaks between scenarios.
@@ -21,6 +24,9 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
     ["scenario", world.scenarioId],
     ["servicePort", String(environment.service.port)],
     ["webhookReceiver", webhookReceiverUrlOf(environment, world.scenarioId)],
+    ["customerAuthority", certificateValueOf("authority-one.pem")],
+    ["otherCustomerAuthority", certificateValueOf("authority-two.pem")],
+    ["customerServerCertificate", certificateValueOf("server-certificate.pem")],
     [
       "webhookReceiverByName",
       webhookReceiverUrlOf(environment, world.scenarioId).replace("127.0.0.1", "localhost"),

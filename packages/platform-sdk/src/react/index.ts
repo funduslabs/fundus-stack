@@ -12,6 +12,8 @@ export { PlatformClientProvider } from "./PlatformClientProvider.ts";
 export { platformQueryKey } from "./platformQueryKey.ts";
 export { useApplication } from "./useApplication.ts";
 export { useApplications } from "./useApplications.ts";
+export { useCustomerService } from "./useCustomerService.ts";
+export { useCustomerServices } from "./useCustomerServices.ts";
 export { usePermission } from "./usePermission.ts";
 export { usePermissionAssignees } from "./usePermissionAssignees.ts";
 export { usePermissions } from "./usePermissions.ts";

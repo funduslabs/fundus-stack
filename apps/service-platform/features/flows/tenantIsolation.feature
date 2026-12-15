@@ -26,6 +26,12 @@ Feature: Organizations stay apart
     And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "platform.webhook_subscription.created" as "garyHook"
     And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "platform.webhook_subscription.created"
     And I remember the response value "/data/0/id" as "garyDelivery"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-gary", "url": "https://gary.example.com", "certificateAuthority": "{customerAuthority}" } } }
+      """
+    And "gary" sends POST "/api/platform/v1/organization/customer-services" to tenant "globex"
+    And I remember the response value "/data/id" as "garyService"
 
   Scenario Outline: Reading a resource of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
@@ -50,6 +56,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions |
       | /api/platform/v1/webhook/subscriptions/{garyHook}                        |
       | /api/platform/v1/webhook/deliveries/{garyDelivery}                       |
+      | /api/platform/v1/organization/customer-services/{garyService}            |
 
   Scenario Outline: Changing a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -69,6 +76,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
       | /api/platform/v1/webhook/subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
+      | /api/platform/v1/organization/customer-services/{garyService} | { "data": { "type": "customer-services", "id": "{garyService}", "attributes": { "status": "disabled" } } } |
 
   Scenario Outline: Deleting or acting on a resource of another organization is not found
     Given the request header "If-Match" is "*"
@@ -90,6 +98,7 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens/{garyBot.tokenId} |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/tokens/{garyCli.tokenId} |
       | DELETE | /api/platform/v1/webhook/subscriptions/{garyHook}                     |
+      | DELETE | /api/platform/v1/organization/customer-services/{garyService}         |
       | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
       | POST   | /api/platform/v1/webhook/deliveries/{garyDelivery}/redeliver          |
 
@@ -230,6 +239,8 @@ Feature: Organizations stay apart
     When "alice" sends GET "/api/platform/v1/webhook/subscriptions" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
+    Then the response lists 0 resources
+    When "alice" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
     Then the response lists 0 resources

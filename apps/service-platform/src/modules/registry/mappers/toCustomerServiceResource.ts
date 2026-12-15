@@ -1,0 +1,21 @@
+import type { JsonApiResource } from "@fundusstack/server";
+import type { CustomerService } from "../interfaces/CustomerService.ts";
+
+/**
+ * Turns a customer service into its `customer-services` resource.
+ */
+export function toCustomerServiceResource(customerService: CustomerService): JsonApiResource {
+  return {
+    type: "customer-services",
+    id: customerService.id,
+    attributes: {
+      slug: customerService.slug,
+      url: customerService.url,
+      certificateAuthority: customerService.certificateAuthority,
+      status: customerService.status,
+      createdAt: customerService.createdAt.toISOString(),
+      updatedAt: customerService.updatedAt.toISOString(),
+    },
+    links: { self: `/api/platform/v1/organization/customer-services/${customerService.id}` },
+  };
+}

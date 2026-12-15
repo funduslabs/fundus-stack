@@ -60,6 +60,7 @@ export const ERROR_CODES = {
   connection_not_required: { status: 409, title: "Connection not required" },
   connections_unavailable: { status: 409, title: "Connections unavailable" },
   credentials_not_configurable: { status: 409, title: "Credentials not configurable" },
+  customer_service_slug_taken: { status: 409, title: "Customer service slug taken" },
   exposed_name_taken: { status: 409, title: "Exposed name taken" },
   external_id_taken: { status: 409, title: "External ID taken" },
   gateway_exists: { status: 409, title: "Gateway exists" },

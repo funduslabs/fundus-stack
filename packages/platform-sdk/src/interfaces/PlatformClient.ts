@@ -1,5 +1,6 @@
 import type { ApplicationsResource } from "./ApplicationsResource.ts";
 import type { AuthzResource } from "./AuthzResource.ts";
+import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
 import type { EventsResource } from "./EventsResource.ts";
 import type { PermissionsResource } from "./PermissionsResource.ts";
 import type { RolesResource } from "./RolesResource.ts";
@@ -27,6 +28,8 @@ export interface PlatformClient {
   readonly permissions: PermissionsResource;
   /** Roles and their assignees, `/organization/roles`. */
   readonly roles: RolesResource;
+  /** Customer services of the organisation, `/organization/customer-services`. */
+  readonly customerServices: CustomerServicesResource;
   /** Webhook subscriptions of the organisation, `/webhook/subscriptions`. */
   readonly webhookSubscriptions: WebhookSubscriptionsResource;
   /** The delivery log of the organisation's webhooks, `/webhook/deliveries`. */

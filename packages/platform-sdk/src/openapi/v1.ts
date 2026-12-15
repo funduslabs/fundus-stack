@@ -810,6 +810,58 @@ export interface paths {
     patch: operations["updateApplication"];
     trace?: never;
   };
+  "/api/platform/v1/organization/customer-services": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List customer services
+     * @description Needs `platform.manage_services`. Default order: by slug.
+     */
+    get: operations["listCustomerServices"];
+    put?: never;
+    /**
+     * Register a customer service
+     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. Needs `platform.manage_services`.
+     */
+    post: operations["createCustomerService"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/customer-services/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a customer service
+     * @description Needs `platform.manage_services`. A service of another organization is 404.
+     */
+    get: operations["getCustomerService"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a customer service
+     * @description Removes the registration; the gateway no longer reaches the service. Needs `platform.manage_services`.
+     */
+    delete: operations["deleteCustomerService"];
+    options?: never;
+    head?: never;
+    /**
+     * Change, disable or enable a customer service
+     * @description Changes `url`, `certificateAuthority` or `status` (`disabled`: the gateway forwards no call to the service); the slug never changes. `url` and `certificateAuthority` follow the rules of registering a service (422). Needs `platform.manage_services`.
+     */
+    patch: operations["updateCustomerService"];
+    trace?: never;
+  };
   "/api/platform/v1/organization/invitations": {
     parameters: {
       query?: never;
@@ -2279,6 +2331,68 @@ export interface components {
        * @constant
        */
       client_secret_expires_at?: 0;
+    };
+    CustomerServices: {
+      /** @constant */
+      type: "customer-services";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["CustomerServicesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    CustomerServicesAttributes: {
+      /** @description `x-` and a name, unique in the organization; set when registering, never changes. */
+      slug?: string;
+      /**
+       * Format: uri
+       * @description Base URL of the service, `https`.
+       */
+      url?: string;
+      /** @description PEM of the certificate authority of the service's server certificate. */
+      certificateAuthority?: string;
+      /** @enum {string} */
+      status?: "active" | "disabled";
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    CustomerServicesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "customer-services";
+        attributes: {
+          slug: string;
+          /** Format: uri */
+          url: string;
+          certificateAuthority: string;
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
+    };
+    CustomerServicesDocument: {
+      data: components["schemas"]["CustomerServices"];
+      included?: Record<string, unknown>[];
+    };
+    CustomerServicesListDocument: {
+      data: components["schemas"]["CustomerServices"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    CustomerServicesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "customer-services";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** Format: uri */
+          url?: string;
+          certificateAuthority?: string;
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
     };
     Error: {
       id?: string;
@@ -5410,6 +5524,164 @@ export interface operations {
           "application/vnd.api+json": components["schemas"]["ApplicationsDocument"];
         };
       };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listCustomerServices: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated values match any. */
+        "filter[status]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `slug`, `createdAt`. */
+        sort?: string;
+        "fields[customer-services]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerServicesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createCustomerService: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["CustomerServicesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerServicesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getCustomerService: {
+    parameters: {
+      query?: {
+        "fields[customer-services]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerServicesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteCustomerService: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateCustomerService: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["CustomerServicesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerServicesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];

@@ -5,7 +5,7 @@
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their tokens, and its webhooks. React hooks:
+ * service accounts and their tokens, its customer services and its webhooks. React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -30,8 +30,12 @@ export type { AuthzResource } from "./interfaces/AuthzResource.ts";
 export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
+export type { CreateCustomerServiceInput } from "./interfaces/CreateCustomerServiceInput.ts";
 export type { CreatedApiToken } from "./interfaces/CreatedApiToken.ts";
 export type { CreateWebhookSubscriptionInput } from "./interfaces/CreateWebhookSubscriptionInput.ts";
+export type { CustomerService } from "./interfaces/CustomerService.ts";
+export type { CustomerServiceFilter } from "./interfaces/CustomerServiceFilter.ts";
+export type { CustomerServicesResource } from "./interfaces/CustomerServicesResource.ts";
 export type { DeleteRelationshipsInput } from "./interfaces/DeleteRelationshipsInput.ts";
 export type { DeliverableEvent } from "./interfaces/DeliverableEvent.ts";
 export type { DirectAssignment } from "./interfaces/DirectAssignment.ts";
@@ -73,10 +77,12 @@ export type { TeamFilter } from "./interfaces/TeamFilter.ts";
 export type { TeamMember } from "./interfaces/TeamMember.ts";
 export type { TeamsResource } from "./interfaces/TeamsResource.ts";
 export type { UpdateRelationshipsInput } from "./interfaces/UpdateRelationshipsInput.ts";
+export type { UpdateCustomerServiceInput } from "./interfaces/UpdateCustomerServiceInput.ts";
 export type { UpdateWebhookSubscriptionInput } from "./interfaces/UpdateWebhookSubscriptionInput.ts";
 export type { User } from "./interfaces/User.ts";
 export type { UserFilter } from "./interfaces/UserFilter.ts";
 export type { UsersResource } from "./interfaces/UsersResource.ts";
+export type { VersionedCustomerService } from "./interfaces/VersionedCustomerService.ts";
 export type { VersionedWebhookSubscription } from "./interfaces/VersionedWebhookSubscription.ts";
 export type { WebhookDeliveriesResource } from "./interfaces/WebhookDeliveriesResource.ts";
 export type { WebhookDelivery } from "./interfaces/WebhookDelivery.ts";

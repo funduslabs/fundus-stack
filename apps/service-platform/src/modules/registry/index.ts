@@ -1,7 +1,7 @@
 /**
  * @file Public API of the registry module: the products of the
  * installation (manifests, SpiceDB schema), the products enabled for each
- * tenant, and the product JWT.
+ * tenant, the product JWT, and the customer services of each tenant.
  */
 export { getProductHandler } from "./handlers/getProductHandler.ts";
 export { listProductsHandler } from "./handlers/listProductsHandler.ts";
@@ -33,3 +33,21 @@ export { tenantProductsDocumentSchema } from "./schemas/tenantProductsDocumentSc
 export { tenantProductsListDocumentSchema } from "./schemas/tenantProductsListDocumentSchema.ts";
 export { tenantProductsUpdateDocumentSchema } from "./schemas/tenantProductsUpdateDocumentSchema.ts";
 export { updateTenantProductHeadersSchema } from "./schemas/updateTenantProductHeadersSchema.ts";
+export { createCustomerServiceHandler } from "./handlers/createCustomerServiceHandler.ts";
+export { deleteCustomerServiceHandler } from "./handlers/deleteCustomerServiceHandler.ts";
+export { getCustomerServiceHandler } from "./handlers/getCustomerServiceHandler.ts";
+export { listCustomerServicesHandler } from "./handlers/listCustomerServicesHandler.ts";
+export { updateCustomerServiceHandler } from "./handlers/updateCustomerServiceHandler.ts";
+export { lookupCustomerServices } from "./services/lookupCustomerServices.ts";
+export { createCustomerServiceHeadersSchema } from "./schemas/createCustomerServiceHeadersSchema.ts";
+export { customerServicesCreateDocumentSchema } from "./schemas/customerServicesCreateDocumentSchema.ts";
+export { customerServicesDocumentSchema } from "./schemas/customerServicesDocumentSchema.ts";
+export { customerServicesListDocumentSchema } from "./schemas/customerServicesListDocumentSchema.ts";
+export { customerServicesUpdateDocumentSchema } from "./schemas/customerServicesUpdateDocumentSchema.ts";
+export { deleteCustomerServiceHeadersSchema } from "./schemas/deleteCustomerServiceHeadersSchema.ts";
+export { deleteCustomerServicePathSchema } from "./schemas/deleteCustomerServicePathSchema.ts";
+export { getCustomerServicePathSchema } from "./schemas/getCustomerServicePathSchema.ts";
+export { getCustomerServiceQuerySchema } from "./schemas/getCustomerServiceQuerySchema.ts";
+export { listCustomerServicesQuerySchema } from "./schemas/listCustomerServicesQuerySchema.ts";
+export { updateCustomerServiceHeadersSchema } from "./schemas/updateCustomerServiceHeadersSchema.ts";
+export { updateCustomerServicePathSchema } from "./schemas/updateCustomerServicePathSchema.ts";

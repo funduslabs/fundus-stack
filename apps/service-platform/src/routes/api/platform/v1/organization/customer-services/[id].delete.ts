@@ -1,0 +1,52 @@
+import { readValidatedHeaders, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  deleteCustomerServiceHandler,
+  deleteCustomerServiceHeadersSchema,
+  deleteCustomerServicePathSchema,
+} from "../../../../../../modules/registry/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "deleteCustomerService",
+    tags: ["customer-services"],
+    summary: "Delete a customer service",
+    description:
+      "Removes the registration; the gateway no longer reaches the service. Needs `platform.manage_services`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
+    responses: {
+      "204": { $ref: "#/components/responses/NoContent" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
+      "428": { $ref: "#/components/responses/PreconditionRequired" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_services",
+    "x-fundus-events": ["platform.customer_service.deleted"],
+  },
+});
+
+/** `DELETE /organization/customer-services/{id}`: Delete a customer service. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "deleteCustomerService",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "204": {} }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, deleteCustomerServicePathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, deleteCustomerServiceHeadersSchema);
+    return deleteCustomerServiceHandler(readRequestContext(event), { path, headers });
+  },
+});

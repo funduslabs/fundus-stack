@@ -1,0 +1,82 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  createCustomerServiceHandler,
+  createCustomerServiceHeadersSchema,
+  customerServicesCreateDocumentSchema,
+  customerServicesDocumentSchema,
+} from "../../../../../../modules/registry/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createCustomerService",
+    tags: ["customer-services"],
+    summary: "Register a customer service",
+    description:
+      "Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. Needs `platform.manage_services`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/CustomerServicesCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "201": {
+        description: "Created",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/CustomerServicesDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_services",
+    "x-fundus-events": ["platform.customer_service.created"],
+  },
+});
+
+/** `POST /organization/customer-services`: Register a customer service. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createCustomerService",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    idempotency(),
+    operationResponses({
+      "201": { contentType: jsonApiMediaType, schema: customerServicesDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, createCustomerServiceHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: customerServicesCreateDocumentSchema,
+    });
+    return createCustomerServiceHandler(readRequestContext(event), { headers, body });
+  },
+});

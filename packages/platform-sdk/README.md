@@ -136,6 +136,22 @@ with the viewer's own session and shows only the id when the platform
 answers `404` (it does not reveal that the application exists). Do not copy
 application names into product data to work around it.
 
+### Customer services
+
+The organisation's customer services (services it runs itself, registered with the gateway). Every call needs
+`platform.manage_services`.
+
+| Call                                                | Operation                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `customerServices.list`, `.page`                    | `GET /organization/customer-services`, by slug                                             |
+| `customerServices.get(id)`                          | `GET /organization/customer-services/{id}`, with its `etag`                                |
+| `customerServices.create(input)`                    | `POST /organization/customer-services`; `409` `customer_service_slug_taken`, `422`         |
+| `customerServices.update(id, { etag, ...changes })` | `PATCH /organization/customer-services/{id}` with `If-Match`; `status` disables or enables |
+| `customerServices.delete(id, { etag })`             | `DELETE /organization/customer-services/{id}` with `If-Match`                              |
+
+A slug starts with `x-`, never changes and is unique in the organisation. `url` must be `https`;
+`certificateAuthority` is the PEM of the certificate authority of the server certificate.
+
 ### Webhooks
 
 The organisation's webhook subscriptions and their delivery log. Every call needs `platform.manage_webhooks`;
@@ -219,6 +235,8 @@ function UserPicker() {
 | `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
 | `usePermission`, `useRole`                                        | The same                                      |
 | `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |
+| `useCustomerServices`                                             | Customer services, paged                      |
+| `useCustomerService`                                              | One customer service with its `etag`          |
 | `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged   |
 | `useWebhookSubscription`                                          | One subscription with its `etag`              |
 | `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys   |

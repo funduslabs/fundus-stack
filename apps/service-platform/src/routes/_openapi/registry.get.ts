@@ -249,6 +249,105 @@ defineRouteMeta({
               meta: { $ref: "#/components/schemas/ListMeta" },
             },
           },
+          CustomerServicesAttributes: {
+            type: "object",
+            properties: {
+              slug: {
+                type: "string",
+                pattern: "^x-[a-z0-9][a-z0-9-]{0,60}$",
+                description:
+                  "`x-` and a name, unique in the organization; set when registering, never changes.",
+              },
+              url: {
+                type: "string",
+                format: "uri",
+                maxLength: 2048,
+                description: "Base URL of the service, `https`.",
+              },
+              certificateAuthority: {
+                type: "string",
+                minLength: 1,
+                maxLength: 65536,
+                description: "PEM of the certificate authority of the service's server certificate.",
+              },
+              status: { type: "string", enum: ["active", "disabled"] },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          CustomerServices: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "customer-services" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/CustomerServicesAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          CustomerServicesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/CustomerServices" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          CustomerServicesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/CustomerServices" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          CustomerServicesCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "customer-services" },
+                  attributes: {
+                    type: "object",
+                    required: ["slug", "url", "certificateAuthority"],
+                    properties: {
+                      slug: { type: "string", pattern: "^x-[a-z0-9][a-z0-9-]{0,60}$" },
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      certificateAuthority: { type: "string", minLength: 1, maxLength: 65536 },
+                      status: { type: "string", enum: ["active", "disabled"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          CustomerServicesUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "customer-services" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      certificateAuthority: { type: "string", minLength: 1, maxLength: 65536 },
+                      status: { type: "string", enum: ["active", "disabled"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },

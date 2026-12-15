@@ -1357,6 +1357,105 @@ function delivery(id: string, attributes: Record<string, unknown>, redeliveryOf:
   };
 }
 
+const CUSTOMER_SERVICES = "/api/platform/v1/organization/customer-services";
+
+describe("customer services", () => {
+  it("registers a customer service and returns its etag", async () => {
+    platform.answer(CUSTOMER_SERVICES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "customer-services",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: { slug: "x-invoices", url: "https://invoices.test", status: "active" },
+        },
+      },
+    }));
+
+    const created = await forwardingClient().customerServices.create({
+      slug: "x-invoices",
+      url: "https://invoices.test",
+      certificateAuthority: "-----BEGIN CERTIFICATE-----",
+    });
+
+    expect(created).toEqual({
+      id: "01900000-000f-7310-8000-000000000000",
+      slug: "x-invoices",
+      url: "https://invoices.test",
+      status: "active",
+      etag: '"v1"',
+    });
+    const [sent] = requestsTo(CUSTOMER_SERVICES);
+    expect(sent?.method).toBe("POST");
+    expect(sent?.headers["content-type"]).toBe("application/vnd.api+json");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: {
+        type: "customer-services",
+        attributes: {
+          slug: "x-invoices",
+          url: "https://invoices.test",
+          certificateAuthority: "-----BEGIN CERTIFICATE-----",
+        },
+      },
+    });
+  });
+
+  it("changes and deletes a customer service with If-Match", async () => {
+    platform.answer(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: {
+                type: "customer-services",
+                id: "01900000-000f-7310-8000-000000000000",
+                attributes: { status: "disabled" },
+              },
+            },
+          },
+    );
+    const client = forwardingClient();
+
+    const updated = await client.customerServices.update("01900000-000f-7310-8000-000000000000", {
+      etag: '"v1"',
+      status: "disabled",
+    });
+    await client.customerServices.delete("01900000-000f-7310-8000-000000000000", { etag: '"v2"' });
+
+    expect(updated).toEqual({ id: "01900000-000f-7310-8000-000000000000", status: "disabled", etag: '"v2"' });
+    const [patch, remove] = requestsTo(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`);
+    expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: {
+        type: "customer-services",
+        id: "01900000-000f-7310-8000-000000000000",
+        attributes: { status: "disabled" },
+      },
+    });
+    expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+
+  it("refuses an answer without the etag and an id that is no id", async () => {
+    platform.answer(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`, () => ({
+      status: 200,
+      body: {
+        data: { type: "customer-services", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
+      },
+    }));
+    const client = forwardingClient();
+
+    expect(
+      (await rejectionOf(client.customerServices.get("01900000-000f-7310-8000-000000000000"))).status,
+    ).toBe(502);
+    expect((await rejectionOf(client.customerServices.delete("../x", { etag: '"v"' }))).code).toBe(
+      "bad_request",
+    );
+  });
+});
+
 describe("webhooks", () => {
   it("creates a subscription and returns its secret and etag", async () => {
     platform.answer(`${WEBHOOKS}/subscriptions`, () => ({
