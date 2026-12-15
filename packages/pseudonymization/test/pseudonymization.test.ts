@@ -14,7 +14,7 @@ import {
   pseudonymMigrationSql,
   pseudonymousActor,
   reidentificationSubjectType,
-} from "./index.ts";
+} from "@fundusstack/pseudonymization";
 
 const TENANT = "ten_a";
 const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };

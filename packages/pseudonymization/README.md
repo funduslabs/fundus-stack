@@ -190,3 +190,8 @@ withdrawn), and call `replayErasureJournal` for every tenant.
 - The journal is appended before the mapping row is deleted: if the
   product's transaction rolls back afterwards, the user stays fenced and a
   retry of `forget` deletes the row.
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/pseudonymization`, as its consumers do.
