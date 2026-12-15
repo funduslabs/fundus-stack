@@ -21,7 +21,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      packages: write
       actions: write
     steps:
       - uses: actions/checkout@v4
@@ -33,15 +32,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: "@fundusstack"
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       # Runs on every push, so a merged version PR publishes even when new
       # changesets have landed on main since it was last updated.
+      # NPM_TOKEN: granular npm token, read and write on @fundusstack only.
       - name: Publish new versions
         run: pnpm release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Open or update the version PR
         id: changesets
         # v2 for Changesets CLI 3; it pushes commits through the GitHub API.
