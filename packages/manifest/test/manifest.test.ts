@@ -11,7 +11,7 @@ import {
   remoteNameOf,
   satisfiesVersionRange,
   validateManifest,
-} from "./index.ts";
+} from "@fundusstack/manifest";
 
 /** A localized text with the same words in both languages. */
 function text(words: string): LocalizedText {
