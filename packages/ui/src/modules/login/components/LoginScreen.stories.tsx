@@ -16,9 +16,9 @@ function Logo() {
 }
 
 const inSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000).toISOString();
-const otpauthUri =
+const OTPAUTH_URI =
   "otpauth://totp/Fundus:ada%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Fundus&algorithm=SHA1&digits=6&period=30";
-const recoveryCodes = [
+const RECOVERY_CODES = [
   "7KQ2M-XPA9D",
   "R4TZW-HN8CE",
   "B6VJ3-LQ2YF",
@@ -29,7 +29,7 @@ const recoveryCodes = [
   "J5MXE-P7HZT",
   "N2DKV-Q9CLA",
   "F6YBW-R3MXJ",
-];
+] as const;
 
 const meta: Meta<typeof LoginScreen> = {
   title: "Screens/LoginScreen",
@@ -82,7 +82,7 @@ export const SignInExpired: Story = {
   args: { error: "The sign-in expired. Enter your email to get a new code." },
 };
 
-export const Pending: Story = { args: { pending: true } };
+export const Pending: Story = { args: { isPending: true } };
 
 export const EmailCode: Story = {
   args: { step: { kind: "email-code", email: "ada@example.com", resendAvailableAt: inSeconds(-1) } },
@@ -131,9 +131,13 @@ export const MfaRateLimited: Story = {
 
 export const MfaEnrollmentName: Story = { args: { step: { kind: "mfa-enrollment" } } };
 
-export const MfaEnrollmentScan: Story = { args: { step: { kind: "mfa-enrollment", otpauthUri } } };
+export const MfaEnrollmentScan: Story = {
+  args: { step: { kind: "mfa-enrollment", otpauthUri: OTPAUTH_URI } },
+};
 
-export const RecoveryCodes: Story = { args: { step: { kind: "recovery-codes", recoveryCodes } } };
+export const RecoveryCodes: Story = {
+  args: { step: { kind: "recovery-codes", recoveryCodes: RECOVERY_CODES } },
+};
 
 export const German: Story = {
   globals: { language: "de" },
@@ -148,10 +152,10 @@ export const GermanEmailCode: Story = {
 
 export const GermanMfaEnrollmentScan: Story = {
   globals: { language: "de" },
-  args: { footer: undefined, step: { kind: "mfa-enrollment", otpauthUri } },
+  args: { footer: undefined, step: { kind: "mfa-enrollment", otpauthUri: OTPAUTH_URI } },
 };
 
 export const GermanRecoveryCodes: Story = {
   globals: { language: "de" },
-  args: { footer: undefined, step: { kind: "recovery-codes", recoveryCodes } },
+  args: { footer: undefined, step: { kind: "recovery-codes", recoveryCodes: RECOVERY_CODES } },
 };

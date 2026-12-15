@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
 import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
 import { UiTranslationProvider } from "../../../providers/UiTranslationProvider.tsx";
-import { type LoginStep, LoginScreen, type MfaSubmission } from "./LoginScreen.tsx";
+import type { ILoginStep } from "../interfaces/ILoginStep.ts";
+import type { IMfaSubmission } from "../interfaces/IMfaSubmission.ts";
+import { LoginScreen } from "./LoginScreen.tsx";
 
 async function axeViolations() {
   const { violations } = await axe.run(document.body, {
@@ -20,7 +22,7 @@ afterEach(() => {
 
 const entra = { type: "oidc", id: "entra", label: "Microsoft Entra ID" } as const;
 const methods: IAuthMethod[] = [entra, { type: "email-code" }];
-const codeStep = (resendAvailableAt: string | null, attemptsRemaining?: number): LoginStep => ({
+const codeStep = (resendAvailableAt: string | null, attemptsRemaining?: number): ILoginStep => ({
   kind: "email-code",
   email: "ada@example.com",
   resendAvailableAt,
@@ -207,7 +209,7 @@ describe("LoginScreen: email code", () => {
 
   it("moves focus once the new step is no longer pending", () => {
     const { rerender } = render(<LoginScreen productName="Fundus" methods={methods} step={codeStep(past)} />);
-    rerender(<LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} pending />);
+    rerender(<LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} isPending />);
     rerender(<LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} />);
     expect(document.activeElement).toBe(screen.getByLabelText("Authenticator code"));
   });
@@ -230,7 +232,7 @@ describe("LoginScreen: email code", () => {
 
 describe("LoginScreen: MFA", () => {
   it("submits an authenticator code", () => {
-    const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
+    const onMfaSubmit = vi.fn<(submission: IMfaSubmission) => void>();
     render(
       <LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa" }} onMfaSubmit={onMfaSubmit} />,
     );
@@ -242,7 +244,7 @@ describe("LoginScreen: MFA", () => {
   it.each(["7KQ2M-XPA3D", "7kq2m-Xpa3d", "7kq2mxpa3d"])(
     "submits the pasted recovery code %s as entered, accessibly",
     async (pasted) => {
-      const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
+      const onMfaSubmit = vi.fn<(submission: IMfaSubmission) => void>();
       render(
         <LoginScreen
           productName="Fundus"
@@ -279,7 +281,7 @@ describe("LoginScreen: MFA", () => {
   });
 
   it("shows the QR code and key once the URI arrived and confirms with a code", () => {
-    const onMfaSubmit = vi.fn<(submission: MfaSubmission) => void>();
+    const onMfaSubmit = vi.fn<(submission: IMfaSubmission) => void>();
     const { rerender } = render(
       <LoginScreen productName="Fundus" methods={methods} step={{ kind: "mfa-enrollment" }} />,
     );

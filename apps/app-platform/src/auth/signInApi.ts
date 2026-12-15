@@ -1,5 +1,5 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import type { MfaSubmission } from "@fundusstack/ui";
+import type { IMfaSubmission } from "@fundusstack/ui";
 
 /** The status of a sign-in (`/auth/sign-ins`, ADR 0014). */
 export type SignInStatus =
@@ -37,7 +37,7 @@ export interface SignInApi {
   readonly verifyEmailCode: (id: string, code: string) => Promise<SignInDocument>;
   readonly resendCode: (id: string) => Promise<SignInDocument>;
   readonly enrollMfa: (id: string, name: string) => Promise<SignInDocument>;
-  readonly verifyMfa: (id: string, submission: MfaSubmission) => Promise<SignInDocument>;
+  readonly verifyMfa: (id: string, submission: IMfaSubmission) => Promise<SignInDocument>;
   readonly acceptInvitation: (token: string, displayName: string) => Promise<SignInDocument>;
   /** Whether the browser has a session (`GET /auth/sessions/current`). */
   readonly hasSession: () => Promise<boolean>;

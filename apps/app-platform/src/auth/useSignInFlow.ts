@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import type { LoginAction, LoginStep, MfaSubmission } from "@fundusstack/ui";
+import type { ILoginAction, ILoginStep, IMfaSubmission } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import type { SignInApi, SignInDocument } from "./signInApi.ts";
@@ -36,7 +36,7 @@ export interface UseSignInFlowInput {
 
 /** What the `LoginScreen` gets; `step` is `undefined` while the flow resumes or completes. */
 export interface SignInFlow {
-  readonly step: LoginStep | undefined;
+  readonly step: ILoginStep | undefined;
   /**
    * The enrolment completed but its recovery codes cannot be shown again
    * (a reload before they were confirmed, or a lost answer): the user is
@@ -50,12 +50,12 @@ export interface SignInFlow {
   readonly onContinue: () => void;
   readonly error: string | undefined;
   readonly pending: boolean;
-  readonly disabledActions: readonly LoginAction[];
+  readonly disabledActions: readonly ILoginAction[];
   readonly onEmailSubmit: (email: string) => Promise<void>;
   readonly onEmailCodeSubmit: (code: string) => Promise<void>;
   readonly onResendCode: () => Promise<void>;
   readonly onMfaEnroll: (name: string) => Promise<void>;
-  readonly onMfaSubmit: (submission: MfaSubmission) => Promise<void>;
+  readonly onMfaSubmit: (submission: IMfaSubmission) => Promise<void>;
   readonly onRecoveryCodesSaved: () => void;
   readonly onRestart: () => void;
 }
@@ -72,10 +72,10 @@ export interface SignInFlow {
 export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
   const { api, retryAfter, i18n, onComplete } = input;
   const signIn = useRef<PendingSignIn | undefined>(undefined);
-  const [step, setStep] = useState<LoginStep | undefined>(undefined);
+  const [step, setStep] = useState<ILoginStep | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   const [pending, setPending] = useState(false);
-  const [disabledActions, setDisabledActions] = useState<readonly LoginAction[]>([]);
+  const [disabledActions, setDisabledActions] = useState<readonly ILoginAction[]>([]);
   const [recoveryCodesLost, setRecoveryCodesLost] = useState(false);
   const [stalled, setStalled] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -98,7 +98,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
     [remember],
   );
 
-  const disableFor = useCallback((action: LoginAction, seconds: number) => {
+  const disableFor = useCallback((action: ILoginAction, seconds: number) => {
     setDisabledActions((actions) => (actions.includes(action) ? actions : [...actions, action]));
     const timer = setTimeout(() => {
       timers.current.delete(timer);
@@ -203,7 +203,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
 
   /** Handles a failed call by operation and error code (ADR 0014 §2). */
   const recover = useCallback(
-    async (failure: unknown, action: LoginAction) => {
+    async (failure: unknown, action: ILoginAction) => {
       if (!(failure instanceof FundusError)) return setError(i18n.t("signIn.unavailable"));
       if (failure.status === 429) {
         disableFor(action, retryAfter() ?? DEFAULT_RETRY_AFTER_SECONDS);
@@ -226,7 +226,7 @@ export function useSignInFlow(input: UseSignInFlowInput): SignInFlow {
   );
 
   const run = useCallback(
-    async (action: LoginAction, operation: (id: string) => Promise<SignInDocument>) => {
+    async (action: ILoginAction, operation: (id: string) => Promise<SignInDocument>) => {
       const current = signIn.current;
       if (current === undefined) return restart(i18n.t("signIn.gone"));
       setPending(true);
