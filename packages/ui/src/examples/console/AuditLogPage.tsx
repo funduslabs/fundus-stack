@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
 import { Bot, Download, Search } from "lucide-react";
@@ -60,16 +61,17 @@ const columns: DataTableColumn<AuditEvent>[] = [
 ];
 
 export function AuditLogPage(): JSX.Element {
+  const t = useConsoleText();
   const [page, setPage] = useState(1);
   const [range, setRange] = useState("24h");
   return (
     <Page>
       <PageHeader
-        title="Audit log"
-        description="Every decision and change, with tenant, actor and time. Retained for 400 days and streamed to your SIEM."
+        title={t("console.auditLogPage.auditLog")}
+        description={t("console.auditLogPage.everyDecisionAndChangeWith")}
         actions={
           <Button>
-            <Download /> Export CSV
+            <Download /> {t("console.auditLogPage.exportCsv")}
           </Button>
         }
       />
@@ -78,40 +80,45 @@ export function AuditLogPage(): JSX.Element {
           <Input
             size="sm"
             leading={<Search />}
-            placeholder="Search events, actors, IDs"
-            aria-label="Search audit log"
+            placeholder={t("console.auditLogPage.searchEventsActorsIds")}
+            aria-label={t("console.auditLogPage.searchAuditLog")}
             className="w-72"
           />
         }
       >
         <Select defaultValue="all">
-          <SelectTrigger size="sm" aria-label="Event type" className="w-44">
+          <SelectTrigger size="sm" aria-label={t("console.auditLogPage.eventType")} className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All events</SelectItem>
-            <SelectItem value="tool_call">Tool calls</SelectItem>
-            <SelectItem value="approval">Approvals</SelectItem>
-            <SelectItem value="policy">Policy changes</SelectItem>
+            <SelectItem value="all">{t("console.auditLogPage.allEvents")}</SelectItem>
+            <SelectItem value="tool_call">{t("console.auditLogPage.toolCalls")}</SelectItem>
+            <SelectItem value="approval">{t("console.auditLogPage.approvals")}</SelectItem>
+            <SelectItem value="policy">{t("console.auditLogPage.policyChanges")}</SelectItem>
           </SelectContent>
         </Select>
-        <SegmentedControl aria-label="Time range" size="sm" value={range} onValueChange={setRange}>
-          <SegmentedControlItem value="1h">1h</SegmentedControlItem>
-          <SegmentedControlItem value="24h">24h</SegmentedControlItem>
-          <SegmentedControlItem value="7d">7d</SegmentedControlItem>
-          <SegmentedControlItem value="30d">30d</SegmentedControlItem>
+        <SegmentedControl
+          aria-label={t("console.auditLogPage.timeRange")}
+          size="sm"
+          value={range}
+          onValueChange={setRange}
+        >
+          <SegmentedControlItem value="1h">{t("console.auditLogPage.n1h")}</SegmentedControlItem>
+          <SegmentedControlItem value="24h">{t("console.auditLogPage.n24h")}</SegmentedControlItem>
+          <SegmentedControlItem value="7d">{t("console.auditLogPage.n7d")}</SegmentedControlItem>
+          <SegmentedControlItem value="30d">{t("console.auditLogPage.n30d")}</SegmentedControlItem>
         </SegmentedControl>
       </DataTableToolbar>
       <Card>
         <DataTable
-          caption="Audit events"
+          caption={t("console.auditLogPage.auditEvents")}
           columns={columns}
           rows={auditEvents}
           getRowId={(event) => event.id}
         />
         <div className="flex items-center justify-between border-t border-border-subtle px-5 py-3 text-sm text-fg-muted">
           <span className="tabular-nums">
-            {(page - 1) * 10 + 1}–{page * 10} of 48,211 events
+            {t("console.auditLogPage.pageRange", { from: (page - 1) * 10 + 1, to: page * 10 })}
           </span>
           <Pagination page={page} pageCount={4_822} onPageChange={setPage} />
         </div>

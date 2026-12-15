@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 import { Plus } from "lucide-react";
 import { Button } from "../../components/Button.tsx";
 import { CopyButton } from "../../components/CopyButton.tsx";
@@ -21,94 +22,117 @@ import { apiKeys } from "./data.ts";
 import type { JSX } from "react/jsx-runtime";
 
 export function SettingsPage(): JSX.Element {
+  const t = useConsoleText();
   return (
     <Page>
       <PageHeader
-        title="Settings"
-        description="Configure how this tenant signs in, where its data lives and who can automate it."
+        title={t("console.settingsPage.settings")}
+        description={t("console.settingsPage.configureHowThisTenantSigns")}
       />
 
-      <PageSection layout="split" title="Tenant" description="Visible to all members of Acme Corp.">
+      <PageSection
+        layout="split"
+        title={t("console.settingsPage.tenant")}
+        description={t("console.settingsPage.visibleToAllMembersOf")}
+      >
         <div className="flex flex-col gap-5">
-          <Field label="Name">
+          <Field label={t("console.settingsPage.name")}>
             <Input defaultValue="Acme Corp" />
           </Field>
-          <Field label="Tenant ID" description="Use it in API calls and support requests.">
+          <Field
+            label={t("console.settingsPage.tenantId")}
+            description={t("console.settingsPage.useItInApiCalls")}
+          >
             <Input
               readOnly
               defaultValue="ten_01JD7XQ8M3K2"
               inputClassName="font-mono text-sm"
               trailing={
-                <CopyButton value="ten_01JD7XQ8M3K2" label="Copy tenant ID" className="-mr-1.5 size-7" />
+                <CopyButton
+                  value="ten_01JD7XQ8M3K2"
+                  label={t("console.settingsPage.copyTenantId")}
+                  className="-mr-1.5 size-7"
+                />
               }
             />
           </Field>
-          <Field label="Data region" description="Fixed at creation." disabled>
+          <Field
+            label={t("console.settingsPage.dataRegion")}
+            description={t("console.settingsPage.fixedAtCreation")}
+            disabled
+          >
             <Select defaultValue="eu">
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="eu">EU (Frankfurt)</SelectItem>
+                <SelectItem value="eu">{t("console.settingsPage.euFrankfurt")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field
-            label="Notice for members"
-            description="Shown on the login screen. Markdown is not supported."
+            label={t("console.settingsPage.noticeForMembers")}
+            description={t("console.settingsPage.shownOnTheLoginScreen")}
           >
             <Textarea defaultValue="Use of AI agents is subject to the Acme acceptable use policy (AUP-7)." />
           </Field>
         </div>
       </PageSection>
 
-      <PageSection layout="split" title="Sign-in" description="Applies to every member and agent owner.">
+      <PageSection
+        layout="split"
+        title={t("console.settingsPage.signIn")}
+        description={t("console.settingsPage.appliesToEveryMemberAnd")}
+      >
         <div className="flex flex-col gap-6">
-          <Fieldset legend="Login method">
-            <RadioGroup defaultValue="sso" aria-label="Login method">
+          <Fieldset legend={t("console.settingsPage.loginMethod")}>
+            <RadioGroup defaultValue="sso" aria-label={t("console.settingsPage.loginMethod")}>
               <RadioGroupItem
                 value="sso"
-                label="SSO only"
-                description="Members sign in with Microsoft Entra ID."
+                label={t("console.settingsPage.ssoOnly")}
+                description={t("console.settingsPage.membersSignInWithMicrosoft")}
               />
               <RadioGroupItem
                 value="sso-password"
-                label="SSO and password"
-                description="Allows break-glass accounts with a password and passkey."
+                label={t("console.settingsPage.ssoAndPassword")}
+                description={t("console.settingsPage.allowsBreakGlassAccountsWith")}
               />
             </RadioGroup>
           </Fieldset>
           <Field
-            label="Require phishing-resistant MFA"
-            description="Passkeys or FIDO2 keys for everyone who can change policies."
+            label={t("console.settingsPage.requirePhishingResistantMfa")}
+            description={t("console.settingsPage.passkeysOrFido2KeysFor")}
             orientation="horizontal"
             controlPlacement="end"
           >
             <Switch defaultChecked />
           </Field>
-          <Field label="Session lifetime" description="8 hours, then members sign in again.">
+          <Field
+            label={t("console.settingsPage.sessionLifetime")}
+            description={t("console.settingsPage.n8HoursThenMembersSign")}
+          >
             <Slider defaultValue={[8]} min={1} max={24} />
           </Field>
         </div>
       </PageSection>
 
       <PageSection
-        title="API keys"
-        description="For CI pipelines and integrations. Keys inherit the permissions of the member who created them."
+        title={t("console.settingsPage.apiKeys")}
+        description={t("console.settingsPage.forCiPipelinesAndIntegrations")}
         actions={
           <Button size="sm">
-            <Plus /> Create key
+            <Plus /> {t("console.settingsPage.createKey")}
           </Button>
         }
       >
         <Table>
-          <TableCaption className="sr-only">API keys</TableCaption>
+          <TableCaption className="sr-only">{t("console.settingsPage.apiKeys")}</TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Key</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead>Last used</TableHead>
+              <TableHead>{t("console.settingsPage.name")}</TableHead>
+              <TableHead>{t("console.settingsPage.key")}</TableHead>
+              <TableHead>{t("console.settingsPage.created")}</TableHead>
+              <TableHead>{t("console.settingsPage.lastUsed")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -116,7 +140,9 @@ export function SettingsPage(): JSX.Element {
               <TableRow key={key.id}>
                 <TableCell className="font-medium">{key.name}</TableCell>
                 <TableCell>
-                  <span className="font-mono text-sm text-fg-muted">{key.prefix}••••••••••••</span>
+                  <span className="font-mono text-sm text-fg-muted">
+                    {t("console.settingsPage.maskedKey", { prefix: key.prefix })}
+                  </span>
                 </TableCell>
                 <TableCell className="text-fg-muted">{key.created}</TableCell>
                 <TableCell className="text-fg-muted">{key.lastUsed}</TableCell>
@@ -127,9 +153,9 @@ export function SettingsPage(): JSX.Element {
       </PageSection>
 
       <PageSection
-        title="Delete tenant"
-        description="Removes all servers, policies and audit data after 30 days. This cannot be undone."
-        actions={<Button variant="danger">Delete tenant</Button>}
+        title={t("console.settingsPage.deleteTenant")}
+        description={t("console.settingsPage.removesAllServersPoliciesAnd")}
+        actions={<Button variant="danger">{t("console.settingsPage.deleteTenant")}</Button>}
       />
     </Page>
   );

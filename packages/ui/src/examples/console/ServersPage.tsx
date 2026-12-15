@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
 import { Ellipsis, ListFilter, Plus, Search } from "lucide-react";
@@ -28,6 +29,7 @@ import type { Navigate } from "./Console.tsx";
 import { type McpServer, servers, statusLabel, statusTone } from "./data.ts";
 
 export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
+  const t = useConsoleText();
   const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
   const [sort, setSort] = useState<DataTableSort | null>(null);
   const [view, setView] = useState("all");
@@ -97,20 +99,28 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
     },
     {
       id: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: <span className="sr-only">{t("console.serversPage.actions")}</span>,
       align: "end",
       width: "3rem",
       cell: (server) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <IconButton label={`Actions for ${server.name}`} icon={<Ellipsis />} size="sm" />
+            <IconButton
+              label={t("console.serversPage.actionsFor", { server: server.name })}
+              icon={<Ellipsis />}
+              size="sm"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => navigate("server", server.id)}>Open</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => toast(`${server.name} disabled`)}>Disable</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("server", server.id)}>
+              {t("console.serversPage.open")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => toast(`${server.name} disabled`)}>
+              {t("console.serversPage.disable")}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="danger" onSelect={() => toast.error(`${server.name} removed`)}>
-              Remove
+              {t("console.serversPage.remove")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -121,11 +131,11 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
   return (
     <Page>
       <PageHeader
-        title="Servers"
-        description="MCP servers whose tools agents can use, and how they are doing."
+        title={t("console.serversPage.servers")}
+        description={t("console.serversPage.mcpServersWhoseToolsAgents")}
         actions={
           <Button variant="primary">
-            <Plus /> Connect server
+            <Plus /> {t("console.serversPage.connectServer")}
           </Button>
         }
       />
@@ -134,36 +144,45 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
           <Input
             size="sm"
             leading={<Search />}
-            placeholder="Filter by name"
-            aria-label="Filter by name"
+            placeholder={t("console.serversPage.filterByName")}
+            aria-label={t("console.serversPage.filterByName")}
             className="w-56"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         }
       >
-        <SegmentedControl aria-label="Filter servers" size="sm" value={view} onValueChange={setView}>
-          <SegmentedControlItem value="all">All</SegmentedControlItem>
-          <SegmentedControlItem value="attention">Needs attention</SegmentedControlItem>
+        <SegmentedControl
+          aria-label={t("console.serversPage.filterServers")}
+          size="sm"
+          value={view}
+          onValueChange={setView}
+        >
+          <SegmentedControlItem value="all">{t("console.serversPage.all")}</SegmentedControlItem>
+          <SegmentedControlItem value="attention">
+            {t("console.serversPage.needsAttention")}
+          </SegmentedControlItem>
         </SegmentedControl>
         <Button size="sm" variant="ghost">
-          <ListFilter /> Display
+          <ListFilter /> {t("console.serversPage.display")}
         </Button>
       </DataTableToolbar>
       <Card>
         {selection.size > 0 && (
           <div className="flex items-center gap-2 border-b border-border-subtle bg-accent-subtle px-5 py-2 text-sm">
-            <span className="font-medium text-accent-fg">{selection.size} selected</span>
+            <span className="font-medium text-accent-fg">
+              {selection.size} {t("console.serversPage.selected")}
+            </span>
             <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelection(new Set())}>
-              Clear
+              {t("console.serversPage.clear")}
             </Button>
             <Button size="sm" variant="danger">
-              Disable
+              {t("console.serversPage.disable")}
             </Button>
           </div>
         )}
         <DataTable
-          caption="MCP servers"
+          caption={t("console.serversPage.mcpServers")}
           columns={columns}
           rows={rows}
           getRowId={(server) => server.id}

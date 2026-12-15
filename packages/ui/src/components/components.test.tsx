@@ -14,6 +14,14 @@ import { Switch } from "./Switch.tsx";
 import { SidebarStack } from "../layouts/Sidebar.tsx";
 import { cn } from "../lib/cn.ts";
 
+// The texts the tests render. Policy 07 § 7.15 (1) keeps literals out of JSX in tests as well.
+const SAVE = "Save";
+const ACT = "Act";
+const PRODUCTS = "Products";
+const ORGANIZATION = "Organization";
+const PRODUCT = "Product";
+const NOTES = "Notes";
+
 afterEach(cleanup);
 
 describe("cn", () => {
@@ -26,14 +34,14 @@ describe("cn", () => {
 
 describe("Button", () => {
   it("is disabled and busy while loading", () => {
-    render(<Button loading>Save</Button>);
+    render(<Button loading>{SAVE}</Button>);
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toHaveProperty("disabled", true);
     expect(button.getAttribute("aria-busy")).toBe("true");
   });
 
   it("defaults to type=button so it never submits forms by accident", () => {
-    render(<Button>Save</Button>);
+    render(<Button>{SAVE}</Button>);
     expect(screen.getByRole("button").getAttribute("type")).toBe("button");
   });
 });
@@ -176,7 +184,7 @@ describe("DataTable", () => {
         caption="Rows"
         columns={[
           ...columns,
-          { id: "action", header: "Action", cell: () => <button type="button">Act</button> },
+          { id: "action", header: "Action", cell: () => <button type="button">{ACT}</button> },
         ]}
         rows={rows}
         getRowId={(row) => row.id}
@@ -250,10 +258,10 @@ describe("CopyButton", () => {
 
 describe("SidebarStack", () => {
   it("slides the old level out and the new one in, in the direction of the change", () => {
-    const { container, rerender } = render(<SidebarStack level={0}>Products</SidebarStack>);
+    const { container, rerender } = render(<SidebarStack level={0}>{PRODUCTS}</SidebarStack>);
     const layers = () => [...container.querySelectorAll("[data-slot=sidebar-stack] > div")];
     expect(layers()).toHaveLength(1);
-    rerender(<SidebarStack level={1}>Organization</SidebarStack>);
+    rerender(<SidebarStack level={1}>{ORGANIZATION}</SidebarStack>);
     const [leaving, entering] = layers();
     expect(leaving?.textContent).toBe("Products");
     expect(leaving?.getAttribute("aria-hidden")).toBe("true");
@@ -262,7 +270,7 @@ describe("SidebarStack", () => {
     // jsdom has no AnimationEvent, so React listens for the prefixed event.
     fireEvent(entering!, new Event("webkitAnimationEnd", { bubbles: true }));
     expect(layers()).toHaveLength(1);
-    rerender(<SidebarStack level={0}>Products</SidebarStack>);
+    rerender(<SidebarStack level={0}>{PRODUCTS}</SidebarStack>);
     expect(layers()[0]?.className).toContain("animate-stack-pop-out");
   });
 });
@@ -271,9 +279,9 @@ describe("SidebarStack", () => {
 function Menu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>Product</DropdownMenuTrigger>
+      <DropdownMenuTrigger>{PRODUCT}</DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem>Notes</DropdownMenuItem>
+        <DropdownMenuItem>{NOTES}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

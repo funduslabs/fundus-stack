@@ -1,3 +1,4 @@
+import { useConsoleText } from "./useConsoleText.ts";
 import { Check, Pencil, RotateCw, ShieldAlert, TriangleAlert } from "lucide-react";
 import { Badge } from "../../components/Badge.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -28,6 +29,7 @@ import { type McpServer, statusLabel, statusTone, tools } from "./data.ts";
 import type { JSX } from "react/jsx-runtime";
 
 export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element {
+  const t = useConsoleText();
   const config = JSON.stringify(
     {
       name: server.name,
@@ -55,35 +57,39 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
         description={
           <span className="flex items-center gap-1">
             <Code>{server.id}</Code>
-            <CopyButton value={server.id} label="Copy server ID" className="size-7" />
+            <CopyButton
+              value={server.id}
+              label={t("console.serverDetailPage.copyServerId")}
+              className="size-7"
+            />
           </span>
         }
         actions={
           <>
             <Button onClick={() => toast.success(`${server.name} restarted`)}>
-              <RotateCw /> Restart
+              <RotateCw /> {t("console.serverDetailPage.restart")}
             </Button>
             <Button variant="primary">
-              <Pencil /> Edit server
+              <Pencil /> {t("console.serverDetailPage.editServer")}
             </Button>
           </>
         }
       />
 
       <Tabs defaultValue="overview">
-        <TabsList aria-label="Server sections" className="mb-6">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsList aria-label={t("console.serverDetailPage.serverSections")} className="mb-6">
+          <TabsTrigger value="overview">{t("console.serverDetailPage.overview")}</TabsTrigger>
           <TabsTrigger value="tools">
-            Tools <Badge>{tools.length}</Badge>
+            {t("console.serverDetailPage.tools")} <Badge>{tools.length}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="activity">{t("console.serverDetailPage.activity")}</TabsTrigger>
+          <TabsTrigger value="settings">{t("console.serverDetailPage.settings")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="pt-0">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Card>
-              <CardHeader title="Connection" titleAs="h2" />
+              <CardHeader title={t("console.serverDetailPage.connection")} titleAs="h2" />
               <CardContent>
                 <DescriptionList
                   items={[
@@ -98,7 +104,7 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
               </CardContent>
             </Card>
             <Card>
-              <CardHeader title="Usage this month" titleAs="h2" />
+              <CardHeader title={t("console.serverDetailPage.usageThisMonth")} titleAs="h2" />
               <CardContent className="flex flex-col gap-5">
                 {[
                   { label: "Tool calls", value: 184_220, max: 250_000 },
@@ -125,9 +131,13 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
             </Card>
           </div>
           <Card className="mt-4">
-            <CardHeader title="Configuration" description="As stored by the gateway" titleAs="h2" />
+            <CardHeader
+              title={t("console.serverDetailPage.configuration")}
+              description={t("console.serverDetailPage.asStoredByTheGateway")}
+              titleAs="h2"
+            />
             <CardContent>
-              <CodeBlock code={config} copyLabel="Copy configuration" />
+              <CodeBlock code={config} copyLabel={t("console.serverDetailPage.copyConfiguration")} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -135,14 +145,16 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
         <TabsContent value="tools" className="pt-0">
           <Card>
             <Table>
-              <TableCaption className="sr-only">Tools of {server.name}</TableCaption>
+              <TableCaption className="sr-only">
+                {t("console.serverDetailPage.toolsOf")} {server.name}
+              </TableCaption>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tool</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Access</TableHead>
-                  <TableHead className="text-end">Calls (30 d)</TableHead>
-                  <TableHead className="text-end">p95</TableHead>
+                  <TableHead>{t("console.serverDetailPage.tool")}</TableHead>
+                  <TableHead>{t("console.serverDetailPage.description")}</TableHead>
+                  <TableHead>{t("console.serverDetailPage.access")}</TableHead>
+                  <TableHead className="text-end">{t("console.serverDetailPage.calls30D")}</TableHead>
+                  <TableHead className="text-end">{t("console.serverDetailPage.p95")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -155,7 +167,7 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
                     </TableCell>
                     <TableCell className="text-end tabular-nums">{tool.calls.toLocaleString("en")}</TableCell>
                     <TableCell className="text-end text-fg-muted tabular-nums">
-                      {tool.p95.toLocaleString("en")} ms
+                      {tool.p95.toLocaleString("en")} {t("console.serverDetailPage.ms")}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -173,7 +185,9 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
                     id: "1",
                     title: (
                       <>
-                        Schema of <Code>search_code</Code> changed
+                        {t("console.serverDetailPage.schemaOf")}{" "}
+                        <Code>{t("console.serverDetailPage.searchCode")}</Code>{" "}
+                        {t("console.serverDetailPage.changed")}
                       </>
                     ),
                     description: "New optional parameter path_filter. Agents keep working.",
@@ -206,27 +220,30 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
         <TabsContent value="settings" className="pt-0">
           <Card>
             <CardContent className="flex max-w-xl flex-col gap-5 py-5">
-              <Field label="Display name">
+              <Field label={t("console.serverDetailPage.displayName")}>
                 <Input defaultValue={server.name} />
               </Field>
-              <Field label="Endpoint URL" description="Changing it re-validates all tools.">
+              <Field
+                label={t("console.serverDetailPage.endpointUrl")}
+                description={t("console.serverDetailPage.changingItReValidatesAll")}
+              >
                 <Input defaultValue={server.url} inputClassName="font-mono text-sm" />
               </Field>
-              <Field label="Default decision for new tools">
+              <Field label={t("console.serverDetailPage.defaultDecisionForNewTools")}>
                 <Select defaultValue="ask">
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="allow">Allow</SelectItem>
-                    <SelectItem value="ask">Ask for approval</SelectItem>
-                    <SelectItem value="block">Block</SelectItem>
+                    <SelectItem value="allow">{t("console.serverDetailPage.allow")}</SelectItem>
+                    <SelectItem value="ask">{t("console.serverDetailPage.askForApproval")}</SelectItem>
+                    <SelectItem value="block">{t("console.serverDetailPage.block")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
               <Field
-                label="Pass user identity to the server"
-                description="Sends an on-behalf-of token so the server can apply its own permissions."
+                label={t("console.serverDetailPage.passUserIdentityToThe")}
+                description={t("console.serverDetailPage.sendsAnOnBehalfOf")}
                 orientation="horizontal"
                 controlPlacement="end"
               >
