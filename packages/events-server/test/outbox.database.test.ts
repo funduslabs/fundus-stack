@@ -1,9 +1,10 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createLogger, type EventEnvelope, type LogEntry } from "@fundusstack/core";
 import { createProductCredentials } from "@fundusstack/platform-sdk";
 import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fundusstack/testing";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -501,38 +502,42 @@ describe("delivery to the platform and to subscribers", () => {
   interface StubRequest {
     readonly method: string;
     readonly path: string;
-    readonly headers: IncomingMessage["headers"];
+    readonly headers: Readonly<Record<string, string | undefined>>;
     readonly body: string;
   }
 
-  let server: Server;
-  let url: string;
+  /** The address of the stub platform, served by MSW. */
+  const url = "http://127.0.0.1:8410";
   let requests: StubRequest[];
   let answer: (request: StubRequest) => { status: number; body?: unknown; headers?: Record<string, string> };
 
-  beforeEach(async () => {
+  beforeEach(() => {
     requests = [];
     answer = () => ({ status: 404 });
-    server = createServer((incoming: IncomingMessage, outgoing: ServerResponse) => {
-      const chunks: Buffer[] = [];
-      incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
-      incoming.on("end", () => {
+    const stub = setupServer(
+      http.all(`${url}/*`, async ({ request: incoming }) => {
         const request = {
-          method: incoming.method ?? "GET",
-          path: new URL(incoming.url ?? "/", "http://stub").pathname,
-          headers: incoming.headers,
-          body: Buffer.concat(chunks).toString("utf8"),
+          method: incoming.method,
+          path: new URL(incoming.url).pathname,
+          headers: Object.fromEntries(incoming.headers),
+          body: await incoming.text(),
         };
         requests.push(request);
         const answered =
           request.path === "/api/platform/v1/auth/oauth/token" ? tokenAnswer(request) : answer(request);
-        outgoing.writeHead(answered.status, { "content-type": "application/json", ...answered.headers });
-        outgoing.end(answered.body === undefined ? undefined : JSON.stringify(answered.body));
-      });
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    return () => new Promise<void>((resolve) => server.close(() => resolve()));
+        return new HttpResponse(answered.body === undefined ? null : JSON.stringify(answered.body), {
+          status: answered.status,
+          headers: { "content-type": "application/json", ...answered.headers },
+        });
+      }),
+    );
+    stub.listen({ onUnhandledFrame: "error" });
+    // Webhooks go out through `request` of `node:http`, imported by name: let it follow MSW's patch.
+    syncBuiltinESMExports();
+    return () => {
+      stub.close();
+      syncBuiltinESMExports();
+    };
   });
 
   /** The token endpoint: a credential for the tenant named in `resource`. */

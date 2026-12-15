@@ -40,6 +40,7 @@
     "@fundusstack/testing": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "msw": "catalog:",
     "postgres": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

@@ -1,7 +1,10 @@
 import { once } from "node:events";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
 import type { AddressInfo } from "node:net";
 import { createLogger, type LogEntry } from "@fundusstack/core";
+import { http, HttpResponse } from "msw";
+import { type SetupServer, setupServer } from "msw/node";
 import { describe, expect, it } from "vitest";
 import {
   createWebhookSecret,
@@ -85,23 +88,34 @@ describe("isForbiddenAddress", () => {
   });
 });
 
+/**
+ * Starts MSW for a webhook endpoint. `postWebhook` imports `request` from
+ * `node:http` by name, so the named exports must follow MSW's patch.
+ */
+function listen(endpoint: SetupServer): void {
+  endpoint.listen({ onUnhandledFrame: "error" });
+  syncBuiltinESMExports();
+}
+
+/** Stops MSW and gives the named exports of `node:http` back their originals. */
+function close(endpoint: SetupServer): void {
+  endpoint.close();
+  syncBuiltinESMExports();
+}
+
 describe("postWebhook", () => {
   it("posts the delivery and returns the status", async () => {
-    const received: { headers: IncomingMessage["headers"]; body: string }[] = [];
-    const server = createServer((request, response) => {
-      const chunks: Buffer[] = [];
-      request.on("data", (chunk: Buffer) => chunks.push(chunk));
-      request.on("end", () => {
-        received.push({ headers: request.headers, body: Buffer.concat(chunks).toString("utf8") });
-        response.writeHead(204).end();
-      });
-    });
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const { port } = server.address() as AddressInfo;
+    const received: { headers: Headers; body: string }[] = [];
+    const endpoint = setupServer(
+      http.post("http://127.0.0.1:8400/hook", async ({ request }) => {
+        received.push({ headers: request.headers, body: await request.text() });
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    listen(endpoint);
     try {
       const status = await postWebhook({
-        url: `http://127.0.0.1:${port}/hook`,
+        url: "http://127.0.0.1:8400/hook",
         headers: { "content-type": "application/json", "webhook-id": "01900000-000c-7310-8000-000000000000" },
         body: '{"a":1}',
         allowedPrivateAddresses: ["127.0.0.1"],
@@ -109,9 +123,9 @@ describe("postWebhook", () => {
       });
       expect(status).toBe(204);
       expect(received[0]?.body).toBe('{"a":1}');
-      expect(received[0]?.headers["webhook-id"]).toBe("01900000-000c-7310-8000-000000000000");
+      expect(received[0]?.headers.get("webhook-id")).toBe("01900000-000c-7310-8000-000000000000");
     } finally {
-      server.close();
+      close(endpoint);
     }
   });
 
@@ -128,6 +142,7 @@ describe("postWebhook", () => {
   });
 
   it("opens a new connection for every delivery", async () => {
+    // A real server, not MSW: the test counts the TCP connections, which MSW does not open.
     const server = createServer((_request, response) => response.writeHead(204).end());
     let connections = 0;
     server.on("connection", () => {
@@ -157,13 +172,13 @@ describe("postWebhook", () => {
   });
 
   it("posts to a private address the operator configured", async () => {
-    const server = createServer((_request, response) => response.writeHead(202).end());
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const { port } = server.address() as AddressInfo;
+    const endpoint = setupServer(
+      http.post("http://127.0.0.1:8401/hook", () => new HttpResponse(null, { status: 202 })),
+    );
+    listen(endpoint);
     try {
       const status = await postWebhook({
-        url: `http://127.0.0.1:${port}/hook`,
+        url: "http://127.0.0.1:8401/hook",
         headers: {},
         body: "{}",
         allowedPrivateAddresses: [],
@@ -172,7 +187,7 @@ describe("postWebhook", () => {
       });
       expect(status).toBe(202);
     } finally {
-      server.close();
+      close(endpoint);
     }
   });
 });
