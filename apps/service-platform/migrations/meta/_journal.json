@@ -176,6 +176,13 @@
       "when": 1797500000000,
       "tag": "0024_one_webhook_delivery_log",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0025_customer_and_local_modules",
+      "breakpoints": true
     }
   ]
 }

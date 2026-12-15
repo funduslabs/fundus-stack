@@ -1,0 +1,82 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  localModulesDocumentSchema,
+  localModulesUpdateDocumentSchema,
+  updateLocalModuleHandler,
+  updateLocalModuleHeadersSchema,
+  updateLocalModulePathSchema,
+} from "../../../../../../modules/registry/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "updateLocalModule",
+    tags: ["local-modules"],
+    summary: "Change, switch on or switch off a local module",
+    description:
+      "Changes the address `url` or switches the module on or off with `enabled`; the slug never changes. `url` follows the rules of entering a module (422). The module is the signed-in user's: another user's is 404. Needs `platform.develop_modules`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/LocalModulesUpdateDocument" },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/LocalModulesDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "428": { $ref: "#/components/responses/PreconditionRequired" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.develop_modules",
+    "x-fundus-events": [],
+  },
+});
+
+/** `PATCH /auth/local-modules/{id}`: Change, disable or enable a local module. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "updateLocalModule",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: localModulesDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, updateLocalModulePathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, updateLocalModuleHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: localModulesUpdateDocumentSchema,
+    });
+    return updateLocalModuleHandler(readRequestContext(event), { path, headers, body });
+  },
+});

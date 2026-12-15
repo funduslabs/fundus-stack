@@ -12,6 +12,8 @@ import { testServiceKey } from "./testServiceKey.ts";
  * prefix of `notes`, listed before it), `bulky` (its manifest is too
  * large), `moved` (its manifest redirects) and `garbled` (its manifest is
  * malformed JSON).
+ * `notes`, `wiki` and `legacy` also name a module address (`module.url`), in this
+ * order, so the module list has something to order.
  * The secrets are test values only.
  */
 export function testProducts(stubProductUrl: string): Record<string, unknown>[] {
@@ -19,16 +21,22 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
     {
       slug: "notes",
       origin: `${stubProductUrl}/notes`,
+      module: { url: `${stubProductUrl}/modules/notes` },
       secret: "notes-test-secret",
     },
     {
       slug: "wiki",
       origin: `${stubProductUrl}/wiki`,
+      module: { url: `${stubProductUrl}/modules/wiki` },
       secret: "wiki-test-secret",
       jwks: { keys: [testServiceKey().publicJwk] },
       rateLimits: { perCredential: 3 },
     },
-    { slug: "legacy", origin: `${stubProductUrl}/legacy` },
+    {
+      slug: "legacy",
+      origin: `${stubProductUrl}/legacy`,
+      module: { url: `${stubProductUrl}/modules/legacy` },
+    },
     { slug: "wonky", origin: `${stubProductUrl}/wonky` },
     { slug: "ungated", origin: `${stubProductUrl}/ungated` },
     { slug: "offline", origin: "http://127.0.0.1:9/offline" },

@@ -1,0 +1,62 @@
+import { jsonApiMediaType, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  listModulesHandler,
+  listModulesQuerySchema,
+  modulesListDocumentSchema,
+} from "../../../../../../modules/registry/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listModules",
+    tags: ["modules"],
+    summary: "List the modules of the user interface",
+    description:
+      "Every module the host loads for the organization, in one list in a fixed order: first the modules of the installation (products and extensions whose configuration names a module address) that are enabled for the organization, in the order of the configuration, then the active customer modules in the order of their registration. Where an extension point takes only one plugin, the first module in this order wins. A product that is not enabled and a customer module that is switched off are missing. Each module has the slug as `id`; its address is not part of the list, because the browser loads a module only through the module proxy. Needs `platform.view_directory`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `position`.",
+      },
+      { name: "fields[modules]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ModulesListDocument" } },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.view_directory",
+  },
+});
+
+/** `GET /organization/modules`: List the modules of the user interface. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listModules",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({ "200": { contentType: jsonApiMediaType, schema: modulesListDocumentSchema } }),
+  ],
+  handler: async (event) => {
+    const query = await readValidatedQuery(event, { schema: listModulesQuerySchema });
+    return listModulesHandler(readRequestContext(event), { query });
+  },
+});

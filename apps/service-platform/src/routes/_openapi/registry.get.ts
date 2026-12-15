@@ -348,6 +348,238 @@ defineRouteMeta({
               },
             },
           },
+          CustomerModulesAttributes: {
+            type: "object",
+            properties: {
+              slug: {
+                type: "string",
+                pattern: "^x-[a-z0-9][a-z0-9-]{0,60}$",
+                description:
+                  "`x-` and a name, unique in the organization; set when registering, never changes.",
+              },
+              name: { type: "string", minLength: 1, maxLength: 100 },
+              description: { type: "string", maxLength: 500 },
+              url: {
+                type: "string",
+                format: "uri",
+                maxLength: 2048,
+                description: "Base URL of the module's server, `https`.",
+              },
+              status: {
+                type: "string",
+                enum: ["active", "disabled"],
+                description: "`disabled`: the module is off, not in the module list and not served.",
+              },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          CustomerModules: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "customer-modules" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/CustomerModulesAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          CustomerModulesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/CustomerModules" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          CustomerModulesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/CustomerModules" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          CustomerModulesCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "customer-modules" },
+                  attributes: {
+                    type: "object",
+                    required: ["slug", "name", "url"],
+                    properties: {
+                      slug: { type: "string", pattern: "^x-[a-z0-9][a-z0-9-]{0,60}$" },
+                      name: { type: "string", minLength: 1, maxLength: 100 },
+                      description: { type: "string", maxLength: 500 },
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      status: { type: "string", enum: ["active", "disabled"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          CustomerModulesUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "customer-modules" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string", minLength: 1, maxLength: 100 },
+                      description: { type: "string", maxLength: 500 },
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      status: { type: "string", enum: ["active", "disabled"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          LocalModulesAttributes: {
+            type: "object",
+            properties: {
+              slug: {
+                type: "string",
+                maxLength: 63,
+                pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                description:
+                  "The slug of the module it replaces for the user, or of a new module; unique for the user, never changes.",
+              },
+              url: {
+                type: "string",
+                format: "uri",
+                maxLength: 2048,
+                description:
+                  "Origin of the module on the developer's machine: `http` or `https`, host `localhost` or `127.0.0.1`, with a port.",
+              },
+              enabled: { type: "boolean", description: "Whether the module is switched on for the user." },
+              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+              updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
+            },
+          },
+          LocalModules: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "local-modules" },
+              id: { $ref: "#/components/schemas/Id" },
+              attributes: { $ref: "#/components/schemas/LocalModulesAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          LocalModulesDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/LocalModules" },
+              included: { type: "array", items: { type: "object" } },
+            },
+          },
+          LocalModulesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/LocalModules" } },
+              included: { type: "array", items: { type: "object" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          LocalModulesCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "local-modules" },
+                  attributes: {
+                    type: "object",
+                    required: ["slug", "url"],
+                    properties: {
+                      slug: { type: "string", maxLength: 63, pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      enabled: { type: "boolean" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          LocalModulesUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "local-modules" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    properties: {
+                      url: { type: "string", format: "uri", maxLength: 2048 },
+                      enabled: { type: "boolean" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          ModulesAttributes: {
+            type: "object",
+            properties: {
+              name: { type: "string", readOnly: true },
+              description: { type: "string", readOnly: true },
+              source: {
+                type: "string",
+                enum: ["installation", "tenant"],
+                description:
+                  "`installation`: a product or extension of the configuration of the installation; `tenant`: a customer module.",
+                readOnly: true,
+              },
+              position: {
+                type: "integer",
+                minimum: 0,
+                description: "Place in the list; the module at the lowest position wins a conflict.",
+                readOnly: true,
+              },
+            },
+          },
+          Modules: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "modules" },
+              id: { type: "string", description: "The slug of the module." },
+              attributes: { $ref: "#/components/schemas/ModulesAttributes" },
+            },
+          },
+          ModulesListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/Modules" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
         },
       },
     },

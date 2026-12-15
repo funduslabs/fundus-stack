@@ -1,0 +1,20 @@
+import type { JsonApiResource } from "@fundusstack/server";
+import type { LocalModule } from "../interfaces/LocalModule.ts";
+
+/**
+ * Turns a local module into its `local-modules` resource.
+ */
+export function toLocalModuleResource(localModule: LocalModule): JsonApiResource {
+  return {
+    type: "local-modules",
+    id: localModule.id,
+    attributes: {
+      slug: localModule.slug,
+      url: localModule.url,
+      enabled: localModule.enabled,
+      createdAt: localModule.createdAt.toISOString(),
+      updatedAt: localModule.updatedAt.toISOString(),
+    },
+    links: { self: `/api/platform/v1/auth/local-modules/${localModule.id}` },
+  };
+}

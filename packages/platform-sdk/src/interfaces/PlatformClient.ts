@@ -1,6 +1,9 @@
 import type { ApplicationsResource } from "./ApplicationsResource.ts";
 import type { AuthzResource } from "./AuthzResource.ts";
+import type { CustomerModulesResource } from "./CustomerModulesResource.ts";
 import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
+import type { LocalModulesResource } from "./LocalModulesResource.ts";
+import type { ModulesResource } from "./ModulesResource.ts";
 import type { EventsResource } from "./EventsResource.ts";
 import type { PermissionsResource } from "./PermissionsResource.ts";
 import type { RolesResource } from "./RolesResource.ts";
@@ -30,6 +33,12 @@ export interface PlatformClient {
   readonly roles: RolesResource;
   /** Customer services of the organisation, `/organization/customer-services`. */
   readonly customerServices: CustomerServicesResource;
+  /** The customer modules of the organisation, `/organization/customer-modules`. */
+  readonly customerModules: CustomerModulesResource;
+  /** The local modules of the signed-in user, `/auth/local-modules`. */
+  readonly localModules: LocalModulesResource;
+  /** The modules of the user interface in their fixed order, `/organization/modules`. */
+  readonly modules: ModulesResource;
   /** Webhook subscriptions of the organisation, `/webhook/subscriptions`. */
   readonly webhookSubscriptions: WebhookSubscriptionsResource;
   /** The delivery log of the organisation's webhooks, `/webhook/deliveries`. */

@@ -152,6 +152,27 @@ The organisation's customer services (services it runs itself, registered with t
 A slug starts with `x-`, never changes and is unique in the organisation. `url` must be `https`;
 `certificateAuthority` is the PEM of the certificate authority of the server certificate.
 
+### Customer modules, local modules and the module list
+
+The user interface modules of the organisation (`Module federation` in the vault).
+
+| Call                                               | Operation                                                                                                      |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `modules.list`, `.page`                            | `GET /organization/modules`: the modules the host loads, in their fixed order; needs `platform.view_directory` |
+| `customerModules.list`, `.page`                    | `GET /organization/customer-modules`, in the order of registration; needs `platform.manage_modules`            |
+| `customerModules.get(id)`                          | `GET /organization/customer-modules/{id}`, with its `etag`                                                     |
+| `customerModules.create(input)`                    | `POST /organization/customer-modules`; `409` `customer_module_slug_taken`, `422`                               |
+| `customerModules.update(id, { etag, ...changes })` | `PATCH /organization/customer-modules/{id}` with `If-Match`; `status` switches the module off or on            |
+| `customerModules.delete(id, { etag })`             | `DELETE /organization/customer-modules/{id}` with `If-Match`                                                   |
+| `localModules.list`, `.page`                       | `GET /auth/local-modules`: the signed-in user's own; needs `platform.develop_modules`                          |
+| `localModules.create(input)`                       | `POST /auth/local-modules`; `409` `local_module_slug_taken`, `422`                                             |
+| `localModules.update(id, { etag, ...changes })`    | `PATCH /auth/local-modules/{id}` with `If-Match`; `enabled` switches the module on or off                      |
+| `localModules.delete(id, { etag })`                | `DELETE /auth/local-modules/{id}` with `If-Match`                                                              |
+
+A customer module's slug starts with `x-`, never changes and is unique in the organisation; its `url` must be `https`.
+A local module's `url` must be `http` or `https` on `localhost` or `127.0.0.1` with a port. The module list gives no
+address: the browser loads a module only through the module proxy.
+
 ### Webhooks
 
 The organisation's webhook subscriptions and their delivery log. Every call needs `platform.manage_webhooks`;
@@ -226,20 +247,22 @@ function UserPicker() {
 }
 ```
 
-| Hook                                                              | Reads                                          |
-| ----------------------------------------------------------------- | ---------------------------------------------- |
-| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch  |
-| `usePermissions`, `useRoles`                                      | The same                                       |
-| `useServiceAccountCredentials`                                    | The credentials of a service account, the same |
-| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account    |
-| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                             |
-| `usePermission`, `useRole`                                        | The same                                       |
-| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries      |
-| `useCustomerServices`                                             | Customer services, paged                       |
-| `useCustomerService`                                              | One customer service with its `etag`           |
-| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged    |
-| `useWebhookSubscription`                                          | One subscription with its `etag`               |
-| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys    |
+| Hook                                                              | Reads                                                      |
+| ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch              |
+| `usePermissions`, `useRoles`                                      | The same                                                   |
+| `useServiceAccountCredentials`                                    | The credentials of a service account, the same             |
+| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account                |
+| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                                         |
+| `usePermission`, `useRole`                                        | The same                                                   |
+| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries                  |
+| `useCustomerServices`                                             | Customer services, paged                                   |
+| `useCustomerService`                                              | One customer service with its `etag`                       |
+| `useCustomerModules`, `useLocalModules`, `useModules`             | Customer modules, local modules and the module list, paged |
+| `useCustomerModule`                                               | One customer module with its `etag`                        |
+| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged                |
+| `useWebhookSubscription`                                          | One subscription with its `etag`                           |
+| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys                |
 
 Hooks with an id wait while it is `undefined`. Every query key starts with
 `["fundus-platform", tenantId, principalId]`: answers depend on the

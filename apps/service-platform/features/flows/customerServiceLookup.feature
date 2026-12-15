@@ -57,7 +57,7 @@ Feature: The gateway looks up the customer services of a tenant
     And the response is the error "unauthenticated"
 
   Scenario: An unknown lookup is a bad request
-    Given the request header "X-Fundus-Lookup" is "modules"
+    Given the request header "X-Fundus-Lookup" is "tokens"
     When "alice" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"

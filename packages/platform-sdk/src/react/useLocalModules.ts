@@ -1,0 +1,16 @@
+import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { PlatformPage } from "../interfaces/PlatformPage.ts";
+import type { SortedListInput } from "@fundusstack/api-client";
+import { usePlatformList } from "./usePlatformList.ts";
+
+/** The local modules of the signed-in user, page by page (`GET /auth/local-modules`). */
+export function useLocalModules(
+  input?: SortedListInput<object>,
+): UseInfiniteQueryResult<InfiniteData<PlatformPage<LocalModule>, string | undefined>> {
+  return usePlatformList({
+    key: ["localModules", "list"],
+    input,
+    readPage: (client, pageInput) => client.localModules.page(pageInput),
+  });
+}

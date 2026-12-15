@@ -1,0 +1,82 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedPath,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  customerModulesDocumentSchema,
+  customerModulesUpdateDocumentSchema,
+  updateCustomerModuleHandler,
+  updateCustomerModuleHeadersSchema,
+  updateCustomerModulePathSchema,
+} from "../../../../../../modules/registry/index.ts";
+import { emptyQuerySchema } from "../../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "updateCustomerModule",
+    tags: ["customer-modules"],
+    summary: "Change, disable or enable a customer module",
+    description:
+      "Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/CustomerModulesUpdateDocument" },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/CustomerModulesDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "412": { $ref: "#/components/responses/PreconditionFailed" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "428": { $ref: "#/components/responses/PreconditionRequired" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_modules",
+    "x-fundus-events": ["platform.customer_module.updated"],
+  },
+});
+
+/** `PATCH /organization/customer-modules/{id}`: Change, disable or enable a customer module. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "updateCustomerModule",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: customerModulesDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, updateCustomerModulePathSchema);
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, updateCustomerModuleHeadersSchema);
+    const body = await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: customerModulesUpdateDocumentSchema,
+    });
+    return updateCustomerModuleHandler(readRequestContext(event), { path, headers, body });
+  },
+});

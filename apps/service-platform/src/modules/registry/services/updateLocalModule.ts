@@ -1,0 +1,54 @@
+import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
+import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { UpdateLocalModuleInput } from "../interfaces/UpdateLocalModuleInput.ts";
+import { toLocalModuleResource } from "../mappers/toLocalModuleResource.ts";
+import { lockLocalModule } from "../repositories/lockLocalModule.ts";
+import { updateLocalModuleRow } from "../repositories/updateLocalModuleRow.ts";
+import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";
+import { localModuleUserOf } from "./localModuleUserOf.ts";
+
+/**
+ * Changes the address or switches a local module of the signed-in user on or
+ * off (the slug never changes). Needs `platform.develop_modules` (else
+ * `403`); a missing module, or one of another user, is `404`, an address
+ * that cannot be used `422`, a stale `If-Match` `412`.
+ */
+export async function updateLocalModule(
+  context: RequestContext,
+  input: UpdateLocalModuleInput,
+): Promise<LocalModule> {
+  const tenantId = requestTenantOf(context).id;
+  const { attributes } = input.document.data;
+  assertDocumentId({ documentId: input.document.data.id, resourceId: input.localModuleId });
+  await assertTenantPermission(context, { permission: "platform.develop_modules" });
+  const userId = localModuleUserOf(context);
+  assertLocalModuleUrl(attributes.url);
+  const updated = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction) => {
+      const current = await lockLocalModule(transaction, { userId, localModuleId: input.localModuleId });
+      if (current === undefined) return undefined;
+      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toLocalModuleResource(current)) });
+      const url = attributes.url !== undefined && attributes.url !== current.url ? attributes.url : undefined;
+      const enabled =
+        attributes.enabled !== undefined && attributes.enabled !== current.enabled
+          ? attributes.enabled
+          : undefined;
+      if (url === undefined && enabled === undefined) return current;
+      return updateLocalModuleRow(transaction, {
+        userId,
+        localModuleId: current.id,
+        changes: {
+          ...(url === undefined ? {} : { url }),
+          ...(enabled === undefined ? {} : { enabled }),
+        },
+      });
+    },
+  });
+  if (updated === undefined) throw notFoundError("The local module");
+  return updated;
+}

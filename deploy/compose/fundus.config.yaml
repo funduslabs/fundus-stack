@@ -41,6 +41,8 @@ platform:
   products: []
   #  - slug: example
   #    origin: http://host.docker.internal:4000
+  #    module:
+  #      url: http://host.docker.internal:4001 # where its user interface module is served
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
   # The services that react to the events of every tenant, by event type
   # alone, whether or not they are products (README: Adding a product).

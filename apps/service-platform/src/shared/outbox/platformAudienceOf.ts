@@ -23,6 +23,7 @@ const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> =
   authorized_application: "platform.manage_applications",
   webhook_subscription: "platform.manage_webhooks",
   customer_service: "platform.manage_services",
+  customer_module: "platform.manage_modules",
   product: "platform.manage_organization",
   organization: "platform.manage_organization",
   tenant: "platform.manage_organization",
@@ -41,7 +42,7 @@ const OWN_RESOURCES = new Set([
  * The audience of a platform event of a tenant: whoever
  * administers what it is about (`permission` on the tenant: users and
  * invitations, teams, access, service accounts, applications, webhooks,
- * enabled products, customer services, the organization), and the users, service accounts and teams
+ * enabled products, customer services, customer modules, the organization), and the users, service accounts and teams
  * it is about (`userId`, `serviceAccountId`, `ownerId`, `principalId`,
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,
  * sign-ins and authenticator apps). Events of another resource and of the

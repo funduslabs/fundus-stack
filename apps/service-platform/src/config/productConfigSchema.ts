@@ -30,6 +30,19 @@ export const productConfigSchema = z.object({
   /** Base URL of the product; its manifest is `<origin>/fundus-manifest.json`. */
   origin: z.url(),
   /**
+   * The product's module of the user interface (`Module federation.md`):
+   * where its server is. The module proxy of `service-gateway` fetches the
+   * module from there, and the module list holds the module while the
+   * product is enabled for the tenant. A product without `module` has no
+   * module in the list.
+   */
+  module: z
+    .object({
+      /** Base URL of the module's server, `https` (also `http` on a loopback name for development). */
+      url: z.url(),
+    })
+    .optional(),
+  /**
    * Secret of the product's service account (`client_secret_basic`); a
    * reference such as `${env:NAME}`. Without a secret and without `jwks` the
    * product gets no JWT.

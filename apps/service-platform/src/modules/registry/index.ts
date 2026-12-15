@@ -1,7 +1,8 @@
 /**
  * @file Public API of the registry module: the products of the
  * installation (manifests, SpiceDB schema), the products enabled for each
- * tenant, the product JWT, and the customer services of each tenant.
+ * tenant, the product JWT, the customer services and customer modules of each
+ * tenant, the local modules of each user and the ordered module list.
  */
 export { getProductHandler } from "./handlers/getProductHandler.ts";
 export { listProductsHandler } from "./handlers/listProductsHandler.ts";
@@ -51,3 +52,38 @@ export { getCustomerServiceQuerySchema } from "./schemas/getCustomerServiceQuery
 export { listCustomerServicesQuerySchema } from "./schemas/listCustomerServicesQuerySchema.ts";
 export { updateCustomerServiceHeadersSchema } from "./schemas/updateCustomerServiceHeadersSchema.ts";
 export { updateCustomerServicePathSchema } from "./schemas/updateCustomerServicePathSchema.ts";
+export { createCustomerModuleHandler } from "./handlers/createCustomerModuleHandler.ts";
+export { deleteCustomerModuleHandler } from "./handlers/deleteCustomerModuleHandler.ts";
+export { getCustomerModuleHandler } from "./handlers/getCustomerModuleHandler.ts";
+export { listCustomerModulesHandler } from "./handlers/listCustomerModulesHandler.ts";
+export { updateCustomerModuleHandler } from "./handlers/updateCustomerModuleHandler.ts";
+export { createLocalModuleHandler } from "./handlers/createLocalModuleHandler.ts";
+export { deleteLocalModuleHandler } from "./handlers/deleteLocalModuleHandler.ts";
+export { listLocalModulesHandler } from "./handlers/listLocalModulesHandler.ts";
+export { updateLocalModuleHandler } from "./handlers/updateLocalModuleHandler.ts";
+export { listModulesHandler } from "./handlers/listModulesHandler.ts";
+export { lookupModules } from "./services/lookupModules.ts";
+export { createCustomerModuleHeadersSchema } from "./schemas/createCustomerModuleHeadersSchema.ts";
+export { customerModulesCreateDocumentSchema } from "./schemas/customerModulesCreateDocumentSchema.ts";
+export { customerModulesDocumentSchema } from "./schemas/customerModulesDocumentSchema.ts";
+export { customerModulesListDocumentSchema } from "./schemas/customerModulesListDocumentSchema.ts";
+export { customerModulesUpdateDocumentSchema } from "./schemas/customerModulesUpdateDocumentSchema.ts";
+export { deleteCustomerModuleHeadersSchema } from "./schemas/deleteCustomerModuleHeadersSchema.ts";
+export { deleteCustomerModulePathSchema } from "./schemas/deleteCustomerModulePathSchema.ts";
+export { getCustomerModulePathSchema } from "./schemas/getCustomerModulePathSchema.ts";
+export { getCustomerModuleQuerySchema } from "./schemas/getCustomerModuleQuerySchema.ts";
+export { listCustomerModulesQuerySchema } from "./schemas/listCustomerModulesQuerySchema.ts";
+export { updateCustomerModuleHeadersSchema } from "./schemas/updateCustomerModuleHeadersSchema.ts";
+export { updateCustomerModulePathSchema } from "./schemas/updateCustomerModulePathSchema.ts";
+export { createLocalModuleHeadersSchema } from "./schemas/createLocalModuleHeadersSchema.ts";
+export { localModulesCreateDocumentSchema } from "./schemas/localModulesCreateDocumentSchema.ts";
+export { localModulesDocumentSchema } from "./schemas/localModulesDocumentSchema.ts";
+export { localModulesListDocumentSchema } from "./schemas/localModulesListDocumentSchema.ts";
+export { localModulesUpdateDocumentSchema } from "./schemas/localModulesUpdateDocumentSchema.ts";
+export { deleteLocalModuleHeadersSchema } from "./schemas/deleteLocalModuleHeadersSchema.ts";
+export { deleteLocalModulePathSchema } from "./schemas/deleteLocalModulePathSchema.ts";
+export { listLocalModulesQuerySchema } from "./schemas/listLocalModulesQuerySchema.ts";
+export { updateLocalModuleHeadersSchema } from "./schemas/updateLocalModuleHeadersSchema.ts";
+export { updateLocalModulePathSchema } from "./schemas/updateLocalModulePathSchema.ts";
+export { listModulesQuerySchema } from "./schemas/listModulesQuerySchema.ts";
+export { modulesListDocumentSchema } from "./schemas/modulesListDocumentSchema.ts";

@@ -1464,6 +1464,153 @@ describe("customer services", () => {
   });
 });
 
+const CUSTOMER_MODULES = "/api/platform/v1/organization/customer-modules";
+const LOCAL_MODULES = "/api/platform/v1/auth/local-modules";
+const MODULES = "/api/platform/v1/organization/modules";
+
+describe("modules", () => {
+  it("registers a customer module and returns its etag", async () => {
+    platform.answer(CUSTOMER_MODULES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "customer-modules",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: {
+            slug: "x-invoices",
+            name: "Invoices",
+            url: "https://invoices.test",
+            status: "active",
+          },
+        },
+      },
+    }));
+
+    const created = await forwardingClient().customerModules.create({
+      slug: "x-invoices",
+      name: "Invoices",
+      url: "https://invoices.test",
+    });
+
+    expect(created).toEqual({
+      id: "01900000-000f-7310-8000-000000000000",
+      slug: "x-invoices",
+      name: "Invoices",
+      url: "https://invoices.test",
+      status: "active",
+      etag: '"v1"',
+    });
+    const [sent] = requestsTo(CUSTOMER_MODULES);
+    expect(sent?.method).toBe("POST");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: {
+        type: "customer-modules",
+        attributes: { slug: "x-invoices", name: "Invoices", url: "https://invoices.test" },
+      },
+    });
+  });
+
+  it("changes and deletes a customer module with If-Match", async () => {
+    platform.answer(`${CUSTOMER_MODULES}/01900000-000f-7310-8000-000000000000`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: {
+                type: "customer-modules",
+                id: "01900000-000f-7310-8000-000000000000",
+                attributes: { status: "disabled" },
+              },
+            },
+          },
+    );
+    const client = forwardingClient();
+
+    const updated = await client.customerModules.update("01900000-000f-7310-8000-000000000000", {
+      etag: '"v1"',
+      status: "disabled",
+    });
+    await client.customerModules.delete("01900000-000f-7310-8000-000000000000", { etag: '"v2"' });
+
+    expect(updated).toEqual({ id: "01900000-000f-7310-8000-000000000000", status: "disabled", etag: '"v2"' });
+    const [patch, remove] = requestsTo(`${CUSTOMER_MODULES}/01900000-000f-7310-8000-000000000000`);
+    expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
+    expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+
+  it("enters, changes and deletes a local module", async () => {
+    platform.answer(LOCAL_MODULES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "local-modules",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: { slug: "x-invoices", url: "http://localhost:5173", enabled: true },
+        },
+      },
+    }));
+    platform.answer(`${LOCAL_MODULES}/01900000-000f-7310-8000-000000000000`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: {
+                type: "local-modules",
+                id: "01900000-000f-7310-8000-000000000000",
+                attributes: { enabled: false },
+              },
+            },
+          },
+    );
+    const client = forwardingClient();
+
+    const created = await client.localModules.create({ slug: "x-invoices", url: "http://localhost:5173" });
+    const updated = await client.localModules.update(created.id, { etag: created.etag, enabled: false });
+    await client.localModules.delete(created.id, { etag: updated.etag });
+
+    expect(created).toMatchObject({ slug: "x-invoices", url: "http://localhost:5173", etag: '"v1"' });
+    expect(updated).toEqual({ id: created.id, enabled: false, etag: '"v2"' });
+    const [post] = requestsTo(LOCAL_MODULES);
+    expect(JSON.parse(post?.body ?? "")).toEqual({
+      data: { type: "local-modules", attributes: { slug: "x-invoices", url: "http://localhost:5173" } },
+    });
+    const [patch, remove] = requestsTo(`${LOCAL_MODULES}/${created.id}`);
+    expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
+    expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+
+  it("lists the modules of the organisation in their order", async () => {
+    platform.answer(MODULES, () => ({
+      status: 200,
+      body: {
+        data: [
+          {
+            type: "modules",
+            id: "notes",
+            attributes: { name: "Notes", source: "installation", position: 0 },
+          },
+          {
+            type: "modules",
+            id: "x-invoices",
+            attributes: { name: "Invoices", source: "tenant", position: 1 },
+          },
+        ],
+      },
+    }));
+
+    const page = await forwardingClient().modules.page();
+
+    expect(page.items.map((module) => module.id)).toEqual(["notes", "x-invoices"]);
+    expect(page.items[1]).toMatchObject({ source: "tenant", position: 1 });
+  });
+});
+
 describe("webhooks", () => {
   it("creates a subscription and returns its secret and etag", async () => {
     platform.answer(`${WEBHOOKS}/subscriptions`, () => ({

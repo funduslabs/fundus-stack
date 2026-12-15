@@ -160,6 +160,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/auth/local-modules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List local modules
+     * @description Needs `platform.develop_modules`. Only the signed-in user's modules. Default order: by slug.
+     */
+    get: operations["listLocalModules"];
+    put?: never;
+    /**
+     * Enter a local module
+     * @description Enters a module the signed-in user runs on their own machine. `slug` names the module it replaces or a new one and is unique for the user (409 `local_module_slug_taken`); it never changes. `url` must have the scheme http or https, the host `localhost` or `127.0.0.1`, a port and no path, user name, password, query or fragment, otherwise 422 with `source.pointer`. The browser loads the module directly from this address, only for this user, and the gateway adds the address to the Content Security Policy of the host page. Needs `platform.develop_modules`, which only the owner holds until an organization assigns it.
+     */
+    post: operations["createLocalModule"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/auth/local-modules/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a local module
+     * @description Removes the local module of the signed-in user; another user's module is 404. Needs `platform.develop_modules`.
+     */
+    delete: operations["deleteLocalModule"];
+    options?: never;
+    head?: never;
+    /**
+     * Change, switch on or switch off a local module
+     * @description Changes the address `url` or switches the module on or off with `enabled`; the slug never changes. `url` follows the rules of entering a module (422). The module is the signed-in user's: another user's is 404. Needs `platform.develop_modules`.
+     */
+    patch: operations["updateLocalModule"];
+    trace?: never;
+  };
   "/api/platform/v1/auth/me": {
     parameters: {
       query?: never;
@@ -810,6 +858,58 @@ export interface paths {
     patch: operations["updateApplication"];
     trace?: never;
   };
+  "/api/platform/v1/organization/customer-modules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List customer modules
+     * @description Needs `platform.manage_modules`. Default order: by registration.
+     */
+    get: operations["listCustomerModules"];
+    put?: never;
+    /**
+     * Register a customer module
+     * @description Registers a module of the user interface that the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_module_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, otherwise 422 with `source.pointer`. A module is loaded only through the module proxy of this organization, over mTLS, from the next page load on. Needs `platform.manage_modules`, which only the owner holds until an organization assigns it.
+     */
+    post: operations["createCustomerModule"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/customer-modules/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a customer module
+     * @description Needs `platform.manage_modules`. A module of another organization is 404.
+     */
+    get: operations["getCustomerModule"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a customer module
+     * @description Removes the registration; the gateway no longer reaches the module. Needs `platform.manage_modules`.
+     */
+    delete: operations["deleteCustomerModule"];
+    options?: never;
+    head?: never;
+    /**
+     * Change, disable or enable a customer module
+     * @description Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`.
+     */
+    patch: operations["updateCustomerModule"];
+    trace?: never;
+  };
   "/api/platform/v1/organization/customer-services": {
     parameters: {
       query?: never;
@@ -915,6 +1015,26 @@ export interface paths {
     put?: never;
     /** Resend an invitation with a new expiry */
     post: operations["resendInvitation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/modules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the modules of the user interface
+     * @description Every module the host loads for the organization, in one list in a fixed order: first the modules of the installation (products and extensions whose configuration names a module address) that are enabled for the organization, in the order of the configuration, then the active customer modules in the order of their registration. Where an extension point takes only one plugin, the first module in this order wins. A product that is not enabled and a customer module that is switched off are missing. Each module has the slug as `id`; its address is not part of the list, because the browser loads a module only through the module proxy. Needs `platform.view_directory`.
+     */
+    get: operations["listModules"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2249,6 +2369,73 @@ export interface components {
        */
       client_secret_expires_at?: 0;
     };
+    CustomerModules: {
+      /** @constant */
+      type: "customer-modules";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["CustomerModulesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    CustomerModulesAttributes: {
+      /** @description `x-` and a name, unique in the organization; set when registering, never changes. */
+      slug?: string;
+      name?: string;
+      description?: string;
+      /**
+       * Format: uri
+       * @description Base URL of the module's server, `https`.
+       */
+      url?: string;
+      /**
+       * @description `disabled`: the module is off, not in the module list and not served.
+       * @enum {string}
+       */
+      status?: "active" | "disabled";
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    CustomerModulesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "customer-modules";
+        attributes: {
+          slug: string;
+          name: string;
+          description?: string;
+          /** Format: uri */
+          url: string;
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
+    };
+    CustomerModulesDocument: {
+      data: components["schemas"]["CustomerModules"];
+      included?: Record<string, unknown>[];
+    };
+    CustomerModulesListDocument: {
+      data: components["schemas"]["CustomerModules"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    CustomerModulesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "customer-modules";
+        id: components["schemas"]["Id"];
+        attributes: {
+          name?: string;
+          description?: string;
+          /** Format: uri */
+          url?: string;
+          /** @enum {string} */
+          status?: "active" | "disabled";
+        };
+      };
+    };
     CustomerServices: {
       /** @constant */
       type: "customer-services";
@@ -2560,6 +2747,62 @@ export interface components {
         rangeTruncated?: boolean;
       };
     };
+    LocalModules: {
+      /** @constant */
+      type: "local-modules";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["LocalModulesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    LocalModulesAttributes: {
+      /** @description The slug of the module it replaces for the user, or of a new module; unique for the user, never changes. */
+      slug?: string;
+      /**
+       * Format: uri
+       * @description Origin of the module on the developer's machine: `http` or `https`, host `localhost` or `127.0.0.1`, with a port.
+       */
+      url?: string;
+      /** @description Whether the module is switched on for the user. */
+      enabled?: boolean;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    LocalModulesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "local-modules";
+        attributes: {
+          slug: string;
+          /** Format: uri */
+          url: string;
+          enabled?: boolean;
+        };
+      };
+    };
+    LocalModulesDocument: {
+      data: components["schemas"]["LocalModules"];
+      included?: Record<string, unknown>[];
+    };
+    LocalModulesListDocument: {
+      data: components["schemas"]["LocalModules"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    LocalModulesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "local-modules";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** Format: uri */
+          url?: string;
+          enabled?: boolean;
+        };
+      };
+    };
     LocalizedText: {
       en: string;
       de: string;
@@ -2613,6 +2856,29 @@ export interface components {
     MfaFactorsListDocument: {
       data: components["schemas"]["MfaFactors"][];
       included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    Modules: {
+      /** @constant */
+      type: "modules";
+      /** @description The slug of the module. */
+      id: string;
+      attributes: components["schemas"]["ModulesAttributes"];
+    };
+    ModulesAttributes: {
+      readonly name?: string;
+      readonly description?: string;
+      /**
+       * @description `installation`: a product or extension of the configuration of the installation; `tenant`: a customer module.
+       * @enum {string}
+       */
+      readonly source?: "installation" | "tenant";
+      /** @description Place in the list; the module at the lowest position wins a conflict. */
+      readonly position?: number;
+    };
+    ModulesListDocument: {
+      data: components["schemas"]["Modules"][];
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
@@ -4320,6 +4586,133 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listLocalModules: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `slug`, `createdAt`. */
+        sort?: string;
+        "fields[local-modules]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["LocalModulesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createLocalModule: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["LocalModulesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["LocalModulesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteLocalModule: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateLocalModule: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["LocalModulesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["LocalModulesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   getMe: {
     parameters: {
       query?: {
@@ -5476,6 +5869,164 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listCustomerModules: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated values match any. */
+        "filter[status]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `slug`, `createdAt`. */
+        sort?: string;
+        "fields[customer-modules]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerModulesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createCustomerModule: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["CustomerModulesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerModulesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getCustomerModule: {
+    parameters: {
+      query?: {
+        "fields[customer-modules]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerModulesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteCustomerModule: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateCustomerModule: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["CustomerModulesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["CustomerModulesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listCustomerServices: {
     parameters: {
       query?: {
@@ -5802,6 +6353,39 @@ export interface operations {
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listModules: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `position`. */
+        sort?: string;
+        "fields[modules]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ModulesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       429: components["responses"]["TooManyRequests"];
     };
   };
