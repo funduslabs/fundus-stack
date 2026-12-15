@@ -7,12 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSecretResolver } from "@fundusstack/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSecretCache } from "./createSecretCache.ts";
 import {
   type AzureKeyVaultConfig,
   azureKeyVaultConfigSchema,
   createAzureKeyVaultSecretProvider,
-} from "./index.ts";
+} from "@fundusstack/secrets-azure-key-vault";
 import type { FakeAzureAnswer } from "./interfaces/FakeAzureAnswer.ts";
 import type { FakeAzureRequest } from "./interfaces/FakeAzureRequest.ts";
 
@@ -812,21 +811,6 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       );
     } finally {
       vi.unstubAllGlobals();
-    }
-  });
-});
-
-describe("createSecretCache", () => {
-  it("drops an entry by timer when it ends, even if nobody reads it", () => {
-    vi.useFakeTimers({ now: 1_000_000 });
-    try {
-      const cache = createSecretCache(1000);
-      cache.set("key", { value: "v", version: VERSION_1, expiresAt: 1_000_500 });
-      vi.advanceTimersByTime(501);
-      vi.setSystemTime(1_000_000);
-      expect(cache.get("key")).toBeUndefined();
-    } finally {
-      vi.useRealTimers();
     }
   });
 });
