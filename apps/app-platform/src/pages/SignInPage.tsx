@@ -86,7 +86,7 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
       methods={METHODS}
       step={flow.step}
       error={flow.error}
-      pending={flow.pending}
+      isPending={flow.pending}
       disabledActions={flow.disabledActions}
       onEmailSubmit={flow.onEmailSubmit}
       onEmailCodeSubmit={flow.onEmailCodeSubmit}

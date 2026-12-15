@@ -98,8 +98,8 @@ Compound components export their parts:
 
 Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
-`SortDirection`, `DescriptionListItem`, `TimelineItem`, `LoginStep`, `LoginAction`,
-`MfaSubmission`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
+`SortDirection`, `DescriptionListItem`, `TimelineItem`, `ILoginStep`, `ILoginAction`,
+`IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
 `IUiTranslationProviderProps`.
 
 A control that shows more text than its label, such as the keys of a
@@ -140,7 +140,7 @@ useCommandMenuShortcut(() => setOpen((current) => !current));
 ```
 
 ```tsx
-import { LoginScreen, type LoginStep } from "@fundusstack/ui";
+import { LoginScreen, type ILoginStep } from "@fundusstack/ui";
 
 <LoginScreen
   productName="Fundus"
@@ -159,7 +159,7 @@ import { LoginScreen, type LoginStep } from "@fundusstack/ui";
 
 The platform signs in without passwords. The `LoginScreen` is a
 controlled step machine:
-the host calls the sign-in API and passes the current `LoginStep` (`email`,
+the host calls the sign-in API and passes the current `ILoginStep` (`email`,
 `email-code`, `mfa`, `mfa-enrollment`, `recovery-codes`); the screen holds
 only its form fields. It enforces the input and display rules every host
 needs: six-digit code fields with `autocomplete="one-time-code"`, no hint
@@ -173,7 +173,11 @@ calls `onSsoSignIn`). There are no passwords, and MFA is a step the server
 decides, not a method. `isBreakGlassOnly` on the
 `email-code` method puts the code form behind an emergency-account entry,
 and `disabledActions` turns off the step's `submit` or the `resend` alone
-while a rate limit (`Retry-After`) lasts.
+while a rate limit (`Retry-After`) lasts. `isPending` disables the form while a request is in progress.
+
+The screen is the module `src/modules/login/`: one component per step (`EmailStep`, `EmailCodeStep`,
+`MfaStep`, `MfaNameStep`, `MfaScanStep`, `RecoveryCodesStep`) and the small parts they share, so each
+file stays within the limits of policy 07. Only `LoginScreen` and its types are exported.
 
 ## Materials
 

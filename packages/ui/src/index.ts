@@ -284,10 +284,8 @@ export {
 } from "./providers/UiTranslationProvider.tsx";
 
 // Screens
-export {
-  type LoginAction,
-  LoginScreen,
-  type LoginScreenProps,
-  type LoginStep,
-  type MfaSubmission,
-} from "./modules/login/components/LoginScreen.tsx";
+export { LoginScreen } from "./modules/login/components/LoginScreen.tsx";
+export type { ILoginAction } from "./modules/login/interfaces/ILoginAction.ts";
+export type { ILoginScreenProps } from "./modules/login/interfaces/ILoginScreenProps.ts";
+export type { ILoginStep } from "./modules/login/interfaces/ILoginStep.ts";
+export type { IMfaSubmission } from "./modules/login/interfaces/IMfaSubmission.ts";
