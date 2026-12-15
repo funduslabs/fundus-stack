@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeSchema, schemaFragmentProblemOf, type SchemaPermission } from "./index.ts";
+import { composeSchema, schemaFragmentProblemOf, type SchemaPermission } from "@fundusstack/authz";
 
 /** The platform permissions the base schema refers to, and one of a product. */
 const permissions: SchemaPermission[] = [
