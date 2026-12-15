@@ -9,12 +9,15 @@ import { assertMayAskAbout } from "./assertMayAskAbout.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { pageByIdentifier } from "./pageByIdentifier.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
+import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
 
 /**
  * Lists the ids of the resources of a type a subject has a permission on
  * (SpiceDB `LookupResources`), sorted and paged by id. The subject defaults
  * to the caller; another needs `platform.view_access` (`403`), and one of
- * another tenant has none. Unknown types or permissions are `400`.
+ * another tenant has none. A type of a product that is not enabled for the
+ * tenant lists none (`typesOfEnabledProducts`). Unknown types or
+ * permissions are `400`.
  */
 export async function listAuthorizedResourceIds(
   context: RequestContext,
@@ -29,12 +32,14 @@ export async function listAuthorizedResourceIds(
   const ids = await askSpiceDb(async () => {
     const [inTenant] = await subjectsInTenant(context, { subjects: [subject], consistency });
     if (inTenant !== true) return [];
-    return lookupResources(context, {
+    const found = await lookupResources(context, {
       resourceType: query["filter[type]"],
       permission: query["filter[permission]"],
       subject,
       consistency,
     });
+    const [enabled] = await typesOfEnabledProducts(context, [query["filter[type]"]]);
+    return enabled === true ? found : [];
   });
   return pageByIdentifier({ items: [...new Set(ids)], idOf: (id) => id, query });
 }

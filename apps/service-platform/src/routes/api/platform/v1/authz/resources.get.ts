@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "List resource ids a subject has a permission on",
     description:
-      "Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
+      "Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       {

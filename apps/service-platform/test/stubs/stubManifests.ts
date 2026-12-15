@@ -92,6 +92,12 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       "  permission read = (owner + reader) & tenant->notes_use & tenant->member",
       "  permission edit = owner & tenant->notes_edit & tenant->member",
       "}",
+      "/** A label, gated on membership alone: only the platform's own gate stops it when notes is disabled. */",
+      "definition notes/label {",
+      "  relation tenant: tenant",
+      "  relation reader: user | service_account",
+      "  permission read = reader & tenant->member",
+      "}",
     ].join("\n"),
     notifications: [
       {

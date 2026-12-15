@@ -9,13 +9,16 @@ import { askSpiceDb } from "./askSpiceDb.ts";
 import { assertMayAskAbout } from "./assertMayAskAbout.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
+import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
 
 /**
  * Evaluates 1 to 500 permission checks in SpiceDB, one answer per item in
  * order; nothing is stored. The subject defaults to the caller; another
  * subject needs `platform.view_access` (`403`), and a subject of another
- * tenant is never allowed. A permission is named as the schema names it
- * or by its id (`<slug>.<name>`). Unknown types or permissions are `400`.
+ * tenant is never allowed, nor is a permission on a resource of a product
+ * that is not enabled for the tenant (`typesOfEnabledProducts`). A
+ * permission is named as the schema names it or by its id
+ * (`<slug>.<name>`). Unknown types or permissions are `400`.
  */
 export async function evaluatePermissions(context: RequestContext, input: EvaluateInput): Promise<boolean[]> {
   const caller = subjectOf(context);
@@ -26,12 +29,14 @@ export async function evaluatePermissions(context: RequestContext, input: Evalua
   const consistency = consistencyOf(input.consistency);
   return askSpiceDb(async () => {
     const inTenant = await subjectsInTenant(context, { subjects, consistency });
+    const resources = input.request.checks.map((item) => toObjectReference(item.resource));
     const checks = input.request.checks.flatMap((item, index) => {
       const subject = subjects[index];
-      return inTenant[index] === true && subject !== undefined
+      const resource = resources[index];
+      return inTenant[index] === true && subject !== undefined && resource !== undefined
         ? [
             {
-              resource: toObjectReference(item.resource),
+              resource,
               permission: spiceDbPermissionNameOf(item.permission),
               subject,
             },
@@ -39,7 +44,15 @@ export async function evaluatePermissions(context: RequestContext, input: Evalua
         : [];
     });
     const result = await checkBulkPermissions(context, { checks, consistency });
+    // SpiceDB is asked about every check first, so an unknown type or permission is `400` either way.
+    const enabled = await typesOfEnabledProducts(
+      context,
+      resources.map((resource) => resource.type),
+    );
     let answered = 0;
-    return inTenant.map((member) => (member ? result.allowed[answered++] === true : false));
+    return inTenant.map((member, index) => {
+      const allowed = member && result.allowed[answered++] === true;
+      return allowed && enabled[index] === true;
+    });
   });
 }

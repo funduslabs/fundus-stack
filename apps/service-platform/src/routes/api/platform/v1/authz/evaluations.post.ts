@@ -21,7 +21,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "Evaluate permissions",
     description:
-      "Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
+      "Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Consistency" }],
     requestBody: {

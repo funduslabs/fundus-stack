@@ -746,7 +746,7 @@ export interface paths {
     put?: never;
     /**
      * Evaluate permissions
-     * @description Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.
+     * @description Evaluates the 1 to 500 checks of one `evaluations` resource and returns one result per check, in order; nothing is stored, so the answer is `200`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`), not a `404`: nothing is hidden.
      */
     post: operations["evaluate"];
     delete?: never;
@@ -808,7 +808,7 @@ export interface paths {
     };
     /**
      * List resource ids a subject has a permission on
-     * @description Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).
+     * @description Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. Asking about another subject without `platform.view_access` is a `403` (`permission_not_held`).
      */
     get: operations["listAuthorizedResources"];
     put?: never;
