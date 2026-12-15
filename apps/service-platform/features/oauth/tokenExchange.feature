@@ -122,6 +122,18 @@ Feature: Token exchange for a call between services
     Then the response status is 400
     And the response is the OAuth error "unauthorized_client"
 
+  Scenario: A service account of a tenant cannot exchange a token
+    Given the organization "acme" has the service account "robot" with the permissions "notes.use"
+    And I remember the HTTP Basic credentials of the service account "robot" as "basic"
+    And the request header "Authorization" is "{basic}"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&audience=platform
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
+
   Scenario: The JWT of a tenant is no subject for a request to another tenant's address
     Given an organization "globex" with the owner "gina"
     And the product "notes" is enabled for the organization "globex"
