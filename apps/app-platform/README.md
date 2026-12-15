@@ -25,6 +25,11 @@ below `/static/` cached for good (a missing one is `404`), other files with
 Content Security Policy: whoever forwards the page sets it and replaces
 `__FUNDUS_CSP_NONCE__` ([`src/cspNonce.ts`](./src/cspNonce.ts)).
 
+Caddy is built from source in the image (`xcaddy`) and runs on Alpine: the
+binary of the `caddy` image carries Go modules with fixable HIGH findings,
+which the Trivy scan in CI rejects. The Dockerfile raises each of them with
+a `--replace` until Caddy requires the fixed version itself.
+
 ## What it does
 
 1. **Bootstrap after sign-in.** Reads the user, the tenant and the
