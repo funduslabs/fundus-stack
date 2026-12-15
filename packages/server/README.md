@@ -330,4 +330,5 @@ export default defineHandler({
 ## Tests
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
-`@fundusstack/server`, as its consumers do.
+`@fundusstack/server`, as its consumers do. MSW plays the OTLP collector; the
+agent of the address guard is tested against a local server, because the guard sits in its connection.
