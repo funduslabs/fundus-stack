@@ -1,17 +1,15 @@
-import { type Relationship, writeRelationships } from "@fundusstack/authz";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import { toEnabledRelationship } from "../mappers/toEnabledRelationship.ts";
-import { toServiceMemberRelationship } from "../mappers/toServiceMemberRelationship.ts";
+import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
+import { lockTenantProducts } from "../repositories/lockTenantProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
+import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
+import { relationshipsOfProducts } from "./relationshipsOfProducts.ts";
 
 /** The actor of the events of what the platform enables at its start. */
 const START_ACTOR = { type: "system" } as const;
-
-/** Relationships written to SpiceDB in one call (SpiceDB takes at most 1000 updates). */
-const WRITE_BATCH_SIZE = 1000;
 
 /** Tenants worked on at once, below the size of the connection pool. */
 const TENANT_CONCURRENCY = 6;
@@ -20,52 +18,51 @@ const TENANT_CONCURRENCY = 6;
  * Brings the tenants' enabled products and SpiceDB together after the
  * products and the schema are read, at the start of this replica: a
  * platform without operators is self-hosted, so it enables every installed
- * product for every tenant (`Product enablement.md`); then it writes the
- * relationships `tenant#enabled_<namespace>` and `tenant#member` of the
- * service account of every enabled product that is installed (the account
- * of a service of the installation is a subject in every tenant that has its
- * product enabled), which also restores them after the schema changed. A
- * product that is no longer installed keeps its row, so enabling it again
- * restores its data.
+ * product for every tenant (`Product enablement.md`); then, per tenant, it
+ * queues in the outbox the relationships `tenant#enabled_<namespace>` and
+ * `tenant#member` of the service account of every enabled product that is
+ * installed (the account of a service of the installation is a subject in
+ * every tenant that has its product enabled), which also restores them
+ * after the schema changed, and the deletion of those of an installed
+ * product that has no row for the tenant (a disable whose relationships
+ * were not removed). A product that is no longer installed keeps its row,
+ * so enabling it again restores its data.
+ *
+ * It never writes to SpiceDB directly. Per tenant it holds
+ * `lockTenantProducts` while it reads the rows and queues the changes, as an
+ * operator who enables or disables a product does, so a replica that
+ * starts at the same moment cannot set again what an operator just removed:
+ * the outbox applies the changes of a tenant in the order they were queued.
+ * It returns when each tenant's queue is applied, so `/health/ready` means
+ * that SpiceDB is complete.
  */
 export async function syncEnabledProducts(
   context: ApplicationContext,
   input: SyncEnabledProductsInput,
 ): Promise<void> {
-  const installed = context.registry.products.map((product) => product.slug);
+  const products = context.registry.products;
+  const installed = products.map((product) => product.slug);
   const selfHosted = context.config.operators.length === 0;
+  const found = await relationshipsOfProducts(context, products);
   const queue = [...input.tenantIds];
-  const pending: Relationship[] = [];
-  const flush = async (): Promise<void> => {
-    while (pending.length >= WRITE_BATCH_SIZE) await write(context, pending.splice(0, WRITE_BATCH_SIZE));
-  };
   const worker = async (): Promise<void> => {
     for (let tenantId = queue.shift(); tenantId !== undefined; tenantId = queue.shift()) {
-      const enabled = selfHosted
-        ? await enableProducts(context, { tenantId, products: installed, actor: START_ACTOR })
-        : await withTenantTransaction(context, {
-            tenantId,
-            work: (transaction) => findEnabledProducts(transaction),
-          });
-      for (const row of enabled) {
-        if (installed.includes(row.product)) {
-          pending.push(
-            toEnabledRelationship({ tenantId, product: row.product }),
-            toServiceMemberRelationship({ tenantId, product: row.product }),
-          );
-        }
-      }
-      await flush();
+      await withTenantTransaction(context, {
+        tenantId,
+        work: async (transaction) => {
+          await lockTenantProducts(transaction);
+          if (selfHosted) await enableProducts(transaction, { products: installed, actor: START_ACTOR });
+          const rows = await findEnabledProducts(transaction);
+          const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
+          const held = found.get(tenantId);
+          const disabled = installed.filter((slug) => !enabled.includes(slug) && held?.has(slug) === true);
+          await queueEnabledRelationships(transaction, { enabled, disabled });
+        },
+      });
+      const { applied } = await applyQueuedRelationships(context, { tenantId });
+      if (!applied)
+        throw new Error(`The relationships of the products of tenant ${tenantId} are not applied.`);
     }
   };
   await Promise.all(Array.from({ length: TENANT_CONCURRENCY }, worker));
-  await write(context, pending);
-}
-
-/** Writes relationships to SpiceDB, none when there are none. */
-async function write(context: ApplicationContext, relationships: readonly Relationship[]): Promise<void> {
-  if (relationships.length === 0) return;
-  await writeRelationships(context, {
-    updates: relationships.map((relationship) => ({ operation: "touch" as const, relationship })),
-  });
 }

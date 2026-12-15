@@ -66,3 +66,25 @@ Feature: Start against empty infrastructure
     Then every replica becomes ready
     And the tenant "acme" has 10 enabled products
     And the outbox of tenant "acme" holds exactly one "platform.product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"
+
+  Scenario: A replica removes the relationships of a product that has no row for a tenant
+    Given an organization "acme" with the owner "alice"
+    And the product "notes" is enabled for the organization "acme"
+    And the product "wiki" is enabled for the organization "acme"
+    When the row that enables the product "notes" for the organization "acme" is deleted
+    And 1 replicas of the service start on that database at the same time
+    Then every replica becomes ready
+    And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
+    And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
+    And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
+
+  Scenario: A replica that starts while an operator disables a product does not set its relationships again
+    Given an organization "acme" with the owner "alice"
+    And the product "notes" is enabled for the organization "acme"
+    When a replica starts while an operator disables the product "notes" of the organization "acme"
+    Then every replica becomes ready
+    And the tenant "acme" has 0 enabled products
+    And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
+

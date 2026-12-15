@@ -23,8 +23,11 @@ export const tenancyTenant = platformSchema.table(
     host: text("host").notNull(),
     /** Display name. */
     name: text("name").notNull(),
-    /** `active` or `suspended` (by operators). */
-    status: text("status", { enum: ["active", "suspended"] })
+    /**
+     * `setting_up` until SpiceDB holds the tenant's relationships, then
+     * `active`; `suspended` by operators. Only an `active` tenant is served.
+     */
+    status: text("status", { enum: ["setting_up", "active", "suspended"] })
       .notNull()
       .default("active"),
     /** Language for users who chose none. */

@@ -6,6 +6,9 @@ import type { ProductEventInput } from "../interfaces/ProductEventInput.ts";
 /** Start of the types of the events about enabling a product, which go to that product only. */
 const PRODUCT_EVENT_PREFIX = "platform.product.";
 
+/** The event that tells a product it was disabled for a tenant; it goes to that product only. */
+const PRODUCT_DISABLED_EVENT_TYPE = "platform.product.disabled";
+
 /**
  * The platform event that every installed product receives whether or not it
  * is enabled for the tenant: a disabled product keeps its data, so it must
@@ -21,7 +24,8 @@ const USER_DELETED_EVENT_TYPE = "platform.user.deleted";
  * user's data. The producer is the slug the event's type starts with, which
  * the intake checks against the product credential, so a product cannot
  * claim the exception. A `platform.product.*` event goes only to the product
- * it is about (`data.productId`). Events of a product never go back to it,
+ * it is about (`data.productId`), `platform.product.disabled` also though the
+ * product is not enabled any more. Events of a product never go back to it,
  * and go to others only while the producing product is enabled for the
  * tenant too.
  */
@@ -35,6 +39,8 @@ export async function productReceivesEvent(
   if (producer === platformSlug) {
     if (event.type === USER_DELETED_EVENT_TYPE) return true;
     if (event.type.startsWith(PRODUCT_EVENT_PREFIX) && productOf(event.data) !== product) return false;
+    // The product that was just disabled is told so, though it is not enabled any more.
+    if (event.type === PRODUCT_DISABLED_EVENT_TYPE) return true;
   } else {
     if (producer === product) return false;
     if (!(await isProductEnabled(context, { tenantId, product: producer }))) return false;

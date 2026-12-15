@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+/**
+ * The OpenAPI component `TenantProductsUpdateDocument`.
+ */
+export const tenantProductsUpdateDocumentSchema = z.object({
+  data: z.object({
+    type: z.literal("products"),
+    /**
+     * The product slug.
+     */
+    id: z.string(),
+    attributes: z.object({
+      /**
+       * `true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days.
+       */
+      enabled: z.boolean().optional(),
+    }),
+  }),
+});

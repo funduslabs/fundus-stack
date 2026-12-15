@@ -1,0 +1,33 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { isTenantSuspendedEvent } from "../../../shared/isTenantSuspendedEvent.ts";
+import { emitEvent, type EventConsumer } from "../../../shared/outbox/index.ts";
+import { lockOpenSessionsOfTenant } from "../repositories/lockOpenSessionsOfTenant.ts";
+import { updateSession } from "../repositories/updateSession.ts";
+
+/**
+ * Outbox consumer of the suspension of a tenant: revokes every session the
+ * tenant had at that moment and emits `platform.session.revoked` (reason
+ * `tenant_suspended`) for each, so nobody comes back to an old session
+ * after the tenant is reactivated. Sessions of a later sign-in stay. The
+ * suspended tenant's origin is closed already; this makes the end
+ * permanent and visible.
+ */
+export const revokeSessionsOfSuspendedTenant: EventConsumer = async (context, event) => {
+  if (!isTenantSuspendedEvent(event)) return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: async (transaction) => {
+      const sessions = await lockOpenSessionsOfTenant(transaction, {
+        createdUntil: new Date(event.occurredAt),
+      });
+      for (const session of sessions) {
+        await updateSession(transaction, { sessionId: session.id, changes: { revokedAt: new Date() } });
+        await emitEvent(transaction, {
+          type: "platform.session.revoked",
+          actor: event.actor,
+          data: { sessionId: session.id, reason: "tenant_suspended" },
+        });
+      }
+    },
+  });
+};

@@ -33,6 +33,8 @@ export { resetUserCredentials } from "./services/resetUserCredentials.ts";
 export { eraseUserIdentityData } from "./services/eraseUserIdentityData.ts";
 export { startSessionPurgeWorker } from "./services/startSessionPurgeWorker.ts";
 export { revokeSessionsOfDeactivatedUser } from "./services/revokeSessionsOfDeactivatedUser.ts";
+export { revokeSessionsOfSuspendedTenant } from "./services/revokeSessionsOfSuspendedTenant.ts";
+export { revokeTokensOfSuspendedTenant } from "./services/revokeTokensOfSuspendedTenant.ts";
 export { servesOperators } from "./services/servesOperators.ts";
 export { browserCookieName } from "./mappers/browserCookieName.ts";
 export { createServiceAccountTokenHandler } from "./handlers/createServiceAccountTokenHandler.ts";

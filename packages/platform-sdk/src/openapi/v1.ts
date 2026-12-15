@@ -1594,7 +1594,7 @@ export interface paths {
     put?: never;
     /**
      * Create a tenant and invite its owner
-     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.
+     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
      */
     post: operations["createTenant"];
     delete?: never;
@@ -1619,9 +1619,29 @@ export interface paths {
     head?: never;
     /**
      * Rename, suspend or reactivate a tenant
-     * @description Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything.
+     * @description Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended: 409.
      */
     patch: operations["updateTenant"];
+    trace?: never;
+  };
+  "/api/platform/v1/tenants/{id}/resend-owner-invitation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send the owner's invitation again
+     * @description Mails the owner invitation of the tenant again, with a new link and a new expiry; the old link stops working. A tenant whose owner accepted the invitation is 409: reset the owner's access instead.
+     */
+    post: operations["resendTenantOwnerInvitation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/tenants/{id}/reset-owner-access": {
@@ -1642,6 +1662,50 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/tenants/{tenantId}/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the products and extensions of a tenant
+     * @description Every product and enterprise extension configured in fundus.config.yaml with whether it is enabled for the tenant and since when. For each enabled one `activeUsers` is the number of active users of the tenant who hold `<slug>.use`, never their names; it counts who may use the product, not who did.
+     */
+    get: operations["listTenantProducts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/tenants/{tenantId}/products/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a product of a tenant
+     * @description One product or enterprise extension with whether it is enabled for the tenant. For an enabled one `activeUsers` is the number of active users of the tenant who hold `<slug>.use`, never their names. The `ETag` is the one `PATCH` needs.
+     */
+    get: operations["getTenantProduct"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Enable or disable a product of a tenant
+     * @description `enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.
+     */
+    patch: operations["updateTenantProduct"];
     trace?: never;
   };
   "/api/platform/v1/webhook/deliveries": {
@@ -3363,6 +3427,53 @@ export interface components {
         };
       };
     };
+    TenantProducts: {
+      /** @constant */
+      type: "products";
+      /** @description The product slug. */
+      id: string;
+      attributes: components["schemas"]["TenantProductsAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    /** @description A product or enterprise extension as an operator sees it for one tenant. */
+    TenantProductsAttributes: {
+      readonly name?: string;
+      readonly description?: string;
+      readonly version?: string;
+      /**
+       * @description Whether the installation can serve the product now.
+       * @enum {string}
+       */
+      readonly status?: "available" | "incompatible" | "unreachable";
+      /** @description Whether the product is enabled for the tenant. Changed by `PATCH`. */
+      enabled?: boolean;
+      /** @description When the product was enabled for the tenant; `null` while it is not enabled. */
+      readonly enabledAt?: components["schemas"]["Timestamp"] | null;
+      /** @description How many active users of the tenant hold the permission `<slug>.use`, as a number and never with names; `null` while the product is not enabled. It counts who may use the product, not who did. */
+      readonly activeUsers?: number | null;
+    };
+    TenantProductsDocument: {
+      data: components["schemas"]["TenantProducts"];
+    };
+    TenantProductsListDocument: {
+      data: components["schemas"]["TenantProducts"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    TenantProductsUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "products";
+        /** @description The product slug. */
+        id: string;
+        attributes: {
+          /** @description `true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days. */
+          enabled?: boolean;
+        };
+      };
+    };
     Tenants: {
       /** @constant */
       type: "tenants";
@@ -3380,10 +3491,10 @@ export interface components {
       /** @description The full address of the tenant, `host` or `host:port`. */
       readonly host?: string;
       /**
-       * @description Changed by operators only.
+       * @description `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.
        * @enum {string}
        */
-      status?: "active" | "suspended";
+      status?: "setting_up" | "active" | "suspended";
       /**
        * Format: email
        * @description Operators, on create: receives the owner invitation.
@@ -7368,9 +7479,39 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  resendTenantOwnerInvitation: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TenantsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -7414,6 +7555,110 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listTenantProducts: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "filter[enabled]"?: boolean;
+        /** @description Comma-separated, `-` for descending. Fields: `name`. */
+        sort?: string;
+        "fields[products]"?: string;
+      };
+      header?: never;
+      path: {
+        tenantId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TenantProductsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getTenantProduct: {
+    parameters: {
+      query?: {
+        "fields[products]"?: string;
+      };
+      header?: never;
+      path: {
+        tenantId: components["schemas"]["Id"];
+        /** @description Product slug. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TenantProductsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateTenantProduct: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        tenantId: components["schemas"]["Id"];
+        /** @description Product slug. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["TenantProductsUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TenantProductsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };

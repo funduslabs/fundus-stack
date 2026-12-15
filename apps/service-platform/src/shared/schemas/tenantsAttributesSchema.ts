@@ -19,9 +19,9 @@ export const tenantsAttributesSchema = z.object({
    */
   host: z.string().optional(),
   /**
-   * Changed by operators only.
+   * `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.
    */
-  status: z.enum(["active", "suspended"]).optional(),
+  status: z.enum(["setting_up", "active", "suspended"]).optional(),
   /**
    * Operators, on create: receives the owner invitation.
    *

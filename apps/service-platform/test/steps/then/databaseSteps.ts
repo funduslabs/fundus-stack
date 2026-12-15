@@ -241,3 +241,74 @@ Then(
     equal(row?.count, count);
   },
 );
+
+Then("the outbox of tenant {string} is worked off", async function (this: PlatformWorld, alias: string) {
+  const tenantId = requireTenant(this, alias).id;
+  await waitUntil(
+    async () => {
+      const [row] = await useDatabase(
+        superuserUrl(this),
+        (sql) =>
+          sql<
+            { pending: number }[]
+          >`select count(*)::int as pending from platform.outbox_message where tenant_id = ${tenantId} and status = 'pending'`,
+      );
+      return row?.pending === 0 ? true : undefined;
+    },
+    { timeoutMs: 20_000, description: `the outbox of ${alias} to be worked off` },
+  );
+});
+
+/** The events of a type in the outbox of a tenant of the scenario, or of a tenant a request created (its id), once each, with actor and time. */
+async function eventsWithActorIn(
+  world: PlatformWorld,
+  input: { readonly tenant: string; readonly type: string },
+): Promise<{ id: string; actor: { type: string; id?: string }; occurredAt: string }[]> {
+  const tenantId = world.tenants.get(input.tenant)?.id ?? interpolate(input.tenant, world.values);
+  const events = await useDatabase(
+    superuserUrl(world),
+    (sql) =>
+      sql<
+        { id: string; actor: { type: string; id?: string }; occurredAt: string }[]
+      >`select distinct payload->'event'->>'id' as id, payload->'event'->'actor' as actor, payload->'event'->>'occurredAt' as "occurredAt" from platform.outbox_message where tenant_id = ${tenantId} and payload->'event'->>'type' = ${input.type}`,
+  );
+  return [...events];
+}
+
+/** Asserts that the time of an event is a recent RFC 3339 time. */
+function assertRecent(event: { occurredAt: string }, type: string): void {
+  const age = Date.now() - Date.parse(event.occurredAt);
+  ok(age >= -60_000 && age < 600_000, `The time of ${type} is ${event.occurredAt}.`);
+}
+
+Then(
+  "the outbox of tenant {string} holds {int} {string} event(s) by the operator {string} with a time",
+  async function (this: PlatformWorld, tenant: string, count: number, type: string, operator: string) {
+    const events = await eventsWithActorIn(this, { tenant, type });
+    equal(events.length, count, `The outbox holds ${events.length} ${type} events, not ${count}.`);
+    const [session] = await useDatabase(
+      superuserUrl(this),
+      (sql) =>
+        sql<
+          { id: string }[]
+        >`select distinct subject_id as id from platform.identity_session where principal_type = 'operator' and email = ${interpolate(operator, this.values)}`,
+    );
+    ok(session !== undefined, `${operator} has no operator session.`);
+    for (const event of events) {
+      equal(event.actor.id, session.id, `The actor of ${type} is ${event.actor.id ?? "missing"}.`);
+      assertRecent(event, type);
+    }
+  },
+);
+
+Then(
+  "the outbox of tenant {string} holds {int} {string} event(s) by the system with a time",
+  async function (this: PlatformWorld, tenant: string, count: number, type: string) {
+    const events = await eventsWithActorIn(this, { tenant, type });
+    equal(events.length, count, `The outbox holds ${events.length} ${type} events, not ${count}.`);
+    for (const event of events) {
+      equal(event.actor.type, "system", `The actor of ${type} is ${event.actor.type}.`);
+      assertRecent(event, type);
+    }
+  },
+);

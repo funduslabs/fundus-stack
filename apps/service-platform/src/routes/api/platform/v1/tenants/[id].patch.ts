@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["operator"],
     summary: "Rename, suspend or reactivate a tenant",
     description:
-      "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything.",
+      "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended: 409.",
     servers: [
       {
         url: "https://{operatorHost}",
@@ -47,6 +47,7 @@ defineRouteMeta({
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },

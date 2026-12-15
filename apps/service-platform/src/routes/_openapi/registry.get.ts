@@ -159,6 +159,87 @@ defineRouteMeta({
               data: { $ref: "#/components/schemas/Products" },
             },
           },
+          TenantProductsAttributes: {
+            type: "object",
+            description: "A product or enterprise extension as an operator sees it for one tenant.",
+            properties: {
+              name: { type: "string", readOnly: true },
+              description: { type: "string", readOnly: true },
+              version: { type: "string", readOnly: true },
+              status: {
+                type: "string",
+                enum: ["available", "incompatible", "unreachable"],
+                description: "Whether the installation can serve the product now.",
+                readOnly: true,
+              },
+              enabled: {
+                type: "boolean",
+                description: "Whether the product is enabled for the tenant. Changed by `PATCH`.",
+              },
+              enabledAt: {
+                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
+                description: "When the product was enabled for the tenant; `null` while it is not enabled.",
+                readOnly: true,
+              },
+              activeUsers: {
+                oneOf: [{ type: "integer", minimum: 0 }, { type: "null" }],
+                description:
+                  "How many active users of the tenant hold the permission `<slug>.use`, as a number and never with names; `null` while the product is not enabled. It counts who may use the product, not who did.",
+                readOnly: true,
+              },
+            },
+          },
+          TenantProducts: {
+            type: "object",
+            required: ["type", "id", "attributes"],
+            properties: {
+              type: { const: "products" },
+              id: { type: "string", description: "The product slug." },
+              attributes: { $ref: "#/components/schemas/TenantProductsAttributes" },
+              links: { type: "object", properties: { self: { type: "string" } } },
+            },
+          },
+          TenantProductsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { $ref: "#/components/schemas/TenantProducts" },
+            },
+          },
+          TenantProductsListDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: { type: "array", items: { $ref: "#/components/schemas/TenantProducts" } },
+              links: { $ref: "#/components/schemas/ListLinks" },
+              meta: { $ref: "#/components/schemas/ListMeta" },
+            },
+          },
+          TenantProductsUpdateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "products" },
+                  id: { type: "string", description: "The product slug." },
+                  attributes: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      enabled: {
+                        type: "boolean",
+                        description:
+                          "`true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days.",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           ProductsListDocument: {
             type: "object",
             required: ["data"],

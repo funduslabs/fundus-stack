@@ -1,0 +1,13 @@
+import type { RegisteredProduct } from "../../../shared/products/index.ts";
+
+/**
+ * A product of the installation as an operator sees it for one tenant.
+ */
+export interface TenantProductView {
+  /** The product. */
+  readonly product: RegisteredProduct;
+  /** When it was enabled for the tenant; `undefined` while it is not enabled. */
+  readonly enabledAt: Date | undefined;
+  /** How many active users of the tenant hold `<slug>.use`; `undefined` while the product is not enabled or before it was counted. */
+  readonly activeUsers?: number;
+}

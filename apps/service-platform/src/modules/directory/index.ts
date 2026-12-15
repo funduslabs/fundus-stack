@@ -23,6 +23,7 @@ export { updateUserHandler } from "./handlers/updateUserHandler.ts";
 export type { User } from "./interfaces/User.ts";
 export { toUserResource } from "./mappers/toUserResource.ts";
 export { findUserByEmail } from "./repositories/findUserByEmail.ts";
+export { listActiveUserIds } from "./repositories/listActiveUserIds.ts";
 export { findUserById } from "./repositories/findUserById.ts";
 export { recordUserSignIn } from "./repositories/recordUserSignIn.ts";
 export { setUserMfaEnabled } from "./repositories/setUserMfaEnabled.ts";
@@ -31,6 +32,7 @@ export { singleUserIncludes } from "./services/singleUserIncludes.ts";
 export { userIncludesOf } from "./services/userIncludesOf.ts";
 export { acceptInvitationToken } from "./services/acceptInvitationToken.ts";
 export { inviteUser } from "./services/inviteUser.ts";
+export { reissueOwnerInvitation } from "./services/reissueOwnerInvitation.ts";
 export { sendInvitationMail } from "./services/sendInvitationMail.ts";
 
 export { addTeamPermissionsHandler } from "./handlers/addTeamPermissionsHandler.ts";

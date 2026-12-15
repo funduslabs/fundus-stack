@@ -12,8 +12,8 @@ export interface NewTenant {
   readonly host: string;
   /** Display name. */
   readonly name: string;
-  /** `active` or `suspended`. */
-  readonly status: "active" | "suspended";
+  /** `setting_up` or `suspended`. */
+  readonly status: "setting_up" | "suspended";
   /** Language for users who chose none. */
   readonly defaultLocale: "en" | "de";
   /** Settings, defaults applied. */

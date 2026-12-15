@@ -4,14 +4,18 @@
  * service. The `After` hook undoes them.
  */
 import { ok } from "node:assert/strict";
-import { findFreePort } from "@fundusstack/testing";
+import { setTimeout as sleep } from "node:timers/promises";
+import { createUuidV7 } from "@fundusstack/core";
+import { findFreePort, useDatabase } from "@fundusstack/testing";
 import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
+import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startService } from "../../support/service/startService.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
+import { requireTenant } from "../../support/requireTenant.ts";
 import { setContainerPaused } from "../../support/setContainerPaused.ts";
 
 When("{word} stops answering", async function (this: PlatformWorld, dependency: string) {
@@ -160,5 +164,55 @@ When(
     } catch (error) {
       this.startFailure = error instanceof Error ? error.message : String(error);
     }
+  },
+);
+
+/** How long the replica of the race scenario starts while the lock is held, longer than its migrations and its read of the products. */
+const REPLICA_START_WHILE_LOCKED_MS = 8_000;
+
+When(
+  "a replica starts while an operator disables the product {string} of the organization {string}",
+  { timeout: 90_000 },
+  async function (this: PlatformWorld, product: string, alias: string) {
+    const tenantId = requireTenant(this, alias).id;
+    const namespace = product.replaceAll("-", "_");
+    await useDatabase(applicationUrl(this), (sql) =>
+      sql.begin(async (transaction) => {
+        await transaction`select set_config('app.tenant_id', ${tenantId}, true)`;
+        // The lock of `lockTenantProducts`, which every change of the products of a tenant takes first.
+        await transaction`select pg_advisory_xact_lock(hashtextextended(${`registry_enabled_product:${tenantId}`}, 0))`;
+        await startReplicas(this, { count: 1 });
+        const replica = this.replicas.at(-1);
+        ok(replica !== undefined, "No replica started.");
+        await sleep(REPLICA_START_WHILE_LOCKED_MS);
+        const ready = await fetch(`http://127.0.0.1:${replica.port}/health/ready`).catch(() => undefined);
+        ok(ready?.ok !== true, "The replica was ready while an operator changed the products of the tenant.");
+        await transaction`delete from platform.registry_enabled_product where tenant_id = ${tenantId} and product = ${product}`;
+        const relationships = [
+          { relation: `enabled_${namespace}`, subject: { type: "product", id: product } },
+          { relation: "member", subject: { type: "service_account", id: product } },
+        ];
+        for (const { relation, subject } of relationships) {
+          const payload = {
+            kind: "relationshipDelete",
+            filter: { resourceType: "tenant", resourceId: tenantId, relation, subject },
+          };
+          await transaction`insert into platform.outbox_message (tenant_id, id, payload) values (${tenantId}, ${createUuidV7()}, ${transaction.json(payload)})`;
+        }
+      }),
+    );
+  },
+);
+
+When(
+  "the row that enables the product {string} for the organization {string} is deleted",
+  async function (this: PlatformWorld, product: string, alias: string) {
+    const tenantId = requireTenant(this, alias).id;
+    await useDatabase(applicationUrl(this), (sql) =>
+      sql.begin(async (transaction) => {
+        await transaction`select set_config('app.tenant_id', ${tenantId}, true)`;
+        await transaction`delete from platform.registry_enabled_product where tenant_id = ${tenantId} and product = ${product}`;
+      }),
+    );
   },
 );

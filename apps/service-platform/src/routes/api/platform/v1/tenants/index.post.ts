@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["operator"],
     summary: "Create a tenant and invite its owner",
     description:
-      "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.",
+      "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
     servers: [
       {
         url: "https://{operatorHost}",
@@ -55,7 +55,7 @@ defineRouteMeta({
     },
     security: [{ operatorSession: [] }],
     "x-fundus-permission": "operator",
-    "x-fundus-events": ["platform.tenant.created"],
+    "x-fundus-events": ["platform.tenant.created", "platform.tenant.ready"],
   },
 });
 

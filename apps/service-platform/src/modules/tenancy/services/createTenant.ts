@@ -1,6 +1,6 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { createBuiltInRoles } from "../../access/index.ts";
@@ -9,13 +9,17 @@ import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
 import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantCreation } from "../interfaces/TenantCreation.ts";
+import { findTenantById } from "../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
+import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
- * `platform.tenant.created`, then mails the invitation. The tenant is reached at
+ * `platform.tenant.created`, then ends its setup (`completeTenantSetup`:
+ * the tenant is `setting_up` until its relationships are in SpiceDB, then
+ * `active`) and mails the invitation. The tenant is reached at
  * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
  * taken slug is `409` `slug_taken`, a taken address, the operator address
  * included, `409` `host_taken`; an address that neither the input nor
@@ -32,7 +36,7 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
         slug: input.slug,
         host,
         name: input.name,
-        status: input.status ?? "active",
+        status: input.status === "suspended" ? "suspended" : "setting_up",
         defaultLocale: input.defaultLocale ?? "en",
         settings: settingsWithDefaults(input.settings),
       });
@@ -62,9 +66,15 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
     }
     throw hostTaken(host);
   }
-  await applyQueuedRelationships(context, { tenantId });
+  // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
+  await completeTenantSetup(context, { tenantId }).catch((error: unknown) => {
+    context.logger.error("tenant setup not complete", {
+      tenantId,
+      cause: error instanceof Error ? error.message : error,
+    });
+  });
   await mailOwnerInvitation(context, { ...creation, ownerEmail: input.ownerEmail });
-  return creation.tenant;
+  return (await findTenantById(context, { tenantId })) ?? creation.tenant;
 }
 
 /**

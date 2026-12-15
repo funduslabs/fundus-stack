@@ -159,8 +159,9 @@ defineRouteMeta({
               },
               status: {
                 type: "string",
-                enum: ["active", "suspended"],
-                description: "Changed by operators only.",
+                enum: ["setting_up", "active", "suspended"],
+                description:
+                  "`setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.",
               },
               ownerEmail: {
                 type: "string",

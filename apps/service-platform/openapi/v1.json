@@ -8301,7 +8301,7 @@
         },
         "operationId": "createTenant",
         "summary": "Create a tenant and invite its owner",
-        "description": "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409.",
+        "description": "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
         "servers": [
           {
             "url": "https://{operatorHost}",
@@ -8329,7 +8329,7 @@
           }
         ],
         "x-fundus-permission": "operator",
-        "x-fundus-events": ["platform.tenant.created"]
+        "x-fundus-events": ["platform.tenant.created", "platform.tenant.ready"]
       }
     },
     "/api/platform/v1/tenants/{id}": {
@@ -8425,6 +8425,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
           },
@@ -8440,7 +8443,7 @@
         },
         "operationId": "updateTenant",
         "summary": "Rename, suspend or reactivate a tenant",
-        "description": "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its data stays and reactivating restores everything.",
+        "description": "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended: 409.",
         "servers": [
           {
             "url": "https://{operatorHost}",
@@ -8469,6 +8472,69 @@
         ],
         "x-fundus-permission": "operator",
         "x-fundus-events": ["platform.tenant.updated"]
+      }
+    },
+    "/api/platform/v1/tenants/{id}/resend-owner-invitation": {
+      "post": {
+        "tags": ["operator"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "resendTenantOwnerInvitation",
+        "summary": "Send the owner's invitation again",
+        "description": "Mails the owner invitation of the tenant again, with a new link and a new expiry; the old link stops working. A tenant whose owner accepted the invitation is 409: reset the owner's access instead.",
+        "servers": [
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "x-fundus-permission": "operator",
+        "x-fundus-events": ["platform.tenant.owner_invitation_resent"]
       }
     },
     "/api/platform/v1/tenants/{id}/reset-owner-access": {
@@ -8568,6 +8634,265 @@
         ],
         "x-fundus-permission": "operator",
         "x-fundus-events": ["platform.tenant.owner_access_reset"]
+      }
+    },
+    "/api/platform/v1/tenants/{tenantId}/products": {
+      "get": {
+        "tags": ["operator"],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[enabled]",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Only products that are enabled for the tenant (or, `false`, only those that are not)."
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `name`."
+          },
+          {
+            "name": "fields[products]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProductsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listTenantProducts",
+        "summary": "List the products and extensions of a tenant",
+        "description": "Every product and enterprise extension configured in fundus.config.yaml with whether it is enabled for the tenant and since when. For each enabled one `activeUsers` is the number of active users of the tenant who hold `<slug>.use`, never their names; it counts who may use the product, not who did.",
+        "servers": [
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "x-fundus-permission": "operator"
+      }
+    },
+    "/api/platform/v1/tenants/{tenantId}/products/{id}": {
+      "get": {
+        "tags": ["operator"],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product slug."
+          },
+          {
+            "name": "fields[products]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProductsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getTenantProduct",
+        "summary": "Get a product of a tenant",
+        "description": "One product or enterprise extension with whether it is enabled for the tenant. For an enabled one `activeUsers` is the number of active users of the tenant who hold `<slug>.use`, never their names. The `ETag` is the one `PATCH` needs.",
+        "servers": [
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "x-fundus-permission": "operator"
+      },
+      "patch": {
+        "tags": ["operator"],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product slug."
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProductsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateTenantProduct",
+        "summary": "Enable or disable a product of a tenant",
+        "description": "`enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.",
+        "servers": [
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantProductsUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "x-fundus-permission": "operator",
+        "x-fundus-events": ["platform.product.enabled", "platform.product.disabled"]
       }
     },
     "/api/platform/v1/webhook/deliveries": {
@@ -13769,6 +14094,139 @@
           }
         }
       },
+      "TenantProducts": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "products"
+          },
+          "id": {
+            "type": "string",
+            "description": "The product slug."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/TenantProductsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TenantProductsAttributes": {
+        "type": "object",
+        "description": "A product or enterprise extension as an operator sees it for one tenant.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "status": {
+            "type": "string",
+            "enum": ["available", "incompatible", "unreachable"],
+            "description": "Whether the installation can serve the product now.",
+            "readOnly": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the product is enabled for the tenant. Changed by `PATCH`."
+          },
+          "enabledAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the product was enabled for the tenant; `null` while it is not enabled.",
+            "readOnly": true
+          },
+          "activeUsers": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many active users of the tenant hold the permission `<slug>.use`, as a number and never with names; `null` while the product is not enabled. It counts who may use the product, not who did.",
+            "readOnly": true
+          }
+        }
+      },
+      "TenantProductsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TenantProducts"
+          }
+        }
+      },
+      "TenantProductsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantProducts"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "TenantProductsUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "products"
+              },
+              "id": {
+                "type": "string",
+                "description": "The product slug."
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "`true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "Tenants": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -13813,8 +14271,8 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "suspended"],
-            "description": "Changed by operators only."
+            "enum": ["setting_up", "active", "suspended"],
+            "description": "`setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it."
           },
           "ownerEmail": {
             "type": "string",

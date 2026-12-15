@@ -1,12 +1,15 @@
 Feature: A suspended tenant serves nothing
   While an operator has suspended a tenant, its origin answers `404` to
   every request: the API, sign-in and the proxy; products get no
-  credential for it. Reactivating restores everything.
+  credential for it. Suspending ends its sessions, its tokens and its OAuth
+  authorisations, so nobody comes back to them when an operator reactivates
+  the tenant; people sign in again.
 
   Background:
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
+    And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
     And I remember the response header "ETag" as "etag"
     And the request header "If-Match" is "{etag}"
@@ -39,12 +42,19 @@ Feature: A suspended tenant serves nothing
     When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response is the OAuth error "invalid_target"
 
-  Scenario: Reactivating restores the tenant
-    Given the request header "If-Match" is "{suspendedEtag}"
+  Scenario: Reactivating restores the tenant but not its sessions and tokens
+    Given the outbox of tenant "acme" is worked off
+    And the request header "If-Match" is "{suspendedEtag}"
     And the request body is:
       """
       { "data": { "type": "tenants", "id": "{acme.id}", "attributes": { "status": "active" } } }
       """
     And "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
+    Then the response status is 401
+    When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
+    Then the response status is 401
+    Given "alice" signs in to "acme" again
+    When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
+    And the outbox of tenant "acme" holds 1 "platform.token.revoked" event by the operator "{olga.email}" with a time

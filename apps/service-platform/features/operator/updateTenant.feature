@@ -24,7 +24,7 @@ Feature: Rename, suspend or reactivate a tenant
     And the response value "/data/attributes/name" is "Acme Corporation"
     And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/changed/0" is "name"
 
-  Scenario: A suspended tenant serves nothing until it is reactivated
+  Scenario: A suspended tenant serves nothing and gets no webhook until it is reactivated, and its sessions are gone
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.tenant.updated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
@@ -35,9 +35,10 @@ Feature: Rename, suspend or reactivate a tenant
     Then the response status is 200
     And the response value "/data/attributes/status" is "suspended"
     And I remember the response header "ETag" as "suspendedEtag"
-    And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
+    And the outbox of tenant "acme" holds 1 "platform.tenant.updated" event by the operator "{olga.email}" with a time
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 404
+    And the webhook receiver receives no delivery of "platform.tenant.updated"
     Given the request header "If-Match" is "{suspendedEtag}"
     And the request body is:
       """
@@ -46,8 +47,26 @@ Feature: Rename, suspend or reactivate a tenant
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
+    And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
+    And the webhook receiver receives a delivery of "platform.tenant.updated" whose "/data/status" is "active"
+    And the outbox of tenant "acme" holds 2 "platform.tenant.updated" events by the operator "{olga.email}" with a time
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 200
+    Then the response status is 401
+
+  Scenario: A tenant that is still being set up is neither suspended nor reactivated
+    Given the setup of the tenant "acme" did not finish
+    And "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
+    And I remember the response header "ETag" as "settingUpEtag"
+    And the request header "If-Match" is "{settingUpEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "id": "{acme.id}", "attributes": { "status": "suspended" } } }
+      """
+    When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the error source pointer is "/data/attributes/status"
+    And the response matches the documented schema
 
   Scenario: Sending the current values changes nothing
     Given the request header "If-Match" is "{etag}"

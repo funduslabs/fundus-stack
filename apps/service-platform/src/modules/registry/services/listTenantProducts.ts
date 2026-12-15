@@ -1,0 +1,35 @@
+import { pageRowsInMemory, readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";
+import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import { tenantProductSortValueOf } from "../mappers/tenantProductSortValueOf.ts";
+import { tenantProductViewsOf } from "./tenantProductViewsOf.ts";
+import { withActiveUsers } from "./withActiveUsers.ts";
+
+/**
+ * Lists every product and extension of the installation by name, with
+ * whether it is enabled for the tenant and, for each enabled one, how many
+ * active users hold `<slug>.use` (operators). `filter[enabled]` keeps the
+ * enabled products (or, `false`, the others). The caller checked the tenant.
+ */
+export async function listTenantProducts(
+  context: RequestContext,
+  input: ListTenantProductsInput,
+): Promise<ListPage<TenantProductView>> {
+  const { tenantId, query, countActiveUsers } = input;
+  const views = await tenantProductViewsOf(context, { tenantId });
+  const rows = views.filter(
+    (view) =>
+      query["filter[enabled]"] === undefined || (view.enabledAt !== undefined) === query["filter[enabled]"],
+  );
+  const page = await readListPage({
+    query,
+    sortable: ["name"],
+    defaultSort: [{ field: "name", direction: "ascending" }],
+    timestampFields: [],
+    readRows: async (request) => pageRowsInMemory({ rows, request, valueOf: tenantProductSortValueOf }),
+    valueOf: tenantProductSortValueOf,
+  });
+  return { ...page, rows: await withActiveUsers({ tenantId, views: page.rows, countActiveUsers }) };
+}
