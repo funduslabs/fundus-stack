@@ -10,7 +10,7 @@ import {
   forwardedJwt,
   moduleFetch,
   type ProductCredentials,
-} from "./index.ts";
+} from "@fundusstack/platform-sdk";
 
 /** A request the stub platform received. */
 interface StubRequest {

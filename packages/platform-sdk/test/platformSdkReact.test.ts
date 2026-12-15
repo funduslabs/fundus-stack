@@ -3,7 +3,7 @@ import { keepPreviousData, QueryClient, QueryClientProvider } from "@tanstack/re
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { createPlatformClient, moduleFetch } from "../index.ts";
+import { createPlatformClient, moduleFetch } from "@fundusstack/platform-sdk";
 import {
   PlatformClientProvider,
   platformQueryKey,
@@ -19,7 +19,7 @@ import {
   useWebhookDeliveries,
   useWebhookSubscription,
   useWebhookSubscriptions,
-} from "./index.ts";
+} from "@fundusstack/platform-sdk/react";
 
 /** The platform the module runs on: the page's own origin. */
 const PLATFORM_URL = location.origin;
