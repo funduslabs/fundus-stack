@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+/** Props of {@link Card}. */
 export interface ICardProps extends ComponentProps<"div"> {
   /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */
   readonly variant?: "raised" | "outline" | "sunken";

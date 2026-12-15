@@ -45,7 +45,12 @@ function FieldMessages({ field, context }: IFieldPartsProps): JSX.Element {
   );
 }
 
-/** Label, help text and error for one form control, wired up for screen readers. */
+/**
+ * Label, help text and error for one form control, wired up for screen readers.
+ *
+ * @param props See {@link IFieldProps}.
+ * @returns The label, the control, the help text and the error.
+ */
 export function Field(props: IFieldProps): JSX.Element {
   const context = useFieldContextValue(props);
   const parts = { field: props, context };
@@ -78,7 +83,12 @@ export function Field(props: IFieldProps): JSX.Element {
   );
 }
 
-/** Groups related controls (e.g. a radio group or a set of checkboxes) under a legend. */
+/**
+ * Groups related controls (e.g. a radio group or a set of checkboxes) under a legend.
+ *
+ * @param props See {@link IFieldsetProps}.
+ * @returns The fieldset, with its legend, help text and error.
+ */
 export function Fieldset({
   legend,
   description,

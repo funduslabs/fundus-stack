@@ -7,6 +7,9 @@ import { cn } from "../services/cn.ts";
  * (`<DropdownMenuTrigger asChild>`). Pressed, only its inside shrinks and
  * darkens: the button keeps its size, so a menu placed against it while it
  * is pressed does not end up beside it once it is released.
+ *
+ * @param props See {@link IAppShellTopBarItemProps}.
+ * @returns The button.
  */
 export function AppShellTopBarItem({
   shape = "label",

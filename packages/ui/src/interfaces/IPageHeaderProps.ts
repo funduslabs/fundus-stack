@@ -1,7 +1,10 @@
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
+/** Props of {@link PageHeader}. */
 export interface IPageHeaderProps extends Omit<ComponentProps<"div">, "title"> {
+  /** The heading of the page. */
   readonly title: ReactNode;
+  /** Text below the heading. */
   readonly description?: ReactNode;
   /** Primary actions on the right. */
   readonly actions?: ReactNode;

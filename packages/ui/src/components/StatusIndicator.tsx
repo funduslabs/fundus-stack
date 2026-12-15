@@ -7,6 +7,9 @@ import { cn } from "../services/cn.ts";
  * A status LED with a label. The label carries the meaning; colour and pulse
  * only reinforce it, so always pass text (visually hidden with `sr-only` if
  * the LED stands alone).
+ *
+ * @param props See {@link IStatusIndicatorProps}.
+ * @returns The LED and the label.
  */
 export function StatusIndicator({
   tone = "neutral",

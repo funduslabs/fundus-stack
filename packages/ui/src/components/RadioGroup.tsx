@@ -5,7 +5,12 @@ import type { IRadioGroupProps } from "../interfaces/IRadioGroupProps.ts";
 import { cn } from "../services/cn.ts";
 import { TOGGLE_KEY_CLASSES } from "../constants/TOGGLE_KEY_CLASSES.ts";
 
-/** A set of mutually exclusive options. Wrap in a `Fieldset` for a visible group label. */
+/**
+ * A set of mutually exclusive options. Wrap in a `Fieldset` for a visible group label.
+ *
+ * @param props See {@link IRadioGroupProps}; vertical by default.
+ * @returns The group.
+ */
 export function RadioGroup({ className, orientation = "vertical", ...props }: IRadioGroupProps): JSX.Element {
   return (
     <RadioGroupPrimitive.Root
@@ -17,6 +22,12 @@ export function RadioGroup({ className, orientation = "vertical", ...props }: IR
   );
 }
 
+/**
+ * One option of a `RadioGroup`: a radio button with a label and, optionally, a description.
+ *
+ * @param props See {@link IRadioGroupItemProps}.
+ * @returns The radio button and its texts.
+ */
 export function RadioGroupItem({
   label,
   description,

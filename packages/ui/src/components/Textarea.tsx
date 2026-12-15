@@ -3,7 +3,12 @@ import { useFieldControl } from "../hooks/useFieldControl.ts";
 import type { ITextareaProps } from "../interfaces/ITextareaProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** Multi-line text input. */
+/**
+ * Multi-line text input.
+ *
+ * @param props See {@link ITextareaProps}; inside a `Field`, id, description and state come from the field.
+ * @returns The text area.
+ */
 export function Textarea({
   shouldAutoResize = false,
   className,

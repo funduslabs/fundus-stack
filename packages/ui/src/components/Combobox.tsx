@@ -97,7 +97,12 @@ function ComboboxTrigger(props: IComboboxTriggerProps): JSX.Element {
   );
 }
 
-/** A select with search, for long lists (users, groups, resources). */
+/**
+ * A select with search, for long lists (users, groups, resources).
+ *
+ * @param props See {@link IComboboxProps}.
+ * @returns The button and, while open, the searchable list in a popover.
+ */
 export function Combobox(props: IComboboxProps): JSX.Element {
   const { value, onValueChange, isClearable = false } = props;
   const [isOpen, setIsOpen] = useState(false);

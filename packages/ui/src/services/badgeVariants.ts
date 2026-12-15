@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of a `Badge`: a notched outline tag, coloured by `tone` unless it has a dot. */
 export const badgeVariants: (
   props?: {
     tone?: "success" | "neutral" | "data" | "accent" | "warning" | "danger" | "info" | null | undefined;

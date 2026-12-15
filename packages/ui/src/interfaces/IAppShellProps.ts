@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 
+/** Props of {@link AppShell}. */
 export interface IAppShellProps extends ComponentProps<"div"> {
   /**
    * Usually a `Sidebar`. Static on wide screens, a drawer on small ones.
@@ -13,5 +14,6 @@ export interface IAppShellProps extends ComponentProps<"div"> {
   readonly navigationTitle?: ReactNode;
   /** Controls the mobile drawer; uncontrolled when omitted. */
   readonly isMobileNavOpen?: boolean;
+  /** Called when the mobile drawer opens or closes. */
   readonly onMobileNavOpenChange?: (isOpen: boolean) => void;
 }

@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of an `Avatar` by its `size` and `shape`. */
 export const avatarVariants: (
   props?: {
     size?: "lg" | "xs" | "sm" | "md" | "xl" | null | undefined;

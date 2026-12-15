@@ -6,6 +6,9 @@ import { cn } from "../services/cn.ts";
 /**
  * A recessed display for a live number: requests per second, open sessions,
  * a countdown. Uses tabular monospace figures so values do not jump.
+ *
+ * @param props See {@link IReadoutProps}.
+ * @returns The label and the display with the value, the unit and the indicator.
  */
 export function Readout({
   label,

@@ -5,7 +5,12 @@ import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
 import { Spinner } from "./Spinner.tsx";
 
-/** A square button showing only an icon. Defaults to the `ghost` variant. */
+/**
+ * A square button showing only an icon. Defaults to the `ghost` variant.
+ *
+ * @param props See {@link IIconButtonProps}.
+ * @returns The button, with its label as the accessible name.
+ */
 export function IconButton({
   label,
   icon,

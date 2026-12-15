@@ -6,12 +6,22 @@ import type { IPageProps } from "../interfaces/IPageProps.ts";
 import type { IPageSectionProps } from "../interfaces/IPageSectionProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** The padded content of a page inside `AppShellBody`, as wide as the window. */
+/**
+ * The padded content of a page inside `AppShellBody`, as wide as the window.
+ *
+ * @param props See {@link IPageProps}.
+ * @returns The page.
+ */
 export function Page({ width: _width, className, ...props }: IPageProps): JSX.Element {
   return <div data-slot="page" className={cn("w-full px-5 py-8 md:px-10 md:py-10", className)} {...props} />;
 }
 
-/** The title block of a page. Renders the page's `<h1>`. */
+/**
+ * The title block of a page. Renders the page's `<h1>`.
+ *
+ * @param props See {@link IPageHeaderProps}.
+ * @returns The header, with the back link, the breadcrumb, the title, the description and the actions.
+ */
 export function PageHeader({
   title,
   description,
@@ -47,7 +57,12 @@ export function PageHeader({
   );
 }
 
-/** A titled section of a page, separated from the previous one by a line. */
+/**
+ * A titled section of a page, separated from the previous one by a line.
+ *
+ * @param props See {@link IPageSectionProps}.
+ * @returns The section, with its heading and content.
+ */
 export function PageSection({
   title,
   description,

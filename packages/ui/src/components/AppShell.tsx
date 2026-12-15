@@ -91,6 +91,9 @@ function AppShellMain({ hasSidebar, children }: IAppShellMainProps): JSX.Element
  * The frame of a product: navigation on the canvas, content on a panel
  * that fills the rest of the window, edge to edge, and optionally a
  * `topBar` across both. Compose the content with `AppShellHeader` and `AppShellBody`.
+ *
+ * @param props See {@link IAppShellProps}.
+ * @returns The frame, with the sidebar, the drawer for small screens and the content panel.
  */
 export function AppShell({
   sidebar,
@@ -131,7 +134,13 @@ export function AppShell({
   );
 }
 
-/** The top bar of the content panel: title or breadcrumb on the left, actions on the right. */
+/**
+ * The top bar of the content panel: title or breadcrumb on the left, actions on the right. On small screens
+ * it starts with the button that opens the drawer, unless a top bar has it.
+ *
+ * @param props The props of a `<header>`, passed on.
+ * @returns The header.
+ */
 export function AppShellHeader({ className, children, ...props }: ComponentProps<"header">): JSX.Element {
   const shell = useContext(AppShellContext);
   return (
@@ -150,6 +159,9 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
  * The bar across the whole window, the `topBar` of an `AppShell`: what
  * belongs to the app rather than to a page, with `center` centred in the
  * window whatever the sides hold. Flat: the canvas and a hairline below.
+ *
+ * @param props See {@link IAppShellTopBarProps}.
+ * @returns The bar.
  */
 export function AppShellTopBar({
   start,
@@ -180,7 +192,12 @@ export function AppShellTopBar({
   );
 }
 
-/** The scrolling area of the content panel. */
+/**
+ * The scrolling area of the content panel.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The scrolling area.
+ */
 export function AppShellBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="app-shell-body" className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />

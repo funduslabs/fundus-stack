@@ -5,7 +5,12 @@ import type { ISliderProps } from "../interfaces/ISliderProps.ts";
 import { SLIDER_THUMB_CLASSES } from "../constants/SLIDER_THUMB_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 
-/** Pick a number (one thumb) or a range (two thumbs) on a track. */
+/**
+ * Pick a number (one thumb) or a range (two thumbs) on a track.
+ *
+ * @param props See {@link ISliderProps}.
+ * @returns The track with its thumbs.
+ */
 export function Slider({
   thumbLabels,
   className,

@@ -1,5 +1,6 @@
 import type { IIconButtonProps } from "./IIconButtonProps.ts";
 
+/** Props of {@link CopyButton}. */
 export interface ICopyButtonProps extends Omit<IIconButtonProps, "icon" | "label" | "onClick" | "onCopy"> {
   /** Text written to the clipboard. */
   readonly value: string;

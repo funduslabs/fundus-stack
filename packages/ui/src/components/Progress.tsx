@@ -4,7 +4,12 @@ import { PROGRESS_TONES } from "../constants/PROGRESS_TONES.ts";
 import type { IProgressProps } from "../interfaces/IProgressProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A determinate progress bar. Pass `value={null}` for indeterminate. Needs an accessible name. */
+/**
+ * A determinate progress bar. Pass `value={null}` for indeterminate. Needs an accessible name.
+ *
+ * @param props See {@link IProgressProps}.
+ * @returns The bar.
+ */
 export function Progress({
   value,
   max = 100,

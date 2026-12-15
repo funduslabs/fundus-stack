@@ -4,6 +4,12 @@ import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { ILabelProps } from "../interfaces/ILabelProps.ts";
 import { cn } from "../services/cn.ts";
 
+/**
+ * The label of a form control, dimmed while the control is disabled.
+ *
+ * @param props See {@link ILabelProps}.
+ * @returns The label, with a required marker when `required`.
+ */
 export function Label({ required = false, className, children, ...props }: ILabelProps): JSX.Element {
   const t = useUiTranslation();
   return (

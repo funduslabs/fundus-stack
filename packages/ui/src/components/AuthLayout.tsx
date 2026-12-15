@@ -2,7 +2,12 @@ import type { JSX } from "react";
 import type { IAuthLayoutProps } from "../interfaces/IAuthLayoutProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** Full-page layout for sign-in, sign-up, password reset and similar flows. */
+/**
+ * Full-page layout for sign-in, sign-up, password reset and similar flows.
+ *
+ * @param props See {@link IAuthLayoutProps}.
+ * @returns The page, with the logo, the card and the footer.
+ */
 export function AuthLayout({
   title,
   description,

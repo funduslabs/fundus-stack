@@ -5,12 +5,22 @@ import type { IAlertDialogActionProps } from "../interfaces/IAlertDialogActionPr
 import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
 
-/** The `Root` part of Radix, as `AlertDialog`. */
+/**
+ * Holds the state of a confirmation dialog; renders the Radix `AlertDialog.Root`.
+ *
+ * @param props The props of the Radix `AlertDialog.Root`, passed on.
+ * @returns The root of the dialog.
+ */
 export function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Root>): JSX.Element {
   return <AlertDialogPrimitive.Root {...props} />;
 }
 
-/** The `Trigger` part of Radix, as `AlertDialogTrigger`. */
+/**
+ * Opens the confirmation dialog when clicked; renders the Radix `AlertDialog.Trigger`.
+ *
+ * @param props The props of the Radix `AlertDialog.Trigger`, passed on.
+ * @returns The trigger.
+ */
 export function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogPrimitive.Trigger>): JSX.Element {
   return <AlertDialogPrimitive.Trigger {...props} />;
 }
@@ -18,6 +28,9 @@ export function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogPrimi
 /**
  * A confirmation that interrupts the user, e.g. before deleting something.
  * Cannot be dismissed by clicking outside; the user must choose.
+ *
+ * @param props The props of the Radix `AlertDialog.Content`, passed on.
+ * @returns The panel and the backdrop, in a portal.
  */
 export function AlertDialogContent({
   className,
@@ -40,10 +53,22 @@ export function AlertDialogContent({
   );
 }
 
+/**
+ * The top of a confirmation dialog, for its title and description.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The header.
+ */
 export function AlertDialogHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return <div className={cn("flex flex-col gap-1.5 px-6 pt-6 pb-2", className)} {...props} />;
 }
 
+/**
+ * The question the confirmation dialog asks, e.g. "Delete this user?"; its accessible name.
+ *
+ * @param props The props of the Radix `AlertDialog.Title`, passed on.
+ * @returns The title.
+ */
 export function AlertDialogTitle({
   className,
   ...props
@@ -56,6 +81,12 @@ export function AlertDialogTitle({
   );
 }
 
+/**
+ * What happens if the user confirms; the dialog's accessible description.
+ *
+ * @param props The props of the Radix `AlertDialog.Description`, passed on.
+ * @returns The description.
+ */
 export function AlertDialogDescription({
   className,
   ...props
@@ -63,6 +94,13 @@ export function AlertDialogDescription({
   return <AlertDialogPrimitive.Description className={cn("text-base text-fg-muted", className)} {...props} />;
 }
 
+/**
+ * The bottom of a confirmation dialog, for its buttons: stacked on small screens, in a row on the right
+ * otherwise.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The footer.
+ */
 export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
@@ -72,6 +110,12 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">
   );
 }
 
+/**
+ * The button that confirms and closes the dialog.
+ *
+ * @param props See {@link IAlertDialogActionProps}.
+ * @returns The button.
+ */
 export function AlertDialogAction({
   variant = "primary",
   className,
@@ -80,6 +124,12 @@ export function AlertDialogAction({
   return <AlertDialogPrimitive.Action className={cn(buttonVariants({ variant }), className)} {...props} />;
 }
 
+/**
+ * The button that closes the dialog without doing anything; it has the focus when the dialog opens.
+ *
+ * @param props The props of the Radix `AlertDialog.Cancel`, passed on.
+ * @returns The button.
+ */
 export function AlertDialogCancel({
   className,
   ...props

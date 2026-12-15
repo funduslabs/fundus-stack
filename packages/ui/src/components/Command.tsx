@@ -10,7 +10,12 @@ import type { ICommandDialogProps } from "../interfaces/ICommandDialogProps.ts";
 import type { ICommandSeparatorProps } from "../interfaces/ICommandSeparatorProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** A searchable list of actions: the base of command palettes and comboboxes. */
+/**
+ * A searchable list of actions: the base of command palettes and comboboxes.
+ *
+ * @param props The props of the cmdk `Command`, passed on.
+ * @returns The list with its search.
+ */
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>): JSX.Element {
   return (
     <CommandPrimitive
@@ -21,6 +26,12 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
   );
 }
 
+/**
+ * The search field of a `Command`, with a search icon and a rule below.
+ *
+ * @param props The props of the cmdk `Command.Input`, passed on.
+ * @returns The field.
+ */
 export function CommandInput({
   className,
   ...props
@@ -39,6 +50,12 @@ export function CommandInput({
   );
 }
 
+/**
+ * The scrolling list of the groups and items of a `Command`.
+ *
+ * @param props The props of the cmdk `Command.List`, passed on.
+ * @returns The list.
+ */
 export function CommandList({
   className,
   ...props
@@ -51,6 +68,12 @@ export function CommandList({
   );
 }
 
+/**
+ * Shown in a `Command` when nothing matches the search.
+ *
+ * @param props The props of the cmdk `Command.Empty`, passed on.
+ * @returns The message.
+ */
 export function CommandEmpty({
   className,
   ...props
@@ -63,6 +86,12 @@ export function CommandEmpty({
   );
 }
 
+/**
+ * Items of a `Command` under one heading.
+ *
+ * @param props The props of the cmdk `Command.Group`, passed on.
+ * @returns The group.
+ */
 export function CommandGroup({
   className,
   ...props
@@ -79,6 +108,12 @@ export function CommandGroup({
   );
 }
 
+/**
+ * One action in a `Command`; the search matches its text.
+ *
+ * @param props The props of the cmdk `Command.Item`, passed on.
+ * @returns The item.
+ */
 export function CommandItem({
   className,
   ...props
@@ -99,6 +134,9 @@ export function CommandItem({
 /**
  * Visual divider between groups. Purely decorative: cmdk's own separator has
  * `role="separator"`, which is not allowed inside a listbox.
+ *
+ * @param props See {@link ICommandSeparatorProps}.
+ * @returns The divider, or nothing while the user searches.
  */
 export function CommandSeparator({
   alwaysRender = false,
@@ -117,11 +155,22 @@ export function CommandSeparator({
   );
 }
 
+/**
+ * The keyboard shortcut of an item, on the right. Display only; bind the key yourself.
+ *
+ * @param props The props of a `<span>`, passed on.
+ * @returns The shortcut.
+ */
 export function CommandShortcut({ className, ...props }: ComponentProps<"span">): JSX.Element {
   return <span className={cn(MENU_SHORTCUT_CLASSES, className)} {...props} />;
 }
 
-/** A command palette in a dialog, usually opened with ⌘K. */
+/**
+ * A command palette in a dialog, usually opened with ⌘K.
+ *
+ * @param props See {@link ICommandDialogProps}.
+ * @returns The dialog with a `Command` inside.
+ */
 export function CommandDialog({
   title,
   footer,

@@ -95,6 +95,9 @@ function CommandMenuFooter({ isLoading, isEmpty }: ICommandMenuFooterProps): JSX
  * (`useCommandMenuShortcut`): a search over grouped items that go to a
  * page, open an object or run an action. Arrow keys, Home and End move,
  * Enter selects, Escape closes. Flat like every panel: a hairline, no shadow.
+ *
+ * @param props See {@link ICommandMenuProps}.
+ * @returns The palette in a dialog.
  */
 export function CommandMenu(props: ICommandMenuProps): JSX.Element {
   const { open, onOpenChange, isLoading = false } = props;

@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 
+/** Props of {@link FlipText}. */
 export interface IFlipTextProps extends Omit<ComponentProps<"span">, "children"> {
   /** What is shown, e.g. the selected product's name. When it changes, the box turns. */
   readonly value: string;

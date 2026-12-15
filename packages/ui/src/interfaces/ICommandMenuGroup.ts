@@ -4,7 +4,9 @@ import type { ICommandMenuItem } from "./ICommandMenuItem.ts";
 export interface ICommandMenuGroup {
   /** Unique within the menu. */
   readonly id: string;
+  /** The heading shown above the items. */
   readonly heading: string;
+  /** The items of the group, in this order. */
   readonly items: readonly ICommandMenuItem[];
   /**
    * Whether the menu filters the items by the search (default). `false`

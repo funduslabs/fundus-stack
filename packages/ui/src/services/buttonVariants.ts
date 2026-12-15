@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of a `Button` by its `variant` and `size`, and whether it shows only an icon. */
 export const buttonVariants: (
   props?: {
     variant?: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | null | undefined;

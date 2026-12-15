@@ -2,7 +2,12 @@ import type { JSX } from "react";
 import type { IDescriptionListProps } from "../interfaces/IDescriptionListProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** Key–value pairs, e.g. the properties of a resource in a detail view. */
+/**
+ * Key–value pairs, e.g. the properties of a resource in a detail view.
+ *
+ * @param props See {@link IDescriptionListProps}.
+ * @returns The list.
+ */
 export function DescriptionList({
   items,
   orientation = "horizontal",

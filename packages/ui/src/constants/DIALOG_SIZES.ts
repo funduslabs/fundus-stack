@@ -1,3 +1,4 @@
+/** The maximum width of a `DialogContent` by its `size`. */
 export const DIALOG_SIZES = {
   sm: "max-w-sm",
   md: "max-w-lg",

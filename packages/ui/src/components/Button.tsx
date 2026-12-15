@@ -9,6 +9,9 @@ import { Spinner } from "./Spinner.tsx";
  * The basic action. `primary` for the one main action of a view, `secondary`
  * for everything else, `ghost` for toolbars, `danger` for destructive actions and `danger-ghost`
  * for quiet destructive actions, e.g. in a table row.
+ *
+ * @param props See {@link IButtonProps}.
+ * @returns The button, or the child element with its styles.
  */
 export function Button({
   variant,

@@ -1,3 +1,4 @@
+/** The colour of the LED of a `StatusIndicator` by its `tone`, as CSS variables. */
 export const STATUS_INDICATOR_LEDS = {
   neutral: "[--led:var(--fui-fg-subtle)] [--led-glow:transparent]",
   data: "[--led:var(--fui-data)]",

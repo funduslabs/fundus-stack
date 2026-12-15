@@ -8,17 +8,32 @@ import type { IDialogContentProps } from "../interfaces/IDialogContentProps.ts";
 import { cn } from "../services/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
-/** The `Root` part of Radix, as `Dialog`. */
+/**
+ * Holds the open state of a dialog; renders the Radix `Dialog.Root`.
+ *
+ * @param props The props of the Radix `Dialog.Root`, passed on.
+ * @returns The root of the dialog.
+ */
 export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.Element {
   return <DialogPrimitive.Root {...props} />;
 }
 
-/** The `Trigger` part of Radix, as `DialogTrigger`. */
+/**
+ * Opens the dialog when clicked; renders the Radix `Dialog.Trigger`.
+ *
+ * @param props The props of the Radix `Dialog.Trigger`, passed on.
+ * @returns The trigger.
+ */
 export function DialogTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element {
   return <DialogPrimitive.Trigger {...props} />;
 }
 
-/** The `Close` part of Radix, as `DialogClose`. */
+/**
+ * Closes the dialog when clicked, e.g. as the child of a "Cancel" button; renders the Radix `Dialog.Close`.
+ *
+ * @param props The props of the Radix `Dialog.Close`, passed on.
+ * @returns The close control.
+ */
 export function DialogClose(props: ComponentProps<typeof DialogPrimitive.Close>): JSX.Element {
   return <DialogPrimitive.Close {...props} />;
 }
@@ -26,6 +41,9 @@ export function DialogClose(props: ComponentProps<typeof DialogPrimitive.Close>)
 /**
  * A modal window. Always include a `DialogTitle`; add a `DialogDescription`
  * or pass `aria-describedby={undefined}`.
+ *
+ * @param props See {@link IDialogContentProps}.
+ * @returns The window and the backdrop, in a portal.
  */
 export function DialogContent({
   size = "md",
@@ -66,6 +84,12 @@ export function DialogContent({
   );
 }
 
+/**
+ * The top of a dialog, for its title and description; leaves room for the close button.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The header.
+ */
 export function DialogHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
@@ -76,6 +100,12 @@ export function DialogHeader({ className, ...props }: ComponentProps<"div">): JS
   );
 }
 
+/**
+ * The heading of a dialog; its accessible name.
+ *
+ * @param props The props of the Radix `Dialog.Title`, passed on.
+ * @returns The title.
+ */
 export function DialogTitle({
   className,
   ...props
@@ -89,6 +119,12 @@ export function DialogTitle({
   );
 }
 
+/**
+ * Text below the title of a dialog; its accessible description.
+ *
+ * @param props The props of the Radix `Dialog.Description`, passed on.
+ * @returns The description.
+ */
 export function DialogDescription({
   className,
   ...props
@@ -102,7 +138,12 @@ export function DialogDescription({
   );
 }
 
-/** Scrollable main area of a dialog. */
+/**
+ * Scrollable main area of a dialog.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The body.
+ */
 export function DialogBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
@@ -113,6 +154,12 @@ export function DialogBody({ className, ...props }: ComponentProps<"div">): JSX.
   );
 }
 
+/**
+ * The bottom strip of a dialog, for its buttons: stacked on small screens, in a row on the right otherwise.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The footer.
+ */
 export function DialogFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div

@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of a `Heading` by its visual `size`. */
 export const headingVariants: (
   props?: {
     size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | null | undefined;

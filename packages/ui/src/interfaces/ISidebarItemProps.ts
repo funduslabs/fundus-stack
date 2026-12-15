@@ -1,6 +1,8 @@
 import { type ComponentProps, type ReactNode } from "react";
 
+/** Props of {@link SidebarItem}. */
 export interface ISidebarItemProps extends ComponentProps<"a"> {
+  /** Icon before the label. */
   readonly icon?: ReactNode;
   /** Marks the current page (`aria-current="page"`). */
   readonly isActive?: boolean;

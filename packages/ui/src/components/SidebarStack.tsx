@@ -10,6 +10,9 @@ import { cn } from "../services/cn.ts";
  * grows, the new content slides in from the right over the old one, which
  * moves a little to the left; when it shrinks, the other way round. Reduced
  * motion swaps the content at once.
+ *
+ * @param props See {@link ISidebarStackProps}.
+ * @returns The current level, and the leaving one while it slides out.
  */
 export function SidebarStack({ level, children }: ISidebarStackProps): JSX.Element {
   const [leaving, clearLeaving] = useSidebarStackLeaving(level, children);

@@ -6,14 +6,24 @@ import type { IToggleProps } from "../interfaces/IToggleProps.ts";
 import { cn } from "../services/cn.ts";
 import { toggleVariants } from "../services/toggleVariants.ts";
 
-/** A button that stays pressed, e.g. "Show archived". Icon-only toggles need an `aria-label`. */
+/**
+ * A button that stays pressed, e.g. "Show archived". Icon-only toggles need an `aria-label`.
+ *
+ * @param props See {@link IToggleProps}.
+ * @returns The button.
+ */
 export function Toggle({ size, className, ...props }: IToggleProps): JSX.Element {
   return (
     <TogglePrimitive.Root data-slot="toggle" className={cn(toggleVariants({ size }), className)} {...props} />
   );
 }
 
-/** Related toggles; `type="single"` or `type="multiple"`. */
+/**
+ * Related toggles; `type="single"` or `type="multiple"`.
+ *
+ * @param props See {@link IToggleGroupProps}.
+ * @returns The group.
+ */
 export function ToggleGroup({ className, ...props }: IToggleGroupProps): JSX.Element {
   return (
     <ToggleGroupPrimitive.Root
@@ -24,6 +34,12 @@ export function ToggleGroup({ className, ...props }: IToggleGroupProps): JSX.Ele
   );
 }
 
+/**
+ * One toggle of a `ToggleGroup`.
+ *
+ * @param props See {@link IToggleGroupItemProps}.
+ * @returns The button.
+ */
 export function ToggleGroupItem({ size, className, ...props }: IToggleGroupItemProps): JSX.Element {
   return (
     <ToggleGroupPrimitive.Item

@@ -41,7 +41,12 @@ function SidebarGroupTrigger({ labelId, label, actions }: ISidebarGroupLabelProp
   );
 }
 
-/** A titled group of `SidebarItem`s, which may collapse. */
+/**
+ * A titled group of `SidebarItem`s, which may collapse.
+ *
+ * @param props See {@link ISidebarGroupProps}.
+ * @returns The group, with its label row and the list of items.
+ */
 export function SidebarGroup({
   label,
   isCollapsible = false,

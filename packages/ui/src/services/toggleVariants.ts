@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type { ClassProp } from "class-variance-authority/types";
 
+/** Returns the classes of a `Toggle` or `ToggleGroupItem` by its `size`, pressed in while it is on. */
 export const toggleVariants: (
   props?: {
     size?: "sm" | "md" | null | undefined;

@@ -3,7 +3,12 @@ import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { ISidebarContentProps } from "../interfaces/ISidebarContentProps.ts";
 import { cn } from "../services/cn.ts";
 
-/** Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face; its text cannot be selected. */
+/**
+ * Navigation column of an `AppShell`: header, scrolling content, footer. Set in the display face; its text cannot be selected.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The column.
+ */
 export function Sidebar({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div
@@ -17,14 +22,24 @@ export function Sidebar({ className, ...props }: ComponentProps<"div">): JSX.Ele
   );
 }
 
-/** Top of the sidebar, e.g. the product or workspace switcher. */
+/**
+ * Top of the sidebar, e.g. the product or workspace switcher.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The header.
+ */
 export function SidebarHeader({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="sidebar-header" className={cn("flex items-center gap-1 px-3", className)} {...props} />
   );
 }
 
-/** The scrolling navigation of the sidebar, a `nav` landmark. */
+/**
+ * The scrolling navigation of the sidebar, a `nav` landmark.
+ *
+ * @param props See {@link ISidebarContentProps}.
+ * @returns The landmark.
+ */
 export function SidebarContent({
   "aria-label": ariaLabel,
   className,
@@ -41,7 +56,12 @@ export function SidebarContent({
   );
 }
 
-/** Bottom of the sidebar, e.g. the user menu or help links. */
+/**
+ * Bottom of the sidebar, e.g. the user menu or help links.
+ *
+ * @param props The props of a `<div>`, passed on.
+ * @returns The footer.
+ */
 export function SidebarFooter({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
     <div data-slot="sidebar-footer" className={cn("flex flex-col gap-0.5 px-3", className)} {...props} />

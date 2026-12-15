@@ -3,7 +3,12 @@ import { Accordion as AccordionPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { cn } from "../services/cn.ts";
 
-/** Collapsible sections. `type="single"` (one open) or `type="multiple"`. */
+/**
+ * Collapsible sections. `type="single"` (one open) or `type="multiple"`.
+ *
+ * @param props The props of the Radix `Accordion.Root`, passed on.
+ * @returns The list of sections.
+ */
 export function Accordion({
   className,
   ...props
@@ -17,6 +22,12 @@ export function Accordion({
   );
 }
 
+/**
+ * One section of an `Accordion`: its trigger and its content, with a rule below.
+ *
+ * @param props The props of the Radix `Accordion.Item`, passed on.
+ * @returns The section.
+ */
 export function AccordionItem({
   className,
   ...props
@@ -30,6 +41,12 @@ export function AccordionItem({
   );
 }
 
+/**
+ * The heading of a section that opens and closes it, with a chevron that turns.
+ *
+ * @param props The props of the Radix `Accordion.Trigger`, passed on.
+ * @returns The trigger, in a heading.
+ */
 export function AccordionTrigger({
   className,
   children,
@@ -56,6 +73,12 @@ export function AccordionTrigger({
   );
 }
 
+/**
+ * The content of a section, which slides open and shut.
+ *
+ * @param props The props of the Radix `Accordion.Content`; `className` styles the inner box.
+ * @returns The content.
+ */
 export function AccordionContent({
   className,
   children,

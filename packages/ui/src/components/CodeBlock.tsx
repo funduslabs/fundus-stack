@@ -3,7 +3,12 @@ import type { ICodeBlockProps } from "../interfaces/ICodeBlockProps.ts";
 import { cn } from "../services/cn.ts";
 import { CopyButton } from "./CopyButton.tsx";
 
-/** Preformatted code or configuration, without syntax highlighting. */
+/**
+ * Preformatted code or configuration, without syntax highlighting.
+ *
+ * @param props See {@link ICodeBlockProps}.
+ * @returns The block, with a copy button unless `isCopyable` is `false`.
+ */
 export function CodeBlock({
   code,
   isCopyable = true,

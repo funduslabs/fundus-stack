@@ -3,8 +3,11 @@ import type { IFieldControlProps } from "../interfaces/IFieldControlProps.ts";
 import { FieldContext } from "../providers/FieldContext.ts";
 
 /**
- * Lets a form control pick up id, description, error and state from the
- * surrounding `Field`. Explicit props always win.
+ * Lets a form control pick up id, description, error and state from the surrounding `Field`. Explicit props
+ * always win.
+ *
+ * @param props The control's own props, which win over those of the field.
+ * @returns The props to set on the control, and the id of the field's label when there is a field.
  */
 export function useFieldControl(props: IFieldControlProps): IFieldControlProps & { labelId?: string } {
   const field = useContext(FieldContext);

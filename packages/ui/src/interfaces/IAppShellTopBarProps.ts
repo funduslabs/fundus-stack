@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 
+/** Props of {@link AppShellTopBar}. */
 export interface IAppShellTopBarProps extends Omit<ComponentProps<"header">, "children"> {
   /** On the left, after the drawer's button on small screens: e.g. the product or a breadcrumb. */
   readonly start?: ReactNode;

@@ -38,7 +38,12 @@ function BadgeDot({ tone, isAnimated }: IBadgeDotProps): JSX.Element {
   );
 }
 
-/** A compact label for status, counts or categories. */
+/**
+ * A compact label for status, counts or categories.
+ *
+ * @param props See {@link IBadgeProps}.
+ * @returns The badge.
+ */
 export function Badge({
   tone,
   hasDot = false,

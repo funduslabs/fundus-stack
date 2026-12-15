@@ -6,6 +6,9 @@ import { cn } from "../services/cn.ts";
 /**
  * Pick one of a few options, shown as physical keys in a tray, e.g. a view
  * switch (List / Board). Needs an `aria-label` or `aria-labelledby`.
+ *
+ * @param props See {@link ISegmentedControlProps}.
+ * @returns The tray of keys.
  */
 export function SegmentedControl({ size = "md", className, ...props }: ISegmentedControlProps): JSX.Element {
   return (
@@ -23,6 +26,12 @@ export function SegmentedControl({ size = "md", className, ...props }: ISegmente
   );
 }
 
+/**
+ * One option of a `SegmentedControl`, a key that stays pressed while it is chosen.
+ *
+ * @param props The props of the Radix `RadioGroup.Item`, passed on.
+ * @returns The key.
+ */
 export function SegmentedControlItem({
   className,
   ...props

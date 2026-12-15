@@ -12,6 +12,9 @@ import { cn } from "../services/cn.ts";
  * below, or down from above for an earlier item of a list (`order`). For a short label that names what is selected, such as a product
  * switcher's. Reduced motion swaps the content at once; assistive
  * technology reads only the current side.
+ *
+ * @param props See {@link IFlipTextProps}.
+ * @returns The box, turning while the value changes.
  */
 export function FlipText({
   value,

@@ -96,7 +96,12 @@ function PaginationStep({ direction, page, pageCount, onPageChange }: IPaginatio
   );
 }
 
-/** Page navigation for long lists. Controlled: the product loads the data. */
+/**
+ * Page navigation for long lists. Controlled: the product loads the data.
+ *
+ * @param props See {@link IPaginationProps}.
+ * @returns The navigation, with the previous and next buttons and the pages between.
+ */
 export function Pagination({
   page,
   pageCount,
