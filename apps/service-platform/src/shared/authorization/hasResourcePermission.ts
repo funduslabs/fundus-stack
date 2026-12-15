@@ -1,4 +1,4 @@
-import { checkPermission } from "@funduslabs/authz";
+import { checkPermission } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { ResourcePermissionInput } from "./interfaces/ResourcePermissionInput.ts";

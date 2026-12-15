@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/api-client",
+  "name": "@fundusstack/api-client",
   "version": "0.1.1",
   "description": "JSON:API client core of the Fundus SDKs: error answers as FundusError, reading resources and pages, filters, page iteration and the module transport.",
   "license": "Apache-2.0",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,10 +33,10 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/core": "workspace:^"
+    "@fundusstack/core": "workspace:^"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

@@ -6,7 +6,7 @@ import {
   SidebarItem,
   SidebarStack,
   useInAppShellDrawer,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { type ReactElement, useState } from "react";

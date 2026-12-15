@@ -26,7 +26,7 @@ instances without high availability; production installations use the
 | `valkey`   | Valkey: realtime fan-out between the replicas                                              | `redis://valkey:6379` inside     |
 | `mailpit`  | Mailpit: sign-in codes and invitations                                                     | `http://localhost:8025`          |
 
-Image versions are pinned like the test containers of `@funduslabs/testing`.
+Image versions are pinned like the test containers of `@fundusstack/testing`.
 
 ## Start
 

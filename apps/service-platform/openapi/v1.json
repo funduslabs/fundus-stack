@@ -10870,7 +10870,7 @@
           },
           "code": {
             "type": "string",
-            "description": "FundusError code from @funduslabs/core.",
+            "description": "FundusError code from @fundusstack/core.",
             "examples": ["not_found"]
           },
           "title": {
@@ -12158,7 +12158,7 @@
           },
           "icon": {
             "type": "string",
-            "description": "A name of the `@funduslabs/ui` icon set."
+            "description": "A name of the `@fundusstack/ui` icon set."
           },
           "keywords": {
             "$ref": "#/components/schemas/LocalizedText",
@@ -12286,7 +12286,7 @@
           },
           "icon": {
             "type": "string",
-            "description": "A name of the `@funduslabs/ui` icon set."
+            "description": "A name of the `@fundusstack/ui` icon set."
           },
           "children": {
             "type": "array",

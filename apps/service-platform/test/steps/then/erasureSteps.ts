@@ -4,7 +4,7 @@
  * purge of expired ones keeps.
  */
 import { Then, When } from "@cucumber/cucumber";
-import { interpolate, useDatabase, waitUntil } from "@funduslabs/testing";
+import { interpolate, useDatabase, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, equal } from "node:assert/strict";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /**
  * Awaits a request of the `openapi-fetch` client and turns an answer that

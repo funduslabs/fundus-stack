@@ -1,5 +1,5 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import type { components } from "@funduslabs/platform-sdk";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import type { components } from "@fundusstack/platform-sdk";
 import type { OrganizationProduct } from "./interfaces.ts";
 
 type ProductsListDocument = components["schemas"]["ProductsListDocument"];

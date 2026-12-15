@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import type { KeyRing } from "@funduslabs/secrets";
+import { FundusError } from "@fundusstack/core";
+import type { KeyRing } from "@fundusstack/secrets";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
 import type { SignInStep } from "../interfaces/SignInStep.ts";

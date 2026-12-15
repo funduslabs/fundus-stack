@@ -36,9 +36,10 @@ install the Helm chart
 
 ## Packages
 
-Every package has a README that lists its exports. Until the packages move
-to npm under `@fundusstack`, they are published as `@funduslabs/*` on
-GitHub Packages.
+Every package has a README that lists its exports. The packages are published
+to npm under the scope `@fundusstack` (`https://registry.npmjs.org/`) with
+restricted access: to install them, be a member of the npm organisation
+`fundusstack` and run `npm login`, or give CI a read token for the scope.
 
 | Package                                                         | What it gives every product                                                              |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |

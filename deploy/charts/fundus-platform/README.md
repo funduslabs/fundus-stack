@@ -412,4 +412,4 @@ CI runs the same (`.github/workflows/ci.yml`, job `chart`). The chart's
 `pnpm changeset:version` sets them, and the release workflow pushes the
 chart to `oci://ghcr.io/funduslabs/charts` with the image of that version.
 A change to the chart is released with the next version of
-service-platform: add a changeset for `@funduslabs/service-platform`.
+service-platform: add a changeset for `@fundusstack/service-platform`.

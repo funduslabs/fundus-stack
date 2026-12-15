@@ -1,6 +1,6 @@
-import { useRequestedAction } from "@funduslabs/module-sdk";
-import { useTeams } from "@funduslabs/platform-sdk/react";
-import { Button, EmptyState, Field, Input, Page, PageHeader, Spinner } from "@funduslabs/ui";
+import { useRequestedAction } from "@fundusstack/module-sdk";
+import { useTeams } from "@fundusstack/platform-sdk/react";
+import { Button, EmptyState, Field, Input, Page, PageHeader, Spinner } from "@fundusstack/ui";
 import { Plus, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

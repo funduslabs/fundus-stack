@@ -1,4 +1,4 @@
-import { useDatabase } from "@funduslabs/testing";
+import { useDatabase } from "@fundusstack/testing";
 import { closeServer } from "../stubs/closeServer.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import { setContainerPaused } from "./setContainerPaused.ts";

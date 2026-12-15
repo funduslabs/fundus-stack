@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { authorizationServerMetadataSchema } from "./authorizationServerMetadataSchema.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { fetchMetadata } from "./fetchMetadata.ts";

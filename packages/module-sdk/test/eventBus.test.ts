@@ -4,9 +4,9 @@ import {
   createEventStream,
   createPlatform,
   createPreferencesStore,
-} from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk/host";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
-import { serverEvent } from "@funduslabs/module-sdk";
+import { serverEvent } from "@fundusstack/module-sdk";
 
 /** An `EventSource` the test sends messages through. */
 class FakeEventSource {

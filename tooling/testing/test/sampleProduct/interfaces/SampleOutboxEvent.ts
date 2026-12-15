@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 
 /**
  * An event the sample product writes to its outbox with a change.

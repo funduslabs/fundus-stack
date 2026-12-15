@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
-import { checkPermission, spiceDbPermissionNameOf } from "@funduslabs/authz";
-import { createUuidV7, FundusError } from "@funduslabs/core";
-import { isNormalizedPath } from "@funduslabs/manifest";
+import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { createUuidV7, FundusError } from "@fundusstack/core";
+import { isNormalizedPath } from "@fundusstack/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { mintProductJwt } from "../services/mintProductJwt.ts";

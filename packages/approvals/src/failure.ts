@@ -1,4 +1,4 @@
-import { err, type IResult } from "@funduslabs/core";
+import { err, type IResult } from "@fundusstack/core";
 import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";
 import type { ApprovalFailureCode } from "./interfaces/ApprovalFailureCode.ts";
 

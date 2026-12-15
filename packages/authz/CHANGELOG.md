@@ -1,4 +1,4 @@
-# @funduslabs/authz
+# @fundusstack/authz
 
 ## 0.2.1
 

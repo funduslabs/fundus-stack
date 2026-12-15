@@ -1,4 +1,4 @@
-# @funduslabs/approvals
+# @fundusstack/approvals
 
 ## 0.2.0
 

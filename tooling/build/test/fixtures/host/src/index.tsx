@@ -5,10 +5,10 @@ import {
   createPlatformRuntime,
   createPluginRegistry,
   PlatformRuntimeProvider,
-} from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk/host";
 // Module Federation provides only the singletons the host's build imports:
 // the host imports the root entry of the SDK, not only its `/host` entry.
-import { platformRoutes } from "@funduslabs/module-sdk";
+import { platformRoutes } from "@fundusstack/module-sdk";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { QueryClient } from "@tanstack/react-query";
 import {

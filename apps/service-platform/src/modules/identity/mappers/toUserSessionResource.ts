@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { Session } from "../interfaces/Session.ts";
 import { toSessionAttributes } from "./toSessionAttributes.ts";

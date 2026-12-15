@@ -1,5 +1,5 @@
-import { useRequestedAction } from "@funduslabs/module-sdk";
-import type { Role } from "@funduslabs/platform-sdk";
+import { useRequestedAction } from "@fundusstack/module-sdk";
+import type { Role } from "@fundusstack/platform-sdk";
 import {
   Button,
   DataTable,
@@ -8,7 +8,7 @@ import {
   Page,
   PageHeader,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";

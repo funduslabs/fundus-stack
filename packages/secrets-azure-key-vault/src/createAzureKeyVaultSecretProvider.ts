@@ -1,11 +1,11 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import {
   type AzureKeyVaultSecretReference,
   formatSecretReference,
   parseSecretReference,
   type SecretProvider,
   type SecretResolveContext,
-} from "@funduslabs/secrets";
+} from "@fundusstack/secrets";
 import { z } from "zod";
 import { authorizeSecret } from "./authorizeSecret.ts";
 import { azureClouds } from "./azureClouds.ts";

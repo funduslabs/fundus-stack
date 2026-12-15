@@ -8,7 +8,7 @@ const SCRATCH = scratchOf("buildSingletons");
 
 const uiPackage = {
   "package.json": JSON.stringify({
-    name: "@funduslabs/ui",
+    name: "@fundusstack/ui",
     version: "0.1.0",
     main: "index.js",
     sideEffects: false,
@@ -18,7 +18,7 @@ const uiPackage = {
 };
 
 /**
- * A module whose own dependency `lib` imports `@funduslabs/ui`, which the
+ * A module whose own dependency `lib` imports `@fundusstack/ui`, which the
  * module does not install itself, so the preset cannot share it.
  */
 async function moduleWithTransitiveUi(name: string, isLinked: boolean, routes: string): Promise<string> {
@@ -31,9 +31,9 @@ async function moduleWithTransitiveUi(name: string, isLinked: boolean, routes: s
       sideEffects: false,
     }),
     "node_modules/lib/index.js":
-      "export { button } from '@funduslabs/ui';\nexport const version = '1.0.0';\n",
+      "export { button } from '@fundusstack/ui';\nexport const version = '1.0.0';\n",
   });
-  const nested = join(root, "node_modules/lib/node_modules/@funduslabs/ui");
+  const nested = join(root, "node_modules/lib/node_modules/@fundusstack/ui");
   if (!isLinked) {
     await writeFiles(nested, uiPackage);
     return root;
@@ -54,13 +54,13 @@ afterAll(async () => {
 describe("a module that bundles a singleton", () => {
   it("fails to build when a dependency brings its own copy", async () => {
     await expect(buildModule(await moduleWithTransitiveUi("nested", false, USES_UI))).rejects.toThrow(
-      "The module fundus_x_invoices bundles shared singletons it must take from the host: @funduslabs/ui.",
+      "The module fundus_x_invoices bundles shared singletons it must take from the host: @fundusstack/ui.",
     );
   });
 
   it("fails to build when the copy is a linked workspace package", async () => {
     await expect(buildModule(await moduleWithTransitiveUi("linked", true, USES_UI))).rejects.toThrow(
-      "bundles shared singletons it must take from the host: @funduslabs/ui.",
+      "bundles shared singletons it must take from the host: @fundusstack/ui.",
     );
   });
 

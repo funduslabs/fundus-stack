@@ -1,5 +1,5 @@
-import { checkBulkPermissions, type SubjectReference } from "@funduslabs/authz";
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { checkBulkPermissions, type SubjectReference } from "@fundusstack/authz";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";
 import { parseObjectReference } from "../mappers/parseObjectReference.ts";

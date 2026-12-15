@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 
 /**
  * Ends authorizations: deletes consents and revokes grants and their tokens.

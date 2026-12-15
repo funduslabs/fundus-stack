@@ -1,4 +1,4 @@
-import { decryptSecret } from "@funduslabs/secrets";
+import { decryptSecret } from "@fundusstack/secrets";
 import { findTotpCounter } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";

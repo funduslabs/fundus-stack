@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import type { AuthorizationView } from "../interfaces/AuthorizationView.ts";

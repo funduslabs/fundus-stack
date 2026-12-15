@@ -1,4 +1,4 @@
-import type { PageCursor, RequestOptions } from "@funduslabs/api-client";
+import type { PageCursor, RequestOptions } from "@fundusstack/api-client";
 import type { PlatformClient } from "../../interfaces/PlatformClient.ts";
 import type { PlatformPage } from "../../interfaces/PlatformPage.ts";
 

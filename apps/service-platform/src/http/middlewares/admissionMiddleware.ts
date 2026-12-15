@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { Middleware } from "nitro/h3";
 import type { Principal } from "../../modules/identity/index.ts";
 import { isProductEnabled, mintProductJwt } from "../../modules/registry/index.ts";

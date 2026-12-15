@@ -1,4 +1,4 @@
-import { isLanguage, type Language, type PlatformFetch } from "@funduslabs/module-sdk";
+import { isLanguage, type Language, type PlatformFetch } from "@fundusstack/module-sdk";
 import type { HostSession } from "./interfaces.ts";
 
 /** The parts of `GET /auth/me?include=effectivePermissions` the host reads. */

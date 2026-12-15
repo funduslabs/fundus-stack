@@ -1,4 +1,4 @@
-import type { HttpExchange, MailMessage, ServiceProcess } from "@funduslabs/testing";
+import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";

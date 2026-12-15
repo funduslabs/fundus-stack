@@ -1,4 +1,4 @@
-# @funduslabs/server
+# @fundusstack/server
 
 ## 0.7.1
 

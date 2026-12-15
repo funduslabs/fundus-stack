@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import {
   assertTenantPermission,
   hasTenantPermission,

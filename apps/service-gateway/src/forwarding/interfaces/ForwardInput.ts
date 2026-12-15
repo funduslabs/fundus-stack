@@ -1,4 +1,4 @@
-import type { RequestFields } from "@funduslabs/server";
+import type { RequestFields } from "@fundusstack/server";
 import type { GatewayConfig } from "../../config/interfaces/GatewayConfig.ts";
 
 /** What `forwardRequest` sends to a service. */

@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { platformSchema } from "../../database/index.ts";
 
 /**
- * The wrapped data keys of envelope encryption (`@funduslabs/secrets`): one
+ * The wrapped data keys of envelope encryption (`@fundusstack/secrets`): one
  * per tenant and version, and one of the installation under `tenant_id`
  * `installation`. A key is stored only encrypted with the master key of
  * `platform.keyManagement`.

@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@funduslabs/authz";
+import { checkBulkPermissions } from "@fundusstack/authz";
 import type { TenantObjectsInput } from "../interfaces/TenantObjectsInput.ts";
 
 /**

@@ -1,4 +1,4 @@
-import { logAccess } from "@funduslabs/server";
+import { logAccess } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
 
 /**

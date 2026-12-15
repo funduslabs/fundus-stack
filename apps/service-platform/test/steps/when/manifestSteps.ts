@@ -3,7 +3,7 @@
  * serving one, serves a refused one or serves it again, and waiting until
  * the platform has read it since.
  */
-import { waitUntil } from "@funduslabs/testing";
+import { waitUntil } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 

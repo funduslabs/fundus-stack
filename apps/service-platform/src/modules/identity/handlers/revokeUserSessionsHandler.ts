@@ -1,4 +1,4 @@
-import type { OperationResult } from "@funduslabs/server";
+import type { OperationResult } from "@fundusstack/server";
 import { revokeUserSessions } from "../services/revokeUserSessions.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { RevokeUserSessionsRequest } from "../interfaces/RevokeUserSessionsRequest.ts";

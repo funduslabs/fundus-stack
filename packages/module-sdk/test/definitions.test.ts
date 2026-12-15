@@ -8,8 +8,8 @@ import {
   platformCommands,
   SUPPORTED_LANGUAGES,
   type,
-} from "@funduslabs/module-sdk";
-import { isOwnOriginPath } from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk";
+import { isOwnOriginPath } from "@fundusstack/module-sdk/host";
 import { describe, expect, it } from "vitest";
 
 describe("the definitions of a module", () => {

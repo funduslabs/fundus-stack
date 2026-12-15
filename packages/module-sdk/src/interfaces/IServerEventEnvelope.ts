@@ -1,4 +1,4 @@
-import type { EventAudience } from "@funduslabs/core";
+import type { EventAudience } from "@fundusstack/core";
 
 /**
  * An event of the realtime channel, in the small envelope of the vault note

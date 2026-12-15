@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { AuthorizeSecretInput } from "./interfaces/AuthorizeSecretInput.ts";
 import type { AzureVaultConfig } from "./interfaces/AzureVaultConfig.ts";
 
@@ -28,7 +28,7 @@ export function authorizeSecret(input: AuthorizeSecretInput): AzureVaultConfig {
       details: { subject: input.subject, tenantId },
     });
   }
-  return vault as AzureVaultConfig;
+  return vault;
 }
 
 /** The vault's secret prefix for a tenant in lower case; `undefined` when the tenant id cannot fill it. */

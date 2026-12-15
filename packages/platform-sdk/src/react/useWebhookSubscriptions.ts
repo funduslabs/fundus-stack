@@ -1,6 +1,6 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { PlatformPage } from "../interfaces/PlatformPage.ts";
-import type { SortedListInput } from "@funduslabs/api-client";
+import type { SortedListInput } from "@fundusstack/api-client";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import type { WebhookSubscriptionFilter } from "../interfaces/WebhookSubscriptionFilter.ts";
 import { usePlatformList } from "./usePlatformList.ts";

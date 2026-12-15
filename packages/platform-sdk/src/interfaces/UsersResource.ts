@@ -1,4 +1,4 @@
-import type { ListOperations, RequestOptions, SortedListInput } from "@funduslabs/api-client";
+import type { ListOperations, RequestOptions, SortedListInput } from "@fundusstack/api-client";
 import type { User } from "./User.ts";
 import type { UserFilter } from "./UserFilter.ts";
 

@@ -1,4 +1,4 @@
-import { durationSchema } from "@funduslabs/config";
+import { durationSchema } from "@fundusstack/config";
 import { z } from "zod";
 import { azureClouds } from "./azureClouds.ts";
 import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
@@ -89,7 +89,7 @@ function urlSchema(plainAllowed: (hostname: string) => boolean, plainHosts: stri
  *   timeout: 10s
  * ```
  */
-export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig, unknown> = z
+export const azureKeyVaultConfigSchema: z.ZodType<AzureKeyVaultConfig> = z
   .object({
     cloud: z.enum(["public", "usgov", "china"]).default("public"),
     authorityHost: urlSchema(isLoopback, "localhost").optional(),

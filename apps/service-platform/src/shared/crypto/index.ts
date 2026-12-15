@@ -1,7 +1,7 @@
 /**
  * @file Cryptography of service-platform on `node:crypto`: opaque tokens and
  * their hashes, one-time codes, recovery codes and TOTP. Stored secrets are
- * encrypted with `@funduslabs/secrets`.
+ * encrypted with `@fundusstack/secrets`.
  */
 export { createEmailCode } from "./createEmailCode.ts";
 export { createOpaqueToken } from "./createOpaqueToken.ts";

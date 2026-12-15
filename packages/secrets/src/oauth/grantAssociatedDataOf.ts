@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { AssociatedData } from "../interfaces/AssociatedData.ts";
 import type { GrantAssociatedDataInput } from "./interfaces/GrantAssociatedDataInput.ts";
 

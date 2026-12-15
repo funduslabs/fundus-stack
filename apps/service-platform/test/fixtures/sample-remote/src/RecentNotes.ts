@@ -1,4 +1,4 @@
-import { useLanguage } from "@funduslabs/module-sdk";
+import { useLanguage } from "@fundusstack/module-sdk";
 import { createElement } from "react";
 
 /** The sample product's own text, in every language. */

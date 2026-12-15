@@ -1,4 +1,4 @@
-import { Button, EmptyState, Page } from "@funduslabs/ui";
+import { Button, EmptyState, Page } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { CircleOff } from "lucide-react";
 import type { HostProduct } from "../bootstrap/interfaces.ts";

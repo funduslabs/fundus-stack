@@ -1,4 +1,4 @@
-import type { SentRequest } from "@funduslabs/testing";
+import type { SentRequest } from "@fundusstack/testing";
 
 /**
  * A request whose streamed answer is read through the proxy.

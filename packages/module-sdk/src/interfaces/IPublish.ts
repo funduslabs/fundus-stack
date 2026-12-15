@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@funduslabs/core";
+import type { IError, IResult } from "@fundusstack/core";
 import type { IEvent } from "./IEvent.ts";
 import type { IPayloadOf } from "./IPayloadOf.ts";
 

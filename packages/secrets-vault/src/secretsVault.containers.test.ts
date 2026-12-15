@@ -6,7 +6,7 @@ import {
   startVault,
   useDatabase,
   type VaultEndpoint,
-} from "@funduslabs/testing";
+} from "@fundusstack/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createVaultSecretProvider, vaultConfigSchema, type VaultSecretProvider } from "./index.ts";
 

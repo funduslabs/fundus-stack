@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { type AddressInfo, connect } from "node:net";
-import { createLogger, FundusError, type LogEntry } from "@funduslabs/core";
+import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
 import { defineHandler, H3, HTTPResponse } from "h3";
 import { afterEach, describe, expect, it } from "vitest";
 import {

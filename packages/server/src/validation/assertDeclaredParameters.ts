@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { z } from "zod";
 import type { DeclaredParametersInput } from "./interfaces/DeclaredParametersInput.ts";
 

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { type ComponentType, lazy, type ReactNode, Suspense } from "react";
 import { PluginErrorBoundary } from "../components/PluginErrorBoundary.tsx";
 import type { IPluginFallbacks } from "../interfaces/IPluginFallbacks.ts";

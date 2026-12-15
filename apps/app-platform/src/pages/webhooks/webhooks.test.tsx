@@ -1,5 +1,5 @@
-import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
-import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
+import { createPlatformClient, moduleFetch } from "@fundusstack/platform-sdk";
+import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";

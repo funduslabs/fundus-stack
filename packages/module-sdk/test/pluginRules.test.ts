@@ -7,8 +7,8 @@ import {
   platformNavigationItems,
   platformRoutes,
   type,
-} from "@funduslabs/module-sdk";
-import { createPluginRegistry, PLATFORM_EXTENSION_POINTS } from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk";
+import { createPluginRegistry, PLATFORM_EXTENSION_POINTS } from "@fundusstack/module-sdk/host";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { register, testRegistry, USER } from "./registryHelpers.ts";

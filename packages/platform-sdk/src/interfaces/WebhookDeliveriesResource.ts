@@ -1,7 +1,7 @@
 import type { IdempotentRequestOptions } from "./IdempotentRequestOptions.ts";
-import type { ListOperations } from "@funduslabs/api-client";
-import type { RequestOptions } from "@funduslabs/api-client";
-import type { SortedListInput } from "@funduslabs/api-client";
+import type { ListOperations } from "@fundusstack/api-client";
+import type { RequestOptions } from "@fundusstack/api-client";
+import type { SortedListInput } from "@fundusstack/api-client";
 import type { WebhookDelivery } from "./WebhookDelivery.ts";
 import type { WebhookDeliveryFilter } from "./WebhookDeliveryFilter.ts";
 

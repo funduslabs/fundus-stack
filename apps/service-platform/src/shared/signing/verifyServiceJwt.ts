@@ -1,4 +1,4 @@
-import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@funduslabs/server";
+import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
 import type { IVerifyServiceJwtArgs } from "./interfaces/IVerifyServiceJwtArgs.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";

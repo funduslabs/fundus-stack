@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { isLoopbackHost } from "./isLoopbackHost.ts";

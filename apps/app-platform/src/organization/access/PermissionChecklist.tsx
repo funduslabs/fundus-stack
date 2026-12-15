@@ -1,5 +1,5 @@
-import type { Permission } from "@funduslabs/platform-sdk";
-import { Checkbox, Code, Field, Fieldset } from "@funduslabs/ui";
+import type { Permission } from "@fundusstack/platform-sdk";
+import { Checkbox, Code, Field, Fieldset } from "@fundusstack/ui";
 import { groupPermissions } from "./groupPermissions.ts";
 import { useNamespaceName } from "./useNamespaceName.ts";
 

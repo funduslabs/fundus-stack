@@ -1,4 +1,4 @@
-import type { ManifestApiRoute } from "@funduslabs/manifest";
+import type { ManifestApiRoute } from "@fundusstack/manifest";
 import type { RouteCallInput } from "../interfaces/RouteCallInput.ts";
 
 /**

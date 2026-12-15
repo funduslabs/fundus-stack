@@ -1,7 +1,7 @@
 ---
-"@funduslabs/service-platform": minor
-"@funduslabs/platform-sdk": minor
-"@funduslabs/testing": minor
+"@fundusstack/service-platform": minor
+"@fundusstack/platform-sdk": minor
+"@fundusstack/testing": minor
 ---
 
 **Breaking:** every service of the installation is a service account of its own, and the token endpoint accepts
@@ -19,4 +19,4 @@
   receiver and an application are refused.
 - `platform.products[]` takes `jwks`, the public keys of the service for `private_key_jwt`, next to `secret`.
 - `grant_types_supported` lists `urn:ietf:params:oauth:grant-type:token-exchange`.
-- `@funduslabs/testing`: the fake platform issues `sub: <slug>` instead of `product:<slug>`.
+- `@fundusstack/testing`: the fake platform issues `sub: <slug>` instead of `product:<slug>`.

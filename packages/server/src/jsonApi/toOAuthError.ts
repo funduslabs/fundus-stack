@@ -1,4 +1,4 @@
-import type { FundusError } from "@funduslabs/core";
+import type { FundusError } from "@fundusstack/core";
 import type { OAuthErrorBody } from "./interfaces/OAuthErrorBody.ts";
 
 /**

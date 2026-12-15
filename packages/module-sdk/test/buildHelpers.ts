@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineModuleConfig, type IDefineModuleConfigArgs } from "@funduslabs/module-sdk/build";
+import { defineModuleConfig, type IDefineModuleConfigArgs } from "@fundusstack/module-sdk/build";
 import { createRsbuild, type RsbuildConfig } from "@rsbuild/core";
 
 /**
@@ -19,7 +19,7 @@ const MODULE_SDK = fileURLToPath(new URL("../", import.meta.url));
 
 /** The module configuration of a sample module, without a platform range. */
 const SAMPLE_MODULE = [
-  'import { defineModule, definePlugin, platformRoutes } from "@funduslabs/module-sdk";',
+  'import { defineModule, definePlugin, platformRoutes } from "@fundusstack/module-sdk";',
   'export default defineModule({ slug: "x-invoices", version: "1.0.0", plugins: [',
   '  definePlugin(platformRoutes, { load: () => import("./routes.ts").then((file) => file.routes) }),',
   "] });",
@@ -48,8 +48,8 @@ export async function sampleModule(
     "src/routes.ts": "export const routes = () => [];\n",
     ...files,
   });
-  await mkdir(join(root, "node_modules/@funduslabs"), { recursive: true });
-  await symlink(MODULE_SDK, join(root, "node_modules/@funduslabs/module-sdk"), "dir");
+  await mkdir(join(root, "node_modules/@fundusstack"), { recursive: true });
+  await symlink(MODULE_SDK, join(root, "node_modules/@fundusstack/module-sdk"), "dir");
   return root;
 }
 

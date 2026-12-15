@@ -1,4 +1,4 @@
-import { describeOperation } from "@funduslabs/server";
+import { describeOperation } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import type { OperationMiddlewareInput } from "./interfaces/OperationMiddlewareInput.ts";
 import { rateLimit } from "./rateLimit.ts";

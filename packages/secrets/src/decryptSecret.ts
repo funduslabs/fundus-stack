@@ -1,5 +1,5 @@
 import { createDecipheriv } from "node:crypto";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { authenticatedDataOf } from "./authenticatedDataOf.ts";
 import type { DecryptSecretInput } from "./interfaces/DecryptSecretInput.ts";
 import { keyOf } from "./keyOf.ts";

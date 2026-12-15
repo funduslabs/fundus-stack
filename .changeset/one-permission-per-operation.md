@@ -1,6 +1,6 @@
 ---
-"@funduslabs/service-platform": minor
-"@funduslabs/platform-sdk": minor
+"@fundusstack/service-platform": minor
+"@fundusstack/platform-sdk": minor
 ---
 
 **Breaking:** every operation of the platform API declares one valid

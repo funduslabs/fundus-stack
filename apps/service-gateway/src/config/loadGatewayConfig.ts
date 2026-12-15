@@ -1,4 +1,4 @@
-import { loadFundusConfig } from "@funduslabs/config";
+import { loadFundusConfig } from "@fundusstack/config";
 import type { GatewayConfig } from "./interfaces/GatewayConfig.ts";
 import { gatewayConfigSchema } from "./gatewayConfigSchema.ts";
 

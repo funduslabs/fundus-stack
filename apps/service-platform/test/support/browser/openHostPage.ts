@@ -1,5 +1,5 @@
 import { CookieJar, JSDOM, VirtualConsole } from "jsdom";
-import { waitUntil } from "@funduslabs/testing";
+import { waitUntil } from "@fundusstack/testing";
 import type { HostPage } from "../interfaces/HostPage.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";

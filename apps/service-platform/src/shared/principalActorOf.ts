@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 import type { RequestContext } from "./interfaces/RequestContext.ts";
 
 /**

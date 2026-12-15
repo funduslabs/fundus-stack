@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { WebhookDelivery } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient, useWebhookDeliveries } from "@funduslabs/platform-sdk/react";
+import { FundusError } from "@fundusstack/core";
+import type { WebhookDelivery } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient, useWebhookDeliveries } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Badge,
@@ -11,7 +11,7 @@ import {
   EmptyState,
   PageSection,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useEffect, useState } from "react";

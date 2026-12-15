@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
 import type { ProductModuleView } from "../interfaces/ProductModuleView.ts";
 

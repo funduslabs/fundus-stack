@@ -1,7 +1,7 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import type { User } from "@funduslabs/platform-sdk";
-import { useUsers } from "@funduslabs/platform-sdk/react";
+import type { User } from "@fundusstack/platform-sdk";
+import { useUsers } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Badge,
@@ -18,7 +18,7 @@ import {
   PageHeader,
   StatusIndicator,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";

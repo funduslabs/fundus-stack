@@ -3,7 +3,7 @@ import {
   createCollectionDocument,
   parseFieldsets,
   type OperationResult,
-} from "@funduslabs/server";
+} from "@fundusstack/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { listUserMfaFactors } from "../services/listUserMfaFactors.ts";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";

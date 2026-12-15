@@ -1,4 +1,4 @@
-import type { Consistency, SubjectReference } from "@funduslabs/authz";
+import type { Consistency, SubjectReference } from "@fundusstack/authz";
 
 /**
  * Subjects an authorisation request asks about.

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { assertEventTypePattern, matchesEventType } from "../eventTypes.ts";
 import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts";
 import type { IServerEventSource } from "../interfaces/IServerEventSource.ts";

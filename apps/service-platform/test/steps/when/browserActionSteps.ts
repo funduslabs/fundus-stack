@@ -3,7 +3,7 @@
  * opened last, in the open dialog if there is one: by their label, or a
  * permission by its id. A box already checked stays checked.
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import { lastHostPage, press, pressablesOf, waitOnPage } from "../../support/browser/pageControls.ts";
 import type { HostPage } from "../../support/interfaces/HostPage.ts";

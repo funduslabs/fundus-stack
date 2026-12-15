@@ -1,5 +1,5 @@
 /**
- * The service's outbox table (`outboxTableSql` of `@funduslabs/events-server`).
+ * The service's outbox table (`outboxTableSql` of `@fundusstack/events-server`).
  */
 export interface ContractOutbox {
   /** URL of a role that reads every row: the superuser of the test PostgreSQL. */

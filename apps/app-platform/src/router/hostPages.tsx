@@ -29,7 +29,7 @@ export interface HostPageNavigation {
   readonly section?: HostPageSection;
   /** Absolute path, e.g. `/organization/users`. */
   readonly path: string;
-  /** A name of the `@funduslabs/ui` icon set. */
+  /** A name of the `@fundusstack/ui` icon set. */
   readonly icon: string;
   readonly label: (i18n: HostI18n) => string;
   /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */

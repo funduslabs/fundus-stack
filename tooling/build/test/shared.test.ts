@@ -40,8 +40,8 @@ describe("shared singletons", () => {
     const shared = hostShared(project, [
       "react-dom",
       "@tanstack/react-query",
-      "@funduslabs/ui",
-      "@funduslabs/module-sdk",
+      "@fundusstack/ui",
+      "@fundusstack/module-sdk",
     ]);
     expect(shared).toMatchObject({
       react: { singleton: true, strictVersion: true, version: "19.3.1", requiredVersion: "19.3.1" },
@@ -51,8 +51,8 @@ describe("shared singletons", () => {
   });
 
   it("refuses a host that lacks a singleton not marked optional", () => {
-    expect(() => hostShared(project, ["@funduslabs/module-sdk"])).toThrow(
-      "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @funduslabs/ui.",
+    expect(() => hostShared(project, ["@fundusstack/module-sdk"])).toThrow(
+      "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @fundusstack/ui.",
     );
   });
 });

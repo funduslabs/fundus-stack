@@ -1,5 +1,5 @@
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
-import { Alert, Button, EmptyState, Page, PageHeader, Skeleton } from "@funduslabs/ui";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { Alert, Button, EmptyState, Page, PageHeader, Skeleton } from "@fundusstack/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Package } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";

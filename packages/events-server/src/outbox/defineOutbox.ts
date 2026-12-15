@@ -1,5 +1,5 @@
-import { createUuidV7, type EventEnvelope } from "@funduslabs/core";
-import type { DeleteRelationshipsInput, RelationshipUpdate } from "@funduslabs/platform-sdk";
+import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
+import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { Outbox } from "./interfaces/Outbox.ts";
 import type { OutboxInput } from "./interfaces/OutboxInput.ts";
 import type { OutboxPayload } from "./interfaces/OutboxPayload.ts";
@@ -16,7 +16,7 @@ import { lockTenantRelationshipsStatement } from "./statements/lockTenantRelatio
  * target is delivered and retried on its own. Transactions that queue
  * relationship changes of one tenant are serialised from that point on, so
  * the changes are applied in commit order. The relationship types
- * default to those of `@funduslabs/platform-sdk`.
+ * default to those of `@fundusstack/platform-sdk`.
  */
 export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
   input: OutboxInput,

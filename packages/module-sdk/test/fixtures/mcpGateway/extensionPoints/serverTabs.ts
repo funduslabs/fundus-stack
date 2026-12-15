@@ -1,6 +1,6 @@
 // The extension point of the vault note "Module SDK", as in
 // packages/mcp-gateway-contracts/src/extensionPoints/serverTabs.ts.
-import { defineExtensionPoint, localizedText, type, type IType } from "@funduslabs/module-sdk";
+import { defineExtensionPoint, localizedText, type, type IType } from "@fundusstack/module-sdk";
 import { z } from "zod";
 
 export const serverTabs: {

@@ -34,7 +34,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://npm.pkg.github.com
-          scope: "@funduslabs"
+          scope: "@fundusstack"
       - run: pnpm install --frozen-lockfile
       # Runs on every push, so a merged version PR publishes even when new
       # changesets have landed on main since it was last updated.

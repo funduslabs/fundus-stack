@@ -101,7 +101,7 @@ defineRouteMeta({
                 description: "Absolute, below `/<slug>`.",
                 examples: ["/notes/notebooks"],
               },
-              icon: { type: "string", description: "A name of the `@funduslabs/ui` icon set." },
+              icon: { type: "string", description: "A name of the `@fundusstack/ui` icon set." },
               children: { type: "array", items: { $ref: "#/components/schemas/ProductNavigationEntry" } },
             },
           },
@@ -121,7 +121,7 @@ defineRouteMeta({
                 description: "The host opens `path` with `?action=<action>`.",
                 examples: ["create"],
               },
-              icon: { type: "string", description: "A name of the `@funduslabs/ui` icon set." },
+              icon: { type: "string", description: "A name of the `@fundusstack/ui` icon set." },
               keywords: {
                 $ref: "#/components/schemas/LocalizedText",
                 description: "Further words the search matches.",

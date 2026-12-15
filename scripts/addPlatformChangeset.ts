@@ -11,7 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const PLATFORM = "@funduslabs/service-platform";
+const PLATFORM = "@fundusstack/service-platform";
 const CHANGESET_DIRECTORY = ".changeset";
 const WORKSPACE_DIRECTORIES = ["apps", "packages", "tooling"];
 

@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   FlipText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Fragment } from "react";

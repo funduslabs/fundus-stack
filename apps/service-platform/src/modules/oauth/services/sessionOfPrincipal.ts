@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { BrowserSession } from "../interfaces/BrowserSession.ts";
 

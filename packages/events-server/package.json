@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/events-server",
+  "name": "@fundusstack/events-server",
   "version": "0.3.0",
   "description": "Event delivery for Fundus services: the transactional outbox with its dispatcher and delivery targets, polling workers and Standard Webhooks.",
   "license": "Apache-2.0",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,12 +33,12 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/core": "workspace:^",
-    "@funduslabs/platform-sdk": "workspace:^"
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^"
   },
   "devDependencies": {
-    "@funduslabs/testing": "workspace:*",
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "postgres": "catalog:",
     "publint": "catalog:",

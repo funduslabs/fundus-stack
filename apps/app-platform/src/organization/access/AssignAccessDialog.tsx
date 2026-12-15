@@ -14,7 +14,7 @@ import {
   Spinner,
   Switch,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { type AccessInput, assignAccess, directAccessIds } from "../api/organizationWrites.ts";

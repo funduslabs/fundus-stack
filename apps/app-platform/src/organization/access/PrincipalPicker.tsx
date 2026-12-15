@@ -1,5 +1,5 @@
-import type { PlatformPage } from "@funduslabs/platform-sdk";
-import { useServiceAccounts, useTeams, useUsers } from "@funduslabs/platform-sdk/react";
+import type { PlatformPage } from "@fundusstack/platform-sdk";
+import { useServiceAccounts, useTeams, useUsers } from "@fundusstack/platform-sdk/react";
 import {
   Button,
   Checkbox,
@@ -9,7 +9,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   Spinner,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

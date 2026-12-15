@@ -1,5 +1,5 @@
-import type { Consistency } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import type { Consistency } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 
 /** Prefix of a ZedToken in `Fundus-Consistency`. */
 const AT_LEAST_AS_FRESH = "at-least-as-fresh=";

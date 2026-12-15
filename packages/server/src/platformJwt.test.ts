@@ -1,5 +1,5 @@
-import { createLogger } from "@funduslabs/core";
-import { type CryptoKey, exportJWK, generateKeyPair, type JWK, type JWTPayload, SignJWT } from "jose";
+import { createLogger } from "@fundusstack/core";
+import { type CryptoKey, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -69,7 +69,7 @@ function signToken(key: TestKey, changes: TokenChanges = {}): Promise<string> {
     tenantId: "ten_1",
     jti: "jti_1",
     ...changes.claims,
-  } as JWTPayload)
+  })
     .setProtectedHeader({ alg: "RS256", kid: key.jwk.kid, typ: "at+jwt", ...changes.header })
     .setIssuedAt(issuedAt)
     .setExpirationTime(issuedAt + (changes.lifetimeSeconds ?? 60))
@@ -438,10 +438,10 @@ describe("createPlatformJwtVerifier", () => {
     const key = await createKey("k1");
     let throwing = true;
     const verify = createVerifier(createFakeJwks([key.jwk]), {
-      fetchJson: (() => {
+      fetchJson: () => {
         if (throwing) throw new Error("no route to host");
         return Promise.resolve({ keys: [key.jwk] });
-      }) as (url: URL) => Promise<unknown>,
+      },
     });
     expect(await verify(await signToken(key))).toMatchObject({ status: "unavailable" });
     throwing = false;

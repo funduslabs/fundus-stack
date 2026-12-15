@@ -56,8 +56,8 @@ beforeAll(async () => {
         optionalSingletons: [
           "@tanstack/react-router",
           "@tanstack/react-query",
-          "@funduslabs/ui",
-          "@funduslabs/module-sdk",
+          "@fundusstack/ui",
+          "@fundusstack/module-sdk",
         ],
       },
       { root: hostRoot, mode: "development", server: { host: "127.0.0.1" } },

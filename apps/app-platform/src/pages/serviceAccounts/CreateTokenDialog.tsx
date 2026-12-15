@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { CreatedApiToken, ServiceAccount } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import { FundusError } from "@fundusstack/core";
+import type { CreatedApiToken, ServiceAccount } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -14,7 +14,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { expiryOf } from "../../host/expiryOf.ts";

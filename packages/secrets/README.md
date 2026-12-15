@@ -1,4 +1,4 @@
-# @funduslabs/secrets
+# @fundusstack/secrets
 
 Secrets and credentials of every Fundus deployable: stored
 secrets are envelope encrypted with a data key per tenant, external secrets are kept only as
@@ -136,8 +136,8 @@ Rotate a key long before it has encrypted 2³² values (random IVs).
 
 Configuration and records hold references, never values. A `SecretProvider`
 per scheme resolves them at runtime (Vault and Azure Key Vault providers are
-separate modules: [`@funduslabs/secrets-vault`](../secrets-vault/README.md) and
-[`@funduslabs/secrets-azure-key-vault`](../secrets-azure-key-vault/README.md)).
+separate modules: [`@fundusstack/secrets-vault`](../secrets-vault/README.md) and
+[`@fundusstack/secrets-azure-key-vault`](../secrets-azure-key-vault/README.md)).
 A Vault reference may pin a KV v2 version: `vault://secret/mcp/github?version=3#token`.
 
 ```ts
@@ -154,7 +154,7 @@ tell the caller when to resolve or renew again.
 A tenant's secret in its own vault is read through one small HTTP contract,
 the secret provider: a reference goes in, the secret comes out
 ([`openapi/secretProvider.v1.json`](./openapi/secretProvider.v1.json), also
-exported as `@funduslabs/secrets/secretProvider.v1.json`). Its address is
+exported as `@fundusstack/secrets/secretProvider.v1.json`). Its address is
 configuration of the installation; without one, every reference is refused.
 
 ```ts
@@ -171,7 +171,7 @@ The client asks on every call and never caches, logs or stores a secret. The
 provider takes the tenant from the `tenantId` of the token, so the token must
 be one for the tenant of the reference. It is a `SecretResolver`, so it also
 serves `createOAuthConnectionClient`. For service tests,
-`startFakeSecretProvider` of `@funduslabs/testing` plays the provider.
+`startFakeSecretProvider` of `@fundusstack/testing` plays the provider.
 
 | Error code                    | Meaning                                                  |
 | ----------------------------- | -------------------------------------------------------- |

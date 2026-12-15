@@ -1,5 +1,5 @@
-import type { ObjectReference } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import type { ObjectReference } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 import type { ErrorSource } from "../interfaces/ErrorSource.ts";
 
 /** `<type>:<id>` (ADR G-0012 §6, `ObjectRef`); like the platform, no wildcard id (`user:*`). */

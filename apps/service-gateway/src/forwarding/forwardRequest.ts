@@ -1,9 +1,9 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import http, { type IncomingMessage } from "node:http";
 import https from "node:https";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
-import { formatTraceparent, limitIdleTime } from "@funduslabs/server";
+import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
 import type { ForwardInput } from "./interfaces/ForwardInput.ts";
 
 /** Request headers the gateway does not pass on: hop-by-hop and those it sets itself. */

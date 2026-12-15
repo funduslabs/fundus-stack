@@ -1,4 +1,4 @@
-import { isUuid } from "@funduslabs/core";
+import { isUuid } from "@fundusstack/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";

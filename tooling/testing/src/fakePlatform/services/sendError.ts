@@ -1,5 +1,5 @@
 import { STATUS_CODES, type ServerResponse } from "node:http";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { fakePlatformErrorHeader } from "./fakePlatformErrorHeader.ts";
 import { sendJson } from "./sendJson.ts";
 

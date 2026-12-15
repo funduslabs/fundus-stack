@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /**
  * Decodes a cursor made by `encodeCursor`. A cursor that was not made by the

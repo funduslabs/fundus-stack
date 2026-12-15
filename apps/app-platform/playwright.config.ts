@@ -1,3 +1,3 @@
-import { defineModuleTestConfig } from "@funduslabs/storybook/playwright";
+import { defineModuleTestConfig } from "@fundusstack/storybook/playwright";
 
 export default defineModuleTestConfig({ port: 6108 });

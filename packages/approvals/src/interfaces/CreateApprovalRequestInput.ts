@@ -1,4 +1,4 @@
-import type { IdentifiedActor } from "@funduslabs/core";
+import type { IdentifiedActor } from "@fundusstack/core";
 import type { ApprovalPolicy } from "./ApprovalPolicy.ts";
 import type { ApprovalSubject } from "./ApprovalSubject.ts";
 

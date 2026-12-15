@@ -1,6 +1,6 @@
-import type { Assignee } from "@funduslabs/platform-sdk";
-import { usePermissionAssignees, useRoleAssignees } from "@funduslabs/platform-sdk/react";
-import { Badge, Button, DataTable, type DataTableColumn, IconButton, PageSection } from "@funduslabs/ui";
+import type { Assignee } from "@fundusstack/platform-sdk";
+import { usePermissionAssignees, useRoleAssignees } from "@fundusstack/platform-sdk/react";
+import { Badge, Button, DataTable, type DataTableColumn, IconButton, PageSection } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

@@ -1,4 +1,4 @@
-import type { WriteRelationshipsInput } from "@funduslabs/authz";
+import type { WriteRelationshipsInput } from "@fundusstack/authz";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "./outboxTransactionOf.ts";
 import { platformOutbox } from "./platformOutbox.ts";

@@ -1,4 +1,4 @@
-# @funduslabs/config
+# @fundusstack/config
 
 Loads the section of `fundus.config.yaml` that a deployable owns and validates it with the deployable's own zod schema. Secrets are never
 in the file, only referenced.

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient,
@@ -1588,7 +1588,7 @@ describe("module fetch", () => {
     expect(error).toBe(thrown);
   });
 
-  it("keeps a FundusError of another copy of @funduslabs/core, as a federated host throws it", async () => {
+  it("keeps a FundusError of another copy of @fundusstack/core, as a federated host throws it", async () => {
     class HostFundusError extends Error {
       override readonly name = "FundusError";
       constructor(

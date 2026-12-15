@@ -1,5 +1,5 @@
-import { assertDocumentId, assertIfMatch, computeEtag } from "@funduslabs/server";
-import { FundusError } from "@funduslabs/core";
+import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
+import { FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";

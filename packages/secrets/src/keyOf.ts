@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { KeyRing } from "./interfaces/KeyRing.ts";
 import { keyMaterial } from "./keyMaterial.ts";
 

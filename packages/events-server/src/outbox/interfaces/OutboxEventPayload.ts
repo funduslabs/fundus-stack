@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 
 /**
  * An outbox message that delivers a `EventEnvelope` to one event target.

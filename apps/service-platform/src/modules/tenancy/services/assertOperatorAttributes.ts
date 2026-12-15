@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { TenantsUpdateDocument } from "../interfaces/TenantsUpdateDocument.ts";
 
 /** Attributes of a tenant that stay with the tenant's admins (`PATCH /organization`). */

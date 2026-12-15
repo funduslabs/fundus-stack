@@ -11,7 +11,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import type { RefObject } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 

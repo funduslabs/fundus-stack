@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import { Alert, AuthLayout, Button, DescriptionList, Heading, Spinner, Text } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import { Alert, AuthLayout, Button, DescriptionList, Heading, Spinner, Text } from "@fundusstack/ui";
 import { useEffect, useState } from "react";
 import {
   type Authorization,

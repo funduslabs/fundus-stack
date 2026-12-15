@@ -1,4 +1,4 @@
-import { jsonApiAccept, listQuery, type RequestOptions, signalOption } from "@funduslabs/api-client";
+import { jsonApiAccept, listQuery, type RequestOptions, signalOption } from "@fundusstack/api-client";
 import {
   listOperations,
   readPages,

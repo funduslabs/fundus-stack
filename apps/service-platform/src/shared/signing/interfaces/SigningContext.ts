@@ -1,4 +1,4 @@
-import type { DataKeys } from "@funduslabs/secrets";
+import type { DataKeys } from "@fundusstack/secrets";
 import type { PlatformConfig } from "../../../config/interfaces/PlatformConfig.ts";
 import type { DatabaseContext } from "../../database/interfaces/DatabaseContext.ts";
 import type { SigningKeyCache } from "./SigningKeyCache.ts";

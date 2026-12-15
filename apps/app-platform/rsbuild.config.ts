@@ -1,4 +1,4 @@
-import { defineHostConfig } from "@funduslabs/build";
+import { defineHostConfig } from "@fundusstack/build";
 import { defineConfig } from "@rsbuild/core";
 
 /**

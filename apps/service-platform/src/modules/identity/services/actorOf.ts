@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 
 /**
  * The actor of a sign-in event: the user or operator when known, otherwise

@@ -1,5 +1,5 @@
-import { lookupResources } from "@funduslabs/authz";
-import type { ListPage } from "@funduslabs/server";
+import { lookupResources } from "@fundusstack/authz";
+import type { ListPage } from "@fundusstack/server";
 import { subjectOf } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";

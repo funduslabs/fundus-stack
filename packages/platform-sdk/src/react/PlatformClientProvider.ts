@@ -3,7 +3,7 @@ import type { PlatformClientProviderProps } from "./interfaces/PlatformClientPro
 import { platformClientContext } from "./platformClientContext.ts";
 
 /**
- * Gives the hooks of `@funduslabs/platform-sdk/react` their client, tenant
+ * Gives the hooks of `@fundusstack/platform-sdk/react` their client, tenant
  * and principal. Place it inside the `QueryClientProvider` of TanStack
  * Query; when the session changes, pass the new principal.
  */

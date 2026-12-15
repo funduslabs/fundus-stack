@@ -1,4 +1,4 @@
-import { decryptSecret } from "@funduslabs/secrets";
+import { decryptSecret } from "@fundusstack/secrets";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";

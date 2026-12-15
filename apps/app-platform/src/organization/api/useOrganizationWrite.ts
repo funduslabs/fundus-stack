@@ -1,6 +1,6 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
-import { toast } from "@funduslabs/ui";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { toast } from "@fundusstack/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useHost } from "../../host/HostContext.tsx";
 import { describeWriteError } from "../describeWriteError.ts";

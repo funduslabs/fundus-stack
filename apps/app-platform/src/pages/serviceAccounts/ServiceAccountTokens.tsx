@@ -1,7 +1,11 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import type { ApiToken, ServiceAccount } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient, useServiceAccountTokens } from "@funduslabs/platform-sdk/react";
+import type { ApiToken, ServiceAccount } from "@fundusstack/platform-sdk";
+import {
+  platformQueryKey,
+  usePlatformClient,
+  useServiceAccountTokens,
+} from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   AlertDialog,
@@ -19,7 +23,7 @@ import {
   EmptyState,
   PageSection,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Plus } from "lucide-react";
 import { useRef, useState } from "react";

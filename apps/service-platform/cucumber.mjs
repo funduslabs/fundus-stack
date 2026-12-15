@@ -14,11 +14,11 @@ const requested = Number.parseInt(process.env.CUCUMBER_PARALLEL ?? "", 10);
 export default {
   paths: [
     "features/**/*.feature",
-    "node_modules/@funduslabs/testing/contract/authentication.feature",
-    "node_modules/@funduslabs/testing/contract/dataIsolation.feature",
-    "node_modules/@funduslabs/testing/contract/events.feature",
-    "node_modules/@funduslabs/testing/contract/moduleBoundaries.feature",
-    "node_modules/@funduslabs/testing/contract/system.feature",
+    "node_modules/@fundusstack/testing/contract/authentication.feature",
+    "node_modules/@fundusstack/testing/contract/dataIsolation.feature",
+    "node_modules/@fundusstack/testing/contract/events.feature",
+    "node_modules/@fundusstack/testing/contract/moduleBoundaries.feature",
+    "node_modules/@fundusstack/testing/contract/system.feature",
   ],
   import: ["test/support/hooks.ts", "test/steps/**/*.ts"],
   format: ["progress"],

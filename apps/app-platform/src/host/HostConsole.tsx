@@ -1,6 +1,6 @@
-import { PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
-import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
-import { Toaster, TooltipProvider, UiTranslationProvider } from "@funduslabs/ui";
+import { PlatformRuntimeProvider } from "@fundusstack/module-sdk/host";
+import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
+import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { BootedHost } from "../bootstrap/bootHost.ts";

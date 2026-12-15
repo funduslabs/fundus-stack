@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@funduslabs/authz";
+import type { RelationshipUpdate } from "@fundusstack/authz";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
 
 /**

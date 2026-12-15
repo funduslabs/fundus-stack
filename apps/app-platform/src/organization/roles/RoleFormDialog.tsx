@@ -12,7 +12,7 @@ import {
   Input,
   Spinner,
   Textarea,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

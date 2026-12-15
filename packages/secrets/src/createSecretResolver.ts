@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { formatSecretReference } from "./formatSecretReference.ts";
 import type { AnySecretProvider } from "./interfaces/AnySecretProvider.ts";
 import type { SecretProvider } from "./interfaces/SecretProvider.ts";
@@ -38,7 +38,7 @@ export function createSecretResolver(providers: readonly AnySecretProvider[]): S
           }),
         );
       }
-      return provider.resolve(reference as never, context);
+      return provider.resolve(reference, context);
     },
   };
 }

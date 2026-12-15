@@ -1,4 +1,4 @@
-import { deleteRelationships, readSchema } from "@funduslabs/authz";
+import { deleteRelationships, readSchema } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 
 /**

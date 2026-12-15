@@ -1,5 +1,5 @@
-import type { ServiceAccount } from "@funduslabs/platform-sdk";
-import { Badge } from "@funduslabs/ui";
+import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import { Badge } from "@fundusstack/ui";
 import { useHost } from "../../host/HostContext.tsx";
 import { serviceAccountStatus, STATUS_TONE } from "./serviceAccountStatus.ts";
 

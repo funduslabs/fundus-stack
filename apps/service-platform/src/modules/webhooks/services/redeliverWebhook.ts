@@ -1,4 +1,4 @@
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

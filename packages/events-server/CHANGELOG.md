@@ -1,4 +1,4 @@
-# @funduslabs/events-server
+# @fundusstack/events-server
 
 ## 0.3.0
 

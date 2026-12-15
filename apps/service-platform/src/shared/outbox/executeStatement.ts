@@ -1,4 +1,4 @@
-import type { OutboxStatement } from "@funduslabs/events-server";
+import type { OutboxStatement } from "@fundusstack/events-server";
 import { type SQL, sql } from "drizzle-orm";
 import type { PlatformTransaction } from "../database/interfaces/PlatformTransaction.ts";
 
@@ -13,5 +13,5 @@ export async function executeStatement<TRow>(
   const chunks: SQL[] = statement.text
     .split(/\$(\d+)/u)
     .map((chunk, index) => (index % 2 === 0 ? sql.raw(chunk) : sql`${statement.values[Number(chunk) - 1]}`));
-  return [...(await database.execute<Record<string, unknown>>(sql.join(chunks)))] as unknown as TRow[];
+  return [...(await database.execute(sql.join(chunks)))] as unknown as TRow[];
 }

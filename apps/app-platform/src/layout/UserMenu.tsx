@@ -5,7 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { AppWindow, LogOut } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";

@@ -1,4 +1,4 @@
-import type { FundusManifestInput } from "@funduslabs/manifest";
+import type { FundusManifestInput } from "@fundusstack/manifest";
 import type { SpiceDbEndpoint } from "../../interfaces/SpiceDbEndpoint.ts";
 
 /**

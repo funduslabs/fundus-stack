@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@funduslabs/authz";
+import type { SubjectReference } from "@fundusstack/authz";
 
 /**
  * Who calls the fake platform's API, from a verified bearer JWT: always

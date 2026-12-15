@@ -1,3 +1,3 @@
-/* The host's stylesheet: Tailwind with the tokens of @funduslabs/ui, which scans its own components. */
+/* The host's stylesheet: Tailwind with the tokens of @fundusstack/ui, which scans its own components. */
 @import "tailwindcss";
-@import "@funduslabs/ui/theme.css";
+@import "@fundusstack/ui/theme.css";

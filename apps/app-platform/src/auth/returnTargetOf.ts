@@ -1,4 +1,4 @@
-import { isOwnOriginPath } from "@funduslabs/module-sdk/host";
+import { isOwnOriginPath } from "@fundusstack/module-sdk/host";
 import { AUTH_PATHS, authPageOf } from "./authPaths.ts";
 
 /**

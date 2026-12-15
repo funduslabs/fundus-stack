@@ -1,4 +1,4 @@
-import type { FundusManifestInput } from "@funduslabs/manifest";
+import type { FundusManifestInput } from "@fundusstack/manifest";
 
 /**
  * The manifest of the sample product `notes`: one declared permission

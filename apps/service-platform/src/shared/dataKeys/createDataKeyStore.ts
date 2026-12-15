@@ -1,4 +1,4 @@
-import type { DataKeyStore } from "@funduslabs/secrets";
+import type { DataKeyStore } from "@fundusstack/secrets";
 import { and, eq } from "drizzle-orm";
 import { withTenantTransaction } from "../database/index.ts";
 import type { DatabaseContext } from "../database/interfaces/DatabaseContext.ts";

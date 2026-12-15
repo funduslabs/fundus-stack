@@ -1,4 +1,4 @@
-import { type Relationship, writeRelationships } from "@funduslabs/authz";
+import { type Relationship, writeRelationships } from "@fundusstack/authz";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { toEnabledRelationship } from "../mappers/toEnabledRelationship.ts";

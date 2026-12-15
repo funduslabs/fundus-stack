@@ -1,5 +1,5 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@funduslabs/server";
-import type { OperationResult } from "@funduslabs/server";
+import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
+import type { OperationResult } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { TokenListResultInput } from "../interfaces/TokenListResultInput.ts";
 import { toTokenResource } from "./toTokenResource.ts";

@@ -1,4 +1,4 @@
-import { err, FundusError, ok, type IResult } from "@funduslabs/core";
+import { err, FundusError, ok, type IResult } from "@fundusstack/core";
 import { type AnyRoute, createRoute, Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ICreateModulePagesRouteArgs } from "../interfaces/ICreateModulePagesRouteArgs.ts";

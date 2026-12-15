@@ -10,8 +10,8 @@ import {
   usePlatform,
   usePlugin,
   usePublish,
-} from "@funduslabs/module-sdk";
-import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
+} from "@fundusstack/module-sdk";
+import { createTestPlatform, TestPlatformProvider } from "@fundusstack/module-sdk/testing";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
 import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";

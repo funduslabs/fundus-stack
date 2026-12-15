@@ -1,4 +1,4 @@
-import type { Assignee } from "@funduslabs/platform-sdk";
+import type { Assignee } from "@fundusstack/platform-sdk";
 import {
   Alert,
   Button,
@@ -12,7 +12,7 @@ import {
   Field,
   Switch,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
 import { assignAccess, directAccessIds } from "../api/organizationWrites.ts";

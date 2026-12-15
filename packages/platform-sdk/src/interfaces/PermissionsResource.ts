@@ -1,4 +1,4 @@
-import type { ListInput, ListOperations, PageCursor, RequestOptions } from "@funduslabs/api-client";
+import type { ListInput, ListOperations, PageCursor, RequestOptions } from "@fundusstack/api-client";
 import type { Assignee } from "./Assignee.ts";
 import type { PageSizeInput } from "./PageSizeInput.ts";
 import type { Permission } from "./Permission.ts";

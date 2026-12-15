@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { useContext } from "react";
 import type { PlatformClientScope } from "./interfaces/PlatformClientScope.ts";
 import { platformClientContext } from "./platformClientContext.ts";

@@ -1,6 +1,6 @@
-import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@funduslabs/approvals";
-import type { IdentifiedActor } from "@funduslabs/core";
-import { createSecretResolver, generateDataKey, type SecretProvider } from "@funduslabs/secrets";
+import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
+import type { IdentifiedActor } from "@fundusstack/core";
+import { createSecretResolver, generateDataKey, type SecretProvider } from "@fundusstack/secrets";
 import {
   createServiceDatabase,
   type PostgresEndpoint,
@@ -8,7 +8,7 @@ import {
   type StartedContainer,
   startPostgres,
   useDatabase,
-} from "@funduslabs/testing";
+} from "@fundusstack/testing";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {

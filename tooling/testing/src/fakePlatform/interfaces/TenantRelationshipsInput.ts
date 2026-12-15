@@ -1,4 +1,4 @@
-import type { Consistency } from "@funduslabs/authz";
+import type { Consistency } from "@fundusstack/authz";
 import type { FakePlatformState } from "./FakePlatformState.ts";
 
 /**

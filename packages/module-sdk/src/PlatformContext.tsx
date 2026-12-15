@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { createContext, type JSX, type ReactNode, useContext } from "react";
 import type { Platform } from "./interfaces/Platform.ts";
 

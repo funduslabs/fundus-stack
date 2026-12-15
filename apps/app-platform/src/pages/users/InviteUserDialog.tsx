@@ -1,4 +1,4 @@
-import { useRequestedAction } from "@funduslabs/module-sdk";
+import { useRequestedAction } from "@fundusstack/module-sdk";
 import {
   Button,
   Dialog,
@@ -12,7 +12,7 @@ import {
   Field,
   Input,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";

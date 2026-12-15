@@ -4,7 +4,7 @@
  * their accessible name and typing into labelled fields. Each waits for
  * its control, since pages load their data after they render.
  */
-import { interpolate } from "@funduslabs/testing";
+import { interpolate } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import {
   fieldsOf,

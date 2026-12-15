@@ -1,4 +1,4 @@
-import type { SecretProvider, SecretResolveContext } from "@funduslabs/secrets";
+import type { SecretProvider, SecretResolveContext } from "@fundusstack/secrets";
 import type { DynamicSecret } from "./DynamicSecret.ts";
 import type { DynamicSecretPath } from "./DynamicSecretPath.ts";
 import type { RenewLeaseInput } from "./RenewLeaseInput.ts";

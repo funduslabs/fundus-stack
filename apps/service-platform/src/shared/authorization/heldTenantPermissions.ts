@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@funduslabs/authz";
+import { checkBulkPermissions } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { TenantPermission } from "./interfaces/TenantPermission.ts";

@@ -8,9 +8,9 @@ import {
   platformNavigationItems,
   platformRoutes,
   usePlugin,
-} from "@funduslabs/module-sdk";
-import { createPluginRegistry, PluginRegistryProvider } from "@funduslabs/module-sdk/host";
-import { createTestPlatform } from "@funduslabs/module-sdk/testing";
+} from "@fundusstack/module-sdk";
+import { createPluginRegistry, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
+import { createTestPlatform } from "@fundusstack/module-sdk/testing";
 import { render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";

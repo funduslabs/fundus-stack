@@ -1,4 +1,4 @@
-# @funduslabs/config
+# @fundusstack/config
 
 ## 0.1.2
 

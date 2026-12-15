@@ -1,4 +1,4 @@
-import { installationKeyOwner } from "@funduslabs/secrets";
+import { installationKeyOwner } from "@fundusstack/secrets";
 import { sql } from "drizzle-orm";
 import { createSigningKey } from "./createSigningKey.ts";
 import type { SigningContext } from "./interfaces/SigningContext.ts";

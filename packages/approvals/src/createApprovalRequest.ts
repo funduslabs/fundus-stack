@@ -1,4 +1,4 @@
-import { createUuidV7, ok, type IResult } from "@funduslabs/core";
+import { createUuidV7, ok, type IResult } from "@fundusstack/core";
 import { checkPolicy } from "./checkPolicy.ts";
 import { failure } from "./failure.ts";
 import { isValidDate } from "./isValidDate.ts";

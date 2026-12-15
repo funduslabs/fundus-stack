@@ -1,4 +1,4 @@
-import type { FetchFunction } from "@funduslabs/api-client";
+import type { FetchFunction } from "@fundusstack/api-client";
 
 /** How a product gets its credentials (`createProductCredentials`). */
 export interface ProductCredentialsInput {
@@ -12,7 +12,7 @@ export interface ProductCredentialsInput {
   readonly productSlug: string;
   /**
    * The product's client secret, referenced in `fundus.config.yaml`
-   * (`${env:…}` or `${file:…}`) and resolved by `@funduslabs/config`.
+   * (`${env:…}` or `${file:…}`) and resolved by `@fundusstack/config`.
    */
   readonly clientSecret: string;
   /**

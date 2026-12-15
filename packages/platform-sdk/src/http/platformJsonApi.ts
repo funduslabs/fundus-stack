@@ -1,6 +1,6 @@
-import { createJsonApiClient, type JsonApiClient } from "@funduslabs/api-client";
+import { createJsonApiClient, type JsonApiClient } from "@fundusstack/api-client";
 
-/** The JSON:API client core of `@funduslabs/api-client`, naming the platform in its errors. */
+/** The JSON:API client core of `@fundusstack/api-client`, naming the platform in its errors. */
 const platformClient = createJsonApiClient({ service: "platform" });
 
 export const answerOf: JsonApiClient["answerOf"] = platformClient.answerOf;

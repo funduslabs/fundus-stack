@@ -1,4 +1,4 @@
-import type { Relationship, SubjectReference } from "@funduslabs/authz";
+import type { Relationship, SubjectReference } from "@fundusstack/authz";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
 

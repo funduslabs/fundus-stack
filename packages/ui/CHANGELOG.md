@@ -1,4 +1,4 @@
-# @funduslabs/ui
+# @fundusstack/ui
 
 ## 1.3.0
 

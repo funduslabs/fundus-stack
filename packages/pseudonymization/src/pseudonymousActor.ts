@@ -1,4 +1,4 @@
-import { type IdentifiedActor, FundusError } from "@funduslabs/core";
+import { type IdentifiedActor, FundusError } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 
 /**

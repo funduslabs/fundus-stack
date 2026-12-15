@@ -9,9 +9,9 @@ import {
   writeRelationships,
   writeSchema,
   type Relationship,
-} from "@funduslabs/authz";
-import { createUuidV7 } from "@funduslabs/core";
-import { namespaceOf, validateManifest } from "@funduslabs/manifest";
+} from "@fundusstack/authz";
+import { createUuidV7 } from "@fundusstack/core";
+import { namespaceOf, validateManifest } from "@fundusstack/manifest";
 import { startSpiceDb } from "../containers/startSpiceDb.ts";
 import type { FakePlatform } from "./interfaces/FakePlatform.ts";
 import type { FakePlatformInput } from "./interfaces/FakePlatformInput.ts";

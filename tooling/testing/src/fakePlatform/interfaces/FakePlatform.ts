@@ -1,4 +1,4 @@
-import type { Relationship } from "@funduslabs/authz";
+import type { Relationship } from "@fundusstack/authz";
 import type { SpiceDbEndpoint } from "../../interfaces/SpiceDbEndpoint.ts";
 import type { FakeOrganization } from "./FakeOrganization.ts";
 import type { FakePermissionGrant } from "./FakePermissionGrant.ts";

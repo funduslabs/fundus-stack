@@ -1,4 +1,4 @@
-import type { AssociatedData } from "@funduslabs/secrets";
+import type { AssociatedData } from "@fundusstack/secrets";
 
 /**
  * What the encrypted private part of a signing key is bound to: its row.

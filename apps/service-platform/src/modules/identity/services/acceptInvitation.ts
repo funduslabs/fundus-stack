@@ -1,4 +1,4 @@
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";

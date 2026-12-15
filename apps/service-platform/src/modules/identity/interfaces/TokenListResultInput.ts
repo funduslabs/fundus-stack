@@ -1,4 +1,4 @@
-import type { ListPage } from "@funduslabs/server";
+import type { ListPage } from "@fundusstack/server";
 import type { Token } from "./Token.ts";
 
 /**

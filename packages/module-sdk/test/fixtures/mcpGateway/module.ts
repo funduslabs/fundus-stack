@@ -7,7 +7,7 @@ import {
   platformNavigationItems,
   platformRoutes,
   type IModule,
-} from "@funduslabs/module-sdk";
+} from "@fundusstack/module-sdk";
 import { handoffOpened } from "../handoff/events.ts";
 import { serverTabs } from "./extensionPoints/serverTabs.ts";
 

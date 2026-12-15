@@ -1,4 +1,4 @@
-# @funduslabs/events-server
+# @fundusstack/events-server
 
 Event delivery for Fundus services: the transactional outbox
 a state change writes its `EventEnvelope` and its SpiceDB relationship changes
@@ -65,7 +65,7 @@ Drizzle `sql`).
 ## Writing: inside the state change's transaction
 
 ```ts
-import { defineOutbox } from "@funduslabs/events-server";
+import { defineOutbox } from "@fundusstack/events-server";
 
 export const outbox = defineOutbox({
   table: "mcp_gateway.outbox_message",
@@ -112,8 +112,8 @@ import {
   platformEventTarget,
   platformRelationshipTarget,
   webhookEventTarget,
-} from "@funduslabs/events-server";
-import { createProductCredentials } from "@funduslabs/platform-sdk";
+} from "@fundusstack/events-server";
+import { createProductCredentials } from "@fundusstack/platform-sdk";
 
 const credentials = createProductCredentials({ platformUrl, productSlug: "mcp-gateway", clientSecret });
 const dispatcher = createOutboxDispatcher({
@@ -197,8 +197,8 @@ platform JWT) is not a delivery and fails the signature check like any
 other.
 
 ```ts
-import { verifyWebhookSignature } from "@funduslabs/events-server";
-import type { EventEnvelope } from "@funduslabs/core";
+import { verifyWebhookSignature } from "@fundusstack/events-server";
+import type { EventEnvelope } from "@fundusstack/core";
 
 // `body` is the raw request body, exactly as received: verify before parsing.
 if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {

@@ -1,4 +1,4 @@
-# @funduslabs/manifest
+# @fundusstack/manifest
 
 Schema and validation of `<origin>/.well-known/fundus-manifest`, the manifest
 every Fundus product serves. The platform's registry validates it with this
@@ -57,7 +57,7 @@ that the SpiceDB fragment follows the isolation rules.
 
 ```ts
 // packages/notes-contracts/src/manifest.ts
-import { defineManifest } from "@funduslabs/manifest";
+import { defineManifest } from "@fundusstack/manifest";
 
 export const manifest = defineManifest({
   slug: "notes",
@@ -80,7 +80,7 @@ export const manifest = defineManifest({
 });
 
 // a test of the product
-import { validateManifest } from "@funduslabs/manifest";
+import { validateManifest } from "@fundusstack/manifest";
 
 expect(validateManifest(manifest).ok).toBe(true);
 ```

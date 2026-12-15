@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { internalAddresses } from "./internalAddresses.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";

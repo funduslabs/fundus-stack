@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 import type { ApprovalRequest } from "./ApprovalRequest.ts";
 
 /** What {@link expireApprovalRequest} needs. */

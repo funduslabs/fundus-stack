@@ -1,4 +1,4 @@
-import { defineRoutes } from "@funduslabs/module-sdk";
+import { defineRoutes } from "@fundusstack/module-sdk";
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 /**

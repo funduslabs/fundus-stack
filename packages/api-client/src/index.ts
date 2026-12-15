@@ -1,6 +1,6 @@
 /**
- * @file Public API of `@funduslabs/api-client`: the JSON:API client core
- * every Fundus SDK builds its resources on (`@funduslabs/platform-sdk`, the
+ * @file Public API of `@fundusstack/api-client`: the JSON:API client core
+ * every Fundus SDK builds its resources on (`@fundusstack/platform-sdk`, the
  * product SDKs). Error answers become `FundusError`s, resources and pages
  * are read and checked, filters and list queries are built, and lists are
  * iterated page by page; the module transport `moduleFetch` is shared too.

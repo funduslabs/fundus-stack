@@ -1,5 +1,5 @@
-import { createPlatformFetch } from "@funduslabs/module-sdk/host";
-import { uncoveredRoutes } from "@funduslabs/storybook";
+import { createPlatformFetch } from "@fundusstack/module-sdk/host";
+import { uncoveredRoutes } from "@fundusstack/storybook";
 import { composeStories } from "@storybook/react-vite";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";

@@ -7,7 +7,7 @@
  * path parameter, except the permission and product catalogues and the
  * OAuth metadata, whose ids are the same in every organization.
  */
-import { type ApiOperation, checkContractCoverage } from "@funduslabs/testing";
+import { type ApiOperation, checkContractCoverage } from "@fundusstack/testing";
 import { coverageDirectory } from "../support/coverageDirectory.ts";
 
 /** Paths whose parameter names something every organization shares. */

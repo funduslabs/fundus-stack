@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   NavigationIcon,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { useHost } from "../host/HostContext.tsx";

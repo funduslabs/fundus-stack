@@ -1,4 +1,4 @@
-import type { AssignmentChange, ServiceAccount } from "@funduslabs/platform-sdk";
+import type { AssignmentChange, ServiceAccount } from "@fundusstack/platform-sdk";
 import {
   platformQueryKey,
   usePermissions,
@@ -6,8 +6,8 @@ import {
   useRoles,
   useServiceAccountPermissions,
   useServiceAccountRoles,
-} from "@funduslabs/platform-sdk/react";
-import { Alert, PageSection, Skeleton, toast } from "@funduslabs/ui";
+} from "@fundusstack/platform-sdk/react";
+import { Alert, PageSection, Skeleton, toast } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type AssignmentEditorLabels, AssignmentEditor } from "../../access/AssignmentEditor.tsx";
 import { errorText } from "../../api/errorText.ts";

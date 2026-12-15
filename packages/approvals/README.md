@@ -1,4 +1,4 @@
-# @funduslabs/approvals
+# @fundusstack/approvals
 
 Approval requests with configurable four-eyes decisions, as pure domain
 rules. The product stores requests in its own tables (there is
@@ -17,7 +17,7 @@ made before it calls this package.
 | Types                     | `ApprovalRequest`, `ApprovalPolicy`, `ApprovalDecision`, `ApprovalChange`, `ApprovalFailure`, inputs and unions         |
 
 Every state-changing function takes one input object, never changes the
-request it is given and returns an `IResult` from `@funduslabs/core`: an `ApprovalChange`
+request it is given and returns an `IResult` from `@fundusstack/core`: an `ApprovalChange`
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
 `decision`), or an `ApprovalFailure` with a stable `code`. Actors are copied
 into the record, so later changes to the caller's objects do not change it.
@@ -67,8 +67,8 @@ concurrent decisions on the same snapshot can lose a vote or emit both an
 approval and a rejection.
 
 ```ts
-import { createEvent } from "@funduslabs/core";
-import { approveApprovalRequest } from "@funduslabs/approvals";
+import { createEvent } from "@fundusstack/core";
+import { approveApprovalRequest } from "@fundusstack/approvals";
 
 await db.transaction(async (tx) => {
   // The repository filters by the JWT's tenant and locks the row.

@@ -1,4 +1,4 @@
-# @funduslabs/secrets
+# @fundusstack/secrets
 
 ## 0.4.0
 

@@ -1,5 +1,5 @@
-import { deleteRelationships, writeRelationships } from "@funduslabs/authz";
-import { createOutboxDispatcher, type OutboxDispatcher } from "@funduslabs/events-server";
+import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
+import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../database/withOutboxDispatcherTransaction.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { executeStatement } from "./executeStatement.ts";

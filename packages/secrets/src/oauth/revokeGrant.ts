@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { decryptSecret } from "../decryptSecret.ts";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";

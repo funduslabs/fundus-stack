@@ -1,4 +1,4 @@
-import type { ApiOperation, ContractStepsInput, ExchangeWorld } from "@funduslabs/testing";
+import type { ApiOperation, ContractStepsInput, ExchangeWorld } from "@fundusstack/testing";
 import { join } from "node:path";
 import { recordApiCall } from "../../coverage/recordApiCall.ts";
 import { appDirectory } from "../appDirectory.ts";
@@ -21,7 +21,7 @@ const TENANT_HOST_SERVER = "https://{tenantHost}";
 const platformWorldOf = (world: ExchangeWorld): PlatformWorld => world as PlatformWorld;
 
 /**
- * The options of the contract test suite of `@funduslabs/testing` for the
+ * The options of the contract test suite of `@fundusstack/testing` for the
  * platform: operations served on a tenant host are called on the host of
  * a tenant the contract features create, all others on the operator address; the
  * schema `platform` with its global tables, the outbox and the internal

@@ -5,7 +5,7 @@
  * formatter does not show attachments), and whatever a scenario changed in
  * the shared environment undone after it.
  */
-import { formatExchange } from "@funduslabs/testing";
+import { formatExchange } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
 import { closeRealBrowser } from "./browser/realBrowser.ts";

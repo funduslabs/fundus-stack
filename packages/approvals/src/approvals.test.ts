@@ -1,4 +1,4 @@
-import type { Actor, IdentifiedActor, IResult } from "@funduslabs/core";
+import type { Actor, IdentifiedActor, IResult } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   type ApprovalChange,

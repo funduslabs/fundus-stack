@@ -1,4 +1,4 @@
-import { namespaceOf } from "@funduslabs/manifest";
+import { namespaceOf } from "@fundusstack/manifest";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
 import type { ProductRegistry } from "./interfaces/ProductRegistry.ts";
 

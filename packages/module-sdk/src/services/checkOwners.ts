@@ -1,4 +1,4 @@
-import type { IResult } from "@funduslabs/core";
+import type { IResult } from "@fundusstack/core";
 import type { IRegistryState } from "../interfaces/IRegistryState.ts";
 import { checkAgainstOwner } from "./checkAgainstOwner.ts";
 import { definedExtensionPoints } from "./definedExtensionPoints.ts";

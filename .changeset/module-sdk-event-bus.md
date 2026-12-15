@@ -1,5 +1,5 @@
 ---
-"@funduslabs/module-sdk": minor
+"@fundusstack/module-sdk": minor
 ---
 
 Add the event bus and the new platform object (breaking).

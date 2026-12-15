@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { encryptSecret } from "../encryptSecret.ts";
 import { assertClientOf } from "./assertClientOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";

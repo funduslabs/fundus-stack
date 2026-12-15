@@ -6,8 +6,8 @@ import {
   type,
   usePlatform,
   usePlugin,
-} from "@funduslabs/module-sdk";
-import { createPluginRegistry, PluginRegistryProvider } from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk";
+import { createPluginRegistry, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";

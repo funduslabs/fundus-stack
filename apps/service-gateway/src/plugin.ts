@@ -1,5 +1,5 @@
-import { createLogger } from "@funduslabs/core";
-import { createMemoryIdempotencyStore, createTelemetry } from "@funduslabs/server";
+import { createLogger } from "@fundusstack/core";
+import { createMemoryIdempotencyStore, createTelemetry } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
 import packageJson from "../package.json" with { type: "json" };
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";

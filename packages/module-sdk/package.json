@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/module-sdk",
+  "name": "@fundusstack/module-sdk",
   "version": "0.6.0",
   "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, and a fake platform with story helpers in /testing.",
   "license": "Apache-2.0",
@@ -38,7 +38,8 @@
         "default": "./dist/testing.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -47,13 +48,13 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/core": "workspace:^",
+    "@fundusstack/core": "workspace:^",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",

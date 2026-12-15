@@ -1,4 +1,4 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 
 /** An identity claim an application asks for. */
 type IdentityClaim = "openid" | "profile" | "email";

@@ -1,4 +1,4 @@
-# @funduslabs/tsconfig
+# @fundusstack/tsconfig
 
 Shared TypeScript configurations. Extend one of them from a package's `tsconfig.json`:
 
@@ -10,5 +10,5 @@ Shared TypeScript configurations. Extend one of them from a package's `tsconfig.
 | `app.json`           | Web apps (React, DOM)                   |
 
 ```json
-{ "extends": "@funduslabs/tsconfig/library.json", "include": ["src"] }
+{ "extends": "@fundusstack/tsconfig/library.json", "include": ["src"] }
 ```

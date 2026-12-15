@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /** `<slug>.<name>` (`mcp-gateway.use`), the `PermissionId` of the platform API. */
 const PERMISSION_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$/u;

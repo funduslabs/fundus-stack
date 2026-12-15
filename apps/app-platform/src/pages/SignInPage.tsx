@@ -1,4 +1,4 @@
-import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@funduslabs/ui";
+import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@fundusstack/ui";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
@@ -24,7 +24,7 @@ export interface SignInPageProps {
 
 /**
  * The platform's sign-in (`/sign-in?returnTo=…`, ADR G-0012 §3.3, ADR 0014):
- * the `LoginScreen` of `@funduslabs/ui` with the email, the 6-digit code,
+ * the `LoginScreen` of `@fundusstack/ui` with the email, the 6-digit code,
  * the authenticator code or its first enrolment and the recovery codes,
  * then back to the return target. It never says whether an address exists.
  */

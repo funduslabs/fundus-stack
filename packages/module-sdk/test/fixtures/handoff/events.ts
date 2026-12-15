@@ -1,6 +1,6 @@
 // The events of the vault note "Module SDK", as the contracts package of
 // `handoff` publishes them.
-import { defineEvent, type IEvent, type IServerEvent, serverEvent, type } from "@funduslabs/module-sdk";
+import { defineEvent, type IEvent, type IServerEvent, serverEvent, type } from "@fundusstack/module-sdk";
 
 /** A fact only `handoff` tells others. */
 export const handoffOpened: IEvent<{ handoffId: string }> = defineEvent({

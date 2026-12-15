@@ -1,4 +1,4 @@
-import type { ReceivedResponse } from "@funduslabs/testing";
+import type { ReceivedResponse } from "@fundusstack/testing";
 
 /**
  * A streamed answer a scenario read through the proxy.

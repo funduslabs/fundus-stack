@@ -3,7 +3,7 @@
  * browser (jsdom) on a tenant origin, as the service serves it, and
  * reload the page opened last.
  */
-import { interpolate } from "@funduslabs/testing";
+import { interpolate } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import { openHostPage } from "../../support/browser/openHostPage.ts";
 import { lastHostPage } from "../../support/browser/pageControls.ts";

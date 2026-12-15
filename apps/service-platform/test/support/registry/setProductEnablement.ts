@@ -1,5 +1,5 @@
-import { createUuidV7 } from "@funduslabs/core";
-import { useDatabase, waitUntil } from "@funduslabs/testing";
+import { createUuidV7 } from "@fundusstack/core";
+import { useDatabase, waitUntil } from "@fundusstack/testing";
 import { applicationUrl } from "../database/applicationUrl.ts";
 import { insertOutboxRelationship } from "../database/insertOutboxRelationship.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

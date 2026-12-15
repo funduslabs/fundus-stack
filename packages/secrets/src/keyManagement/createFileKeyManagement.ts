@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { createKeyRing } from "../createKeyRing.ts";
 import { decryptSecret } from "../decryptSecret.ts";
 import { encryptSecret } from "../encryptSecret.ts";

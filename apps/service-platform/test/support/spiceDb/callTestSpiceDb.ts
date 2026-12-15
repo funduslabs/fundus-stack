@@ -1,4 +1,4 @@
-import type { SpiceDbEndpoint } from "@funduslabs/testing";
+import type { SpiceDbEndpoint } from "@fundusstack/testing";
 import type { TestSpiceDbRequest } from "./interfaces/TestSpiceDbRequest.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { RelationshipUpdate } from "@funduslabs/authz";
+import type { RelationshipUpdate } from "@fundusstack/authz";
 import type { User } from "../interfaces/User.ts";
 
 /**

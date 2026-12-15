@@ -1,5 +1,5 @@
 {
-  "extends": "@funduslabs/tsconfig/library.json",
+  "extends": "@fundusstack/tsconfig/library.json",
   "include": ["src", "scripts", "test", "nitro.config.ts", "drizzle.config.ts"],
   "exclude": ["test/fixtures"]
 }

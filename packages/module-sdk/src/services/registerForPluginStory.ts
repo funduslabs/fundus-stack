@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { PLATFORM_EXTENSION_POINTS } from "../constants/PLATFORM_EXTENSION_POINTS.ts";
 import type { IExtensionPoint } from "../interfaces/IExtensionPoint.ts";
 import type { IPluginStoryProps } from "../interfaces/IPluginStoryProps.ts";

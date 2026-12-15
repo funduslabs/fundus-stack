@@ -1,6 +1,6 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import type { ExchangeWorld } from "../../interfaces/ExchangeWorld.ts";
 import { queryAsTenant } from "../../postgres/queryAsTenant.ts";
 import { useDatabase } from "../../postgres/useDatabase.ts";

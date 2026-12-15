@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Fundus UI
 
-`@funduslabs/ui` is the design system every Fundus product is built with: accessible,
+`@fundusstack/ui` is the design system every Fundus product is built with: accessible,
 presentational React components, layouts and the shared login screen.
 
 ## Principles
@@ -26,14 +26,14 @@ presentational React components, layouts and the shared login screen.
 ## Usage
 
 ```bash
-pnpm add @funduslabs/ui
+pnpm add @fundusstack/ui
 ```
 
 ```tsx
 // Products without Tailwind
-import "@funduslabs/ui/styles.css";
+import "@fundusstack/ui/styles.css";
 
-import { Button, Toaster, TooltipProvider } from "@funduslabs/ui";
+import { Button, Toaster, TooltipProvider } from "@fundusstack/ui";
 
 export function App() {
   return (
@@ -50,7 +50,7 @@ utilities like `bg-surface` or `text-fg-muted` available to product code:
 
 ```css
 @import "tailwindcss";
-@import "@funduslabs/ui/theme.css";
+@import "@fundusstack/ui/theme.css";
 ```
 
 The components use Inter for body text, Geist for headings, Space Mono for

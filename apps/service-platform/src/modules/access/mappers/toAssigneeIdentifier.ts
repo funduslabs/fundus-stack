@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { Assignment } from "../interfaces/Assignment.ts";
 
 /** The resource type of each kind of subject. */

@@ -1,4 +1,4 @@
-import { type ServiceProcess, startServiceProcess } from "@funduslabs/testing";
+import { type ServiceProcess, startServiceProcess } from "@fundusstack/testing";
 import { stringify } from "yaml";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";

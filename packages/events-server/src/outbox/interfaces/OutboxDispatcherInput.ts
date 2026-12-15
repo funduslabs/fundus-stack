@@ -1,4 +1,4 @@
-import type { Logger } from "@funduslabs/core";
+import type { Logger } from "@fundusstack/core";
 import type { Outbox } from "./Outbox.ts";
 import type { OutboxExecute } from "./OutboxExecute.ts";
 import type { OutboxTargets } from "./OutboxTargets.ts";

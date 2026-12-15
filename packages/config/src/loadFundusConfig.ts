@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { parse } from "yaml";
 import type { z } from "zod";
 import type { LoadFundusConfigInput } from "./interfaces/LoadFundusConfigInput.ts";

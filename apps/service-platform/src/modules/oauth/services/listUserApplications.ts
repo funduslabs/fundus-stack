@@ -1,5 +1,5 @@
-import { pageRowsInMemory, parseFilters, parseInclude, readListPage } from "@funduslabs/server";
-import type { ListPage } from "@funduslabs/server";
+import { pageRowsInMemory, parseFilters, parseInclude, readListPage } from "@fundusstack/server";
+import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";

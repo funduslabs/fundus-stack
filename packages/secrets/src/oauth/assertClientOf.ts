@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { OAuthClientCredentials } from "./interfaces/OAuthClientCredentials.ts";
 import type { OAuthTarget } from "./interfaces/OAuthTarget.ts";
 

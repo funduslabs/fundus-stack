@@ -1,4 +1,4 @@
-import { usePlatform } from "@funduslabs/module-sdk";
+import { usePlatform } from "@fundusstack/module-sdk";
 import type { JSX } from "react/jsx-runtime";
 
 /** A tab of another module on the page of an MCP server. */

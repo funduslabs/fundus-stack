@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { formatTraceparent, limitIdleTime } from "@funduslabs/server";
+import { FundusError } from "@fundusstack/core";
+import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
 import { holdsPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";

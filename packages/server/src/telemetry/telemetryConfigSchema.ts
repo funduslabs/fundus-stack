@@ -1,4 +1,4 @@
-import { durationSchema } from "@funduslabs/config";
+import { durationSchema } from "@fundusstack/config";
 import { z } from "zod";
 
 /** Longest interval Node.js timers support (about 24.8 days). */

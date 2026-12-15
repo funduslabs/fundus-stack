@@ -1,4 +1,4 @@
-import { useDatabase, waitUntil } from "@funduslabs/testing";
+import { useDatabase, waitUntil } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { superuserUrl } from "./superuserUrl.ts";
 

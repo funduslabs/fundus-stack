@@ -1,5 +1,5 @@
 /**
- * @file Public API of `@funduslabs/testing`: the black-box test setup of a
+ * @file Public API of `@fundusstack/testing`: the black-box test setup of a
  * code-first Fundus service (ADR G-0013 §3): containers and the service
  * process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic

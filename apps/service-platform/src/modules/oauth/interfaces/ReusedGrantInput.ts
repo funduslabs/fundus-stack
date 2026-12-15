@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { Grant } from "./Grant.ts";
 

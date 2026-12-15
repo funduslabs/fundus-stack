@@ -1,4 +1,4 @@
-import type { ICreateModuleRoutes } from "@funduslabs/module-sdk";
+import type { ICreateModuleRoutes } from "@fundusstack/module-sdk";
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 /** The pages of the sample module: one lazy page at `/sample`. */

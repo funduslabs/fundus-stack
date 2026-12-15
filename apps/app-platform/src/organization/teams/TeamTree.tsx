@@ -1,6 +1,6 @@
-import type { Team } from "@funduslabs/platform-sdk";
-import { useTeams } from "@funduslabs/platform-sdk/react";
-import { Badge, Button, IconButton, Link, Spinner } from "@funduslabs/ui";
+import type { Team } from "@fundusstack/platform-sdk";
+import { useTeams } from "@fundusstack/platform-sdk/react";
+import { Badge, Button, IconButton, Link, Spinner } from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";

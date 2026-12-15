@@ -1,5 +1,5 @@
-import type { TeamMember } from "@funduslabs/platform-sdk";
-import { useTeamMembers } from "@funduslabs/platform-sdk/react";
+import type { TeamMember } from "@fundusstack/platform-sdk";
+import { useTeamMembers } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Badge,
@@ -15,7 +15,7 @@ import {
   DialogTitle,
   IconButton,
   PageSection,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

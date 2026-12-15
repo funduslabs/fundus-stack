@@ -1,4 +1,4 @@
-import type { AssociatedData } from "@funduslabs/secrets";
+import type { AssociatedData } from "@fundusstack/secrets";
 
 /**
  * What the encrypted signing secrets of a subscription (current and

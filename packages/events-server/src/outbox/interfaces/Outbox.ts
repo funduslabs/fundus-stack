@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 import type { EmitEventInput } from "./EmitEventInput.ts";
 import type { OutboxTransaction } from "./OutboxTransaction.ts";
 import type { RelationshipDeleteInput } from "./RelationshipDeleteInput.ts";

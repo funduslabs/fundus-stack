@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createSecretResolver } from "@funduslabs/secrets";
+import { createSecretResolver } from "@fundusstack/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSecretCache } from "./createSecretCache.ts";
 import {

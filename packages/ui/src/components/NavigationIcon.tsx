@@ -64,7 +64,7 @@ import {
 import type { ComponentType, JSX } from "react";
 
 /**
- * The icon set of `@funduslabs/ui`: the names a product manifest may give
+ * The icon set of `@fundusstack/ui`: the names a product manifest may give
  * its navigation entries (`icon` in ADR G-0016 §6). Names are kebab-case
  * and stable; adding one is a minor change, removing one a major change.
  */

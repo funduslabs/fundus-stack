@@ -1,5 +1,5 @@
-import { jsonApiAccept } from "@funduslabs/api-client";
-import { FundusError } from "@funduslabs/core";
+import { jsonApiAccept } from "@fundusstack/api-client";
+import { FundusError } from "@fundusstack/core";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
 import {
   answerOf,
@@ -70,7 +70,7 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         `The platform answered ${results.length} results to ${checks.length} checks.`,
       );
     }
-    return results.map((result) => result.allowed === true);
+    return results.map((result) => result.allowed);
   };
 
   return {

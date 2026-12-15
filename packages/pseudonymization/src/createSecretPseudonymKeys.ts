@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
 import type { PseudonymKeys } from "./interfaces/PseudonymKeys.ts";
 import type { SecretPseudonymKeysInput } from "./interfaces/SecretPseudonymKeysInput.ts";
@@ -10,7 +10,7 @@ const DEFAULT_CACHE_MS = 5 * 60_000;
 const KEY_BYTES = 32;
 
 /**
- * The tenant keys from the key store through `@funduslabs/secrets` (ADR
+ * The tenant keys from the key store through `@fundusstack/secrets` (ADR
  * 0013 §6): each version is a secret reference the product configuration
  * names, resolved with the tenant's context. The value is base64 of 32
  * random bytes (`generateDataKey`); anything else is `invalid_config`,

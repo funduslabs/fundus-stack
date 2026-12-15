@@ -1,4 +1,4 @@
-import { PLATFORM_SLOTS } from "@funduslabs/module-sdk";
+import { PLATFORM_SLOTS } from "@fundusstack/module-sdk";
 import {
   Badge,
   Card,
@@ -8,7 +8,7 @@ import {
   NavigationIcon,
   Page,
   PageHeader,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";

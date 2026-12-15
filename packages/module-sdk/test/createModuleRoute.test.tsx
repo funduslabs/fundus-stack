@@ -10,9 +10,9 @@ import {
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defineRoutes, type ModuleRouterContext, useLanguage, usePlatform } from "@funduslabs/module-sdk";
-import { createTestPlatform } from "@funduslabs/module-sdk/testing";
-import { createModuleRoute, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
+import { defineRoutes, type ModuleRouterContext, useLanguage, usePlatform } from "@fundusstack/module-sdk";
+import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { createModuleRoute, PlatformRuntimeProvider } from "@fundusstack/module-sdk/host";
 
 // TanStack Router restores the scroll position, which jsdom does not implement.
 beforeAll(() => {
@@ -82,7 +82,7 @@ describe("createModuleRoute", () => {
 
   it("refuses an export that is not a defineRoutes result of the shared SDK", () => {
     expect(() => hostRouter({ createRoutes: () => [] }, "/")).toThrow(
-      /not a defineRoutes result of the shared @funduslabs\/module-sdk/,
+      /not a defineRoutes result of the shared @fundusstack\/module-sdk/,
     );
   });
 

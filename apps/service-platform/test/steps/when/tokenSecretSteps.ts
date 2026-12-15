@@ -2,7 +2,7 @@
  * @file `When` steps that take a secret the page of the host shows (a new
  * API token) to send requests with it, as whoever copied it would.
  */
-import { interpolate } from "@funduslabs/testing";
+import { interpolate } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { fieldsOf, lastHostPage, waitOnPage } from "../../support/browser/pageControls.ts";

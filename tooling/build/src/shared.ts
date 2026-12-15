@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { type ISharedSingletonPackage, SHARED_SINGLETONS } from "@funduslabs/module-sdk/build";
+import { type ISharedSingletonPackage, SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 
-/** A package shared as a strict singleton, the list of `@funduslabs/module-sdk/build`. */
+/** A package shared as a strict singleton, the list of `@fundusstack/module-sdk/build`. */
 export type SharedSingletonPackage = ISharedSingletonPackage;
 
 const SHARED_SINGLETON_PACKAGES = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];

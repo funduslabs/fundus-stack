@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /** The error for a successful answer whose body is not what the operation documents. */
 export function malformedAnswer(service: string, operation: string): FundusError {

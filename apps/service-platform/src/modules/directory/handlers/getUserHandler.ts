@@ -1,4 +1,4 @@
-import { createResourceResult, parseFieldsets, type OperationResult } from "@funduslabs/server";
+import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toUserResource } from "../mappers/toUserResource.ts";
 import { readUser } from "../services/readUser.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";

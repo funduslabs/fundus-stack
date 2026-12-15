@@ -308,16 +308,16 @@ importers:
       '@fontsource/space-mono':
         specifier: 'catalog:'
         version: 5.3.0
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../../packages/core
-      '@funduslabs/module-sdk':
+      '@fundusstack/module-sdk':
         specifier: workspace:^
         version: link:../../packages/module-sdk
-      '@funduslabs/platform-sdk':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
         version: link:../../packages/platform-sdk
-      '@funduslabs/ui':
+      '@fundusstack/ui':
         specifier: workspace:^
         version: link:../../packages/ui
       '@module-federation/enhanced':
@@ -342,13 +342,13 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@funduslabs/build':
+      '@fundusstack/build':
         specifier: workspace:*
         version: link:../../tooling/build
-      '@funduslabs/storybook':
+      '@fundusstack/storybook':
         specifier: workspace:*
         version: link:../../tooling/storybook
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@rsbuild/core':
@@ -402,16 +402,16 @@ importers:
 
   apps/service-gateway:
     dependencies:
-      '@funduslabs/config':
+      '@fundusstack/config':
         specifier: workspace:^
         version: link:../../packages/config
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../../packages/core
-      '@funduslabs/manifest':
+      '@fundusstack/manifest':
         specifier: workspace:^
         version: link:../../packages/manifest
-      '@funduslabs/server':
+      '@fundusstack/server':
         specifier: workspace:^
         version: link:../../packages/server
       nitro:
@@ -421,7 +421,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -433,25 +433,25 @@ importers:
 
   apps/service-platform:
     dependencies:
-      '@funduslabs/authz':
+      '@fundusstack/authz':
         specifier: workspace:^
         version: link:../../packages/authz
-      '@funduslabs/config':
+      '@fundusstack/config':
         specifier: workspace:^
         version: link:../../packages/config
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../../packages/core
-      '@funduslabs/events-server':
+      '@fundusstack/events-server':
         specifier: workspace:^
         version: link:../../packages/events-server
-      '@funduslabs/manifest':
+      '@fundusstack/manifest':
         specifier: workspace:^
         version: link:../../packages/manifest
-      '@funduslabs/secrets':
+      '@fundusstack/secrets':
         specifier: workspace:^
         version: link:../../packages/secrets
-      '@funduslabs/server':
+      '@fundusstack/server':
         specifier: workspace:^
         version: link:../../packages/server
       drizzle-orm:
@@ -479,13 +479,13 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@funduslabs/module-sdk':
+      '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
-      '@funduslabs/testing':
+      '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../tooling/testing
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@module-federation/rsbuild-plugin':
@@ -545,11 +545,11 @@ importers:
 
   packages/api-client:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -570,11 +570,11 @@ importers:
 
   packages/approvals:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -595,7 +595,7 @@ importers:
 
   packages/authz:
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -616,7 +616,7 @@ importers:
 
   packages/config:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       yaml:
@@ -626,7 +626,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -651,7 +651,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -672,17 +672,17 @@ importers:
 
   packages/events-server:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
-      '@funduslabs/platform-sdk':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
         version: link:../platform-sdk
     devDependencies:
-      '@funduslabs/testing':
+      '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../tooling/testing
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -706,14 +706,14 @@ importers:
 
   packages/manifest:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -734,7 +734,7 @@ importers:
 
   packages/module-sdk:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       '@module-federation/rsbuild-plugin':
@@ -747,7 +747,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@rsbuild/core':
@@ -798,17 +798,17 @@ importers:
 
   packages/platform-sdk:
     dependencies:
-      '@funduslabs/api-client':
+      '@fundusstack/api-client':
         specifier: workspace:^
         version: link:../api-client
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@tanstack/react-query':
@@ -850,20 +850,20 @@ importers:
 
   packages/pseudonymization:
     dependencies:
-      '@funduslabs/approvals':
+      '@fundusstack/approvals':
         specifier: workspace:^
         version: link:../approvals
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
-      '@funduslabs/secrets':
+      '@fundusstack/secrets':
         specifier: workspace:^
         version: link:../secrets
     devDependencies:
-      '@funduslabs/testing':
+      '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../tooling/testing
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -887,17 +887,17 @@ importers:
 
   packages/secrets:
     dependencies:
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/testing':
+      '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../tooling/testing
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -921,20 +921,20 @@ importers:
 
   packages/secrets-azure-key-vault:
     dependencies:
-      '@funduslabs/config':
+      '@fundusstack/config':
         specifier: workspace:^
         version: link:../config
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
-      '@funduslabs/secrets':
+      '@fundusstack/secrets':
         specifier: workspace:^
         version: link:../secrets
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -955,23 +955,23 @@ importers:
 
   packages/secrets-vault:
     dependencies:
-      '@funduslabs/config':
+      '@fundusstack/config':
         specifier: workspace:^
         version: link:../config
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
-      '@funduslabs/secrets':
+      '@fundusstack/secrets':
         specifier: workspace:^
         version: link:../secrets
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/testing':
+      '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../tooling/testing
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -992,10 +992,10 @@ importers:
 
   packages/server:
     dependencies:
-      '@funduslabs/config':
+      '@fundusstack/config':
         specifier: workspace:^
         version: link:../config
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
       '@opentelemetry/api':
@@ -1029,7 +1029,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@types/node':
@@ -1096,10 +1096,10 @@ importers:
       '@fontsource/space-mono':
         specifier: 'catalog:'
         version: 5.3.0
-      '@funduslabs/storybook':
+      '@fundusstack/storybook':
         specifier: workspace:*
         version: link:../../tooling/storybook
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@storybook/addon-a11y':
@@ -1171,7 +1171,7 @@ importers:
 
   tooling/build:
     dependencies:
-      '@funduslabs/module-sdk':
+      '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
       '@module-federation/rsbuild-plugin':
@@ -1181,7 +1181,7 @@ importers:
         specifier: 'catalog:'
         version: 2.1.1(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))
     devDependencies:
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       '@module-federation/enhanced':
@@ -1226,10 +1226,10 @@ importers:
 
   tooling/storybook:
     devDependencies:
-      '@funduslabs/module-sdk':
+      '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       '@tanstack/react-query':
@@ -1286,13 +1286,13 @@ importers:
 
   tooling/testing:
     dependencies:
-      '@funduslabs/authz':
+      '@fundusstack/authz':
         specifier: workspace:^
         version: link:../../packages/authz
-      '@funduslabs/core':
+      '@fundusstack/core':
         specifier: workspace:^
         version: link:../../packages/core
-      '@funduslabs/manifest':
+      '@fundusstack/manifest':
         specifier: workspace:^
         version: link:../../packages/manifest
       jose:
@@ -1311,13 +1311,13 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@funduslabs/platform-sdk':
+      '@fundusstack/platform-sdk':
         specifier: workspace:*
         version: link:../../packages/platform-sdk
-      '@funduslabs/server':
+      '@fundusstack/server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@funduslabs/tsconfig':
+      '@fundusstack/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       '@types/node':

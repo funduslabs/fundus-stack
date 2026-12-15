@@ -5,8 +5,8 @@
 import { equal, notEqual } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createFileKeyManagement } from "@funduslabs/secrets";
-import { findFreePort, queryAsTenant, waitUntil } from "@funduslabs/testing";
+import { createFileKeyManagement } from "@fundusstack/secrets";
+import { findFreePort, queryAsTenant, waitUntil } from "@fundusstack/testing";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";

@@ -1,11 +1,11 @@
-# @funduslabs/platform-sdk
+# @fundusstack/platform-sdk
 
 The client of the Fundus platform API for products:
 hand-written and domain-shaped, on types that
 `scripts/generateOpenApiTypes.ts` generates from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Errors are `FundusError`s. The
 JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
-is [`@funduslabs/api-client`](../api-client/README.md); the types and
+is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
 
 | Export                                | Purpose                                                                                    |
@@ -19,7 +19,7 @@ is [`@funduslabs/api-client`](../api-client/README.md); the types and
 | `User`, `Team`, `Role`, ...           | Domain types of the resources: the `id` and the attributes, flat                           |
 | `Consistency`, `PermissionCheck`, ... | Input and result types of the resources                                                    |
 
-The sub-path `@funduslabs/platform-sdk/react` holds the TanStack Query hooks
+The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 (see [React hooks](#react-hooks)).
 
 ## Transports
@@ -27,7 +27,7 @@ The sub-path `@funduslabs/platform-sdk/react` holds the TanStack Query hooks
 The transport is chosen when the client is created (G-0012 §11.3).
 
 ```ts
-import { createPlatformClient, createProductCredentials, forwardedJwt } from "@funduslabs/platform-sdk";
+import { createPlatformClient, createProductCredentials, forwardedJwt } from "@fundusstack/platform-sdk";
 
 // On behalf of the caller: the JWT the product received and verified.
 const platform = createPlatformClient({ platformUrl, transport: forwardedJwt(requestJwt) });
@@ -174,7 +174,7 @@ names). The platform takes the tenant and the product from the token. Only `201`
 
 A JSON:API error document becomes `FundusError` with the `code` and `detail`
 of its first error and the HTTP status; `details.errors` holds every error in
-the shape `@funduslabs/server` writes, `details.retryAfter` the seconds of
+the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
 `Retry-After`. OAuth errors of the token endpoint map `invalid_client` to
 `unauthenticated` and `invalid_target` (the product is not enabled for the tenant) to
 `forbidden`, and keep `Retry-After` too. A platform that cannot be reached
@@ -184,18 +184,18 @@ not the documented body is `internal` (`502`).
 ## Types
 
 `src/openapi/v1.ts` is generated, never edited:
-`pnpm --filter @funduslabs/platform-sdk openapi:export` regenerates it from
+`pnpm --filter @fundusstack/platform-sdk openapi:export` regenerates it from
 the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
 ## React hooks
 
-`@funduslabs/platform-sdk/react` wraps the organisation and webhook resources in
+`@fundusstack/platform-sdk/react` wraps the organisation and webhook resources in
 TanStack Query hooks. `react` and `@tanstack/react-query` are optional peer
 dependencies, shared singletons of the platform.
 
 ```tsx
-import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
-import { PlatformClientProvider, useUsers } from "@funduslabs/platform-sdk/react";
+import { createPlatformClient, moduleFetch } from "@fundusstack/platform-sdk";
+import { PlatformClientProvider, useUsers } from "@fundusstack/platform-sdk/react";
 
 const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(platform.fetch) });
 

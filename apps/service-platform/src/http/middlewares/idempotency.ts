@@ -1,4 +1,4 @@
-import { createIdempotencyRouteMiddleware } from "@funduslabs/server";
+import { createIdempotencyRouteMiddleware } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { readApplicationContext } from "../../readApplicationContext.ts";
 import { idempotencyScopeOf } from "../idempotencyScopeOf.ts";

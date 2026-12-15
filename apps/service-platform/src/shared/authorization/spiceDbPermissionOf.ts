@@ -1,4 +1,4 @@
-import { spiceDbPermissionNameOf } from "@funduslabs/authz";
+import { spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { TenantPermission } from "./interfaces/TenantPermission.ts";
 
 /**

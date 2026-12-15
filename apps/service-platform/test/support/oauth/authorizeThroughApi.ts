@@ -1,5 +1,5 @@
-import { formatExchange } from "@funduslabs/testing";
-import type { HttpExchange } from "@funduslabs/testing";
+import { formatExchange } from "@fundusstack/testing";
+import type { HttpExchange } from "@fundusstack/testing";
 import { createTestClient } from "../createTestClient.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { FlowRequest } from "../interfaces/FlowRequest.ts";

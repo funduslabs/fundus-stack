@@ -1,5 +1,5 @@
-import { checkPermission } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { checkPermission } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 import {
   hasResourcePermission,
   hasTenantPermission,

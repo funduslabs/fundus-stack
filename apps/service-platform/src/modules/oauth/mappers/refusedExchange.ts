@@ -1,4 +1,4 @@
-import type { IErrorCode } from "@funduslabs/core";
+import type { IErrorCode } from "@fundusstack/core";
 import type { TokenExchange } from "../interfaces/TokenExchange.ts";
 
 /**

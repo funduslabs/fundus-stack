@@ -1,4 +1,4 @@
-import { handOverErrors } from "@funduslabs/server";
+import { handOverErrors } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
 
 /**

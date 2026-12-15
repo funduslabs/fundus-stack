@@ -1,4 +1,4 @@
-# @funduslabs/secrets-vault
+# @fundusstack/secrets-vault
 
 ## 0.1.2
 

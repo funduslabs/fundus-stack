@@ -1,6 +1,6 @@
 ---
-"@funduslabs/ui": minor
-"@funduslabs/app-platform": patch
+"@fundusstack/ui": minor
+"@fundusstack/app-platform": patch
 ---
 
 **Breaking:** the UI kit translates its own texts with i18next. They are

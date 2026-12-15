@@ -1,4 +1,4 @@
-import type { Relationship } from "@funduslabs/authz";
+import type { Relationship } from "@fundusstack/authz";
 import type { FakePrincipal } from "../interfaces/FakePrincipal.ts";
 
 /**

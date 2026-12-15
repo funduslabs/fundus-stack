@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { inspect } from "node:util";
-import { type FakeSecretProvider, startFakeSecretProvider } from "@funduslabs/testing";
+import { type FakeSecretProvider, startFakeSecretProvider } from "@fundusstack/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import document from "../openapi/secretProvider.v1.json" with { type: "json" };
 import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "./index.ts";

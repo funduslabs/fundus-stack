@@ -1,4 +1,4 @@
-import type { Consistency, ObjectReference, SpiceDbContext } from "@funduslabs/authz";
+import type { Consistency, ObjectReference, SpiceDbContext } from "@fundusstack/authz";
 
 /**
  * Input of `objectsInTenant`.

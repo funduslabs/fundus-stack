@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";

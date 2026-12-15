@@ -4,7 +4,7 @@
  * code from Mailpit, answering the authenticator step, accepting an
  * invitation and clicking. They act like a user, on labels and buttons.
  */
-import { deleteMail, interpolate, waitForMail } from "@funduslabs/testing";
+import { deleteMail, interpolate, waitForMail } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Given, When } from "@cucumber/cucumber";
 import {

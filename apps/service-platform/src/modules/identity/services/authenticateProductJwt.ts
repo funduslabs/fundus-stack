@@ -1,4 +1,4 @@
-import { isUuid } from "@funduslabs/core";
+import { isUuid } from "@fundusstack/core";
 import { decodeJwt } from "jose";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

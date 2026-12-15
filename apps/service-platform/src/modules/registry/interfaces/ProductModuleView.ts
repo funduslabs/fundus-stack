@@ -1,4 +1,4 @@
-import type { LocalizedText } from "@funduslabs/manifest";
+import type { LocalizedText } from "@fundusstack/manifest";
 
 /**
  * What the host gets of a product the caller may use (ADR G-0016 §6.3.5):

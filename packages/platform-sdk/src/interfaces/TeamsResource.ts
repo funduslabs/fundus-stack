@@ -1,4 +1,4 @@
-import type { ListOperations, PageCursor, RequestOptions, SortedListInput } from "@funduslabs/api-client";
+import type { ListOperations, PageCursor, RequestOptions, SortedListInput } from "@fundusstack/api-client";
 import type { PageSizeInput } from "./PageSizeInput.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
 import type { Team } from "./Team.ts";

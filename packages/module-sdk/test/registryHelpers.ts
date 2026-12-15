@@ -1,7 +1,11 @@
-import type { IResult } from "@funduslabs/core";
-import type { IModule } from "@funduslabs/module-sdk";
-import { createPluginRegistry, type IPluginProblem, type IPluginRegistry } from "@funduslabs/module-sdk/host";
-import { createTestPlatform } from "@funduslabs/module-sdk/testing";
+import type { IResult } from "@fundusstack/core";
+import type { IModule } from "@fundusstack/module-sdk";
+import {
+  createPluginRegistry,
+  type IPluginProblem,
+  type IPluginRegistry,
+} from "@fundusstack/module-sdk/host";
+import { createTestPlatform } from "@fundusstack/module-sdk/testing";
 
 /** The signed-in user of the tests. */
 export const USER = {

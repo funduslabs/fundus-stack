@@ -1,4 +1,4 @@
-import type { OperationResult } from "@funduslabs/server";
+import type { OperationResult } from "@fundusstack/server";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { acceptInvitation } from "../services/acceptInvitation.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

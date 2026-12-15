@@ -1,5 +1,5 @@
-import { schemaFragmentProblemOf } from "@funduslabs/authz";
-import { satisfiesVersionRange } from "@funduslabs/manifest";
+import { schemaFragmentProblemOf } from "@fundusstack/authz";
+import { satisfiesVersionRange } from "@fundusstack/manifest";
 import { isPlatformEventNamespace } from "../../../config/isPlatformEventNamespace.ts";
 import type { ProductConfig, ProductManifest } from "../../../shared/products/index.ts";
 import { namespaceOf } from "../../../shared/products/index.ts";

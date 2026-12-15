@@ -1,4 +1,4 @@
-import type { DeliverableEvent } from "@funduslabs/platform-sdk";
+import type { DeliverableEvent } from "@fundusstack/platform-sdk";
 import type { EventTarget } from "../outbox/interfaces/EventTarget.ts";
 import type { PlatformTargetInput } from "./interfaces/PlatformTargetInput.ts";
 import { platformClientOf } from "./platformClientOf.ts";

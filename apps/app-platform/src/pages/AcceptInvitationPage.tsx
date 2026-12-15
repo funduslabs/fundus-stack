@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { Alert, AuthLayout, Button, Field, Input } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import { Alert, AuthLayout, Button, Field, Input } from "@fundusstack/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { hasSavedSignIn } from "../auth/useSignInFlow.ts";

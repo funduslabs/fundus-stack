@@ -1,5 +1,5 @@
 // A customer module with the plugin of the vault note "Module SDK".
-import { defineModule, definePlugin, type IModule } from "@funduslabs/module-sdk";
+import { defineModule, definePlugin, type IModule } from "@fundusstack/module-sdk";
 import { serverTabs } from "../mcpGateway/extensionPoints/serverTabs.ts";
 
 const config: IModule = defineModule({

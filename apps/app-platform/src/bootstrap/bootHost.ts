@@ -1,12 +1,12 @@
-import type { PlatformFetch, PlatformToast } from "@funduslabs/module-sdk";
+import type { PlatformFetch, PlatformToast } from "@fundusstack/module-sdk";
 import {
   createEventStream,
   createPlatformRuntime,
   type IPlatformRuntime,
   type PlatformEventStream,
-} from "@funduslabs/module-sdk/host";
-import { createPlatformClient, moduleFetch, type PlatformClient } from "@funduslabs/platform-sdk";
-import { toast } from "@funduslabs/ui";
+} from "@fundusstack/module-sdk/host";
+import { createPlatformClient, moduleFetch, type PlatformClient } from "@fundusstack/platform-sdk";
+import { toast } from "@fundusstack/ui";
 import { QueryClient } from "@tanstack/react-query";
 import type { RouterHistory } from "@tanstack/react-router";
 import { createHostI18n, type HostI18n } from "../i18n/createHostI18n.ts";
@@ -39,7 +39,7 @@ export interface BootedHost extends HostState {
   readonly runtime: IPlatformRuntime;
   readonly queryClient: QueryClient;
   readonly router: ReturnType<typeof createHostRouter>["router"];
-  /** The client of the hooks of `@funduslabs/platform-sdk/react` in the host's own pages. */
+  /** The client of the hooks of `@fundusstack/platform-sdk/react` in the host's own pages. */
   readonly platformClient: PlatformClient;
 }
 

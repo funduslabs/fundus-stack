@@ -1,4 +1,4 @@
-# @funduslabs/core
+# @fundusstack/core
 
 ## 0.2.0
 

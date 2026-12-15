@@ -1,4 +1,4 @@
-import { describeOperation, handleVersion } from "@funduslabs/server";
+import { describeOperation, handleVersion } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { readApplicationContext } from "../readApplicationContext.ts";
 

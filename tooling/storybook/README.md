@@ -1,4 +1,4 @@
-# @funduslabs/storybook
+# @fundusstack/storybook
 
 Storybook for the Fundus apps, the host `app-platform` and every product
 remote `module-<slug>`: every route of an app is a story, its API mocked
@@ -24,7 +24,7 @@ A development package: it belongs in `devDependencies`, next to `msw`.
 
 ```ts
 // .storybook/main.ts
-import { mockServiceWorker } from "@funduslabs/storybook/main";
+import { mockServiceWorker } from "@fundusstack/storybook/main";
 import { mergeConfig } from "vite";
 
 const config: StorybookConfig = {
@@ -36,14 +36,14 @@ const config: StorybookConfig = {
 
 ```tsx
 // .storybook/preview.tsx
-import { mockApiLoader } from "@funduslabs/storybook";
+import { mockApiLoader } from "@fundusstack/storybook";
 
 const preview: Preview = { loaders: [mockApiLoader] };
 ```
 
 ```ts
 // vitest.setup.ts
-import { setupMockApi } from "@funduslabs/storybook/vitest";
+import { setupMockApi } from "@fundusstack/storybook/vitest";
 import { setProjectAnnotations } from "@storybook/react-vite";
 import preview from "./.storybook/preview.tsx";
 
@@ -113,14 +113,14 @@ to the page, so a static Storybook works from any path.
 
 ```ts
 // playwright.config.ts: one port per app or package, so they run side by side
-import { defineModuleTestConfig } from "@funduslabs/storybook/playwright";
+import { defineModuleTestConfig } from "@fundusstack/storybook/playwright";
 
 export default defineModuleTestConfig({ port: 6108 });
 ```
 
 ```ts
 // test/signIn.spec.ts
-import { expect, expectAccessible, openStory, test } from "@funduslabs/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
 
 test("the sign-in page sends a code", async ({ page }) => {
   await openStory(page, "routes--sign-in");

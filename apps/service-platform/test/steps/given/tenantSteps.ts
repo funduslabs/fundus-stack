@@ -7,7 +7,7 @@
  * the built-in role by the owner.
  */
 import { Given } from "@cucumber/cucumber";
-import { interpolate } from "@funduslabs/testing";
+import { interpolate } from "@fundusstack/testing";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { joinOrganization } from "../../support/directory/joinOrganization.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";

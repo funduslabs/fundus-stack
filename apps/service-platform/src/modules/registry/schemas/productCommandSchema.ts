@@ -11,7 +11,7 @@ export const productCommandSchema = z.object({
   path: z.string(),
   /** The host opens `path` with `?action=<action>`. */
   action: z.string().optional(),
-  /** A name of the `@funduslabs/ui` icon set. */
+  /** A name of the `@fundusstack/ui` icon set. */
   icon: z.string(),
   /** Further words the search matches. */
   keywords: localizedTextSchema.optional(),

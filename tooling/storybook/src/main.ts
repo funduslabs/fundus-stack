@@ -20,7 +20,7 @@ export function mockServiceWorker(): Plugin {
   // Resolved from the app, whose `msw` the stories' handlers import.
   const source = () => readFileSync(createRequire(`${root}/`).resolve(`msw/${MOCK_SERVICE_WORKER}`), "utf8");
   return {
-    name: "@funduslabs/storybook:mock-service-worker",
+    name: "@fundusstack/storybook:mock-service-worker",
     configResolved(config) {
       root = config.root;
     },

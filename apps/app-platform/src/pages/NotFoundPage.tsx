@@ -1,4 +1,4 @@
-import { Button, EmptyState, Page } from "@funduslabs/ui";
+import { Button, EmptyState, Page } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { MapPinOff } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";

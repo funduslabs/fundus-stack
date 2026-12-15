@@ -1,4 +1,4 @@
-import { FundusError, type IErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode } from "@fundusstack/core";
 
 /**
  * An OAuth error of the token endpoint (RFC 6749 §5.2): `400` with the

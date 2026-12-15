@@ -1,5 +1,5 @@
-import type { PlatformToast } from "@funduslabs/module-sdk";
-import { createPlatform, isModuleRoutes } from "@funduslabs/module-sdk/host";
+import type { PlatformToast } from "@fundusstack/module-sdk";
+import { createPlatform, isModuleRoutes } from "@fundusstack/module-sdk/host";
 import type { HostProduct, HostSession, LoadedProduct, UnavailableProduct } from "./interfaces.ts";
 
 /** The parts of the Module Federation runtime the host uses; tests pass a fake. */

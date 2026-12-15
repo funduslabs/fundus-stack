@@ -1,4 +1,4 @@
-import { installationKeyOwner, type KeyRing } from "@funduslabs/secrets";
+import { installationKeyOwner, type KeyRing } from "@fundusstack/secrets";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SignInRealm } from "../interfaces/SignInRealm.ts";
 

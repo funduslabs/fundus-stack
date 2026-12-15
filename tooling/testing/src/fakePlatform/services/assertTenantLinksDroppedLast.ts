@@ -1,5 +1,5 @@
-import { readRelationships, type Relationship, type SpiceDbContext } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { readRelationships, type Relationship, type SpiceDbContext } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 import { formatRelationship } from "../mappers/formatRelationship.ts";
 
 /**

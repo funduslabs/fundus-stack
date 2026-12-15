@@ -1,4 +1,4 @@
-import type { SecretResolver } from "@funduslabs/secrets";
+import type { SecretResolver } from "@fundusstack/secrets";
 import type { PseudonymKeyInput } from "./PseudonymKeyInput.ts";
 
 /** How `createSecretPseudonymKeys` finds a tenant's key. */

@@ -1,4 +1,4 @@
-import type { IResult } from "@funduslabs/core";
+import type { IResult } from "@fundusstack/core";
 import type { IModule } from "./IModule.ts";
 import type { IPluginProblem } from "./IPluginProblem.ts";
 import type { IPluginRegistryContext } from "./IPluginRegistryContext.ts";

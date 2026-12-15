@@ -1,4 +1,4 @@
-import type { IListenerHandler } from "@funduslabs/module-sdk";
+import type { IListenerHandler } from "@fundusstack/module-sdk";
 
 /** What the listener of the example configuration saw: each handoff and the module it ran for. */
 export const shown: { handoffId: string; module: string; servers: unknown }[] = [];

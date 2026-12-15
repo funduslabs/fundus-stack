@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createLogger, type EventEnvelope, type LogEntry } from "@funduslabs/core";
-import { createProductCredentials } from "@funduslabs/platform-sdk";
-import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@funduslabs/testing";
+import { createLogger, type EventEnvelope, type LogEntry } from "@fundusstack/core";
+import { createProductCredentials } from "@fundusstack/platform-sdk";
+import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fundusstack/testing";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {

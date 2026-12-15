@@ -1,4 +1,4 @@
-import type { QueuedRelationshipsOutcome, TenantOutboxInput } from "@funduslabs/events-server";
+import type { QueuedRelationshipsOutcome, TenantOutboxInput } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
 

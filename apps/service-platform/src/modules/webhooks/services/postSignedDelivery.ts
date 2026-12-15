@@ -1,4 +1,4 @@
-import { postWebhook, signWebhook } from "@funduslabs/events-server";
+import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
 import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";

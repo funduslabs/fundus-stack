@@ -1,5 +1,5 @@
-import { lookupSubjects } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { lookupSubjects } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { listOwnerAssignments } from "../../access/index.ts";
 import type { TransactionInput } from "../interfaces/TransactionInput.ts";

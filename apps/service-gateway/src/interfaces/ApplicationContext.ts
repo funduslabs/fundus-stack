@@ -1,4 +1,4 @@
-import type { ServerApplication } from "@funduslabs/server";
+import type { ServerApplication } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 
 /**

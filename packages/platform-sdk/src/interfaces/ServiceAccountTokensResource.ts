@@ -2,10 +2,10 @@ import type { ApiToken } from "./ApiToken.ts";
 import type { ApiTokenReference } from "./ApiTokenReference.ts";
 import type { CreatedApiToken } from "./CreatedApiToken.ts";
 import type { NewApiToken } from "./NewApiToken.ts";
-import type { PageCursor } from "@funduslabs/api-client";
+import type { PageCursor } from "@fundusstack/api-client";
 import type { PageSizeInput } from "./PageSizeInput.ts";
 import type { PlatformPage } from "./PlatformPage.ts";
-import type { RequestOptions } from "@funduslabs/api-client";
+import type { RequestOptions } from "@fundusstack/api-client";
 
 /** The API tokens of service accounts, `/organization/service-accounts/{id}/tokens`. */
 export interface ServiceAccountTokensResource {

@@ -1,5 +1,5 @@
-import type { ApprovalRequest } from "@funduslabs/approvals";
-import type { IdentifiedActor } from "@funduslabs/core";
+import type { ApprovalRequest } from "@fundusstack/approvals";
+import type { IdentifiedActor } from "@fundusstack/core";
 import type { TenantWorkInput } from "./TenantWorkInput.ts";
 
 /** What `Pseudonymizer.reidentify` needs. */
