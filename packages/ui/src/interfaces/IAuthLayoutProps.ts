@@ -1,10 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export interface IAuthLayoutProps extends Omit<ComponentProps<"main">, "title"> {
-  title: ReactNode;
-  description?: ReactNode;
+  readonly title: ReactNode;
+  readonly description?: ReactNode;
   /** Product or customer logo above the card. */
-  logo?: ReactNode;
+  readonly logo?: ReactNode;
   /** Below the card: legal links, "need help?", version. */
-  footer?: ReactNode;
+  readonly footer?: ReactNode;
 }

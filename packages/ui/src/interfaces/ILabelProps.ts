@@ -3,5 +3,5 @@ import { type ComponentProps } from "react";
 
 export interface ILabelProps extends ComponentProps<typeof LabelPrimitive.Root> {
   /** Adds a visual required marker. Mark the control itself as `required` too. */
-  required?: boolean;
+  readonly required?: boolean;
 }

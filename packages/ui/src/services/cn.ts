@@ -1,28 +1,13 @@
 import { type ClassValue, clsx } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
-
-const twMerge = extendTailwindMerge({
-  extend: {
-    theme: {
-      shadow: [
-        "raised",
-        "pressed",
-        "sunken",
-        "accent",
-        "accent-pressed",
-        "card",
-        "popover",
-        "dialog",
-        "selected",
-      ],
-    },
-  },
-});
+import { useTailwindMerge } from "../clients/useTailwindMerge.ts";
 
 /**
  * Joins class names and resolves Tailwind conflicts, so a `className` passed
  * by a product always wins over the component's defaults.
+ *
+ * @param inputs Class names, arrays and objects of conditional classes, as `clsx` takes them.
+ * @returns The merged class names.
  */
-export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
+export function cn(...inputs: readonly ClassValue[]): string {
+  return useTailwindMerge()(clsx(inputs));
 }

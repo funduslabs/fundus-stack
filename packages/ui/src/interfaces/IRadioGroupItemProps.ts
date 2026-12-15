@@ -5,6 +5,6 @@ export interface IRadioGroupItemProps extends Omit<
   ComponentProps<typeof RadioGroupPrimitive.Item>,
   "children"
 > {
-  label: ReactNode;
-  description?: ReactNode;
+  readonly label: ReactNode;
+  readonly description?: ReactNode;
 }

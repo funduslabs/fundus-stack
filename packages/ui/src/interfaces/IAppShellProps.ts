@@ -6,12 +6,12 @@ export interface IAppShellProps extends ComponentProps<"div"> {
    * Without one, e.g. on a page with nothing to navigate, the content fills
    * the whole width and there is no drawer to open.
    */
-  sidebar?: ReactNode;
+  readonly sidebar?: ReactNode;
   /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
-  topBar?: ReactNode;
+  readonly topBar?: ReactNode;
   /** Title at the top of the mobile drawer, e.g. the current area; "Navigation" in the page's language by default. */
-  navigationTitle?: ReactNode;
+  readonly navigationTitle?: ReactNode;
   /** Controls the mobile drawer; uncontrolled when omitted. */
-  isMobileNavOpen?: boolean;
-  onMobileNavOpenChange?: (isOpen: boolean) => void;
+  readonly isMobileNavOpen?: boolean;
+  readonly onMobileNavOpenChange?: (isOpen: boolean) => void;
 }

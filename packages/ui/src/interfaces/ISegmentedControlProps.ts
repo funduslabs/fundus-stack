@@ -5,5 +5,5 @@ export interface ISegmentedControlProps extends Omit<
   ComponentProps<typeof RadioGroupPrimitive.Root>,
   "orientation"
 > {
-  size?: "sm" | "md";
+  readonly size?: "sm" | "md";
 }

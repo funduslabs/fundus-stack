@@ -168,10 +168,10 @@ function WebhookOverview({
     if (error instanceof FundusError && error.status === 412) {
       setRejectedEtag(subscription.etag);
       void refresh();
-      toast.error(i18n.t("webhooks.detail.changedMeanwhile"));
+      toast(i18n.t("webhooks.detail.changedMeanwhile"), { variant: "error" });
     } else {
       const description = error instanceof Error ? error.message : String(error);
-      toast.error(i18n.t("webhooks.detail.actionFailed"), { description });
+      toast(i18n.t("webhooks.detail.actionFailed"), { description, variant: "error" });
     }
   };
   const setStatus = useMutation({
@@ -185,9 +185,9 @@ function WebhookOverview({
         platformQueryKey(scope, "webhookSubscriptions", "get", subscription.id),
         updated,
       );
-      toast.success(
-        i18n.t(updated.status === "active" ? "webhooks.detail.enabled" : "webhooks.detail.disabled"),
-      );
+      toast(i18n.t(updated.status === "active" ? "webhooks.detail.enabled" : "webhooks.detail.disabled"), {
+        variant: "success",
+      });
       void refresh();
     },
     onError: failed,
@@ -216,7 +216,7 @@ function WebhookOverview({
       client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }).then(valueOrThrow),
     onSuccess: () => {
       setConfirm(undefined);
-      toast.success(i18n.t("webhooks.detail.deleted"));
+      toast(i18n.t("webhooks.detail.deleted"), { variant: "success" });
       queryClient.removeQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions", "get") });
       void refresh();
       void navigate({ to: WEBHOOKS_PATH });

@@ -5,7 +5,7 @@ import type { buttonVariants } from "../services/buttonVariants.ts";
 export interface IButtonProps
   extends ComponentProps<"button">, Omit<VariantProps<typeof buttonVariants>, "iconOnly"> {
   /** Render the child element (e.g. a router link) with button styles instead of a `<button>`. */
-  asChild?: boolean;
+  readonly asChild?: boolean;
   /** Shows a spinner and disables the button while an action runs. */
-  isLoading?: boolean;
+  readonly isLoading?: boolean;
 }

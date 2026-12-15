@@ -50,7 +50,7 @@ export function useOrganizationWrite<TInput, TResult = unknown>(
   return useMutation({
     mutationFn: (variables: TInput) => input.write(fetch, variables),
     onSuccess: (result, variables) => {
-      if (input.success !== undefined) toast.success(input.success(variables));
+      if (input.success !== undefined) toast(input.success(variables), { variant: "success" });
       input.done?.(result, variables);
     },
     // After a refusal too: a change of several requests may have been made in part.
@@ -66,5 +66,5 @@ export function useOrganizationWrite<TInput, TResult = unknown>(
 /** Shows the refusal of a change in a toast, in the page's language. */
 export function useWriteErrorToast(): (error: Error) => void {
   const { i18n } = useHost();
-  return (error) => toast.error(describeWriteError(i18n, error));
+  return (error) => toast(describeWriteError(i18n, error), { variant: "error" });
 }

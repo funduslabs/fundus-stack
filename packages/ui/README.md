@@ -67,7 +67,7 @@ Missing faces fall back to Inter and then the system font.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `NAVIGATION_ICONS` that manifests name, checked by `isNavigationIconName`) |
 | Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `useFieldControl`                                                                                                                                                                   |
-| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`                                                                                                                                                     |
+| Overlays     | `Tooltip`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`, `toastPromise`, `dismissToast`                                                                                                                     |
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                                                                |
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
 | Layouts      | `AppShell`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                                             |
@@ -183,6 +183,12 @@ while a rate limit (`Retry-After`) lasts. `isPending` disables the form while a 
 The screen is the module `src/modules/login/`: one component per step (`EmailStep`, `EmailCodeStep`,
 `MfaStep`, `MfaNameStep`, `MfaScanStep`, `RecoveryCodesStep`) and the small parts they share, so each
 file stays within the limits of policy 07. Only `LoginScreen` and its types are exported.
+
+`toast(title, options)` shows a toast and returns its id; `variant` (`success`, `error`, `warning`,
+`info`, `loading`) picks the icon, and a toast with the `id` of an earlier one replaces it.
+`toastPromise(promise, { loading, success, error })` follows a promise, and `dismissToast(id)` closes a
+toast, or every toast without an id. The toasts of the page are one store, shared by the host and every
+module (`useToastStore`, created once with `memoize` of `@fundusstack/core`).
 
 ## Materials
 

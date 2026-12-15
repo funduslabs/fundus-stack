@@ -5,8 +5,15 @@ import type { IAlertDialogActionProps } from "../interfaces/IAlertDialogActionPr
 import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
 
-export const AlertDialog: typeof AlertDialogPrimitive.Root = AlertDialogPrimitive.Root;
-export const AlertDialogTrigger: typeof AlertDialogPrimitive.Trigger = AlertDialogPrimitive.Trigger;
+/** The `Root` part of Radix, as `AlertDialog`. */
+export function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Root>): JSX.Element {
+  return <AlertDialogPrimitive.Root {...props} />;
+}
+
+/** The `Trigger` part of Radix, as `AlertDialogTrigger`. */
+export function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogPrimitive.Trigger>): JSX.Element {
+  return <AlertDialogPrimitive.Trigger {...props} />;
+}
 
 /**
  * A confirmation that interrupts the user, e.g. before deleting something.

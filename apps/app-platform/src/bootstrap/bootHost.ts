@@ -145,9 +145,9 @@ export async function bootHost(input: BootHostInput): Promise<BootedHost> {
 /** A module's toast in the host's toaster. */
 function showToast({ title, description, tone }: PlatformToast): void {
   const options = description === undefined ? {} : { description };
-  if (tone === "success") toast.success(title, options);
-  else if (tone === "danger") toast.error(title, options);
-  else if (tone === "warning") toast.warning(title, options);
-  else if (tone === "info") toast.info(title, options);
+  if (tone === "success") toast(title, { ...options, variant: "success" });
+  else if (tone === "danger") toast(title, { ...options, variant: "error" });
+  else if (tone === "warning") toast(title, { ...options, variant: "warning" });
+  else if (tone === "info") toast(title, { ...options, variant: "info" });
   else toast(title, options);
 }

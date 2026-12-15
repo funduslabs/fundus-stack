@@ -1218,6 +1218,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@fundusstack/core':
+        specifier: workspace:^
+        version: link:../core
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

@@ -70,7 +70,7 @@ function ApplicationsTable() {
   const { i18n, fetch } = useHost();
   const { tenantId, principalId } = usePlatformClient();
   const queryClient = useQueryClient();
-  const [statuses, setStatuses] = useState<string[]>([]);
+  const [statuses, setStatuses] = useState<readonly string[]>([]);
   const [search, setSearch] = useState("");
   useRequestedSearch(setSearch);
   const query = useDebounced(search.trim(), 300);
@@ -107,13 +107,13 @@ function ApplicationsTable() {
       current = await readVersioned<ApplicationAttributes>(fetch, path);
     } catch (error) {
       if (ticket !== latestAction.current) return;
-      toast.error(errorTextOf(error, i18n));
+      toast(errorTextOf(error, i18n), { variant: "error" });
       return refresh();
     }
     // Only the latest click may ask: an earlier read that answers late is dropped.
     if (ticket !== latestAction.current) return;
     if (current.attributes.status !== shown.status) {
-      toast.error(i18n.t("admin.errors.conflict"));
+      toast(i18n.t("admin.errors.conflict"), { variant: "error" });
       return refresh();
     }
     const application = { id: shown.id, ...current.attributes };
@@ -145,9 +145,9 @@ function ApplicationsTable() {
             if (identityOf(again.attributes) !== identityOf(current.attributes)) throw error;
             await send(again.etag);
           }
-          toast.success(i18n.t(`applications.${action}Done`, { name }));
+          toast(i18n.t(`applications.${action}Done`, { name }), { variant: "success" });
         } catch (error) {
-          toast.error(errorTextOf(error, i18n));
+          toast(errorTextOf(error, i18n), { variant: "error" });
         }
         await refresh();
       },

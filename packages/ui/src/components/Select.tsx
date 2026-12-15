@@ -11,9 +11,20 @@ import { SELECT_TRIGGER_CLASSES } from "../constants/SELECT_TRIGGER_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
-export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
-export const SelectGroup: typeof SelectPrimitive.Group = SelectPrimitive.Group;
-export const SelectValue: typeof SelectPrimitive.Value = SelectPrimitive.Value;
+/** The `Root` part of Radix, as `Select`. */
+export function Select(props: ComponentProps<typeof SelectPrimitive.Root>): JSX.Element {
+  return <SelectPrimitive.Root {...props} />;
+}
+
+/** The `Group` part of Radix, as `SelectGroup`. */
+export function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>): JSX.Element {
+  return <SelectPrimitive.Group {...props} />;
+}
+
+/** The `Value` part of Radix, as `SelectValue`. */
+export function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>): JSX.Element {
+  return <SelectPrimitive.Value {...props} />;
+}
 
 export function SelectTrigger({
   size,

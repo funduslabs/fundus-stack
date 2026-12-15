@@ -9,11 +9,30 @@ import { cn } from "../services/cn.ts";
 import { DialogDescription, DialogTitle } from "./Dialog.tsx";
 import { IconButton } from "./IconButton.tsx";
 
-export const Sheet: typeof DialogPrimitive.Root = DialogPrimitive.Root;
-export const SheetTrigger: typeof DialogPrimitive.Trigger = DialogPrimitive.Trigger;
-export const SheetClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
-export const SheetTitle: typeof DialogTitle = DialogTitle;
-export const SheetDescription: typeof DialogDescription = DialogDescription;
+/** The `Root` part of Radix, as `Sheet`. */
+export function Sheet(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.Element {
+  return <DialogPrimitive.Root {...props} />;
+}
+
+/** The `Trigger` part of Radix, as `SheetTrigger`. */
+export function SheetTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element {
+  return <DialogPrimitive.Trigger {...props} />;
+}
+
+/** The `Close` part of Radix, as `SheetClose`. */
+export function SheetClose(props: ComponentProps<typeof DialogPrimitive.Close>): JSX.Element {
+  return <DialogPrimitive.Close {...props} />;
+}
+
+/** The `DialogTitle` part of the kit, as `SheetTitle`. */
+export function SheetTitle(props: ComponentProps<typeof DialogTitle>): JSX.Element {
+  return <DialogTitle {...props} />;
+}
+
+/** The `DialogDescription` part of the kit, as `SheetDescription`. */
+export function SheetDescription(props: ComponentProps<typeof DialogDescription>): JSX.Element {
+  return <DialogDescription {...props} />;
+}
 
 /** A panel sliding in from an edge: detail views, filters, mobile navigation. */
 export function SheetContent({

@@ -72,7 +72,7 @@ export function CreateServiceAccountDialog({
         .then(valueOrThrow),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
-      toast.success(i18n.t("serviceAccounts.created", { name: created.name }));
+      toast(i18n.t("serviceAccounts.created", { name: created.name }), { variant: "success" });
       onOpenChange(false);
       void navigate({ to: `/organization/service-accounts/${created.id}` });
     },

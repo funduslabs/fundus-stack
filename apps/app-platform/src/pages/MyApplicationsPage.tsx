@@ -72,9 +72,11 @@ export function MyApplicationsPage() {
         { method: "DELETE" },
       ),
     onSuccess: (_response, application) => {
-      toast.success(i18n.t("myApplications.revoked", { application: application.attributes.name }));
+      toast(i18n.t("myApplications.revoked", { application: application.attributes.name }), {
+        variant: "success",
+      });
     },
-    onError: () => toast.error(i18n.t("myApplications.revokeFailed")),
+    onError: () => toast(i18n.t("myApplications.revokeFailed"), { variant: "error" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 

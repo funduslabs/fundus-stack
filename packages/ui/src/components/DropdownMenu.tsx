@@ -11,11 +11,30 @@ import type { IDropdownMenuItemProps } from "../interfaces/IDropdownMenuItemProp
 import { useMenuFocusReturn } from "../hooks/useMenuFocusReturn.ts";
 import { cn } from "../services/cn.ts";
 
-export const DropdownMenu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
-export const DropdownMenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
-export const DropdownMenuGroup: typeof MenuPrimitive.Group = MenuPrimitive.Group;
-export const DropdownMenuSub: typeof MenuPrimitive.Sub = MenuPrimitive.Sub;
-export const DropdownMenuRadioGroup: typeof MenuPrimitive.RadioGroup = MenuPrimitive.RadioGroup;
+/** The `Root` part of Radix, as `DropdownMenu`. */
+export function DropdownMenu(props: ComponentProps<typeof MenuPrimitive.Root>): JSX.Element {
+  return <MenuPrimitive.Root {...props} />;
+}
+
+/** The `Trigger` part of Radix, as `DropdownMenuTrigger`. */
+export function DropdownMenuTrigger(props: ComponentProps<typeof MenuPrimitive.Trigger>): JSX.Element {
+  return <MenuPrimitive.Trigger {...props} />;
+}
+
+/** The `Group` part of Radix, as `DropdownMenuGroup`. */
+export function DropdownMenuGroup(props: ComponentProps<typeof MenuPrimitive.Group>): JSX.Element {
+  return <MenuPrimitive.Group {...props} />;
+}
+
+/** The `Sub` part of Radix, as `DropdownMenuSub`. */
+export function DropdownMenuSub(props: ComponentProps<typeof MenuPrimitive.Sub>): JSX.Element {
+  return <MenuPrimitive.Sub {...props} />;
+}
+
+/** The `RadioGroup` part of Radix, as `DropdownMenuRadioGroup`. */
+export function DropdownMenuRadioGroup(props: ComponentProps<typeof MenuPrimitive.RadioGroup>): JSX.Element {
+  return <MenuPrimitive.RadioGroup {...props} />;
+}
 
 /**
  * The menu. Closed with the keyboard, it hands focus back to its trigger;

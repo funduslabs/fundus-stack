@@ -97,11 +97,11 @@ function OrganizationSettingsForm({ organization }: { organization: ReadDocument
         etag: organization.etag,
       }),
     onSuccess: (saved) => {
-      toast.success(i18n.t("organization.saved"));
+      toast(i18n.t("organization.saved"), { variant: "success" });
       if (saved !== undefined) queryClient.setQueryData(key("organization"), saved);
     },
     onError: async (error) => {
-      toast.error(errorText(i18n, error));
+      toast(errorText(i18n, error), { variant: "error" });
       await queryClient.invalidateQueries({ queryKey: key("organization") });
     },
   });

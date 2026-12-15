@@ -45,7 +45,7 @@ export function UsersPage() {
   const { i18n, session } = useHost();
   const canManage = session.permissions.includes("platform.manage_users");
   const [query, setQuery] = useState("");
-  const [statuses, setStatuses] = useState<string[]>([]);
+  const [statuses, setStatuses] = useState<readonly string[]>([]);
   const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "displayName", direction: "asc" });
   const navigate = useNavigate();
   const search = useDeferredValue(query.trim());

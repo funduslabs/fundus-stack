@@ -67,9 +67,9 @@ export function ServiceAccountCredentials({
       await queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", serviceAccount.id),
       });
-      toast.success(i18n.t("serviceAccounts.credentials.revoked", { name: credential.name }));
+      toast(i18n.t("serviceAccounts.credentials.revoked", { name: credential.name }), { variant: "success" });
     },
-    onError: (error) => toast.error(errorText(i18n, error)),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: () => setRevoking(null),
   });
   const rows = credentials.data?.pages.flatMap((page) => page.items) ?? [];

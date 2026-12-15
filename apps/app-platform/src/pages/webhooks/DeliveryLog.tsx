@@ -71,7 +71,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
       await client.webhookDeliveries
         .redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() })
         .then(valueOrThrow);
-      toast.success(i18n.t("webhooks.deliveries.redelivered"));
+      toast(i18n.t("webhooks.deliveries.redelivered"), { variant: "success" });
       // Without cancelling a page that "Load more" is reading.
       void queryClient.invalidateQueries(
         { queryKey: platformQueryKey(scope, "webhookDeliveries") },
@@ -79,11 +79,11 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
       );
     } catch (error) {
       if (error instanceof FundusError && error.code === "subscription_disabled") {
-        toast.error(i18n.t("webhooks.deliveries.redeliverDisabled"));
+        toast(i18n.t("webhooks.deliveries.redeliverDisabled"), { variant: "error" });
         void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
       } else {
         const description = error instanceof Error ? error.message : String(error);
-        toast.error(i18n.t("webhooks.deliveries.redeliverFailed"), { description });
+        toast(i18n.t("webhooks.deliveries.redeliverFailed"), { description, variant: "error" });
       }
     } finally {
       setRedelivering((ids) => {
