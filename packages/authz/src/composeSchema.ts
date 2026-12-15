@@ -62,10 +62,8 @@ definition user {
   permission manage = tenant->platform_manage_users & tenant->member
   /** See the user's sessions and authenticator apps: the user itself and its admins. */
   permission view_credentials = (self + tenant->platform_manage_users) & tenant->member
-  /** Revoke the user's sessions and tokens: the user itself and its admins. */
+  /** Revoke the user's sessions: the user itself and its admins. */
   permission manage_credentials = (self + tenant->platform_manage_users) & tenant->member
-  /** Create personal access tokens: only the user itself, with platform.create_personal_access_token. */
-  permission create_personal_access_token = self & tenant->platform_create_personal_access_token
 }
 
 /** A service account of one tenant; self is the account itself, which may always see itself. */
@@ -75,7 +73,7 @@ definition service_account {
 
   /** Read the service account. */
   permission view = (self + tenant->platform_view_directory) & tenant->member
-  /** Change, suspend or delete the service account and manage its tokens. */
+  /** Change, suspend or delete the service account and manage its client secrets and public keys. */
   permission manage = tenant->platform_manage_service_accounts & tenant->member
 }
 

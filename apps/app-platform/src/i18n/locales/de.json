@@ -269,7 +269,10 @@
     "search": "Nach Name oder E-Mail suchen",
     "empty": "Keine Benutzer gefunden",
     "emptyHint": "Ändern Sie die Suche oder den Filter.",
-    "more": "Weitere Benutzer anzeigen"
+    "more": "Weitere Benutzer anzeigen",
+    "deactivateDescription": "Die Person wird sofort überall abgemeldet, ihre App-Freigaben enden. Sie können sie später wieder aktivieren.",
+    "deleteDescription": "Name und Adresse werden gelöscht, Rollen, Teammitgliedschaften und Sitzungen enden. Das lässt sich nicht rückgängig machen.",
+    "managed": "Dieser Benutzer wird vom Connector {{connector}} gepflegt. Status und Profil ändern sich dort; Sitzungen können Sie hier beenden."
   },
   "invitations": {
     "invite": "Benutzer einladen",
@@ -349,16 +352,8 @@
     "sessionEnded": "Sitzung abgemeldet",
     "endAll": "Überall abmelden",
     "endAllTitle": "{{name}} überall abmelden?",
-    "endAllDescription": "Alle Browser-Sitzungen enden sofort. Tokens bleiben gültig; widerrufen Sie sie unten.",
-    "allEnded": "{{name}} überall abgemeldet",
-    "tokensTitle": "Persönliche Zugriffstokens",
-    "tokensDescription": "Tokens für Skripte und Werkzeuge, die als diese Person handeln.",
-    "noTokens": "Keine Tokens.",
-    "revokeToken": "Widerrufen",
-    "revokeTokenFor": "Token {{name}} widerrufen",
-    "revokeTokenTitle": "Token {{name}} widerrufen?",
-    "revokeTokenDescription": "Skripte und Werkzeuge, die es verwenden, funktionieren sofort nicht mehr.",
-    "tokenRevoked": "Token {{name}} widerrufen"
+    "endAllDescription": "Alle Browser-Sitzungen enden sofort.",
+    "allEnded": "{{name}} überall abgemeldet"
   },
   "organization": {
     "title": "Organisationseinstellungen",
@@ -438,42 +433,40 @@
       "reactivate": "Reaktivieren",
       "delete": "Löschen",
       "suspendTitle": "{{name}} sperren?",
-      "suspendDescription": "Seine Tokens funktionieren sofort nicht mehr, bis Sie das Konto reaktivieren.",
+      "suspendDescription": "Seine Zugriffstokens funktionieren sofort nicht mehr, seine Geheimnisse und Schlüssel werden widerrufen. Nach dem Reaktivieren braucht es neue Geheimnisse.",
       "deleteTitle": "{{name}} löschen?",
-      "deleteDescription": "Das Konto, seine Rollen und Berechtigungen werden gelöscht und seine Tokens widerrufen. Das lässt sich nicht rückgängig machen.",
+      "deleteDescription": "Das Konto, seine Rollen und Berechtigungen werden gelöscht und seine Geheimnisse und Schlüssel widerrufen. Das lässt sich nicht rückgängig machen.",
       "suspended": "{{name}} wurde gesperrt.",
       "reactivated": "{{name}} wurde reaktiviert.",
       "deleted": "{{name}} wurde gelöscht.",
-      "expiredNotice": "Dieses Konto ist abgelaufen, seine Tokens funktionieren daher nicht."
+      "expiredNotice": "Dieses Konto ist abgelaufen und kann sich daher nicht anmelden."
     },
-    "tokens": {
-      "title": "API-Tokens",
-      "description": "Mit diesen Tokens meldet sich das Konto an. Ein Geheimnis wird einmal angezeigt, wenn sein Token erstellt wird.",
-      "create": "Token erstellen",
-      "intro": "Ein Token von {{name}}. Es handelt mit den Rollen und Berechtigungen des Kontos.",
-      "caption": "API-Tokens von {{name}}",
+    "credentials": {
+      "title": "Client-Geheimnisse",
+      "description": "Das Konto meldet sich am Token-Endpunkt mit seiner Client-ID und einem dieser Geheimnisse an und erhält ein kurzlebiges Zugriffstoken. Ein Geheimnis wird einmal angezeigt, wenn es erstellt wird. Es sind höchstens zwei Geheimnisse gleichzeitig offen.",
+      "create": "Geheimnis erstellen",
+      "intro": "Ein Client-Geheimnis von {{name}}. Die Zugriffstokens, die es ausstellt, handeln mit den Rollen und Berechtigungen des Kontos.",
+      "caption": "Client-Geheimnisse von {{name}}",
       "columns": {
         "name": "Name",
         "created": "Erstellt",
-        "lastUsed": "Zuletzt verwendet",
-        "expires": "Läuft ab"
+        "lastUsed": "Zuletzt verwendet"
       },
       "neverUsed": "Nie",
-      "empty": "Keine Tokens",
-      "emptyDescription": "Erstellen Sie ein Token für jeden Ort, an dem das Konto verwendet wird, damit Sie eines widerrufen können, ohne die anderen.",
+      "empty": "Keine Client-Geheimnisse",
+      "emptyDescription": "Erstellen Sie ein Geheimnis für jeden Ort, an dem das Konto verwendet wird, damit Sie eines widerrufen können, ohne die anderen.",
       "revoke": "Widerrufen",
       "revokeLabel": "{{name}} widerrufen",
       "revokeTitle": "{{name}} widerrufen?",
-      "revokeDescription": "Alles, was dieses Token verwendet, verliert sofort den Zugriff. Das lässt sich nicht rückgängig machen.",
+      "revokeDescription": "Alles, was sich mit diesem Geheimnis anmeldet, verliert sofort den Zugriff, ebenso die damit ausgestellten Zugriffstokens. Das lässt sich nicht rückgängig machen.",
       "revoked": "{{name}} wurde widerrufen.",
       "form": {
         "name": "Name",
-        "nameDescription": "Zum Beispiel, wo das Token verwendet wird, etwa „Deploy-Pipeline“.",
-        "expiresOnDescription": "Optional. Das Token funktioniert ab dem Ende dieses Tages nicht mehr; ohne Tag läuft es nur ab, wenn die Installation eine maximale Lebensdauer festlegt.",
-        "submit": "Token erstellen"
+        "nameDescription": "Zum Beispiel, wo das Geheimnis verwendet wird, etwa „Deploy-Pipeline“.",
+        "submit": "Geheimnis erstellen"
       },
-      "secretTitle": "Neues Token kopieren",
-      "secretDescription": "Das Geheimnis von {{name}}.",
+      "secretTitle": "Neues Geheimnis kopieren",
+      "secretDescription": "Das Client-Geheimnis {{name}}.",
       "secretWarning": "Das Geheimnis wird nur dieses eine Mal angezeigt. Bewahren Sie es sicher auf, bevor Sie dieses Fenster schließen.",
       "secret": "Geheimnis",
       "copy": "Geheimnis kopieren",

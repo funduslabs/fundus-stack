@@ -5154,7 +5154,7 @@
         },
         "operationId": "deleteServiceAccount",
         "summary": "Delete a service account and revoke its tokens",
-        "description": "Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`platform.token.revoked`, reason `service_account_deleted`).",
+        "description": "Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5303,7 +5303,7 @@
         },
         "operationId": "updateServiceAccount",
         "summary": "Update, suspend or reactivate a service account",
-        "description": "`status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
+        "description": "`status: suspended` refuses its access tokens at once and revokes its client secrets and public keys (`platform.service_account.suspended`, then `platform.service_account_credential.revoked`); `active` lets the account sign in again (`platform.service_account.reactivated`), but with new credentials only. A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -5341,6 +5341,242 @@
           "platform.service_account.suspended",
           "platform.service_account.reactivated"
         ]
+      }
+    },
+    "/api/platform/v1/organization/service-accounts/{id}/credentials": {
+      "get": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`."
+          },
+          {
+            "name": "fields[service-account-credentials]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccountCredentialsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listServiceAccountCredentials",
+        "summary": "List a service account's client secrets and public keys",
+        "description": "Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked credentials are left out; secrets are never listed.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts"
+      },
+      "post": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ServiceAccountCredentialsDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "secret": {
+                              "type": "string",
+                              "description": "Shown exactly once; only for a `secret`."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createServiceAccountCredential",
+        "summary": "Create a client secret or register a public key for a service account",
+        "description": "A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). A missing account, or one the caller may not manage, is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceAccountCredentialsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts",
+        "x-fundus-events": ["platform.service_account_credential.created"]
+      }
+    },
+    "/api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}": {
+      "delete": {
+        "tags": ["service-accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "revokeServiceAccountCredential",
+        "summary": "Revoke a client secret or public key of a service account",
+        "description": "Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_service_accounts",
+        "x-fundus-events": ["platform.service_account_credential.revoked"]
       }
     },
     "/api/platform/v1/organization/service-accounts/{id}/relationships/permissions": {
@@ -5715,239 +5951,6 @@
         ],
         "x-fundus-permission": "platform.manage_access",
         "x-fundus-events": ["platform.role.assigned"]
-      }
-    },
-    "/api/platform/v1/organization/service-accounts/{id}/tokens": {
-      "get": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`."
-          },
-          {
-            "name": "fields[api-tokens]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiTokensListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listServiceAccountTokens",
-        "summary": "List a service account's tokens",
-        "description": "Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked tokens are left out; secrets are never listed.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts"
-      },
-      "post": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiTokensDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "$ref": "#/components/schemas/SecretMeta"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "createServiceAccountToken",
-        "summary": "Create a token for a service account",
-        "description": "The secret is in `meta.secret` of this response only. A missing account, or one the caller may not manage, is 404. Token names are unique among the account's tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApiTokensCreateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["platform.token.created"]
-      }
-    },
-    "/api/platform/v1/organization/service-accounts/{id}/tokens/{tokenId}": {
-      "delete": {
-        "tags": ["service-accounts"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "tokenId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "revokeServiceAccountToken",
-        "summary": "Revoke a service-account token",
-        "description": "Revokes the token at once (`platform.token.revoked`, reason `revoked`). An unknown or revoked token is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "platform.manage_service_accounts",
-        "x-fundus-events": ["platform.token.revoked"]
       }
     },
     "/api/platform/v1/organization/teams": {
@@ -8319,239 +8322,6 @@
         "x-fundus-events": ["platform.session.revoked"]
       }
     },
-    "/api/platform/v1/organization/users/{id}/tokens": {
-      "get": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/PageSize"
-          },
-          {
-            "$ref": "#/components/parameters/PageAfter"
-          },
-          {
-            "$ref": "#/components/parameters/PageBefore"
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`."
-          },
-          {
-            "name": "fields[personal-access-tokens]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonalAccessTokensListDocument"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "listUserTokens",
-        "summary": "List a user's personal access tokens",
-        "description": "The user's own tokens; to list yours, pass your own id. Admins with `platform.manage_users` see them to revoke tokens of others; for anyone else the list is empty. Revoked tokens are left out; secrets are never listed.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "user#view_credentials"
-      },
-      "post": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/PersonalAccessTokensDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "$ref": "#/components/schemas/SecretMeta"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "createUserToken",
-        "summary": "Create a personal access token for yourself",
-        "description": "Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else; another id, or a caller without `platform.create_personal_access_token`, is 404. The token carries no rights of its own; it identifies the user. The secret is in `meta.secret` of this response only. Names are unique among your tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum. To replace a token, create a new one and revoke the old.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonalAccessTokensCreateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "user#create_personal_access_token",
-        "x-fundus-events": ["platform.token.created"]
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/tokens/{tokenId}": {
-      "delete": {
-        "tags": ["users"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "tokenId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "revokeUserToken",
-        "summary": "Revoke a personal access token",
-        "description": "Revokes the token at once (`platform.token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "user#manage_credentials",
-        "x-fundus-events": ["platform.token.revoked"]
-      }
-    },
     "/api/platform/v1/tenants": {
       "get": {
         "tags": ["operator"],
@@ -10580,150 +10350,6 @@
       }
     },
     "schemas": {
-      "ApiTokens": {
-        "type": "object",
-        "required": ["type", "id", "attributes"],
-        "properties": {
-          "type": {
-            "const": "api-tokens"
-          },
-          "id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "attributes": {
-            "$ref": "#/components/schemas/ApiTokensAttributes"
-          },
-          "links": {
-            "type": "object",
-            "properties": {
-              "self": {
-                "type": "string"
-              }
-            }
-          },
-          "relationships": {
-            "type": "object",
-            "properties": {
-              "serviceAccount": {
-                "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `service-accounts`."
-              }
-            }
-          }
-        }
-      },
-      "ApiTokensAttributes": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "expiresAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional; no expiry when null."
-          },
-          "lastUsedAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "readOnly": true
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "readOnly": true
-          }
-        }
-      },
-      "ApiTokensCreateDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "object",
-            "required": ["type", "attributes"],
-            "properties": {
-              "type": {
-                "const": "api-tokens"
-              },
-              "attributes": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 120
-                  },
-                  "expiresAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional; no expiry when null."
-                  }
-                },
-                "required": ["name"]
-              }
-            }
-          }
-        }
-      },
-      "ApiTokensDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/ApiTokens"
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      },
-      "ApiTokensListDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApiTokens"
-            }
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "links": {
-            "$ref": "#/components/schemas/ListLinks"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ListMeta"
-          }
-        }
-      },
       "Applications": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -11411,7 +11037,7 @@
       },
       "ClientCredentialsRequest": {
         "type": "object",
-        "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n",
+        "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",
         "required": ["grant_type"],
         "properties": {
           "grant_type": {
@@ -12884,141 +12510,6 @@
           }
         }
       },
-      "PersonalAccessTokens": {
-        "type": "object",
-        "required": ["type", "id", "attributes"],
-        "properties": {
-          "type": {
-            "const": "personal-access-tokens"
-          },
-          "id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "attributes": {
-            "$ref": "#/components/schemas/PersonalAccessTokensAttributes"
-          },
-          "links": {
-            "type": "object",
-            "properties": {
-              "self": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "PersonalAccessTokensAttributes": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "expiresAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional; no expiry when null."
-          },
-          "lastUsedAt": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "readOnly": true
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "readOnly": true
-          }
-        }
-      },
-      "PersonalAccessTokensCreateDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "object",
-            "required": ["type", "attributes"],
-            "properties": {
-              "type": {
-                "const": "personal-access-tokens"
-              },
-              "attributes": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 120
-                  },
-                  "expiresAt": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Timestamp"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional; no expiry when null."
-                  }
-                },
-                "required": ["name"]
-              }
-            }
-          }
-        }
-      },
-      "PersonalAccessTokensDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/PersonalAccessTokens"
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      },
-      "PersonalAccessTokensListDocument": {
-        "type": "object",
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonalAccessTokens"
-            }
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "links": {
-            "$ref": "#/components/schemas/ListLinks"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ListMeta"
-          }
-        }
-      },
       "ProductCommand": {
         "type": "object",
         "required": ["id", "label", "path", "icon"],
@@ -13120,7 +12611,7 @@
         "properties": {
           "access_token": {
             "type": "string",
-            "description": "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`)."
+            "description": "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). A service account of a tenant gets an opaque `fcat_…` token instead (security scheme `bearerToken`)."
           },
           "issued_token_type": {
             "const": "urn:ietf:params:oauth:token-type:access_token",
@@ -13131,7 +12622,7 @@
           },
           "expires_in": {
             "type": "integer",
-            "description": "Seconds; at most 60.",
+            "description": "Seconds; at most 60 for the JWT of a service, the installation's access token lifetime for a service account.",
             "examples": [60]
           }
         }
@@ -13359,6 +12850,42 @@
             "type": "string"
           }
         }
+      },
+      "PublicJwk": {
+        "type": "object",
+        "required": ["kty"],
+        "description": "A public RSA or EC key (RFC 7517) for client assertions signed with `ES256`, `PS256` or `RS256`. Private members are refused.",
+        "properties": {
+          "kty": {
+            "type": "string",
+            "enum": ["RSA", "EC"]
+          },
+          "kid": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string"
+          },
+          "alg": {
+            "type": "string"
+          },
+          "n": {
+            "type": "string"
+          },
+          "e": {
+            "type": "string"
+          },
+          "crv": {
+            "type": "string"
+          },
+          "x": {
+            "type": "string"
+          },
+          "y": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
       },
       "RecoveryCodeSets": {
         "type": "object",
@@ -13881,6 +13408,152 @@
           "secret": {
             "type": "string",
             "description": "Shown exactly once."
+          }
+        }
+      },
+      "ServiceAccountCredentials": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "service-account-credentials"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/ServiceAccountCredentialsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "serviceAccount": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `service-accounts`; its id is the `client_id`."
+              }
+            }
+          }
+        }
+      },
+      "ServiceAccountCredentialsAttributes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["secret", "key"],
+            "description": "`secret` is a client secret for `client_secret_basic`, `key` a public key for `private_key_jwt`."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "publicKey": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicJwk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The public key of a `key`; null for a `secret`."
+          },
+          "lastUsedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "ServiceAccountCredentialsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "service-account-credentials"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["secret", "key"]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "publicKey": {
+                    "$ref": "#/components/schemas/PublicJwk",
+                    "description": "Required for a `key`, not allowed for a `secret`."
+                  }
+                },
+                "required": ["kind", "name"]
+              }
+            }
+          }
+        }
+      },
+      "ServiceAccountCredentialsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ServiceAccountCredentials"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "ServiceAccountCredentialsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceAccountCredentials"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
           }
         }
       },
@@ -15778,7 +15451,7 @@
       "bearerToken": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Opaque personal access token, service-account token or OAuth access token."
+        "description": "Opaque access token (`fcat_…`) of a service account, issued by the `client_credentials` grant at `/auth/oauth/token`."
       },
       "oauth": {
         "type": "oauth2",

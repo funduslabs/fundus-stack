@@ -5,7 +5,7 @@
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their tokens, its customer services and its webhooks. React hooks:
+ * service accounts and their credentials, its customer services and its webhooks. React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -19,8 +19,6 @@ export {
   type SortedListInput,
 } from "@fundusstack/api-client";
 export { createPlatformClient } from "./createPlatformClient.ts";
-export type { ApiToken } from "./interfaces/ApiToken.ts";
-export type { ApiTokenReference } from "./interfaces/ApiTokenReference.ts";
 export type { Application } from "./interfaces/Application.ts";
 export type { ApplicationFilter } from "./interfaces/ApplicationFilter.ts";
 export type { ApplicationsResource } from "./interfaces/ApplicationsResource.ts";
@@ -31,7 +29,7 @@ export type { CheckInput } from "./interfaces/CheckInput.ts";
 export type { ClientTransport } from "./interfaces/ClientTransport.ts";
 export type { Consistency } from "./interfaces/Consistency.ts";
 export type { CreateCustomerServiceInput } from "./interfaces/CreateCustomerServiceInput.ts";
-export type { CreatedApiToken } from "./interfaces/CreatedApiToken.ts";
+export type { CreatedServiceAccountCredential } from "./interfaces/CreatedServiceAccountCredential.ts";
 export type { CreateWebhookSubscriptionInput } from "./interfaces/CreateWebhookSubscriptionInput.ts";
 export type { CustomerService } from "./interfaces/CustomerService.ts";
 export type { CustomerServiceFilter } from "./interfaces/CustomerServiceFilter.ts";
@@ -44,7 +42,7 @@ export type { EventsResource } from "./interfaces/EventsResource.ts";
 export type { IdempotentRequestOptions } from "./interfaces/IdempotentRequestOptions.ts";
 export type { ListRelationshipsInput } from "./interfaces/ListRelationshipsInput.ts";
 export type { ListResourcesInput } from "./interfaces/ListResourcesInput.ts";
-export type { NewApiToken } from "./interfaces/NewApiToken.ts";
+export type { NewServiceAccountCredential } from "./interfaces/NewServiceAccountCredential.ts";
 export type { NewServiceAccount } from "./interfaces/NewServiceAccount.ts";
 export type { PageSizeInput } from "./interfaces/PageSizeInput.ts";
 export type { Permission } from "./interfaces/Permission.ts";
@@ -70,7 +68,9 @@ export type { ServiceAccount } from "./interfaces/ServiceAccount.ts";
 export type { ServiceAccountChanges } from "./interfaces/ServiceAccountChanges.ts";
 export type { ServiceAccountFilter } from "./interfaces/ServiceAccountFilter.ts";
 export type { ServiceAccountsResource } from "./interfaces/ServiceAccountsResource.ts";
-export type { ServiceAccountTokensResource } from "./interfaces/ServiceAccountTokensResource.ts";
+export type { ServiceAccountCredential } from "./interfaces/ServiceAccountCredential.ts";
+export type { ServiceAccountCredentialReference } from "./interfaces/ServiceAccountCredentialReference.ts";
+export type { ServiceAccountCredentialsResource } from "./interfaces/ServiceAccountCredentialsResource.ts";
 export type { ServiceAccountUpdate } from "./interfaces/ServiceAccountUpdate.ts";
 export type { Team } from "./interfaces/Team.ts";
 export type { TeamFilter } from "./interfaces/TeamFilter.ts";

@@ -43,14 +43,6 @@ interface SessionAttributes {
   readonly createdAt: string;
 }
 
-/** Attributes of a personal access token (`personal-access-tokens`). */
-interface TokenAttributes {
-  readonly name: string;
-  readonly expiresAt: string | null;
-  readonly lastUsedAt: string | null;
-  readonly createdAt: string;
-}
-
 /** Props of `UserCredentials`. */
 interface UserCredentialsProps {
   readonly userId: string;
@@ -62,11 +54,10 @@ interface UserCredentialsProps {
 }
 
 /**
- * A user's authenticator apps, browser sessions and personal access
- * tokens, shown to the user and to admins (`user#view_credentials`); a
+ * A user's authenticator apps and browser sessions, shown to the user and to admins (`user#view_credentials`); a
  * section the platform does not answer for is left out. Admins
  * reset an authenticator app for a user who lost the device and end
- * sessions and tokens; the user ends their own.
+ * sessions; the user ends their own.
  */
 export function UserCredentials({ userId, name, canManage, self }: UserCredentialsProps) {
   const { i18n, fetch } = useHost();
@@ -77,10 +68,6 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
   const sessions = useCollection<SessionAttributes>(
     ["users", userId, "sessions"],
     `${base}/sessions?sort=-lastActiveAt`,
-  );
-  const tokens = useCollection<TokenAttributes>(
-    ["users", userId, "tokens"],
-    `${base}/tokens?sort=-createdAt`,
   );
   const canEnd = canManage || self;
   const act = useMutation({
@@ -202,45 +189,6 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
               {i18n.t("credentials.endAll")}
             </ConfirmButton>
           ) : undefined
-        }
-      />
-      <CredentialSection
-        title={i18n.t("credentials.tokensTitle")}
-        description={i18n.t("credentials.tokensDescription")}
-        query={tokens}
-        columns={[i18n.t("credentials.name"), i18n.t("credentials.lastUsed"), i18n.t("credentials.expires")]}
-        empty={i18n.t("credentials.noTokens")}
-        row={({ attributes }) => [
-          attributes.name,
-          formatDateTime(i18n.language, attributes.lastUsedAt),
-          attributes.expiresAt === null
-            ? i18n.t("credentials.never")
-            : formatDateTime(i18n.language, attributes.expiresAt),
-        ]}
-        action={
-          canEnd
-            ? ({ id, attributes }) => (
-                <ConfirmButton
-                  size="sm"
-                  variant="danger-ghost"
-                  tone="danger"
-                  disabled={act.isPending}
-                  aria-label={i18n.t("credentials.revokeTokenFor", { name: attributes.name })}
-                  title={i18n.t("credentials.revokeTokenTitle", { name: attributes.name })}
-                  description={i18n.t("credentials.revokeTokenDescription")}
-                  confirm={i18n.t("credentials.revokeToken")}
-                  onConfirm={() =>
-                    act.mutate({
-                      method: "DELETE",
-                      path: `${base}/tokens/${id}`,
-                      done: i18n.t("credentials.tokenRevoked", { name: attributes.name }),
-                    })
-                  }
-                >
-                  {i18n.t("credentials.revokeToken")}
-                </ConfirmButton>
-              )
-            : undefined
         }
       />
     </>

@@ -7,11 +7,6 @@ Feature: Erase the personal data of a user
     Given an organization "acme" that requires MFA with the owner "alice"
     And the organization "acme" has the member "bob"
     And "bob" signs in to "acme" again
-    And the request body is:
-      """
-      { "data": { "type": "personal-access-tokens", "attributes": { "name": "Bob's laptop" } } }
-      """
-    And "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/tokens" to tenant "acme"
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
     Then the schema "platform" holds "{bob.email}" in the tables "directory_invitation, directory_user, identity_session, identity_sign_in"
@@ -19,7 +14,6 @@ Feature: Erase the personal data of a user
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 204
     And the schema "platform" holds "{bob.email}" in no table
-    And the schema "platform" holds "Bob's laptop" in no table
     And the user "{bob.id}" has no authenticator app, recovery code or sign-in
     And no session of the user "{bob.id}" has a user agent or an IP address
     When "alice" sends GET "/api/platform/v1/organization/invitations?filter[email]={bob.id}@deleted.invalid" to tenant "acme"

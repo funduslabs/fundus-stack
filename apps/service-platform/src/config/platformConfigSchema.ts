@@ -187,13 +187,6 @@ export const platformConfigSchema = z.object({
       maxResends: z.number().int().nonnegative().default(3),
     })
     .prefault({}),
-  /** Personal access tokens and API tokens (ADR G-0012 §3). */
-  tokens: z
-    .object({
-      /** Longest lifetime of a new token, e.g. `90d`; tokens without `expiresAt` get it. Unset: tokens may never expire. */
-      maxLifetime: durationSchema.optional(),
-    })
-    .prefault({}),
   /** The screens the OAuth authorization endpoint sends browsers to, as paths on the tenant origin. */
   oauth: z
     .object({
@@ -262,8 +255,6 @@ export const platformConfigSchema = z.object({
       signInAddressWindow: durationSchema.prefault("10m"),
       /** How often `lastActiveAt` of a session is updated at most. */
       sessionActivity: durationSchema.prefault("1m"),
-      /** How often `lastUsedAt` of a personal access token or API token is updated at most. */
-      tokenActivity: durationSchema.prefault("1m"),
       /** How long expired sessions and sign-ins are kept before they are deleted. */
       sessionRetention: durationSchema.prefault("30d"),
       /** Pause between two deletions of the sessions and sign-ins past `sessionRetention`. */

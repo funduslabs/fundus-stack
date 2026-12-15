@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Update, suspend or reactivate a service account",
     description:
-      "`status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
+      "`status: suspended` refuses its access tokens at once and revokes its client secrets and public keys (`platform.service_account.suspended`, then `platform.service_account_credential.revoked`); `active` lets the account sign in again (`platform.service_account.reactivated`), but with new credentials only. A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

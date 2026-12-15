@@ -50,7 +50,7 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 
 /**
  * The service-account operations of the platform API in memory, enough
- * for the screens: accounts, tokens, linkage, users, roles, permissions.
+ * for the screens: accounts, client secrets, linkage, users, roles, permissions.
  */
 function inMemoryPlatform() {
   const received: Received[] = [];
@@ -72,7 +72,7 @@ function inMemoryPlatform() {
       }),
     ],
   ]);
-  const tokens = new Map<string, { type: string; id: string; attributes: Record<string, unknown> }>();
+  const credentials = new Map<string, { type: string; id: string; attributes: Record<string, unknown> }>();
   const roles = new Set<string>();
   let version = 1;
   const answer = (method: string, path: string, body: unknown): Response => {
@@ -143,20 +143,20 @@ function inMemoryPlatform() {
       accounts.delete(id ?? "");
       return new Response(null, { status: 204 });
     }
-    if (rest === "/tokens" && method === "GET") return json({ data: [...tokens.values()] });
-    if (rest === "/tokens" && method === "POST") {
+    if (rest === "/credentials" && method === "GET") return json({ data: [...credentials.values()] });
+    if (rest === "/credentials" && method === "POST") {
       const { attributes } = (body as { data: { attributes: Record<string, unknown> } }).data;
-      const token = {
-        type: "api-tokens",
-        id: testId(0x1d, tokens.size + 1),
-        attributes: { lastUsedAt: null, expiresAt: null, createdAt: "2026-12-01T10:00:00Z", ...attributes },
+      const credential = {
+        type: "service-account-credentials",
+        id: testId(0x1d, credentials.size + 1),
+        attributes: { lastUsedAt: null, publicKey: null, createdAt: "2026-12-01T10:00:00Z", ...attributes },
       };
-      tokens.set(token.id, token);
-      return json({ data: token, meta: { secret: "fat_s3cr3t" } }, 201);
+      credentials.set(credential.id, credential);
+      return json({ data: credential, meta: { secret: "fcs_s3cr3t" } }, 201);
     }
-    const token = /^\/tokens\/([0-9a-f-]{36})$/u.exec(rest ?? "");
-    if (token !== null && method === "DELETE") {
-      tokens.delete(token[1] ?? "");
+    const credential = /^\/credentials\/([0-9a-f-]{36})$/u.exec(rest ?? "");
+    if (credential !== null && method === "DELETE") {
+      credentials.delete(credential[1] ?? "");
       return new Response(null, { status: 204 });
     }
     if (rest === "/relationships/roles" && method === "GET") {
@@ -176,7 +176,7 @@ function inMemoryPlatform() {
     received.push({ method: request.method, path: url.pathname, headers: request.headers, body });
     return answer(request.method, url.pathname, body);
   };
-  return { fetch, received, tokens };
+  return { fetch, received, credentials };
 }
 
 async function renderScreens(input: { path: string; permissions?: string[]; language?: "en" | "de" }) {
@@ -286,18 +286,18 @@ describe("service account screens", () => {
     });
   });
 
-  it("creates a token, shows its secret once and revokes it", async () => {
-    const { received, tokens, queryClient } = await renderScreens({
+  it("creates a client secret, shows it once and revokes it", async () => {
+    const { received, credentials, queryClient } = await renderScreens({
       path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
     });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Create token" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create secret" }));
     const form = await openDialog();
     fill("Name", "pipeline");
-    fireEvent.click(within(form).getByRole("button", { name: "Create token" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Create secret" }));
 
     const secret = await screen.findByLabelText("Secret");
-    expect((secret as HTMLInputElement).value).toBe("fat_s3cr3t");
+    expect((secret as HTMLInputElement).value).toBe("fcs_s3cr3t");
     expect(document.activeElement).toBe(secret);
     // Neither query nor mutation cache of the shared client holds the secret.
     expect(
@@ -311,32 +311,32 @@ describe("service account screens", () => {
           .getAll()
           .map((mutation) => mutation.state.data),
       ]),
-    ).not.toContain("fat_s3cr3t");
+    ).not.toContain("fcs_s3cr3t");
     const { violations } = await axe.run(document.body, { rules: { "color-contrast": { enabled: false } } });
     expect(violations.map((violation) => violation.id)).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.body.textContent).not.toContain("fat_s3cr3t");
+    expect(document.body.textContent).not.toContain("fcs_s3cr3t");
 
     fireEvent.click(await screen.findByRole("button", { name: "Revoke pipeline" }));
     const confirm = await screen.findByRole("alertdialog");
     fireEvent.click(within(confirm).getByRole("button", { name: "Revoke" }));
 
-    await waitFor(() => expect(tokens.size).toBe(0));
+    await waitFor(() => expect(credentials.size).toBe(0));
     expect(
       received.some(
         (request) =>
           request.method === "DELETE" &&
-          request.path.endsWith("/tokens/01900000-001d-7000-9000-000000000001"),
+          request.path.endsWith("/credentials/01900000-001d-7000-9000-000000000001"),
       ),
     ).toBe(true);
-    expect(await screen.findByText("No tokens")).toBeTruthy();
+    expect(await screen.findByText("No client secrets")).toBeTruthy();
   });
 
-  it("returns focus to the opener, or to Create token once the row is gone", async () => {
+  it("returns focus to the opener, or to Create secret once the row is gone", async () => {
     await renderScreens({ path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000" });
 
-    const create = await screen.findByRole("button", { name: "Create token" });
+    const create = await screen.findByRole("button", { name: "Create secret" });
     create.focus();
     fireEvent.click(create);
     fireEvent.click(within(await openDialog()).getByRole("button", { name: "Cancel" }));
@@ -344,28 +344,13 @@ describe("service account screens", () => {
 
     fireEvent.click(create);
     fill("Name", "pipeline");
-    fireEvent.click(within(await openDialog()).getByRole("button", { name: "Create token" }));
+    fireEvent.click(within(await openDialog()).getByRole("button", { name: "Create secret" }));
     fireEvent.click(await screen.findByRole("button", { name: "Done" }));
     const revoke = await screen.findByRole("button", { name: "Revoke pipeline" });
     fireEvent.click(revoke);
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Revoke" }));
-    await screen.findByText("No tokens");
+    await screen.findByText("No client secrets");
     await waitFor(() => expect(document.activeElement).toBe(create));
-  });
-
-  it("refuses a date that is not one before anything is sent", async () => {
-    const { received } = await renderScreens({
-      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
-    });
-
-    fireEvent.click(await screen.findByRole("button", { name: "Create token" }));
-    const form = await openDialog();
-    fill("Name", "pipeline");
-    fill("Expires on", "10000-01-01");
-    fireEvent.click(within(form).getByRole("button", { name: "Create token" }));
-
-    expect(await within(form).findByText("Pick a day in the future.")).toBeTruthy();
-    expect(received.some((request) => request.method === "POST")).toBe(false);
   });
 
   it("suspends the account with the ETag it was read with, and reactivates it", async () => {
@@ -433,7 +418,7 @@ describe("service account screens", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "ci" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Suspend" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "API tokens" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Client secrets" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Roles and permissions" })).toBeNull();
     const navigation = screen.getByRole("navigation", { name: "Main" });
     expect(within(navigation).queryByRole("link", { name: "Service accounts" })).toBeNull();

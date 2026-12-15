@@ -1,0 +1,68 @@
+import { createUuidV7 } from "@fundusstack/core";
+import { notFoundError } from "../../../shared/authorization/index.ts";
+import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { emitEvent } from "../../../shared/outbox/index.ts";
+import { principalActorOf } from "../../../shared/principalActorOf.ts";
+import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
+import { loadManageableServiceAccount } from "../../directory/index.ts";
+import type { CreatedCredential } from "../interfaces/CreatedCredential.ts";
+import type { CreateCredentialInput } from "../interfaces/CreateCredentialInput.ts";
+import type { CredentialCreation } from "../interfaces/CredentialCreation.ts";
+import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
+import { insertCredential } from "../repositories/insertCredential.ts";
+import { credentialRefusalError } from "./credentialRefusalError.ts";
+
+/** How many credentials of one service account may be open at a time: the one in use and its successor. */
+const MAX_OPEN_CREDENTIALS = 2;
+
+/** Prefix of client secrets, which makes leaked ones easy to recognise (secret scanners). */
+const SECRET_PREFIX = "fcs_";
+
+/**
+ * Creates a client secret or a public key for a service account and emits
+ * `platform.service_account_credential.created`. The secret is random
+ * (`randomBytes`), stored only as its hash and returned this once. An
+ * account the caller may not manage, or that does not exist, is `404`; a
+ * taken name, or two open credentials already, `409`. The account is
+ * locked while the credentials are counted, so concurrent calls cannot
+ * exceed the limit.
+ */
+export async function createServiceAccountCredential(
+  context: RequestContext,
+  input: CreateCredentialInput,
+): Promise<CreatedCredential> {
+  const tenantId = requestTenantOf(context).id;
+  const { serviceAccountId } = input;
+  const creation = await withTenantTransaction(context, {
+    tenantId,
+    work: async (transaction): Promise<CredentialCreation> => {
+      const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
+      if (serviceAccount === undefined) throw notFoundError("The service account");
+      const open = await findOpenCredentials(transaction, { serviceAccountId });
+      if (open.length >= MAX_OPEN_CREDENTIALS) return { kind: "limit_reached" };
+      const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;
+      const credential = await insertCredential(transaction, {
+        id: createUuidV7(),
+        serviceAccountId,
+        kind: input.kind,
+        name: input.name,
+        secretHash: secret === undefined ? null : hashToken(secret),
+        publicKey: input.publicKey ?? null,
+      });
+      if (credential === undefined) return { kind: "name_taken" };
+      await emitEvent(transaction, {
+        type: "platform.service_account_credential.created",
+        actor: principalActorOf(context),
+        data: { credentialId: credential.id, serviceAccountId, kind: credential.kind },
+      });
+      return { kind: "created", credential, ...(secret === undefined ? {} : { secret }) };
+    },
+  });
+  if (creation.kind !== "created") throw credentialRefusalError(creation);
+  return {
+    credential: creation.credential,
+    ...(creation.secret === undefined ? {} : { secret: creation.secret }),
+  };
+}

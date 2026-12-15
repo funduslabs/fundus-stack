@@ -37,7 +37,8 @@ defineRouteMeta({
           bearerToken: {
             type: "http",
             scheme: "bearer",
-            description: "Opaque personal access token, service-account token or OAuth access token.",
+            description:
+              "Opaque access token (`fcat_…`) of a service account, issued by the `client_credentials` grant at `/auth/oauth/token`.",
           },
           productJwt: {
             type: "http",

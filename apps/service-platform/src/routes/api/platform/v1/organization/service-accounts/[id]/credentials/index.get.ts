@@ -1,0 +1,68 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../../http/readRequestContext.ts";
+import {
+  listServiceAccountCredentialsHandler,
+  listServiceAccountCredentialsPathSchema,
+  listServiceAccountCredentialsQuerySchema,
+  serviceAccountCredentialsListDocumentSchema,
+} from "../../../../../../../../modules/identity/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "listServiceAccountCredentials",
+    tags: ["service-accounts"],
+    summary: "List a service account's client secrets and public keys",
+    description:
+      "Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked credentials are left out; secrets are never listed.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/PageSize" },
+      { $ref: "#/components/parameters/PageAfter" },
+      { $ref: "#/components/parameters/PageBefore" },
+      {
+        name: "sort",
+        in: "query",
+        schema: { type: "string" },
+        description: "Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`.",
+      },
+      { name: "fields[service-account-credentials]", in: "query", schema: { type: "string" } },
+      { $ref: "#/components/parameters/Id" },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/ServiceAccountCredentialsListDocument" },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-permission": "platform.manage_service_accounts",
+  },
+});
+
+/** `GET /organization/service-accounts/{id}/credentials`: List a service account's client secrets and public keys. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "listServiceAccountCredentials",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: serviceAccountCredentialsListDocumentSchema },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, listServiceAccountCredentialsPathSchema);
+    const query = await readValidatedQuery(event, { schema: listServiceAccountCredentialsQuerySchema });
+    return listServiceAccountCredentialsHandler(readRequestContext(event), { path, query });
+  },
+});

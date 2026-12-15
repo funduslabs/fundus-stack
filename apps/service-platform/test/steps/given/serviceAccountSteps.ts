@@ -1,13 +1,15 @@
 /**
- * @file `Given` steps for service accounts and tokens, created through the
- * API: an account becomes a principal that sends its API token, and so
- * does a personal access token of a user.
+ * @file `Given` steps for service accounts and their credentials, created
+ * through the API: an account becomes a principal that sends the access
+ * token it got with its client secret.
  */
 import { Given } from "@cucumber/cucumber";
 import { giveThroughApi } from "../../support/access/giveThroughApi.ts";
 import { roleIdThroughApi } from "../../support/access/roleIdThroughApi.ts";
 import { createServiceAccountThroughApi } from "../../support/directory/createServiceAccountThroughApi.ts";
-import { createTokenThroughApi } from "../../support/identity/createTokenThroughApi.ts";
+import { createClientSecretThroughApi } from "../../support/identity/createClientSecretThroughApi.ts";
+import { registerPublicKeyThroughApi } from "../../support/identity/registerPublicKeyThroughApi.ts";
+import { requestAccessTokenThroughApi } from "../../support/identity/requestAccessTokenThroughApi.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 /** The remembered id of an alias, `{<alias>.id}`. */
@@ -39,32 +41,39 @@ Given(
 );
 
 Given(
-  "{string} created the personal access token {string} in {string}",
-  async function (this: PlatformWorld, user: string, alias: string, tenant: string) {
-    await createTokenThroughApi(this, {
-      creator: user,
-      tenant,
-      holderPath: `users/${idOf(this, user)}`,
-      alias,
-    });
+  "{string} signed in the service account {string} in {string} with a new client secret",
+  async function (this: PlatformWorld, creator: string, alias: string, tenant: string) {
+    await createClientSecretThroughApi(this, { creator, tenant, alias });
+    await requestAccessTokenThroughApi(this, { tenant, alias, audience: "platform", as: alias });
   },
 );
 
 Given(
-  "{string} created the API token {string} of the service account {string} in {string}",
-  async function (
-    this: PlatformWorld,
-    creator: string,
-    alias: string,
-    serviceAccount: string,
-    tenant: string,
-  ) {
-    await createTokenThroughApi(this, {
-      creator,
-      tenant,
-      holderPath: `service-accounts/${idOf(this, serviceAccount)}`,
-      alias,
-    });
+  "I remember the HTTP Basic credentials of the service account {string} as {string}",
+  function (this: PlatformWorld, alias: string, name: string) {
+    const credentials = `${idOf(this, alias)}:${this.values.get(`${alias}.secret`) ?? ""}`;
+    this.values.set(name, `Basic ${Buffer.from(credentials).toString("base64")}`);
+  },
+);
+
+Given(
+  "I remember the HTTP Basic credentials of the service account {string} with the secret {string} as {string}",
+  function (this: PlatformWorld, alias: string, secret: string, name: string) {
+    this.values.set(name, `Basic ${Buffer.from(`${idOf(this, alias)}:${secret}`).toString("base64")}`);
+  },
+);
+
+Given(
+  "{string} registered a public key for the service account {string} in {string}",
+  async function (this: PlatformWorld, creator: string, alias: string, tenant: string) {
+    await registerPublicKeyThroughApi(this, { creator, tenant, alias });
+  },
+);
+
+Given(
+  "the service account {string} of {string} got an access token for {string} as {string}",
+  async function (this: PlatformWorld, alias: string, tenant: string, audience: string, as: string) {
+    await requestAccessTokenThroughApi(this, { tenant, alias, audience, as });
   },
 );
 

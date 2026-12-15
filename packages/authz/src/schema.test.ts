@@ -7,7 +7,6 @@ const permissions: SchemaPermission[] = [
   { id: "platform.manage_users", namespace: "platform" },
   { id: "platform.manage_service_accounts", namespace: "platform" },
   { id: "platform.manage_teams", namespace: "platform" },
-  { id: "platform.create_personal_access_token", namespace: "platform" },
   { id: "notes.use", namespace: "notes" },
 ];
 

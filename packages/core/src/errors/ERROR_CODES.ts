@@ -59,6 +59,7 @@ export const ERROR_CODES = {
   conflict: { status: 409, title: "Conflict" },
   connection_not_required: { status: 409, title: "Connection not required" },
   connections_unavailable: { status: 409, title: "Connections unavailable" },
+  credential_limit_reached: { status: 409, title: "Credential limit reached" },
   credentials_not_configurable: { status: 409, title: "Credentials not configurable" },
   customer_service_slug_taken: { status: 409, title: "Customer service slug taken" },
   exposed_name_taken: { status: 409, title: "Exposed name taken" },

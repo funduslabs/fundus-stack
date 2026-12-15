@@ -4,7 +4,7 @@ import { isOAuthAccessTokenOpen } from "../../oauth/index.ts";
 
 /**
  * Whether the credential an event stream was opened with is still open:
- * its browser session, personal access token, API token or OAuth access
+ * its browser session, service-account access token or OAuth access
  * token was not signed out, revoked or expired since. A stream without a
  * principal has none.
  */

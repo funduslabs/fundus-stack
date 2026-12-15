@@ -27,8 +27,8 @@ const PRODUCT_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerTo
  * answer is the answer to the client.
  *
  * It resolves the tenant from the host (`404` elsewhere), authenticates the
- * session cookie, personal access token, API token or an OAuth access token
- * of a grant for this product (`401`, with `resource_metadata` on a path a
+ * session cookie, the access token of a service account issued for this
+ * product or an OAuth access token of a grant for this product (`401`, with `resource_metadata` on a path a
  * manifest declares as an OAuth resource), refuses unknown products and
  * products that are not enabled for the tenant (`404`, the same answer),
  * applies the product's rate limits per tenant and per credential
@@ -54,7 +54,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   if (slug === undefined || slug === "platform") return next();
   const tenant = await hostTenantOf(context);
   const tenanted: RequestContext = { ...context, tenant };
-  const principal = await authenticateCredential(tenanted, PRODUCT_SCHEMES);
+  const principal = await authenticateCredential(tenanted, PRODUCT_SCHEMES, slug);
   const credential = principal?.credential;
   if (principal === undefined || (credential?.type === "oauthAccessToken" && credential.product !== slug)) {
     const challenge = resourceMetadataChallengeOf(tenanted, { path: context.url.pathname });

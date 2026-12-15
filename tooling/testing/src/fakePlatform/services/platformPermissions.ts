@@ -8,7 +8,6 @@ export const platformPermissions = [
   "platform.manage_users",
   "platform.manage_service_accounts",
   "platform.manage_teams",
-  "platform.create_personal_access_token",
   "platform.view_access",
   "platform.manage_modules",
   "platform.develop_modules",

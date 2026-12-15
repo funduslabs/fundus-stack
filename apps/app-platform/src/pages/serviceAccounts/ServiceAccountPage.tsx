@@ -44,15 +44,15 @@ import { NotFoundPage } from "../NotFoundPage.tsx";
 import { ServiceAccountAccess } from "./ServiceAccountAccess.tsx";
 import { serviceAccountStatus } from "./serviceAccountStatus.ts";
 import { ServiceAccountStatusBadge } from "./ServiceAccountStatusBadge.tsx";
-import { ServiceAccountTokens } from "./ServiceAccountTokens.tsx";
+import { ServiceAccountCredentials } from "./ServiceAccountCredentials.tsx";
 
 /** What the page asks to confirm. */
 type Confirming = "suspend" | "delete" | null;
 
 /**
  * `/organization/service-accounts/$serviceAccountId`: one service account,
- * its owner and expiry, suspending, reactivating and deleting it, its API
- * tokens, and the roles and permissions given to it.
+ * its owner and expiry, suspending, reactivating and deleting it, its
+ * client secrets, and the roles and permissions given to it.
  */
 export function ServiceAccountPage() {
   const { serviceAccountId } = useParams({ strict: false });
@@ -214,8 +214,8 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
                   <CopyButton
                     value={serviceAccount.id}
                     label={i18n.t("serviceAccounts.detail.copyId")}
-                    copiedLabel={i18n.t("serviceAccounts.tokens.copied")}
-                    failedLabel={i18n.t("serviceAccounts.tokens.copyFailed")}
+                    copiedLabel={i18n.t("serviceAccounts.credentials.copied")}
+                    failedLabel={i18n.t("serviceAccounts.credentials.copyFailed")}
                     className="size-7"
                   />
                 </span>
@@ -239,7 +239,7 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
           ]}
         />
       </PageSection>
-      {canManage && <ServiceAccountTokens serviceAccount={serviceAccount} canManage={canManage} />}
+      {canManage && <ServiceAccountCredentials serviceAccount={serviceAccount} canManage={canManage} />}
       {canViewAccess && <ServiceAccountAccess serviceAccount={serviceAccount} canManage={canManageAccess} />}
       <AlertDialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
         <AlertDialogContent onCloseAutoFocus={returnFocus.onCloseAutoFocus}>

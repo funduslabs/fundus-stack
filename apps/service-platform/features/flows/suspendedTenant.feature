@@ -1,8 +1,8 @@
 Feature: A suspended tenant serves nothing
   While an operator has suspended a tenant, its origin answers `404` to
   every request: the API, sign-in and the proxy; products get no
-  credential for it. Suspending ends its sessions, its tokens and its OAuth
-  authorisations, so nobody comes back to them when an operator reactivates
+  credential for it. Suspending ends its sessions, the client secrets and keys of its service
+  accounts and its OAuth authorisations, so nobody comes back to them when an operator reactivates
   the tenant; people sign in again.
 
   Background:
@@ -42,7 +42,7 @@ Feature: A suspended tenant serves nothing
     When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response is the OAuth error "invalid_target"
 
-  Scenario: Reactivating restores the tenant but not its sessions and tokens
+  Scenario: Reactivating restores the tenant but not its sessions and credentials
     Given the outbox of tenant "acme" is worked off
     And the request header "If-Match" is "{suspendedEtag}"
     And the request body is:
@@ -57,4 +57,4 @@ Feature: A suspended tenant serves nothing
     Given "alice" signs in to "acme" again
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
-    And the outbox of tenant "acme" holds 1 "platform.token.revoked" event by the operator "{olga.email}" with a time
+    And the outbox of tenant "acme" holds 1 "platform.service_account_credential.revoked" event by the operator "{olga.email}" with a time

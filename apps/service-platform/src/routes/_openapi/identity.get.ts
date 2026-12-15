@@ -24,73 +24,6 @@ defineRouteMeta({
               },
             },
           },
-          PersonalAccessTokensAttributes: {
-            type: "object",
-            properties: {
-              name: { type: "string", minLength: 1, maxLength: 120 },
-              expiresAt: {
-                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
-                description: "Optional; no expiry when null.",
-              },
-              lastUsedAt: {
-                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
-                readOnly: true,
-              },
-              createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
-            },
-          },
-          PersonalAccessTokens: {
-            type: "object",
-            required: ["type", "id", "attributes"],
-            properties: {
-              type: { const: "personal-access-tokens" },
-              id: { $ref: "#/components/schemas/Id" },
-              attributes: { $ref: "#/components/schemas/PersonalAccessTokensAttributes" },
-              links: { type: "object", properties: { self: { type: "string" } } },
-            },
-          },
-          PersonalAccessTokensDocument: {
-            type: "object",
-            required: ["data"],
-            properties: {
-              data: { $ref: "#/components/schemas/PersonalAccessTokens" },
-              included: { type: "array", items: { type: "object" } },
-            },
-          },
-          PersonalAccessTokensListDocument: {
-            type: "object",
-            required: ["data"],
-            properties: {
-              data: { type: "array", items: { $ref: "#/components/schemas/PersonalAccessTokens" } },
-              included: { type: "array", items: { type: "object" } },
-              links: { $ref: "#/components/schemas/ListLinks" },
-              meta: { $ref: "#/components/schemas/ListMeta" },
-            },
-          },
-          PersonalAccessTokensCreateDocument: {
-            type: "object",
-            required: ["data"],
-            properties: {
-              data: {
-                type: "object",
-                required: ["type", "attributes"],
-                properties: {
-                  type: { const: "personal-access-tokens" },
-                  attributes: {
-                    type: "object",
-                    properties: {
-                      name: { type: "string", minLength: 1, maxLength: 120 },
-                      expiresAt: {
-                        oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
-                        description: "Optional; no expiry when null.",
-                      },
-                    },
-                    required: ["name"],
-                  },
-                },
-              },
-            },
-          },
           MfaFactorsAttributes: {
             type: "object",
             properties: {
@@ -395,13 +328,19 @@ defineRouteMeta({
               meta: { $ref: "#/components/schemas/ListMeta" },
             },
           },
-          ApiTokensAttributes: {
+          ServiceAccountCredentialsAttributes: {
             type: "object",
             properties: {
+              kind: {
+                type: "string",
+                enum: ["secret", "key"],
+                description:
+                  "`secret` is a client secret for `client_secret_basic`, `key` a public key for `private_key_jwt`.",
+              },
               name: { type: "string", minLength: 1, maxLength: 120 },
-              expiresAt: {
-                oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
-                description: "Optional; no expiry when null.",
+              publicKey: {
+                oneOf: [{ $ref: "#/components/schemas/PublicJwk" }, { type: "null" }],
+                description: "The public key of a `key`; null for a `secret`.",
               },
               lastUsedAt: {
                 oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
@@ -410,44 +349,62 @@ defineRouteMeta({
               createdAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
             },
           },
-          ApiTokens: {
+          PublicJwk: {
+            type: "object",
+            required: ["kty"],
+            description:
+              "A public RSA or EC key (RFC 7517) for client assertions signed with `ES256`, `PS256` or `RS256`. Private members are refused.",
+            properties: {
+              kty: { type: "string", enum: ["RSA", "EC"] },
+              kid: { type: "string" },
+              use: { type: "string" },
+              alg: { type: "string" },
+              n: { type: "string" },
+              e: { type: "string" },
+              crv: { type: "string" },
+              x: { type: "string" },
+              y: { type: "string" },
+            },
+            additionalProperties: true,
+          },
+          ServiceAccountCredentials: {
             type: "object",
             required: ["type", "id", "attributes"],
             properties: {
-              type: { const: "api-tokens" },
+              type: { const: "service-account-credentials" },
               id: { $ref: "#/components/schemas/Id" },
-              attributes: { $ref: "#/components/schemas/ApiTokensAttributes" },
+              attributes: { $ref: "#/components/schemas/ServiceAccountCredentialsAttributes" },
               links: { type: "object", properties: { self: { type: "string" } } },
               relationships: {
                 type: "object",
                 properties: {
                   serviceAccount: {
                     $ref: "#/components/schemas/ToOne",
-                    description: "Links to `service-accounts`.",
+                    description: "Links to `service-accounts`; its id is the `client_id`.",
                   },
                 },
               },
             },
           },
-          ApiTokensDocument: {
+          ServiceAccountCredentialsDocument: {
             type: "object",
             required: ["data"],
             properties: {
-              data: { $ref: "#/components/schemas/ApiTokens" },
+              data: { $ref: "#/components/schemas/ServiceAccountCredentials" },
               included: { type: "array", items: { type: "object" } },
             },
           },
-          ApiTokensListDocument: {
+          ServiceAccountCredentialsListDocument: {
             type: "object",
             required: ["data"],
             properties: {
-              data: { type: "array", items: { $ref: "#/components/schemas/ApiTokens" } },
+              data: { type: "array", items: { $ref: "#/components/schemas/ServiceAccountCredentials" } },
               included: { type: "array", items: { type: "object" } },
               links: { $ref: "#/components/schemas/ListLinks" },
               meta: { $ref: "#/components/schemas/ListMeta" },
             },
           },
-          ApiTokensCreateDocument: {
+          ServiceAccountCredentialsCreateDocument: {
             type: "object",
             required: ["data"],
             properties: {
@@ -455,17 +412,18 @@ defineRouteMeta({
                 type: "object",
                 required: ["type", "attributes"],
                 properties: {
-                  type: { const: "api-tokens" },
+                  type: { const: "service-account-credentials" },
                   attributes: {
                     type: "object",
                     properties: {
+                      kind: { type: "string", enum: ["secret", "key"] },
                       name: { type: "string", minLength: 1, maxLength: 120 },
-                      expiresAt: {
-                        oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }],
-                        description: "Optional; no expiry when null.",
+                      publicKey: {
+                        $ref: "#/components/schemas/PublicJwk",
+                        description: "Required for a `key`, not allowed for a `secret`.",
                       },
                     },
-                    required: ["name"],
+                    required: ["kind", "name"],
                   },
                 },
               },

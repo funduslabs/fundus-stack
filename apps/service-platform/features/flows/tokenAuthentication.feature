@@ -1,10 +1,9 @@
-Feature: Tokens act as their principal everywhere
-  One API for every principal: a personal access token
-  acts as its user and an API token as its service account in every
-  module, with exactly the rights SpiceDB gives that principal. Tokens
-  stop working at once when they are revoked or expire, or when their user
-  is deactivated or their service account suspended. Sign-in, sessions and
-  authenticator apps accept only a browser session.
+Feature: Access tokens act as their service account everywhere
+  One API for every principal: the access token of a service account acts
+  as that account in every module, with exactly the rights SpiceDB gives it.
+  Tokens stop working at once when their service account is suspended, and
+  when its owner is deactivated. Sign-in, sessions and authenticator apps
+  accept only a browser session.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -78,23 +77,17 @@ Feature: Tokens act as their principal everywhere
     Then the response status is 201
     And the webhook receiver receives a delivery of "platform.webhook_subscription.created" whose "/actor/id" is "{robot.id}"
 
-  Scenario: Identity: a personal access token acts as its user, not for sessions or authenticator apps
-    Given "bob" created the personal access token "cli" in "acme"
-    When "cli" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 200
-    And the response value "/data/id" is "{bob.id}"
-    When "cli" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
-    Then the response status is 200
-    And the response value "/data/0/attributes/current" is "false"
-    When "cli" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
+  Scenario: Identity: an access token is no session and opens no authenticator app
+    Given the organization "acme" has the service account "robot"
+    When "robot" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
-    When "cli" sends GET "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
+    When "robot" sends GET "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
     Then the response status is 401
-    When "cli" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
+    When "robot" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 401
-    When "cli" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
+    When "robot" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
     Then the response status is 401
-    When "cli" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset" to tenant "acme"
+    When "robot" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset" to tenant "acme"
     Then the response status is 401
 
   Scenario: Identity: a service account is no user
@@ -105,39 +98,26 @@ Feature: Tokens act as their principal everywhere
   Scenario: A token of one organization is unknown in another
     Given an organization "globex" with the owner "gary"
     And the organization "globex" has the service account "garyBot" with the permissions "platform.view_directory"
-    And "gary" created the personal access token "garyCli" in "globex"
     When "garyBot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
-    Then the response status is 401
-    When "garyCli" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     When "garyBot" sends GET "/api/platform/v1/organization/users" to tenant "globex"
     Then the response status is 200
 
-  Scenario: A malformed or unknown bearer token is unauthenticated
-    Given "mallory" uses the bearer token "fpat_not-a-real-token"
+  Scenario Outline: A malformed or unknown bearer token is unauthenticated
+    Given "mallory" uses the bearer token "<token>"
     When "mallory" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 
-  Scenario: An expired token stops working
-    Given I remember the time in 2 seconds as "soon"
-    And the request body is:
-      """
-      { "data": { "type": "personal-access-tokens", "attributes": { "name": "short", "expiresAt": "{soon}" } } }
-      """
-    And "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/tokens" to tenant "acme"
-    And I remember the response value "/meta/secret" as "short"
-    And "short" uses the bearer token "{short}"
-    When "short" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 200
-    When 3 seconds pass
-    And "short" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 401
+    Examples:
+      | token                 |
+      | fcat_not-a-real-token |
+      | removed-token-format  |
+      | fcat_                 |
 
-  Scenario: Deactivating a user revokes its tokens and suspends its service accounts
+  Scenario: Deactivating a user suspends its service accounts and ends their credentials
     Given "alice" gave the role "admin" to "bob" in "acme"
-    And "bob" created the personal access token "cli" in "acme"
-    And "bob" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked,platform.service_account.suspended"
+    And "bob" subscribed the webhook receiver of tenant "acme" to "platform.service_account_credential.revoked,platform.service_account.suspended"
     And the request body is:
       """
       { "data": { "type": "service-accounts", "attributes": { "name": "bob-bot" },
@@ -145,7 +125,7 @@ Feature: Tokens act as their principal everywhere
       """
     And "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     And I remember the response value "/data/id" as "bobBot.id"
-    And "alice" created the API token "bobBot" of the service account "bobBot" in "acme"
+    And "alice" signed in the service account "bobBot" in "acme" with a new client secret
     And the request header "If-Match" is "*"
     And the request body is:
       """
@@ -153,12 +133,10 @@ Feature: Tokens act as their principal everywhere
       """
     When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 200
-    And the webhook receiver receives a delivery of "platform.token.revoked" whose "/data/tokenId" is "{cli.tokenId}"
-    And the delivery value "/data/reason" is "user_deactivated"
     And the webhook receiver receives a delivery of "platform.service_account.suspended" whose "/data/serviceAccountId" is "{bobBot.id}"
     And the delivery value "/data/reason" is "owner_deactivated"
-    When "cli" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 401
+    And the webhook receiver receives a delivery of "platform.service_account_credential.revoked" whose "/data/credentialId" is "{bobBot.credentialId}"
+    And the delivery value "/data/reason" is "service_account_suspended"
     When "bobBot" sends GET "/api/platform/v1/organization/service-accounts/{bobBot.id}" to tenant "acme"
     Then the response status is 401
 
@@ -177,7 +155,7 @@ Feature: Tokens act as their principal everywhere
       """
     And "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     And I remember the response value "/data/id" as "bobBot.id"
-    And "alice" created the API token "bobBot" of the service account "bobBot" in "acme"
+    And "alice" signed in the service account "bobBot" in "acme" with a new client secret
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.deactivated,platform.service_account.suspended"
     And the request header "If-Match" is "*"
     And the request body is:

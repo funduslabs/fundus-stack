@@ -14,7 +14,7 @@ Feature: List roles
     And the response value "/data/0/attributes/builtIn" is "owner"
     And the response value "/data/1/attributes/builtIn" is "admin"
     And the response value "/data/2/attributes/builtIn" is "member"
-    And the response value "/data/2/relationships/permissions/data/1/id" is "platform.view_directory"
+    And the response value "/data/2/relationships/permissions/data/0/id" is "platform.view_directory"
     And the response matches the documented schema
 
   Scenario: Roles are filtered, searched and sorted
@@ -44,7 +44,7 @@ Feature: List roles
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=member&include=permissions&fields[roles]=name" to tenant "acme"
     Then the response status is 200
     And the response value "/included/0/type" is "permissions"
-    And the response value "/included/0/id" is "platform.create_personal_access_token"
+    And the response value "/included/0/id" is "platform.view_directory"
     And the response has no value "/data/0/attributes/builtIn"
     And the response matches the documented schema
 

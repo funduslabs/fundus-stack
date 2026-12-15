@@ -8,9 +8,8 @@ a package. It is a deployable of its own with its own image, and
 `fundus-platform`, until `service-gateway` forwards the page.
 
 This README describes the code as it is today. The target architecture of the
-platform differs in places (among them a gateway service of its own, a module
-image and a service image per product, and service accounts instead of
-personal access tokens); see "Where the rules live" in `AGENTS.md`.
+platform differs in places (among them a gateway service of its own and a module
+image and a service image per product); see "Where the rules live" in `AGENTS.md`.
 
 ## Image
 
@@ -87,7 +86,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
    - `/organization/users/<id>`: the profile; with `platform.manage_users`
      deactivating, reactivating and deleting (GDPR erasure). The user and
      admins also see the authenticator apps (admins reset one), browser
-     sessions and personal access tokens, and end them.
+     sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
      sidebar): name, default language and whether an authenticator app is
      required; read-only for everyone else.
@@ -95,8 +94,9 @@ Content Security Policy: whoever forwards the page sets it and replaces
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).
    - `/organization/service-accounts/<id>`: suspending, reactivating and
-     deleting it; its API tokens (creating one shows the secret once, kept
-     only in the dialog and never in the query cache; revoking); the roles
+     deleting it; its client secrets (creating one shows the secret once, kept
+     only in the dialog and never in the query cache; revoking; public keys
+     are registered through the API); the roles
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`).
    - `/organization/products` (`platform.manage_organization` in the

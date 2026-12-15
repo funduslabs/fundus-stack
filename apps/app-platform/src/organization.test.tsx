@@ -334,10 +334,6 @@ describe("a user", () => {
           body: { data: [], links: {} },
         },
         [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/sessions`]: sessions,
-        [`GET ${API}/users/01900000-0000-7626-8f62-000000000000/tokens`]: {
-          status: 200,
-          body: { data: [], links: {} },
-        },
         [`PATCH ${API}/users/01900000-0000-7626-8f62-000000000000`]: {
           status: 200,
           body: { data: user("01900000-0000-7626-8f62-000000000000", { status: "deactivated" }) },

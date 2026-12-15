@@ -162,6 +162,13 @@
       "when": 1797341884486,
       "tag": "0022_customer_services",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0023_service_account_credentials",
+      "breakpoints": true
     }
   ]
 }

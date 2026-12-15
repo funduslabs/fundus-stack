@@ -5,10 +5,13 @@ import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
   exchangeToken,
+  findServiceAccountClient,
+  issueServiceAccountToken,
   issueServiceToken,
   oauthError,
   readClientAuthentication,
 } from "../../identity/index.ts";
+import type { ServiceAccountAccessToken } from "../../identity/index.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
 import { refreshTokens } from "./refreshTokens.ts";
@@ -18,13 +21,13 @@ import { refreshTokens } from "./refreshTokens.ts";
  * `refresh_token` for applications; `client_credentials` and
  * `token-exchange` for the services of the installation, which get a JWT
  * (policy § 9.6). An application asking for either is `unauthorized_client`
- * once it has authenticated; any other service account gets an opaque
- * access token with `client_credentials` instead (FUN-211).
+ * once it has authenticated. A service account of the tenant gets an opaque
+ * access token with `client_credentials` instead (policy § 9.3).
  */
 export async function issueTokens(
   context: RequestContext,
   body: TokenRequestBody,
-): Promise<UserTokenResponse | ProductCredentialResponse> {
+): Promise<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken> {
   switch (body.grant_type) {
     case "authorization_code":
       return exchangeAuthorizationCode(context, {
@@ -37,6 +40,8 @@ export async function issueTokens(
         body,
       });
     case "client_credentials": {
+      const account = await findServiceAccountClient(context, body);
+      if (account !== undefined) return issueServiceAccountToken(context, { body, account });
       await refuseApplication(context, body);
       return issueServiceToken(context, { body });
     }

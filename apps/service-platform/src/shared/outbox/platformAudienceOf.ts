@@ -10,6 +10,7 @@ const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> =
   user: "platform.manage_users",
   invitation: "platform.manage_users",
   session: "platform.manage_users",
+  token: "platform.manage_users",
   sign_in: "platform.manage_users",
   mfa_factor: "platform.manage_users",
   recovery_codes: "platform.manage_users",
@@ -17,6 +18,7 @@ const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> =
   role: "platform.manage_access",
   permission: "platform.manage_access",
   service_account: "platform.manage_service_accounts",
+  service_account_credential: "platform.manage_service_accounts",
   application: "platform.manage_applications",
   authorized_application: "platform.manage_applications",
   webhook_subscription: "platform.manage_webhooks",
@@ -50,8 +52,7 @@ export function platformAudienceOf(event: EventEnvelope): readonly EventAudience
   if (event.tenantId === operatorPartition) return undefined;
   const resource = event.type.split(".")[1] ?? "";
   const data = isRecord(event.data) ? event.data : {};
-  const permission =
-    resource === "token" ? tokenAdminPermissionOf(data) : ADMIN_PERMISSION_OF_RESOURCE[resource];
+  const permission = ADMIN_PERMISSION_OF_RESOURCE[resource];
   if (permission === undefined) return undefined;
   const audience: EventAudience[] = [
     { kind: "permission", resource: `tenant:${event.tenantId}`, permission: spiceDbPermissionOf(permission) },
@@ -74,12 +75,6 @@ export function platformAudienceOf(event: EventEnvelope): readonly EventAudience
   if (typeof data["teamId"] === "string") audience.push({ kind: "team", id: data["teamId"] });
   for (const id of principals) audience.push({ kind: "user", id });
   return audience;
-}
-
-/** Token events: API tokens are administered with service accounts, other tokens with users. */
-function tokenAdminPermissionOf(data: Readonly<Record<string, unknown>>): TenantPermission {
-  const serviceAccount = data["principalType"] === "service_account";
-  return serviceAccount ? "platform.manage_service_accounts" : "platform.manage_users";
 }
 
 /** Whether a value is a plain object. */

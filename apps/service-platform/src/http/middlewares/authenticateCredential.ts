@@ -1,8 +1,8 @@
 import { readBearerToken, readCookie } from "@fundusstack/server";
 import {
   authenticateProductJwt,
+  authenticateServiceAccountToken,
   authenticateSession,
-  authenticateToken,
   type Principal,
   servesOperators,
   sessionCookieNames,
@@ -10,8 +10,11 @@ import {
 import { authenticateOAuthAccessToken } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 
-/** Prefix of OAuth access tokens. */
+/** Prefix of the OAuth access tokens of users. */
 const OAUTH_ACCESS_TOKEN_PREFIX = "foat_";
+
+/** Prefix of the access tokens of service accounts, which they get with `client_credentials`. */
+const SERVICE_ACCOUNT_TOKEN_PREFIX = "fcat_";
 
 /** A compact JWT: three base64url parts. */
 const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
@@ -20,18 +23,21 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * The principal of the first credential of the request that one of the
  * accepted security schemes allows and that checks out: the user session
  * cookie, a bearer token (a platform JWT for `productJwt`, an OAuth access
- * token `foat_…` for `oauthAccessToken`, else a personal access token or
- * API token) on a tenant host, or the operator session
- * cookie on the operator address. `undefined` when there is none. A credential
- * of another tenant is not found in this tenant.
+ * token `foat_…` for `oauthAccessToken`, the access token `fcat_…` of a
+ * service account for `bearerToken`) on a tenant host, or the operator
+ * session cookie on the operator address. `undefined` when there is none.
+ * A credential of another tenant is not found in this tenant, and an access
+ * token of a service account only works for the `audience` it was issued
+ * for (the platform's own API by default, or the slug of a product).
  */
 export async function authenticateCredential(
   context: RequestContext,
   schemes: ReadonlySet<string>,
+  audience = "platform",
 ): Promise<Principal | undefined> {
   return (
     (await authenticateUserSession(context, schemes)) ??
-    (await authenticateBearer(context, schemes)) ??
+    (await authenticateBearer(context, schemes, audience)) ??
     (await authenticateOperatorSession(context, schemes))
   );
 }
@@ -50,6 +56,7 @@ async function authenticateUserSession(
 async function authenticateBearer(
   context: RequestContext,
   schemes: ReadonlySet<string>,
+  audience: string,
 ): Promise<Principal | undefined> {
   const token = readBearerToken(context.request);
   const tenant = context.tenant;
@@ -62,7 +69,12 @@ async function authenticateBearer(
       ? authenticateOAuthAccessToken(context, { tenant, token })
       : undefined;
   }
-  return schemes.has("bearerToken") ? authenticateToken(context, { tenant, token }) : undefined;
+  if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) {
+    return schemes.has("bearerToken")
+      ? authenticateServiceAccountToken(context, { tenant, token, audience })
+      : undefined;
+  }
+  return undefined;
 }
 
 /** The operator of a `__Host-fundus_operator_session` cookie on the operator address. */

@@ -112,16 +112,16 @@ take `{ signal }` to abort the request.
 **Managing service accounts** (`platform.manage_service_accounts`; roles and
 permissions need `platform.manage_access`):
 
-| Call                                                                                   | Operation                                                                     |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `serviceAccounts.create({ name, ownerId, description?, expiresAt?, idempotencyKey? })` | `POST /organization/service-accounts`                                         |
-| `serviceAccounts.update({ serviceAccount, changes })`                                  | `PATCH …/{id}` with `If-Match`: rename, `status: "suspended"` or `"active"`   |
-| `serviceAccounts.delete(serviceAccount)`                                               | `DELETE …/{id}` with `If-Match`; its tokens are revoked                       |
-| `serviceAccounts.tokens.list(id)`, `.page(id, input?)`                                 | `GET …/{id}/tokens`: the tokens not revoked, never their secrets              |
-| `serviceAccounts.tokens.create({ serviceAccountId, name, expiresAt? })`                | `POST …/{id}/tokens` → `{ token, secret }`; the secret is shown this once     |
-| `serviceAccounts.tokens.revoke({ serviceAccountId, tokenId })`                         | `DELETE …/{id}/tokens/{tokenId}`                                              |
-| `serviceAccounts.roles(id)`, `.permissions(id)`                                        | `GET …/{id}/relationships/roles`, `/permissions`: direct assignments `{ id }` |
-| `serviceAccounts.addRoles`, `.removeRoles`, `.addPermissions`, `.removePermissions`    | `POST`/`DELETE` of the same linkage, `{ serviceAccountId, ids }`              |
+| Call                                                                                   | Operation                                                                                     |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `serviceAccounts.create({ name, ownerId, description?, expiresAt?, idempotencyKey? })` | `POST /organization/service-accounts`                                                         |
+| `serviceAccounts.update({ serviceAccount, changes })`                                  | `PATCH …/{id}` with `If-Match`: rename, `status: "suspended"` or `"active"`                   |
+| `serviceAccounts.delete(serviceAccount)`                                               | `DELETE …/{id}` with `If-Match`; its credentials are revoked                                  |
+| `serviceAccounts.credentials.list(id)`, `.page(id, input?)`                            | `GET …/{id}/credentials`: the client secrets and public keys not revoked, never their secrets |
+| `serviceAccounts.credentials.create({ serviceAccountId, name, kind?, publicKey? })`    | `POST …/{id}/credentials` → `{ credential, secret? }`; a client secret is shown this once     |
+| `serviceAccounts.credentials.revoke({ serviceAccountId, credentialId })`               | `DELETE …/{id}/credentials/{credentialId}`                                                    |
+| `serviceAccounts.roles(id)`, `.permissions(id)`                                        | `GET …/{id}/relationships/roles`, `/permissions`: direct assignments `{ id }`                 |
+| `serviceAccounts.addRoles`, `.removeRoles`, `.addPermissions`, `.removePermissions`    | `POST`/`DELETE` of the same linkage, `{ serviceAccountId, ids }`                              |
 
 `update` and `delete` take the account as the caller last read it: the
 client reads the current `ETag` and refuses with `412` (`precondition_failed`)
@@ -226,20 +226,20 @@ function UserPicker() {
 }
 ```
 
-| Hook                                                              | Reads                                         |
-| ----------------------------------------------------------------- | --------------------------------------------- |
-| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch |
-| `usePermissions`, `useRoles`                                      | The same                                      |
-| `useServiceAccountTokens`                                         | The tokens of a service account, the same     |
-| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account   |
-| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                            |
-| `usePermission`, `useRole`                                        | The same                                      |
-| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries     |
-| `useCustomerServices`                                             | Customer services, paged                      |
-| `useCustomerService`                                              | One customer service with its `etag`          |
-| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged   |
-| `useWebhookSubscription`                                          | One subscription with its `etag`              |
-| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys   |
+| Hook                                                              | Reads                                          |
+| ----------------------------------------------------------------- | ---------------------------------------------- |
+| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch  |
+| `usePermissions`, `useRoles`                                      | The same                                       |
+| `useServiceAccountCredentials`                                    | The credentials of a service account, the same |
+| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account    |
+| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                             |
+| `usePermission`, `useRole`                                        | The same                                       |
+| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries      |
+| `useCustomerServices`                                             | Customer services, paged                       |
+| `useCustomerService`                                              | One customer service with its `etag`           |
+| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged    |
+| `useWebhookSubscription`                                          | One subscription with its `etag`               |
+| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys    |
 
 Hooks with an id wait while it is `undefined`. Every query key starts with
 `["fundus-platform", tenantId, principalId]`: answers depend on the

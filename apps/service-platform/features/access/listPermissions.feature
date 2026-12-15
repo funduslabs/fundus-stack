@@ -11,20 +11,20 @@ Feature: List the permissions that can be given
   Scenario: A member lists the catalogue
     When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
     Then the response status is 200
-    And the response lists 17 resources
+    And the response lists 16 resources
     And the response value "/data/0/id" is "notes.edit"
     And the response value "/data/0/attributes/name" is "Edit notebooks"
     And the response value "/data/0/attributes/namespace" is "notes"
     And the response value "/data/0/relationships/product/data/id" is "notes"
-    And the response value "/data/3/id" is "platform.create_personal_access_token"
+    And the response value "/data/3/id" is "platform.develop_modules"
     And the response value "/data/3/attributes/namespace" is "platform"
     And the response value "/data/3/relationships/product/data" is "null"
-    And the response value "/data/16/id" is "wiki.use"
+    And the response value "/data/15/id" is "wiki.use"
     And the response matches the documented schema
 
   Scenario: The catalogue is filtered by namespace and product
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=platform" to tenant "acme"
-    Then the response lists 13 resources
+    Then the response lists 12 resources
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=notes" to tenant "acme"
     Then the response lists the resources "notes.edit,notes.manage,notes.use" in this order
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=wiki,legacy" to tenant "acme"
@@ -38,11 +38,11 @@ Feature: List the permissions that can be given
     And the response has no value "/data/0/attributes/namespace"
     And I remember the response value "/links/next" as "next"
     When "bob" sends GET "{next}" to tenant "acme"
-    Then the response lists the resources "platform.manage_services,platform.manage_teams,platform.manage_users,platform.manage_webhooks,platform.view_access,platform.view_directory,wiki.use" in this order
+    Then the response lists the resources "platform.manage_teams,platform.manage_users,platform.manage_webhooks,platform.view_access,platform.view_directory,wiki.use" in this order
     And I remember the response value "/links/prev" as "prev"
     When "bob" sends GET "{prev}" to tenant "acme"
     Then the response lists 10 resources
-    And the response value "/data/9/id" is "platform.manage_service_accounts"
+    And the response value "/data/9/id" is "platform.manage_services"
 
   Scenario: Only declared relationships can be included
     When "bob" sends GET "/api/platform/v1/organization/permissions?include=assignees" to tenant "acme"

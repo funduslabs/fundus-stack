@@ -21,7 +21,6 @@ Feature: Organizations stay apart
     And "gary" created the role "garyRole" with the permissions "platform.view_access" in "globex"
     And "gary" gave the role "garyRole" to the team "garyTeam" in "globex"
     And the organization "globex" has the service account "garyBot"
-    And "gary" created the personal access token "garyCli" in "globex"
     And the product "notes" is enabled for the organization "globex"
     And "gary" subscribed "{webhookReceiver}/gary" of tenant "globex" to "platform.webhook_subscription.created" as "garyHook"
     And "gary" sends GET "/api/platform/v1/webhook/deliveries" to tenant "globex" until the response value "/data/0/attributes/eventType" is "platform.webhook_subscription.created"
@@ -95,8 +94,7 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000                         |
       | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}          |
-      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens/{garyBot.tokenId} |
-      | DELETE | /api/platform/v1/organization/users/{gary.id}/tokens/{garyCli.tokenId} |
+      | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials/{garyBot.credentialId} |
       | DELETE | /api/platform/v1/webhook/subscriptions/{garyHook}                     |
       | DELETE | /api/platform/v1/organization/customer-services/{garyService}         |
       | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
@@ -158,19 +156,14 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions | permissions | platform.view_access |
 
-  Scenario Outline: Creating a token for a principal of another organization is not found
+  Scenario: Creating a credential for a service account of another organization is not found
     Given the request body is:
       """
-      { "data": { "type": "<type>", "attributes": { "name": "stolen" } } }
+      { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "stolen" } } }
       """
-    When "alice" sends POST "<path>" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{garyBot.id}/credentials" to tenant "acme"
     Then the resource of the other organization is not found
     And the response is the error "not_found"
-
-    Examples:
-      | path                                                              | type                   |
-      | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens | api-tokens             |
-      | /api/platform/v1/organization/users/{gary.id}/tokens               | personal-access-tokens |
 
   Scenario: A role of another organization cannot be given
     Given the request body is:
@@ -244,9 +237,7 @@ Feature: Organizations stay apart
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/tokens" to tenant "acme"
-    Then the response lists nothing of the other organization
-    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/tokens" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/credentials" to tenant "acme"
     Then the response lists nothing of the other organization
 
   Scenario: Webhooks get only their own organization's events

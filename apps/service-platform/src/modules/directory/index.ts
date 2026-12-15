@@ -59,8 +59,10 @@ export { listServiceAccountsHandler } from "./handlers/listServiceAccountsHandle
 export { removeServiceAccountPermissionsHandler } from "./handlers/removeServiceAccountPermissionsHandler.ts";
 export { removeServiceAccountRolesHandler } from "./handlers/removeServiceAccountRolesHandler.ts";
 export { updateServiceAccountHandler } from "./handlers/updateServiceAccountHandler.ts";
+export type { ServiceAccount } from "./interfaces/ServiceAccount.ts";
 export { serviceAccountStatusOf } from "./mappers/serviceAccountStatusOf.ts";
 export { findServiceAccountById } from "./repositories/findServiceAccountById.ts";
+export { loadManageableServiceAccount } from "./services/loadManageableServiceAccount.ts";
 export { suspendServiceAccountsOfOwner } from "./services/suspendServiceAccountsOfOwner.ts";
 export { addServiceAccountPermissionsPathSchema } from "./schemas/addServiceAccountPermissionsPathSchema.ts";
 export { addServiceAccountRolesPathSchema } from "./schemas/addServiceAccountRolesPathSchema.ts";

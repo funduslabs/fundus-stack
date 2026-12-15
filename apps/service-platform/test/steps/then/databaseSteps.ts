@@ -149,20 +149,37 @@ Then(
 );
 
 Then(
-  "tenant {string} stores the token {string} only as its hash",
+  "tenant {string} stores the client secret of the service account {string} only as its hash",
   async function (this: PlatformWorld, tenant: string, alias: string) {
-    const secret = this.values.get(`${alias}.token`) ?? "";
-    const tokenId = this.values.get(`${alias}.tokenId`) ?? "";
+    const secret = this.values.get(`${alias}.secret`) ?? "";
+    const credentialId = this.values.get(`${alias}.credentialId`) ?? "";
     const rows = await queryAsTenant(
       { url: applicationUrl(this), tenantId: requireTenant(this, tenant).id },
       (transaction) =>
         transaction<
-          { tokenHash: string; row: string }[]
-        >`select token_hash as "tokenHash", row_to_json(t)::text as row from platform.identity_token t where id = ${tokenId}`,
+          { secretHash: string; row: string }[]
+        >`select secret_hash as "secretHash", row_to_json(t)::text as row from platform.identity_service_account_credential t where id = ${credentialId}`,
     );
     equal(rows.length, 1);
-    equal(rows[0]?.tokenHash, createHash("sha256").update(secret, "utf8").digest("base64url"));
-    ok(!(rows[0]?.row ?? "").includes(secret), "The token secret is stored in plain text.");
+    equal(rows[0]?.secretHash, createHash("sha256").update(secret, "utf8").digest("base64url"));
+    ok(!(rows[0]?.row ?? "").includes(secret), "The client secret is stored in plain text.");
+  },
+);
+
+Then(
+  "tenant {string} stores the access token {string} only as its hash",
+  async function (this: PlatformWorld, tenant: string, alias: string) {
+    const token = this.values.get(`${alias}.token`) ?? "";
+    const hash = createHash("sha256").update(token, "utf8").digest("base64url");
+    const rows = await queryAsTenant(
+      { url: applicationUrl(this), tenantId: requireTenant(this, tenant).id },
+      (transaction) =>
+        transaction<
+          { row: string }[]
+        >`select row_to_json(t)::text as row from platform.identity_service_account_token t where token_hash = ${hash}`,
+    );
+    equal(rows.length, 1);
+    ok(!(rows[0]?.row ?? "").includes(token), "The access token is stored in plain text.");
   },
 );
 

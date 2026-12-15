@@ -111,4 +111,4 @@ Feature: Access follows roles, permissions and teams
     And "alice" gave the permission "platform.view_access" to "bob" in "acme"
     When "bob" sends GET "/api/platform/v1/auth/me?include=effectivePermissions" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/relationships/effectivePermissions/data" is "[{\"type\":\"permissions\",\"id\":\"platform.view_directory\"},{\"type\":\"permissions\",\"id\":\"platform.manage_teams\"},{\"type\":\"permissions\",\"id\":\"platform.view_access\"},{\"type\":\"permissions\",\"id\":\"platform.create_personal_access_token\"}]"
+    And the response value "/data/relationships/effectivePermissions/data" is "[{\"type\":\"permissions\",\"id\":\"platform.view_directory\"},{\"type\":\"permissions\",\"id\":\"platform.manage_teams\"},{\"type\":\"permissions\",\"id\":\"platform.view_access\"}]"

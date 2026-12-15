@@ -34,15 +34,15 @@ Feature: Claims about the signed-in user (OIDC UserInfo)
     And the response matches the documented schema
 
   Scenario Outline: Other credentials are no OAuth access token (<case>)
-    Given "alice" created the personal access token "cli" in "acme"
+    Given the organization "acme" has the service account "robot"
     When "<principal>" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 401
     And the response is the OAuth error "invalid_token"
 
     Examples:
-      | case                  | principal |
-      | a browser session     | alice     |
-      | a personal access token | cli |
+      | case                                | principal |
+      | a browser session                   | alice     |
+      | the access token of a service account | robot     |
 
   Scenario: A token of a grant without openid is refused
     Given the product "notes" is enabled for the organization "acme"

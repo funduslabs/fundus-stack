@@ -60,7 +60,7 @@ Feature: Get a user
     And the response value "/data/relationships/roles/data/0/id" is "{adminRole}"
     And the response value "/data/relationships/permissions/data/0/id" is "notes.use"
     And the response value "/data/relationships/teams/data/0/id" is "{platform.id}"
-    And the response has the value "/data/relationships/effectivePermissions/data/10"
+    And the response has the value "/data/relationships/effectivePermissions/data/9"
     And the response has the value "/included/0/id"
     And the response matches the documented schema
 

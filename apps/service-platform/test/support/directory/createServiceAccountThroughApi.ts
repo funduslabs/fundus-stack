@@ -1,6 +1,7 @@
 import { giveThroughApi } from "../access/giveThroughApi.ts";
 import { callAsClient } from "../http/callAsClient.ts";
-import { createTokenThroughApi } from "../identity/createTokenThroughApi.ts";
+import { createClientSecretThroughApi } from "../identity/createClientSecretThroughApi.ts";
+import { requestAccessTokenThroughApi } from "../identity/requestAccessTokenThroughApi.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ServiceAccountFixtureInput } from "../interfaces/ServiceAccountFixtureInput.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";
@@ -8,10 +9,11 @@ import { requireTenant } from "../requireTenant.ts";
 
 /**
  * Lets the owner of an organization create a service account it owns
- * (`POST /organization/service-accounts`), give it permissions and create
- * an API token for it, which the account then sends requests with as the
- * principal `<alias>`. Remembers `{<alias>.id}`, `{<alias>.token}` and
- * `{<alias>.tokenId}`.
+ * (`POST /organization/service-accounts`), give it permissions and a client
+ * secret, with which the account signs in for the platform; its access
+ * token is what the principal `<alias>` sends requests with. Remembers
+ * `{<alias>.id}`, `{<alias>.secret}`, `{<alias>.credentialId}` and
+ * `{<alias>.token}`.
  */
 export async function createServiceAccountThroughApi(
   world: PlatformWorld,
@@ -50,10 +52,11 @@ export async function createServiceAccountThroughApi(
       holderId: id,
     });
   }
-  await createTokenThroughApi(world, {
-    creator: owner,
+  await createClientSecretThroughApi(world, { creator: owner, tenant: input.tenant, alias: input.alias });
+  await requestAccessTokenThroughApi(world, {
     tenant: input.tenant,
-    holderPath: `service-accounts/${id}`,
     alias: input.alias,
+    audience: "platform",
+    as: input.alias,
   });
 }

@@ -5,7 +5,7 @@ import type { NewServiceAccount } from "./NewServiceAccount.ts";
 import type { RequestOptions } from "@fundusstack/api-client";
 import type { ServiceAccount } from "./ServiceAccount.ts";
 import type { ServiceAccountFilter } from "./ServiceAccountFilter.ts";
-import type { ServiceAccountTokensResource } from "./ServiceAccountTokensResource.ts";
+import type { ServiceAccountCredentialsResource } from "./ServiceAccountCredentialsResource.ts";
 import type { ServiceAccountUpdate } from "./ServiceAccountUpdate.ts";
 import type { SortedListInput } from "@fundusstack/api-client";
 
@@ -25,11 +25,11 @@ export interface ServiceAccountsResource extends ListOperations<
   readonly update: (input: ServiceAccountUpdate) => Promise<ServiceAccount>;
   /**
    * `DELETE /organization/service-accounts/{id}` of the account as the
-   * caller last read it; its tokens are revoked.
+   * caller last read it; its credentials are revoked.
    */
   readonly delete: (serviceAccount: ServiceAccount) => Promise<void>;
-  /** The account's API tokens. */
-  readonly tokens: ServiceAccountTokensResource;
+  /** The account's client secrets and public keys. */
+  readonly credentials: ServiceAccountCredentialsResource;
   /** `GET …/{id}/relationships/roles`: the roles given to the account directly. */
   readonly roles: (id: string, options?: RequestOptions) => Promise<readonly DirectAssignment[]>;
   /** `POST …/{id}/relationships/roles`: gives roles; needs `platform.manage_access`. */

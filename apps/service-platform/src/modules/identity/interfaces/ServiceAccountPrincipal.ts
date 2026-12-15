@@ -1,11 +1,11 @@
 import type { ProductJwtCredential } from "./ProductJwtCredential.ts";
 import type { ServiceCredential } from "./ServiceCredential.ts";
-import type { TokenCredential } from "./TokenCredential.ts";
+import type { ServiceAccountTokenCredential } from "./ServiceAccountTokenCredential.ts";
 
 /**
  * A service account of the request's tenant: one that a tenant created,
- * authenticated with one of its API tokens or a JWT a service forwarded or
- * got by token exchange for it, or the service account of a service of the
+ * authenticated with an access token it got with `client_credentials` or a
+ * JWT a service forwarded or got by token exchange for it, or the service account of a service of the
  * installation (its `id` is the slug of the service), authenticated with
  * its own JWT.
  */
@@ -17,5 +17,5 @@ export interface ServiceAccountPrincipal {
   /** The account's tenant, always the tenant of the host. */
   readonly tenantId: string;
   /** How the request was authenticated. */
-  readonly credential: TokenCredential | ProductJwtCredential | ServiceCredential;
+  readonly credential: ServiceAccountTokenCredential | ProductJwtCredential | ServiceCredential;
 }

@@ -209,13 +209,12 @@ export const invitations: Schema<"Invitations">[] = [
   ),
 ];
 
-/** Authenticator apps, browser sessions and personal access tokens, by user. */
+/** Authenticator apps and browser sessions, by user. */
 export const credentials: Record<
   string,
   {
     readonly mfa: Schema<"MfaFactors">[];
     readonly sessions: Schema<"Sessions">[];
-    readonly tokens: Schema<"PersonalAccessTokens">[];
   }
 > = {
   "01900000-0000-7616-8461-000000000000": {
@@ -248,13 +247,6 @@ export const credentials: Record<
         },
       },
     ],
-    tokens: [
-      {
-        type: "personal-access-tokens",
-        id: "01900000-0009-7616-8461-000000000000",
-        attributes: { name: "Laptop CLI", expiresAt: null, lastUsedAt: UPDATED, createdAt: CREATED },
-      },
-    ],
   },
   "01900000-0000-7626-8f62-000000000000": {
     mfa: [],
@@ -274,7 +266,6 @@ export const credentials: Record<
         },
       },
     ],
-    tokens: [],
   },
 };
 
@@ -564,15 +555,16 @@ export const serviceAccounts: Schema<"ServiceAccounts">[] = [
   })),
 ];
 
-/** API tokens, by service account. */
-export const serviceAccountTokens: Record<string, Schema<"ApiTokens">[]> = {
+/** Client secrets, by service account. */
+export const serviceAccountCredentials: Record<string, Schema<"ServiceAccountCredentials">[]> = {
   "01900000-0004-7636-8900-000000000000": [
     {
-      type: "api-tokens",
+      type: "service-account-credentials",
       id: "01900000-001d-7646-8570-6c6f79000000",
       attributes: {
+        kind: "secret",
         name: "deploy",
-        expiresAt: "2027-03-01T00:00:00Z",
+        publicKey: null,
         lastUsedAt: UPDATED,
         createdAt: CREATED,
       },

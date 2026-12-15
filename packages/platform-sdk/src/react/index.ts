@@ -25,7 +25,7 @@ export { useServiceAccount } from "./useServiceAccount.ts";
 export { useServiceAccountPermissions } from "./useServiceAccountPermissions.ts";
 export { useServiceAccountRoles } from "./useServiceAccountRoles.ts";
 export { useServiceAccounts } from "./useServiceAccounts.ts";
-export { useServiceAccountTokens } from "./useServiceAccountTokens.ts";
+export { useServiceAccountCredentials } from "./useServiceAccountCredentials.ts";
 export { useTeam } from "./useTeam.ts";
 export { useTeamMembers } from "./useTeamMembers.ts";
 export { useTeams } from "./useTeams.ts";

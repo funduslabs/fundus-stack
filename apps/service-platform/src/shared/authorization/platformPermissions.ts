@@ -65,12 +65,6 @@ export const platformPermissions = [
     roles: ["admin"],
   },
   {
-    id: "platform.create_personal_access_token",
-    name: "Create personal access tokens",
-    description: "Create personal access tokens for oneself.",
-    roles: ["admin", "member"],
-  },
-  {
     id: "platform.manage_modules",
     name: "Manage modules",
     description: "Register, change and remove modules, which run code in the platform's user interface.",

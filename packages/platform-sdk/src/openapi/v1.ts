@@ -1121,16 +1121,60 @@ export interface paths {
     post?: never;
     /**
      * Delete a service account and revoke its tokens
-     * @description Deletes the account with its roles, permissions and team memberships; its tokens stop working at once and are revoked (`platform.token.revoked`, reason `service_account_deleted`).
+     * @description Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`).
      */
     delete: operations["deleteServiceAccount"];
     options?: never;
     head?: never;
     /**
      * Update, suspend or reactivate a service account
-     * @description `status: suspended` refuses its tokens at once and `active` accepts them again (`platform.service_account.suspended`, `platform.service_account.reactivated`). A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).
+     * @description `status: suspended` refuses its access tokens at once and revokes its client secrets and public keys (`platform.service_account.suspended`, then `platform.service_account_credential.revoked`); `active` lets the account sign in again (`platform.service_account.reactivated`), but with new credentials only. A name another account has is 409 `name_taken`; `expiresAt` must be in the future (422).
      */
     patch: operations["updateServiceAccount"];
+    trace?: never;
+  };
+  "/api/platform/v1/organization/service-accounts/{id}/credentials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List a service account's client secrets and public keys
+     * @description Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked credentials are left out; secrets are never listed.
+     */
+    get: operations["listServiceAccountCredentials"];
+    put?: never;
+    /**
+     * Create a client secret or register a public key for a service account
+     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). A missing account, or one the caller may not manage, is 404.
+     */
+    post: operations["createServiceAccountCredential"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke a client secret or public key of a service account
+     * @description Revokes the credential at once, with every access token it got (`platform.service_account_credential.revoked`, reason `revoked`). An unknown or revoked credential is 404.
+     */
+    delete: operations["revokeServiceAccountCredential"];
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/organization/service-accounts/{id}/relationships/permissions": {
@@ -1184,50 +1228,6 @@ export interface paths {
      * @description Removes the roles; permissions the subject holds another way stay. Taking `owner` from a service account never leaves the organization without an owner, since only users count as its owners.
      */
     delete: operations["removeServiceAccountRoles"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/service-accounts/{id}/tokens": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List a service account's tokens
-     * @description Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked tokens are left out; secrets are never listed.
-     */
-    get: operations["listServiceAccountTokens"];
-    put?: never;
-    /**
-     * Create a token for a service account
-     * @description The secret is in `meta.secret` of this response only. A missing account, or one the caller may not manage, is 404. Token names are unique among the account's tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum.
-     */
-    post: operations["createServiceAccountToken"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/service-accounts/{id}/tokens/{tokenId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Revoke a service-account token
-     * @description Revokes the token at once (`platform.token.revoked`, reason `revoked`). An unknown or revoked token is 404.
-     */
-    delete: operations["revokeServiceAccountToken"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1590,50 +1590,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/organization/users/{id}/tokens": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List a user's personal access tokens
-     * @description The user's own tokens; to list yours, pass your own id. Admins with `platform.manage_users` see them to revoke tokens of others; for anyone else the list is empty. Revoked tokens are left out; secrets are never listed.
-     */
-    get: operations["listUserTokens"];
-    put?: never;
-    /**
-     * Create a personal access token for yourself
-     * @description Only for yourself: `{id}` must be the caller, so no one can mint a token that acts as someone else; another id, or a caller without `platform.create_personal_access_token`, is 404. The token carries no rights of its own; it identifies the user. The secret is in `meta.secret` of this response only. Names are unique among your tokens that are not revoked (409 `name_taken`); `expiresAt` must be in the future and, where the installation sets `platform.tokens.maxLifetime`, within it (422); without `expiresAt` such a token expires after the maximum. To replace a token, create a new one and revoke the old.
-     */
-    post: operations["createUserToken"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/organization/users/{id}/tokens/{tokenId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Revoke a personal access token
-     * @description Revokes the token at once (`platform.token.revoked`, reason `revoked`). Users revoke their own; admins with `platform.manage_users` revoke anyone's. An unknown or revoked token is 404.
-     */
-    delete: operations["revokeUserToken"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/platform/v1/tenants": {
     parameters: {
       query?: never;
@@ -1950,47 +1906,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    ApiTokens: {
-      /** @constant */
-      type: "api-tokens";
-      id: components["schemas"]["Id"];
-      attributes: components["schemas"]["ApiTokensAttributes"];
-      links?: {
-        self?: string;
-      };
-      relationships?: {
-        /** @description Links to `service-accounts`. */
-        serviceAccount?: components["schemas"]["ToOne"];
-      };
-    };
-    ApiTokensAttributes: {
-      name?: string;
-      /** @description Optional; no expiry when null. */
-      expiresAt?: components["schemas"]["Timestamp"] | null;
-      readonly lastUsedAt?: components["schemas"]["Timestamp"] | null;
-      readonly createdAt?: components["schemas"]["Timestamp"];
-    };
-    ApiTokensCreateDocument: {
-      data: {
-        /** @constant */
-        type: "api-tokens";
-        attributes: {
-          name: string;
-          /** @description Optional; no expiry when null. */
-          expiresAt?: components["schemas"]["Timestamp"] | null;
-        };
-      };
-    };
-    ApiTokensDocument: {
-      data: components["schemas"]["ApiTokens"];
-      included?: Record<string, unknown>[];
-    };
-    ApiTokensListDocument: {
-      data: components["schemas"]["ApiTokens"][];
-      included?: Record<string, unknown>[];
-      links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"];
-    };
     Applications: {
       /** @constant */
       type: "applications";
@@ -2243,6 +2158,8 @@ export interface components {
      *     delete its data.
      *
      *     Services cache one JWT per tenant and receiver until shortly before `exp`.
+     *
+     *     **A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.
      */
     ClientCredentialsRequest: {
       /**
@@ -2854,43 +2771,6 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
-    PersonalAccessTokens: {
-      /** @constant */
-      type: "personal-access-tokens";
-      id: components["schemas"]["Id"];
-      attributes: components["schemas"]["PersonalAccessTokensAttributes"];
-      links?: {
-        self?: string;
-      };
-    };
-    PersonalAccessTokensAttributes: {
-      name?: string;
-      /** @description Optional; no expiry when null. */
-      expiresAt?: components["schemas"]["Timestamp"] | null;
-      readonly lastUsedAt?: components["schemas"]["Timestamp"] | null;
-      readonly createdAt?: components["schemas"]["Timestamp"];
-    };
-    PersonalAccessTokensCreateDocument: {
-      data: {
-        /** @constant */
-        type: "personal-access-tokens";
-        attributes: {
-          name: string;
-          /** @description Optional; no expiry when null. */
-          expiresAt?: components["schemas"]["Timestamp"] | null;
-        };
-      };
-    };
-    PersonalAccessTokensDocument: {
-      data: components["schemas"]["PersonalAccessTokens"];
-      included?: Record<string, unknown>[];
-    };
-    PersonalAccessTokensListDocument: {
-      data: components["schemas"]["PersonalAccessTokens"][];
-      included?: Record<string, unknown>[];
-      links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"];
-    };
     ProductCommand: {
       id: string;
       label: components["schemas"]["LocalizedText"];
@@ -2960,7 +2840,7 @@ export interface components {
     };
     /** @description Response to `client_credentials` and `token-exchange`; no refresh token. */
     ProductCredentialResponse: {
-      /** @description A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). */
+      /** @description A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). A service account of a tenant gets an opaque `fcat_…` token instead (security scheme `bearerToken`). */
       access_token: string;
       /**
        * @description Only a token exchange names it (RFC 8693 §2.2.1).
@@ -2970,7 +2850,7 @@ export interface components {
       /** @constant */
       token_type: "Bearer";
       /**
-       * @description Seconds; at most 60.
+       * @description Seconds; at most 60 for the JWT of a service, the installation's access token lifetime for a service account.
        * @example 60
        */
       expires_in: number;
@@ -3065,6 +2945,21 @@ export interface components {
       /** @description The product's name from its manifest. */
       resource_name?: string;
       resource_documentation?: string;
+    };
+    /** @description A public RSA or EC key (RFC 7517) for client assertions signed with `ES256`, `PS256` or `RS256`. Private members are refused. */
+    PublicJwk: {
+      /** @enum {string} */
+      kty: "RSA" | "EC";
+      kid?: string;
+      use?: string;
+      alg?: string;
+      n?: string;
+      e?: string;
+      crv?: string;
+      x?: string;
+      y?: string;
+    } & {
+      [key: string]: unknown;
     };
     RecoveryCodeSets: {
       /** @constant */
@@ -3255,6 +3150,54 @@ export interface components {
     SecretMeta: {
       /** @description Shown exactly once. */
       secret: string;
+    };
+    ServiceAccountCredentials: {
+      /** @constant */
+      type: "service-account-credentials";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["ServiceAccountCredentialsAttributes"];
+      links?: {
+        self?: string;
+      };
+      relationships?: {
+        /** @description Links to `service-accounts`; its id is the `client_id`. */
+        serviceAccount?: components["schemas"]["ToOne"];
+      };
+    };
+    ServiceAccountCredentialsAttributes: {
+      /**
+       * @description `secret` is a client secret for `client_secret_basic`, `key` a public key for `private_key_jwt`.
+       * @enum {string}
+       */
+      kind?: "secret" | "key";
+      name?: string;
+      /** @description The public key of a `key`; null for a `secret`. */
+      publicKey?: components["schemas"]["PublicJwk"] | null;
+      readonly lastUsedAt?: components["schemas"]["Timestamp"] | null;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+    };
+    ServiceAccountCredentialsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "service-account-credentials";
+        attributes: {
+          /** @enum {string} */
+          kind: "secret" | "key";
+          name: string;
+          /** @description Required for a `key`, not allowed for a `secret`. */
+          publicKey?: components["schemas"]["PublicJwk"];
+        };
+      };
+    };
+    ServiceAccountCredentialsDocument: {
+      data: components["schemas"]["ServiceAccountCredentials"];
+      included?: Record<string, unknown>[];
+    };
+    ServiceAccountCredentialsListDocument: {
+      data: components["schemas"]["ServiceAccountCredentials"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
     };
     ServiceAccounts: {
       /** @constant */
@@ -6381,6 +6324,97 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listServiceAccountCredentials: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`. */
+        sort?: string;
+        "fields[service-account-credentials]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createServiceAccountCredential: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"] & {
+            meta: {
+              /** @description Shown exactly once; only for a `secret`. */
+              secret?: string;
+            };
+          };
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  revokeServiceAccountCredential: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+        credentialId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listServiceAccountPermissions: {
     parameters: {
       query?: never;
@@ -6521,95 +6555,6 @@ export interface operations {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  listServiceAccountTokens: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`. */
-        sort?: string;
-        "fields[api-tokens]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["ApiTokensListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  createServiceAccountToken: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["ApiTokensCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["ApiTokensDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
-          };
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  revokeServiceAccountToken: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-        tokenId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: components["responses"]["NoContent"];
-      401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -7524,95 +7469,6 @@ export interface operations {
       path: {
         id: components["parameters"]["Id"];
         sessionId: components["schemas"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: components["responses"]["NoContent"];
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  listUserTokens: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated, `-` for descending. Fields: `createdAt`, `lastUsedAt`. */
-        sort?: string;
-        "fields[personal-access-tokens]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["PersonalAccessTokensListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  createUserToken: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["PersonalAccessTokensCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["PersonalAccessTokensDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
-          };
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      404: components["responses"]["NotFound"];
-      409: components["responses"]["Conflict"];
-      422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  revokeUserToken: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-        tokenId: components["schemas"]["Id"];
       };
       cookie?: never;
     };

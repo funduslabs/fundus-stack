@@ -61,9 +61,9 @@ Feature: Module assets on the tenant origin
     Then the response status is 401
     And the response is the error "unauthenticated"
 
-  Scenario: A personal access token is not a session
-    Given "bob" created the personal access token "bobs-token" in "acme"
-    When "bobs-token" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"
+  Scenario: The access token of a service account is not a session
+    Given the organization "acme" has the service account "robot"
+    When "robot" sends GET "/_modules/notes/1.4.0/mf-manifest.json" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
 

@@ -1,0 +1,35 @@
+import { withTenantTransaction } from "../../../shared/database/index.ts";
+import type { EventConsumer } from "../../../shared/outbox/index.ts";
+import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";
+import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
+
+/** The events that end the credentials of a service account, and why. */
+const REASONS: Readonly<Record<string, string>> = {
+  "platform.service_account.suspended": "service_account_suspended",
+  "platform.service_account.deleted": "service_account_deleted",
+};
+
+/**
+ * Outbox consumer of `platform.service_account.suspended` and
+ * `platform.service_account.deleted`: revokes every secret and public key
+ * the service account had at that moment, with the access tokens they got,
+ * and emits `platform.service_account_credential.revoked` for each.
+ * Authentication refuses them already while the account is suspended,
+ * expired or gone; this makes the end permanent, so a reactivated account
+ * needs new credentials. Credentials created later stay.
+ */
+export const revokeCredentialsOfServiceAccount: EventConsumer = async (context, event) => {
+  const reason = REASONS[event.type];
+  const serviceAccountId = (event.data as Readonly<Record<string, unknown>>)["serviceAccountId"];
+  if (reason === undefined || typeof serviceAccountId !== "string") return;
+  await withTenantTransaction(context, {
+    tenantId: event.tenantId,
+    work: async (transaction) => {
+      const credentials = await lockOpenCredentialsOfServiceAccount(transaction, {
+        serviceAccountId,
+        createdUntil: new Date(event.occurredAt),
+      });
+      await endServiceAccountCredentials({ transaction, credentials, actor: event.actor, reason });
+    },
+  });
+};

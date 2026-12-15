@@ -1,8 +1,8 @@
 import {
+  revokeCredentialsOfServiceAccount,
+  revokeCredentialsOfSuspendedTenant,
   revokeSessionsOfDeactivatedUser,
   revokeSessionsOfSuspendedTenant,
-  revokeTokensOfRemovedPrincipal,
-  revokeTokensOfSuspendedTenant,
 } from "./modules/identity/index.ts";
 import {
   completeSetupOfCreatedTenant,
@@ -17,7 +17,7 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
  * What the modules do with the outbox's events, after the commit
  * of a state change. Event consumers run in this order for every event;
  * reactions that emit events of their own (the end of a tenant's setup,
- * revoked sessions, tokens and OAuth authorisations,
+ * revoked sessions, credentials of service accounts and OAuth authorisations,
  * suspended service accounts) come before
  * the webhook deliveries (tenant subscriptions, then the webhook
  * subscribers of products) and the realtime fan-out of the event itself.
@@ -27,8 +27,8 @@ export const outboxConsumers: OutboxConsumers = {
     completeSetupOfCreatedTenant,
     revokeSessionsOfDeactivatedUser,
     revokeSessionsOfSuspendedTenant,
-    revokeTokensOfRemovedPrincipal,
-    revokeTokensOfSuspendedTenant,
+    revokeCredentialsOfServiceAccount,
+    revokeCredentialsOfSuspendedTenant,
     endAuthorizationsOfRemovedUser,
     endAuthorizationsOfSuspendedTenant,
     suspendServiceAccountsOfDeactivatedOwner,

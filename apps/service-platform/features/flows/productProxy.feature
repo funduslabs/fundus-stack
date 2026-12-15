@@ -1,8 +1,8 @@
 Feature: The gateway forwards calls to products
   Every request to `/api/<slug>/…` of a product goes through the gateway,
   which asks the platform whether it may go on: the tenant comes from the
-  host, the caller authenticates with a session, personal access token or
-  API token and the product must be enabled for the organization (else
+  host, the caller authenticates with a session or the access token of a service
+  account for the product and the product must be enabled for the organization (else
   `404`, the answer of a product that does not exist). Neither the gateway
   nor the platform checks a permission: the product does. A path that is not
   in normalized form is refused with `400` first. The
@@ -61,9 +61,10 @@ Feature: The gateway forwards calls to products
     Then the response status is 200
     And the stub product received PUT "/notes/pages/1" with a valid platform JWT
 
-  Scenario: Service accounts call products with their API token
+  Scenario: Service accounts call products with an access token for the product
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
-    When "robot" sends GET "/api/notes/sync" to tenant "acme"
+    And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
+    When "robotNotes" sends GET "/api/notes/sync" to tenant "acme"
     Then the response status is 200
     And the stub product received GET "/notes/sync" with a valid platform JWT
     And the platform JWT claim "sub" is "{robot.id}"

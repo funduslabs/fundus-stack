@@ -21,6 +21,12 @@ import { z } from "zod";
  *
  * Services cache one JWT per tenant and receiver until shortly before `exp`.
  *
+ * **A service account of a tenant** signs in the same way, with `client_id`
+ * its id (UUID), the client secret it created as HTTP Basic or a signed
+ * assertion with a public key it registered, at the tenant host or with
+ * `resource` naming its tenant. It gets an opaque access token (`fcat_…`)
+ * instead of a JWT, without a refresh token, for `audience` `platform` or one
+ * product the tenant enabled. The token only works for that receiver.
  *
  * The OpenAPI component `ClientCredentialsRequest`.
  */

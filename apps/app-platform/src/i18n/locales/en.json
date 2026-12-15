@@ -269,7 +269,10 @@
     "search": "Search by name or email",
     "empty": "No users found",
     "emptyHint": "Change the search or the filter.",
-    "more": "Show more users"
+    "more": "Show more users",
+    "deactivateDescription": "They are signed out everywhere at once, and their app consents end. You can reactivate them later.",
+    "deleteDescription": "Their name and address are erased, and their roles, team memberships and sessions end. This cannot be undone.",
+    "managed": "This user is maintained by the connector {{connector}}. Status and profile change there; you can still end their sessions."
   },
   "invitations": {
     "invite": "Invite user",
@@ -349,16 +352,8 @@
     "sessionEnded": "Session signed out",
     "endAll": "Sign out everywhere",
     "endAllTitle": "Sign out {{name}} everywhere?",
-    "endAllDescription": "Every browser session ends at once. Tokens stay valid; revoke them below.",
-    "allEnded": "{{name}} signed out everywhere",
-    "tokensTitle": "Personal access tokens",
-    "tokensDescription": "Tokens for scripts and tools that act as this user.",
-    "noTokens": "No tokens.",
-    "revokeToken": "Revoke",
-    "revokeTokenFor": "Revoke the token {{name}}",
-    "revokeTokenTitle": "Revoke the token {{name}}?",
-    "revokeTokenDescription": "Scripts and tools that use it stop working at once.",
-    "tokenRevoked": "Token {{name}} revoked"
+    "endAllDescription": "Every browser session ends at once.",
+    "allEnded": "{{name}} signed out everywhere"
   },
   "organization": {
     "title": "Organization settings",
@@ -438,42 +433,40 @@
       "reactivate": "Reactivate",
       "delete": "Delete",
       "suspendTitle": "Suspend {{name}}?",
-      "suspendDescription": "Its tokens stop working at once, until you reactivate the account.",
+      "suspendDescription": "Its access tokens stop working at once and its secrets and keys are revoked. After reactivating, it needs new secrets.",
       "deleteTitle": "Delete {{name}}?",
-      "deleteDescription": "The account, its roles and permissions are deleted and its tokens revoked. This cannot be undone.",
+      "deleteDescription": "The account, its roles and permissions are deleted and its secrets and keys revoked. This cannot be undone.",
       "suspended": "{{name}} was suspended.",
       "reactivated": "{{name}} was reactivated.",
       "deleted": "{{name}} was deleted.",
-      "expiredNotice": "This account has expired, so its tokens do not work."
+      "expiredNotice": "This account has expired, so it cannot sign in."
     },
-    "tokens": {
-      "title": "API tokens",
-      "description": "The account authenticates with these tokens. A secret is shown once, when its token is created.",
-      "create": "Create token",
-      "intro": "A token of {{name}}. It acts with the account's roles and permissions.",
-      "caption": "API tokens of {{name}}",
+    "credentials": {
+      "title": "Client secrets",
+      "description": "The account signs in at the token endpoint with its client ID and one of these secrets and gets a short-lived access token. A secret is shown once, when it is created. At most two secrets are open at a time.",
+      "create": "Create secret",
+      "intro": "A client secret of {{name}}. The access tokens it issues act with the account's roles and permissions.",
+      "caption": "Client secrets of {{name}}",
       "columns": {
         "name": "Name",
         "created": "Created",
-        "lastUsed": "Last used",
-        "expires": "Expires"
+        "lastUsed": "Last used"
       },
       "neverUsed": "Never",
-      "empty": "No tokens",
-      "emptyDescription": "Create a token for each place the account is used, so you can revoke one without the others.",
+      "empty": "No client secrets",
+      "emptyDescription": "Create a secret for each place the account is used, so you can revoke one without the others.",
       "revoke": "Revoke",
       "revokeLabel": "Revoke {{name}}",
       "revokeTitle": "Revoke {{name}}?",
-      "revokeDescription": "Everything that uses this token loses access at once. This cannot be undone.",
+      "revokeDescription": "Everything that signs in with this secret loses access at once, and so do the access tokens it issued. This cannot be undone.",
       "revoked": "{{name}} was revoked.",
       "form": {
         "name": "Name",
-        "nameDescription": "For example where the token is used, such as \"deploy pipeline\".",
-        "expiresOnDescription": "Optional. The token stops working at the end of this day; without a day it expires only when the installation sets a maximum lifetime.",
-        "submit": "Create token"
+        "nameDescription": "For example where the secret is used, such as \"deploy pipeline\".",
+        "submit": "Create secret"
       },
-      "secretTitle": "Copy the new token",
-      "secretDescription": "The secret of {{name}}.",
+      "secretTitle": "Copy the new secret",
+      "secretDescription": "The client secret {{name}}.",
       "secretWarning": "This is the only time the secret is shown. Store it somewhere safe before you close this window.",
       "secret": "Secret",
       "copy": "Copy secret",

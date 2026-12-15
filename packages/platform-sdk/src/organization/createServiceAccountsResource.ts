@@ -18,14 +18,14 @@ import type { JsonApiAnswer } from "@fundusstack/api-client";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
 import type { ServiceAccountsResource } from "../interfaces/ServiceAccountsResource.ts";
-import { createServiceAccountTokensResource } from "./createServiceAccountTokensResource.ts";
+import { createServiceAccountCredentialsResource } from "./createServiceAccountCredentialsResource.ts";
 
 /** The path of one service account. */
 const ITEM = "/api/platform/v1/organization/service-accounts/{id}";
 
 /**
  * The service accounts of the organisation (`/organization/service-accounts`):
- * read, create, update, suspend and delete them, their tokens, and the
+ * read, create, update, suspend and delete them, their client secrets and public keys, and the
  * roles and permissions given to them directly.
  */
 export function createServiceAccountsResource(api: PlatformApi): ServiceAccountsResource {
@@ -126,7 +126,7 @@ export function createServiceAccountsResource(api: PlatformApi): ServiceAccounts
         }),
       );
     },
-    tokens: createServiceAccountTokensResource(api),
+    credentials: createServiceAccountCredentialsResource(api),
     roles: (id, options) =>
       readLinkage(
         () =>

@@ -64,7 +64,6 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       oauth: { jwksUri: { allowHttp: true, allowedPrivateAddresses: ["127.0.0.1"] } },
-      tokens: { maxLifetime: "400d" },
       durations: {
         dataKeyCache: "1s",
         signInCode: "5s",
@@ -81,7 +80,6 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         rateLimitWindow: "1m",
         signInAddressWindow: "1m",
         sessionActivity: "1m",
-        tokenActivity: "1m",
         readinessTimeout: "1s",
         startRetry: "200ms",
         outboxPoll: "100ms",

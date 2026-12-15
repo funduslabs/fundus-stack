@@ -1,0 +1,9 @@
+import type { components } from "../openapi/v1.ts";
+
+/**
+ * A client secret or public key of a service account (`service-account-credentials`): its id and
+ * attributes, never the secret.
+ */
+export type ServiceAccountCredential = { readonly id: string } & Readonly<
+  components["schemas"]["ServiceAccountCredentialsAttributes"]
+>;

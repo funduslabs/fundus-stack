@@ -12,7 +12,7 @@ import {
   useRoleAssignees,
   useServiceAccountPermissions,
   useServiceAccountRoles,
-  useServiceAccountTokens,
+  useServiceAccountCredentials,
   useTeamMembers,
   useUser,
   useUsers,
@@ -92,10 +92,14 @@ function answerTo(url: URL): unknown {
     return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
   if (path === "/roles/01900000-0002-7310-8000-000000000000/relationships/assignees")
     return { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000" }] };
-  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/tokens") {
+  if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/credentials") {
     return {
       data: [
-        { type: "api-tokens", id: "01900000-001d-7310-8000-000000000000", attributes: { name: "deploy" } },
+        {
+          type: "service-account-credentials",
+          id: "01900000-001d-7310-8000-000000000000",
+          attributes: { name: "deploy" },
+        },
       ],
     };
   }
@@ -245,27 +249,27 @@ describe("@fundusstack/platform-sdk/react", () => {
     ]);
   });
 
-  it("reads the tokens, roles and permissions of a service account", async () => {
+  it("reads the credentials, roles and permissions of a service account", async () => {
     const { wrapper, requests } = setup();
     const { result } = renderHook(
       () => ({
-        tokens: useServiceAccountTokens("01900000-0004-7310-8000-000000000000"),
+        credentials: useServiceAccountCredentials("01900000-0004-7310-8000-000000000000"),
         roles: useServiceAccountRoles("01900000-0004-7310-8000-000000000000"),
         permissions: useServiceAccountPermissions("01900000-0004-7310-8000-000000000000"),
-        waiting: useServiceAccountTokens(undefined),
+        waiting: useServiceAccountCredentials(undefined),
       }),
       { wrapper },
     );
 
     await waitFor(() =>
       expect(
-        result.current.tokens.isSuccess &&
+        result.current.credentials.isSuccess &&
           result.current.roles.isSuccess &&
           result.current.permissions.isSuccess,
       ).toBe(true),
     );
 
-    expect(result.current.tokens.data?.pages[0]?.items).toEqual([
+    expect(result.current.credentials.data?.pages[0]?.items).toEqual([
       { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
     ]);
     expect(result.current.roles.data).toEqual([{ id: "01900000-0002-7310-8000-000000000000" }]);

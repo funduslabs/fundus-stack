@@ -86,13 +86,14 @@ Feature: Writes with a session cookie come from the requested host
 
   Scenario: A bearer token writes without an Origin header
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_teams,notes.use"
+    And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
     And the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Robots" } } }
       """
     When "robot" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 201
-    When "robot" sends POST "/api/notes/sync" to tenant "acme"
+    When "robotNotes" sends POST "/api/notes/sync" to tenant "acme"
     Then the response status is 200
 
   Scenario: An operator write of another origin is refused

@@ -339,7 +339,7 @@ defineRouteMeta({
           ClientCredentialsRequest: {
             type: "object",
             description:
-              "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n",
+              "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",
             required: ["grant_type"],
             properties: {
               grant_type: { const: "client_credentials" },
@@ -448,14 +448,19 @@ defineRouteMeta({
               access_token: {
                 type: "string",
                 description:
-                  "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`).",
+                  "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). A service account of a tenant gets an opaque `fcat_…` token instead (security scheme `bearerToken`).",
               },
               issued_token_type: {
                 const: "urn:ietf:params:oauth:token-type:access_token",
                 description: "Only a token exchange names it (RFC 8693 §2.2.1).",
               },
               token_type: { const: "Bearer" },
-              expires_in: { type: "integer", description: "Seconds; at most 60.", examples: [60] },
+              expires_in: {
+                type: "integer",
+                description:
+                  "Seconds; at most 60 for the JWT of a service, the installation's access token lifetime for a service account.",
+                examples: [60],
+              },
             },
           },
           ProductCredentialClaims: {

@@ -26,7 +26,7 @@ Feature: Update a service account
     And the delivery value "/data/changed" is "[\"name\",\"description\"]"
 
   Scenario: A suspended service account is refused until it is reactivated
-    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.suspended,platform.service_account.reactivated"
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.suspended,platform.service_account_credential.revoked,platform.service_account.reactivated"
     And the request header "If-Match" is "{etag}"
     And the request body is:
       """
@@ -37,6 +37,7 @@ Feature: Update a service account
     And the response value "/data/attributes/status" is "suspended"
     And I remember the response header "ETag" as "suspendedEtag"
     And the webhook receiver receives a delivery of "platform.service_account.suspended" whose "/data/serviceAccountId" is "{robot.id}"
+    And the webhook receiver receives a delivery of "platform.service_account_credential.revoked" whose "/data/credentialId" is "{robot.credentialId}"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
@@ -48,6 +49,9 @@ Feature: Update a service account
     When "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 200
     And the webhook receiver receives a delivery of "platform.service_account.reactivated" whose "/data/serviceAccountId" is "{robot.id}"
+    When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
+    Then the response status is 401
+    Given "alice" signed in the service account "robot" in "acme" with a new client secret
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200
 

@@ -1176,21 +1176,23 @@ describe("service account management", () => {
     expect(requestsTo(ACCOUNT).map((request) => request.method)).toEqual(["GET"]);
   });
 
-  it("lists, creates and revokes tokens and returns the secret once", async () => {
-    platform.answer(`${ACCOUNT}/tokens`, (request) =>
+  it("lists, creates and revokes credentials and returns the secret once", async () => {
+    platform.answer(`${ACCOUNT}/credentials`, (request) =>
       request.method === "POST"
         ? {
             status: 201,
             body: {
-              data: resource("api-tokens", "01900000-001d-7310-8000-000000000000", { name: "deploy" }),
-              meta: { secret: "fat_secret" },
+              data: resource("service-account-credentials", "01900000-001d-7310-8000-000000000000", {
+                name: "deploy",
+              }),
+              meta: { secret: "fcs_secret" },
             },
           }
         : {
             status: 200,
             body: {
               data: [
-                resource("api-tokens", "01900000-001d-7310-8000-000000000000", {
+                resource("service-account-credentials", "01900000-001d-7310-8000-000000000000", {
                   name: "deploy",
                   lastUsedAt: null,
                 }),
@@ -1198,41 +1200,47 @@ describe("service account management", () => {
             },
           },
     );
-    platform.answer(`${ACCOUNT}/tokens/01900000-001d-7310-8000-000000000000`, () => ({ status: 204 }));
-    const tokens = forwardingClient().serviceAccounts.tokens;
+    platform.answer(`${ACCOUNT}/credentials/01900000-001d-7310-8000-000000000000`, () => ({ status: 204 }));
+    const credentials = forwardingClient().serviceAccounts.credentials;
 
-    const created = await tokens.create({
+    const created = await credentials.create({
       serviceAccountId: "01900000-0004-7310-8000-000000000000",
       name: "deploy",
     });
-    const listed = await collect(tokens.list("01900000-0004-7310-8000-000000000000"));
-    await tokens.revoke({
+    const listed = await collect(credentials.list("01900000-0004-7310-8000-000000000000"));
+    await credentials.revoke({
       serviceAccountId: "01900000-0004-7310-8000-000000000000",
-      tokenId: "01900000-001d-7310-8000-000000000000",
+      credentialId: "01900000-001d-7310-8000-000000000000",
     });
 
     expect(created).toEqual({
-      token: { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
-      secret: "fat_secret",
+      credential: { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
+      secret: "fcs_secret",
     });
     expect(listed).toEqual([
       { id: "01900000-001d-7310-8000-000000000000", name: "deploy", lastUsedAt: null },
     ]);
-    expect(JSON.parse(requestsTo(`${ACCOUNT}/tokens`)[0]?.body ?? "")).toEqual({
-      data: { type: "api-tokens", attributes: { name: "deploy" } },
+    expect(JSON.parse(requestsTo(`${ACCOUNT}/credentials`)[0]?.body ?? "")).toEqual({
+      data: { type: "service-account-credentials", attributes: { kind: "secret", name: "deploy" } },
     });
-    expect(requestsTo(`${ACCOUNT}/tokens/01900000-001d-7310-8000-000000000000`)[0]?.method).toBe("DELETE");
+    expect(requestsTo(`${ACCOUNT}/credentials/01900000-001d-7310-8000-000000000000`)[0]?.method).toBe(
+      "DELETE",
+    );
   });
 
-  it("refuses a created token without its secret", async () => {
-    platform.answer(`${ACCOUNT}/tokens`, () => ({
+  it("refuses a created client secret without its secret", async () => {
+    platform.answer(`${ACCOUNT}/credentials`, () => ({
       status: 201,
-      body: { data: resource("api-tokens", "01900000-001d-7310-8000-000000000000", { name: "deploy" }) },
+      body: {
+        data: resource("service-account-credentials", "01900000-001d-7310-8000-000000000000", {
+          name: "deploy",
+        }),
+      },
     }));
 
     expect(
       await rejectionOf(
-        forwardingClient().serviceAccounts.tokens.create({
+        forwardingClient().serviceAccounts.credentials.create({
           serviceAccountId: "01900000-0004-7310-8000-000000000000",
           name: "x",
         }),
@@ -1314,9 +1322,9 @@ describe("service account management", () => {
     expect(
       (
         await rejectionOf(
-          accounts.tokens.revoke({
+          accounts.credentials.revoke({
             serviceAccountId: "01900000-0004-7310-8000-000000000000",
-            tokenId: "../x",
+            credentialId: "../x",
           }),
         )
       ).code,

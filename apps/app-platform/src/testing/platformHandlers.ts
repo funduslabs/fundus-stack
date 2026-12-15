@@ -269,7 +269,7 @@ function signIn(status: string, meta?: Record<string, unknown>) {
  * The platform API below `/api/platform/v1` as MSW handlers, in memory
  * from `platformFixtures.ts`: the session of a persona, the organisation's
  * directory, teams, roles, permissions and assignments, service accounts
- * and their tokens, products, applications, webhooks, and the
+ * and their client secrets, products, applications, webhooks, and the
  * screens before the console (sign-in, consent, invitation). Writes change
  * the lists they belong to, so each call starts from the fixtures again;
  * an unknown id is a JSON:API `404`.
@@ -294,11 +294,11 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const credentials = Object.fromEntries(
     Object.entries(fixtures.credentials).map(([userId, kinds]) => [
       userId,
-      { mfa: copyOf(kinds.mfa), sessions: copyOf(kinds.sessions), tokens: copyOf(kinds.tokens) },
+      { mfa: copyOf(kinds.mfa), sessions: copyOf(kinds.sessions) },
     ]),
   );
-  const tokens = Object.fromEntries(
-    Object.entries(fixtures.serviceAccountTokens).map(([id, items]) => [id, copyOf(items)]),
+  const serviceAccountCredentials = Object.fromEntries(
+    Object.entries(fixtures.serviceAccountCredentials).map(([id, items]) => [id, copyOf(items)]),
   );
   const authorized = Object.fromEntries(
     Object.entries(fixtures.authorizedApplications).map(([id, items]) => [id, copyOf(items)]),
@@ -403,7 +403,6 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       credentials[String(params["id"])]?.sessions.splice(0);
       return noContent();
     }),
-    ...subList(`${ORGANIZATION}/users/:id/tokens`, (id) => credentials[id]?.tokens ?? []),
     ...collection(`${ORGANIZATION}/users`, users),
     ...collection(`${ORGANIZATION}/invitations`, invitations, ({ data }) => ({
       resource: {
@@ -487,27 +486,28 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...collection(`${ORGANIZATION}/roles`, roles),
     ...collection(`${ORGANIZATION}/permissions`, permissions),
 
-    // Service accounts and their tokens.
-    http.post(`${ORGANIZATION}/service-accounts/:id/tokens`, async ({ request, params }) => {
+    // Service accounts and their client secrets.
+    http.post(`${ORGANIZATION}/service-accounts/:id/credentials`, async ({ request, params }) => {
       const account = serviceAccounts.find(String(params["id"]));
       if (account === undefined) return notFound();
       const { attributes } = (await bodyOf(request)).data ?? {};
-      const accountTokens = (tokens[account.id] ??= []);
-      const token: Resource = {
-        type: "api-tokens",
-        id: `01900000-001d-76e6-8577-000000000000${accountTokens.length + 1}`,
+      const accountCredentials = (serviceAccountCredentials[account.id] ??= []);
+      const credential: Resource = {
+        type: "service-account-credentials",
+        id: `01900000-001d-76e6-8577-000000000000${accountCredentials.length + 1}`,
         attributes: {
+          kind: "secret",
           name: attributes?.name,
-          expiresAt: attributes?.expiresAt ?? null,
+          publicKey: null,
           lastUsedAt: null,
           createdAt: new Date().toISOString(),
         },
       };
-      accountTokens.push(token);
-      return document({ data: token, meta: { secret: "fat_story_secret_shown_once" } }, { status: 201 });
+      accountCredentials.push(credential);
+      return document({ data: credential, meta: { secret: "fcs_story_secret_shown_once" } }, { status: 201 });
     }),
-    ...subList(`${ORGANIZATION}/service-accounts/:id/tokens`, (id) =>
-      serviceAccounts.find(id) === undefined ? undefined : (tokens[id] ??= []),
+    ...subList(`${ORGANIZATION}/service-accounts/:id/credentials`, (id) =>
+      serviceAccounts.find(id) === undefined ? undefined : (serviceAccountCredentials[id] ??= []),
     ),
     ...collection(`${ORGANIZATION}/service-accounts`, serviceAccounts, ({ data }) => ({
       resource: {
