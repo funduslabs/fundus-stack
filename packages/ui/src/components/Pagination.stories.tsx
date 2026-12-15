@@ -15,20 +15,35 @@ type IStory = StoryObj<typeof meta>;
 export const Default: IStory = {
   render: function DefaultStory(args) {
     const [page, setPage] = useState(5);
-    return <Pagination {...args} page={page} onPageChange={setPage} />;
+
+    function handlePageChange(nextPage: number): void {
+      setPage(nextPage);
+    }
+
+    return <Pagination {...args} page={page} onPageChange={handlePageChange} />;
   },
 };
 
 export const FewPages: IStory = {
   render: function FewPagesStory() {
     const [page, setPage] = useState(1);
-    return <Pagination page={page} pageCount={4} onPageChange={setPage} />;
+
+    function handlePageChange(nextPage: number): void {
+      setPage(nextPage);
+    }
+
+    return <Pagination page={page} pageCount={4} onPageChange={handlePageChange} />;
   },
 };
 
 export const WithSummary: IStory = {
   render: function WithSummaryStory() {
     const [page, setPage] = useState(1);
+
+    function handlePageChange(nextPage: number): void {
+      setPage(nextPage);
+    }
+
     const pageSize = 25;
     const total = 1_284;
     return (
@@ -36,7 +51,7 @@ export const WithSummary: IStory = {
         <span>
           {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total.toLocaleString("en")}
         </span>
-        <Pagination page={page} pageCount={Math.ceil(total / pageSize)} onPageChange={setPage} />
+        <Pagination page={page} pageCount={Math.ceil(total / pageSize)} onPageChange={handlePageChange} />
       </div>
     );
   },

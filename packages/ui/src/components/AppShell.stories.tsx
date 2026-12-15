@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Inbox, LayoutDashboard, Server, Settings, Shield } from "lucide-react";
+import type { JSX } from "react";
 import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./AppShell.tsx";
 import { AppShellTopBarItem } from "./AppShellTopBarItem.tsx";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "./Breadcrumb.tsx";
@@ -20,43 +21,45 @@ const meta: Meta<typeof AppShell> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-const sidebar = (
-  <Sidebar>
-    <SidebarHeader>
-      <span className="px-2 text-md font-display font-medium tracking-display">Acme Corp</span>
-    </SidebarHeader>
-    <SidebarContent>
-      <SidebarGroup>
-        <SidebarItem href="#inbox" icon={<Inbox />} count={3}>
-          Inbox
-        </SidebarItem>
-        <SidebarItem href="#overview" icon={<LayoutDashboard />} isActive>
-          Overview
-        </SidebarItem>
-      </SidebarGroup>
-      <SidebarGroup label="Gateway">
-        <SidebarItem href="#servers" icon={<Server />}>
-          Servers
-        </SidebarItem>
-        <SidebarItem href="#policies" icon={<Shield />}>
-          Policies
-        </SidebarItem>
-        <SidebarItem href="#audit" icon={<FileText />}>
-          Audit log
-        </SidebarItem>
-      </SidebarGroup>
-      <SidebarGroup label="Workspace">
-        <SidebarItem href="#settings" icon={<Settings />}>
-          Settings
-        </SidebarItem>
-      </SidebarGroup>
-    </SidebarContent>
-  </Sidebar>
-);
+function ShellSidebar(): JSX.Element {
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <span className="px-2 text-md font-display font-medium tracking-display">Acme Corp</span>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarItem href="#inbox" icon={<Inbox />} count={3}>
+            Inbox
+          </SidebarItem>
+          <SidebarItem href="#overview" icon={<LayoutDashboard />} isActive>
+            Overview
+          </SidebarItem>
+        </SidebarGroup>
+        <SidebarGroup label="Gateway">
+          <SidebarItem href="#servers" icon={<Server />}>
+            Servers
+          </SidebarItem>
+          <SidebarItem href="#policies" icon={<Shield />}>
+            Policies
+          </SidebarItem>
+          <SidebarItem href="#audit" icon={<FileText />}>
+            Audit log
+          </SidebarItem>
+        </SidebarGroup>
+        <SidebarGroup label="Workspace">
+          <SidebarItem href="#settings" icon={<Settings />}>
+            Settings
+          </SidebarItem>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
 
 export const Default: IStory = {
   args: {
-    sidebar,
+    sidebar: <ShellSidebar />,
     children: (
       <>
         <AppShellHeader>
@@ -94,18 +97,20 @@ export const Mobile: IStory = {
   globals: { viewport: { value: "mobile1" } },
 };
 
-const page = (
-  <AppShellBody>
-    <Page>
-      <PageHeader title="Overview" description="What is happening across your tenants." />
-    </Page>
-  </AppShellBody>
-);
+function OverviewBody(): JSX.Element {
+  return (
+    <AppShellBody>
+      <Page>
+        <PageHeader title="Overview" description="What is happening across your tenants." />
+      </Page>
+    </AppShellBody>
+  );
+}
 
 /** A bar across the whole window: the app's name on the left, as an `AppShellTopBarItem`, the search in the middle. */
 export const WithTopBar: IStory = {
   args: {
-    sidebar,
+    sidebar: <ShellSidebar />,
     topBar: (
       <AppShellTopBar
         start={<AppShellTopBarItem>Acme Corp</AppShellTopBarItem>}
@@ -113,7 +118,7 @@ export const WithTopBar: IStory = {
         end={<Button size="sm">Help</Button>}
       />
     ),
-    children: page,
+    children: <OverviewBody />,
   },
 };
 

@@ -18,9 +18,14 @@ export const Default: IStory = {};
 export const InField: IStory = {
   render: function InFieldStory() {
     const [value, setValue] = useState([60]);
+
+    function handleValueChange(nextValue: number[]): void {
+      setValue(nextValue);
+    }
+
     return (
       <Field label="Rate limit" description={`${value[0]} requests per minute per user`}>
-        <Slider value={value} onValueChange={setValue} min={10} max={200} step={10} />
+        <Slider value={value} onValueChange={handleValueChange} min={10} max={200} step={10} />
       </Field>
     );
   },

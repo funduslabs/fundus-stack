@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ListFilter } from "lucide-react";
+import type { JSX } from "react";
 import { Button } from "./Button.tsx";
 import { Checkbox } from "./Checkbox.tsx";
 import { Field } from "./Field.tsx";
@@ -14,9 +15,14 @@ const meta: Meta<typeof Popover> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function FilterPopover({ defaultOpen = false }: { defaultOpen?: boolean }) {
+interface IFilterPopoverProps {
+  /** Whether the popover is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+}
+
+function FilterPopover({ isDefaultOpen = false }: IFilterPopoverProps): JSX.Element {
   return (
-    <Popover defaultOpen={defaultOpen}>
+    <Popover defaultOpen={isDefaultOpen}>
       <PopoverTrigger asChild>
         <Button size="sm">
           <ListFilter /> Filter
@@ -54,7 +60,7 @@ function FilterPopover({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
 export const Default: IStory = { render: () => <FilterPopover /> };
 
-export const Open: IStory = { tags: ["!autodocs"], render: () => <FilterPopover defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <FilterPopover isDefaultOpen /> };
 
 /** Opens below an anchor other than its trigger: here the whole search row, not the button in it. */
 export const WithAnchor: IStory = {

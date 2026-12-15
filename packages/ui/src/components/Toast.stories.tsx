@@ -19,66 +19,89 @@ const meta: Meta<typeof Toaster> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
+function handleDefaultClick(): void {
+  toast("Policy saved as draft");
+}
+
+function handleSuccessClick(): void {
+  toast.success("Policy published", { description: "It applies to new requests now." });
+}
+
+function handleErrorClick(): void {
+  toast.error("Could not reach server", { description: "github-production timed out." });
+}
+
+function handleWarningClick(): void {
+  toast.warning("Token expires in 3 days");
+}
+
+function handleInfoClick(): void {
+  toast.info("A new gateway version is available");
+}
+
+function handleUndoClick(): void {
+  toast.success("Server enabled");
+}
+
+function handleWithActionClick(): void {
+  toast("Server disabled", { action: { label: "Undo", onClick: handleUndoClick } });
+}
+
+function handleFailingPromiseClick(): void {
+  toast
+    .promise(Promise.reject(new Error("offline")), {
+      loading: "Syncing members…",
+      success: "214 members synced",
+      error: "Sync failed",
+    })
+    .catch(handleSyncFailure);
+}
+
+/** The toast shows the failure; nothing else to do. */
+function handleSyncFailure(): void {}
+
+function handlePromiseClick(): void {
+  void toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
+    loading: "Syncing members…",
+    success: "214 members synced",
+    error: "Sync failed",
+  });
+}
+
 export const Variants: IStory = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => toast("Policy saved as draft")}>Default</Button>
-      <Button
-        onClick={() => toast.success("Policy published", { description: "It applies to new requests now." })}
-      >
-        Success
-      </Button>
-      <Button
-        onClick={() => toast.error("Could not reach server", { description: "github-production timed out." })}
-      >
-        Error
-      </Button>
-      <Button onClick={() => toast.warning("Token expires in 3 days")}>Warning</Button>
-      <Button onClick={() => toast.info("A new gateway version is available")}>Info</Button>
-      <Button
-        onClick={() =>
-          toast("Server disabled", {
-            action: { label: "Undo", onClick: () => toast.success("Server enabled") },
-          })
-        }
-      >
-        With action
-      </Button>
-      <Button
-        onClick={() => {
-          void toast
-            .promise(Promise.reject(new Error("offline")), {
-              loading: "Syncing members…",
-              success: "214 members synced",
-              error: "Sync failed",
-            })
-            .catch(() => {});
-        }}
-      >
-        Failing promise
-      </Button>
-      <Button
-        onClick={() => {
-          void toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
-            loading: "Syncing members…",
-            success: "214 members synced",
-            error: "Sync failed",
-          });
-        }}
-      >
-        Promise
-      </Button>
+      <Button onClick={handleDefaultClick}>Default</Button>
+      <Button onClick={handleSuccessClick}>Success</Button>
+      <Button onClick={handleErrorClick}>Error</Button>
+      <Button onClick={handleWarningClick}>Warning</Button>
+      <Button onClick={handleInfoClick}>Info</Button>
+      <Button onClick={handleWithActionClick}>With action</Button>
+      <Button onClick={handleFailingPromiseClick}>Failing promise</Button>
+      <Button onClick={handlePromiseClick}>Promise</Button>
     </div>
   ),
 };
+
+function handleSaveClick(): void {
+  toast("Saving", { id: "save" });
+}
+
+function handleFailClick(): void {
+  toast.error("Could not save", { id: "save" });
+}
+
+function handleDismissClick(): void {
+  toast.dismiss("save");
+}
 
 /** A toast with an `id` is replaced by the next one with that `id`, and dismissed by it. */
 export const ReplacedById: IStory = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => toast("Saving", { id: "save" })}>Save</Button>
-      <Button onClick={() => toast.error("Could not save", { id: "save" })}>Fail</Button>
-      <Button onClick={() => toast.dismiss("save")}>Dismiss</Button>
+      <Button onClick={handleSaveClick}>Save</Button>
+      <Button onClick={handleFailClick}>Fail</Button>
+      <Button onClick={handleDismissClick}>Dismiss</Button>
     </div>
   ),
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, Copy, Ellipsis, Pencil, Power, Share2, Trash2, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { Button } from "./Button.tsx";
 import {
   DropdownMenu,
@@ -27,9 +27,32 @@ const meta: Meta<typeof DropdownMenu> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function ServerActions({ defaultOpen = false }: { defaultOpen?: boolean }) {
+function ShareSubmenu(): JSX.Element {
   return (
-    <DropdownMenu defaultOpen={defaultOpen} modal={!defaultOpen}>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        <Share2 /> Share
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuItem>
+          <UserPlus /> Invite people
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <Copy /> Copy link
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+interface IServerActionsProps {
+  /** Whether the menu is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+}
+
+function ServerActions({ isDefaultOpen = false }: IServerActionsProps): JSX.Element {
+  return (
+    <DropdownMenu defaultOpen={isDefaultOpen} modal={!isDefaultOpen}>
       <DropdownMenuTrigger asChild>
         <IconButton label="Server actions" icon={<Ellipsis />} variant="secondary" />
       </DropdownMenuTrigger>
@@ -40,19 +63,7 @@ function ServerActions({ defaultOpen = false }: { defaultOpen?: boolean }) {
         <DropdownMenuItem shortcut="⌘D">
           <Copy /> Duplicate
         </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <Share2 /> Share
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuItem>
-              <UserPlus /> Invite people
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Copy /> Copy link
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <ShareSubmenu />
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <Power /> Disable
@@ -71,7 +82,26 @@ function ServerActions({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
 export const Default: IStory = { render: () => <ServerActions /> };
 
-export const Open: IStory = { tags: ["!autodocs"], render: () => <ServerActions defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <ServerActions isDefaultOpen /> };
+
+function GroupBy(): JSX.Element {
+  const [grouping, setGrouping] = useState("status");
+
+  function handleGroupingChange(value: string): void {
+    setGrouping(value);
+  }
+
+  return (
+    <>
+      <DropdownMenuLabel>Group by</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={grouping} onValueChange={handleGroupingChange}>
+        <DropdownMenuRadioItem value="status">Status</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="owner">Owner</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="none">No grouping</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    </>
+  );
+}
 
 export const CheckboxesAndRadios: IStory = {
   render: function ViewOptions() {
@@ -80,7 +110,6 @@ export const CheckboxesAndRadios: IStory = {
       isLastSeenShown: true,
       isRegionShown: false,
     });
-    const [grouping, setGrouping] = useState("status");
     function handleOwnerChange(isChecked: boolean): void {
       setColumns({ ...columns, isOwnerShown: isChecked });
     }
@@ -89,9 +118,6 @@ export const CheckboxesAndRadios: IStory = {
     }
     function handleRegionChange(isChecked: boolean): void {
       setColumns({ ...columns, isRegionShown: isChecked });
-    }
-    function handleGroupingChange(value: string): void {
-      setGrouping(value);
     }
     return (
       <DropdownMenu>
@@ -115,12 +141,7 @@ export const CheckboxesAndRadios: IStory = {
             </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Group by</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={grouping} onValueChange={handleGroupingChange}>
-            <DropdownMenuRadioItem value="status">Status</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="owner">Owner</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="none">No grouping</DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
+          <GroupBy />
         </DropdownMenuContent>
       </DropdownMenu>
     );

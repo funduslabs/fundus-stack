@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search, Server } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import { fn } from "storybook/test";
 import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
 import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
@@ -13,86 +13,73 @@ import { EmptyState } from "./EmptyState.tsx";
 import { Input } from "./Input.tsx";
 
 interface IMcpServer {
-  id: string;
-  name: string;
-  status: "healthy" | "degraded" | "offline";
-  tools: number;
-  owner: string;
-  lastSeenMinutes: number;
+  readonly id: string;
+  readonly name: string;
+  readonly status: "healthy" | "degraded" | "offline";
+  readonly tools: number;
+  readonly owner: string;
+  /** Minutes since the server was last seen. */
+  readonly lastSeen: number;
 }
 
 const SERVERS = [
-  {
-    id: "srv_1",
-    name: "github-production",
-    status: "healthy",
-    tools: 24,
-    owner: "Ada Lovelace",
-    lastSeenMinutes: 1,
-  },
-  { id: "srv_2", name: "warehouse", status: "degraded", tools: 6, owner: "Alan Turing", lastSeenMinutes: 4 },
-  { id: "srv_3", name: "teams", status: "healthy", tools: 11, owner: "Grace Hopper", lastSeenMinutes: 2 },
-  { id: "srv_4", name: "jira", status: "offline", tools: 18, owner: "Ken Thompson", lastSeenMinutes: 312 },
-  {
-    id: "srv_5",
-    name: "confluence",
-    status: "healthy",
-    tools: 9,
-    owner: "Barbara Liskov",
-    lastSeenMinutes: 1,
-  },
+  { id: "srv_1", name: "github-production", status: "healthy", tools: 24, owner: "Ada Lovelace", lastSeen: 1 },
+  { id: "srv_2", name: "warehouse", status: "degraded", tools: 6, owner: "Alan Turing", lastSeen: 4 },
+  { id: "srv_3", name: "teams", status: "healthy", tools: 11, owner: "Grace Hopper", lastSeen: 2 },
+  { id: "srv_4", name: "jira", status: "offline", tools: 18, owner: "Ken Thompson", lastSeen: 312 },
+  { id: "srv_5", name: "confluence", status: "healthy", tools: 9, owner: "Barbara Liskov", lastSeen: 1 },
 ] as const satisfies Readonly<IMcpServer[]>;
 
 const STATUS_TONE = { healthy: "success", degraded: "warning", offline: "danger" } as const;
 
-const columns: IDataTableColumn<IMcpServer>[] = [
-  {
-    id: "name",
-    header: "Name",
-    isSortable: true,
-    cell: (server) => <span className="font-medium">{server.name}</span>,
-  },
-  {
-    id: "status",
-    header: "Status",
-    isSortable: true,
-    cell: (server) => (
-      <Badge tone={STATUS_TONE[server.status]} hasDot>
-        {server.status[0]?.toUpperCase() + server.status.slice(1)}
-      </Badge>
-    ),
-  },
-  { id: "tools", header: "Tools", isSortable: true, align: "end", cell: (server) => server.tools },
-  {
-    id: "owner",
-    header: "Owner",
-    cell: (server) => (
-      <span className="flex items-center gap-2 text-fg-muted">
-        <Avatar name={server.owner} size="sm" /> {server.owner}
-      </span>
-    ),
-  },
-  {
-    id: "lastSeen",
-    header: "Last seen",
-    isSortable: true,
-    align: "end",
-    cell: (server) => (
-      <span className="text-fg-muted tabular-nums">
-        {server.lastSeenMinutes < 60
-          ? `${server.lastSeenMinutes} min ago`
-          : `${Math.round(server.lastSeenMinutes / 60)} h ago`}
-      </span>
-    ),
-  },
-];
+const serverName = (server: IMcpServer): string => server.name;
+const serverId = (server: IMcpServer): string => server.id;
+const restartCell = (server: IMcpServer): ReactNode => (
+  <Button size="sm" variant="ghost" aria-label={`Restart ${server.name}`}>
+    Restart
+  </Button>
+);
+const nameCell = (server: IMcpServer): ReactNode => <span className="font-medium">{server.name}</span>;
+const statusCell = (server: IMcpServer): ReactNode => (
+  <Badge tone={STATUS_TONE[server.status]} hasDot>
+    {server.status[0]?.toUpperCase() + server.status.slice(1)}
+  </Badge>
+);
+const ownerCell = (server: IMcpServer): ReactNode => (
+  <span className="flex items-center gap-2 text-fg-muted">
+    <Avatar name={server.owner} size="sm" /> {server.owner}
+  </span>
+);
+const lastSeenCell = (server: IMcpServer): ReactNode => (
+  <span className="text-fg-muted tabular-nums">
+    {server.lastSeen < 60 ? `${server.lastSeen} min ago` : `${Math.round(server.lastSeen / 60)} h ago`}
+  </span>
+);
 
-const sortValue: Record<string, (server: IMcpServer) => string | number> = {
-  name: (server) => server.name,
-  status: (server) => server.status,
-  tools: (server) => server.tools,
-  lastSeen: (server) => server.lastSeenMinutes,
-};
+function columns(): readonly IDataTableColumn<IMcpServer>[] {
+  return [
+    { id: "name", header: "Name", isSortable: true, cell: nameCell },
+    { id: "status", header: "Status", isSortable: true, cell: statusCell },
+    { id: "tools", header: "Tools", isSortable: true, align: "end", cell: (server) => server.tools },
+    { id: "owner", header: "Owner", cell: ownerCell },
+    { id: "lastSeen", header: "Last seen", isSortable: true, align: "end", cell: lastSeenCell },
+  ];
+}
+
+function sortValue(server: IMcpServer, id: string): string | number {
+  const isSortable = id === "name" || id === "status" || id === "tools" || id === "lastSeen";
+  return isSortable ? server[id] : 0;
+}
+
+// In a product, sorting usually happens on the server.
+function sortServers(sort: IDataTableSort | null): readonly IMcpServer[] {
+  if (!sort) return SERVERS;
+  return SERVERS.toSorted((a, b) => {
+    const [valueA, valueB] = [sortValue(a, sort.columnId), sortValue(b, sort.columnId)];
+    const order = valueA < valueB ? -1 : valueA > valueB ? 1 : 0;
+    return sort.direction === "asc" ? order : -order;
+  });
+}
 
 const meta: Meta = {
   title: "Data display/DataTable",
@@ -107,91 +94,96 @@ const meta: Meta = {
 export default meta;
 type IStory = StoryObj;
 
-export const Default: IStory = {
-  render: function DefaultStory() {
-    const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "name", direction: "asc" });
-    const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["srv_2"]));
-    // In a product, sorting usually happens on the server.
-    const rows = useMemo(() => {
-      if (!sort) return SERVERS;
-      const value = sortValue[sort.columnId] ?? (() => 0);
-      return SERVERS.toSorted((a, b) => {
-        const order = value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0;
-        return sort.direction === "asc" ? order : -order;
-      });
-    }, [sort]);
-    return (
-      <DataTable
-        caption="MCP servers"
-        columns={columns}
-        rows={rows}
-        getRowId={(server) => server.id}
-        getRowLabel={(server) => server.name}
-        sort={sort}
-        onSortChange={setSort}
-        selectedRowIds={selected}
-        onSelectedRowIdsChange={setSelected}
-      />
-    );
-  },
-};
+function SortableTable(): JSX.Element {
+  const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "name", direction: "asc" });
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["warehouse"]));
+  function handleSortChange(nextSort: IDataTableSort | null): void {
+    setSort(nextSort);
+  }
+  function handleSelectedRowIdsChange(ids: Set<string>): void {
+    setSelected(ids);
+  }
+  return (
+    <DataTable
+      caption="MCP servers"
+      columns={columns()}
+      rows={sortServers(sort)}
+      getRowId={serverName}
+      sort={sort}
+      onSortChange={handleSortChange}
+      selectedRowIds={selected}
+      onSelectedRowIdsChange={handleSelectedRowIdsChange}
+    />
+  );
+}
+
+export const Default: IStory = { render: () => <SortableTable /> };
 
 /** The table's own texts (sorting, selection) follow the language of the page. */
 export const InGerman: IStory = { ...Default, globals: { language: "de" } };
 
+const STATUS_GROUP = {
+  id: "status",
+  label: "Status",
+  options: [
+    { value: "healthy", label: "Healthy" },
+    { value: "degraded", label: "Degraded" },
+    { value: "down", label: "Down" },
+  ],
+} as const;
+const TRANSPORT_GROUP = {
+  id: "transport",
+  label: "Transport",
+  options: [
+    { value: "http", label: "Streamable HTTP" },
+    { value: "sse", label: "SSE" },
+  ],
+} as const;
+
+function ServerFilter(): JSX.Element {
+  const [status, setStatus] = useState<readonly string[]>(["healthy"]);
+  const [transport, setTransport] = useState<readonly string[]>([]);
+  function handleStatusChange(value: string[]): void {
+    setStatus(value);
+  }
+  function handleTransportChange(value: string[]): void {
+    setTransport(value);
+  }
+  return (
+    <DataTableFilter
+      groups={[
+        { ...STATUS_GROUP, value: status, onValueChange: handleStatusChange },
+        { ...TRANSPORT_GROUP, value: transport, onValueChange: handleTransportChange },
+      ]}
+    />
+  );
+}
+
 /** The search field sits on the left, the filters on the right. */
 export const WithToolbar: IStory = {
-  render: function Render() {
-    const [status, setStatus] = useState<string[]>(["healthy"]);
-    const [transport, setTransport] = useState<string[]>([]);
-    return (
-      <div>
-        <DataTableToolbar
-          search={
-            <Input
-              type="search"
-              leading={<Search />}
-              aria-label="Search servers"
-              placeholder="Search servers"
-              className="w-full sm:w-sm"
-            />
-          }
-        >
-          <DataTableFilter
-            groups={[
-              {
-                id: "status",
-                label: "Status",
-                options: [
-                  { value: "healthy", label: "Healthy" },
-                  { value: "degraded", label: "Degraded" },
-                  { value: "down", label: "Down" },
-                ],
-                value: status,
-                onValueChange: setStatus,
-              },
-              {
-                id: "transport",
-                label: "Transport",
-                options: [
-                  { value: "http", label: "Streamable HTTP" },
-                  { value: "sse", label: "SSE" },
-                ],
-                value: transport,
-                onValueChange: setTransport,
-              },
-            ]}
+  render: () => (
+    <div>
+      <DataTableToolbar
+        search={
+          <Input
+            type="search"
+            leading={<Search />}
+            aria-label="Search servers"
+            placeholder="Search servers"
+            className="w-full sm:w-sm"
           />
-        </DataTableToolbar>
-        <DataTable caption="MCP servers" columns={columns} rows={SERVERS} getRowId={(server) => server.id} />
-      </div>
-    );
-  },
+        }
+      >
+        <ServerFilter />
+      </DataTableToolbar>
+      <DataTable caption="MCP servers" columns={columns()} rows={SERVERS} getRowId={serverName} />
+    </div>
+  ),
 };
 
 export const Loading: IStory = {
   render: () => (
-    <DataTable caption="MCP servers" columns={columns} rows={[]} getRowId={(server) => server.id} isLoading />
+    <DataTable caption="MCP servers" columns={columns()} rows={[]} getRowId={serverName} isLoading />
   ),
 };
 
@@ -199,9 +191,9 @@ export const Empty: IStory = {
   render: () => (
     <DataTable
       caption="MCP servers"
-      columns={columns}
+      columns={columns()}
       rows={[]}
-      getRowId={(server) => server.id}
+      getRowId={serverName}
       emptyState={
         <EmptyState
           icon={<Server />}
@@ -223,21 +215,12 @@ export const Controlled: IStory = {
   args: {
     caption: "MCP servers",
     columns: [
-      ...columns.slice(0, 2),
-      {
-        id: "actions",
-        header: "Actions",
-        align: "end",
-        cell: (server: IMcpServer) => (
-          <Button size="sm" variant="ghost" aria-label={`Restart ${server.name}`}>
-            Restart
-          </Button>
-        ),
-      },
+      ...columns().slice(0, 2),
+      { id: "actions", header: "Actions", align: "end", cell: restartCell },
     ],
     rows: SERVERS.slice(0, 2),
-    getRowId: (server: IMcpServer) => server.id,
-    getRowLabel: (server: IMcpServer) => server.name,
+    getRowId: serverId,
+    getRowLabel: serverName,
     selectedRowIds: new Set(["srv_1"]),
     onSortChange: fn(),
     onSelectedRowIdsChange: fn(),
