@@ -72,6 +72,7 @@ defineRouteMeta({
         headers: { ETag: { $ref: "#/components/headers/ETag" } },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
@@ -89,6 +90,7 @@ export default defineHandler({
       operationId: "resetTenantOwnerAccess",
       servers: ["operatorHost"],
       security: [["operatorSession"]],
+      permission: "operator",
     }),
     idempotency(),
     operationResponses({

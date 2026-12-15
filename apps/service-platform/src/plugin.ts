@@ -4,7 +4,7 @@ import { startApplication } from "./shared/startup/startApplication.ts";
 import { refreshProducts, syncEnabledProducts } from "./modules/registry/index.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
 import { listTenantIds } from "./modules/tenancy/index.ts";
-import { startSessionPurgeWorker } from "./modules/identity/index.ts";
+import { startSessionPurgeWorker, syncOperators } from "./modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
 import { outboxConsumers } from "./outboxConsumers.ts";
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
@@ -22,6 +22,7 @@ export default definePlugin((nitroApp) => {
     refreshProducts,
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, { tenantIds: await listTenantIds(context) }),
+    syncOperators,
     rewrapDataKeys: async (context) => {
       const owners = [installationKeyOwner, ...(await listTenantIds(context))];
       const rewrapped = await context.dataKeys.rewrap(owners);

@@ -15,6 +15,7 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startService } from "../../support/service/startService.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
+import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { setContainerPaused } from "../../support/setContainerPaused.ts";
 
@@ -31,15 +32,39 @@ When("{word} answers again", async function (this: PlatformWorld, dependency: st
 });
 
 /**
+ * Notes that a service with other operators than the run's starts, which
+ * removes the relationships of the operators it lacks from the shared
+ * SpiceDB (and erases their sessions and authenticator apps in its
+ * database), so that the cleanup of the scenario puts them back.
+ */
+function markOperatorsReconfigured(
+  world: PlatformWorld,
+  input: {
+    readonly operatorSetup?: "no-operators" | "no-address";
+    readonly removedOperators?: readonly string[];
+  },
+): void {
+  if (input.operatorSetup !== "no-operators" && (input.removedOperators ?? []).length === 0) return;
+  world.operatorsReconfigured = true;
+  if (input.operatorSetup === "no-operators" && world.database === undefined)
+    world.harnessOperatorErased = true;
+}
+
+/**
  * Starts replicas of the service on the scenario's database (the run's
  * when it created none) at the same time; with `operatorSetup` they run
  * without operators, so each enables every installed product at its start.
  */
 async function startReplicas(
   world: PlatformWorld,
-  input: { readonly count: number; readonly operatorSetup?: "no-operators" },
+  input: {
+    readonly count: number;
+    readonly operatorSetup?: "no-operators";
+    readonly removedOperators?: readonly string[];
+  },
 ): Promise<void> {
   const { environment } = world;
+  markOperatorsReconfigured(world, input);
   const first = world.replicas.length + 1;
   const names = Array.from(
     { length: input.count },
@@ -54,6 +79,7 @@ async function startReplicas(
           ...environment,
           servicePort: environment.service.port,
           ...(input.operatorSetup === undefined ? {} : { operatorSetup: input.operatorSetup }),
+          ...(input.removedOperators === undefined ? {} : { removedOperators: input.removedOperators }),
           ...(world.database === undefined ? {} : { database: world.database }),
           directory: environment.runDirectory,
           fileName: `${name}.yaml`,
@@ -105,6 +131,7 @@ async function startServiceWithOperatorSetup(
   operatorSetup: "no-operators" | "no-address",
 ): Promise<void> {
   const { environment } = world;
+  markOperatorsReconfigured(world, { operatorSetup });
   const name = `${operatorSetup}-${world.scenarioId}`;
   const service = await startService({
     name,
@@ -166,6 +193,18 @@ When(
     }
   },
 );
+
+When(
+  "a replica starts without the operator {string}",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, alias: string) {
+    await startReplicas(this, { count: 1, removedOperators: [requirePrincipal(this, alias).email] });
+  },
+);
+
+When("a replica starts with every operator", { timeout: 60_000 }, async function (this: PlatformWorld) {
+  await startReplicas(this, { count: 1 });
+});
 
 /** How long the replica of the race scenario starts while the lock is held, longer than its migrations and its read of the products. */
 const REPLICA_START_WHILE_LOCKED_MS = 8_000;

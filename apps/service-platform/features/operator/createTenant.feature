@@ -96,6 +96,17 @@ Feature: Create a tenant
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
+  Scenario: Creating a tenant needs the permission operator
+    Given "otto" is signed in as an operator who does not hold the permission operator
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Nope", "slug": "nope-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "otto" sends POST "/api/platform/v1/tenants"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     And the request body is:

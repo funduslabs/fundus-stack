@@ -395,7 +395,7 @@ defineRouteMeta({
           },
           Forbidden: {
             description:
-              "Visible, but the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or a field only operators write.",
+              "The caller does not hold the permission the operation needs (`code`: `permission_missing`; an operator needs the permission `operator` on the installation), the change would confer or touch a permission the caller does not hold (`code`: `permission_not_held`), or it touches a field only operators write.",
             content: {
               "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } },
             },

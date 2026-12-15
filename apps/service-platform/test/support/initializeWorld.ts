@@ -39,6 +39,8 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
   world.replicas = [];
+  world.operatorsReconfigured = false;
+  world.harnessOperatorErased = false;
   delete world.servicePort;
   delete world.startFailure;
   world.pausedContainers = [];

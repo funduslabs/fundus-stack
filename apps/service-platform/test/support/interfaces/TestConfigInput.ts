@@ -24,6 +24,8 @@ export interface TestConfigInput {
   readonly servicePort: number;
   /** `no-operators`: no operator is configured; `no-address`: operators, but no operator address. All configured when absent. */
   readonly operatorSetup?: "no-operators" | "no-address";
+  /** Addresses left out of `platform.operators`, so a service started with them removes these operators. */
+  readonly removedOperators?: readonly string[];
   /** Database of the service; the run's `platform` database when absent. */
   readonly database?: string;
   /** The Prometheus port and the OTLP collector; no telemetry when absent (replicas). */

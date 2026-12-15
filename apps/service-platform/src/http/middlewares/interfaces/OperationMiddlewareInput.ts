@@ -13,6 +13,8 @@ export interface OperationMiddlewareInput {
   readonly servers: readonly ServerVariable[];
   /** `security` of `defineRouteMeta` as alternatives of scheme names; `[]` for a public operation. */
   readonly security: readonly (readonly SecurityScheme[])[];
+  /** `x-fundus-permission` of `defineRouteMeta` when it is `operator`: the principal must hold the permission `operator` on the installation. */
+  readonly permission?: "operator";
   /** How errors are written, when not as JSON:API in `application/vnd.api+json` (OAuth, `application/json`, HTML). */
   readonly errorFormat?: ErrorFormat;
 }

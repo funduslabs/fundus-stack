@@ -72,6 +72,13 @@ Feature: Send the owner's invitation again
     Then the response status is 401
     And the response matches the documented schema
 
+  Scenario: Sending the invitation again needs the permission operator
+    Given "otto" is signed in as an operator who does not hold the permission operator
+    When "otto" sends POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     When "olga" sends POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"

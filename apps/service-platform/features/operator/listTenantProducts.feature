@@ -72,6 +72,13 @@ Feature: List the products and extensions of a tenant
     Then the response status is 401
     And the response matches the documented schema
 
+  Scenario: Listing the products of a tenant needs the permission operator
+    Given "otto" is signed in as an operator who does not hold the permission operator
+    When "otto" sends GET "/api/platform/v1/tenants/{acme.id}/products"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products"

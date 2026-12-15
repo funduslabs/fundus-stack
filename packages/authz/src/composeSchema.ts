@@ -23,7 +23,10 @@ const ASSIGNEE_TYPES = "user | service_account | team#member | team#all_members"
  * role or permission reaches `team#member`, or with subteams
  * `team#all_members`. A product's permissions hold only while the product is
  * enabled for the tenant: `enabled_<namespace>` then points to the product,
- * whose `principal` is every user and service account.
+ * whose `principal` is every user and service account. The operators of the
+ * installation are no members of a tenant: each is an `operator` that is a
+ * `member` of the one `installation`, which gives it the permission
+ * `operator`.
  */
 export function composeSchema(input: SchemaInput): string {
   const permissionNames = input.permissions.map((permission) => spiceDbPermissionNameOf(permission.id));
@@ -95,6 +98,18 @@ definition team {
 /** A product of the installation; principal is every user and service account, reached while a tenant has it enabled. */
 definition product {
   relation principal: user:* | service_account:*
+}
+
+/** An operator of the installation: a person who runs it, listed in its configuration and in no tenant. */
+definition operator {}
+
+/** The installation itself, the one object of its definition; its operators hold the permission operator. */
+definition installation {
+  /** An operator that is listed in the configuration of the installation. */
+  relation member: operator
+
+  /** Manage the tenants of the installation and the products enabled for them. */
+  permission operator = member
 }
 `;
   const fragments = input.products.map((product) => product.fragment.trim()).filter((text) => text !== "");

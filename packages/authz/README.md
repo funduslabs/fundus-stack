@@ -26,7 +26,9 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 ## Schema composition
 
 The platform owns the base schema (`tenant`, `role`, `user`,
-`service_account`, `team`, `product`).
+`service_account`, `team`, `product`, `operator`, `installation`). The
+operators of an installation are `operator` objects that are a `member` of
+the one `installation`, which gives them its permission `operator`.
 `composeSchema({ permissions, products })` writes one `tenant` permission
 per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the

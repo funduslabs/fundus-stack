@@ -52,6 +52,13 @@ describe("composeSchema", () => {
     expect(schema).toContain("permission grants_notes_use = notes_use & assignee");
   });
 
+  it("gives the operators of the installation the permission operator on the installation", () => {
+    const schema = composeSchema({ permissions: [], products: [] });
+    expect(schema).toMatch(
+      /definition installation \{[^}]*relation member: operator[^}]*permission operator = member/u,
+    );
+  });
+
   it("appends the products' fragments after the base schema and skips empty ones", () => {
     const schema = composeSchema({
       permissions,
@@ -62,7 +69,16 @@ describe("composeSchema", () => {
     });
     expect(schema.endsWith(`\n\n${notebook}`)).toBe(true);
     expect(schema).toContain("relation enabled_wiki: product");
-    for (const definition of ["tenant", "role", "user", "service_account", "team", "product"]) {
+    for (const definition of [
+      "tenant",
+      "role",
+      "user",
+      "service_account",
+      "team",
+      "product",
+      "operator",
+      "installation",
+    ]) {
       expect(schema).toMatch(new RegExp(`definition ${definition} \\{`, "u"));
     }
   });

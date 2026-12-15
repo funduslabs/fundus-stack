@@ -5,7 +5,10 @@
  * catalogue the SpiceDB schema (`composeSchema` of `@fundusstack/authz`)
  * is composed from.
  */
+export { assertOperatorPermission } from "./assertOperatorPermission.ts";
 export { assertTenantPermission } from "./assertTenantPermission.ts";
+export { hasOperatorPermission } from "./hasOperatorPermission.ts";
+export { installationObject } from "./installationObject.ts";
 export { catalogPermissions } from "./catalogPermissions.ts";
 export { findCatalogPermission } from "./findCatalogPermission.ts";
 export { holdsPermission } from "./holdsPermission.ts";

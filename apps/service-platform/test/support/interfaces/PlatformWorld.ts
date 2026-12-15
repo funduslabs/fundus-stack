@@ -66,6 +66,10 @@ export interface PlatformWorld extends IWorld {
   browserRedirects: string[];
   /** Console errors and failed requests of the real browsers, oldest first. */
   browserErrors: string[];
+  /** Whether the scenario started a service with other operators than the run's, so the cleanup puts their relationships back. */
+  operatorsReconfigured: boolean;
+  /** Whether such a service ran on the run's database and so erased the harness operator's sessions and authenticator app. */
+  harnessOperatorErased: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
   /** Why the service the scenario tried to start did not start: its error with the log. */

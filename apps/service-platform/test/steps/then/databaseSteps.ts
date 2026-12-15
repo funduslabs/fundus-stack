@@ -329,3 +329,42 @@ Then(
     }
   },
 );
+
+/** The rows the identity module holds for an operator: open sessions, authenticator apps, recovery codes. */
+async function identityRowsOfOperator(
+  world: PlatformWorld,
+  operatorId: string,
+): Promise<{ sessions: number; factors: number; recoveryCodes: number }> {
+  return useDatabase(superuserUrl(world), async (sql) => {
+    const [sessions] = await sql<
+      { count: number }[]
+    >`select count(*)::int as count from platform.identity_session where subject_id = ${operatorId} and revoked_at is null`;
+    const [factors] = await sql<
+      { count: number }[]
+    >`select count(*)::int as count from platform.identity_mfa_factor where subject_id = ${operatorId}`;
+    const [recoveryCodes] = await sql<
+      { count: number }[]
+    >`select count(*)::int as count from platform.identity_recovery_code where subject_id = ${operatorId}`;
+    return {
+      sessions: sessions?.count ?? 0,
+      factors: factors?.count ?? 0,
+      recoveryCodes: recoveryCodes?.count ?? 0,
+    };
+  });
+}
+
+Then(
+  "the operator {string} has an open session, an authenticator app and recovery codes",
+  async function (this: PlatformWorld, alias: string) {
+    const rows = await identityRowsOfOperator(this, interpolate(`{${alias}.operatorId}`, this.values));
+    ok(rows.sessions > 0 && rows.factors > 0 && rows.recoveryCodes > 0, JSON.stringify(rows));
+  },
+);
+
+Then(
+  "the operator {string} has no open session, no authenticator app and no recovery code",
+  async function (this: PlatformWorld, alias: string) {
+    const rows = await identityRowsOfOperator(this, interpolate(`{${alias}.operatorId}`, this.values));
+    deepStrictEqual(rows, { sessions: 0, factors: 0, recoveryCodes: 0 });
+  },
+);

@@ -171,6 +171,18 @@ Feature: Enable or disable a product of a tenant
     Then the response status is 401
     And the response matches the documented schema
 
+  Scenario: Changing the products of a tenant needs the permission operator
+    Given "otto" is signed in as an operator who does not hold the permission operator
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "products", "id": "wiki", "attributes": { "enabled": true } } }
+      """
+    When "otto" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
   Scenario: Requests per client are limited
     Given "olga" has used up the rate limit
     And the request header "If-Match" is "{etag}"
