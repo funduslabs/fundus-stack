@@ -20,7 +20,7 @@ interface SharedEntry {
  * by walking up `node_modules` like Node's resolver. `undefined` when the
  * project does not have it installed.
  */
-export function installedVersion(root: string, packageName: string): string | undefined {
+function installedVersion(root: string, packageName: string): string | undefined {
   let directory = root;
   for (;;) {
     const manifest = join(directory, "node_modules", packageName, "package.json");

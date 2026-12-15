@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createRsbuild } from "@rsbuild/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { defineHostConfig } from "../src/index.ts";
+import { defineHostConfig } from "@fundusstack/build";
 
 const fixtures = fileURLToPath(new URL("fixtures/", import.meta.url));
 

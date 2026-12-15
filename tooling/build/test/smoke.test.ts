@@ -11,7 +11,7 @@ import { type RsbuildConfig, createRsbuild } from "@rsbuild/core";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { defineHostConfig } from "../src/index.ts";
+import { defineHostConfig } from "@fundusstack/build";
 
 const fixtures = fileURLToPath(new URL("fixtures/", import.meta.url));
 /** Where the module proxy of the sample platform serves the build `<name>`. */

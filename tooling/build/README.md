@@ -76,4 +76,6 @@ loads `./module` through `mf-manifest.json`, checks it with the registry of
 and renders its page through the host's router with `usePlatform()`. A
 module built against a newer React than the host provides is refused by the
 Module Federation runtime. Further tests start the host's dev server and
-check what its proxy forwards.
+check what its proxy forwards, and create the host's compiler to check its
+shared singletons and that no other plugin can change them. The tests import
+the package only by its name `@fundusstack/build`.

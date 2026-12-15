@@ -1,7 +1,7 @@
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import { describe, expect, it } from "vitest";
 
-import { type SharedSingletonPackage, defineHostConfig } from "../src/index.ts";
+import { type SharedSingletonPackage, defineHostConfig } from "@fundusstack/build";
 
 const ALL = Object.keys(SHARED_SINGLETONS) as SharedSingletonPackage[];
 
