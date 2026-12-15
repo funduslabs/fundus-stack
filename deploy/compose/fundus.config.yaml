@@ -15,10 +15,10 @@ platform:
     url: http://spicedb:8443
     presharedKey: ${env:SPICEDB_PRESHARED_KEY}
   http:
-    # The proxy service (its fixed address in compose.yaml): its
+    # The gateway service (its fixed address in compose.yaml): its
     # X-Forwarded-For names the client for rate limits and logs.
     trustedProxies:
-      - 10.89.250.10
+      - 10.89.250.11
   # Who may sign in on the operator address to create the tenant (README: First run).
   operators:
     - operator@example.com

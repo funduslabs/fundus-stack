@@ -3,6 +3,9 @@ Feature: Request ids and trace context
   can quote them. A caller's own safe request id and W3C trace context are
   kept.
 
+  Background:
+    Given the requests of the scenario go to the platform behind the gateway
+
   Scenario: The service creates a request id
     When I send GET "/version"
     Then the response has the header "X-Request-Id"

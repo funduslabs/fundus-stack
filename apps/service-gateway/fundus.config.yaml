@@ -1,0 +1,8 @@
+# Configuration for running service-gateway locally (`pnpm start`).
+# Installations mount their own fundus.config.yaml (see deploy/).
+gateway:
+  logLevel: debug
+  # The address of service-platform inside the installation.
+  platformUrl: http://localhost:3001
+  http:
+    trustedProxies: []

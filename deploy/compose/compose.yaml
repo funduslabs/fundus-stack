@@ -114,9 +114,26 @@ services:
     restart: unless-stopped
     networks: [platform, fundus]
 
-  # The one entry point, http://localhost:3000: spreads requests over the
-  # replicas (round robin over the addresses of `platform`). Its fixed
-  # address is the trusted proxy in fundus.config.yaml.
+  # The single entry point of the platform: every request from outside passes
+  # it, and the platform is reachable from it alone (its fixed address is the
+  # trusted proxy in fundus.config.yaml). `docker compose up --build` builds
+  # the image from this checkout.
+  gateway:
+    image: ${FUNDUS_GATEWAY_IMAGE:-fundus-gateway:dev}
+    build:
+      context: ../..
+      dockerfile: apps/service-gateway/Dockerfile
+    volumes:
+      - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
+    depends_on:
+      - platform
+    restart: unless-stopped
+    networks:
+      fundus:
+        ipv4_address: 10.89.250.11
+
+  # http://localhost:3000: spreads requests over the gateways. Its fixed
+  # address is the trusted proxy of the gateway.
   proxy:
     image: caddy:2.11.9-alpine
     ports:
@@ -124,7 +141,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
-      - platform
+      - gateway
     restart: unless-stopped
     networks:
       fundus:

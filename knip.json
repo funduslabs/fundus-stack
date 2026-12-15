@@ -34,6 +34,9 @@
     },
     "tooling/storybook": {
       "entry": ["test/fixtures/entry.js"]
+    },
+    "apps/service-gateway": {
+      "entry": ["src/plugin.ts", "src/errorHandler.ts", "src/middleware/*.ts", "src/routes/**/*.ts"]
     }
   }
 }

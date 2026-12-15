@@ -1,17 +1,17 @@
-Feature: The proxy to products
-  Every request to `/api/<slug>/…` of a product goes through the platform: the tenant comes from the host, the caller
-  authenticates with a session, personal access token or API token, the
-  product must be enabled for the organization (else `404`, the answer of a
-  product that does not exist) and the caller must hold
-  `<slug>.use` and the permission of the matching API route rule
-  with the longest prefix (on segment boundaries); a path that is not in
-  normalized form is refused with `400` first. The
+Feature: The gateway forwards calls to products
+  Every request to `/api/<slug>/…` of a product goes through the gateway,
+  which asks the platform whether it may go on: the tenant comes from the
+  host, the caller authenticates with a session, personal access token or
+  API token and the product must be enabled for the organization (else
+  `404`, the answer of a product that does not exist). Neither the gateway
+  nor the platform checks a permission: the product does. A path that is not
+  in normalized form is refused with `400` first. The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
   context and request id, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
   streamed (Streamable HTTP and SSE): only the status and
-  headers must arrive within `durations.proxyTimeout` (2 s in tests), a
-  stream is closed when it stays silent for `durations.proxyIdleTimeout`
+  headers must arrive within the gateway's `forwardTimeout` (2 s in tests), a
+  stream is closed when it stays silent for `forwardIdleTimeout`
   (1 s in tests), and a client that goes away cancels the request to the
   product.
 
@@ -69,33 +69,19 @@ Feature: The proxy to products
     And the platform JWT claim "sub" is "{robot.id}"
     And the platform JWT claim "client_id" is "{robot.id}"
 
-  Scenario: A caller without the use permission is refused
+  Scenario: The gateway checks no permission, the product does
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    And the stub product received no request for "/notes/notebooks"
-
-  Scenario: A route rule of the manifest needs its permission
-    Given "alice" gave the permission "notes.use" to "bob" in "acme"
-    When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
-    Then the response status is 403
-    And the response is the error "permission_missing"
-    When "bob" sends GET "/api/notes/admin" to tenant "acme"
-    Then the response status is 403
-    When "bob" sends POST "/api/notes/admin/help" to tenant "acme"
-    Then the response status is 403
-    And the stub product received no request for "/notes/admin/settings"
-    Given "alice" gave the permission "notes.manage" to "bob" in "acme"
+    Then the response status is 200
+    And the stub product received GET "/notes/notebooks" with a valid platform JWT
     When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
     Then the response status is 200
 
-  Scenario: A rule matches on segment boundaries and the longest prefix wins
-    Given "alice" gave the permission "notes.use" to "bob" in "acme"
-    When "bob" sends GET "/api/notes/administrators" to tenant "acme"
+  Scenario: Every request passes the gateway, the platform's own included
+    When "alice" sends GET "/api/notes/notebooks" to tenant "acme"
+    Then the response header "Via" is "1.1 fundus-gateway"
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
-    When "bob" sends GET "/api/notes/admin/help/topics" to tenant "acme"
-    Then the response status is 200
-    And the stub product received GET "/notes/admin/help/topics" with a valid platform JWT
+    And the response header "Via" is "1.1 fundus-gateway"
 
   Scenario Outline: A path that is not in normalized form is refused before it is matched
     When "alice" sends GET "<path>" to tenant "acme"

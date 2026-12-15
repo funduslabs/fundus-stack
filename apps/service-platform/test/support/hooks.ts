@@ -45,11 +45,11 @@ Before(function (this: PlatformWorld) {
 After(function (this: PlatformWorld, { result }) {
   if (result?.status !== Status.FAILED || environment === undefined) return;
   const exchanges = this.exchanges.slice(-3).map(formatExchange);
-  const log = readFileSync(environment.service.logFile, "utf8")
-    .trimEnd()
-    .split("\n")
-    .slice(-LOG_LINES)
-    .join("\n");
+  const log = [environment.platform, environment.service]
+    .map((service) =>
+      readFileSync(service.logFile, "utf8").trimEnd().split("\n").slice(-LOG_LINES).join("\n"),
+    )
+    .join("\n\n");
   console.error(
     ["", "Last exchanges:", ...exchanges, "", `Service log (last ${LOG_LINES} lines):`, log].join("\n\n"),
   );

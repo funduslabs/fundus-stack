@@ -2,6 +2,9 @@ Feature: Readiness
   `GET /health/ready` runs every readiness check, at the host root on every
   host, before tenant resolution and authentication.
 
+  Background:
+    Given the requests of the scenario go to the platform behind the gateway
+
   Scenario: The service is ready when every readiness check passes
     When I send GET "/health/ready"
     Then the response status is 200

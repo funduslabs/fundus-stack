@@ -19,6 +19,16 @@ Then(
 );
 
 Then(
+  "the gateway's Prometheus metric {string} with the labels {string} grew by {int} since {string}",
+  async function (this: PlatformWorld, name: string, labelList: string, growth: number, valueName: string) {
+    const before = Number(this.values.get(valueName));
+    ok(!Number.isNaN(before), `No baseline "${valueName}" was remembered.`);
+    const after = await readPrometheusMetric(this.environment.gatewayMetricsUrl, name, labelList);
+    strictEqual(after - before, growth, `${name}{${labelList}} went from ${before} to ${after}.`);
+  },
+);
+
+Then(
   "the OTLP collector receives the span {string} of the response's trace with the parent {string}",
   async function (this: PlatformWorld, name: string, parent: string) {
     const [, traceId, spanId] = (requireLastExchange(this).response.headers["traceresponse"] ?? "").split(

@@ -1,0 +1,44 @@
+import { durationSchema } from "@funduslabs/config";
+import { telemetryConfigSchema } from "@funduslabs/server";
+import { z } from "zod";
+
+/**
+ * A forwarding duration in milliseconds: at least 1 ms and at most 4
+ * minutes, so it fires before the 5-minute header timeout of Node's
+ * `fetch`. That transport also ends a body after 5 minutes without data;
+ * streams that pause longer than that are closed regardless.
+ */
+const forwardingDurationSchema = z
+  .number()
+  .min(1, "Must be at least 1ms.")
+  .max(240_000, "Must be at most 4m.");
+
+/**
+ * zod schema of the `gateway` section of `fundus.config.yaml`. Only
+ * `platformUrl` is required.
+ */
+export const gatewayConfigSchema = z.object({
+  /** Minimum level of the JSON log lines. */
+  logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  /** Base URL of `service-platform`, which answers every request that is not a call to a product. */
+  platformUrl: z.url(),
+  /** HTTP behaviour. */
+  http: z
+    .object({
+      /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
+      trustedProxies: z.array(z.string().min(1)).default([]),
+    })
+    .prefault({}),
+  /** Traces and metrics. */
+  telemetry: telemetryConfigSchema,
+  durations: z
+    .object({
+      /** How long a service may take to send the status and headers of its answer. */
+      forwardTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("30s"),
+      /** How long a streamed answer may stay silent before the gateway closes it; the whole stream has no limit. */
+      forwardIdleTimeout: durationSchema.pipe(forwardingDurationSchema).prefault("1m"),
+      /** How long `service-platform` may take to answer a readiness check. */
+      readinessTimeout: durationSchema.prefault("2s"),
+    })
+    .prefault({}),
+});

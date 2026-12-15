@@ -11,7 +11,7 @@
       "cache": false
     },
     "test:features": {
-      "dependsOn": ["build", "@funduslabs/app-platform#build"],
+      "dependsOn": ["build", "@funduslabs/app-platform#build", "@funduslabs/service-gateway#build"],
       "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*", "CUCUMBER_PARALLEL"],
       "outputs": ["coverage/**"]
     }

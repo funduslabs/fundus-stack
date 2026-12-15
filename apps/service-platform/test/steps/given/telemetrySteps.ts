@@ -13,3 +13,11 @@ Given(
     this.values.set(valueName, String(value));
   },
 );
+
+Given(
+  "I remember the gateway's Prometheus metric {string} with the labels {string} as {string}",
+  async function (this: PlatformWorld, name: string, labelList: string, valueName: string) {
+    const value = await readPrometheusMetric(this.environment.gatewayMetricsUrl, name, labelList);
+    this.values.set(valueName, String(value));
+  },
+);

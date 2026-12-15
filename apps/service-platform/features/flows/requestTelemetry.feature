@@ -7,13 +7,15 @@ Feature: Traces and request metrics
   the service's routes nor the proxy serve.
 
   Scenario: The caller's trace is continued in a span named after the operation
-    Given the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"
+    Given the requests of the scenario go to the platform behind the gateway
+    And the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"
     When I send GET "/version"
     Then the response status is 200
     And the OTLP collector receives the span "getVersion" of the response's trace with the parent "b7ad6b7169203331"
     And the OTLP collector receives the metric "http.server.request.duration" of the operation "getVersion"
 
   Scenario: A request without trace context starts a new trace
+    Given the requests of the scenario go to the platform behind the gateway
     When I send GET "/health/live"
     Then the OTLP collector receives the span "getLiveness" of the response's trace with the parent ""
 
@@ -28,7 +30,8 @@ Feature: Traces and request metrics
     And the OTLP collector receives the span "GET" of the response's trace with the parent "b7ad6b7169203331"
 
   Scenario: Requests are counted per operation on the Prometheus endpoint
-    Given I remember the Prometheus metric "http_server_request_duration_count" with the labels "fundus_operation_id=getVersion,http_request_method=GET,http_response_status_code=200" as "before"
+    Given the requests of the scenario go to the platform behind the gateway
+    And I remember the Prometheus metric "http_server_request_duration_count" with the labels "fundus_operation_id=getVersion,http_request_method=GET,http_response_status_code=200" as "before"
     When I send GET "/version"
     And I send GET "/version"
     Then the Prometheus metric "http_server_request_duration_count" with the labels "fundus_operation_id=getVersion,http_request_method=GET,http_response_status_code=200" grew by 2 since "before"
@@ -36,11 +39,12 @@ Feature: Traces and request metrics
   Scenario: Server errors are counted with their error type
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
-    And I remember the Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
+    And I remember the gateway's Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502
-    And the Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
+    And the gateway's Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
 
   Scenario: The Prometheus endpoint is not served on the service port
+    Given the requests of the scenario go to the platform behind the gateway
     When I send GET "/metrics"
     Then the response status is 404

@@ -1,0 +1,26 @@
+{
+  "name": "@funduslabs/service-gateway",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The single entry point of the Fundus platform: forwards every request from outside to the service that serves it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "nitro build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@funduslabs/config": "workspace:^",
+    "@funduslabs/core": "workspace:^",
+    "@funduslabs/manifest": "workspace:^",
+    "@funduslabs/server": "workspace:^",
+    "nitro": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@funduslabs/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

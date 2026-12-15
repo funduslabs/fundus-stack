@@ -19,3 +19,7 @@ Given("the request has no Origin header", function (this: PlatformWorld) {
 Given("the request body is:", function (this: PlatformWorld, body: string) {
   this.pendingRequest = { ...this.pendingRequest, body };
 });
+
+Given("the requests of the scenario go to the platform behind the gateway", function (this: PlatformWorld) {
+  this.servicePort = this.environment.platform.port;
+});

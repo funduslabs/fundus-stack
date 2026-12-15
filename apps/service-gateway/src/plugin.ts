@@ -1,0 +1,38 @@
+import { createLogger } from "@funduslabs/core";
+import { createMemoryIdempotencyStore, createTelemetry } from "@funduslabs/server";
+import { definePlugin, type H3Event } from "nitro";
+import packageJson from "../package.json" with { type: "json" };
+import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
+import { loadGatewayConfig } from "./config/loadGatewayConfig.ts";
+import { createPlatformReadinessCheck } from "./forwarding/createPlatformReadinessCheck.ts";
+import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
+
+/**
+ * The one Nitro plugin of the gateway: creates the application context at
+ * start (configuration, logger, telemetry, the readiness check of
+ * `service-platform`), attaches it to every request event and flushes
+ * traces and metrics on shutdown.
+ */
+export default definePlugin((nitroApp) => {
+  const config = loadGatewayConfig();
+  const logger = createLogger({ level: config.logLevel, fields: { service: "service-gateway" } });
+  const build = { name: "service-gateway", version: packageJson.version, apiVersions: [] };
+  const application: ApplicationContext = {
+    config,
+    logger,
+    build,
+    telemetry: createTelemetry({ config: config.telemetry, build, logger }),
+    readinessChecks: [createPlatformReadinessCheck(config)],
+    idempotencyStore: createMemoryIdempotencyStore(),
+    server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
+  };
+  logger.info("service started", { version: build.version });
+  nitroApp.hooks.hook("request", (event) => {
+    // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
+    (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;
+  });
+  nitroApp.hooks.hook("close", async () => {
+    logger.info("service stopping");
+    await application.telemetry?.shutdown();
+  });
+});

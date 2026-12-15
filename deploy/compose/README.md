@@ -18,8 +18,9 @@ instances without high availability; production installations use the
 
 | Service    | What it is                                                                                 | Reached at                       |
 | ---------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
-| `proxy`    | Caddy: the one entry point, round robin over the platform replicas                         | `http://localhost:3000`          |
-| `platform` | The image `fundus-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)    | through `proxy`                  |
+| `proxy`    | Caddy: the one published port, in front of the gateway                                     | `http://localhost:3000`          |
+| `gateway`  | The image `fundus-gateway` (`apps/service-gateway`): every request passes it               | through `proxy`                  |
+| `platform` | The image `fundus-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)    | through `gateway`                |
 | `postgres` | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb` | `docker compose exec postgres …` |
 | `spicedb`  | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                     | `http://spicedb:8443` inside     |
 | `valkey`   | Valkey: realtime fan-out between the replicas                                              | `redis://valkey:6379` inside     |
@@ -75,15 +76,18 @@ The platform is stateless: the replicas share PostgreSQL, SpiceDB and Valkey.
 They apply the migrations at start under a PostgreSQL advisory lock, so
 replicas that start together apply each one once, and become ready once
 migrated (`/health/ready`; the image's health check). Scale with
-`docker compose up -d --scale platform=3`; the proxy picks new replicas up
-within seconds. The proxy has a fixed address (`10.89.250.10` in the
+`docker compose up -d --scale platform=3`; the gateway picks new replicas up
+within seconds. The platform is reachable from the gateway alone: it
+publishes no port, and every request from outside passes the gateway. The
+gateway has a fixed address (`10.89.250.11` in the
 network `10.89.250.0/24`, outside the range Docker hands out there), which
-`http.trustedProxies` trusts, so rate limits and logs see the client's
-address. Change both if the subnet clashes with a network of yours.
+`http.trustedProxies` of the platform trusts, so rate limits and logs see the
+client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
+(`gateway.config.yaml`). Change both if the subnet clashes with a network of yours.
 
 | Network (`fundus_…`) | Who is in it                                     | Products                                                   |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `fundus`             | `proxy`, `platform`                              | join it to reach the platform                              |
+| `fundus`             | `proxy`, `gateway`, `platform`                   | join it to reach the platform                              |
 | `database`           | `postgres`                                       | join it if they keep data (own roles)                      |
 | `platform`           | `platform`, `postgres`, SpiceDB, Valkey, Mailpit | never: Mailpit holds sign-in codes, Valkey has no password |
 
@@ -190,5 +194,5 @@ part.
 
 Then `docker compose up -d --force-recreate platform`. Requests to
 `http://localhost:3000/api/<slug>/…` reach the product through the
-platform's proxy, with a product JWT for the signed-in principal, once the
+gateway, with a product JWT for the signed-in principal, once the
 product is enabled for the tenant.

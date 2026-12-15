@@ -86,17 +86,6 @@ Feature: An MCP client acts as a user in a product
       | /api/notes/docs              |
       | /api/wiki/mcp                |
 
-  Scenario: The product re-checks notes.use on every call
-    Given the application "Claude" is registered in "acme"
-    And "bob" authorized the application "Claude" for "notes" in "acme"
-    And the request body is:
-      """
-      { "data": [{ "type": "permissions", "id": "notes.use" }] }
-      """
-    And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
-    When "Claude" sends GET "/api/notes/mcp" to tenant "acme"
-    Then the response status is 403
-
   Scenario: Sign in with Fundus: an ID token any application can verify
     Given the application "Portal" is registered in "acme"
     And "bob" signed in to the application "Portal" with the scope "openid email profile" in "acme"

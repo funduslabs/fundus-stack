@@ -11,8 +11,10 @@ import type { TestIdentity } from "./TestIdentity.ts";
  * tenants and unique addresses.
  */
 export interface TestEnvironment extends StartedContainers {
-  /** The service under test. */
+  /** The entry of the installation under test: `service-gateway` on the public port, which every request passes. */
   readonly service: ServiceProcess;
+  /** `service-platform` behind the gateway, on a port of its own. */
+  readonly platform: ServiceProcess;
   /** The stub product that records requests and verifies platform JWTs. */
   readonly stubProduct: StubProduct;
   /** The webhook receiver that records deliveries. */
@@ -21,6 +23,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly otlpCollector: OtlpCollector;
   /** URL of the service's Prometheus endpoint, on a port of its own. */
   readonly metricsUrl: string;
+  /** URL of the gateway's Prometheus endpoint, on a port of its own. */
+  readonly gatewayMetricsUrl: string;
   /** Folder of the run's files: config files and service logs. */
   readonly runDirectory: string;
   /** Folder where service processes write V8 coverage. */
