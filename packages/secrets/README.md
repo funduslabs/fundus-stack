@@ -306,3 +306,8 @@ Revocation authenticates the way the server announces for its revocation
 endpoint, `client_secret_basic` when it says nothing (RFC 8414).
 Token exchange (RFC 8693), ID-JAG and refresh tokens kept in the
 customer's vault are not part of this module.
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/secrets`, as its consumers do.

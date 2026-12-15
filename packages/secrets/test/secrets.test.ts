@@ -16,7 +16,7 @@ import {
   type SecretProvider,
   type SecretReference,
   secretReferenceSchema,
-} from "./index.ts";
+} from "@fundusstack/secrets";
 
 const KEY_1 = Buffer.alloc(32, 1).toString("base64");
 const KEY_2 = Buffer.alloc(32, 2).toString("base64");

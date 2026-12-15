@@ -12,10 +12,10 @@ import {
   type OAuthGrant,
   type OAuthTarget,
   type SecretProvider,
-} from "./index.ts";
-import type { StubOAuthCode } from "./oauth/interfaces/StubOAuthCode.ts";
-import type { StubOAuthOptions } from "./oauth/interfaces/StubOAuthOptions.ts";
-import type { StubOAuthRequest } from "./oauth/interfaces/StubOAuthRequest.ts";
+} from "@fundusstack/secrets";
+import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
+import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
+import type { StubOAuthRequest } from "./interfaces/StubOAuthRequest.ts";
 
 const keyRing = createKeyRing({ active: "k1", keys: { k1: Buffer.alloc(32, 7).toString("base64") } });
 const OWNER = { tenantId: "ten_a", principalId: "prn_alice" };
