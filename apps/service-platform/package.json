@@ -44,6 +44,7 @@
     "@types/node": "catalog:",
     "@types/nodemailer": "catalog:",
     "@types/react": "catalog:",
+    "@types/ws": "catalog:",
     "c8": "catalog:",
     "drizzle-kit": "catalog:",
     "jsdom": "catalog:",
@@ -53,6 +54,7 @@
     "react-dom": "catalog:",
     "testcontainers": "catalog:",
     "typescript": "catalog:",
+    "ws": "catalog:",
     "yaml": "catalog:"
   }
 }
