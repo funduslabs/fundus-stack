@@ -3,29 +3,44 @@ import type { LogFields } from "../interfaces/LogFields.ts";
 import type { Logger } from "../interfaces/Logger.ts";
 import type { LoggerOptions } from "../interfaces/LoggerOptions.ts";
 import type { LogLevel } from "../interfaces/LogLevel.ts";
+import { describeError } from "./describeError.ts";
 
 const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
+/** One JSON line on stdout, for every level (policy § 10.2 (2)). */
 const defaultSink = (entry: LogEntry): void => {
-  const line = JSON.stringify(entry);
-  if (entry.level === "error" || entry.level === "warn") console.error(line);
-  else console.log(line);
+  console.log(JSON.stringify(entry));
 };
 
 /**
- * Structured JSON logger. Every product logs the same shape.
+ * Structured JSON logger. Every service logs the same shape: `time`,
+ * `level`, `msg`, `service.name`, `service.version` and further fields.
+ * A caught error goes into the field `error`; of it, and of every other
+ * field that holds an `Error`, only `name`, `code` and the stack trace are
+ * written.
  *
- * @param options - The minimum level, bound fields and the sink.
+ * @param options - The service, the minimum level, bound fields and the sink.
  * @returns The logger.
  */
-export function createLogger(options: LoggerOptions = {}): Logger {
+export function createLogger(options: LoggerOptions): Logger {
   const minimum = RANK[options.level ?? "info"];
   const bound = options.fields ?? {};
   const sink = options.sink ?? defaultSink;
 
   const write = (level: LogLevel, msg: string, fields?: LogFields): void => {
     if (RANK[level] < minimum) return;
-    sink({ ...bound, ...fields, level, time: new Date().toISOString(), msg });
+    const described = Object.entries({ ...bound, ...fields }).map(([name, value]) => [
+      name,
+      value !== undefined && (name === "error" || value instanceof Error) ? describeError(value) : value,
+    ]);
+    sink({
+      ...(Object.fromEntries(described) as LogFields),
+      "service.name": options.service.name,
+      "service.version": options.service.version,
+      level,
+      time: new Date().toISOString(),
+      msg,
+    });
   };
 
   return {

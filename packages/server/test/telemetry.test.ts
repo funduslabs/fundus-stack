@@ -71,7 +71,11 @@ async function startCollector(): Promise<StubCollector> {
 function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readonly entries: LogEntry[] } {
   const entries: LogEntry[] = [];
   const application: HttpApplication = {
-    logger: createLogger({ level: "debug", sink: (entry) => entries.push(entry) }),
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "debug",
+      sink: (entry) => entries.push(entry),
+    }),
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: true, trustedProxies: [] },
     ...(telemetry === undefined ? {} : { telemetry }),
@@ -116,7 +120,11 @@ function startTelemetry(config: TelemetryConfig): Telemetry {
   const telemetry = createTelemetry({
     config,
     build: { name: "demo", version: "1.2.3" },
-    logger: createLogger({ level: "error", sink: () => {} }),
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "error",
+      sink: () => {},
+    }),
   });
   cleanUps.push(telemetry.shutdown);
   return telemetry;
@@ -188,7 +196,11 @@ describe("createTelemetry", () => {
         otlp: { endpoint: collector.endpoint, headers: { "x-token": "secret" } },
       }),
       build: { name: "demo", version: "1.2.3" },
-      logger: createLogger({ level: "error", sink: () => {} }),
+      logger: createLogger({
+        service: { name: "service-test", version: "0.0.0" },
+        level: "error",
+        sink: () => {},
+      }),
     });
     const { app, entries } = createApp(telemetry);
     const response = await app.request("http://demo.test/things/1", {
@@ -287,7 +299,11 @@ describe("createTelemetry", () => {
     const telemetry = createTelemetry({
       config: { prometheus: { port: 0, host: "127.0.0.1" } },
       build: { name: "demo", version: "1.2.3" },
-      logger: createLogger({ level: "error", sink: () => {} }),
+      logger: createLogger({
+        service: { name: "service-test", version: "0.0.0" },
+        level: "error",
+        sink: () => {},
+      }),
     });
     await telemetry.shutdown();
     const url = await telemetry.prometheusUrl;
@@ -303,7 +319,11 @@ describe("createTelemetry", () => {
     const telemetry = createTelemetry({
       config: { prometheus: { port: (taken.address() as AddressInfo).port, host: "127.0.0.1" } },
       build: { name: "demo", version: "1.2.3" },
-      logger: createLogger({ level: "error", sink: (entry) => entries.push(entry) }),
+      logger: createLogger({
+        service: { name: "service-test", version: "0.0.0" },
+        level: "error",
+        sink: (entry) => entries.push(entry),
+      }),
     });
     cleanUps.push(telemetry.shutdown);
     expect(await telemetry.prometheusUrl).toBeUndefined();

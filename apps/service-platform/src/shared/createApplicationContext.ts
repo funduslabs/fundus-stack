@@ -38,12 +38,12 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     spiceDb: { url: config.spiceDb.url, presharedKey: config.spiceDb.presharedKey },
     start: { database: { done: false }, spiceDbSchema: { done: false } },
   };
-  const logger = createLogger({ level: config.logLevel, fields: { service: "service-platform" } });
   const build = { name: "service-platform", version: packageJson.version, apiVersions: ["v1"] };
+  const logger = createLogger({ level: config.logLevel, service: build });
   const realtime = createRealtimeHub({ config, logger });
   const valkey = createValkeyConnection(config);
   valkey.on("error", (error: Error) => {
-    logger.warn("valkey connection failed", { reason: error.message });
+    logger.warn("valkey connection failed", { error });
   });
   const dataKeys = createDataKeys({
     keyManagement: createKeyManagement(config.keyManagement),

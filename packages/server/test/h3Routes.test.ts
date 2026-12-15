@@ -30,7 +30,11 @@ const THING_RESPONSE = { contentType: jsonApiMediaType, schema: thingsDocumentSc
 /** An h3 app wired like a Nitro service, with routes that use the input readers and the response middleware. */
 function createApp(): H3 {
   const application: HttpApplication = {
-    logger: createLogger({ level: "error", sink: () => undefined }),
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "error",
+      sink: () => undefined,
+    }),
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: true, trustedProxies: [] },
   };

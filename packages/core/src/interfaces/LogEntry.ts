@@ -6,4 +6,6 @@ export interface LogEntry extends LogFields {
   level: LogLevel;
   time: string;
   msg: string;
+  "service.name": string;
+  "service.version": string;
 }

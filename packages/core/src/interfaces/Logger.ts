@@ -1,6 +1,6 @@
 import type { LogFields } from "./LogFields.ts";
 
-/** A structured logger. */
+/** A structured logger. `msg` is a string literal; every variable value is a field of its own. */
 export interface Logger {
   debug(message: string, fields?: LogFields): void;
   info(message: string, fields?: LogFields): void;

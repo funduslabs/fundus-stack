@@ -22,7 +22,14 @@ function recordingLogger(): {
   readonly entries: LogEntry[];
 } {
   const entries: LogEntry[] = [];
-  return { logger: createLogger({ level: "debug", sink: (entry) => entries.push(entry) }), entries };
+  return {
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "debug",
+      sink: (entry) => entries.push(entry),
+    }),
+    entries,
+  };
 }
 
 describe("Standard Webhooks", () => {

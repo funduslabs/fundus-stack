@@ -15,8 +15,8 @@ import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
  */
 export default definePlugin((nitroApp) => {
   const config = loadGatewayConfig();
-  const logger = createLogger({ level: config.logLevel, fields: { service: "service-gateway" } });
   const build = { name: "service-gateway", version: packageJson.version, apiVersions: [] };
+  const logger = createLogger({ level: config.logLevel, service: build });
   const application: ApplicationContext = {
     config,
     logger,
@@ -26,7 +26,7 @@ export default definePlugin((nitroApp) => {
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
-  logger.info("service started", { version: build.version });
+  logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
     // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
     (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;

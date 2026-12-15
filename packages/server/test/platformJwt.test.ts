@@ -116,7 +116,11 @@ function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput>
 /** An h3 app wired like a product service, whose route answers with the caller of the request. */
 async function createApp(verifier: PlatformJwtVerifier): Promise<H3> {
   const application: HttpApplication = {
-    logger: createLogger({ level: "error", sink: () => undefined }),
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "error",
+      sink: () => undefined,
+    }),
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: false, trustedProxies: [] },
   };

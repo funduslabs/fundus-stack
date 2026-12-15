@@ -17,7 +17,11 @@ import {
 function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
   const entries: LogEntry[] = [];
   const application: HttpApplication = {
-    logger: createLogger({ level: "debug", sink: (entry) => entries.push(entry) }),
+    logger: createLogger({
+      service: { name: "service-test", version: "0.0.0" },
+      level: "debug",
+      sink: (entry) => entries.push(entry),
+    }),
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: true, trustedProxies: [] },
   };

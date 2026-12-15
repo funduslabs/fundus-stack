@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   actorSchema,
@@ -138,13 +138,67 @@ describe("memoize", () => {
 });
 
 describe("createLogger", () => {
-  it("filters by level and carries child fields", () => {
+  const service = { name: "service-demo", version: "1.2.3" };
+
+  it("filters by level and carries the service and child fields", () => {
     const entries: LogEntry[] = [];
-    const logger = createLogger({ level: "info", sink: (entry) => entries.push(entry) });
+    const logger = createLogger({ service, level: "info", sink: (entry) => entries.push(entry) });
     logger.debug("hidden");
-    logger.child({ product: "fundus-audit" }).info("started", { port: 3000 });
+    logger.child({ product: "fundus-audit" }).info("started", { port: 3000, "service.name": "other" });
     expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ level: "info", msg: "started", product: "fundus-audit", port: 3000 });
+    expect(entries[0]).toEqual({
+      level: "info",
+      msg: "started",
+      time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u),
+      "service.name": "service-demo",
+      "service.version": "1.2.3",
+      product: "fundus-audit",
+      port: 3000,
+    });
+  });
+
+  it("writes every level as one JSON line on stdout", () => {
+    const stdout = vi.spyOn(console, "log").mockImplementation(() => {});
+    const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
+    const logger = createLogger({ service, level: "debug" });
+    logger.debug("one");
+    logger.info("two");
+    logger.warn("three");
+    logger.error("four", { error: new Error("lost\nconnection") });
+    const lines = stdout.mock.calls.map(([line]) => String(line));
+    expect(stderr).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    expect(lines.every((line) => !line.includes("\n"))).toBe(true);
+    expect(lines.map((line) => (JSON.parse(line) as LogEntry).level)).toEqual([
+      "debug",
+      "info",
+      "warn",
+      "error",
+    ]);
+  });
+
+  it("writes of an error only its name, code and stack trace, also of its causes", () => {
+    const entries: LogEntry[] = [];
+    const logger = createLogger({ service, sink: (entry) => entries.push(entry) });
+    const cause = new TypeError("password hunter2\n    at hunter2 (secret.ts:1:1)\nfor hunter2@example.com");
+    const error = Object.assign(new Error("550 hunter2@example.com refused", { cause }), {
+      code: "EENVELOPE",
+      response: "550 hunter2@example.com",
+      rejected: ["hunter2@example.com"],
+    });
+    logger.error("mail failed", { error });
+    logger.error("mail failed", { error: "hunter2", other: error });
+    logger.child({ error }).error("mail failed");
+    expect(JSON.stringify(entries)).not.toContain("hunter2");
+    expect(entries[0]?.["error"]).toEqual({
+      name: "Error",
+      code: "EENVELOPE",
+      stack: expect.stringMatching(/^ {4}at .*core\.test\.ts/u),
+      cause: { name: "TypeError", stack: expect.stringMatching(/^ {4}at /u) },
+    });
+    expect(entries[1]?.["error"]).toEqual({ name: "string" });
+    expect(entries[1]?.["other"]).toEqual(entries[0]?.["error"]);
+    expect(entries[2]?.["error"]).toEqual(entries[0]?.["error"]);
   });
 });
 
