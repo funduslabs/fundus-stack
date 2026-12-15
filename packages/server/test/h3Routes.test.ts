@@ -17,7 +17,7 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 /** The body of a `things` document. */
 const thingsDocumentSchema = z.object({

@@ -16,7 +16,7 @@ import {
   type PlatformJwtVerifier,
   type PlatformJwtVerifierInput,
   readPlatformCaller,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 /** The internal URL of the platform in these tests. */
 const PLATFORM_URL = "http://service-platform:3000";

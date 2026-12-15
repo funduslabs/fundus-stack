@@ -16,7 +16,7 @@ import {
   readBearerToken,
   readCookie,
   serializeCookie,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 const base = "https://acme.demo.test/api/demo/v1";
 

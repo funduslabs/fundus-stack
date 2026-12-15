@@ -7,7 +7,7 @@ import {
   createAddressGuard,
   createProtectedAddressGuard,
   resolveHostAddresses,
-} from "./index.ts";
+} from "@fundusstack/server";
 
 describe("createAddressGuard", () => {
   const guard = createAddressGuard({ forbidden: ["10.1.2.3", "192.168.7.0/24", "fd12::/16"] });
