@@ -1,16 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
-  "labels": ["dependencies"],
-  "minimumReleaseAge": "3 days",
-  "internalChecksFilter": "strict",
-  "postUpdateOptions": ["pnpmDedupe"],
-  "automerge": true,
-  "automergeType": "pr",
-  "automergeStrategy": "squash",
-  "platformAutomerge": true,
-  "lockFileMaintenance": {
-    "enabled": true,
-    "automerge": true
-  }
+  "extends": ["local>funduslabs/workspace//renovate/default"]
 }

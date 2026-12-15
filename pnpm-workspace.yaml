@@ -86,3 +86,21 @@ catalog:
   vitest: ^5.1.2
   yaml: ^2.9.1
   zod: ^4.6.7
+
+# Install safety (05 Dependencies § 5.6): a version must be 3 days old, except our own packages.
+# Only the dependencies in onlyBuiltDependencies run their install scripts. Those in
+# ignoredBuiltDependencies have one that is known not to be needed: esbuild and @parcel/watcher take
+# their prebuilt binary from an optional dependency, protobufjs only checks its version, and ssh2 and
+# cpu-features (through testcontainers) fall back to JavaScript without their native addon.
+# pnpm install fails on a dependency with an install script that neither list names.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@fundusstack/*"
+onlyBuiltDependencies: []
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - cpu-features
+  - esbuild
+  - protobufjs
+  - ssh2
+strictDepBuilds: true
