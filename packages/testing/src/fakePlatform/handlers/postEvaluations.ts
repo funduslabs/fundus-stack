@@ -6,6 +6,7 @@ import { parseObjectReference } from "../mappers/parseObjectReference.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
+import { isOfDisabledProduct } from "../services/isOfDisabledProduct.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
 import { readAttributes } from "../services/readAttributes.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
@@ -25,8 +26,9 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
  * principal of a forwarded JWT and must be named with the product
  * credential (`400`). A check whose resource or subject is outside the
  * tenant is never allowed, so asking for a relation directly reveals
- * nothing of other tenants either; SpiceDB still sees every check, so an
- * unknown type or permission is `400` wherever the resource belongs.
+ * nothing of other tenants either, nor is one on the product's resources
+ * while the tenant has not enabled it; SpiceDB still sees every check, so
+ * an unknown type or permission is `400` wherever the resource belongs.
  */
 export async function postEvaluations(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
@@ -76,8 +78,15 @@ export async function postEvaluations(input: FakeRequest): Promise<void> {
       consistency,
     });
     return checks.map(
-      (_check, index) =>
-        inTenant[2 * index] === true && inTenant[2 * index + 1] === true && result.allowed[index] === true,
+      (check, index) =>
+        inTenant[2 * index] === true &&
+        inTenant[2 * index + 1] === true &&
+        result.allowed[index] === true &&
+        !isOfDisabledProduct({
+          state: input.state,
+          tenantId: caller.tenantId,
+          resourceType: check.resource.type,
+        }),
     );
   });
   const results = allowed.map((value) => ({ allowed: value }));

@@ -59,6 +59,16 @@ When(
 );
 
 When(
+  "the product calls {word} {string} on the platform with the JWT of {string}",
+  async function (this: FakePlatformWorld, method: string, path: string, name: string) {
+    const principal = this.principals.get(name);
+    if (principal === undefined) throw new Error(`No principal ${name}.`);
+    const token = await this.fakePlatform.mintProductJwt({ principalId: principal.id });
+    await callPlatform(this, { method, path, token });
+  },
+);
+
+When(
   "the product calls {word} {string} on the platform with the key {string} for {string} with:",
   async function (
     this: FakePlatformWorld,

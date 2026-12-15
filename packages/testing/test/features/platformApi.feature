@@ -54,6 +54,23 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
     Then the response status is 200
     And the response has no value "/data/0"
 
+  Scenario: No permission on the product's resources holds while the product is not enabled
+    Given the relationship "notes/notebook:nbk_off#tenant@tenant:{acme}" exists
+    And the relationship "notes/notebook:nbk_off#owner@user:{alice}" exists
+    And the product is not enabled any more for the organization "acme"
+    When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
+      """
+      { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_off", "permission": "view"}]} } }
+      """
+    Then the response status is 200
+    And the response value "/data/attributes/results/0/allowed" is "false"
+    When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view" on the platform with the JWT of "alice"
+    Then the response status is 200
+    And the response has no value "/data/0"
+    When the product is enabled again for the organization "acme"
+    And the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view" on the platform with the JWT of "alice"
+    Then the response value "/data/0/id" is "nbk_off"
+
   Scenario: An unknown permission is the caller's mistake
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform for "acme" with:
       """

@@ -8,6 +8,7 @@ import { assertQueryPattern } from "../services/assertQueryPattern.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";
 import { askSpiceDb } from "../services/askSpiceDb.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
+import { isOfDisabledProduct } from "../services/isOfDisabledProduct.ts";
 import { objectsInTenant } from "../services/objectsInTenant.ts";
 import { pageOf } from "../services/pageOf.ts";
 import { sendJson } from "../services/sendJson.ts";
@@ -16,8 +17,9 @@ import { sendJson } from "../services/sendJson.ts";
  * `GET /api/platform/v1/authz/resources` (ADR G-0012 §6.1–2): the ids of
  * the resources of `filter[type]` the subject (`filter[subject]`, by
  * default the principal of a forwarded JWT) has `filter[permission]` on,
- * sorted and paged. A subject outside the token's tenant has none, and
- * only resources of the tenant are listed.
+ * sorted and paged. A subject outside the token's tenant has none, only
+ * resources of the tenant are listed, and none of the product's while the
+ * tenant has not enabled it.
  */
 export async function getAuthorizedResources(input: FakeRequest): Promise<void> {
   const caller = await authenticateCaller(input);
@@ -60,7 +62,9 @@ export async function getAuthorizedResources(input: FakeRequest): Promise<void> 
       objects: found.map((id) => ({ type: resourceType, id })),
       consistency,
     });
-    return found.filter((_id, index) => inTenant[index] === true);
+    return isOfDisabledProduct({ state: input.state, tenantId: caller.tenantId, resourceType })
+      ? []
+      : found.filter((_id, index) => inTenant[index] === true);
   });
   const page = pageOf({ items: ids, keyOf: (id) => id, url });
   const data = page.items.map((id) => ({
