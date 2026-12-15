@@ -230,5 +230,8 @@ return new Response(null, { status: 204 });
 
 ## Tests
 
+The tests are in `test/` and import the package only by its name
+`@fundusstack/events-server`, as its consumers do.
+
 `pnpm test` runs the unit tests; `pnpm test:features` runs the outbox
 against PostgreSQL in a container (Docker), as CI does.
