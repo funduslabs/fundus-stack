@@ -296,6 +296,12 @@ failed scenario prints its last exchanges and the service log.
 core, at most four, and each worker starts its own environment.
 `CUCUMBER_PARALLEL` overrides the number.
 
+**Single features**: `FEATURES` (comma-separated paths or globs, relative to
+this folder) runs only these, after a build:
+`FEATURES=features/api/system/getHealth.feature pnpm exec cucumber-js`. A path
+given to `cucumber-js` itself would be added to the whole suite instead. The
+coverage gates need the whole suite (`pnpm test:features`).
+
 **API coverage gate** (`scripts/checkApiCoverage.ts`, with
 `checkApiCoverage` of `@fundusstack/testing`): once the service runs,
 `startEnvironment` saves its `/_openapi.json` to `coverage/openapi.json`
