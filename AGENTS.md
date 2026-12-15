@@ -41,8 +41,11 @@ pnpm storybook                     # Storybook of the UI package on port 6006
 pnpm changeset                     # record a change to a published package
 ```
 
-Dependency versions live in the `catalog:` of `pnpm-workspace.yaml`. Packages export `src/` directly, so no
-build is needed for development or tests.
+Dependency versions live in the `catalog:` of `pnpm-workspace.yaml`. `pnpm install` takes no version younger
+than 3 days, except of `@fundusstack/*`, and fails on a dependency with an install script until
+`pnpm-workspace.yaml` lists it under `onlyBuiltDependencies` (its script runs) or `ignoredBuiltDependencies`
+(it does not). Renovate takes its settings from the preset of the workspace repository. Packages export `src/`
+directly, so no build is needed for development or tests.
 
 ## Where the rules live
 
