@@ -65,4 +65,4 @@ definition notes/notebook {
 ## Tests
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
-`@fundusstack/authz`, as its consumers do.
+`@fundusstack/authz`, as its consumers do. MSW plays SpiceDB.
