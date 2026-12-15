@@ -10,6 +10,8 @@ export interface FakeAzureAnswer {
   readonly headers?: Record<string, string>;
   /** Answers only after this many milliseconds. */
   readonly delay?: number;
-  /** Sends the headers and part of the body, then never finishes. */
+  /** Never answers, so the request runs into its timeout. */
   readonly stall?: boolean;
+  /** Sends the headers, then fails the body with this error, as a broken connection would. */
+  readonly failBody?: Error;
 }

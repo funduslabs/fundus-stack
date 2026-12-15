@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { constants, createHash, verify, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSecretResolver } from "@fundusstack/secrets";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   type AzureKeyVaultConfig,
   azureKeyVaultConfigSchema,
@@ -15,15 +15,14 @@ import {
 import type { FakeAzureAnswer } from "./interfaces/FakeAzureAnswer.ts";
 import type { FakeAzureRequest } from "./interfaces/FakeAzureRequest.ts";
 
-/** The fake Azure endpoints of the current test, closed after it. */
-const servers: Server[] = [];
+/** Answers the requests to the fake Azure endpoints; a request none answers fails the test. */
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
 
-afterEach(async () => {
-  for (const server of servers.splice(0)) {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-  }
-});
+/** The port of the next fake Azure, so that each one has an address of its own. */
+let nextPort = 8300;
 
 /** A Key Vault secret version id: 32 hex characters. */
 const VERSION_1 = "0123456789abcdef0123456789abcdef";
@@ -36,43 +35,48 @@ const ENTRA_TENANT = "00000000-0000-0000-0000-000000000001";
 const CLIENT_ID = "00000000-0000-0000-0000-0000000000c1";
 
 /**
- * Starts a fake Entra ID and Key Vault on 127.0.0.1 (there is no official
- * Key Vault emulator) and returns its address and the requests it got.
+ * Serves a fake Entra ID and Key Vault on an address of its own (there is no
+ * official Key Vault emulator) and returns that address and the requests it got.
  */
-async function fakeAzure(
-  answer: (request: FakeAzureRequest) => FakeAzureAnswer,
-): Promise<{ address: string; received: FakeAzureRequest[] }> {
+function fakeAzure(answer: (request: FakeAzureRequest) => FakeAzureAnswer): {
+  address: string;
+  received: FakeAzureRequest[];
+} {
   const received: FakeAzureRequest[] = [];
-  const server = createServer((request: IncomingMessage, response: ServerResponse) => {
-    let text = "";
-    request.on("data", (chunk: Buffer) => (text += chunk.toString()));
-    request.on("end", () => {
+  const address = `http://127.0.0.1:${nextPort++}`;
+  server.use(
+    http.all(`${address}/*`, async ({ request }) => {
+      const text = await request.text();
+      const { pathname, search } = new URL(request.url);
       const entry = {
-        method: request.method ?? "",
-        url: request.url ?? "",
-        headers: request.headers,
+        method: request.method,
+        url: `${pathname}${search}`,
+        headers: Object.fromEntries(request.headers),
         form: Object.fromEntries(new URLSearchParams(text)),
       };
       received.push(entry);
-      const { status, body, headers, stall, delay } = answer(entry);
-      if (delay !== undefined) {
-        setTimeout(() => {
-          response.writeHead(status, { "Content-Type": "application/json", ...headers });
-          response.end(body === undefined ? "" : JSON.stringify(body));
-        }, delay);
-        return;
-      }
-      response.writeHead(status, { "Content-Type": "application/json", ...headers });
+      const { status, body, headers, stall, delay, failBody } = answer(entry);
       if (stall === true) {
-        response.write("{");
-        return;
+        await new Promise((resolve) => request.signal.addEventListener("abort", resolve));
+        return HttpResponse.error();
       }
-      response.end(body === undefined ? "" : JSON.stringify(body));
-    });
-  });
-  servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, received };
+      if (delay !== undefined) await new Promise((resolve) => setTimeout(resolve, delay));
+      const init = { status, headers: { "Content-Type": "application/json", ...headers } };
+      if (failBody !== undefined) {
+        const stream = new ReadableStream<Uint8Array>({ start: (controller) => controller.error(failBody) });
+        return new HttpResponse(stream, init);
+      }
+      return new HttpResponse(body === undefined ? null : JSON.stringify(body), init);
+    }),
+  );
+  return { address, received };
+}
+
+/** An address whose every request fails as if Azure could not be reached. */
+function unreachableAzure(): string {
+  const address = `http://127.0.0.1:${nextPort++}`;
+  server.use(http.all(`${address}/*`, () => HttpResponse.error()));
+  return address;
 }
 
 /** A token endpoint answer. */
@@ -251,7 +255,7 @@ describe("azureKeyVaultConfigSchema", () => {
 
 describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vault", () => {
   it("logs in with a client secret and reads the current version", async () => {
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd(() => secretAnswer("fundus-ten-a--github", "gh-value", VERSION_1, { exp: 4_000_000_000 })),
     );
     const resolver = createSecretResolver([createAzureKeyVaultSecretProvider(configFor(azure.address))]);
@@ -278,7 +282,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("reads a pinned version and refuses an answer for another version or secret", async () => {
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd((request) =>
         request.url.includes("other")
           ? secretAnswer("fundus-ten-a--x", "wrong", VERSION_1)
@@ -317,7 +321,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("refuses a secret id of another vault with the same name and version", async () => {
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd(() => ({
         status: 200,
         body: {
@@ -338,7 +342,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   it("signs a client assertion with the certificate", async () => {
     const pem = await selfSignedPem();
     const certificate = new X509Certificate(pem);
-    const azure = await fakeAzure(entraAnd(() => secretAnswer("fundus-ten-a--x", "v")));
+    const azure = fakeAzure(entraAnd(() => secretAnswer("fundus-ten-a--x", "v")));
     const config = configFor(azure.address, {
       auth: {
         method: "clientCertificate",
@@ -420,7 +424,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const tokenFile = join(directory, "token");
     await writeFile(tokenFile, "federated-1\n");
     let logins = 0;
-    const azure = await fakeAzure((request) => {
+    const azure = fakeAzure((request) => {
       if (request.url.includes("/oauth2/")) {
         logins += 1;
         return tokenAnswer(`token-${logins}`);
@@ -453,7 +457,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("gives up after a second 401 and reports a refused login without Entra's description", async () => {
-    const refusing = await fakeAzure((request) =>
+    const refusing = fakeAzure((request) =>
       request.url.includes("/oauth2/")
         ? tokenAnswer()
         : { status: 401, body: { error: { message: "nope" } } },
@@ -467,7 +471,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     ).rejects.toMatchObject({ code: "secret_provider_auth_failed", status: 502 });
     expect(refusing.received).toHaveLength(4);
 
-    const entra = await fakeAzure(() => ({
+    const entra = fakeAzure(() => ({
       status: 401,
       body: {
         error: "invalid_client",
@@ -489,7 +493,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     });
     expect(JSON.stringify(failure) + String(failure)).not.toContain("cs-value");
 
-    const echoing = await fakeAzure(() => ({ status: 400, body: { error: "cs_value_echoed" } }));
+    const echoing = fakeAzure(() => ({ status: 400, body: { error: "cs_value_echoed" } }));
     const echoed = await createAzureKeyVaultSecretProvider(configFor(echoing.address))
       .resolve({ scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" }, { tenantId: "ten_a" })
       .catch((error: unknown) => error);
@@ -498,7 +502,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("refuses a token that expired while it was being fetched", async () => {
-    const azure = await fakeAzure((request) => {
+    const azure = fakeAzure((request) => {
       if (!request.url.startsWith("/token")) return secretAnswer("fundus-ten-a--x", "v");
       const expiresOn = Math.floor(Date.now() / 1000) + 1;
       return { status: 200, body: { access_token: "late", expires_on: String(expiresOn) }, delay: 1100 };
@@ -512,7 +516,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("lets one caller give up while others wait for the shared login", async () => {
-    const azure = await fakeAzure((request) =>
+    const azure = fakeAzure((request) =>
       request.url.includes("/oauth2/")
         ? { ...tokenAnswer(), delay: 300 }
         : secretAnswer("fundus-ten-a--x", "v"),
@@ -533,7 +537,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
 
   it("counts a managed identity token's life from its absolute expiry", async () => {
     let logins = 0;
-    const azure = await fakeAzure((request) => {
+    const azure = fakeAzure((request) => {
       if (request.url.startsWith("/token")) {
         logins += 1;
         const expiresOn = Math.floor(Date.now() / 1000) + 1;
@@ -559,7 +563,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("gets a token from the instance metadata service or an App Service identity endpoint", async () => {
-    const imds = await fakeAzure((request) =>
+    const imds = fakeAzure((request) =>
       request.url.startsWith("/token")
         ? { status: 200, body: { access_token: "mi-token", expires_in: "86399", expires_on: "4000000000" } }
         : secretAnswer("fundus-ten-a--x", "v"),
@@ -580,7 +584,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     expect(login?.headers.metadata).toBe("true");
     expect(read?.headers.authorization).toBe("Bearer mi-token");
 
-    const appService = await fakeAzure((request) =>
+    const appService = fakeAzure((request) =>
       request.url.startsWith("/msi")
         ? {
             status: 200,
@@ -609,7 +613,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   it("caches secrets per tenant until the TTL is over, never past the secret's expiry", async () => {
     let reads = 0;
     const expiry = Math.floor(Date.now() / 1000) + 2;
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd((request) => {
         if (!request.url.startsWith("/secrets/")) return { status: 404 };
         reads += 1;
@@ -656,7 +660,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("checks vaults, tenants and secret prefixes before calling Entra ID or Key Vault", async () => {
-    const azure = await fakeAzure(entraAnd(() => secretAnswer("fundus-ten-a--x", "v")));
+    const azure = fakeAzure(entraAnd(() => secretAnswer("fundus-ten-a--x", "v")));
     const provider = createAzureKeyVaultSecretProvider(
       configFor(azure.address, {
         vaults: {
@@ -715,7 +719,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
         },
       },
     };
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd((request) => answers[/\/secrets\/([^/]+)\//.exec(request.url)?.[1] ?? ""] ?? { status: 404 }),
     );
     const provider = createAzureKeyVaultSecretProvider(
@@ -738,7 +742,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("maps Key Vault failures to FundusErrors without Key Vault's error text", async () => {
-    const azure = await fakeAzure(
+    const azure = fakeAzure(
       entraAnd((request) => {
         if (request.url.includes("redirect"))
           return { status: 307, headers: { Location: "http://127.0.0.2/" } };
@@ -763,7 +767,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
       expect(failure).toMatchObject({ code, status });
       expect(JSON.stringify(failure) + String(failure)).not.toContain("s.leaked");
     }
-    const stalling = await fakeAzure(entraAnd(() => ({ status: 200, stall: true })));
+    const stalling = fakeAzure(entraAnd(() => ({ status: 200, stall: true })));
     const slow = createAzureKeyVaultSecretProvider(
       configFor(stalling.address, {
         vaults: { "example-kv": { url: stalling.address, tenants: "*" } },
@@ -773,7 +777,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     await expect(
       slow.resolve({ scheme: "azkv", vault: "example-kv", secret: "x" }, { tenantId: "ten_a" }),
     ).rejects.toMatchObject({ code: "secret_provider_unavailable", details: { timedOut: true } });
-    const unreachable = createAzureKeyVaultSecretProvider(configFor("http://127.0.0.1:1"));
+    const unreachable = createAzureKeyVaultSecretProvider(configFor(unreachableAzure()));
     await expect(
       unreachable.resolve(
         { scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" },
@@ -783,7 +787,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("refuses a credential a header cannot carry and drops the transport error", async () => {
-    const azure = await fakeAzure(() => tokenAnswer());
+    const azure = fakeAzure(() => tokenAnswer());
     const failure = await createAzureKeyVaultSecretProvider(
       configFor(azure.address, {
         auth: {
@@ -799,18 +803,17 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.leaked");
     expect(azure.received).toHaveLength(0);
 
-    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("bad header Authorization: Bearer s.marker")));
-    try {
-      const transport = await createAzureKeyVaultSecretProvider(configFor("http://127.0.0.1:1"))
-        .resolve({ scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" }, { tenantId: "ten_a" })
-        .catch((error: unknown) => error);
-      expect(transport).toMatchObject({ code: "secret_provider_unavailable" });
-      expect((transport as Error).cause).toBeUndefined();
-      expect(JSON.stringify(transport) + String(transport) + (transport as Error).stack).not.toContain(
-        "s.marker",
-      );
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    const broken = fakeAzure(() => ({
+      status: 200,
+      failBody: new TypeError("bad header Authorization: Bearer s.marker"),
+    }));
+    const transport = await createAzureKeyVaultSecretProvider(configFor(broken.address))
+      .resolve({ scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" }, { tenantId: "ten_a" })
+      .catch((error: unknown) => error);
+    expect(transport).toMatchObject({ code: "secret_provider_unavailable" });
+    expect((transport as Error).cause).toBeUndefined();
+    expect(JSON.stringify(transport) + String(transport) + (transport as Error).stack).not.toContain(
+      "s.marker",
+    );
   });
 });
