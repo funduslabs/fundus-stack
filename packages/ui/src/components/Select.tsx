@@ -7,6 +7,7 @@ import { MENU_LABEL_CLASSES } from "../constants/MENU_LABEL_CLASSES.ts";
 import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
 import { useFieldControl } from "../hooks/useFieldControl.ts";
 import type { ISelectTriggerProps } from "../interfaces/ISelectTriggerProps.ts";
+import { SELECT_TRIGGER_CLASSES } from "../constants/SELECT_TRIGGER_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
@@ -37,14 +38,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
-      className={cn(
-        fieldBoxVariants({ size }),
-        "justify-between text-start focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
-        "aria-invalid:border-danger data-placeholder:text-fg-muted",
-        "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:bg-none disabled:text-fg-muted disabled:hover:border-border",
-        "bg-control shadow-raised [&>span]:truncate",
-        className,
-      )}
+      className={cn(fieldBoxVariants({ size }), SELECT_TRIGGER_CLASSES, className)}
       {...control}
       {...props}
     >

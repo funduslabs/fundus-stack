@@ -49,14 +49,9 @@ import { IconButton } from "../../../components/IconButton.tsx";
 import { Kbd } from "../../../components/Kbd.tsx";
 import { Tooltip } from "../../../components/Tooltip.tsx";
 import { AppShell, AppShellBody, AppShellHeader } from "../../../components/AppShell.tsx";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-} from "../../../components/Sidebar.tsx";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "../../../components/Sidebar.tsx";
+import { SidebarGroup } from "../../../components/SidebarGroup.tsx";
+import { SidebarItem } from "../../../components/SidebarItem.tsx";
 import { AuditLogPage } from "./AuditLogPage.tsx";
 import { policies, servers, statusLabel, statusTone } from "../constants/data.ts";
 import { OverviewPage } from "./OverviewPage.tsx";

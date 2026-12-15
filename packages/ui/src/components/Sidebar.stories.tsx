@@ -19,15 +19,10 @@ import { useState } from "react";
 import { Avatar } from "./Avatar.tsx";
 import { IconButton } from "./IconButton.tsx";
 import { KbdShortcut } from "./Kbd.tsx";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-  SidebarStack,
-} from "./Sidebar.tsx";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "./Sidebar.tsx";
+import { SidebarGroup } from "./SidebarGroup.tsx";
+import { SidebarItem } from "./SidebarItem.tsx";
+import { SidebarStack } from "./SidebarStack.tsx";
 
 const meta: Meta<typeof Sidebar> = {
   title: "Layouts/Sidebar",

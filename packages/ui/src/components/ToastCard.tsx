@@ -24,15 +24,16 @@ const icons: Record<IToast["variant"], ReactNode> = {
  */
 export function ToastCard({ toast }: IToastCardProps): ReactNode {
   const { id, title, description, action, variant, duration, isOpen } = toast;
+  function handleOpenChange(isNowOpen: boolean): void {
+    if (!isNowOpen) toastStore.close(id);
+  }
   return (
     <ToastPrimitive.Root
       data-slot="toast"
       open={isOpen}
       // Radix treats a missing duration as "the Toaster's".
       {...(duration !== undefined && { duration })}
-      onOpenChange={function handleOpenChange(isOpen) {
-        if (!isOpen) toastStore.close(id);
-      }}
+      onOpenChange={handleOpenChange}
       className="pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border bg-surface-raised p-4 text-base text-fg shadow-popover focus-ring data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=end]:animate-fade-out data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
     >
       {icons[variant] && (

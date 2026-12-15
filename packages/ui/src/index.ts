@@ -248,24 +248,14 @@ export { isNavigationIconName } from "./services/isNavigationIconName.ts";
 export { toast } from "./services/toast.ts";
 
 // Layouts
-export {
-  AppShell,
-  AppShellBody,
-  AppShellHeader,
-  AppShellTopBar,
-  AppShellTopBarItem,
-} from "./components/AppShell.tsx";
+export { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./components/AppShell.tsx";
+export { AppShellTopBarItem } from "./components/AppShellTopBarItem.tsx";
 export { AuthLayout } from "./components/AuthLayout.tsx";
 export { Page, PageHeader, PageSection } from "./components/Page.tsx";
-export {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-  SidebarStack,
-} from "./components/Sidebar.tsx";
+export { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "./components/Sidebar.tsx";
+export { SidebarGroup } from "./components/SidebarGroup.tsx";
+export { SidebarItem } from "./components/SidebarItem.tsx";
+export { SidebarStack } from "./components/SidebarStack.tsx";
 export { useInAppShellDrawer } from "./hooks/useInAppShellDrawer.ts";
 export type { IAppShellProps } from "./interfaces/IAppShellProps.ts";
 export type { IAppShellTopBarItemProps } from "./interfaces/IAppShellTopBarItemProps.ts";

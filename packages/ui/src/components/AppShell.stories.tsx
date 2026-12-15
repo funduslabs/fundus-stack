@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Inbox, LayoutDashboard, Server, Settings, Shield } from "lucide-react";
-import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar, AppShellTopBarItem } from "./AppShell.tsx";
+import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./AppShell.tsx";
+import { AppShellTopBarItem } from "./AppShellTopBarItem.tsx";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "./Breadcrumb.tsx";
 import { Button } from "./Button.tsx";
 import { CommandMenuTrigger } from "./CommandMenuTrigger.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { Page, PageHeader } from "./Page.tsx";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem } from "./Sidebar.tsx";
+import { Sidebar, SidebarContent, SidebarHeader } from "./Sidebar.tsx";
+import { SidebarGroup } from "./SidebarGroup.tsx";
+import { SidebarItem } from "./SidebarItem.tsx";
 
 const meta: Meta<typeof AppShell> = {
   title: "Layouts/AppShell",

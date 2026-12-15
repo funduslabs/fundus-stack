@@ -1,6 +1,8 @@
-import { type JSX, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import type { JSX } from "react";
+import { FLIP_TEXT_FACE_CLASSES } from "../constants/FLIP_TEXT_FACE_CLASSES.ts";
 import { FLIP_TEXT_FLIPS } from "../constants/FLIP_TEXT_FLIPS.ts";
 import type { IFlipTextProps } from "../interfaces/IFlipTextProps.ts";
+import { useFlip } from "../hooks/useFlip.ts";
 import { cn } from "../services/cn.ts";
 
 /**
@@ -18,26 +20,10 @@ export function FlipText({
   className,
   ...props
 }: IFlipTextProps): JSX.Element {
-  const [leaving, setLeaving] = useState<{
-    content: ReactNode;
-    turn: number;
-    direction: keyof typeof FLIP_TEXT_FLIPS;
-  }>();
-  const shown = useRef({ value, children, order });
-  const turns = useRef(0);
-  // Before the browser paints the new side: the old one, as last shown, turns away.
-  useLayoutEffect(() => {
-    if (shown.current.value === value) return;
-    turns.current += 1;
-    const before = shown.current.order;
-    const direction = order !== undefined && before !== undefined && order < before ? "down" : "up";
-    setLeaving({ content: shown.current.children, turn: turns.current, direction });
-  }, [value, order]);
-  // After the one above, so it still sees the side before.
-  useLayoutEffect(() => {
-    shown.current = { value, children, order };
-  });
-  const face = "col-start-1 row-start-1 flex min-w-0 items-center gap-[inherit] backface-hidden";
+  const [leaving, clearLeaving] = useFlip(value, children, order);
+  function handleAnimationEnd(): void {
+    clearLeaving();
+  }
   return (
     <span
       data-slot="flip-text"
@@ -48,15 +34,15 @@ export function FlipText({
         <span
           key={`leaving-${leaving.turn}`}
           aria-hidden="true"
-          className={cn(face, FLIP_TEXT_FLIPS[leaving.direction].out)}
-          onAnimationEnd={() => setLeaving(undefined)}
+          className={cn(FLIP_TEXT_FACE_CLASSES, FLIP_TEXT_FLIPS[leaving.direction].out)}
+          onAnimationEnd={handleAnimationEnd}
         >
           {leaving.content}
         </span>
       )}
       <span
         key={`shown-${leaving?.turn ?? 0}`}
-        className={cn(face, leaving && FLIP_TEXT_FLIPS[leaving.direction].in)}
+        className={cn(FLIP_TEXT_FACE_CLASSES, leaving && FLIP_TEXT_FLIPS[leaving.direction].in)}
       >
         {children}
       </span>
