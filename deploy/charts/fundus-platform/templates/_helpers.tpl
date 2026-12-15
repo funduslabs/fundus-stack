@@ -144,7 +144,6 @@ slug order: `secretRef`s become `${env:…}` references to the variables of
 {{- end }}
 {{- end }}
 {{- end }}
-{{- end }}
 
 {{/* Name of the environment variable that holds the signing secret of an internal subscriber. */}}
 {{- define "fundus-platform.subscriberEnvName" -}}
