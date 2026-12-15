@@ -118,6 +118,7 @@ describe("createAddressGuard", () => {
 });
 
 describe("createAgent", () => {
+  // A real server, not MSW: the guard sits in the agent's connection, which MSW never opens.
   let server: Server;
   let port = 0;
 

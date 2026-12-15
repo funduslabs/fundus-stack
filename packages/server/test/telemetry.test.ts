@@ -1,7 +1,10 @@
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
 import { type AddressInfo, connect } from "node:net";
 import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
 import { defineHandler, H3, HTTPResponse } from "h3";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createErrorHandler,
@@ -42,28 +45,32 @@ afterEach(async () => {
   await Promise.all(cleanUps.splice(0).map((cleanUp) => cleanUp()));
 });
 
-async function startCollector(): Promise<StubCollector> {
+/** Serves a stub collector with MSW, which fails on a request to anywhere else while it runs. */
+function startCollector(): StubCollector {
+  const endpoint = "http://127.0.0.1:8450";
   const bodies = new Map<string, unknown[]>();
   const tokens = new Map<string, string | undefined>();
-  const server: Server = createServer((request, response) => {
-    const chunks: Buffer[] = [];
-    request.on("data", (chunk: Buffer) => chunks.push(chunk));
-    request.on("end", () => {
-      const list = bodies.get(request.url ?? "") ?? [];
-      list.push(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-      bodies.set(request.url ?? "", list);
-      tokens.set(request.url ?? "", request.headers["x-token"] as string | undefined);
-      response.setHeader("content-type", "application/json");
-      response.end("{}");
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+  const server = setupServer(
+    http.post(`${endpoint}/*`, async ({ request }) => {
+      const { pathname } = new URL(request.url);
+      const list = bodies.get(pathname) ?? [];
+      list.push(await request.json());
+      bodies.set(pathname, list);
+      tokens.set(pathname, request.headers.get("x-token") ?? undefined);
+      return HttpResponse.json({});
+    }),
+  );
+  server.listen({ onUnhandledFrame: "error" });
+  // The exporter reaches `node:http` through named ESM imports: let them follow MSW's patch.
+  syncBuiltinESMExports();
   return {
-    endpoint: `http://127.0.0.1:${port}`,
+    endpoint,
     bodies,
     tokens,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    close: async () => {
+      server.close();
+      syncBuiltinESMExports();
+    },
   };
 }
 
@@ -189,7 +196,7 @@ describe("telemetryConfigSchema", () => {
 
 describe("createTelemetry", () => {
   it("continues the caller's trace in a span per operation and exports it over OTLP", async () => {
-    const collector = await startCollector();
+    const collector = startCollector();
     cleanUps.push(collector.close);
     const telemetry = createTelemetry({
       config: telemetryConfigSchema.parse({

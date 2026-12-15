@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import {
+  assertDocumentId,
+  computeEtag,
+  createResourceDocument,
+  createResourceResult,
+  type ListRowsRequest,
+  pageRowsInMemory,
+  parseFieldsets,
+  parseFilters,
+  parseInclude,
+  readListPage,
+  splitList,
+} from "@fundusstack/server";
+
+/** A row of the lists under test. */
+interface Row {
+  readonly id: string;
+  readonly name: string;
+}
+
+const ROWS: readonly Row[] = [
+  { id: "a", name: "delta" },
+  { id: "b", name: "alpha" },
+  { id: "c", name: "charlie" },
+  { id: "d", name: "bravo" },
+  { id: "e", name: "echo" },
+];
+
+/** The value of a sort field of a row. */
+const valueOf = (row: Row, field: string): string => (field === "name" ? row.name : row.id);
+
+/** Reads one page of `ROWS` by name, two rows at a time. */
+function pageOf(query: Record<string, string | undefined>) {
+  return readListPage<Row>({
+    query: { ...query, "page[size]": 2 },
+    sortable: ["name"],
+    defaultSort: [{ field: "name", direction: "ascending" }],
+    timestampFields: [],
+    readRows: async (request: ListRowsRequest) => pageRowsInMemory({ rows: ROWS, request, valueOf }),
+    valueOf,
+  });
+}
+
+describe("resource documents", () => {
+  const resource = {
+    type: "teams",
+    id: "tem_1",
+    attributes: { name: "Ops", description: "Operations" },
+    relationships: { members: { links: { related: "/teams/tem_1/members" } } },
+  };
+
+  it("leaves empty included and meta out", () => {
+    expect(createResourceDocument({ resource, included: [] })).toEqual({ data: resource });
+    expect(createResourceDocument({ resource, meta: { total: 1 } })).toEqual({
+      data: resource,
+      meta: { total: 1 },
+    });
+  });
+
+  it("applies the fieldsets but tags the whole resource", () => {
+    const included = [{ type: "users", id: "usr_1" }];
+    const result = createResourceResult({
+      status: 200,
+      resource,
+      fieldsets: { teams: ["name", "members"] },
+      includedRelationships: { members: { data: [{ type: "users", id: "usr_1" }] } },
+      included,
+    });
+    expect(result).toEqual({
+      status: 200,
+      document: {
+        data: {
+          type: "teams",
+          id: "tem_1",
+          attributes: { name: "Ops" },
+          relationships: { members: { data: [{ type: "users", id: "usr_1" }] } },
+        },
+        included,
+      },
+      headers: { etag: computeEtag(resource) },
+    });
+  });
+
+  it("refuses an update document for another resource", () => {
+    expect(() => assertDocumentId({ documentId: "tem_1", resourceId: "tem_1" })).not.toThrow();
+    expect(() => assertDocumentId({ documentId: "tem_2", resourceId: "tem_1" })).toThrow(
+      expect.objectContaining({
+        code: "validation_failed",
+        status: 422,
+        details: { source: { pointer: "/data/id" } },
+      }),
+    );
+  });
+});
+
+describe("query parameters", () => {
+  it("splits lists into trimmed, non-empty parts", () => {
+    expect(splitList(" a, b,,c ")).toEqual(["a", "b", "c"]);
+    expect(splitList("")).toEqual([]);
+  });
+
+  it("reads filters and fieldsets by their brackets", () => {
+    const query = {
+      "filter[status]": "active,invited",
+      "fields[teams]": "name",
+      sort: "name",
+      "page[size]": 2,
+    };
+    expect(parseFilters(query)).toEqual({ status: ["active", "invited"] });
+    expect(parseFieldsets(query)).toEqual({ teams: ["name"] });
+  });
+
+  it("allows only declared relationships in include", () => {
+    expect(parseInclude({ value: undefined, allowed: ["members"] })).toEqual([]);
+    expect(parseInclude({ value: "members", allowed: ["members", "roles"] })).toEqual(["members"]);
+    expect(() => parseInclude({ value: "members.roles", allowed: ["members"] })).toThrow(
+      expect.objectContaining({ status: 400 }),
+    );
+  });
+});
+
+describe("keyset pages", () => {
+  it("pages forward and back through rows in memory", async () => {
+    const first = await pageOf({});
+    expect(first.rows.map((row) => row.name)).toEqual(["alpha", "bravo"]);
+    expect(first.previousCursor).toBeUndefined();
+
+    const second = await pageOf({ "page[after]": first.nextCursor });
+    expect(second.rows.map((row) => row.name)).toEqual(["charlie", "delta"]);
+
+    const back = await pageOf({ "page[before]": second.previousCursor });
+    expect(back.rows.map((row) => row.name)).toEqual(["alpha", "bravo"]);
+    expect(back.previousCursor).toBeUndefined();
+
+    const last = await pageOf({ "page[after]": second.nextCursor });
+    expect(last.rows.map((row) => row.name)).toEqual(["echo"]);
+    expect(last.nextCursor).toBeUndefined();
+  });
+
+  it("sorts descending on request and refuses an undeclared sort field", async () => {
+    const page = await pageOf({ sort: "-name" });
+    expect(page.rows.map((row) => row.name)).toEqual(["echo", "delta"]);
+    await expect(pageOf({ sort: "id" })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("refuses page[after] and page[before] together", async () => {
+    const { nextCursor } = await pageOf({});
+    await expect(pageOf({ "page[after]": nextCursor, "page[before]": nextCursor })).rejects.toMatchObject({
+      code: "invalid_request",
+      status: 400,
+    });
+  });
+});
