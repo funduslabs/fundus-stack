@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { build } from "vite";
 import { describe, expect, it } from "vitest";
-import { MOCK_SERVICE_WORKER, mockServiceWorker } from "../src/main.ts";
+import { MOCK_SERVICE_WORKER, mockServiceWorker } from "@fundusstack/storybook/main";
 
 describe("mockServiceWorker", () => {
   it("writes the installed msw's worker into the build", async () => {

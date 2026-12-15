@@ -4,7 +4,12 @@ import { createRoute, Link, useSearch } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
-import { createModuleStoryRouter, mockApiLoader, ModuleRoutesStory, uncoveredRoutes } from "../src/index.ts";
+import {
+  createModuleStoryRouter,
+  mockApiLoader,
+  ModuleRoutesStory,
+  uncoveredRoutes,
+} from "@fundusstack/storybook";
 
 afterEach(cleanup);
 
