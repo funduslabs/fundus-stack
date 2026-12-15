@@ -1,4 +1,4 @@
-import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -12,9 +12,7 @@ import { findInvitationById } from "../repositories/findInvitationById.ts";
  */
 export async function readInvitation(context: RequestContext, input: InvitationIdInput): Promise<Invitation> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await hasTenantPermission(context, { permission: "platform.manage_users" }))) {
-    throw notFoundError("The invitation");
-  }
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const invitation = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findInvitationById(transaction, input),

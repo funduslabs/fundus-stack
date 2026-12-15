@@ -9,6 +9,6 @@ import type { Tenant } from "../interfaces/Tenant.ts";
  */
 export async function readOrganization(context: RequestContext): Promise<Tenant> {
   const tenant = requestTenantOf(context);
-  await assertTenantPermission(context, { permission: "member" });
+  await assertTenantPermission(context, { permission: "platform.view_directory" });
   return tenant;
 }

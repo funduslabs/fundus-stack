@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["mfa"],
     summary: "List a user's authenticator apps",
     description:
-      "Your own authenticator apps, or another user's so an admin can find the factor to reset. Pass your own id (`GET /auth/me`) for yours.",
+      "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -33,10 +33,11 @@ defineRouteMeta({
       },
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
-    "x-fundus-permission": "self, or platform.manage_users",
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "platform.manage_users",
   },
 });
 
@@ -46,7 +47,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "listUserMfaFactors",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["sessionCookie"]],
     }),
     operationResponses({ "200": { contentType: jsonApiMediaType, schema: mfaFactorsListDocumentSchema } }),
   ],

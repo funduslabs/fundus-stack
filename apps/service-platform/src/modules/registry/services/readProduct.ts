@@ -1,4 +1,4 @@
-import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
@@ -12,8 +12,8 @@ import { usableProductsOf } from "./usableProductsOf.ts";
  * not see, is `404`: the answer is the same for both.
  */
 export async function readProduct(context: RequestContext, input: ProductSlugInput): Promise<ProductView> {
-  const member = await hasTenantPermission(context, { permission: "member" });
-  const views = member ? await productViewsOf(context) : [];
+  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  const views = await productViewsOf(context);
   const view = (await usableProductsOf(context, views)).find(
     (candidate) => candidate.product.slug === input.product,
   );

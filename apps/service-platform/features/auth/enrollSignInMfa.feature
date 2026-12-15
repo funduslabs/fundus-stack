@@ -56,14 +56,14 @@ Feature: Enrol an authenticator app during sign-in
     And the response status is 200
     And I send GET "/api/platform/v1/auth/me" to tenant "acme"
     And I remember the response value "/data/id" as "bobId"
-    When I send GET "/api/platform/v1/organization/users/{bobId}/mfa" to tenant "acme"
+    When I send GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response value "/data/0/attributes/status" is "active"
     And the response has no value "/data/1"
     Given the request body is:
       """
       { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Tablet" } } }
       """
-    When I send POST "/api/platform/v1/organization/users/{bobId}/mfa" to tenant "acme"
+    When I send POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 201
 
   Scenario: Enrolling before the address is proven is a conflict

@@ -1,11 +1,12 @@
 import { createResourceResult, type OperationResult } from "@funduslabs/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { verifyUserMfaFactor } from "../services/verifyUserMfaFactor.ts";
+import { ownUserIdOf } from "../services/ownUserIdOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFactorRequest.ts";
 
 /**
- * `POST /organization/users/{id}/mfa/{mfaId}/verify`: activates a pending
+ * `POST /auth/mfa-factors/{id}/verify`: activates a pending
  * authenticator app; its recovery codes are in `meta.recoveryCodes`, once.
  */
 export async function verifyUserMfaFactorHandler(
@@ -13,8 +14,8 @@ export async function verifyUserMfaFactorHandler(
   input: VerifyUserMfaFactorRequest,
 ): Promise<OperationResult> {
   const activated = await verifyUserMfaFactor(context, {
-    userId: input.path.id,
-    factorId: input.path.mfaId,
+    userId: ownUserIdOf(context),
+    factorId: input.path.id,
     code: input.body.data.attributes.code,
   });
   return createResourceResult({

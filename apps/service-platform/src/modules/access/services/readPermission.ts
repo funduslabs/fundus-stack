@@ -1,8 +1,8 @@
 import {
-  hasTenantPermission,
   notFoundError,
   type PermissionDefinition,
   findCatalogPermission,
+  assertTenantPermission,
 } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
@@ -16,7 +16,7 @@ export async function readPermission(
   input: PermissionIdInput,
 ): Promise<PermissionDefinition> {
   const permission = findCatalogPermission(context, input.permissionId);
-  const visible = await hasTenantPermission(context, { permission: "member" });
-  if (permission === undefined || !visible) throw notFoundError("The permission");
+  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  if (permission === undefined) throw notFoundError("The permission");
   return permission;
 }

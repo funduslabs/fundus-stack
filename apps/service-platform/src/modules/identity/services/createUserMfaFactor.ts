@@ -9,7 +9,6 @@ import { toOtpauthUri } from "../mappers/toOtpauthUri.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { findPendingMfaFactor } from "../repositories/findPendingMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
-import { assertOwnUser } from "./assertOwnUser.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
@@ -19,7 +18,7 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
 
 /**
  * Adds a pending authenticator app for the caller and returns its
- * `otpauth://` URI once; `platform.mfa_factor.created`. Only for oneself (`404`
+ * `otpauth://` URI once; `platform.mfa_factor.created`. Only for oneself (`403`
  * otherwise). With an active app the session must be recent (`403`); one
  * pending app at a time (`409`); a blank name is `422`.
  */
@@ -27,7 +26,6 @@ export async function createUserMfaFactor(
   context: RequestContext,
   input: CreateUserMfaFactorInput,
 ): Promise<CreatedMfaFactor> {
-  assertOwnUser(context, input);
   if (input.name.trim() === "") {
     throw new FundusError("validation_failed", "The name must not be blank.", {
       status: 422,

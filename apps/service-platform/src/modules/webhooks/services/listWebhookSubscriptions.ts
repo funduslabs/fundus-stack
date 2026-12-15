@@ -1,3 +1,4 @@
+import { permissionMissingError } from "../../../shared/authorization/index.ts";
 import { parseFilters, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
 import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
@@ -19,7 +20,7 @@ export async function listWebhookSubscriptions(
   query: ListWebhookSubscriptionsQuery,
 ): Promise<ListPage<WebhookSubscription>> {
   const tenantId = requestTenantOf(context).id;
-  const permitted = await canManageWebhooks(context);
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const statuses = parseFilters(query)["status"] ?? [];
   return withTenantTransaction(context, {
     tenantId,
@@ -29,8 +30,7 @@ export async function listWebhookSubscriptions(
         sortable: ["createdAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
-        readRows: async (request) =>
-          permitted ? listWebhookSubscriptionRows(transaction, { statuses, ...request }) : [],
+        readRows: async (request) => listWebhookSubscriptionRows(transaction, { statuses, ...request }),
         valueOf: subscriptionSortValueOf,
       }),
   });

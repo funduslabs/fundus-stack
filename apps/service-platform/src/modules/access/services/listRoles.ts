@@ -1,6 +1,6 @@
 import { parseFilters, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
-import { hasTenantPermission, findCatalogPermission } from "../../../shared/authorization/index.ts";
+import { findCatalogPermission, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -18,7 +18,7 @@ import { loadRoles } from "./loadRoles.ts";
 export async function listRoles(context: RequestContext, query: ListRolesInput): Promise<ListPage<Role>> {
   const tenantId = requestTenantOf(context).id;
   const filters = parseFilters(query);
-  const visible = await hasTenantPermission(context, { permission: "platform.view_access" });
+  await assertTenantPermission(context, { permission: "platform.view_access" });
   const permissions = (filters["permission"] ?? []).filter(
     (id) => findCatalogPermission(context, id) !== undefined,
   );
@@ -32,7 +32,7 @@ export async function listRoles(context: RequestContext, query: ListRolesInput):
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
         readRows: async (request) =>
-          !visible || impossible
+          impossible
             ? []
             : listRoleRows(transaction, {
                 builtIn: filters["builtIn"] ?? [],

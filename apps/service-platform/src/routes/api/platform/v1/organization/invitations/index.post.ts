@@ -45,14 +45,12 @@ defineRouteMeta({
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
-      "404": { $ref: "#/components/responses/NotFound" },
       "409": { $ref: "#/components/responses/Conflict" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
-    "x-fundus-permission":
-      "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
+    "x-fundus-permission": "platform.manage_users",
     "x-fundus-events": ["platform.user.invited"],
   },
 });

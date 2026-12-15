@@ -38,7 +38,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/teams/{garyTeam.id}                        |
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/members  |
       | /api/platform/v1/organization/invitations/{garyInvitation}               |
-      | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/codes      |
+      | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes      |
       | /api/platform/v1/organization/roles/{garyRole.id}                        |
       | /api/platform/v1/organization/roles/{garyRole.id}/relationships/assignees |
       | /api/platform/v1/organization/users/{gary.id}/relationships/roles        |
@@ -84,7 +84,7 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions               |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession} |
       | POST   | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset  |
-      | DELETE | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000        |
+      | DELETE | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000                         |
       | DELETE | /api/platform/v1/organization/roles/{garyRole.id}                    |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}          |
       | DELETE | /api/platform/v1/organization/service-accounts/{garyBot.id}/tokens/{garyBot.tokenId} |
@@ -93,12 +93,12 @@ Feature: Organizations stay apart
       | POST   | /api/platform/v1/webhook/subscriptions/{garyHook}/rotate-secret       |
       | POST   | /api/platform/v1/webhook/deliveries/{garyDelivery}/redeliver          |
 
-  Scenario: New recovery codes for a user of another organization are not found
-    When "alice" sends POST "/api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
+  Scenario: New recovery codes for an app of another organization are not found
+    When "alice" sends POST "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
     Then the resource of the other organization is not found
     And the response is the error "not_found"
 
-  Scenario Outline: The MFA apps of a user of another organization are not found
+  Scenario Outline: An app of another organization is not found
     Given the request body is:
       """
       <body>
@@ -109,8 +109,7 @@ Feature: Organizations stay apart
 
     Examples:
       | path                                                                 | body                                                                                     |
-      | /api/platform/v1/organization/users/{gary.id}/mfa                    | { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Stolen" } } } |
-      | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/verify | { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }                   |
+      | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/verify | { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }                   |
 
   Scenario Outline: Changing the members of another organization's team is not found
     Given the request body is:

@@ -65,13 +65,13 @@ Feature: Give permissions to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
       { "data": [ { "type": "permissions", "id": "platform.view_directory" } ] }
       """
     When "bob" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a session nothing is given

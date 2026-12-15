@@ -88,7 +88,13 @@ Feature: Tokens act as their principal everywhere
     And the response value "/data/0/attributes/current" is "false"
     When "cli" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     Then the response status is 401
-    When "cli" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
+    When "cli" sends GET "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000/codes" to tenant "acme"
+    Then the response status is 401
+    When "cli" sends GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"
+    Then the response status is 401
+    When "cli" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
+    Then the response status is 401
+    When "cli" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset" to tenant "acme"
     Then the response status is 401
 
   Scenario: Identity: a service account is no user

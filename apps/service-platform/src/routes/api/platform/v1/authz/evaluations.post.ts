@@ -44,7 +44,7 @@ defineRouteMeta({
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-events": [],
-    "x-fundus-permission": "self; another subject needs platform.view_access or a product principal",
+    "x-fundus-permission": "self",
   },
 });
 

@@ -4,7 +4,6 @@ import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
-import { assertOwnUser } from "./assertOwnUser.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
 
@@ -17,7 +16,6 @@ export async function readUserRecoveryCodes(
   context: RequestContext,
   input: UserFactorInput,
 ): Promise<RecoveryCodeSet> {
-  assertOwnUser(context, input);
   const set = await withRealmTransaction(context, {
     realm: userRealmOf(context),
     work: async (transaction) => {

@@ -10,16 +10,16 @@ import {
   idempotency,
   operationMiddleware,
   operationResponses,
-} from "../../../../../../../../../http/middlewares/index.ts";
-import { readRequestContext } from "../../../../../../../../../http/readRequestContext.ts";
+} from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
 import {
   verifyUserMfaFactorHandler,
   verifyUserMfaFactorHeadersSchema,
   verifyUserMfaFactorPathSchema,
   verifyUserMfaFactorRequestBodySchema,
   verifyUserMfaFactorResponse200Schema,
-} from "../../../../../../../../../modules/identity/index.ts";
-import { emptyQuerySchema } from "../../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+} from "../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -29,11 +29,7 @@ defineRouteMeta({
     description:
       "Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
-    parameters: [
-      { $ref: "#/components/parameters/Id" },
-      { name: "mfaId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
-      { $ref: "#/components/parameters/IdempotencyKey" },
-    ],
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {
       required: true,
       content: {
@@ -85,12 +81,12 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }],
-    "x-fundus-permission": "self (session only)",
+    "x-fundus-permission": "self",
     "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"],
   },
 });
 
-/** `POST /organization/users/{id}/mfa/{mfaId}/verify`: Activate an authenticator app with its first code. */
+/** `POST /auth/mfa-factors/{id}/verify`: Activate an authenticator app with its first code. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

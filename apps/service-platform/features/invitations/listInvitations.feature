@@ -36,10 +36,10 @@ Feature: List invitations
     Then the response lists the resource "{invitation}"
     And the response value "/data/0/attributes/status" is "expired"
 
-  Scenario: A member sees no invitations
+  Scenario: A member is refused
     When "bob" sends GET "/api/platform/v1/organization/invitations" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An unknown sort field is refused
     When "alice" sends GET "/api/platform/v1/organization/invitations?sort=email" to tenant "acme"

@@ -44,12 +44,12 @@ Feature: Delete a webhook subscription
     And the response is the error "not_found"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "{etag}"
     When "bob" sends DELETE "/api/platform/v1/webhook/subscriptions/{hook}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: Without a session nobody deletes it
     Given the request header "If-Match" is "{etag}"

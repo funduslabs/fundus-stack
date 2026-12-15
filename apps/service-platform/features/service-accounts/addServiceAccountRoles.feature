@@ -59,13 +59,13 @@ Feature: Give roles to a service account
     And the error source pointer is "/data/0"
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "bob" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: An unknown service account is not found

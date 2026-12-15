@@ -76,15 +76,15 @@ Feature: Revoke an invitation
     When "alice" sends PATCH "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
     Then the response status is 428
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
       { "data": { "type": "invitations", "id": "{invitation}", "attributes": { "status": "revoked" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: Without a session nothing changes
     Given the request header "If-Match" is "{etag}"

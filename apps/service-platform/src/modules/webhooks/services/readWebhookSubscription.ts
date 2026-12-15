@@ -1,4 +1,4 @@
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -16,7 +16,7 @@ export async function readWebhookSubscription(
   input: SubscriptionIdInput,
 ): Promise<WebhookSubscription> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const subscription = await withTenantTransaction(context, {
     tenantId,
     work: (transaction) => findWebhookSubscription(transaction, input),

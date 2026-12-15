@@ -1,3 +1,4 @@
+import { permissionMissingError } from "../../../shared/authorization/index.ts";
 import { parseFilters, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
 import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
@@ -18,7 +19,7 @@ export async function listApplications(
   context: RequestContext,
   query: ListApplicationsQuery,
 ): Promise<ListPage<Application>> {
-  const permitted = await canManageApplications(context);
+  if (!(await canManageApplications(context))) throw permissionMissingError();
   const statuses = parseFilters(query)["status"] ?? [];
   const search = query["filter[search]"];
   return withTenantTransaction(context, {
@@ -30,13 +31,11 @@ export async function listApplications(
         defaultSort: [{ field: "registeredAt", direction: "ascending" }],
         timestampFields: ["registeredAt", "lastUsedAt"],
         readRows: async (request) =>
-          permitted
-            ? listApplicationRows(transaction, {
-                statuses,
-                ...(search === undefined ? {} : { search }),
-                ...request,
-              })
-            : [],
+          listApplicationRows(transaction, {
+            statuses,
+            ...(search === undefined ? {} : { search }),
+            ...request,
+          }),
         valueOf: applicationSortValueOf,
       }),
   });

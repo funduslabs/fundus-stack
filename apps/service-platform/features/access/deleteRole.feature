@@ -24,7 +24,7 @@ Feature: Delete a role
     And the webhook receiver receives a delivery of "platform.role.deleted"
     And the delivery value "/data/roleId" is "{Auditors.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response status is 403
     When "alice" sends GET "/api/platform/v1/organization/roles/{Auditors.id}" to tenant "acme"
     Then the response status is 404
 
@@ -56,10 +56,10 @@ Feature: Delete a role
     Then the response status is 428
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request header "If-Match" is "{etag}"
     When "bob" sends DELETE "/api/platform/v1/organization/roles/{Auditors.id}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a session no role is deleted

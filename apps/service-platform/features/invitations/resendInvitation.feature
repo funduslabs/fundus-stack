@@ -39,10 +39,10 @@ Feature: Resend an invitation with a new expiry
     And the response is the error "conflict"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     When "bob" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a session nothing is resent

@@ -22,7 +22,7 @@ Feature: Take permissions from a user
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
 
   Scenario: A permission held through a role stays
     Given "alice" created the role "TeamAdmins" with the permissions "platform.manage_teams" in "acme"
@@ -52,9 +52,9 @@ Feature: Take permissions from a user
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a session nothing is taken

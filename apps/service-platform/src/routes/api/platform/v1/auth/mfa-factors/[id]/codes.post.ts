@@ -1,16 +1,13 @@
 import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../../../http/middlewares/index.ts";
-import { readRequestContext } from "../../../../../../../../../http/readRequestContext.ts";
+import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
 import {
   regenerateUserMfaRecoveryCodesHandler,
   regenerateUserMfaRecoveryCodesPathSchema,
   regenerateUserMfaRecoveryCodesResponse201Schema,
-} from "../../../../../../../../../modules/identity/index.ts";
-import { emptyQuerySchema } from "../../../../../../../../../shared/schemas/emptyQuerySchema.ts";
+} from "../../../../../../../modules/identity/index.ts";
+import { emptyQuerySchema } from "../../../../../../../shared/schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -20,10 +17,7 @@ defineRouteMeta({
     description:
       "Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
-    parameters: [
-      { $ref: "#/components/parameters/Id" },
-      { name: "mfaId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
-    ],
+    parameters: [{ $ref: "#/components/parameters/Id" }],
     responses: {
       "201": {
         description: "Created",
@@ -49,12 +43,12 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }],
-    "x-fundus-permission": "self (session only)",
+    "x-fundus-permission": "self",
     "x-fundus-events": ["platform.recovery_codes.generated"],
   },
 });
 
-/** `POST /organization/users/{id}/mfa/{mfaId}/codes`: Generate new recovery codes for an authenticator app. */
+/** `POST /auth/mfa-factors/{id}/codes`: Generate new recovery codes for an authenticator app. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

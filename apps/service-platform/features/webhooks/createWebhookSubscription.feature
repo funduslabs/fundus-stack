@@ -101,15 +101,15 @@ Feature: Subscribe an endpoint to events
     And the error source pointer is "/data/attributes/eventTypes"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request body is:
       """
       { "data": { "type": "webhook-subscriptions", "attributes": { "url": "{webhookReceiver}", "eventTypes": ["*"] } } }
       """
     When "bob" sends POST "/api/platform/v1/webhook/subscriptions" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: A retry while the first request still runs is a conflict

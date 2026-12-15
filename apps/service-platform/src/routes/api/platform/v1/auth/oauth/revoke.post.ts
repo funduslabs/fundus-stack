@@ -51,7 +51,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/OAuthTooManyRequests" },
     },
     security: [],
-    "x-fundus-permission": "client authentication; only the client's own tokens",
+    "x-fundus-permission": "public",
     "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
     "x-fundus-events": ["platform.token.revoked"],
   },

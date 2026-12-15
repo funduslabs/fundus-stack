@@ -36,11 +36,11 @@ Feature: List webhook subscriptions
     When "alice" sends GET "{next}" to tenant "acme"
     Then the response lists the resources "{second}" in this order
 
-  Scenario: A member without the permission sees none
+  Scenario: A member without the permission is refused
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/webhook/subscriptions" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An unknown sort field is a bad request
     When "alice" sends GET "/api/platform/v1/webhook/subscriptions?sort=url" to tenant "acme"

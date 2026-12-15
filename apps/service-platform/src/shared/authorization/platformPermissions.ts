@@ -13,7 +13,7 @@ export const platformPermissions = [
   {
     id: "platform.view_directory",
     name: "View the directory",
-    description: "See the organization's users and teams.",
+    description: "See the organization, its users and teams, its products and the permission catalogue.",
     roles: ["admin", "member"],
   },
   {

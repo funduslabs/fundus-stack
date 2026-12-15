@@ -1,7 +1,7 @@
 import { parseFilters, parseInclude, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
 import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -21,7 +21,7 @@ export async function listInvitations(
   const tenantId = requestTenantOf(context).id;
   parseInclude({ value: query.include, allowed: ["invitedBy"] });
   const filters = parseFilters(query);
-  const permitted = await hasTenantPermission(context, { permission: "platform.manage_users" });
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>
@@ -31,13 +31,11 @@ export async function listInvitations(
         defaultSort: [{ field: "createdAt", direction: "descending" }],
         timestampFields: ["createdAt", "expiresAt"],
         readRows: async (request) =>
-          permitted
-            ? listInvitationRows(transaction, {
-                statuses: filters["status"] ?? [],
-                emails: (filters["email"] ?? []).map((email) => email.toLowerCase()),
-                ...request,
-              })
-            : [],
+          listInvitationRows(transaction, {
+            statuses: filters["status"] ?? [],
+            emails: (filters["email"] ?? []).map((email) => email.toLowerCase()),
+            ...request,
+          }),
         valueOf: invitationSortValueOf,
       }),
   });

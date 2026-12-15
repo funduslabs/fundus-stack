@@ -1,16 +1,13 @@
 import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@funduslabs/server";
 import { defineHandler, defineRouteMeta } from "nitro";
-import {
-  operationMiddleware,
-  operationResponses,
-} from "../../../../../../../../../http/middlewares/index.ts";
-import { readRequestContext } from "../../../../../../../../../http/readRequestContext.ts";
+import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";
 import {
   getUserMfaRecoveryCodesHandler,
   getUserMfaRecoveryCodesPathSchema,
   getUserMfaRecoveryCodesQuerySchema,
   recoveryCodeSetsDocumentSchema,
-} from "../../../../../../../../../modules/identity/index.ts";
+} from "../../../../../../../modules/identity/index.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -20,7 +17,6 @@ defineRouteMeta({
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
-      { name: "mfaId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
       { name: "fields[recovery-code-sets]", in: "query", schema: { type: "string" } },
     ],
     responses: {
@@ -36,11 +32,11 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }],
-    "x-fundus-permission": "self (session only)",
+    "x-fundus-permission": "self",
   },
 });
 
-/** `GET /organization/users/{id}/mfa/{mfaId}/codes`: Count the unused recovery codes of an authenticator app. */
+/** `GET /auth/mfa-factors/{id}/codes`: Count the unused recovery codes of an authenticator app. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

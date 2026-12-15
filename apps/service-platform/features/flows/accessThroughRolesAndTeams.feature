@@ -17,7 +17,7 @@ Feature: Access follows roles, permissions and teams
 
   Scenario: A role given through a team lets its members manage teams until they leave it
     Given "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    And the response status is 404
+    And the response status is 403
     And "alice" added "bob" to the team "platform" in "acme"
     And "alice" gave the role "TeamAdmins" to the team "platform" in "acme"
     And the request body is:
@@ -36,13 +36,13 @@ Feature: Access follows roles, permissions and teams
       { "data": { "type": "teams", "attributes": { "name": "Bob's second team" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
 
   Scenario: A role given with subteams reaches the members of a subteam
     Given "alice" added "bob" to the team "backend" in "acme"
     And "alice" gave the role "TeamAdmins" to the team "platform" in "acme"
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     Given "alice" gave the role "TeamAdmins" to the team "platform" with its subteams in "acme"
     And the request body is:
       """
@@ -65,7 +65,7 @@ Feature: Access follows roles, permissions and teams
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     Given the request body is:
       """
       { "data": { "type": "invitations", "attributes": { "email": "erin.{scenario}@mail.test" } } }
@@ -103,7 +103,7 @@ Feature: Access follows roles, permissions and teams
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
 
   Scenario: Effective permissions show every way a permission is held
     Given "alice" added "bob" to the team "backend" in "acme"

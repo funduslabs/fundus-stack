@@ -1,6 +1,6 @@
 import { createWebhookSecret } from "@funduslabs/events-server";
 import { encryptSecret } from "@funduslabs/secrets";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -25,7 +25,7 @@ export async function rotateWebhookSecret(
   input: SubscriptionIdInput,
 ): Promise<RotatedWebhookSecret> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const secret = createWebhookSecret();
   const keyRing = await context.dataKeys.keyRingOf(tenantId);
   const subscription = await withTenantTransaction(context, {

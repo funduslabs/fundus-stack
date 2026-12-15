@@ -21,9 +21,9 @@ Feature: List the roles of a user
     Then the response status is 200
     And the response lists 0 resources
 
-  Scenario: A member without platform.view_access gets not found
+  Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: An unknown user is not found

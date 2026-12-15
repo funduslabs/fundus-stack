@@ -1,5 +1,5 @@
 import { assertDocumentId, assertIfMatch, computeEtag } from "@funduslabs/server";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -27,7 +27,7 @@ export async function updateApplication(
   input: UpdateApplicationInput,
 ): Promise<Application> {
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
-  if (!(await canManageApplications(context))) throw notFoundError("The application");
+  if (!(await canManageApplications(context))) throw permissionMissingError();
   const update = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: async (transaction): Promise<ApplicationUpdate> => {

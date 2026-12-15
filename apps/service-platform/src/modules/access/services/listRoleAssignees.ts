@@ -1,5 +1,5 @@
 import type { ListPage } from "@funduslabs/server";
-import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -18,9 +18,7 @@ export async function listRoleAssignees(
   input: ListAssigneesInput,
 ): Promise<ListPage<Assignment>> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
-    throw notFoundError("The role");
-  }
+  await assertTenantPermission(context, { permission: "platform.view_access" });
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

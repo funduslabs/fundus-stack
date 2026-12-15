@@ -1,8 +1,8 @@
 import type { ListPage } from "@funduslabs/server";
 import {
-  hasTenantPermission,
   notFoundError,
   findCatalogPermission,
+  assertTenantPermission,
 } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -20,9 +20,8 @@ export async function listPermissionAssignees(
   input: ListAssigneesInput,
 ): Promise<ListPage<Assignment>> {
   const tenantId = requestTenantOf(context).id;
-  const visible = await hasTenantPermission(context, { permission: "platform.view_access" });
-  if (!visible || findCatalogPermission(context, input.targetId) === undefined)
-    throw notFoundError("The permission");
+  await assertTenantPermission(context, { permission: "platform.view_access" });
+  if (findCatalogPermission(context, input.targetId) === undefined) throw notFoundError("The permission");
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

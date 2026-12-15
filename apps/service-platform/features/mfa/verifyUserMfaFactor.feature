@@ -9,7 +9,7 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
       """
-    And "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa" to tenant "acme"
+    And "bob" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/id" as "factor"
     And I remember the response value "/meta/secret" as "secret"
 
@@ -20,7 +20,7 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
       """
-    When "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
     And the response has the value "/meta/recoveryCodes/9"
@@ -37,12 +37,12 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
       """
-    And "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    And "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     And the request body is:
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
       """
-    When "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 409
     And the response is the error "conflict"
 
@@ -52,7 +52,7 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "{code}" } } }
       """
-    When "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 422
     And the response is the error "validation_failed"
     And the error source pointer is "/data/attributes/code"
@@ -63,7 +63,7 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
       """
-    When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 
@@ -72,7 +72,7 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
       """
-    When I send POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When I send POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 401
 
   Scenario: Too many requests are limited
@@ -81,5 +81,5 @@ Feature: Activate an authenticator app with its first code
       """
       { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
       """
-    When "bob" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa/{factor}/verify" to tenant "acme"
+    When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 429

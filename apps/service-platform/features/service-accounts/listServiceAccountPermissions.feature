@@ -14,9 +14,9 @@ Feature: List the permissions of a service account
     And the response value "/data/0/id" is "platform.view_directory"
     And the response matches the documented schema
 
-  Scenario: A member without platform.view_access gets not found
+  Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a credential nothing is listed

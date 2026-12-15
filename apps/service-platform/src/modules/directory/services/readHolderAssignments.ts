@@ -1,4 +1,4 @@
-import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -18,9 +18,7 @@ export async function readHolderAssignments(
   const tenantId = requestTenantOf(context).id;
   const { holder } = input;
   const description = holderDescription(holder);
-  if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
-    throw notFoundError(description);
-  }
+  await assertTenantPermission(context, { permission: "platform.view_access" });
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

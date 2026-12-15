@@ -23,7 +23,7 @@ Feature: Take roles from a team
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{platform.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response status is 403
 
   Scenario: A team of owners keeps the organization owned
     Given "alice" added "alice" to the team "platform" in "acme"

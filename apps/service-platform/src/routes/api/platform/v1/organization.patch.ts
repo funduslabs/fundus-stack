@@ -39,7 +39,7 @@ defineRouteMeta({
         },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
-      "404": { $ref: "#/components/responses/NotFound" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },

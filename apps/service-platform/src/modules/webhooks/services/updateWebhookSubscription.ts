@@ -1,5 +1,5 @@
 import { assertDocumentId, assertIfMatch, computeEtag } from "@funduslabs/server";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -31,7 +31,7 @@ export async function updateWebhookSubscription(
   const tenantId = requestTenantOf(context).id;
   const { attributes } = input.document.data;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.subscriptionId });
-  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook subscription");
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   assertWebhookTarget(context, attributes);
   await assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });
   const change = await withTenantTransaction(context, {

@@ -1,4 +1,4 @@
-import { hasTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -13,9 +13,7 @@ import { loadRoles } from "./loadRoles.ts";
  */
 export async function readRole(context: RequestContext, input: RoleIdInput): Promise<Role> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await hasTenantPermission(context, { permission: "platform.view_access" }))) {
-    throw notFoundError("The role");
-  }
+  await assertTenantPermission(context, { permission: "platform.view_access" });
   const [role] = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) =>

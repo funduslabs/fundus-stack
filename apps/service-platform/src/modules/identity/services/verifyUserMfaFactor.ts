@@ -5,7 +5,6 @@ import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
 import type { VerifyUserMfaFactorInput } from "../interfaces/VerifyUserMfaFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
-import { assertOwnUser } from "./assertOwnUser.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { withRealmTransaction } from "./withRealmTransaction.ts";
@@ -20,7 +19,6 @@ export async function verifyUserMfaFactor(
   context: RequestContext,
   input: VerifyUserMfaFactorInput,
 ): Promise<ActivatedMfaFactor> {
-  assertOwnUser(context, input);
   const realm = userRealmOf(context);
   const keyRing = await mfaKeyRingOf(context, realm);
   return withRealmTransaction(context, {

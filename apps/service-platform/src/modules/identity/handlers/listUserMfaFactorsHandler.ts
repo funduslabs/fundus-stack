@@ -6,6 +6,7 @@ import {
 } from "@funduslabs/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { listUserMfaFactors } from "../services/listUserMfaFactors.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
 
@@ -16,6 +17,7 @@ export async function listUserMfaFactorsHandler(
   context: RequestContext,
   input: ListUserMfaFactorsRequest,
 ): Promise<OperationResult> {
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const page = await listUserMfaFactors(context, { userId: input.path.id, query: input.query });
   const fieldsets = parseFieldsets(input.query);
   return {

@@ -1,3 +1,4 @@
+import { permissionMissingError } from "../../../shared/authorization/index.ts";
 import { parseFilters, parseInclude, readListPage } from "@funduslabs/server";
 import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
@@ -23,7 +24,7 @@ export async function listWebhookDeliveries(
 ): Promise<DeliveryPage> {
   const tenantId = requestTenantOf(context).id;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });
-  const permitted = await canManageWebhooks(context);
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const filters = parseFilters(query);
   return withTenantTransaction(context, {
     tenantId,
@@ -34,15 +35,13 @@ export async function listWebhookDeliveries(
         defaultSort: [{ field: "createdAt", direction: "descending" }],
         timestampFields: ["createdAt"],
         readRows: async (request) =>
-          permitted
-            ? listWebhookDeliveryRows(transaction, {
-                subscriptionIds: filters["subscription"] ?? [],
-                statuses: filters["status"] ?? [],
-                eventTypes: filters["eventType"] ?? [],
-                createdAfter: deliveryRetentionStartOf(context),
-                ...request,
-              })
-            : [],
+          listWebhookDeliveryRows(transaction, {
+            subscriptionIds: filters["subscription"] ?? [],
+            statuses: filters["status"] ?? [],
+            eventTypes: filters["eventType"] ?? [],
+            createdAfter: deliveryRetentionStartOf(context),
+            ...request,
+          }),
         valueOf: deliverySortValueOf,
       });
       const included = include.includes("subscription")

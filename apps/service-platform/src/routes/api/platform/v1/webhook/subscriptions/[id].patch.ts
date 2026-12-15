@@ -45,6 +45,7 @@ defineRouteMeta({
         headers: { ETag: { $ref: "#/components/headers/ETag" } },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },

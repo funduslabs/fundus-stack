@@ -14,11 +14,11 @@ Feature: Get an application
     And the response value "/data/attributes/lastUsedAt" is "null"
     And the response matches the documented schema
 
-  Scenario: A member does not find it
+  Scenario: A member is refused
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/applications/{Claude.clientId}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An unknown application
     When "alice" sends GET "/api/platform/v1/organization/applications/01900000-0011-7756-8e6b-6e6f776e0000" to tenant "acme"

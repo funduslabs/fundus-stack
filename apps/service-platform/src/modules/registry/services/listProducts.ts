@@ -1,7 +1,7 @@
 import { pageRowsInMemory, readListPage } from "@funduslabs/server";
 import type { ListPage } from "@funduslabs/server";
 import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductView } from "../interfaces/ProductView.ts";
 import { productSortValueOf } from "../mappers/productSortValueOf.ts";
@@ -21,8 +21,8 @@ export async function listProducts(
   context: RequestContext,
   query: ListProductsQuery,
 ): Promise<ListPage<ProductView>> {
-  const member = await hasTenantPermission(context, { permission: "member" });
-  const views = member ? await usableProductsOf(context, await productViewsOf(context)) : [];
+  await assertTenantPermission(context, { permission: "platform.view_directory" });
+  const views = await usableProductsOf(context, await productViewsOf(context));
   const kept = await Promise.all(
     views.map(
       async (view) =>

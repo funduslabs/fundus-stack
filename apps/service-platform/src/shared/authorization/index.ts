@@ -25,6 +25,7 @@ export type { TenantPermissionInput } from "./interfaces/TenantPermissionInput.t
 export type { TenantPermissionsInput } from "./interfaces/TenantPermissionsInput.ts";
 export { lookupPermittedIds } from "./lookupPermittedIds.ts";
 export { notFoundError } from "./notFoundError.ts";
+export { permissionMissingError } from "./permissionMissingError.ts";
 export { permissionNotHeldError } from "./permissionNotHeldError.ts";
 export { platformPermissions } from "./platformPermissions.ts";
 export { productOf } from "./productOf.ts";

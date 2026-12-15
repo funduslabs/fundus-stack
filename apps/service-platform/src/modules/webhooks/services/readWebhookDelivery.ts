@@ -1,5 +1,5 @@
 import { parseInclude } from "@funduslabs/server";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -22,7 +22,7 @@ export async function readWebhookDelivery(
 ): Promise<DeliveryResult> {
   const tenantId = requestTenantOf(context).id;
   const include = parseInclude({ value: input.include, allowed: deliveryIncludes });
-  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook delivery");
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const result = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {

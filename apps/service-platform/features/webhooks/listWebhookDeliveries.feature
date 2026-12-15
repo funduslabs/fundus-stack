@@ -45,11 +45,11 @@ Feature: List webhook deliveries
     When "alice" sends GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"
     Then the response status is 404
 
-  Scenario: A member without the permission sees none
+  Scenario: A member without the permission is refused
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/webhook/deliveries" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An unknown include is a bad request
     When "alice" sends GET "/api/platform/v1/webhook/deliveries?include=event" to tenant "acme"

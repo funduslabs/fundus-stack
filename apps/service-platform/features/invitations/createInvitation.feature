@@ -90,10 +90,10 @@ Feature: Invite someone by email
     Then the response status is 400
     And the response is the error "invalid_request"
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     When "bob" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a session nobody is invited

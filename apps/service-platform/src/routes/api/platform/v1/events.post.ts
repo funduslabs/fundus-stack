@@ -44,7 +44,7 @@ defineRouteMeta({
     },
     security: [{ productJwt: [] }],
     "x-fundus-events": [],
-    "x-fundus-permission": "product principal; own event types, tenant of the token",
+    "x-fundus-permission": "platform.manage_webhooks",
   },
 });
 

@@ -48,10 +48,10 @@ Feature: List roles
     And the response has no value "/data/0/attributes/builtIn"
     And the response matches the documented schema
 
-  Scenario: A member without platform.view_access gets an empty list
+  Scenario: A member without platform.view_access is refused
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An undeclared sort field is rejected
     When "alice" sends GET "/api/platform/v1/organization/roles?sort=description" to tenant "acme"

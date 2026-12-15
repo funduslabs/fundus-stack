@@ -1,6 +1,6 @@
 import { assertDocumentId, assertIfMatch, computeEtag } from "@funduslabs/server";
 import { FundusError } from "@funduslabs/core";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -26,12 +26,12 @@ export async function revokeInvitation(
 ): Promise<Invitation> {
   const tenantId = requestTenantOf(context).id;
   assertDocumentId({ documentId: input.document.data.id, resourceId: input.invitationId });
-  const permitted = await hasTenantPermission(context, { permission: "platform.manage_users" });
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const revocation = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<InvitationRevocation> => {
       const invitation = await lockInvitation(transaction, { invitationId: input.invitationId });
-      if (invitation === undefined || !permitted) return { kind: "not_found" };
+      if (invitation === undefined) return { kind: "not_found" };
       assertIfMatch({
         ifMatch: input.ifMatch,
         currentEtag: computeEtag(toInvitationResource(context, invitation)),

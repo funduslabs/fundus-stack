@@ -31,13 +31,13 @@ Feature: Take permissions from a service account
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
       { "data": [ { "type": "permissions", "id": "platform.view_directory" } ] }
       """
     When "bob" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a credential nothing is taken

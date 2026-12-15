@@ -16,10 +16,10 @@ Feature: Get a role
     And the response has the header "ETag"
     And the response matches the documented schema
 
-  Scenario: A member without platform.view_access gets not found
+  Scenario: A member without platform.view_access gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: An unknown role is not found

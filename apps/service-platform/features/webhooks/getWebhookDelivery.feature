@@ -32,11 +32,11 @@ Feature: Get a webhook delivery
     And the response is the error "not_found"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: Without a session nobody reads it
     When I send GET "/api/platform/v1/webhook/deliveries/{delivery}" to tenant "acme"

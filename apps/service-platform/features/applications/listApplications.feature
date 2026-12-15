@@ -32,11 +32,11 @@ Feature: List the applications registered in the organization
     Then the response lists the resources "{Cursor.clientId},{Claude.clientId}" in this order
     And the response has the value "/data/0/attributes/lastUsedAt"
 
-  Scenario: A member sees none
+  Scenario: A member is refused
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/applications" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: An unknown sort field is a bad request
     When "alice" sends GET "/api/platform/v1/organization/applications?sort=secret" to tenant "acme"

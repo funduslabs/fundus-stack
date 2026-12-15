@@ -140,14 +140,14 @@ Feature: Update a role
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
       { "data": { "type": "roles", "id": "{Leads.id}", "attributes": { "name": "Mine" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a session no role is changed

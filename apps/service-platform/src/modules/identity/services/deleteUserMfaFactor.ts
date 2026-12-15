@@ -8,7 +8,6 @@ import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
-import { assertOwnUser } from "./assertOwnUser.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
 import { userRealmOf } from "./userRealmOf.ts";
@@ -21,7 +20,6 @@ import { withRealmTransaction } from "./withRealmTransaction.ts";
  * required for the user (`409` `mfa_required`). Someone else's app is `404`.
  */
 export async function deleteUserMfaFactor(context: RequestContext, input: UserFactorInput): Promise<void> {
-  assertOwnUser(context, input);
   const tenant = requestTenantOf(context);
   await withRealmTransaction(context, {
     realm: userRealmOf(context),

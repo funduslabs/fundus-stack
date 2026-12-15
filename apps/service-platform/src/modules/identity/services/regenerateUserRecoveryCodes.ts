@@ -5,7 +5,6 @@ import type { RegeneratedRecoveryCodes } from "../interfaces/RegeneratedRecovery
 import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
-import { assertOwnUser } from "./assertOwnUser.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
 import { userRealmOf } from "./userRealmOf.ts";
@@ -21,7 +20,6 @@ export async function regenerateUserRecoveryCodes(
   context: RequestContext,
   input: UserFactorInput,
 ): Promise<RegeneratedRecoveryCodes> {
-  assertOwnUser(context, input);
   const realm = userRealmOf(context);
   return withRealmTransaction(context, {
     realm,

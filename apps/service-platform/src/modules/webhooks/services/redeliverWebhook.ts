@@ -1,5 +1,5 @@
 import { createUuidV7, FundusError } from "@funduslabs/core";
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -24,7 +24,7 @@ export async function redeliverWebhook(
   input: DeliveryIdInput,
 ): Promise<WebhookDelivery> {
   const tenantId = requestTenantOf(context).id;
-  if (!(await canManageWebhooks(context))) throw notFoundError("The webhook delivery");
+  if (!(await canManageWebhooks(context))) throw permissionMissingError();
   const redelivery = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<Redelivery> => {

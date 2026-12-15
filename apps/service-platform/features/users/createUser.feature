@@ -108,15 +108,15 @@ Feature: Create a user
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
-  Scenario: A member without manage_users cannot create users
+  Scenario: A member without manage_users is refused
     Given the organization "acme" has the member "bob"
     And the request body is:
       """
       { "data": { "type": "users", "attributes": { "email": "ivy.{scenario}@mail.test", "displayName": "Ivy" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/users" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: A user without a name is a bad request

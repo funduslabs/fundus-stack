@@ -59,7 +59,7 @@ Feature: Block or unblock an application
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 200
 
-  Scenario: A member does not find it
+  Scenario: A member is refused
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "*"
     And the request body is:
@@ -67,7 +67,7 @@ Feature: Block or unblock an application
       { "data": { "type": "applications", "id": "{mcp.clientId}", "attributes": { "status": "blocked" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
 
   Scenario: A stale ETag
     Given the request header "If-Match" is "\"stale\""

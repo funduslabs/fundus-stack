@@ -1,16 +1,17 @@
 import type { OperationResult } from "@funduslabs/server";
 import { deleteUserMfaFactor } from "../services/deleteUserMfaFactor.ts";
+import { ownUserIdOf } from "../services/ownUserIdOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { DeleteUserMfaFactorRequest } from "../interfaces/DeleteUserMfaFactorRequest.ts";
 
 /**
- * `DELETE /organization/users/{id}/mfa/{mfaId}`: removes one of the
+ * `DELETE /auth/mfa-factors/{id}`: removes one of the
  * caller's authenticator apps.
  */
 export async function deleteUserMfaFactorHandler(
   context: RequestContext,
   input: DeleteUserMfaFactorRequest,
 ): Promise<OperationResult> {
-  await deleteUserMfaFactor(context, { userId: input.path.id, factorId: input.path.mfaId });
+  await deleteUserMfaFactor(context, { userId: ownUserIdOf(context), factorId: input.path.id });
   return { status: 204 };
 }

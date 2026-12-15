@@ -2,8 +2,8 @@ import { pageRowsInMemory, parseFilters, readListPage } from "@funduslabs/server
 import type { ListPage } from "@funduslabs/server";
 import {
   catalogPermissions,
-  hasTenantPermission,
   type PermissionDefinition,
+  assertTenantPermission,
 } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
@@ -20,12 +20,11 @@ export async function listPermissions(
   query: ListPermissionsInput,
 ): Promise<ListPage<PermissionDefinition>> {
   const filters = parseFilters(query);
-  const visible = await hasTenantPermission(context, { permission: "member" });
+  await assertTenantPermission(context, { permission: "platform.view_directory" });
   const namespaces = filters["namespace"];
   const products = filters["product"];
   const catalogue = catalogPermissions(context).filter(
     (permission) =>
-      visible &&
       (namespaces === undefined || namespaces.includes(permission.namespace)) &&
       (products === undefined || (permission.product !== undefined && products.includes(permission.product))),
   );

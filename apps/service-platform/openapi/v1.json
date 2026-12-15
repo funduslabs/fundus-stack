@@ -524,6 +524,444 @@
         "x-fundus-permission": "self"
       }
     },
+    "/api/platform/v1/auth/mfa-factors": {
+      "get": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[mfa-factors]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaFactorsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listMfaFactors",
+        "summary": "List your authenticator apps",
+        "description": "Your own authenticator apps.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      },
+      "post": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MfaFactorsDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "$ref": "#/components/schemas/SecretMeta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ReauthenticationRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createUserMfaFactor",
+        "summary": "Add an authenticator app for yourself",
+        "description": "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaFactorsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.mfa_factor.created"]
+      }
+    },
+    "/api/platform/v1/auth/mfa-factors/{id}": {
+      "delete": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ReauthenticationRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteUserMfaFactor",
+        "summary": "Remove an authenticator app",
+        "description": "Also deletes the recovery codes of this app. Refused (409) for the last active factor while MFA is required: always for break-glass accounts, and when the organization requires MFA. Removing an active app needs a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot remove the second factor; a `pending` app is removed without it. To remove another user's factor, an admin uses `reset`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.mfa_factor.deleted"]
+      }
+    },
+    "/api/platform/v1/auth/mfa-factors/{id}/codes": {
+      "get": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[recovery-code-sets]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getUserMfaRecoveryCodes",
+        "summary": "Count the unused recovery codes of an authenticator app",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      },
+      "post": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "$ref": "#/components/schemas/RecoveryCodesMeta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ReauthenticationRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "regenerateUserMfaRecoveryCodes",
+        "summary": "Generate new recovery codes for an authenticator app",
+        "description": "Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.recovery_codes.generated"]
+      }
+    },
+    "/api/platform/v1/auth/mfa-factors/{id}/verify": {
+      "post": {
+        "tags": ["mfa"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MfaFactorsDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "$ref": "#/components/schemas/RecoveryCodesMeta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "verifyUserMfaFactor",
+        "summary": "Activate an authenticator app with its first code",
+        "description": "Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "attributes"],
+                    "properties": {
+                      "type": {
+                        "const": "mfa-codes"
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "pattern": "^[0-9]{6}$"
+                          }
+                        },
+                        "required": ["code"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"]
+      }
+    },
     "/api/platform/v1/auth/oauth/authorize": {
       "get": {
         "tags": ["oauth"],
@@ -672,7 +1110,7 @@
           }
         ],
         "security": [],
-        "x-fundus-permission": "member; with resource also `<slug>.use` and the product being enabled",
+        "x-fundus-permission": "self",
         "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/"
       }
     },
@@ -863,7 +1301,7 @@
           }
         },
         "security": [],
-        "x-fundus-permission": "client authentication; only the client's own tokens",
+        "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.rfc-editor.org/rfc/rfc7009",
         "x-fundus-events": ["platform.token.revoked"]
       }
@@ -1012,7 +1450,7 @@
           }
         },
         "security": [],
-        "x-fundus-permission": "client authentication; for product credentials, the product principal",
+        "x-fundus-permission": "public",
         "x-fundus-protocol": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
         "x-fundus-events": ["platform.token.revoked"]
       }
@@ -1285,7 +1723,7 @@
             "sessionCookie": []
           }
         ],
-        "x-fundus-permission": "self (session only)",
+        "x-fundus-permission": "self",
         "x-fundus-events": [
           "platform.session.reauthenticated",
           "platform.session.reauthentication_failed",
@@ -1908,7 +2346,7 @@
           }
         ],
         "x-fundus-events": [],
-        "x-fundus-permission": "self; another subject needs platform.view_access or a product principal"
+        "x-fundus-permission": "self"
       }
     },
     "/api/platform/v1/authz/relationship-updates": {
@@ -1986,7 +2424,7 @@
           }
         ],
         "x-fundus-events": [],
-        "x-fundus-permission": "product principal; own namespace and tenant only"
+        "x-fundus-permission": "platform.manage_access"
       }
     },
     "/api/platform/v1/authz/relationships": {
@@ -2048,7 +2486,7 @@
           }
         ],
         "x-fundus-events": [],
-        "x-fundus-permission": "product principal; own namespace and tenant only"
+        "x-fundus-permission": "platform.manage_access"
       },
       "get": {
         "tags": ["authz"],
@@ -2133,7 +2571,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "product principal, own namespace; or platform.view_access"
+        "x-fundus-permission": "platform.view_access"
       }
     },
     "/api/platform/v1/authz/resources": {
@@ -2235,7 +2673,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "self; another subject needs platform.view_access or a product principal"
+        "x-fundus-permission": "self"
       }
     },
     "/api/platform/v1/events": {
@@ -2296,7 +2734,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "audience match",
+        "x-fundus-permission": "self",
         "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
       },
       "post": {
@@ -2378,7 +2816,7 @@
           }
         ],
         "x-fundus-events": [],
-        "x-fundus-permission": "product principal; own event types, tenant of the token"
+        "x-fundus-permission": "platform.manage_webhooks"
       }
     },
     "/api/platform/v1/organization": {
@@ -2412,6 +2850,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -2442,7 +2883,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "member"
+        "x-fundus-permission": "platform.view_directory"
       },
       "patch": {
         "tags": ["organization"],
@@ -2470,8 +2911,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
@@ -2586,6 +3027,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -2650,6 +3094,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -2710,6 +3157,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -2835,6 +3285,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -2896,9 +3349,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
@@ -2943,7 +3393,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
+        "x-fundus-permission": "platform.manage_users",
         "x-fundus-events": ["platform.user.invited"]
       }
     },
@@ -2988,6 +3438,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3049,6 +3502,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3136,6 +3592,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3236,6 +3695,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -3264,7 +3726,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "member"
+        "x-fundus-permission": "platform.view_directory"
       }
     },
     "/api/platform/v1/organization/permissions/{id}": {
@@ -3309,6 +3771,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -3339,7 +3804,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "member"
+        "x-fundus-permission": "platform.view_directory"
       }
     },
     "/api/platform/v1/organization/permissions/{id}/relationships/assignees": {
@@ -3374,6 +3839,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3471,6 +3939,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -3499,7 +3970,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "member"
+        "x-fundus-permission": "platform.view_directory"
       }
     },
     "/api/platform/v1/organization/products/{id}": {
@@ -3542,6 +4013,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -3572,7 +4046,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "member"
+        "x-fundus-permission": "platform.view_directory"
       }
     },
     "/api/platform/v1/organization/roles": {
@@ -3653,6 +4127,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -3713,9 +4190,6 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -3870,6 +4344,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -4018,6 +4495,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -4190,8 +4670,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -4546,6 +5026,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -4729,6 +5212,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -5215,6 +5701,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -5753,6 +6242,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -5939,6 +6431,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -6212,9 +6707,6 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
@@ -6259,7 +6751,7 @@
             "productJwt": []
           }
         ],
-        "x-fundus-permission": "platform.manage_users; with roles also platform.manage_access, with teams also platform.manage_teams",
+        "x-fundus-permission": "platform.manage_users",
         "x-fundus-events": ["platform.user.created", "platform.role.assigned", "platform.team.member_added"]
       }
     },
@@ -6763,168 +7255,16 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "operationId": "listUserMfaFactors",
         "summary": "List a user's authenticator apps",
-        "description": "Your own authenticator apps, or another user's so an admin can find the factor to reset. Pass your own id (`GET /auth/me`) for yours.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
-          }
-        ],
-        "x-fundus-permission": "self, or platform.manage_users"
-      },
-      "post": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/MfaFactorsDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "$ref": "#/components/schemas/SecretMeta"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/ReauthenticationRequired"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "createUserMfaFactor",
-        "summary": "Add an authenticator app for yourself",
-        "description": "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaFactorsCreateDocument"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["platform.mfa_factor.created"]
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/mfa/{mfaId}": {
-      "delete": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "mfaId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/ReauthenticationRequired"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "deleteUserMfaFactor",
-        "summary": "Remove an authenticator app",
-        "description": "Also deletes the recovery codes of this app. Refused (409) for the last active factor while MFA is required: always for break-glass accounts, and when the organization requires MFA. Removing an active app needs a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot remove the second factor; a `pending` app is removed without it. To remove another user's factor, an admin uses `reset`.",
+        "description": "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -6940,153 +7280,7 @@
             "sessionCookie": []
           }
         ],
-        "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["platform.mfa_factor.deleted"]
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/codes": {
-      "get": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "mfaId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "fields[recovery-code-sets]",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "getUserMfaRecoveryCodes",
-        "summary": "Count the unused recovery codes of an authenticator app",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-permission": "self (session only)"
-      },
-      "post": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "mfaId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/RecoveryCodeSetsDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "$ref": "#/components/schemas/RecoveryCodesMeta"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/ReauthenticationRequired"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "regenerateUserMfaRecoveryCodes",
-        "summary": "Generate new recovery codes for an authenticator app",
-        "description": "Invalidates the old codes of this app. Needs an active app (409 otherwise) and a session confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot read out fresh recovery codes. Another user's app or an unknown one is 404.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["platform.recovery_codes.generated"]
+        "x-fundus-permission": "platform.manage_users"
       }
     },
     "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/reset": {
@@ -7142,7 +7336,7 @@
         },
         "operationId": "resetUserMfaFactor",
         "summary": "Reset one of a user's authenticator apps",
-        "description": "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session.",
+        "description": "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -7156,134 +7350,10 @@
         "security": [
           {
             "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          },
-          {
-            "productJwt": []
           }
         ],
         "x-fundus-permission": "platform.manage_users",
         "x-fundus-events": ["platform.user.mfa_reset"]
-      }
-    },
-    "/api/platform/v1/organization/users/{id}/mfa/{mfaId}/verify": {
-      "post": {
-        "tags": ["mfa"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Id"
-          },
-          {
-            "name": "mfaId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/MfaFactorsDocument"
-                    },
-                    {
-                      "type": "object",
-                      "required": ["meta"],
-                      "properties": {
-                        "meta": {
-                          "$ref": "#/components/schemas/RecoveryCodesMeta"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "ETag": {
-                "$ref": "#/components/headers/ETag"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          }
-        },
-        "operationId": "verifyUserMfaFactor",
-        "summary": "Activate an authenticator app with its first code",
-        "description": "Activating an authenticator app generates its recovery codes, returned once in `meta.recoveryCodes`. An app that is already active is 409; a code that is not the app's current one is 422.",
-        "servers": [
-          {
-            "url": "https://{tenantHost}",
-            "variables": {
-              "tenantHost": {
-                "default": "acme.example.com"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/vnd.api+json": {
-              "schema": {
-                "type": "object",
-                "required": ["data"],
-                "properties": {
-                  "data": {
-                    "type": "object",
-                    "required": ["type", "attributes"],
-                    "properties": {
-                      "type": {
-                        "const": "mfa-codes"
-                      },
-                      "attributes": {
-                        "type": "object",
-                        "properties": {
-                          "code": {
-                            "type": "string",
-                            "pattern": "^[0-9]{6}$"
-                          }
-                        },
-                        "required": ["code"]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "x-fundus-permission": "self (session only)",
-        "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"]
       }
     },
     "/api/platform/v1/organization/users/{id}/relationships/permissions": {
@@ -7368,6 +7438,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -7555,6 +7628,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -8558,6 +8634,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -8631,6 +8710,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -8693,6 +8775,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -8786,6 +8871,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -8858,8 +8946,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -8926,6 +9014,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9000,6 +9091,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -9060,6 +9154,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9157,6 +9254,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"

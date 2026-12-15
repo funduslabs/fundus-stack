@@ -5,6 +5,7 @@
 export { createUserMfaFactorHandler } from "./handlers/createUserMfaFactorHandler.ts";
 export { deleteUserMfaFactorHandler } from "./handlers/deleteUserMfaFactorHandler.ts";
 export { getUserMfaRecoveryCodesHandler } from "./handlers/getUserMfaRecoveryCodesHandler.ts";
+export { listMfaFactorsHandler } from "./handlers/listMfaFactorsHandler.ts";
 export { listUserMfaFactorsHandler } from "./handlers/listUserMfaFactorsHandler.ts";
 export { listUserSessionsHandler } from "./handlers/listUserSessionsHandler.ts";
 export { regenerateUserMfaRecoveryCodesHandler } from "./handlers/regenerateUserMfaRecoveryCodesHandler.ts";
@@ -63,7 +64,6 @@ export { createServiceAccountTokenPathSchema } from "./schemas/createServiceAcco
 export { createServiceAccountTokenResponse201Schema } from "./schemas/createServiceAccountTokenResponse201Schema.ts";
 export { createSignInHeadersSchema } from "./schemas/createSignInHeadersSchema.ts";
 export { createUserMfaFactorHeadersSchema } from "./schemas/createUserMfaFactorHeadersSchema.ts";
-export { createUserMfaFactorPathSchema } from "./schemas/createUserMfaFactorPathSchema.ts";
 export { createUserMfaFactorResponse201Schema } from "./schemas/createUserMfaFactorResponse201Schema.ts";
 export { createUserTokenHeadersSchema } from "./schemas/createUserTokenHeadersSchema.ts";
 export { createUserTokenPathSchema } from "./schemas/createUserTokenPathSchema.ts";
@@ -82,6 +82,7 @@ export { getUserMfaRecoveryCodesQuerySchema } from "./schemas/getUserMfaRecovery
 export { jwksSchema } from "./schemas/jwksSchema.ts";
 export { listServiceAccountTokensPathSchema } from "./schemas/listServiceAccountTokensPathSchema.ts";
 export { listServiceAccountTokensQuerySchema } from "./schemas/listServiceAccountTokensQuerySchema.ts";
+export { listMfaFactorsQuerySchema } from "./schemas/listMfaFactorsQuerySchema.ts";
 export { listUserMfaFactorsPathSchema } from "./schemas/listUserMfaFactorsPathSchema.ts";
 export { listUserMfaFactorsQuerySchema } from "./schemas/listUserMfaFactorsQuerySchema.ts";
 export { listUserSessionsPathSchema } from "./schemas/listUserSessionsPathSchema.ts";

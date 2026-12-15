@@ -1,4 +1,4 @@
-import { notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -15,7 +15,7 @@ export async function readApplication(
   context: RequestContext,
   input: ApplicationIdInput,
 ): Promise<Application> {
-  if (!(await canManageApplications(context))) throw notFoundError("The application");
+  if (!(await canManageApplications(context))) throw permissionMissingError();
   const application = await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,
     work: (transaction) => findApplication(transaction, input),

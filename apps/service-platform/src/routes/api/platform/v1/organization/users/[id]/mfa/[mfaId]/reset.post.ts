@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "Reset one of a user's authenticator apps",
     description:
-      "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /organization/users/{id}/mfa/{mfaId}`, which asks for a confirmed session.",
+      "Deletes the authenticator app and its recovery codes and revokes the user's sessions, for a user who lost that device. If MFA is required, the user enrols again at the next sign-in. Only owners reset an owner's app (403 `permission_not_held`). Resetting one of your own apps is 409: remove it with `DELETE /auth/mfa-factors/{id}`, which asks for a confirmed session.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -44,7 +44,7 @@ defineRouteMeta({
       "409": { $ref: "#/components/responses/Conflict" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    security: [{ sessionCookie: [] }],
     "x-fundus-permission": "platform.manage_users",
     "x-fundus-events": ["platform.user.mfa_reset"],
   },
@@ -56,7 +56,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "resetUserMfaFactor",
       servers: ["tenantHost"],
-      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
+      security: [["sessionCookie"]],
     }),
     idempotency(),
     operationResponses({

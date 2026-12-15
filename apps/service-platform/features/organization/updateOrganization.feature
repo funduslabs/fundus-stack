@@ -76,7 +76,7 @@ Feature: Update your organization
     And the error source pointer is "/data/id"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     And the request header "If-Match" is "{etag}"
     And the request body is:
@@ -84,8 +84,8 @@ Feature: Update your organization
       { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "name": "Bob's" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a session nothing changes

@@ -11,7 +11,7 @@
  * sorts paths and
  * component names, and fails when an operation lacks an `operationId` or a
  * tag, an `operationId` is used twice, or `x-fundus-protocol` is wrong or
- * missing. Run with `pnpm openapi:export`
+ * missing, or `x-fundus-permission` is not of a form of policy 08 § 8.5 (3). Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -22,6 +22,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
 import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
 
 /** Directory of the service (`apps/service-platform`). */
@@ -50,7 +51,10 @@ const SERVERS = [{ url: "https://{tenantHost}", variables: { tenantHost: { defau
 /** The parts of `/_openapi.json` the export reads and changes. */
 interface OpenApiDocument {
   /** Operations by path and method. */
-  paths: Record<string, Record<string, FormatOfOperation & { operationId?: string; tags?: string[] }>>;
+  paths: Record<
+    string,
+    Record<string, FormatOfOperation & PermissionOfOperation & { operationId?: string; tags?: string[] }>
+  >;
   /** Shared components by kind and name. */
   components?: Record<string, Record<string, unknown>>;
   /** Other top-level keys, kept as they are. */
@@ -149,7 +153,8 @@ function snapshotPaths(paths: OpenApiDocument["paths"]): OpenApiDocument["paths"
 
 /**
  * Problems that fail the export: operations without `operationId` or tag,
- * duplicate ids and a wrong or missing `x-fundus-protocol`.
+ * duplicate ids, a wrong or missing `x-fundus-protocol` and a missing or
+ * malformed `x-fundus-permission`.
  */
 function findProblems(paths: OpenApiDocument["paths"]): string[] {
   const problems: string[] = [];
@@ -164,6 +169,7 @@ function findProblems(paths: OpenApiDocument["paths"]): string[] {
       else seen.add(operationId);
       if (tags === undefined || tags.length === 0) problems.push(`${name} has no tag.`);
       problems.push(...findProtocolProblems(path, operation).map((problem) => `${name} ${problem}`));
+      problems.push(...findPermissionProblems(operation).map((problem) => `${name} ${problem}`));
     }
   }
   return problems;

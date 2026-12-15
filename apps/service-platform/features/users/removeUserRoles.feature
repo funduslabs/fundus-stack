@@ -20,7 +20,7 @@ Feature: Take roles from a user
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.unassigned" whose "/data/subjectId" is "{carol.id}"
     When "carol" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response status is 403
 
   Scenario: Roles the user does not hold are ignored
     Given the request body is:
@@ -39,7 +39,7 @@ Feature: Take roles from a user
     When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
     When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response lists 0 resources
+    Then the response status is 403
 
   Scenario: The last owner cannot be removed
     Given the request body is:
@@ -63,13 +63,13 @@ Feature: Take roles from a user
     And the response is the error "permission_not_held"
     And the response matches the documented schema
 
-  Scenario: A member without platform.manage_access gets not found
+  Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:
       """
       { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
       """
     When "bob" sends DELETE "/api/platform/v1/organization/users/{carol.id}/relationships/roles" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     And the response matches the documented schema
 
   Scenario: Without a session nothing is taken

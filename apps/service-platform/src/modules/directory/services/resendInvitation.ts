@@ -1,5 +1,5 @@
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
-import { hasTenantPermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -24,13 +24,13 @@ export async function resendInvitation(
   input: InvitationIdInput,
 ): Promise<Invitation> {
   const tenantId = requestTenantOf(context).id;
-  const permitted = await hasTenantPermission(context, { permission: "platform.manage_users" });
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const token = createOpaqueToken();
   const change = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<InvitationChange> => {
       const invitation = await lockInvitation(transaction, input);
-      if (invitation === undefined || !permitted) return { kind: "not_found" };
+      if (invitation === undefined) return { kind: "not_found" };
       if (invitation.status !== "pending" && invitation.status !== "expired") {
         return { kind: "not_pending", status: invitation.status };
       }

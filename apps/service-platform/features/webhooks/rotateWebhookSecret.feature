@@ -39,11 +39,11 @@ Feature: Rotate the signing secret of a webhook subscription
     And the response is the error "not_found"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     Given the organization "acme" has the member "bob"
     When "bob" sends POST "/api/platform/v1/webhook/subscriptions/{webhookSubscription}/rotate-secret" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
 
   Scenario: A retry while the first rotation still runs is a conflict
     Given SpiceDB stops answering

@@ -18,10 +18,10 @@ Feature: Get an invitation
     And the response has the header "ETag"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  Scenario: A member without the permission gets forbidden
     When "bob" sends GET "/api/platform/v1/organization/invitations/{invitation}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: An unknown invitation is not found
