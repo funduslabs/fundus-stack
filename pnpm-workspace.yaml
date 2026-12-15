@@ -6,6 +6,8 @@ packages:
 # One version per dependency across the whole stack.
 # Packages reference these with "catalog:".
 catalog:
+  argparse: ^2.0.1
+  "@types/argparse": ^2.0.17
   "@changesets/cli": ^3.0.3
   "@cucumber/cucumber": ^13.3.0
   "@commitlint/cli": ^21.2.4
