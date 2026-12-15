@@ -57,7 +57,7 @@ async function start() {
     platform,
   });
   if (!registered.isOk) throw new Error(registered.error.reason);
-  const pages = await Promise.all(registry.resolve(platformRoutes).map(({ load }) => load?.()));
+  const pages = await Promise.all(registry.resolve(platformRoutes).map(async ({ load }) => load?.()));
   const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet });
   const moduleRoute = createModulePagesRoute({ parentRoute: rootRoute, platform, pages });
   if (!moduleRoute.isOk) throw moduleRoute.error;
