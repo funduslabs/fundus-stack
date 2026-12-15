@@ -89,3 +89,8 @@ await db.transaction(async (tx) => {
 
 Not part of this package yet: approval channels (Teams, Slack, ServiceNow)
 and blocking runtime approvals of tool calls (they need an extension point).
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/approvals`, as its consumers do.

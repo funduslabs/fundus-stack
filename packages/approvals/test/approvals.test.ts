@@ -11,7 +11,7 @@ import {
   expireApprovalRequest,
   rejectApprovalRequest,
   withdrawApprovalRequest,
-} from "./index.ts";
+} from "@fundusstack/approvals";
 
 const TENANT = "ten_a";
 const requester: IdentifiedActor = { type: "user", id: "usr_requester" };
