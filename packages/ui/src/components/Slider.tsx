@@ -2,6 +2,7 @@ import { Slider as SliderPrimitive } from "radix-ui";
 import type { JSX } from "react";
 import { useFieldControl } from "../hooks/useFieldControl.ts";
 import type { ISliderProps } from "../interfaces/ISliderProps.ts";
+import { SLIDER_THUMB_CLASSES } from "../constants/SLIDER_THUMB_CLASSES.ts";
 import { cn } from "../services/cn.ts";
 
 /** Pick a number (one thumb) or a range (two thumbs) on a track. */
@@ -37,11 +38,7 @@ export function Slider({
           id={index === 0 ? id : undefined}
           aria-label={thumbLabels?.[index]}
           aria-labelledby={thumbLabels?.[index] ? undefined : labelId}
-          className={cn(
-            "block size-[1.125rem] rounded-full border border-border-strong bg-white shadow-raised",
-            "cursor-grab transition-[scale,box-shadow] duration-100 hover:scale-110 active:scale-95 active:cursor-grabbing focus-ring",
-            "data-disabled:cursor-default data-disabled:hover:scale-100",
-          )}
+          className={SLIDER_THUMB_CLASSES}
         />
       ))}
     </SliderPrimitive.Root>

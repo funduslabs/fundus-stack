@@ -16,8 +16,8 @@ export function useFieldControl(props: IFieldControlProps): IFieldControlProps &
     labelId: field.labelId,
     "aria-describedby": describedBy,
     "aria-labelledby": props["aria-labelledby"],
-    "aria-invalid": props["aria-invalid"] ?? (field.invalid || undefined),
-    required: props.required ?? (field.required || undefined),
-    disabled: props.disabled ?? (field.disabled || undefined),
+    "aria-invalid": props["aria-invalid"] ?? (field.isInvalid || undefined),
+    required: props.required ?? (field.isRequired || undefined),
+    disabled: props.disabled ?? (field.isDisabled || undefined),
   };
 }

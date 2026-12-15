@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
-import { useEffect, useState, type JSX } from "react";
+import type { JSX } from "react";
+import { useCopyToClipboard } from "../hooks/useCopyToClipboard.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { ICopyButtonProps } from "../interfaces/ICopyButtonProps.ts";
 import { IconButton } from "./IconButton.tsx";
@@ -16,34 +17,18 @@ export function CopyButton({
 }: ICopyButtonProps): JSX.Element {
   const t = useUiTranslation();
   const copiedText = copiedLabel ?? t("copyButton.copied");
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const [state, copy] = useCopyToClipboard(value, onCopied);
   const isCopied = state === "copied";
-
-  useEffect(() => {
-    if (state !== "copied") return;
-    const timeout = setTimeout(() => setState("idle"), 1500);
-    return () => clearTimeout(timeout);
-  }, [state]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // No clipboard (insecure context) or access denied: say so, never log the value.
-      setState("failed");
-      return;
-    }
-    setState("copied");
-    onCopied?.(value);
-  };
-
+  function handleClick(): void {
+    void copy();
+  }
   return (
     <>
       <IconButton
         label={isCopied ? copiedText : (label ?? t("copyButton.copy"))}
         icon={isCopied ? <Check className="text-success" /> : <Copy />}
         size={size}
-        onClick={() => void copy()}
+        onClick={handleClick}
         {...props}
       />
       <output className={state === "failed" ? "text-sm text-danger-fg" : "sr-only"}>

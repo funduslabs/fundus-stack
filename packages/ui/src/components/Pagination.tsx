@@ -2,6 +2,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IPageItem } from "../interfaces/IPageItem.ts";
+import type { IPaginationItemProps } from "../interfaces/IPaginationItemProps.ts";
+import type { IPaginationStepProps } from "../interfaces/IPaginationStepProps.ts";
+import type { IPaginationButtonProps } from "../interfaces/IPaginationButtonProps.ts";
 import type { IPaginationProps } from "../interfaces/IPaginationProps.ts";
 import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
@@ -21,6 +24,78 @@ function pageItems(page: number, pageCount: number, siblings: number): IPageItem
   ];
 }
 
+/** A button of `Pagination` that goes to one page. */
+function PaginationButton({
+  page,
+  label,
+  isCurrent,
+  disabled,
+  className,
+  onPageChange,
+  children,
+}: IPaginationButtonProps): JSX.Element {
+  function handleClick(): void {
+    onPageChange(page);
+  }
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-current={isCurrent ? "page" : undefined}
+      disabled={disabled}
+      onClick={handleClick}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** One entry in the list of `Pagination`: a page, or a gap. */
+function PaginationItem({ item, page, onPageChange }: IPaginationItemProps): JSX.Element {
+  const t = useUiTranslation();
+  if (typeof item !== "number") {
+    return (
+      <li aria-hidden="true" className="flex w-8 justify-center text-sm text-fg-subtle">
+        {t("pagination.gap")}
+      </li>
+    );
+  }
+  return (
+    <li>
+      <PaginationButton
+        page={item}
+        label={t("pagination.page", { page: item })}
+        isCurrent={item === page}
+        className={cn(
+          buttonVariants({ variant: item === page ? "secondary" : "ghost", size: "sm" }),
+          "min-w-8 px-2 tabular-nums",
+        )}
+        onPageChange={onPageChange}
+      >
+        {item}
+      </PaginationButton>
+    </li>
+  );
+}
+
+/** The previous or next button of `Pagination`. */
+function PaginationStep({ direction, page, pageCount, onPageChange }: IPaginationStepProps): JSX.Element {
+  const t = useUiTranslation();
+  const isNext = direction === "next";
+  return (
+    <PaginationButton
+      page={isNext ? page + 1 : page - 1}
+      label={isNext ? t("pagination.next") : t("pagination.previous")}
+      disabled={isNext ? page >= pageCount : page <= 1}
+      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-8 px-0")}
+      onPageChange={onPageChange}
+    >
+      {isNext ? <ChevronRight /> : <ChevronLeft />}
+    </PaginationButton>
+  );
+}
+
 /** Page navigation for long lists. Controlled: the product loads the data. */
 export function Pagination({
   page,
@@ -31,7 +106,6 @@ export function Pagination({
   ...props
 }: IPaginationProps): JSX.Element {
   const t = useUiTranslation();
-  const ghost = buttonVariants({ variant: "ghost", size: "sm" });
   return (
     <nav
       data-slot="pagination"
@@ -41,48 +115,18 @@ export function Pagination({
     >
       <ul className="flex items-center gap-0.5">
         <li>
-          <button
-            type="button"
-            className={cn(ghost, "w-8 px-0")}
-            aria-label={t("pagination.previous")}
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            <ChevronLeft />
-          </button>
+          <PaginationStep
+            direction="previous"
+            page={page}
+            pageCount={pageCount}
+            onPageChange={onPageChange}
+          />
         </li>
-        {pageItems(page, pageCount, siblingCount).map((item) =>
-          typeof item === "number" ? (
-            <li key={item}>
-              <button
-                type="button"
-                aria-label={t("pagination.page", { page: item })}
-                aria-current={item === page ? "page" : undefined}
-                onClick={() => onPageChange(item)}
-                className={cn(
-                  buttonVariants({ variant: item === page ? "secondary" : "ghost", size: "sm" }),
-                  "min-w-8 px-2 tabular-nums",
-                )}
-              >
-                {item}
-              </button>
-            </li>
-          ) : (
-            <li key={item} aria-hidden="true" className="flex w-8 justify-center text-sm text-fg-subtle">
-              {t("pagination.gap")}
-            </li>
-          ),
-        )}
+        {pageItems(page, pageCount, siblingCount).map((item) => (
+          <PaginationItem key={item} item={item} page={page} onPageChange={onPageChange} />
+        ))}
         <li>
-          <button
-            type="button"
-            className={cn(ghost, "w-8 px-0")}
-            aria-label={t("pagination.next")}
-            disabled={page >= pageCount}
-            onClick={() => onPageChange(page + 1)}
-          >
-            <ChevronRight />
-          </button>
+          <PaginationStep direction="next" page={page} pageCount={pageCount} onPageChange={onPageChange} />
         </li>
       </ul>
     </nav>

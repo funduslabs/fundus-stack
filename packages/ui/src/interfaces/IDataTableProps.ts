@@ -7,23 +7,23 @@ export interface IDataTableProps<TRow> {
   rows: readonly TRow[];
   getRowId: (row: TRow) => string;
   /** Human-readable name of a row, used in the selection checkbox label. Defaults to the row id. */
-  getRowLabel?: (row: TRow) => string;
+  getRowLabel?: ((row: TRow) => string) | undefined;
   /** Accessible table caption; visually hidden unless `showCaption`. */
   caption: string;
-  isCaptionShown?: boolean;
-  sort?: IDataTableSort | null;
-  onSortChange?: (sort: IDataTableSort | null) => void;
+  isCaptionShown?: boolean | undefined;
+  sort?: IDataTableSort | null | undefined;
+  onSortChange?: ((sort: IDataTableSort | null) => void) | undefined;
   /** Enables row checkboxes. Controlled via `selectedRowIds`. */
-  selectedRowIds?: ReadonlySet<string>;
-  onSelectedRowIdsChange?: (ids: Set<string>) => void;
+  selectedRowIds?: ReadonlySet<string> | undefined;
+  onSelectedRowIdsChange?: ((ids: Set<string>) => void) | undefined;
   /**
    * Opens a row: the whole row is clickable and highlights on hover. Keep a
    * link or button to the same place in a cell for keyboard users.
    */
-  onRowClick?: (row: TRow) => void;
-  isLoading?: boolean;
-  loadingRowCount?: number;
+  onRowClick?: ((row: TRow) => void) | undefined;
+  isLoading?: boolean | undefined;
+  loadingRowCount?: number | undefined;
   /** Shown instead of rows when `rows` is empty. */
-  emptyState?: ReactNode;
-  className?: string;
+  emptyState?: ReactNode | undefined;
+  className?: string | undefined;
 }

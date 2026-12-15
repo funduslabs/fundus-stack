@@ -2,6 +2,9 @@ import { Switch as SwitchPrimitive } from "radix-ui";
 import type { JSX } from "react";
 import { useFieldControl } from "../hooks/useFieldControl.ts";
 import type { ISwitchProps } from "../interfaces/ISwitchProps.ts";
+import { SWITCH_CLASSES } from "../constants/SWITCH_CLASSES.ts";
+import { SWITCH_THUMB_CLASSES } from "../constants/SWITCH_THUMB_CLASSES.ts";
+
 import { cn } from "../services/cn.ts";
 
 /** An on/off toggle for settings that apply immediately. */
@@ -25,21 +28,13 @@ export function Switch({
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
-      className={cn(
-        "group inline-flex shrink-0 items-center rounded-sm border border-border-strong bg-surface-sunken p-px shadow-pressed",
-        "transition-[background-color,border-color] duration-150 focus-ring disabled:pointer-events-none disabled:opacity-50",
-        "data-[state=checked]:border-transparent data-[state=checked]:bg-accent",
-        size === "md" ? "h-6 w-10" : "h-5 w-8",
-        className,
-      )}
+      className={cn(SWITCH_CLASSES, size === "md" ? "h-6 w-10" : "h-5 w-8", className)}
       {...control}
       {...props}
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block rounded-xs bg-white",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.1)] transition-transform duration-200 ease-spring",
-          "group-active:scale-x-110",
+          SWITCH_THUMB_CLASSES,
           size === "md"
             ? "size-5 data-[state=checked]:translate-x-4"
             : "size-4 data-[state=checked]:translate-x-3",

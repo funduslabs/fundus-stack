@@ -1,23 +1,14 @@
 import type { JSX } from "react";
 import { BADGE_DOT_COLORS } from "../constants/BADGE_DOT_COLORS.ts";
+import { BADGE_DOT_MOTION } from "../constants/BADGE_DOT_MOTION.ts";
+import type { IBadgeDotProps } from "../interfaces/IBadgeDotProps.ts";
 import type { IBadgeProps } from "../interfaces/IBadgeProps.ts";
+import type { IPixelProps } from "../interfaces/IPixelProps.ts";
 import { badgeVariants } from "../services/badgeVariants.ts";
 import { cn } from "../services/cn.ts";
 
-/**
- * How the dot of a status moves with `animated`: live or sent (`success`, `info`)
- * pings, waiting (`warning`) turns in ticks, failed (`danger`) shakes now and then.
- * The failed dot is a diamond either way; reduced motion stops the motion.
- */
-const dotMotion: Partial<Record<keyof typeof BADGE_DOT_COLORS, "ping" | "tick" | "shake">> = {
-  success: "ping",
-  info: "ping",
-  warning: "tick",
-  danger: "shake",
-};
-
 /** A square pixel, drawn in SVG so it stays crisp on a fractional position. */
-function Pixel({ className }: { className?: string }) {
+function Pixel({ className }: IPixelProps): JSX.Element {
   return (
     <svg
       data-slot="badge-dot"
@@ -30,6 +21,23 @@ function Pixel({ className }: { className?: string }) {
   );
 }
 
+/** The status dot of a `Badge`, still or moving. */
+function BadgeDot({ tone, isAnimated }: IBadgeDotProps): JSX.Element {
+  const motion = isAnimated ? BADGE_DOT_MOTION[tone] : "none";
+  return (
+    <span aria-hidden="true" className={cn("relative size-1.5 shrink-0", BADGE_DOT_COLORS[tone])}>
+      {motion === "ping" && <Pixel className="animate-led-ping" />}
+      <Pixel
+        className={cn(
+          motion === "tick" && "animate-led-tick",
+          tone === "danger" && "scale-90 rotate-45",
+          motion === "shake" && "animate-led-shake",
+        )}
+      />
+    </span>
+  );
+}
+
 /** A compact label for status, counts or categories. */
 export function Badge({
   tone,
@@ -39,24 +47,9 @@ export function Badge({
   children,
   ...props
 }: IBadgeProps): JSX.Element {
-  const motion = isAnimated ? dotMotion[tone ?? "neutral"] : undefined;
   return (
     <span data-slot="badge" className={cn(badgeVariants({ tone, hasDot }), className)} {...props}>
-      {hasDot && (
-        <span
-          aria-hidden="true"
-          className={cn("relative size-1.5 shrink-0", BADGE_DOT_COLORS[tone ?? "neutral"])}
-        >
-          {motion === "ping" && <Pixel className="animate-led-ping" />}
-          <Pixel
-            className={cn(
-              motion === "tick" && "animate-led-tick",
-              tone === "danger" && "scale-90 rotate-45",
-              motion === "shake" && "animate-led-shake",
-            )}
-          />
-        </span>
-      )}
+      {hasDot && <BadgeDot tone={tone ?? "neutral"} isAnimated={isAnimated} />}
       {children}
     </span>
   );

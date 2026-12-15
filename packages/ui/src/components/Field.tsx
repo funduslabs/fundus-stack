@@ -1,93 +1,76 @@
 import { type JSX, useId } from "react";
-import type { IFieldContextValue } from "../interfaces/IFieldContextValue.ts";
+import { useFieldContextValue } from "../hooks/useFieldContextValue.ts";
+import type { IFieldPartsProps } from "../interfaces/IFieldPartsProps.ts";
 import type { IFieldProps } from "../interfaces/IFieldProps.ts";
 import type { IFieldsetProps } from "../interfaces/IFieldsetProps.ts";
 import { FieldContext } from "../providers/FieldContext.ts";
 import { cn } from "../services/cn.ts";
+import { fieldClasses } from "../services/fieldClasses.ts";
+import { fieldElementProps } from "../services/fieldElementProps.ts";
 import { Label } from "./Label.tsx";
 
-/** Label, help text and error for one form control, wired up for screen readers. */
-export function Field({
-  label,
-  description,
-  error,
-  required = false,
-  disabled = false,
-  isLabelHidden = false,
-  orientation = "vertical",
-  controlPlacement = "start",
-  controlId,
-  className,
-  children,
-  ...props
-}: IFieldProps): JSX.Element {
-  const baseId = useId();
-  const context: IFieldContextValue = {
-    controlId: controlId ?? `${baseId}-control`,
-    labelId: `${baseId}-label`,
-    descriptionId: description ? `${baseId}-description` : undefined,
-    errorId: error ? `${baseId}-error` : undefined,
-    invalid: Boolean(error),
-    required,
-    disabled,
-  };
-
-  const labelElement = (
+/** The label of a `Field`. */
+function FieldLabel({ field, context }: IFieldPartsProps): JSX.Element {
+  return (
     <Label
       id={context.labelId}
       htmlFor={context.controlId}
-      required={required}
+      required={context.isRequired}
       className={cn(
-        isLabelHidden && "sr-only",
-        orientation === "horizontal" &&
+        field.isLabelHidden && "sr-only",
+        field.orientation === "horizontal" &&
           "cursor-pointer font-normal group-data-[disabled=true]/field:cursor-default",
       )}
     >
-      {label}
+      {field.label}
     </Label>
   );
-  const messages = (
+}
+
+/** The help text and the error of a `Field`. */
+function FieldMessages({ field, context }: IFieldPartsProps): JSX.Element {
+  return (
     <>
-      {description && (
+      {field.description && (
         <p id={context.descriptionId} className="text-sm text-fg-muted">
-          {description}
+          {field.description}
         </p>
       )}
-      {error && (
+      {field.error && (
         <p id={context.errorId} className="text-sm font-medium text-danger-fg">
-          {error}
+          {field.error}
         </p>
       )}
     </>
   );
+}
 
+/** Label, help text and error for one form control, wired up for screen readers. */
+export function Field(props: IFieldProps): JSX.Element {
+  const context = useFieldContextValue(props);
+  const parts = { field: props, context };
   return (
     <FieldContext.Provider value={context}>
       <div
         data-slot="field"
-        data-disabled={disabled || undefined}
-        data-invalid={Boolean(error) || undefined}
-        className={cn(
-          "group/field flex",
-          orientation === "vertical" ? "flex-col gap-2" : "items-start gap-3",
-          orientation === "horizontal" && controlPlacement === "end" && "flex-row-reverse justify-between",
-          className,
-        )}
-        {...props}
+        data-disabled={context.isDisabled || undefined}
+        data-invalid={context.isInvalid || undefined}
+        className={fieldClasses(props)}
+        {...fieldElementProps(props)}
       >
-        {orientation === "vertical" ? (
+        {props.orientation === "horizontal" ? (
           <>
-            {labelElement}
-            {children}
-            {messages}
+            <div className="flex min-h-5 items-center">{props.children}</div>
+            <div className="flex min-w-0 flex-col gap-0.5 pt-px">
+              <FieldLabel {...parts} />
+              <FieldMessages {...parts} />
+            </div>
           </>
         ) : (
           <>
-            <div className="flex min-h-5 items-center">{children}</div>
-            <div className="flex min-w-0 flex-col gap-0.5 pt-px">
-              {labelElement}
-              {messages}
-            </div>
+            <FieldLabel {...parts} />
+            {props.children}
+            <FieldMessages {...parts} />
           </>
         )}
       </div>
