@@ -17,7 +17,7 @@ versions of these packages. Overview: [README.md](./README.md).
 | `apps/app-platform`                  | The Module Federation host that loads the module of every product         |
 | `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document       |
 | `packages/`                          | Shared packages, each with a README that lists its exports                |
-| `tooling/`                           | Development packages: `tsconfig`, `build`, `testing`, `storybook`         |
+| `tooling/`                           | Development packages used only here: `build`, `storybook`                 |
 | `deploy/`                            | `compose/`: the platform for local development; `charts/`: its Helm chart |
 | `scripts/`                           | Scripts of the root `package.json` and the CI workflows                   |
 | `.agents/skills/`                    | Agent skills; `.claude/skills` is a symbolic link to it                   |

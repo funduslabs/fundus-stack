@@ -227,18 +227,18 @@ of the service process (`c8 report`, not a gate) and runs the API coverage
 gate and the contract coverage. It is part of `pnpm check` and CI; the first run pulls the container
 images, later runs start in a few seconds.
 
-| Path                            | Contents                                                                                      |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                      |
-| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)        |
-| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                      |
-| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers        |
-| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package       |
-| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector      |
-| `test/fixtures/sample-remote/`  | The `./routes` remote of `notes`, built with Module Federation when the run starts            |
-| `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session         |
-| `test/coverage/`                | The recorder of every response and the scripts of the API coverage gate and contract coverage |
-| `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                         |
+| Path                            | Contents                                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `features/<tag>/<op>.feature`   | One feature per operation, `<tag>` its first OpenAPI tag                                                                                    |
+| `features/flows/`               | Behaviour across operations (routing, validation, sign-in flows, two-tenant isolation)                                                      |
+| `features/system/`              | Health and version (`getLiveness`, …), start, the outbox, data isolation                                                                    |
+| `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response) |
+| `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                     |
+| `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector                                                    |
+| `test/fixtures/sample-remote/`  | The `./routes` remote of `notes`, built with Module Federation when the run starts                                                          |
+| `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                       |
+| `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                       |
+| `scripts/`                      | `resetCoverage.ts` before Cucumber; the API coverage gate and contract coverage after it                                                    |
 
 Containers (SpiceDB, Valkey, Mailpit, pinned images), the service process,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
@@ -280,12 +280,12 @@ failed scenario prints its last exchanges and the service log.
 core, at most four, and each worker starts its own environment.
 `CUCUMBER_PARALLEL` overrides the number.
 
-**API coverage gate** (`test/coverage/checkApiCoverage.ts`, with
+**API coverage gate** (`scripts/checkApiCoverage.ts`, with
 `checkApiCoverage` of `@fundusstack/testing`): once the service runs,
 `startEnvironment` saves its `/_openapi.json` to `coverage/openapi.json`
 (`saveOpenApiDocument`). Every response of a scenario is recorded as
 method, path and status and mapped to an operation with the path
-templates of that document (`test/coverage/recordApiCall.ts`); after the
+templates of that document (`test/support/recordApiCall.ts`); after the
 run the gate compares the recorded statuses with the documented responses
 of the same document (`$ref` responses resolved; paths starting with `/_`
 left out). So the gate checks the build under test, not
@@ -307,7 +307,7 @@ of the schema are `tenancy_tenant`, `signing_key`, `registry_product` and
 the migration records. The two-tenant features in `features/flows/` end
 their probes with `Then the resource of the other organization is not
 found` or `Then the response lists nothing of the other organization`;
-`test/coverage/checkContractCoverage.ts` fails when an operation served on
+`scripts/checkContractCoverage.ts` fails when an operation served on
 a tenant host with a path parameter (except the permission and product
 catalogues and the OAuth metadata) was never probed, or when an operation
 that declares `x-fundus-events` answered `2xx` but never wrote one of them
