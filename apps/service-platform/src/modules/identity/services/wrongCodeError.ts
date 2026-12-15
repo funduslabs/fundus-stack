@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /**
  * The `422` of a wrong, expired or used code, naming the member that held it.

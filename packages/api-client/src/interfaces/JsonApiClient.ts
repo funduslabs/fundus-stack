@@ -1,4 +1,4 @@
-import type { FundusError } from "@funduslabs/core";
+import type { FundusError } from "@fundusstack/core";
 import type { FetchFunction } from "./FetchFunction.ts";
 import type { JsonApiAnswer } from "./JsonApiAnswer.ts";
 import type { ListOperations } from "./ListOperations.ts";
@@ -15,7 +15,7 @@ export interface JsonApiClient {
    * Wraps `fetch` (the global one by default) so that redirects are
    * refused, an unreachable service is `unavailable` (`503`) and a
    * `FundusError` of the `fetch` itself, also of another copy of
-   * `@funduslabs/core`, keeps its code, status and details.
+   * `@fundusstack/core`, keeps its code, status and details.
    */
   readonly reach: (fetchFunction?: FetchFunction) => FetchFunction;
   /** Awaits an `openapi-fetch` request; a body that is not JSON is `internal` (`502`). */

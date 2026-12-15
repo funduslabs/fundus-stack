@@ -1,6 +1,6 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import { defineRoutes, type ModuleRoutes, useLanguage } from "@funduslabs/module-sdk";
+import { defineRoutes, type ModuleRoutes, useLanguage } from "@fundusstack/module-sdk";
 import {
   Badge,
   type BadgeProps,
@@ -9,7 +9,7 @@ import {
   Page,
   PageHeader,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { createRoute, redirect } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 

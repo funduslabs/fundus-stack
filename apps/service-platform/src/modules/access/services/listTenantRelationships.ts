@@ -1,5 +1,5 @@
-import type { StoredRelationship } from "@funduslabs/authz";
-import type { ListPage } from "@funduslabs/server";
+import type { StoredRelationship } from "@fundusstack/authz";
+import type { ListPage } from "@fundusstack/server";
 import {
   hasTenantPermission,
   permissionNotHeldError,

@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 
 /**

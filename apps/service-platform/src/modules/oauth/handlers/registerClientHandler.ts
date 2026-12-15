@@ -1,4 +1,4 @@
-import type { OperationResult } from "@funduslabs/server";
+import type { OperationResult } from "@fundusstack/server";
 import { toClientRegistrationResponse } from "../mappers/toClientRegistrationResponse.ts";
 import { registerApplication } from "../services/registerApplication.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

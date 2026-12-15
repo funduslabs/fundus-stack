@@ -1,4 +1,4 @@
-import type { OutboxTransaction } from "@funduslabs/events-server";
+import type { OutboxTransaction } from "@fundusstack/events-server";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { executeStatement } from "./executeStatement.ts";
 

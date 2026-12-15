@@ -1,4 +1,4 @@
-import { FundusError, type IErrorCode, isErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode, isErrorCode } from "@fundusstack/core";
 import type { ErrorObject } from "../interfaces/ErrorObject.ts";
 import { readRetryAfter } from "./readRetryAfter.ts";
 
@@ -15,7 +15,7 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
 /**
  * Maps an error answer of a service to `FundusError`: the `code` and
  * `detail` of the first JSON:API error object, the HTTP status, and in
- * `details` every error (`errors`, the shape `@funduslabs/server` writes
+ * `details` every error (`errors`, the shape `@fundusstack/server` writes
  * back) and `Retry-After` in seconds (`retryAfter`).
  */
 export function toServiceError(service: string, response: Response, body: unknown): FundusError {

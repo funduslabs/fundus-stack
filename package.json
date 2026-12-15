@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
-    "storybook": "pnpm --filter @funduslabs/ui storybook",
+    "storybook": "pnpm --filter @fundusstack/ui storybook",
     "build": "turbo run build",
     "openapi:export": "turbo run openapi:export",
     "openapi:check": "turbo run openapi:check",

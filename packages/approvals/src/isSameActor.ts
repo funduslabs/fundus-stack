@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 
 /** Whether two actors are the same principal (same type and id; the display name does not count). */
 export function isSameActor(left: Actor, right: Actor): boolean {

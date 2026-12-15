@@ -1,5 +1,5 @@
-import { checkBulkPermissions, spiceDbPermissionNameOf } from "@funduslabs/authz";
-import type { SubjectReference } from "@funduslabs/authz";
+import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import type { SubjectReference } from "@fundusstack/authz";
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";

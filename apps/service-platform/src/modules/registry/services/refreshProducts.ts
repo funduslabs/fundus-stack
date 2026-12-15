@@ -1,5 +1,5 @@
-import { schemaFragmentProblemOf } from "@funduslabs/authz";
-import { manifestSchema } from "@funduslabs/manifest";
+import { schemaFragmentProblemOf } from "@fundusstack/authz";
+import { manifestSchema } from "@fundusstack/manifest";
 import { sql } from "drizzle-orm";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { namespaceOf, type ProductManifest, type RegisteredProduct } from "../../../shared/products/index.ts";

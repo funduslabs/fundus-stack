@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { PseudonymTables } from "./interfaces/PseudonymTables.ts";
 
 /** A schema, prefix or role name that is safe inside double quotes. */

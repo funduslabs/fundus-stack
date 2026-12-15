@@ -1,4 +1,4 @@
-import type { ListRowsRequest } from "@funduslabs/server";
+import type { ListRowsRequest } from "@fundusstack/server";
 import type { UserFilters } from "./UserFilters.ts";
 
 /**

@@ -1,4 +1,4 @@
-import { formatExchange } from "@funduslabs/testing";
+import { formatExchange } from "@fundusstack/testing";
 import { createTestClient } from "../createTestClient.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

@@ -1,4 +1,4 @@
-import type { Logger } from "@funduslabs/core";
+import type { Logger } from "@fundusstack/core";
 import type { PlatformConfig } from "../../../config/interfaces/PlatformConfig.ts";
 
 /**

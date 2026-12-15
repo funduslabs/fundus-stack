@@ -1,4 +1,4 @@
-import { createPlatformClient, type PlatformClient } from "@funduslabs/platform-sdk";
+import { createPlatformClient, type PlatformClient } from "@fundusstack/platform-sdk";
 import type { PlatformTargetInput } from "./interfaces/PlatformTargetInput.ts";
 
 /**

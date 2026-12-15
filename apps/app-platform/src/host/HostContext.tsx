@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createContext, type ReactNode, useContext } from "react";
 import type { HostState } from "../bootstrap/interfaces.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";

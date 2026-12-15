@@ -1,5 +1,5 @@
 import { answerOf, malformedAnswer, toPlatformError } from "./platformJsonApi.ts";
-import type { JsonApiAnswer } from "@funduslabs/api-client";
+import type { JsonApiAnswer } from "@fundusstack/api-client";
 
 /** A JSON:API document with one resource, as answered. */
 interface DocumentAnswer {

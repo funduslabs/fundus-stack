@@ -1,5 +1,5 @@
 import { createInstance, type TFunction } from "i18next";
-import type { Language } from "@funduslabs/module-sdk";
+import type { Language } from "@fundusstack/module-sdk";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 

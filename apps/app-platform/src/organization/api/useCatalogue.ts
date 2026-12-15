@@ -1,5 +1,5 @@
-import type { Permission, Role } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import type { Permission, Role } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 /** The largest page the platform hands out. */

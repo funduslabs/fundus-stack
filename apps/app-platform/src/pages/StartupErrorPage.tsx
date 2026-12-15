@@ -1,4 +1,4 @@
-import { AuthLayout, Button } from "@funduslabs/ui";
+import { AuthLayout, Button } from "@fundusstack/ui";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 
 export interface StartupErrorPageProps {

@@ -9,7 +9,7 @@ export const productNavigationEntrySchema = z.object({
   label: localizedTextSchema,
   /** Absolute, below `/<slug>`. */
   path: z.string(),
-  /** A name of the `@funduslabs/ui` icon set. */
+  /** A name of the `@fundusstack/ui` icon set. */
   icon: z.string(),
   get children() {
     return z.array(productNavigationEntrySchema);

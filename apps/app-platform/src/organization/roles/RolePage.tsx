@@ -20,7 +20,7 @@ import {
   PageHeader,
   PageSection,
   Spinner,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate, useParams } from "@tanstack/react-router";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";

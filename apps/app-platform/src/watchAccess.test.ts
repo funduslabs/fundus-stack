@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HostProduct, HostSession } from "./bootstrap/interfaces.ts";
 import { watchAccess } from "./bootstrap/watchAccess.ts";

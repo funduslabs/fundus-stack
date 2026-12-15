@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import { FundusError } from "@fundusstack/core";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -15,7 +15,7 @@ import {
   Input,
   Textarea,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

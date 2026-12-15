@@ -1,5 +1,5 @@
-import type { PlatformClient } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import type { PlatformClient } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { useQuery } from "@tanstack/react-query";
 
 /** A user, team or service account by its resource type and id. */

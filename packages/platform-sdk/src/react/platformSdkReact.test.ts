@@ -143,7 +143,7 @@ function setup(
   return { wrapper, requests, queryClient };
 }
 
-describe("@funduslabs/platform-sdk/react", () => {
+describe("@fundusstack/platform-sdk/react", () => {
   it("reads a list page by page", async () => {
     const { wrapper } = setup();
     const { result } = renderHook(() => useUsers({ filter: { status: ["active"] } }), { wrapper });

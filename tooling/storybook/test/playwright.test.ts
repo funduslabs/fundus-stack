@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { defineModuleTestConfig, MODULE_TESTS } from "@funduslabs/storybook/playwright";
+import { defineModuleTestConfig, MODULE_TESTS } from "@fundusstack/storybook/playwright";
 import { describe, expect, it } from "vitest";
 
 describe("defineModuleTestConfig", () => {

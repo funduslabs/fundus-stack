@@ -19,7 +19,7 @@ export interface MockApi {
 }
 
 declare global {
-  /** Where `setupMockApi` of `@funduslabs/storybook/vitest` leaves its server for the loader. */
+  /** Where `setupMockApi` of `@fundusstack/storybook/vitest` leaves its server for the loader. */
   // oxlint-disable-next-line no-var -- a global property, as `globalThis` holds it
   var fundusMockApi: MockApi | undefined;
 }
@@ -43,7 +43,7 @@ export function isApiFrame({ frame }: UnhandledFrame): boolean {
 
 let started: Promise<MockApi> | undefined;
 
-/** MSW's service worker, served by `mockServiceWorker()` of `@funduslabs/storybook/main`. */
+/** MSW's service worker, served by `mockServiceWorker()` of `@fundusstack/storybook/main`. */
 async function startWorker(): Promise<MockApi> {
   const { setupWorker } = await import("msw/browser");
   const worker = setupWorker();

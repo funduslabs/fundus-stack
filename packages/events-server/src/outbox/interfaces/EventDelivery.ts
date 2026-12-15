@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 
 /**
  * One delivery of an event to an event target.

@@ -1,4 +1,4 @@
-import { isUuid } from "@funduslabs/core";
+import { isUuid } from "@fundusstack/core";
 import { z } from "zod";
 import { clientJwksSchema } from "../shared/clientKeys/index.ts";
 import { eventTypePattern } from "./eventTypePattern.ts";

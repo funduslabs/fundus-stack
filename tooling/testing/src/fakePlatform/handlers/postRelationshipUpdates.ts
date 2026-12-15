@@ -1,5 +1,5 @@
-import { readRelationships, writeRelationships, type RelationshipUpdate } from "@funduslabs/authz";
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { readRelationships, writeRelationships, type RelationshipUpdate } from "@fundusstack/authz";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { formatSubjectReference } from "../mappers/formatSubjectReference.ts";
 import { parseObjectReference } from "../mappers/parseObjectReference.ts";

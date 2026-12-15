@@ -1,4 +1,4 @@
-import { checkBulkPermissions, spiceDbPermissionNameOf } from "@funduslabs/authz";
+import { checkBulkPermissions, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { authorizationConsistency } from "./authorizationConsistency.ts";
 import type { PermissionIdsInput } from "./interfaces/PermissionIdsInput.ts";

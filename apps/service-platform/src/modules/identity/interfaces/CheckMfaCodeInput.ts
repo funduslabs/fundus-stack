@@ -1,4 +1,4 @@
-import type { KeyRing } from "@funduslabs/secrets";
+import type { KeyRing } from "@fundusstack/secrets";
 import type { MfaCodeInput } from "./MfaCodeInput.ts";
 import type { RealmTransactionStep } from "./RealmTransactionStep.ts";
 

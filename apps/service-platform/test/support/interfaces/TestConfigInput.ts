@@ -1,4 +1,9 @@
-import type { MailpitEndpoint, PostgresEndpoint, SpiceDbEndpoint, ValkeyEndpoint } from "@funduslabs/testing";
+import type {
+  MailpitEndpoint,
+  PostgresEndpoint,
+  SpiceDbEndpoint,
+  ValkeyEndpoint,
+} from "@fundusstack/testing";
 import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 
 /**

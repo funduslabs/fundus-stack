@@ -1,7 +1,7 @@
 {
-  "name": "@funduslabs/secrets-azure-key-vault",
+  "name": "@fundusstack/secrets-azure-key-vault",
   "version": "0.1.1",
-  "description": "Azure Key Vault provider for @funduslabs/secrets: azkv:// references to Key Vault secrets with workload identity, managed identity or client credentials.",
+  "description": "Azure Key Vault provider for @fundusstack/secrets: azkv:// references to Key Vault secrets with workload identity, managed identity or client credentials.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,13 +33,13 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/config": "workspace:^",
-    "@funduslabs/core": "workspace:^",
-    "@funduslabs/secrets": "workspace:^",
+    "@fundusstack/config": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/secrets": "workspace:^",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

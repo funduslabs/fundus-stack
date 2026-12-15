@@ -1,4 +1,4 @@
-# @funduslabs/pseudonymization
+# @fundusstack/pseudonymization
 
 ## 0.2.0
 

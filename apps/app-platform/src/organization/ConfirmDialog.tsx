@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useId, useState } from "react";
 import { useHost } from "../host/HostContext.tsx";
 import { useReturnFocus } from "./useReturnFocus.ts";
@@ -26,7 +26,7 @@ export interface Confirmation {
 
 /**
  * Asks before a change of an application (`AlertDialog` of
- * `@funduslabs/ui`). Open while `confirmation` is set; `onClose` clears it.
+ * `@fundusstack/ui`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
  */
 export function ConfirmDialog({

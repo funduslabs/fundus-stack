@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import { isNormalizedPath } from "@funduslabs/manifest";
-import { readRequestFields } from "@funduslabs/server";
+import { FundusError } from "@fundusstack/core";
+import { isNormalizedPath } from "@fundusstack/manifest";
+import { readRequestFields } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../readApplicationContext.ts";
 import { forwardRequest } from "./forwardRequest.ts";

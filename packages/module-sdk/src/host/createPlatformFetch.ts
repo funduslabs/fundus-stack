@@ -1,4 +1,4 @@
-import { FundusError, type IErrorCode, isErrorCode } from "@funduslabs/core";
+import { FundusError, type IErrorCode, isErrorCode } from "@fundusstack/core";
 import type { PlatformFetch } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";

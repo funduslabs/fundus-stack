@@ -1,4 +1,4 @@
-import type { Logger } from "@funduslabs/core";
+import type { Logger } from "@fundusstack/core";
 import type { BuildInfo } from "../../interfaces/BuildInfo.ts";
 import type { TelemetryConfig } from "./TelemetryConfig.ts";
 

@@ -1,5 +1,5 @@
-import { isSpiceDbInvalidArgument } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { isSpiceDbInvalidArgument } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 
 /**
  * Runs SpiceDB calls of a request; SpiceDB refusing the request itself

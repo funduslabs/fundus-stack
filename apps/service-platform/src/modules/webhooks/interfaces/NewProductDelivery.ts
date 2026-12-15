@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 
 /**
  * A delivery of one event to one webhook subscriber of a product, to schedule.

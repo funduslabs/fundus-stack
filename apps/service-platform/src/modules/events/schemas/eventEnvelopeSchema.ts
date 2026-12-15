@@ -1,4 +1,4 @@
-import { actorSchema } from "@funduslabs/core";
+import { actorSchema } from "@fundusstack/core";
 import { z } from "zod";
 import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";

@@ -1,4 +1,4 @@
-import { remoteNameOf, satisfiesVersionRange } from "@funduslabs/manifest";
+import { remoteNameOf, satisfiesVersionRange } from "@fundusstack/manifest";
 import { heldPermissionIds } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";

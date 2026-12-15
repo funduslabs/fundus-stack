@@ -1,4 +1,4 @@
-import type { ICreateModuleRoutes } from "@funduslabs/module-sdk";
+import type { ICreateModuleRoutes } from "@fundusstack/module-sdk";
 import { createRoute } from "@tanstack/react-router";
 import { createElement } from "react";
 

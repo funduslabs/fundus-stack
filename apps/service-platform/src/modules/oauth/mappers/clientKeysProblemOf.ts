@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { isForbiddenAddress } from "@funduslabs/events-server";
+import { isForbiddenAddress } from "@fundusstack/events-server";
 import type { ClientKeysProblemInput } from "../interfaces/ClientKeysProblemInput.ts";
 
 /**

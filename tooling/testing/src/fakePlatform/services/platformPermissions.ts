@@ -1,6 +1,6 @@
 /**
  * The platform permissions the base schema refers to (`composeSchema` of
- * `@funduslabs/authz`), plus `platform.view_access`
+ * `@fundusstack/authz`), plus `platform.view_access`
  * and those only owners hold until assigned.
  */
 export const platformPermissions = [

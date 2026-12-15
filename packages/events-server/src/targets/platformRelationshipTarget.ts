@@ -1,4 +1,4 @@
-import type { DeleteRelationshipsInput, RelationshipUpdate } from "@funduslabs/platform-sdk";
+import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { RelationshipTarget } from "../outbox/interfaces/RelationshipTarget.ts";
 import type { PlatformRelationshipTargetInput } from "./interfaces/PlatformRelationshipTargetInput.ts";
 import type { WrittenZedToken } from "./interfaces/WrittenZedToken.ts";

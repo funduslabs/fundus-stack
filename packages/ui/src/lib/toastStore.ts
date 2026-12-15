@@ -1,7 +1,7 @@
 import type { IToast } from "../interfaces/IToast.ts";
 
 /*
- * The toasts of the page. `@funduslabs/ui` is a shared singleton of the module
+ * The toasts of the page. `@fundusstack/ui` is a shared singleton of the module
  * contract, so the host and every module write to this one list.
  */
 const state: { toasts: readonly IToast[]; readonly listeners: (() => void)[] } = {

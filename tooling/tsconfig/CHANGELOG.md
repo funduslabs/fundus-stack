@@ -1,4 +1,4 @@
-# @funduslabs/tsconfig
+# @fundusstack/tsconfig
 
 ## 0.1.1
 

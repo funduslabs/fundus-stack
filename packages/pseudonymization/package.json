@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/pseudonymization",
+  "name": "@fundusstack/pseudonymization",
   "version": "0.2.0",
   "description": "Pseudonyms for people in records and events of Fundus products: a random pseudonym per tenant and an encrypted mapping, re-identification only with a four-eyes approval, erasure, key rotation and journal replay.",
   "license": "Apache-2.0",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,13 +33,13 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/approvals": "workspace:^",
-    "@funduslabs/core": "workspace:^",
-    "@funduslabs/secrets": "workspace:^"
+    "@fundusstack/approvals": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/secrets": "workspace:^"
   },
   "devDependencies": {
-    "@funduslabs/testing": "workspace:*",
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "postgres": "catalog:",
     "publint": "catalog:",

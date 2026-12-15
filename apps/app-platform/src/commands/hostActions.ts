@@ -12,7 +12,7 @@ export interface HostAction {
   readonly label: (i18n: HostI18n) => string;
   /** Further words the search matches, e.g. "add new". */
   readonly keywords: (i18n: HostI18n) => string;
-  /** A name of the `@funduslabs/ui` icon set. */
+  /** A name of the `@fundusstack/ui` icon set. */
   readonly icon: string;
   readonly path: string;
   readonly action: string;

@@ -1,4 +1,4 @@
-import { useTeams } from "@funduslabs/platform-sdk/react";
+import { useTeams } from "@fundusstack/platform-sdk/react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,7 @@ import {
   PageHeader,
   PageSection,
   Spinner,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate, useParams } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";

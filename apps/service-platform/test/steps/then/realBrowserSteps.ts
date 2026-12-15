@@ -3,7 +3,7 @@
  * on the redirects it made to an application. Steps that look for
  * something wait for it, since pages load and answer asynchronously.
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { currentRealBrowserPage } from "../../support/browser/realBrowser.ts";

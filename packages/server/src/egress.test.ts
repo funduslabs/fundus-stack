@@ -1,6 +1,6 @@
 import { createServer, get, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   alwaysForbiddenNetworks,

@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/storybook",
+  "name": "@fundusstack/storybook",
   "version": "0.2.0",
   "description": "Storybook for Fundus apps and packages: every route of a module as a story, mounted as the host mounts it, with its API mocked by MSW in Storybook, Vitest and Playwright module tests.",
   "license": "Apache-2.0",
@@ -39,7 +39,7 @@
       }
     },
     "access": "restricted",
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -48,8 +48,8 @@
     "publint": "publint --pack pnpm --strict"
   },
   "devDependencies": {
-    "@funduslabs/module-sdk": "workspace:*",
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/module-sdk": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@testing-library/react": "catalog:",
@@ -69,7 +69,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@funduslabs/module-sdk": ">=0.6.0",
+    "@fundusstack/module-sdk": ">=0.6.0",
     "@tanstack/react-query": "^5.100.0",
     "@tanstack/react-router": "^1.170.0",
     "axe-core": "^4.14.0",

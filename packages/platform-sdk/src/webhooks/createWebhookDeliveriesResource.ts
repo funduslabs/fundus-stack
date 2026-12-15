@@ -1,4 +1,4 @@
-import { jsonApiAccept, listQuery, signalOption } from "@funduslabs/api-client";
+import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
 import { listOperations, malformedAnswer, readResourcePage, toResource } from "../http/platformJsonApi.ts";
 import { idempotencyHeader } from "../http/idempotencyHeader.ts";
 import { readDocument } from "../http/readDocument.ts";

@@ -1,5 +1,5 @@
-import type { StoredRelationship } from "@funduslabs/authz";
-import type { JsonApiResource } from "@funduslabs/server";
+import type { StoredRelationship } from "@fundusstack/authz";
+import type { JsonApiResource } from "@fundusstack/server";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
 /**

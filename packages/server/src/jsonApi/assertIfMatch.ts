@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { IfMatchInput } from "./interfaces/IfMatchInput.ts";
 
 /**

@@ -1,4 +1,4 @@
-import { err, FundusError, ok, type IResult } from "@funduslabs/core";
+import { err, FundusError, ok, type IResult } from "@fundusstack/core";
 import type { FundusManifest } from "./interfaces/FundusManifest.ts";
 import { manifestMaxBytes } from "./manifestMaxBytes.ts";
 import { manifestSchema } from "./manifestSchema.ts";

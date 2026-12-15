@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { Consent } from "../interfaces/Consent.ts";

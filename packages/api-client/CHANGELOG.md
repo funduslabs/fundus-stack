@@ -1,4 +1,4 @@
-# @funduslabs/api-client
+# @fundusstack/api-client
 
 ## 0.1.1
 

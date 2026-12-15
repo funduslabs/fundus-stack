@@ -1,5 +1,5 @@
 /**
- * @file Public API of `@funduslabs/authz`: a `fetch` client for SpiceDB's
+ * @file Public API of `@fundusstack/authz`: a `fetch` client for SpiceDB's
  * HTTP API (ADR G-0013 §5): permission checks, lookups, relationship
  * reads, writes and deletes, and the schema; the composition of the
  * platform's schema with the products' fragments and the check of a

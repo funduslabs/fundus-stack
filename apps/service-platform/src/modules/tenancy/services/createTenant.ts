@@ -1,4 +1,4 @@
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

@@ -1,4 +1,4 @@
-import type { components } from "@funduslabs/platform-sdk";
+import type { components } from "@fundusstack/platform-sdk";
 import { testId } from "./testId.ts";
 
 /** A resource of the OpenAPI document of `service-platform`, by schema name. */

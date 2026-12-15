@@ -1,6 +1,6 @@
-import { createLogger } from "@funduslabs/core";
-import { createDataKeys, createKeyManagement } from "@funduslabs/secrets";
-import { createTelemetry, createValkeyIdempotencyStore } from "@funduslabs/server";
+import { createLogger } from "@fundusstack/core";
+import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
+import { createTelemetry, createValkeyIdempotencyStore } from "@fundusstack/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createClientKeysCache } from "./clientKeys/index.ts";

@@ -26,7 +26,7 @@ export const navigationItemSchema: z.ZodObject<
   label: localizedTextSchema(200),
   /** Path below `/<slug>`, e.g. `/servers`. */
   path: pathSchema,
-  /** Name of an icon of the `@funduslabs/ui` icon set. */
+  /** Name of an icon of the `@fundusstack/ui` icon set. */
   icon: z.string().regex(/^[a-z][a-z0-9-]*$/u, "must be an icon name."),
   /** Declared permission the entry needs; absent: `use`. */
   permission: nameSchema.optional(),

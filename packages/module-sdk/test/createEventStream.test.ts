@@ -1,6 +1,6 @@
-import type { IServerEventEnvelope } from "@funduslabs/module-sdk";
+import type { IServerEventEnvelope } from "@fundusstack/module-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEventStream } from "@funduslabs/module-sdk/host";
+import { createEventStream } from "@fundusstack/module-sdk/host";
 
 class FakeEventSource {
   static instances: FakeEventSource[] = [];

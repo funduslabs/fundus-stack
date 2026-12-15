@@ -1,4 +1,4 @@
-import { describeOperation, handleLiveness } from "@funduslabs/server";
+import { describeOperation, handleLiveness } from "@fundusstack/server";
 import { defineHandler } from "nitro";
 
 /** `GET /health/live`: liveness of the process; it checks no dependency. */

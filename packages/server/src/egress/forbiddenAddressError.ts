@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /** The error for a connection to a forbidden address; `host` is the name or address asked for. */
 export function forbiddenAddressError(host: string): FundusError {

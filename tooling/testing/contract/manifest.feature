@@ -1,12 +1,12 @@
 @contract @product
 Feature: Contract: the product's manifest
   A product serves its manifest at `/.well-known/fundus-manifest`. It validates
-  against the schema of `@funduslabs/manifest` and names the platform
+  against the schema of `@fundusstack/manifest` and names the platform
   versions the product needs, and its SpiceDB
   fragment keeps every resource in its tenant: each definition has
   `relation tenant: tenant` and each permission ends with
   `& tenant->member`, as `schemaFragmentProblemOf` of
-  `@funduslabs/authz` checks before the platform composes the schema.
+  `@fundusstack/authz` checks before the platform composes the schema.
 
   Background:
     Given the service is ready for the contract tests

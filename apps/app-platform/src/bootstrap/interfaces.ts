@@ -4,7 +4,7 @@ import type {
   Platform,
   PlatformPrincipal,
   PlatformTenant,
-} from "@funduslabs/module-sdk";
+} from "@fundusstack/module-sdk";
 
 /** A text in English, German and possibly further languages. */
 type LocalizedText = Readonly<Record<string, string>> & { readonly en: string; readonly de: string };

@@ -4,7 +4,7 @@ import {
   readValidatedPath,
   readValidatedQuery,
   readValidatedRequestBody,
-} from "@funduslabs/server";
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import {
   idempotency,

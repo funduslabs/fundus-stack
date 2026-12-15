@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { answerOf } from "./http/answerOf.ts";
 import { listOperations } from "./http/listOperations.ts";
 import { malformedAnswer } from "./http/malformedAnswer.ts";

@@ -1,7 +1,7 @@
-# @funduslabs/secrets-azure-key-vault
+# @fundusstack/secrets-azure-key-vault
 
 The Azure Key Vault provider of
-[`@funduslabs/secrets`](../secrets/README.md): resolves `azkv://`
+[`@fundusstack/secrets`](../secrets/README.md): resolves `azkv://`
 references at runtime over Key Vault's REST API, so organisations on Azure
 keep secrets in their own vault and nothing is copied into a deployable's
 configuration.

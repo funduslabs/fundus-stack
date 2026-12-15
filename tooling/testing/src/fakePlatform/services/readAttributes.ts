@@ -1,5 +1,5 @@
 import type { IncomingMessage } from "node:http";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { parseJsonObject } from "./parseJsonObject.ts";
 import { readBody } from "./readBody.ts";
 

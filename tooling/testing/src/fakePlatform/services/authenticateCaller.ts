@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { FakeCaller } from "../interfaces/FakeCaller.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 

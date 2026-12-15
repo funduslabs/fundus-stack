@@ -4,8 +4,8 @@
  * that tokens are stored hashed. Row-level security and composite keys of
  * every tenant table are checked by the contract features.
  */
-import { createUuidV7 } from "@funduslabs/core";
-import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@funduslabs/testing";
+import { createUuidV7 } from "@fundusstack/core";
+import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";

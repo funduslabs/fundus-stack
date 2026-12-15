@@ -1,4 +1,4 @@
-import type { EventAudience, EventEnvelope } from "@funduslabs/core";
+import type { EventAudience, EventEnvelope } from "@fundusstack/core";
 import { spiceDbPermissionOf, type TenantPermission } from "../authorization/index.ts";
 import { operatorPartition } from "../operatorPartition.ts";
 

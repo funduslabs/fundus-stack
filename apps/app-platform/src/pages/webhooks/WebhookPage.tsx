@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { VersionedWebhookSubscription } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient, useWebhookSubscription } from "@funduslabs/platform-sdk/react";
+import { FundusError } from "@fundusstack/core";
+import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient, useWebhookSubscription } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   AlertDialog,
@@ -29,7 +29,7 @@ import {
   type PageHeaderProps,
   Skeleton,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { KeyRound, Pause, Play, Trash2, Webhook } from "lucide-react";

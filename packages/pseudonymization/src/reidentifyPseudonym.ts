@@ -1,4 +1,4 @@
-import { createUuidV7, FundusError } from "@funduslabs/core";
+import { createUuidV7, FundusError } from "@fundusstack/core";
 import { checkReidentificationApproval } from "./checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";

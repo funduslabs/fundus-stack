@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 
 /**
  * One server-sent event: the event id as `id:` and the `EventEnvelope` as

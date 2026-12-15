@@ -1,5 +1,5 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import { isOwnOriginPath } from "@funduslabs/module-sdk/host";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import { isOwnOriginPath } from "@fundusstack/module-sdk/host";
 import {
   Alert,
   AlertDialog,
@@ -19,7 +19,7 @@ import {
   Page,
   PageHeader,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppWindow } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";

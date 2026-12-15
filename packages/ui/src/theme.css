@@ -3,8 +3,8 @@
  *
  * Products that use Tailwind import this after Tailwind:
  *   @import "tailwindcss";
- *   @import "@funduslabs/ui/theme.css";
- * Products without Tailwind import the precompiled "@funduslabs/ui/styles.css" instead.
+ *   @import "@fundusstack/ui/theme.css";
+ * Products without Tailwind import the precompiled "@fundusstack/ui/styles.css" instead.
  *
  * Every colour is a `light-dark()` pair, so a theme is just a `color-scheme`:
  * set `data-theme="light" | "dark" | "system"` on any element (usually <html>).

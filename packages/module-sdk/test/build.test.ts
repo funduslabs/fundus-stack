@@ -5,7 +5,7 @@ import {
   type ExposedAPIType,
   RSBUILD_PLUGIN_MODULE_FEDERATION_NAME,
 } from "@module-federation/rsbuild-plugin";
-import { defineModuleConfig, SHARED_SINGLETONS } from "@funduslabs/module-sdk/build";
+import { defineModuleConfig, SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import type { RsbuildPlugin } from "@rsbuild/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import packageJson from "../package.json" with { type: "json" };
@@ -53,7 +53,7 @@ describe("the build of a module", () => {
     expect(manifest).toMatchObject({ name: "fundus_x_invoices", metaData: { publicPath: "auto" } });
     expect(manifest["exposes"]).toEqual([expect.objectContaining({ path: "./module" })]);
     expect(manifest["shared"]).toEqual(
-      SHARED_SINGLETONS["@funduslabs/module-sdk"].map((name) =>
+      SHARED_SINGLETONS["@fundusstack/module-sdk"].map((name) =>
         expect.objectContaining({ name, singleton: true, requiredVersion: `^${packageJson.version}` }),
       ),
     );

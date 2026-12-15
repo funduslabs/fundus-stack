@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { findTenantByHost, type Tenant } from "../../modules/tenancy/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 

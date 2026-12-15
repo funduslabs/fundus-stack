@@ -20,11 +20,11 @@ WORKDIR /repo
 # pnpm in the version of `packageManager` in package.json.
 RUN corepack enable
 COPY . .
-# Every @funduslabs package the host uses comes from this workspace, so the
+# Every @fundusstack package the host uses comes from this workspace, so the
 # install needs no registry token.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@funduslabs/app-platform..."
-RUN pnpm --filter @funduslabs/app-platform run build
+    pnpm install --frozen-lockfile --filter "@fundusstack/app-platform..."
+RUN pnpm --filter @fundusstack/app-platform run build
 
 FROM ${CADDY_IMAGE}
 # Version labels (OCI image spec), set by the release build.

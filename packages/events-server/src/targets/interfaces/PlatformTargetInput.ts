@@ -1,4 +1,4 @@
-import type { FetchFunction, ProductCredentials } from "@funduslabs/platform-sdk";
+import type { FetchFunction, ProductCredentials } from "@fundusstack/platform-sdk";
 
 /**
  * How a product reaches the platform from its outbox: with its product

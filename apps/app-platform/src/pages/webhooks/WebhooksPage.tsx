@@ -1,6 +1,6 @@
-import { useRequestedAction } from "@funduslabs/module-sdk";
-import type { WebhookSubscription } from "@funduslabs/platform-sdk";
-import { useWebhookSubscriptions } from "@funduslabs/platform-sdk/react";
+import { useRequestedAction } from "@fundusstack/module-sdk";
+import type { WebhookSubscription } from "@fundusstack/platform-sdk";
+import { useWebhookSubscriptions } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -12,7 +12,7 @@ import {
   Page,
   PageHeader,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { Plus, Webhook } from "lucide-react";
 import { useRef, useState } from "react";

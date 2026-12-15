@@ -1,4 +1,4 @@
-import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@funduslabs/authz";
+import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { ProductManifest, RegisteredProduct } from "../../../shared/products/index.ts";
 import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";

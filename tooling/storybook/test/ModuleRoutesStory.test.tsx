@@ -1,4 +1,4 @@
-import { defineRoutes, useLanguage, usePlatform } from "@funduslabs/module-sdk";
+import { defineRoutes, useLanguage, usePlatform } from "@fundusstack/module-sdk";
 import { useQuery } from "@tanstack/react-query";
 import { createRoute, Link, useSearch } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

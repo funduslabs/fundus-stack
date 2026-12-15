@@ -1,4 +1,4 @@
-import type { PlatformPage } from "@funduslabs/platform-sdk";
+import type { PlatformPage } from "@fundusstack/platform-sdk";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useEffect } from "react";
 

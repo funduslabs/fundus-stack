@@ -1,7 +1,7 @@
 import { inspect } from "node:util";
-import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@funduslabs/approvals";
-import type { Actor, IdentifiedActor } from "@funduslabs/core";
-import { createSecretResolver, generateDataKey, type SecretProvider } from "@funduslabs/secrets";
+import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
+import type { Actor, IdentifiedActor } from "@fundusstack/core";
+import { createSecretResolver, generateDataKey, type SecretProvider } from "@fundusstack/secrets";
 import { describe, expect, it } from "vitest";
 import {
   createPseudonym,

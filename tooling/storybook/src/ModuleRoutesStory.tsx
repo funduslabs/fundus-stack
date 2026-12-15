@@ -1,10 +1,10 @@
-import type { ModuleRoutes } from "@funduslabs/module-sdk";
-import { createModuleRoute, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
+import type { ModuleRoutes } from "@fundusstack/module-sdk";
+import { createModuleRoute, PlatformRuntimeProvider } from "@fundusstack/module-sdk/host";
 import {
   createTestPlatform,
   type ICreateTestPlatformArgs,
   type ITestPlatform,
-} from "@funduslabs/module-sdk/testing";
+} from "@fundusstack/module-sdk/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   type AnyRouter,

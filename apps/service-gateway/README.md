@@ -64,7 +64,7 @@ port of its own and the gateway on the public port, and every scenario sends its
 ## Commands
 
 ```bash
-pnpm --filter @funduslabs/service-gateway build
-pnpm --filter @funduslabs/service-gateway start
+pnpm --filter @fundusstack/service-gateway build
+pnpm --filter @fundusstack/service-gateway start
 docker build -f apps/service-gateway/Dockerfile -t fundus-gateway .
 ```

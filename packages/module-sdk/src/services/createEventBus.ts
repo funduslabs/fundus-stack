@@ -1,4 +1,4 @@
-import { err, ok } from "@funduslabs/core";
+import { err, ok } from "@fundusstack/core";
 import type { ICreateEventBusArgs } from "../interfaces/ICreateEventBusArgs.ts";
 import type { IEventBus } from "../interfaces/IEventBus.ts";
 import type { IEventHandler } from "../interfaces/IEventHandler.ts";

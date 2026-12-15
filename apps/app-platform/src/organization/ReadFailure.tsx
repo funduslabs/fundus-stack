@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { Alert, Page } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import { Alert, Page } from "@fundusstack/ui";
 import { useHost } from "../host/HostContext.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 

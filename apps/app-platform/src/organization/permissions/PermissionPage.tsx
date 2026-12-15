@@ -1,4 +1,4 @@
-import { usePermission } from "@funduslabs/platform-sdk/react";
+import { usePermission } from "@fundusstack/platform-sdk/react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,7 +12,7 @@ import {
   PageHeader,
   PageSection,
   Spinner,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useParams } from "@tanstack/react-router";
 import { useHost } from "../../host/HostContext.tsx";
 import { AssigneesSection } from "../access/AssigneesSection.tsx";

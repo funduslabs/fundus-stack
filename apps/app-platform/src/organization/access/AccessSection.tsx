@@ -7,7 +7,7 @@ import {
   IconButton,
   Link,
   PageSection,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";

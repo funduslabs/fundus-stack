@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";

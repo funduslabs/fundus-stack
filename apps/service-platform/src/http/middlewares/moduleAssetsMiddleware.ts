@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { isNormalizedPath } from "@funduslabs/manifest";
+import { FundusError } from "@fundusstack/core";
+import { isNormalizedPath } from "@fundusstack/manifest";
 import type { Middleware } from "nitro/h3";
 import { serveModuleAsset } from "../../modules/registry/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";

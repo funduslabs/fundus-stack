@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import type { Tenant } from "../interfaces/Tenant.ts";
 
 /**

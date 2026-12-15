@@ -1,4 +1,4 @@
-import { expect, expectAccessible, openStory, test } from "@funduslabs/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
 
 test("the sign-in page sends a code to the email address entered", async ({ page }) => {
   await openStory(page, "routes--sign-in");

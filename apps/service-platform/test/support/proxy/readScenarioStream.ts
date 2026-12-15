@@ -1,4 +1,4 @@
-import { interpolate } from "@funduslabs/testing";
+import { interpolate } from "@fundusstack/testing";
 import { cookieHeaderOf } from "../http/cookieHeaderOf.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ProxiedStream } from "../interfaces/ProxiedStream.ts";

@@ -1,4 +1,4 @@
-import type { ListRowsRequest } from "@funduslabs/server";
+import type { ListRowsRequest } from "@fundusstack/server";
 
 /**
  * One page of the sessions, authenticator apps or tokens of a user or service account to read.

@@ -1,4 +1,4 @@
-import { createModuleRoute } from "@funduslabs/module-sdk/host";
+import { createModuleRoute } from "@fundusstack/module-sdk/host";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   type AnyRoute,

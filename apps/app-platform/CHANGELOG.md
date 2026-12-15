@@ -1,4 +1,4 @@
-# @funduslabs/module-platform
+# @fundusstack/module-platform
 
 ## 0.6.0
 

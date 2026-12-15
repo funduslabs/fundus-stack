@@ -1,4 +1,4 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 
 /** The JSON:API media type of the platform API. */
 const JSON_API = "application/vnd.api+json";

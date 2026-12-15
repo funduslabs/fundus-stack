@@ -3,7 +3,7 @@ import {
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
-} from "@funduslabs/server";
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import {
   idempotency,

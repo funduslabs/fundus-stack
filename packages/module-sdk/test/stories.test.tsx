@@ -1,12 +1,12 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { defineModule, definePlugin } from "@funduslabs/module-sdk";
+import { defineModule, definePlugin } from "@fundusstack/module-sdk";
 import {
   createModulePagesRouter,
   createTestPlatform,
   ModuleRouteStory,
   PluginStory,
-} from "@funduslabs/module-sdk/testing";
+} from "@fundusstack/module-sdk/testing";
 import costs from "./fixtures/costs/module.ts";
 import { serverTabs } from "./fixtures/mcpGateway/extensionPoints/serverTabs.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";

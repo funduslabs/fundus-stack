@@ -1,13 +1,13 @@
 import type { AssignmentChange } from "./AssignmentChange.ts";
 import type { DirectAssignment } from "./DirectAssignment.ts";
-import type { ListOperations } from "@funduslabs/api-client";
+import type { ListOperations } from "@fundusstack/api-client";
 import type { NewServiceAccount } from "./NewServiceAccount.ts";
-import type { RequestOptions } from "@funduslabs/api-client";
+import type { RequestOptions } from "@fundusstack/api-client";
 import type { ServiceAccount } from "./ServiceAccount.ts";
 import type { ServiceAccountFilter } from "./ServiceAccountFilter.ts";
 import type { ServiceAccountTokensResource } from "./ServiceAccountTokensResource.ts";
 import type { ServiceAccountUpdate } from "./ServiceAccountUpdate.ts";
-import type { SortedListInput } from "@funduslabs/api-client";
+import type { SortedListInput } from "@fundusstack/api-client";
 
 /** The service accounts of the organisation, `/organization/service-accounts`. */
 export interface ServiceAccountsResource extends ListOperations<

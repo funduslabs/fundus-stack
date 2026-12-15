@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { FakePage } from "../interfaces/FakePage.ts";
 import type { PageInput } from "../interfaces/PageInput.ts";
 

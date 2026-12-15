@@ -1,4 +1,4 @@
-import type { PlatformClient } from "@funduslabs/platform-sdk";
+import type { PlatformClient } from "@fundusstack/platform-sdk";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
 import { PLATFORM_PERMISSIONS } from "../organization/useCan.ts";
@@ -19,7 +19,7 @@ export interface EntityHit {
 export interface EntitySearch {
   readonly id: string;
   readonly heading: (i18n: HostI18n) => string;
-  /** A name of the `@funduslabs/ui` icon set. */
+  /** A name of the `@fundusstack/ui` icon set. */
   readonly icon: string;
   /** The tenant-wide permission that reads these objects; without it the menu does not ask. */
   readonly permission: string;

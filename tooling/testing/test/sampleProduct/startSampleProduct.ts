@@ -1,14 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createUuidV7, type EventEnvelope } from "@funduslabs/core";
+import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
 import {
   createPlatformClient,
   createProductCredentials,
   forwardedJwt,
   type PlatformClient,
-} from "@funduslabs/platform-sdk";
-import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@funduslabs/server";
+} from "@fundusstack/platform-sdk";
+import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
 import postgres, { type TransactionSql } from "postgres";
 import { enqueueSampleEvent } from "./enqueueSampleEvent.ts";
 import { isSignedDelivery } from "./isSignedDelivery.ts";
@@ -42,7 +42,7 @@ const UNAUTHENTICATED: SampleAnswer = {
  * Starts the sample product `notes` on 127.0.0.1, written the way a
  * product uses the platform: it verifies the product JWT with
  * `createPlatformJwtVerifier` (the platform URL is the issuer of every tenant), calls
- * the platform with `@funduslabs/platform-sdk` on behalf of the caller
+ * the platform with `@fundusstack/platform-sdk` on behalf of the caller
  * (`forwardedJwt`) or with its product credential, keeps its notebooks in
  * PostgreSQL under row-level security as the application role, and writes
  * an event to its outbox with every change. It delivers the event to the

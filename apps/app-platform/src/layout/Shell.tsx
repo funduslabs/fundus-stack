@@ -1,4 +1,4 @@
-import { AppShell, AppShellBody, AppShellTopBar } from "@funduslabs/ui";
+import { AppShell, AppShellBody, AppShellTopBar } from "@fundusstack/ui";
 import { Outlet } from "@tanstack/react-router";
 import { HostCommandMenu } from "../commands/HostCommandMenu.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
@@ -9,7 +9,7 @@ import { useUnavailableProduct } from "./useCurrentProduct.ts";
 import { UserMenu } from "./UserMenu.tsx";
 
 /**
- * The frame of the console (`AppShell` of `@funduslabs/ui`): a bar across
+ * The frame of the console (`AppShell` of `@fundusstack/ui`): a bar across
  * the whole window with the organization menu and the product switcher
  * on the left, the command menu (⌘K) in its middle and the user menu on the
  * right; the sidebar with the navigation of what the switcher selected,

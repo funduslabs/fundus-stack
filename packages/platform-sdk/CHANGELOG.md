@@ -1,4 +1,4 @@
-# @funduslabs/platform-sdk
+# @fundusstack/platform-sdk
 
 ## 0.6.0
 

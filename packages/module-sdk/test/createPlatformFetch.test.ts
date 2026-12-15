@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { describe, expect, it, vi } from "vitest";
-import { createPlatformFetch } from "@funduslabs/module-sdk/host";
+import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 
 function recorder(answer: (request: Request) => Response = () => Response.json({ data: [] })) {
   const sent: Request[] = [];
@@ -35,7 +35,7 @@ describe("createPlatformFetch", () => {
     expect(sent[0]?.headers.get("x-request-id")).toBe("mine");
   });
 
-  it("takes a Request of the page's origin, as @funduslabs/platform-sdk sends", async () => {
+  it("takes a Request of the page's origin, as @fundusstack/platform-sdk sends", async () => {
     const { fetch, sent } = recorder();
     await fetch(
       new Request(`${location.origin}/api/platform/v1/authz/evaluations`, { method: "POST", body: "{}" }),

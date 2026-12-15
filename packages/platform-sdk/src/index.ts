@@ -1,12 +1,12 @@
 /**
- * @file Public API of `@funduslabs/platform-sdk`: the hand-written client
+ * @file Public API of `@fundusstack/platform-sdk`: the hand-written client
  * of the platform API (ADR G-0012 §11) on types generated from
  * `service-platform/openapi/v1.json`, with the server transports (forwarded
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
  * service accounts and their tokens, and its webhooks. React hooks:
- * `@funduslabs/platform-sdk/react`.
+ * `@fundusstack/platform-sdk/react`.
  */
 export {
   type FetchFunction,
@@ -17,7 +17,7 @@ export {
   type PageCursor,
   type RequestOptions,
   type SortedListInput,
-} from "@funduslabs/api-client";
+} from "@fundusstack/api-client";
 export { createPlatformClient } from "./createPlatformClient.ts";
 export type { ApiToken } from "./interfaces/ApiToken.ts";
 export type { ApiTokenReference } from "./interfaces/ApiTokenReference.ts";

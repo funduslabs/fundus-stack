@@ -1,4 +1,4 @@
-import { FundusError, isFundusError } from "@funduslabs/core";
+import { FundusError, isFundusError } from "@fundusstack/core";
 
 /**
  * Returns the error itself when it is a `FundusError`, and a generic `500`

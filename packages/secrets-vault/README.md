@@ -1,7 +1,7 @@
-# @funduslabs/secrets-vault
+# @fundusstack/secrets-vault
 
 The HashiCorp Vault provider of
-[`@funduslabs/secrets`](../secrets/README.md): resolves `vault://`
+[`@fundusstack/secrets`](../secrets/README.md): resolves `vault://`
 references at runtime over Vault's HTTP API, so security teams keep secrets
 in their own Vault and nothing is copied into a deployable's configuration.
 
@@ -136,6 +136,6 @@ provider logs nothing.
 
 `pnpm test` runs the tests against a fake Vault. `pnpm test:features` runs
 `*.containers.test.ts` against Vault in dev mode and PostgreSQL
-(`startVault`, `startPostgres` of `@funduslabs/testing`): KV reads,
+(`startVault`, `startPostgres` of `@fundusstack/testing`): KV reads,
 version pinning, caching, AppRole and token auth, and database credentials
 with renew and revoke.

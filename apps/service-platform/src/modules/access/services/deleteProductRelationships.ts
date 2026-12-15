@@ -1,4 +1,4 @@
-import { readRelationships, writeRelationships } from "@funduslabs/authz";
+import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
 import { toSubjectReference } from "../mappers/toSubjectReference.ts";

@@ -1,4 +1,4 @@
-import { composeSchema } from "@funduslabs/authz";
+import { composeSchema } from "@fundusstack/authz";
 import { catalogPermissions } from "../../../shared/authorization/index.ts";
 import type { RegisteredProduct } from "../../../shared/products/index.ts";
 

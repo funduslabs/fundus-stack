@@ -1,8 +1,8 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { PlatformToast } from "@funduslabs/module-sdk";
-import { createPlatform, type CreatePlatformInput } from "@funduslabs/module-sdk/host";
+import type { PlatformToast } from "@fundusstack/module-sdk";
+import { createPlatform, type CreatePlatformInput } from "@fundusstack/module-sdk/host";
 
 const server = setupServer(
   http.get(`${location.origin}/api/mcp-gateway/v1/servers`, ({ request }) =>

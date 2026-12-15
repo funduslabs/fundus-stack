@@ -1,13 +1,13 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { defineModule, type IListenerHandler, type IServerEventEnvelope, on } from "@funduslabs/module-sdk";
+import { defineModule, type IListenerHandler, type IServerEventEnvelope, on } from "@fundusstack/module-sdk";
 import {
   createPlatform,
   createPlatformRuntime,
   createPluginRegistry,
   type IPlatformRuntime,
-} from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk/host";
 import { handoffOpened, userDeleted } from "./fixtures/handoff/events.ts";
 import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";

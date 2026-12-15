@@ -1,9 +1,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
-import { type IServerEventEnvelope, type Platform, useEvent, usePublish } from "@funduslabs/module-sdk";
-import { createPlatform, PlatformProvider, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
-import { createTestPlatform, type ITestPlatform } from "@funduslabs/module-sdk/testing";
+import { type IServerEventEnvelope, type Platform, useEvent, usePublish } from "@fundusstack/module-sdk";
+import { createPlatform, PlatformProvider, PlatformRuntimeProvider } from "@fundusstack/module-sdk/host";
+import { createTestPlatform, type ITestPlatform } from "@fundusstack/module-sdk/testing";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
 
 /** The platform object of another module on the same page as `test`. */

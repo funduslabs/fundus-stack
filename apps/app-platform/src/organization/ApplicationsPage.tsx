@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { Application, ApplicationFilter } from "@funduslabs/platform-sdk";
-import { platformQueryKey, useApplications, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import { FundusError } from "@fundusstack/core";
+import type { Application, ApplicationFilter } from "@fundusstack/platform-sdk";
+import { platformQueryKey, useApplications, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Badge,
@@ -16,7 +16,7 @@ import {
   Page,
   PageHeader,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppWindow, Lock, Search } from "lucide-react";

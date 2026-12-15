@@ -1,4 +1,4 @@
-import type { ModuleFetchTransport } from "@funduslabs/api-client";
+import type { ModuleFetchTransport } from "@fundusstack/api-client";
 import type { PlatformTransport } from "./PlatformTransport.ts";
 
 /**

@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import type { LoginAction, LoginStep, MfaSubmission } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import type { LoginAction, LoginStep, MfaSubmission } from "@fundusstack/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import type { SignInApi, SignInDocument } from "./signInApi.ts";

@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 
 /** JSON:API, the media type of the platform's documents. */
 const JSON_API = "application/vnd.api+json";

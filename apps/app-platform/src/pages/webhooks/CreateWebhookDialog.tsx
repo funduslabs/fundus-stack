@@ -1,5 +1,5 @@
-import type { WebhookSecret } from "@funduslabs/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import type { WebhookSecret } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -13,7 +13,7 @@ import {
   Field,
   Input,
   Textarea,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";

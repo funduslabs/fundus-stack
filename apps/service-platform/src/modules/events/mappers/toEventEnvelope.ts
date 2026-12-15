@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 
 /**

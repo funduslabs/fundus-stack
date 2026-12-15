@@ -1,4 +1,4 @@
-import { useDatabase } from "@funduslabs/testing";
+import { useDatabase } from "@fundusstack/testing";
 import type { OutboxRelationshipInput } from "./interfaces/OutboxRelationshipInput.ts";
 import { parseRelationship } from "../spiceDb/parseRelationship.ts";
 

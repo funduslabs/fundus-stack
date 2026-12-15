@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/authz",
+  "name": "@fundusstack/authz",
   "version": "0.2.1",
   "description": "Authorisation for Fundus services: a fetch client for SpiceDB's HTTP API.",
   "license": "Apache-2.0",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,7 +33,7 @@
     "publint": "publint --pack pnpm --strict"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

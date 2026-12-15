@@ -2,7 +2,7 @@
  * @file `Then` steps on a streamed answer of a product read through the
  * proxy, and on what the stub product saw of it.
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

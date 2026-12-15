@@ -21,15 +21,15 @@ WORKDIR /repo
 # pnpm in the version of `packageManager` in package.json.
 RUN corepack enable
 COPY . .
-# Every @funduslabs package the service uses comes from this workspace, so
+# Every @fundusstack package the service uses comes from this workspace, so
 # the install needs no registry token.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@funduslabs/service-platform..." --filter "@funduslabs/app-platform..."
+    pnpm install --frozen-lockfile --filter "@fundusstack/service-platform..." --filter "@fundusstack/app-platform..."
 # Packages export `src/`, so the Nitro build of the service and the Rsbuild
 # build of the host are all there is to build; `.output/` bundles every
 # dependency of the service, `dist/` is static files.
-RUN pnpm --filter @funduslabs/service-platform run build && \
-    pnpm --filter @funduslabs/app-platform run build
+RUN pnpm --filter @fundusstack/service-platform run build && \
+    pnpm --filter @fundusstack/app-platform run build
 
 FROM ${NODE_IMAGE}
 # Version labels (OCI image spec), set by the release workflow.

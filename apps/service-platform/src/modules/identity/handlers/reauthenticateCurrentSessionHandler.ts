@@ -1,4 +1,4 @@
-import { createResourceDocument, type OperationResult } from "@funduslabs/server";
+import { createResourceDocument, type OperationResult } from "@fundusstack/server";
 import { toSessionResource } from "../mappers/toSessionResource.ts";
 import { reauthenticateCurrentSession } from "../services/reauthenticateCurrentSession.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

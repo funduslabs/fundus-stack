@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { z } from "zod";
 import type { VaultConfig } from "./interfaces/VaultConfig.ts";
 import type { VaultToken } from "./interfaces/VaultToken.ts";

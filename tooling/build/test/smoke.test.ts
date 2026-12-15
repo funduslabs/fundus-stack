@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { defineModuleConfig } from "@funduslabs/module-sdk/build";
+import { defineModuleConfig } from "@fundusstack/module-sdk/build";
 import { type RsbuildConfig, createRsbuild } from "@rsbuild/core";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -91,12 +91,12 @@ async function serve(host: string, resolve: (path: string) => string | undefined
 
 const sampleModule = { slug: "sample", module: "./src/module.ts" };
 /** The sample host installs every singleton but the design system. */
-const SAMPLE_HOST_LACKS = ["@funduslabs/ui"] as const;
+const SAMPLE_HOST_LACKS = ["@fundusstack/ui"] as const;
 
 beforeAll(async () => {
   output = await mkdtemp(join(tmpdir(), "fundus-build-"));
   const moduleSdk = fileURLToPath(
-    new URL("../node_modules/@funduslabs/module-sdk/package.json", import.meta.url),
+    new URL("../node_modules/@fundusstack/module-sdk/package.json", import.meta.url),
   );
   platformVersion = JSON.parse(await readFile(moduleSdk, "utf8")).version;
   await build("module", join(fixtures, "module"), (config) => defineModuleConfig(sampleModule, config));

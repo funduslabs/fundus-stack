@@ -1,12 +1,12 @@
-# @funduslabs/module-sdk
+# @fundusstack/module-sdk
 
 The module contract of the Fundus host `app-platform` and every module
 `module-<slug>`.
 A module talks to the platform only through this package. It is a strict
 singleton: the host provides it, modules never bundle a copy
-(`@funduslabs/module-sdk/build`).
+(`@fundusstack/module-sdk/build`).
 
-`@funduslabs/module-sdk` (modules and the host):
+`@fundusstack/module-sdk` (modules and the host):
 
 | Export                                                                                                                                                                                      | Purpose                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ singleton: the host provides it, modules never bundle a copy
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                          | Types of the platform object                                                                                |
 | Deprecated, removed with FUN-210: `defineRoutes`, `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `PLATFORM_SLOTS`, `PlatformSlot`                                             | The `./routes` entry and the slots of the manifest, which the host still loads                              |
 
-`@funduslabs/module-sdk/host` (only the host `app-platform`):
+`@fundusstack/module-sdk/host` (only the host `app-platform`):
 
 | Export                                                                                                                                                                                | Purpose                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -46,14 +46,14 @@ singleton: the host provides it, modules never bundle a copy
 | `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                            |
 | Deprecated, removed with FUN-210: `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                     | Mounting a `./routes` entry                                       |
 
-`@funduslabs/module-sdk/build` (the build of every module, in Node.js):
+`@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
 | Export                                                         | Purpose                                                                                    |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `defineModuleConfig(args, config?)`, `IDefineModuleConfigArgs` | The Rsbuild configuration of a module, see [The build of a module](#the-build-of-a-module) |
 | `SHARED_SINGLETONS`, `ISharedSingletonPackage`                 | The strict singletons and the import paths shared with them                                |
 
-`@funduslabs/module-sdk/testing` (tests and stories of every module):
+`@fundusstack/module-sdk/testing` (tests and stories of every module):
 
 | Export                                                                                                                                 | Purpose                                                                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -79,9 +79,9 @@ import {
   on,
   platformNavigationItems,
   platformRoutes,
-} from "@funduslabs/module-sdk";
-import { handoffOpened } from "@funduslabs/handoff-contracts";
-import { serverTabs } from "@funduslabs/mcp-gateway-contracts";
+} from "@fundusstack/module-sdk";
+import { handoffOpened } from "@fundusstack/handoff-contracts";
+import { serverTabs } from "@fundusstack/mcp-gateway-contracts";
 
 export default defineModule({
   slug: "mcp-gateway",
@@ -117,7 +117,7 @@ export default defineModule({
 
 ```ts
 // packages/mcp-gateway-contracts/src/extensionPoints/serverTabs.ts
-import { defineExtensionPoint, localizedText, type } from "@funduslabs/module-sdk";
+import { defineExtensionPoint, localizedText, type } from "@fundusstack/module-sdk";
 import { z } from "zod";
 
 export const serverTabs = defineExtensionPoint({
@@ -188,7 +188,7 @@ navigate with relative paths or the route objects.
 
 ```ts
 // apps/module-mcp-gateway/rsbuild.config.ts
-import { defineModuleConfig } from "@funduslabs/module-sdk/build";
+import { defineModuleConfig } from "@fundusstack/module-sdk/build";
 
 export default defineModuleConfig({ slug: "mcp-gateway", module: "./src/module.ts" });
 ```
@@ -203,7 +203,7 @@ needs it. The preset fixes what every module has in common:
 | Entry       | `mf-manifest.json` at the root of `dist/`, the only file without a content hash; no HTML page, entries of `config` are replaced    |
 | File names  | A content hash in every other file name, the remote entry included, in every mode; the statistics of Module Federation are dropped |
 | Addresses   | Relative to the entry (`assetPrefix` `auto`), so one build loads behind the module proxy and from `http://localhost:<port>`        |
-| `platform`  | `^<major>.<minor>` of the installed `@funduslabs/module-sdk`, which is released in one version with the platform                   |
+| `platform`  | `^<major>.<minor>` of the installed `@fundusstack/module-sdk`, which is released in one version with the platform                  |
 | Shared      | Every installed singleton with `singleton`, `strictVersion`, `import: false` and `requiredVersion` `^` the installed version       |
 | Types       | No federated type generation: types stop at the module boundary                                                                    |
 | Dev server  | Port 3001 or `port`, `strictPort`, no HMR or live reload; CORS headers (`GET`, `HEAD`) only for the origins in `hostOrigins`       |
@@ -236,7 +236,7 @@ loads a product's `./routes`:
 
 ```tsx
 // apps/module-mcp-gateway/src/routes.ts
-import { defineRoutes } from "@funduslabs/module-sdk";
+import { defineRoutes } from "@fundusstack/module-sdk";
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 export default defineRoutes((parentRoute) => [
@@ -310,8 +310,8 @@ export const showHandoff: IListenerHandler<{ handoffId: string }> = async ({ han
 ## The platform object
 
 ```tsx
-import { useLanguage, usePlatform, useTheme } from "@funduslabs/module-sdk";
-import { moduleFetch, createPlatformClient } from "@funduslabs/platform-sdk";
+import { useLanguage, usePlatform, useTheme } from "@fundusstack/module-sdk";
+import { moduleFetch, createPlatformClient } from "@fundusstack/platform-sdk";
 
 const TITLES = { en: "Servers", de: "Server" } as const; // a module brings its own translations
 
@@ -343,7 +343,7 @@ tells it the language (`useLanguage`) and the theme (`useTheme`).
 of the first JSON:API error object, the status, every error object in
 `details.errors` and the seconds of `Retry-After` in `details.retryAfter`; an answer without an error document gets the code of its
 status and a translated message, a platform it cannot reach `unavailable`
-(`503`). `@funduslabs/platform-sdk` passes these errors through unchanged.
+(`503`). `@fundusstack/platform-sdk` passes these errors through unchanged.
 
 ### Commands
 
@@ -354,7 +354,7 @@ of `platformCommands`. A command opens a page of the product with
 calls the function once and removes the parameter from the address:
 
 ```tsx
-import { useRequestedAction } from "@funduslabs/module-sdk";
+import { useRequestedAction } from "@fundusstack/module-sdk";
 
 function ServersPage() {
   const [creating, setCreating] = useState(false);
@@ -369,11 +369,11 @@ workers, change the document outside their outlet or add global CSS.
 
 ## The host
 
-`@funduslabs/module-sdk/host` is for `app-platform` only. The host checks
+`@fundusstack/module-sdk/host` is for `app-platform` only. The host checks
 every module configuration it loaded, in a registry of plugins:
 
 ```tsx
-import { createPluginRegistry, PluginRegistryProvider } from "@funduslabs/module-sdk/host";
+import { createPluginRegistry, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
 
 const registry = createPluginRegistry({
   platformVersion: "0.5.0",
@@ -434,7 +434,7 @@ import {
   createPlatformRuntime,
   isModuleRoutes,
   PlatformRuntimeProvider,
-} from "@funduslabs/module-sdk/host";
+} from "@fundusstack/module-sdk/host";
 
 // One per page: the realtime channel, the event bus on it, the language and the theme.
 const runtime = createPlatformRuntime({
@@ -474,7 +474,7 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
   origin (after a redirect) closes the connection. `close()` it and the bus
   on sign-out or a change of tenant.
 - A host provides the shared singleton only when its build imports the root
-  entry `@funduslabs/module-sdk`, not only `/host`. Both entries share one
+  entry `@fundusstack/module-sdk`, not only `/host`. Both entries share one
   instance of the SDK's state in the host's build.
 - On sign-out, a change of tenant or principal, and on product or access
   events, the host builds the router, the query cache and every platform
@@ -482,12 +482,12 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
 
 ## Tests and stories
 
-`@funduslabs/module-sdk/testing` runs a module without the host, the
+`@fundusstack/module-sdk/testing` runs a module without the host, the
 platform or a sign-in: a fake platform with the host's checks for tests,
 and story helpers that mount the module configuration as the host does.
 
 ```tsx
-import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
+import { createTestPlatform, TestPlatformProvider } from "@fundusstack/module-sdk/testing";
 import module from "../src/module.ts";
 
 const test = createTestPlatform({
@@ -544,8 +544,8 @@ that renders a component (policy 06 § 6.4):
 
 ```tsx
 // src/module.stories.tsx
-import { ModuleRouteStory, PluginStory } from "@funduslabs/module-sdk/testing";
-import { serverTabs } from "@funduslabs/mcp-gateway-contracts";
+import { ModuleRouteStory, PluginStory } from "@fundusstack/module-sdk/testing";
+import { serverTabs } from "@fundusstack/mcp-gateway-contracts";
 import module from "./module.ts";
 
 export const Approvals: Story = {
@@ -601,6 +601,6 @@ without a reload included. The tests of `/build`
 that it fails for a second exposed file, a bundled singleton (nested and
 linked; a tree-shaken copy passes), changed shared options and a file
 without a content hash, and the CORS headers of the development server.
-The smoke test of `@funduslabs/build` builds a sample module with this
+The smoke test of `@fundusstack/build` builds a sample module with this
 preset and loads the same build in a sample host behind a proxy path and
 from `http://localhost:<port>`.

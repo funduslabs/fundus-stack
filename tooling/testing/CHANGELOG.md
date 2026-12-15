@@ -1,4 +1,4 @@
-# @funduslabs/testing
+# @fundusstack/testing
 
 ## 0.7.0
 

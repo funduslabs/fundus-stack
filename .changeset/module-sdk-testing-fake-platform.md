@@ -1,5 +1,5 @@
 ---
-"@funduslabs/module-sdk": minor
+"@fundusstack/module-sdk": minor
 ---
 
 `/testing` is a fake platform for the new API, with story helpers (breaking).

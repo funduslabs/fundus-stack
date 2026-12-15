@@ -1,7 +1,7 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import { createPlatformFetch } from "@funduslabs/module-sdk/host";
-import { toast } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import { createPlatformFetch } from "@fundusstack/module-sdk/host";
+import { toast } from "@fundusstack/ui";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";

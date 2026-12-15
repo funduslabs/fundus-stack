@@ -17,7 +17,7 @@ export interface HostPresetOptions {
   devRemotes?: Record<string, string>;
   /**
    * Singletons the host may build without, while their package does not
-   * exist yet (`@funduslabs/module-sdk`). Every other one must be installed.
+   * exist yet (`@fundusstack/module-sdk`). Every other one must be installed.
    */
   optionalSingletons?: readonly SharedSingletonPackage[];
 }

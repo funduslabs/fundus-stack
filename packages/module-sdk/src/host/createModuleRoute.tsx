@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { AnyRoute } from "@tanstack/react-router";
 import { isModuleRoutes } from "../defineRoutes.ts";
 import type { Platform } from "../interfaces/Platform.ts";
@@ -26,7 +26,7 @@ export function createModuleRoute({ parentRoute, routes, platform }: CreateModul
   if (!isModuleRoutes(routes)) {
     throw new FundusError(
       "invalid_config",
-      `The ./routes of ${platform.module.slug} is not a defineRoutes result of the shared @funduslabs/module-sdk.`,
+      `The ./routes of ${platform.module.slug} is not a defineRoutes result of the shared @fundusstack/module-sdk.`,
     );
   }
   const route = createModulePagesRoute({ parentRoute, platform, pages: [routes.createRoutes] });

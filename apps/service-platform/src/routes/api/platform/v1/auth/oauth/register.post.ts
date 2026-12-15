@@ -1,4 +1,4 @@
-import { readValidatedRequestBody } from "@funduslabs/server";
+import { readValidatedRequestBody } from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../http/oauthValidationError.ts";
 import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";

@@ -3,7 +3,7 @@
  * JWT it verified against the platform's JWKS, which a product may forward
  * to the platform (`I remember the platform JWT as …`).
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";

@@ -20,9 +20,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@funduslabs/service-gateway..."
+    pnpm install --frozen-lockfile --filter "@fundusstack/service-gateway..."
 # `.output/` bundles every dependency of the service.
-RUN pnpm --filter @funduslabs/service-gateway run build
+RUN pnpm --filter @fundusstack/service-gateway run build
 
 FROM ${NODE_IMAGE}
 # Version labels (OCI image spec), set by the release workflow.

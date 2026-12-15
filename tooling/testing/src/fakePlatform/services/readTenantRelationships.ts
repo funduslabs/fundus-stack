@@ -1,4 +1,4 @@
-import { readRelationships, type StoredRelationship } from "@funduslabs/authz";
+import { readRelationships, type StoredRelationship } from "@fundusstack/authz";
 import { definitionsOf } from "../mappers/definitionsOf.ts";
 import { parseSubjectReference } from "../mappers/parseSubjectReference.ts";
 import type { TenantRelationshipsInput } from "../interfaces/TenantRelationshipsInput.ts";

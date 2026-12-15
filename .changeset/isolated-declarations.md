@@ -1,19 +1,19 @@
 ---
-"@funduslabs/api-client": patch
-"@funduslabs/authz": patch
-"@funduslabs/config": patch
-"@funduslabs/core": patch
-"@funduslabs/manifest": patch
-"@funduslabs/module-sdk": patch
-"@funduslabs/platform-sdk": patch
-"@funduslabs/pseudonymization": patch
-"@funduslabs/secrets": patch
-"@funduslabs/secrets-vault": patch
-"@funduslabs/server": patch
-"@funduslabs/ui": patch
-"@funduslabs/build": patch
-"@funduslabs/storybook": patch
-"@funduslabs/testing": patch
+"@fundusstack/api-client": patch
+"@fundusstack/authz": patch
+"@fundusstack/config": patch
+"@fundusstack/core": patch
+"@fundusstack/manifest": patch
+"@fundusstack/module-sdk": patch
+"@fundusstack/platform-sdk": patch
+"@fundusstack/pseudonymization": patch
+"@fundusstack/secrets": patch
+"@fundusstack/secrets-vault": patch
+"@fundusstack/server": patch
+"@fundusstack/ui": patch
+"@fundusstack/build": patch
+"@fundusstack/storybook": patch
+"@fundusstack/testing": patch
 ---
 
 Every export declares its type, so the package compiles with

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { TransitKeyManagementConfig } from "./interfaces/TransitKeyManagementConfig.ts";
 
 const TIMEOUT_MS = 10_000;

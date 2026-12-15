@@ -1,11 +1,11 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import {
   formatSecretReference,
   parseSecretReference,
   type ResolvedSecret,
   type SecretResolveContext,
   type VaultSecretReference,
-} from "@funduslabs/secrets";
+} from "@fundusstack/secrets";
 import { z } from "zod";
 import { authorizeLease } from "./authorizeLease.ts";
 import { authorizePath } from "./authorizePath.ts";

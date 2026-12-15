@@ -1,5 +1,5 @@
-import { lookupResources } from "@funduslabs/authz";
-import { FundusError } from "@funduslabs/core";
+import { lookupResources } from "@fundusstack/authz";
+import { FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { fieldsetOf } from "../mappers/fieldsetOf.ts";
 import { parseConsistency } from "../mappers/parseConsistency.ts";

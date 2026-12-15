@@ -1,4 +1,4 @@
-import { Badge, Card, CardContent, CardFooter, CardHeader } from "@funduslabs/ui";
+import { Badge, Card, CardContent, CardFooter, CardHeader } from "@fundusstack/ui";
 import { TriangleAlert } from "lucide-react";
 import { useHost } from "../host/HostContext.tsx";
 import type { OrganizationProduct } from "./interfaces.ts";

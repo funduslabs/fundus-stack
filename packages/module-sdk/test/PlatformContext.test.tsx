@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useLanguage, usePlatform, useTheme } from "@funduslabs/module-sdk";
-import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
+import { useLanguage, usePlatform, useTheme } from "@fundusstack/module-sdk";
+import { createTestPlatform, TestPlatformProvider } from "@fundusstack/module-sdk/testing";
 
 /** The module brings its own texts, in every language. */
 const GREETINGS = { en: "Hello", de: "Hallo" } as const;

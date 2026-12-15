@@ -1,4 +1,4 @@
-import type { SortedListInput } from "@funduslabs/api-client";
+import type { SortedListInput } from "@fundusstack/api-client";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { User } from "../interfaces/User.ts";
 import type { UserFilter } from "../interfaces/UserFilter.ts";

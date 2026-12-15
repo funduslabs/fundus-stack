@@ -1,5 +1,5 @@
-import { readRelationships, readSchema } from "@funduslabs/authz";
-import type { StoredRelationship } from "@funduslabs/authz";
+import { readRelationships, readSchema } from "@fundusstack/authz";
+import type { StoredRelationship } from "@fundusstack/authz";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { MatchingRelationshipsInput } from "../interfaces/MatchingRelationshipsInput.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";

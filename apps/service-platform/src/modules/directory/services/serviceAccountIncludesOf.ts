@@ -1,4 +1,4 @@
-import type { JsonApiResource } from "@funduslabs/server";
+import type { JsonApiResource } from "@fundusstack/server";
 import { hasTenantPermission, subjectOf } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

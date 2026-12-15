@@ -3,7 +3,7 @@
  * (ADR 0010, ADR G-0012 §6.6). The SDK reads only, so the host writes
  * itself; each function takes the host's `fetch` and one input.
  */
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { PrincipalReference } from "./usePrincipalNames.ts";
 import { segment, sendJsonApi } from "./sendJsonApi.ts";
 

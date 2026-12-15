@@ -1,4 +1,4 @@
-import { spiceDbPermissionNameOf } from "@funduslabs/authz";
+import { spiceDbPermissionNameOf } from "@fundusstack/authz";
 import type { RequestContext } from "../interfaces/RequestContext.ts";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import type { PermissionIdInput } from "./interfaces/PermissionIdInput.ts";

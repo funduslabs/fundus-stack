@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { checkNotPurged, keyVersionsOf } from "./activeKeyVersions.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyVersions } from "./interfaces/KeyVersions.ts";

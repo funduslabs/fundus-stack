@@ -1,4 +1,4 @@
-import { Alert, Button } from "@funduslabs/ui";
+import { Alert, Button } from "@fundusstack/ui";
 import { useHost } from "../host/HostContext.tsx";
 
 /**

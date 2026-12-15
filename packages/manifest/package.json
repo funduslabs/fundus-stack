@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/manifest",
+  "name": "@fundusstack/manifest",
   "version": "0.4.0",
   "description": "Schema and validation of fundus-manifest, the manifest every Fundus product serves.",
   "license": "Apache-2.0",
@@ -23,7 +23,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -32,11 +33,11 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@funduslabs/core": "workspace:^",
+    "@fundusstack/core": "workspace:^",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

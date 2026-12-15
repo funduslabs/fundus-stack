@@ -1,5 +1,5 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import type { MfaSubmission } from "@funduslabs/ui";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import type { MfaSubmission } from "@fundusstack/ui";
 
 /** The status of a sign-in (`/auth/sign-ins`, ADR 0014). */
 export type SignInStatus =

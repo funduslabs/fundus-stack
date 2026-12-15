@@ -1,4 +1,4 @@
-# @funduslabs/ui
+# @fundusstack/ui
 
 The Fundus design system: accessible, presentational React components,
 layouts and the shared login screen that every Fundus product is built with.
@@ -15,13 +15,13 @@ layouts and the shared login screen that every Fundus product is built with.
 ## Setup
 
 ```bash
-pnpm add @funduslabs/ui
+pnpm add @fundusstack/ui
 ```
 
 Without Tailwind, import the precompiled stylesheet once:
 
 ```ts
-import "@funduslabs/ui/styles.css";
+import "@fundusstack/ui/styles.css";
 ```
 
 With Tailwind CSS v4, import the tokens instead (gives your code `bg-surface`,
@@ -29,13 +29,13 @@ With Tailwind CSS v4, import the tokens instead (gives your code `bg-surface`,
 
 ```css
 @import "tailwindcss";
-@import "@funduslabs/ui/theme.css";
+@import "@fundusstack/ui/theme.css";
 ```
 
 Then wrap the app once and pick a theme:
 
 ```tsx
-import { Toaster, TooltipProvider, UiTranslationProvider } from "@funduslabs/ui";
+import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 
 // <html data-theme="system">  (light | dark | system)
 <UiTranslationProvider language={language}>
@@ -133,7 +133,7 @@ useCommandMenuShortcut(() => setOpen((current) => !current));
 ```
 
 ```tsx
-import { LoginScreen, type LoginStep } from "@funduslabs/ui";
+import { LoginScreen, type LoginStep } from "@fundusstack/ui";
 
 <LoginScreen
   productName="Fundus"
@@ -259,7 +259,7 @@ Inter's OpenType features. Monospace weight is tunable with `--fui-mono-weight`.
 
 ```bash
 pnpm storybook        # http://localhost:6006
-pnpm --filter @funduslabs/ui test
+pnpm --filter @fundusstack/ui test
 ```
 
 The Storybook toolbar switches theme, language (English, German) and the heading face (candidates: Geist,

@@ -1,4 +1,4 @@
-import { postgresUrl } from "@funduslabs/testing";
+import { postgresUrl } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /**

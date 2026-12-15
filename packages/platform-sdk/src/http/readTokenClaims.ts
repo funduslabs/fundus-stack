@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { TokenClaims } from "../interfaces/TokenClaims.ts";
 
 /**
@@ -25,9 +25,7 @@ function parsePayload(payload: string): Partial<Record<string, unknown>> | undef
     const parsed: unknown = JSON.parse(
       new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))),
     );
-    return typeof parsed === "object" && parsed !== null
-      ? (parsed as Partial<Record<string, unknown>>)
-      : undefined;
+    return typeof parsed === "object" && parsed !== null ? parsed : undefined;
   } catch {
     return undefined;
   }

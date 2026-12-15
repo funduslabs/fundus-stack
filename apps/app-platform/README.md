@@ -38,25 +38,25 @@ Content Security Policy: whoever forwards the page sets it and replaces
    reach the browser.
 2. **Loading.** Registers the remotes of the `available` products with the
    Module Federation runtime (`registerRemotes`), loads each `./routes`
-   (`defineRoutes` of `@funduslabs/module-sdk`), builds the product's
+   (`defineRoutes` of `@fundusstack/module-sdk`), builds the product's
    platform object (`createPlatform`) and its `/<slug>` route
    (`createModuleRoute`), builds the route tree once and starts the router.
    A product that is `incompatible` (its `requiredPlatformVersion` does not
    match), `unreachable`, or whose remote fails to load is shown as
    unavailable; it never stops the others. Products the user may not use
    are never loaded and their paths are not found.
-3. **Layout.** `AppShell` of `@funduslabs/ui`: a sidebar for what the top
+3. **Layout.** `AppShell` of `@fundusstack/ui`: a sidebar for what the top
    bar has selected (under "All products" the overview and every product's
    navigation, also on a product's pages reached by a link; for a product
    chosen in the product switcher only its navigation; below `/organization`
    a link back to where the user came from and the organization's pages in sections;
-   icons of the `@funduslabs/ui` icon set), and the bar across the top: the
+   icons of the `@fundusstack/ui` icon set), and the bar across the top: the
    organization menu (the tenant, with the organization's pages) and the
    product switcher (the chosen product or "All products") on the left, the
    command menu in the middle, the user's avatar with applications and
    sign-out on the right. English and German (i18next, the user's `locale`,
    else the browser's). The console and the screens before it render
-   `UiTranslationProvider` of `@funduslabs/ui` with the same language, so the
+   `UiTranslationProvider` of `@fundusstack/ui` with the same language, so the
    UI kit's own texts, in the host and in every product, are in it too.
 4. **`usePlatform()`.** Each product's routes and slot fills get the
    platform object of their product: principal, tenant, product,
@@ -67,7 +67,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
    (`<slug>.<view>.<place>`) the platform listed for the user, by `order`,
    each loaded lazily from its remote inside its own error boundary; without
    fills it renders nothing. The platform's own slots are `PLATFORM_SLOTS`
-   of `@funduslabs/module-sdk` (`platform.home.widgets` on the home page).
+   of `@fundusstack/module-sdk` (`platform.home.widgets` on the home page).
 6. **Starting again.** When the access check sees other permissions or
    products or an ended session, the page loads again, which discards the
    router, the query cache and every remote's state. The
@@ -82,7 +82,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
 7. **Organisation screens**, pages of the host itself:
    - `/organization/users` (`platform.view_directory`): the users with
      search, status filter and sorting (hooks of
-     `@funduslabs/platform-sdk/react`); with `platform.manage_users` also
+     `@fundusstack/platform-sdk/react`); with `platform.manage_users` also
      inviting by email and the pending invitations (resend, revoke).
    - `/organization/users/<id>`: the profile; with `platform.manage_users`
      deactivating, reactivating and deleting (GDPR erasure). The user and
@@ -119,7 +119,7 @@ Content Security Policy: whoever forwards the page sets it and replaces
      secret (shown once), deleting, and the delivery log the platform keeps
      (30 days by default) with redelivery. This is how a SIEM receives the
      audit events of a product. These pages read and write through
-     `@funduslabs/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
+     `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
      create and rotate send no `Idempotency-Key`, so the platform keeps no
      copy of the secret.
    - Teams, roles and permissions: see below.
@@ -140,11 +140,11 @@ Some addresses start without the console (`src/auth/`): they load no
 product and need no session to start, and leave with a full navigation, so
 the console starts afresh with the new session.
 
-| Path                          | Screen                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/sign-in?returnTo=…`         | The `LoginScreen` of `@funduslabs/ui` on `/auth/sign-ins`: email, 6-digit code, authenticator code or its first enrolment with recovery codes, then `returnTo` (a path of the own origin, else `/`). It never says whether an address exists. With a session it continues at once, unless `prompt=login`. A reload resumes the sign-in from `history.state`. |
-| `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint: application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                       |
-| `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                |
+| Path                          | Screen                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sign-in?returnTo=…`         | The `LoginScreen` of `@fundusstack/ui` on `/auth/sign-ins`: email, 6-digit code, authenticator code or its first enrolment with recovery codes, then `returnTo` (a path of the own origin, else `/`). It never says whether an address exists. With a session it continues at once, unless `prompt=login`. A reload resumes the sign-in from `history.state`. |
+| `/consent?authorization=<id>` | The consent of the OAuth authorization endpoint: application, product, claims and the host it returns to; allow or deny, then back to the application.                                                                                                                                                                                                        |
+| `/invitations/accept#token=…` | Accepting an invitation with the user's name; continues with the MFA enrolment when the organization requires it. The token stays in the fragment and memory.                                                                                                                                                                                                 |
 
 Any other address without a session shows the sign-in, which returns to it.
 "My applications" (`/account/applications`, from the user menu) lists the
@@ -176,7 +176,7 @@ Pages of the host below `/organization/`, in
   the screens read the subject's own assignments and leave out what it
   holds already, since giving it again would replace a team assignment's
   reach.
-- **Reads** use the hooks of `@funduslabs/platform-sdk/react` through a
+- **Reads** use the hooks of `@fundusstack/platform-sdk/react` through a
   `PlatformClientProvider` the host sets up with its session `fetch`.
   Writes, and reads that need an `ETag` for `If-Match`, are the host's own
   (`src/organization/api/`), since the SDK reads only; after each change
@@ -187,14 +187,14 @@ Pages of the host below `/organization/`, in
 ## Command menu
 
 The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
-opens the command menu (`CommandMenu` of `@funduslabs/ui`, wired in
+opens the command menu (`CommandMenu` of `@fundusstack/ui`, wired in
 [`src/commands/`](./src/commands/)). It offers, filtered by what the user
 types and by the permissions that show each entry:
 
 - **Actions**: the platform's own (`hostActions.ts`: invite user, create
   team, role, service account, webhook) and the `commands` of the loaded
   products' manifests. An action opens its page with `?action=<action>`;
-  the page answers with `useRequestedAction` of `@funduslabs/module-sdk`
+  the page answers with `useRequestedAction` of `@fundusstack/module-sdk`
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
 - **Go to**: every page of the console: the host's pages and every product's navigation, whichever the sidebar shows.
@@ -215,8 +215,8 @@ a route factory below the layout and, optionally, a sidebar entry
 (`group` `main` or `organization`, icon, label from the host's i18n, and the
 tenant-wide permission that shows it). Pages read the session with
 `useHost()` and the platform API with the hooks of
-`@funduslabs/platform-sdk/react`, add their texts to `src/i18n/locales/{en,de}.json` and are
-built from `@funduslabs/ui` only. A page path must not be a product slug.
+`@fundusstack/platform-sdk/react`, add their texts to `src/i18n/locales/{en,de}.json` and are
+built from `@fundusstack/ui` only. A page path must not be a product slug.
 
 ## Layout
 
@@ -231,7 +231,7 @@ built from `@funduslabs/ui` only. A page path must not be a product slug.
 | `src/auth/`         | Sign-in flow, consent and invitation API, the screens before the console                         |
 | `src/pages/`        | Overview, sign-in, consent, invitation, my applications, organisation screens, not found, errors |
 | `src/api/`          | JSON:API reads and writes of the host's pages, scoped query keys                                 |
-| `src/components/`   | Compositions of `@funduslabs/ui` the host's pages share                                          |
+| `src/components/`   | Compositions of `@fundusstack/ui` the host's pages share                                         |
 | `src/access/`       | Assigning roles and permissions                                                                  |
 | `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                          |
 | `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`                  |
@@ -251,7 +251,7 @@ FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 `pnpm dev` serves the host on `http://localhost:3100`, proxies `/api/` to a
 running platform (`FUNDUS_PLATFORM_URL`, default `http://localhost:3000`, the
 compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of product remotes (the
-preset of `@funduslabs/build` strips cookies and credentials, as the
+preset of `@fundusstack/build` strips cookies and credentials, as the
 platform does). The end-to-end features in `apps/service-platform`
 (`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
 the real service and a sample remote; `features/flows/signInScreens.feature`
@@ -260,7 +260,7 @@ drives the sign-in, consent and invitation screens in Chromium (Playwright).
 ## Storybook
 
 Every route of the host is a story in `src/routes.stories.tsx` (with
-[`@funduslabs/storybook`](../../tooling/storybook)): the console boots as
+[`@fundusstack/storybook`](../../tooling/storybook)): the console boots as
 `startHost` boots it (`bootHost`, `HostConsole`), at the story's
 `parameters.route.path` in a memory history, so a page can be changed
 without the platform or a sign-in. The screens before the console and the
@@ -281,7 +281,7 @@ startup error are stories too.
   new page in `hostPages` needs a story there.
 - **Module tests.** `test/*.spec.ts` are Playwright tests against the
   built Storybook (`storybook-static/`, with MSW's worker), set up by
-  `playwright.config.ts` with `@funduslabs/storybook/playwright`: a test
+  `playwright.config.ts` with `@fundusstack/storybook/playwright`: a test
   opens a story with `openStory(page, "routes--sign-in")`, drives the page
   and checks it with `expectAccessible` (axe, colour contrast included).
   The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`

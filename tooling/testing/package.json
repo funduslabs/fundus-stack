@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/testing",
+  "name": "@fundusstack/testing",
   "version": "0.7.0",
   "description": "Black-box test setup of Fundus services: Testcontainers environment, PostgreSQL roles and tenant queries, service process, HTTP exchanges, Mailpit, generic Cucumber steps, the API coverage gate the fake platform for product services, and the contract test suite every service runs.",
   "license": "Apache-2.0",
@@ -24,7 +24,8 @@
         "default": "./dist/index.js"
       }
     },
-    "registry": "https://npm.pkg.github.com"
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
@@ -34,9 +35,9 @@
     "test:features": "node test/coverage/resetCoverage.ts && cucumber-js && node test/coverage/checkContractCoverage.ts"
   },
   "dependencies": {
-    "@funduslabs/authz": "workspace:^",
-    "@funduslabs/core": "workspace:^",
-    "@funduslabs/manifest": "workspace:^",
+    "@fundusstack/authz": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/manifest": "workspace:^",
     "jose": "catalog:",
     "postgres": "catalog:",
     "testcontainers": "catalog:",
@@ -44,9 +45,9 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@funduslabs/platform-sdk": "workspace:*",
-    "@funduslabs/server": "workspace:*",
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/platform-sdk": "workspace:*",
+    "@fundusstack/server": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

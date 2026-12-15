@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SHARED_SINGLETONS } from "@funduslabs/module-sdk/build";
+import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 import { createRsbuild } from "@rsbuild/core";
 
@@ -24,7 +24,7 @@ const SHARED = Object.fromEntries(
  * `./RecentNotes`, the fill of `platform.home.widgets` in its manifest: the
  * remote of a product as the host loads it until it loads modules by their
  * module configuration (FUN-210), which the module preset
- * `@funduslabs/module-sdk/build` no longer builds.
+ * `@fundusstack/module-sdk/build` no longer builds.
  */
 export async function buildSampleRemote(runDirectory: string): Promise<string> {
   const distPath = join(runDirectory, "sample-remote");

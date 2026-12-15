@@ -1,5 +1,5 @@
 /**
- * @file `@funduslabs/platform-sdk/react`: TanStack Query hooks for the
+ * @file `@fundusstack/platform-sdk/react`: TanStack Query hooks for the
  * resources of the platform client (ADR G-0012 §11.3). Lists are infinite
  * queries, one page per request; single resources wait while their id is
  * `undefined`. Every query key starts with

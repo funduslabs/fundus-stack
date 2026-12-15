@@ -1,4 +1,4 @@
-import type { ServiceAccount } from "@funduslabs/platform-sdk";
+import type { ServiceAccount } from "@fundusstack/platform-sdk";
 
 /** How a service account is shown: `suspended` by an admin, or `expired` because `expiresAt` has passed. */
 export type ServiceAccountStatus = "active" | "suspended" | "expired";

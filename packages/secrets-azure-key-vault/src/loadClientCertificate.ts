@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, createPublicKey, X509Certificate } from "node:crypto";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { ClientCertificate } from "./interfaces/ClientCertificate.ts";
 
 /** The first PEM certificate block. */

@@ -1,4 +1,4 @@
-import { createResourceResult, type OperationResult } from "@funduslabs/server";
+import { createResourceResult, type OperationResult } from "@fundusstack/server";
 import { toMfaFactorResource } from "../mappers/toMfaFactorResource.ts";
 import { createUserMfaFactor } from "../services/createUserMfaFactor.ts";
 import { ownUserIdOf } from "../services/ownUserIdOf.ts";

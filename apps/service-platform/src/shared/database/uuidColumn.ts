@@ -1,4 +1,4 @@
-import { isUuid } from "@funduslabs/core";
+import { isUuid } from "@fundusstack/core";
 import { customType } from "drizzle-orm/pg-core";
 
 /** The nil UUID, which names nothing. */

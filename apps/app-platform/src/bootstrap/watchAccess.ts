@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { HostProduct, HostSession } from "./interfaces.ts";
 import { readProducts } from "./readProducts.ts";
 import { readSession } from "./readSession.ts";

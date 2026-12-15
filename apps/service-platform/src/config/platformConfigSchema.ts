@@ -1,6 +1,6 @@
-import { durationSchema } from "@funduslabs/config";
-import { keyManagementSchema } from "@funduslabs/secrets";
-import { telemetryConfigSchema } from "@funduslabs/server";
+import { durationSchema } from "@fundusstack/config";
+import { keyManagementSchema } from "@fundusstack/secrets";
+import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 import { hostAddressSchema } from "../shared/schemas/hostAddressSchema.ts";
 import { productConfigSchema } from "./productConfigSchema.ts";

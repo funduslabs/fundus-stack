@@ -1,8 +1,8 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import { useRequestedAction } from "@funduslabs/module-sdk";
-import type { ServiceAccount } from "@funduslabs/platform-sdk";
-import { useServiceAccounts } from "@funduslabs/platform-sdk/react";
+import { useRequestedAction } from "@fundusstack/module-sdk";
+import type { ServiceAccount } from "@fundusstack/platform-sdk";
+import { useServiceAccounts } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -14,7 +14,7 @@ import {
   Page,
   PageHeader,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Plus } from "lucide-react";
 import { useState } from "react";

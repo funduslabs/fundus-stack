@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 
 /** Throws `bad_request` for a blank tenant or user id. */
 export function checkSubject(tenantId: string, userId?: string): void {

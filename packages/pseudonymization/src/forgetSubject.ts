@@ -1,4 +1,4 @@
-import { isFundusError } from "@funduslabs/core";
+import { isFundusError } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "./checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";

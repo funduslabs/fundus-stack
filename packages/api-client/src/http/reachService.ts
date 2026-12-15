@@ -1,4 +1,4 @@
-import { FundusError, isErrorCode, isFundusError } from "@funduslabs/core";
+import { FundusError, isErrorCode, isFundusError } from "@fundusstack/core";
 import type { FetchFunction } from "../interfaces/FetchFunction.ts";
 
 /**
@@ -8,7 +8,7 @@ import type { FetchFunction } from "../interfaces/FetchFunction.ts";
  * `TypeError`. A `FundusError` of the `fetch` itself (the module's
  * `usePlatform().fetch` throws error answers as one) keeps its code,
  * status and details, also when it comes from another copy of
- * `@funduslabs/core` (the host's, in a federated remote).
+ * `@fundusstack/core` (the host's, in a federated remote).
  */
 export function reachService(
   service: string,
@@ -35,7 +35,7 @@ export function reachService(
   };
 }
 
-/** A `FundusError` of another copy of `@funduslabs/core`, recognised by its shape. */
+/** A `FundusError` of another copy of `@fundusstack/core`, recognised by its shape. */
 function isForeignFundusError(
   error: unknown,
 ): error is Error & { code: string; status: number; details?: Record<string, unknown> } {

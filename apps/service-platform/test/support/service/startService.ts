@@ -1,4 +1,4 @@
-import { type ServiceProcess, startServiceProcess } from "@funduslabs/testing";
+import { type ServiceProcess, startServiceProcess } from "@fundusstack/testing";
 import { appDirectory } from "../appDirectory.ts";
 import { hostDirectory } from "./hostDirectory.ts";
 import type { PlatformProcessInput } from "../interfaces/PlatformProcessInput.ts";

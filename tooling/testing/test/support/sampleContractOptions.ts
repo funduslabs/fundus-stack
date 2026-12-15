@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import { type ContractStepsInput, postgresUrl, useDatabase } from "../../src/index.ts";
 import { sampleWebhookSecret } from "../sampleProduct/sampleWebhookSecret.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";

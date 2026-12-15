@@ -1,4 +1,4 @@
-import type { SortField } from "@funduslabs/server";
+import type { SortField } from "@fundusstack/server";
 import type { TargetAssignmentsInput } from "./TargetAssignmentsInput.ts";
 
 /**

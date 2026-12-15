@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { productOfEventType } from "../../../shared/products/index.ts";
 import { isProductEnabled } from "../../registry/index.ts";

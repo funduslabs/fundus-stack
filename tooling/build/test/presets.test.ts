@@ -1,4 +1,4 @@
-import { SHARED_SINGLETONS } from "@funduslabs/module-sdk/build";
+import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import { describe, expect, it } from "vitest";
 
 import { type SharedSingletonPackage, defineHostConfig } from "../src/index.ts";

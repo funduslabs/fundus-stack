@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { QueryClient } from "@tanstack/react-query";
 import {
   createMemoryHistory,

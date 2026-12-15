@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   parseInclude,
   type OperationResult,
-} from "@funduslabs/server";
+} from "@fundusstack/server";
 import { toIncludedPermissions } from "../mappers/toIncludedPermissions.ts";
 import { toRoleResource } from "../mappers/toRoleResource.ts";
 import { listRoles } from "../services/listRoles.ts";

@@ -1,4 +1,4 @@
-import type { Permission } from "@funduslabs/platform-sdk";
+import type { Permission } from "@fundusstack/platform-sdk";
 import {
   Code,
   DataTable,
@@ -9,7 +9,7 @@ import {
   PageSection,
   Spinner,
   TableCellText,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { useHost } from "../../host/HostContext.tsx";
 import type { HostI18n } from "../../i18n/createHostI18n.ts";

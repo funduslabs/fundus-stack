@@ -1,22 +1,22 @@
-# @funduslabs/build
+# @fundusstack/build
 
 The Rsbuild and Module Federation 2.0 preset of the host `app-platform`. A
 private tooling package, used only inside this repository: modules are built
-with `defineModuleConfig` of `@funduslabs/module-sdk/build`. Its last published version, 0.1.2 with the
-former remote preset `defineRemoteConfig`, stays available on GitHub Packages
-until the modules of other repositories move to `@funduslabs/module-sdk/build`.
+with `defineModuleConfig` of `@fundusstack/module-sdk/build`. Its last published version, 0.1.2 with the
+former remote preset `defineRemoteConfig`, stays available under the former scope on GitHub
+Packages until the modules of other repositories move to `@fundusstack/module-sdk/build`.
 
-| Export                                | Purpose                                                            |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| `defineHostConfig(options?, config?)` | Rsbuild config of the host                                         |
-| `HOST_NAME`                           | `fundus_platform`                                                  |
-| `SharedSingletonPackage`              | A package of `SHARED_SINGLETONS` of `@funduslabs/module-sdk/build` |
+| Export                                | Purpose                                                             |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `defineHostConfig(options?, config?)` | Rsbuild config of the host                                          |
+| `HOST_NAME`                           | `fundus_platform`                                                   |
+| `SharedSingletonPackage`              | A package of `SHARED_SINGLETONS` of `@fundusstack/module-sdk/build` |
 
 ## The host
 
 ```ts
 // apps/app-platform/rsbuild.config.ts
-import { defineHostConfig } from "@funduslabs/build";
+import { defineHostConfig } from "@fundusstack/build";
 
 export default defineHostConfig({
   devRemotes: { "mcp-gateway": "http://localhost:3001" },
@@ -44,8 +44,8 @@ load instead of running against the wrong React. Its entry may import the
 singletons directly (`experiments.asyncStartup`). The configuration fails
 when a singleton is not installed, except those in `optionalSingletons`.
 Module Federation provides only the singletons the host's build imports, so
-the host imports the root entry `@funduslabs/module-sdk` itself, not only
-its host helpers in `@funduslabs/module-sdk/host`.
+the host imports the root entry `@fundusstack/module-sdk` itself, not only
+its host helpers in `@fundusstack/module-sdk/host`.
 
 In development it proxies `/_modules/<slug>/` to each dev server in
 `devRemotes`, so the browser stays on one origin as in production. Like the
@@ -59,10 +59,10 @@ Port 3000 or `port`.
 ## Shared singletons
 
 The host shares the list `SHARED_SINGLETONS` of
-`@funduslabs/module-sdk/build`, the same list every module shares: `react`
+`@fundusstack/module-sdk/build`, the same list every module shares: `react`
 (with `react/jsx-runtime`, `react/jsx-dev-runtime`), `react-dom` (with
 `react-dom/client`), `@tanstack/react-router`, `@tanstack/react-query`,
-`@funduslabs/ui` and `@funduslabs/module-sdk`. Versions are read from the
+`@fundusstack/ui` and `@fundusstack/module-sdk`. Versions are read from the
 nearest `node_modules/<name>/package.json` above the project root.
 
 ## Tests
@@ -72,7 +72,7 @@ host from `test/fixtures/`, serves the host with the module below a proxy
 path, serves the same build of the module on another origin
 (`http://localhost:<port>`) and loads the page in jsdom from both: the host
 loads `./module` through `mf-manifest.json`, checks it with the registry of
-`@funduslabs/module-sdk/host` (the `platform` range the build set included)
+`@fundusstack/module-sdk/host` (the `platform` range the build set included)
 and renders its page through the host's router with `usePlatform()`. A
 module built against a newer React than the host provides is refused by the
 Module Federation runtime. Further tests start the host's dev server and

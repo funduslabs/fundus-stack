@@ -1,4 +1,4 @@
-import type { Actor } from "@funduslabs/core";
+import type { Actor } from "@fundusstack/core";
 import type { ApprovalChangeKind } from "./ApprovalChangeKind.ts";
 import type { ApprovalDecision } from "./ApprovalDecision.ts";
 import type { ApprovalRequest } from "./ApprovalRequest.ts";

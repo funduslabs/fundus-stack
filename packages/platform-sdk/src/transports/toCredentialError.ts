@@ -1,5 +1,5 @@
-import { readRetryAfter } from "@funduslabs/api-client";
-import { FundusError, type IErrorCode } from "@funduslabs/core";
+import { readRetryAfter } from "@fundusstack/api-client";
+import { FundusError, type IErrorCode } from "@fundusstack/core";
 import { toPlatformError } from "../http/platformJsonApi.ts";
 
 /** `FundusError` codes of the OAuth errors of a client credentials grant. */

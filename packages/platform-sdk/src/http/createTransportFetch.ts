@@ -1,5 +1,5 @@
-import type { FetchFunction } from "@funduslabs/api-client";
-import { FundusError } from "@funduslabs/core";
+import type { FetchFunction } from "@fundusstack/api-client";
+import { FundusError } from "@fundusstack/core";
 import { reachPlatform } from "./platformJsonApi.ts";
 import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
 import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";

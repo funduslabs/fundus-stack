@@ -1,4 +1,4 @@
-import { readCookie, type OperationResult } from "@funduslabs/server";
+import { readCookie, type OperationResult } from "@fundusstack/server";
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResult } from "../mappers/toSignInResult.ts";
 import { verifySignInMfa } from "../services/verifySignInMfa.ts";

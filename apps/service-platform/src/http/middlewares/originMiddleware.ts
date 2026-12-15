@@ -1,5 +1,5 @@
-import { FundusError } from "@funduslabs/core";
-import { readCookie } from "@funduslabs/server";
+import { FundusError } from "@fundusstack/core";
+import { readCookie } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { sessionCookieNames } from "../../modules/identity/index.ts";
 import { isOriginOfHost } from "../isOriginOfHost.ts";

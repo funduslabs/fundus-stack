@@ -1,4 +1,4 @@
-import type { RequestFields } from "@funduslabs/server";
+import type { RequestFields } from "@fundusstack/server";
 import type { ApplicationContext } from "../../interfaces/ApplicationContext.ts";
 
 /** What `admitProductCall` needs. */

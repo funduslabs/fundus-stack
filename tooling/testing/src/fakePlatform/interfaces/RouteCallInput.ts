@@ -1,4 +1,4 @@
-import type { FundusManifest } from "@funduslabs/manifest";
+import type { FundusManifest } from "@fundusstack/manifest";
 
 /**
  * Input of `routePermissionOf`.

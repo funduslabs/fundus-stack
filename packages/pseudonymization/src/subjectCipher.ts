@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { deriveKey } from "./deriveKey.ts";
 import { lengthPrefixed } from "./lengthPrefixed.ts";
 import { ciphertextVersion, schemeLabel } from "./scheme.ts";

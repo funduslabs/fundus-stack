@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Ban, Send } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { errorText, isHidden } from "../../api/errorText.ts";

@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { assertApplicationRole } from "../database/assertApplicationRole.ts";
 import { migrateDatabase } from "../database/migrateDatabase.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
-import type { PollingWorker } from "@funduslabs/events-server";
+import type { PollingWorker } from "@fundusstack/events-server";
 import { startOutboxDispatcher } from "../outbox/startOutboxDispatcher.ts";
 import type { BackgroundWorker } from "./interfaces/BackgroundWorker.ts";
 import type { RunningApplication } from "./interfaces/RunningApplication.ts";

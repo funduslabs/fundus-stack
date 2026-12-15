@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { AuthorizePathInput } from "./interfaces/AuthorizePathInput.ts";
 import type { VaultMountConfig } from "./interfaces/VaultMountConfig.ts";
 import { isVaultSegment } from "./isVaultSegment.ts";

@@ -35,7 +35,7 @@ export interface PlatformPermissions {
  * own origin) only, with the session cookie, a request id and
  * `traceparent`; redirects are refused and error answers are thrown as
  * `FundusError`. It also takes the `Request` objects of
- * `@funduslabs/platform-sdk` (`moduleFetch(usePlatform().fetch)`).
+ * `@fundusstack/platform-sdk` (`moduleFetch(usePlatform().fetch)`).
  */
 export type PlatformFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { ciphertextVersion } from "./ciphertextVersion.ts";
 import type { CiphertextParts } from "./interfaces/CiphertextParts.ts";
 import { ivBytes } from "./ivBytes.ts";

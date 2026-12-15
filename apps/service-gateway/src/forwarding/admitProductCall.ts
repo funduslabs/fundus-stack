@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { forwardRequest } from "./forwardRequest.ts";
 import type { Admission } from "./interfaces/Admission.ts";
 import type { AdmissionInput } from "./interfaces/AdmissionInput.ts";

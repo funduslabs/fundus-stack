@@ -1,4 +1,4 @@
-import type { CommandMenuGroup, CommandMenuItem } from "@funduslabs/ui";
+import type { CommandMenuGroup, CommandMenuItem } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { HostNavigationEntry, LoadedProduct } from "../bootstrap/interfaces.ts";
 import { type HostContextValue, useHost } from "../host/HostContext.tsx";

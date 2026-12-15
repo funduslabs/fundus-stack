@@ -1,4 +1,4 @@
-# @funduslabs/service-platform
+# @fundusstack/service-platform
 
 ## 0.5.0
 

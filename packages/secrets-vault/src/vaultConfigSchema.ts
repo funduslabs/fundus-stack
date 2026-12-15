@@ -1,4 +1,4 @@
-import { durationSchema } from "@funduslabs/config";
+import { durationSchema } from "@fundusstack/config";
 import { z } from "zod";
 import type { VaultConfig } from "./interfaces/VaultConfig.ts";
 import { isVaultSegment } from "./isVaultSegment.ts";
@@ -45,7 +45,7 @@ const valueSchema = z.string().min(1);
  *   maxLeases: 10000
  * ```
  */
-export const vaultConfigSchema: z.ZodType<VaultConfig, unknown> = z.object({
+export const vaultConfigSchema: z.ZodType<VaultConfig> = z.object({
   address: z
     .url()
     .refine(

@@ -1,4 +1,4 @@
-import { useLanguage, usePlatform } from "@funduslabs/module-sdk";
+import { useLanguage, usePlatform } from "@fundusstack/module-sdk";
 import { createElement } from "react";
 
 /** The sample product's own greeting, in every language. */

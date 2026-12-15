@@ -1,4 +1,4 @@
-import { setupMockApi } from "@funduslabs/storybook/vitest";
+import { setupMockApi } from "@fundusstack/storybook/vitest";
 import { setProjectAnnotations } from "@storybook/react-vite";
 import preview from "./.storybook/preview.tsx";
 

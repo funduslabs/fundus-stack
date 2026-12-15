@@ -1,4 +1,4 @@
-import { type Actor, FundusError } from "@funduslabs/core";
+import { type Actor, FundusError } from "@fundusstack/core";
 import { createTransportFetch } from "../http/createTransportFetch.ts";
 import { answerOf, malformedAnswer, toPlatformError } from "../http/platformJsonApi.ts";
 import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";

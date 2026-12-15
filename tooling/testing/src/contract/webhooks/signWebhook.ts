@@ -5,7 +5,7 @@ import type { WebhookSignatureInput } from "./interfaces/WebhookSignatureInput.t
  * The `webhook-signature` header of Standard Webhooks: `v1,` and the
  * base64 HMAC-SHA256 of `<id>.<timestamp>.<body>`, keyed with the bytes of
  * the secret after `whsec_`. Written here rather than taken from
- * `@funduslabs/events-server`, whose tests use this package.
+ * `@fundusstack/events-server`, whose tests use this package.
  */
 export function signWebhook(input: WebhookSignatureInput): string {
   const key = Buffer.from(input.secret.replace(/^whsec_/u, ""), "base64");

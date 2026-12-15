@@ -1,4 +1,4 @@
-# @funduslabs/module-sdk
+# @fundusstack/module-sdk
 
 ## 0.6.0
 

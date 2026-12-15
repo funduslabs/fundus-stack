@@ -1,6 +1,6 @@
-import { FundusError } from "@funduslabs/core";
-import type { PlatformFetch } from "@funduslabs/module-sdk";
-import type { User } from "@funduslabs/platform-sdk";
+import { FundusError } from "@fundusstack/core";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
+import type { User } from "@fundusstack/platform-sdk";
 import {
   Alert,
   Badge,
@@ -18,7 +18,7 @@ import {
   PageSection,
   Skeleton,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { UserX } from "lucide-react";

@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createLogger, type LogEntry } from "@funduslabs/core";
+import { createLogger, type LogEntry } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   createWebhookSecret,

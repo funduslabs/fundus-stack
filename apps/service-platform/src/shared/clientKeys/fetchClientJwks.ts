@@ -2,7 +2,7 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, type LookupAddress } from "node:dns";
 import { isIP, type LookupFunction } from "node:net";
-import { isForbiddenAddress } from "@funduslabs/events-server";
+import { isForbiddenAddress } from "@fundusstack/events-server";
 import { clientJwksSchema } from "./clientJwksSchema.ts";
 import type { ClientJwks } from "./interfaces/ClientJwks.ts";
 import type { FetchClientJwksInput } from "./interfaces/FetchClientJwksInput.ts";

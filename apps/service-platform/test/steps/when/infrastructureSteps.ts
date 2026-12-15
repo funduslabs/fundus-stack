@@ -4,7 +4,7 @@
  * service. The `After` hook undoes them.
  */
 import { ok } from "node:assert/strict";
-import { findFreePort } from "@funduslabs/testing";
+import { findFreePort } from "@fundusstack/testing";
 import { Given, When } from "@cucumber/cucumber";
 import { containerOf } from "../../support/containerOf.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";

@@ -1,4 +1,4 @@
-# @funduslabs/server
+# @fundusstack/server
 
 The HTTP layer of a Fundus service on Nitro file routing and h3:
 the Nitro middlewares and error handler, the route middleware of an

@@ -3,7 +3,7 @@
  * headings, text, links, controls, fields and script errors. Steps that look for something
  * wait for it, since products and their pages load lazily.
  */
-import { interpolate, waitUntil } from "@funduslabs/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, ok } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
@@ -53,7 +53,7 @@ Then("the page shows the heading {string}", async function (this: PlatformWorld,
 Then("the page shows {string}", async function (this: PlatformWorld, text: string) {
   const expected = interpolate(text, this.values);
   await waitForPage(this, `the text "${expected}"`, (page) =>
-    page.window.document.body?.textContent?.includes(expected) === true ? true : undefined,
+    page.window.document.body?.textContent?.includes(expected) ? true : undefined,
   );
 });
 
@@ -85,7 +85,7 @@ Then("the page does not show {string}", async function (this: PlatformWorld, tex
   const expected = interpolate(text, this.values);
   await sleep(300);
   ok(
-    currentPage(this).window.document.body?.textContent?.includes(expected) !== true,
+    !currentPage(this).window.document.body?.textContent?.includes(expected),
     `The page shows "${expected}".`,
   );
 });

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { activeKeyVersions, keyVersionsOf } from "./activeKeyVersions.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyRotationProgress } from "./interfaces/KeyRotationProgress.ts";

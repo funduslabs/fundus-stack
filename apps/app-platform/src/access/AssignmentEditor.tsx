@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
   Text,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 

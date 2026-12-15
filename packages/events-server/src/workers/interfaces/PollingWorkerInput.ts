@@ -1,4 +1,4 @@
-import type { Logger } from "@funduslabs/core";
+import type { Logger } from "@fundusstack/core";
 
 /**
  * What {@link startPollingWorker} runs.

@@ -1,4 +1,4 @@
-import { expect, expectAccessible, openStory, test } from "@funduslabs/storybook/playwright";
+import { expect, expectAccessible, openStory, test } from "@fundusstack/storybook/playwright";
 
 // The stories set the page's language to German (`globals: { language: "de" }`) and pass no text of the kit.
 // `expectAccessible` checks whole pages (a main landmark, a level-1 heading), so only the screen runs it here;

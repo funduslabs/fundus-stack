@@ -1,4 +1,4 @@
-import type { IResult } from "@funduslabs/core";
+import type { IResult } from "@fundusstack/core";
 import { recordDecision } from "./recordDecision.ts";
 import type { ApprovalChange } from "./interfaces/ApprovalChange.ts";
 import type { ApprovalFailure } from "./interfaces/ApprovalFailure.ts";

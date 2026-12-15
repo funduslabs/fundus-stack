@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@funduslabs/core";
+import type { EventEnvelope } from "@fundusstack/core";
 import type { TenantTransaction } from "../database/interfaces/TenantTransaction.ts";
 import { outboxTransactionOf } from "./outboxTransactionOf.ts";
 import { platformOutbox } from "./platformOutbox.ts";

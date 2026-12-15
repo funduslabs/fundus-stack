@@ -1,4 +1,4 @@
-import { postgresUrl } from "@funduslabs/testing";
+import { postgresUrl } from "@fundusstack/testing";
 import { testMasterKeyFile } from "./testMasterKeyFile.ts";
 import type { TestConfigInput } from "../interfaces/TestConfigInput.ts";
 import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";

@@ -1,4 +1,4 @@
-# @funduslabs/testing
+# @fundusstack/testing
 
 The black-box test setup of a Fundus service
 and the contract test suite every service runs.
@@ -18,7 +18,7 @@ A development package: services use it in `test/`, never in `src/`.
 | `searchMails`, `readMail`, `waitForMail`, `deleteMail`         | Mailpit                                                                                                                                                                                                                                                         |
 | `defineResponseSteps`                                          | Registers the generic `Then` steps on responses; the world extends `ExchangeWorld`                                                                                                                                                                              |
 | `startFakePlatform`                                            | The platform as a product sees it, for a product's features (see below)                                                                                                                                                                                         |
-| `startFakeSecretProvider`                                      | A secret provider with secrets in memory (contract of `@funduslabs/secrets`); the tenant is the `tenantId` of the bearer token                                                                                                                                  |
+| `startFakeSecretProvider`                                      | A secret provider with secrets in memory (contract of `@fundusstack/secrets`); the tenant is the `tenantId` of the bearer token                                                                                                                                 |
 | `defineFakePlatformSteps`                                      | Generic steps against the fake platform; the world extends `FakePlatformWorld`                                                                                                                                                                                  |
 | `saveOpenApiDocument`                                          | Saves the running service's `/_openapi.json` to `coverage/openapi.json` for the gate                                                                                                                                                                            |
 | `createApiCallRecorder`                                        | Records every response as operation and status for the gate                                                                                                                                                                                                     |
@@ -177,7 +177,7 @@ directly (no roles or teams), there is one
 product, and the proxy has no rate limits or timeouts. `spiceDb`, when
 given, must belong to the fake platform alone. The package's own feature
 (`features/fakePlatform.feature`) runs a sample product, written with
-`@funduslabs/platform-sdk` and `createPlatformJwtVerifier`, against it.
+`@fundusstack/platform-sdk` and `createPlatformJwtVerifier`, against it.
 
 ## Contract tests
 
@@ -190,11 +190,11 @@ gate after Cucumber:
 {
   "paths": [
     "features/**/*.feature",
-    "node_modules/@funduslabs/testing/contract/authentication.feature",
-    "node_modules/@funduslabs/testing/contract/dataIsolation.feature",
-    "node_modules/@funduslabs/testing/contract/events.feature",
-    "node_modules/@funduslabs/testing/contract/manifest.feature",
-    "node_modules/@funduslabs/testing/contract/system.feature"
+    "node_modules/@fundusstack/testing/contract/authentication.feature",
+    "node_modules/@fundusstack/testing/contract/dataIsolation.feature",
+    "node_modules/@fundusstack/testing/contract/events.feature",
+    "node_modules/@fundusstack/testing/contract/manifest.feature",
+    "node_modules/@fundusstack/testing/contract/system.feature"
   ]
 }
 ```
@@ -214,7 +214,7 @@ if (!checkContractCoverage({ coverageDirectory })) process.exitCode = 1;
 
 | Feature            | Checks                                                                                                                                                                                                                                                                                                                                             | Option                |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `manifest`         | `/.well-known/fundus-manifest` validates with `@funduslabs/manifest`, names `requiredPlatformVersion`; its fragment passes `schemaFragmentProblemOf`                                                                                                                                                                                               | `manifest` (optional) |
+| `manifest`         | `/.well-known/fundus-manifest` validates with `@fundusstack/manifest`, names `requiredPlatformVersion`; its fragment passes `schemaFragmentProblemOf`                                                                                                                                                                                              | `manifest` (optional) |
 | `authentication`   | Every operation with a security requirement answers `401` without credentials, with a malformed token and with a JWT of an unknown key                                                                                                                                                                                                             | `service`             |
 | `dataIsolation`    | Application role and roles granted to it: no superuser, no `BYPASSRLS`, own no table; every non-global table: `tenant_id`, forced RLS with policies that read and write only through a transaction setting, composite keys starting with and foreign keys joining on `tenant_id`; no row visible to another tenant or outside a tenant transaction | `database`            |
 | `events`           | Every operation that changes state declares `x-fundus-events` (`[]` when it changes no tenant state)                                                                                                                                                                                                                                               | —                     |

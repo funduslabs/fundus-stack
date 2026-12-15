@@ -1,4 +1,4 @@
-import type { EventAudience, EventEnvelope } from "@funduslabs/core";
+import type { EventAudience, EventEnvelope } from "@fundusstack/core";
 
 /**
  * What `defineOutbox` needs: where the product's outbox table is and how

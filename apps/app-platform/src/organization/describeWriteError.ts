@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 
 /** Error codes of the organisation API that have a text of their own. */

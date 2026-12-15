@@ -1,4 +1,4 @@
-import { Badge } from "@funduslabs/ui";
+import { Badge } from "@fundusstack/ui";
 import { useHost } from "../../host/HostContext.tsx";
 
 /** Whether a role is built in (`owner`, `admin`, `member`) or custom. */

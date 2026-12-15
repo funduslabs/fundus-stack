@@ -1,4 +1,4 @@
-# @funduslabs/manifest
+# @fundusstack/manifest
 
 ## 0.4.0
 

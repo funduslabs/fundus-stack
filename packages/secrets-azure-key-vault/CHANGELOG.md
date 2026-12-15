@@ -1,4 +1,4 @@
-# @funduslabs/secrets-azure-key-vault
+# @fundusstack/secrets-azure-key-vault
 
 ## 0.1.1
 

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { SendVaultRequestInput } from "./interfaces/SendVaultRequestInput.ts";
 import type { VaultResponse } from "./interfaces/VaultResponse.ts";
 

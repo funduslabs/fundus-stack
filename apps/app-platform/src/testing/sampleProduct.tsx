@@ -1,5 +1,5 @@
-import { useLanguage, useRequestedAction } from "@funduslabs/module-sdk";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@funduslabs/ui";
+import { useLanguage, useRequestedAction } from "@fundusstack/module-sdk";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
 import { useState } from "react";
 import type { FederationRuntime } from "../bootstrap/loadProducts.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";

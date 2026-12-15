@@ -1,4 +1,4 @@
-import type { Permission } from "@funduslabs/platform-sdk";
+import type { Permission } from "@fundusstack/platform-sdk";
 
 /** The permissions of one namespace. */
 interface PermissionGroup {

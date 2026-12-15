@@ -1,4 +1,4 @@
-# @funduslabs/pseudonymization
+# @fundusstack/pseudonymization
 
 Pseudonyms for people in the records and events of a Fundus product.
 Usage by people is recorded under a random pseudonym; who is behind it is
@@ -16,7 +16,7 @@ build it.
 | `pseudonymMigrationSql`       | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                    |
 | `erasureJournalMigrationSql`  | SQL of the erasure journal, for a database outside the product database's backups                                                             |
 | `createSqlErasureJournal`     | The `ErasureJournal` in that database                                                                                                         |
-| `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@funduslabs/secrets`                                                 |
+| `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@fundusstack/secrets`                                                |
 | `createPseudonym`             | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                     |
 | `isPseudonym`                 | Whether a value has the form of a pseudonym                                                                                                   |
 | `pseudonymousActor`           | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                  |
@@ -43,12 +43,12 @@ build it.
 ## Setting up
 
 ```ts
-import { createSecretResolver } from "@funduslabs/secrets";
+import { createSecretResolver } from "@fundusstack/secrets";
 import {
   createPseudonymizer,
   createSecretPseudonymKeys,
   createSqlErasureJournal,
-} from "@funduslabs/pseudonymization";
+} from "@fundusstack/pseudonymization";
 
 const pseudonymizer = createPseudonymizer({
   tables: { schema: "mcp_gateway", prefix: "audit_pseudonym" },
@@ -73,7 +73,7 @@ const pseudonymizer = createPseudonymizer({
   database, given by reference in the product configuration), kept as long
   as the longest backup retention plus a margin (`prune`).
 - **Keys.** One key per tenant and version: base64 of 32 random bytes
-  (`generateDataKey` of `@funduslabs/secrets`). Version 1 is used when a
+  (`generateDataKey` of `@fundusstack/secrets`). Version 1 is used when a
   tenant has none recorded (`initialKeyVersion`). Losing a key makes every
   pseudonym of the tenant unlinkable; backing keys up is the key store's job.
 - **`sql`** is the product's tenant transaction: READ COMMITTED (the
@@ -106,7 +106,7 @@ requests stay out of the event; logs name the pseudonym.
 
 ## Re-identification
 
-The product creates the approval request with `@funduslabs/approvals`:
+The product creates the approval request with `@fundusstack/approvals`:
 subject `{ type: reidentificationSubjectType, id: pseudonym }`, policy
 `separation: "four_eyes"`, a reason, and the requester holding the
 product's re-identification permission; someone else with the approval

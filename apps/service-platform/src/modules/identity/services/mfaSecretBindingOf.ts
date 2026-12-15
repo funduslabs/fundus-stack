@@ -1,4 +1,4 @@
-import type { AssociatedData } from "@funduslabs/secrets";
+import type { AssociatedData } from "@fundusstack/secrets";
 
 /**
  * What the encrypted secret of an authenticator app is bound to: its

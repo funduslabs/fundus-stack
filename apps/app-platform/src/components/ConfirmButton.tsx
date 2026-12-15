@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger,
   Button,
   type ButtonProps,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import type { ReactNode } from "react";
 import { useHost } from "../host/HostContext.tsx";
 
@@ -32,7 +32,7 @@ interface ConfirmButtonProps {
   readonly "aria-label"?: string;
 }
 
-/** A button that asks before it acts (`AlertDialog` of `@funduslabs/ui`). */
+/** A button that asks before it acts (`AlertDialog` of `@fundusstack/ui`). */
 export function ConfirmButton({
   children,
   title,

@@ -1,4 +1,4 @@
-import type { PlatformFetch } from "@funduslabs/module-sdk";
+import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { HostProduct } from "./interfaces.ts";
 import { readJson } from "./readSession.ts";
 

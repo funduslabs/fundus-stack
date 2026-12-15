@@ -1,4 +1,4 @@
-import type { IResult } from "@funduslabs/core";
+import type { IResult } from "@fundusstack/core";
 import { failure } from "./failure.ts";
 import { isPastExpiry } from "./isPastExpiry.ts";
 import { isValidDate } from "./isValidDate.ts";

@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { errorText, isHidden } from "../../api/errorText.ts";

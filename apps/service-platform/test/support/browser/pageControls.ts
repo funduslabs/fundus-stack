@@ -1,4 +1,4 @@
-import { waitUntil } from "@funduslabs/testing";
+import { waitUntil } from "@fundusstack/testing";
 import type { HostPage } from "../interfaces/HostPage.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 

@@ -1,4 +1,4 @@
-import type { SpiceDbEndpoint } from "@funduslabs/testing";
+import type { SpiceDbEndpoint } from "@fundusstack/testing";
 import { parseRelationship } from "./parseRelationship.ts";
 
 /**

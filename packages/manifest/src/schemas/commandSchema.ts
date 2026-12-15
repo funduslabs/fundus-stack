@@ -46,7 +46,7 @@ export const commandSchema: z.ZodObject<
     .regex(/^[a-z][a-z0-9-]*$/u, "must be lower-case letters, digits and -.")
     .max(50)
     .optional(),
-  /** Name of an icon of the `@funduslabs/ui` icon set. */
+  /** Name of an icon of the `@fundusstack/ui` icon set. */
   icon: z.string().regex(/^[a-z][a-z0-9-]*$/u, "must be an icon name."),
   /** Further words the search matches, in every language of the label. */
   keywords: localizedTextSchema(200).optional(),

@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { formatSecretReference } from "../formatSecretReference.ts";
 import type { ResolvedSecret } from "../interfaces/ResolvedSecret.ts";
 import type { SecretReference } from "../interfaces/SecretReference.ts";

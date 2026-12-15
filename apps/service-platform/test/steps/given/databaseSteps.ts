@@ -3,8 +3,8 @@
  * scenario, and many outbox messages at once, written the way the
  * service writes them, for the replica scenario.
  */
-import { createUuidV7 } from "@funduslabs/core";
-import { useDatabase } from "@funduslabs/testing";
+import { createUuidV7 } from "@fundusstack/core";
+import { useDatabase } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

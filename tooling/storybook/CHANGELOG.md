@@ -1,4 +1,4 @@
-# @funduslabs/storybook
+# @fundusstack/storybook
 
 ## 0.2.0
 

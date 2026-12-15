@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   readCookie,
   type OperationResult,
-} from "@funduslabs/server";
+} from "@fundusstack/server";
 import { interactionCookieName } from "../mappers/interactionCookieName.ts";
 import { toSignInResource } from "../mappers/toSignInResource.ts";
 import { readSignIn } from "../services/readSignIn.ts";

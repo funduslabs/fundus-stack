@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@funduslabs/core";
+import { createUuidV7 } from "@fundusstack/core";
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { IssuedTokens } from "../interfaces/IssuedTokens.ts";

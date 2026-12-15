@@ -46,7 +46,7 @@ jobs:
       # are the stories of the module tests.
       - name: Install Chromium for the features and module tests
         if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
-        run: pnpm --filter @funduslabs/service-platform exec playwright install --with-deps chromium
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
       - name: Cucumber features
         if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
         run: pnpm test:features
@@ -119,7 +119,7 @@ jobs:
             # The variables the Deployment sets: every reference must be one.
             env=$(helm template fundus "$CHART" --values "$values" --show-only templates/deployment.yaml |
               yq '[.spec.template.spec.containers[0].env[].name] | join(",")')
-            pnpm --filter @funduslabs/service-platform config:check "$config" "$env"
+            pnpm --filter @fundusstack/service-platform config:check "$config" "$env"
           done
       - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
       # kind's own node image does not start in the runner's Sysbox container.

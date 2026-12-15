@@ -1,5 +1,5 @@
-import type { FundusManifest } from "@funduslabs/manifest";
-import type { SpiceDbContext } from "@funduslabs/authz";
+import type { FundusManifest } from "@fundusstack/manifest";
+import type { SpiceDbContext } from "@fundusstack/authz";
 import type { FakePrincipal } from "./FakePrincipal.ts";
 import type { FakeSigner } from "./FakeSigner.ts";
 import type { WriteQueue } from "./WriteQueue.ts";

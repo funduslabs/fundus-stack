@@ -1,4 +1,4 @@
-import type { Language } from "@funduslabs/module-sdk";
+import type { Language } from "@fundusstack/module-sdk";
 
 /** A timestamp of the API as a date (`withTime`: and time) in the page's language; `undefined` stays empty. */
 export function formatDate(language: Language, value: string | null | undefined, withTime = false): string {

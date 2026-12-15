@@ -1,5 +1,5 @@
 import { BlockList, isIP } from "node:net";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { createAddressGuard } from "./createAddressGuard.ts";
 import type { AddressGuard } from "./interfaces/AddressGuard.ts";
 import type { ProtectedAddressGuard } from "./interfaces/ProtectedAddressGuard.ts";

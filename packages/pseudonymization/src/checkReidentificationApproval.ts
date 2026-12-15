@@ -1,5 +1,5 @@
-import { type ApprovalRequest, approvalStatusAt } from "@funduslabs/approvals";
-import { type Actor, FundusError } from "@funduslabs/core";
+import { type ApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
+import { type Actor, FundusError } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 import { reidentificationSubjectType } from "./reidentificationSubjectType.ts";
 

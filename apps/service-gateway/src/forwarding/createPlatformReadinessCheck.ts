@@ -1,4 +1,4 @@
-import type { ReadinessCheck } from "@funduslabs/server";
+import type { ReadinessCheck } from "@fundusstack/server";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
 
 /** Readiness of `service-platform`: it answers its own readiness check within the readiness timeout. */

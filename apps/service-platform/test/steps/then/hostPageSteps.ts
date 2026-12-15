@@ -2,7 +2,7 @@
  * @file `Then` steps on the host page's Content Security Policy and the
  * nonce the page carries for it.
  */
-import { requireLastExchange } from "@funduslabs/testing";
+import { requireLastExchange } from "@fundusstack/testing";
 import { match, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

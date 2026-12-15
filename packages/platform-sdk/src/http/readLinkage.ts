@@ -1,5 +1,5 @@
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
-import type { JsonApiAnswer } from "@funduslabs/api-client";
+import type { JsonApiAnswer } from "@fundusstack/api-client";
 import { answerOf } from "./platformJsonApi.ts";
 import { malformedAnswer } from "./platformJsonApi.ts";
 import { toDirectAssignment } from "./toDirectAssignment.ts";

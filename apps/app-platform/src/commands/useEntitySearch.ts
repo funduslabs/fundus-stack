@@ -1,4 +1,4 @@
-import { platformQueryKey, usePlatformClient } from "@funduslabs/platform-sdk/react";
+import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { useHost } from "../host/HostContext.tsx";
 import { useDebounced } from "../host/useDebounced.ts";

@@ -1,5 +1,5 @@
 {
-  "name": "@funduslabs/service-gateway",
+  "name": "@fundusstack/service-gateway",
   "version": "0.0.0",
   "private": true,
   "description": "The single entry point of the Fundus platform: forwards every request from outside to the service that serves it.",
@@ -11,15 +11,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@funduslabs/config": "workspace:^",
-    "@funduslabs/core": "workspace:^",
-    "@funduslabs/manifest": "workspace:^",
-    "@funduslabs/server": "workspace:^",
+    "@fundusstack/config": "workspace:^",
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/manifest": "workspace:^",
+    "@fundusstack/server": "workspace:^",
     "nitro": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@funduslabs/tsconfig": "workspace:*",
+    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }

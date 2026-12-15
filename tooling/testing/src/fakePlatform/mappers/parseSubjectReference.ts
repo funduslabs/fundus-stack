@@ -1,4 +1,4 @@
-import type { SubjectReference } from "@funduslabs/authz";
+import type { SubjectReference } from "@fundusstack/authz";
 import type { ErrorSource } from "../interfaces/ErrorSource.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
 

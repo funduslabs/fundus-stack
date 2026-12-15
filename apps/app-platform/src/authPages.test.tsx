@@ -1,8 +1,8 @@
-import { FundusError } from "@funduslabs/core";
-import { createPlatformFetch } from "@funduslabs/module-sdk/host";
-import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
-import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
-import { UiTranslationProvider } from "@funduslabs/ui";
+import { FundusError } from "@fundusstack/core";
+import { createPlatformFetch } from "@fundusstack/module-sdk/host";
+import { createPlatformClient, moduleFetch } from "@fundusstack/platform-sdk";
+import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
+import { UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";

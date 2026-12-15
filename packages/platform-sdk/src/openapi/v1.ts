@@ -2221,7 +2221,7 @@ export interface components {
       /** @example 404 */
       status: string;
       /**
-       * @description FundusError code from @funduslabs/core.
+       * @description FundusError code from @fundusstack/core.
        * @example not_found
        */
       code: string;
@@ -2726,7 +2726,7 @@ export interface components {
        * @example create
        */
       action?: string;
-      /** @description A name of the `@funduslabs/ui` icon set. */
+      /** @description A name of the `@fundusstack/ui` icon set. */
       icon: string;
       /** @description Further words the search matches. */
       keywords?: components["schemas"]["LocalizedText"];
@@ -2817,7 +2817,7 @@ export interface components {
        * @example /notes/notebooks
        */
       path: string;
-      /** @description A name of the `@funduslabs/ui` icon set. */
+      /** @description A name of the `@fundusstack/ui` icon set. */
       icon: string;
       children: components["schemas"]["ProductNavigationEntry"][];
     };

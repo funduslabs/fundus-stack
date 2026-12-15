@@ -1,4 +1,4 @@
-import { writeRelationships } from "@funduslabs/authz";
+import { writeRelationships } from "@fundusstack/authz";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { assertQueryPattern } from "../services/assertQueryPattern.ts";
 import { readAuthzQuery } from "../services/readAuthzQuery.ts";

@@ -1,4 +1,4 @@
-import { mockServiceWorker } from "@funduslabs/storybook/main";
+import { mockServiceWorker } from "@fundusstack/storybook/main";
 import type { StorybookConfig } from "@storybook/react-vite";
 import { mergeConfig } from "vite";
 

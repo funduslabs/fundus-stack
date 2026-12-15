@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft-07/schema#",
   "title": "Values of the fundus-platform chart",
-  "description": "README.md describes every key. The platform validates config.platform itself on start (@funduslabs/service-platform, platformConfigSchema).",
+  "description": "README.md describes every key. The platform validates config.platform itself on start (@fundusstack/service-platform, platformConfigSchema).",
   "type": "object",
   "additionalProperties": false,
   "definitions": {

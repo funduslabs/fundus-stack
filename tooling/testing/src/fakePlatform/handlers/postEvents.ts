@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
 import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";

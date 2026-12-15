@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { checkResolvedHost } from "./checkResolvedHost.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthRequestInput } from "./interfaces/OAuthRequestInput.ts";

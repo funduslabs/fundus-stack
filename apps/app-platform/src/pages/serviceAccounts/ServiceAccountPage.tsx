@@ -1,11 +1,11 @@
-import { FundusError } from "@funduslabs/core";
-import type { ServiceAccount, ServiceAccountChanges } from "@funduslabs/platform-sdk";
+import { FundusError } from "@fundusstack/core";
+import type { ServiceAccount, ServiceAccountChanges } from "@fundusstack/platform-sdk";
 import {
   platformQueryKey,
   usePlatformClient,
   useServiceAccount,
   useUser,
-} from "@funduslabs/platform-sdk/react";
+} from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   AlertDialog,
@@ -31,7 +31,7 @@ import {
   PageSection,
   Skeleton,
   toast,
-} from "@funduslabs/ui";
+} from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";

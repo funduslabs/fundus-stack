@@ -1,7 +1,7 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
-import { defineRoutes } from "@funduslabs/module-sdk";
-import { isModuleRoutes } from "@funduslabs/module-sdk/host";
+import { defineRoutes } from "@fundusstack/module-sdk";
+import { isModuleRoutes } from "@fundusstack/module-sdk/host";
 
 describe("defineRoutes", () => {
   it("returns a frozen ModuleRoutes the host recognises, without calling createRoutes", () => {

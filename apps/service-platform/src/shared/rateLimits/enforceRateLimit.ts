@@ -1,4 +1,4 @@
-import { FundusError } from "@funduslabs/core";
+import { FundusError } from "@fundusstack/core";
 import type { RateLimitContext } from "./interfaces/RateLimitContext.ts";
 import type { RateLimitInput } from "./interfaces/RateLimitInput.ts";
 

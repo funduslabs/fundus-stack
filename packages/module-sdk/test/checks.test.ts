@@ -6,7 +6,7 @@ import {
   on,
   platformNavigationItems,
   serverEvent,
-} from "@funduslabs/module-sdk";
+} from "@fundusstack/module-sdk";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 import { handoffOpened } from "./fixtures/handoff/events.ts";

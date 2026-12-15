@@ -1,5 +1,5 @@
-import { durationSchema } from "@funduslabs/config";
-import { telemetryConfigSchema } from "@funduslabs/server";
+import { durationSchema } from "@fundusstack/config";
+import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 
 /**

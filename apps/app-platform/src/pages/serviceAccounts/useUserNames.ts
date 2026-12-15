@@ -1,5 +1,5 @@
-import type { User } from "@funduslabs/platform-sdk";
-import { useUsers } from "@funduslabs/platform-sdk/react";
+import type { User } from "@fundusstack/platform-sdk";
+import { useUsers } from "@fundusstack/platform-sdk/react";
 import { useAllItems } from "../../host/useAllItems.ts";
 
 /**

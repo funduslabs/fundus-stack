@@ -1,4 +1,4 @@
-import type { ListQuery } from "@funduslabs/server";
+import type { ListQuery } from "@fundusstack/server";
 
 /**
  * A page of the members of a team to list.

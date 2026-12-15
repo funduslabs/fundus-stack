@@ -1,4 +1,4 @@
-import type { IErrorCode } from "@funduslabs/core";
+import type { IErrorCode } from "@fundusstack/core";
 import type { User } from "../../directory/index.ts";
 import type { Grant } from "./Grant.ts";
 import type { IssuedTokens } from "./IssuedTokens.ts";
