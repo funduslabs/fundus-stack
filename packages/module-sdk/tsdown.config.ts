@@ -4,7 +4,7 @@ import { defineConfig, type UserConfig } from "tsdown";
 const shared = { format: "esm", tsconfig: "tsconfig.build.json", dts: true, fixedExtension: false } as const;
 
 const config: UserConfig[] = defineConfig([
-  { ...shared, entry: ["src/index.ts", "src/host.ts", "src/testing/index.ts"], platform: "browser" },
+  { ...shared, entry: ["src/index.ts", "src/host.ts", "src/testing.ts"], platform: "browser" },
   // The Rsbuild preset runs in Node.js, in the build of a module.
   { ...shared, entry: ["src/build.ts"], platform: "node" },
 ]);

@@ -2,8 +2,8 @@ import type { ModuleRoutes } from "@funduslabs/module-sdk";
 import { createModuleRoute, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
 import {
   createTestPlatform,
-  type CreateTestPlatformOptions,
-  type TestPlatform,
+  type ICreateTestPlatformArgs,
+  type ITestPlatform,
 } from "@funduslabs/module-sdk/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-router";
 import { useState, type JSX } from "react";
 
-export type ModuleStoryRouterOptions = Omit<CreateTestPlatformOptions, "module"> & {
+export type ModuleStoryRouterOptions = Omit<ICreateTestPlatformArgs, "module"> & {
   /** The default export of the module's `./routes`. */
   readonly routes: ModuleRoutes;
   /** The module the routes belong to; they are mounted below `/<slug>`. */
@@ -45,7 +45,7 @@ export function createModuleStoryRouter({
 }: ModuleStoryRouterOptions): {
   readonly router: AnyRouter;
   readonly queryClient: QueryClient;
-  readonly test: TestPlatform;
+  readonly test: ITestPlatform;
 } {
   const test = createTestPlatform({
     fetch: (request) => globalThis.fetch(request),
