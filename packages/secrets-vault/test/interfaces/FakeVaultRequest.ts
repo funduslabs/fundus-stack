@@ -1,5 +1,3 @@
-import type { IncomingMessage } from "node:http";
-
 /**
  * A request the fake Vault of the unit tests received.
  */
@@ -9,7 +7,7 @@ export interface FakeVaultRequest {
   /** Path and query. */
   readonly url: string;
   /** The request headers, names in lower case. */
-  readonly headers: IncomingMessage["headers"];
+  readonly headers: Readonly<Record<string, string>>;
   /** The parsed JSON body; `undefined` when there is none. */
   readonly body: unknown;
 }

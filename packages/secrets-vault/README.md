@@ -137,7 +137,7 @@ provider logs nothing.
 The tests are in `test/` and import the package only by its name
 `@fundusstack/secrets-vault`, as its consumers do.
 
-`pnpm test` runs the tests against a fake Vault. `pnpm test:features` runs
+`pnpm test` runs the tests against a fake Vault served by MSW. `pnpm test:features` runs
 `*.containers.test.ts` against Vault in dev mode and PostgreSQL
 (`startVault`, `startPostgres` of `@fundusstack/testing`): KV reads,
 version pinning, caching, AppRole and token auth, and database credentials

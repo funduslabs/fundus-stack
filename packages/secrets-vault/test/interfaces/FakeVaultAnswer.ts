@@ -8,6 +8,8 @@ export interface FakeVaultAnswer {
   readonly body?: unknown;
   /** Extra response headers. */
   readonly headers?: Record<string, string>;
-  /** Sends the headers and part of the body, then never finishes. */
+  /** Never answers, so the request runs into its timeout. */
   readonly stall?: boolean;
+  /** Sends the headers, then fails the body with this error, as a broken connection would. */
+  readonly failBody?: Error;
 }

@@ -1,51 +1,61 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createVaultSecretProvider, type VaultConfig, vaultConfigSchema } from "@fundusstack/secrets-vault";
 import type { FakeVaultAnswer } from "./interfaces/FakeVaultAnswer.ts";
 import type { FakeVaultRequest } from "./interfaces/FakeVaultRequest.ts";
 
-/** The fake Vaults of the current test, closed after it. */
-const servers: Server[] = [];
+/** Answers the requests to the fake Vaults; a request no fake answers fails the test. */
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
 
-afterEach(async () => {
-  for (const server of servers.splice(0)) {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-  }
-});
+/** The port of the next fake Vault, so that each one has an address of its own. */
+let nextPort = 8200;
 
-/** Starts a fake Vault on 127.0.0.1 and returns its address and the requests it got. */
-async function fakeVault(
-  answer: (request: FakeVaultRequest) => FakeVaultAnswer,
-): Promise<{ address: string; received: FakeVaultRequest[] }> {
+/** Serves a fake Vault on a localhost address of its own and returns that address and the requests it got. */
+function fakeVault(answer: (request: FakeVaultRequest) => FakeVaultAnswer): {
+  address: string;
+  received: FakeVaultRequest[];
+} {
   const received: FakeVaultRequest[] = [];
-  const server = createServer((request: IncomingMessage, response: ServerResponse) => {
-    let text = "";
-    request.on("data", (chunk: Buffer) => (text += chunk.toString()));
-    request.on("end", () => {
+  const address = `http://localhost:${nextPort++}`;
+  server.use(
+    http.all(`${address}/*`, async ({ request }) => {
+      const text = await request.text();
+      const { pathname, search } = new URL(request.url);
       const entry = {
-        method: request.method ?? "",
-        url: request.url ?? "",
-        headers: request.headers,
+        method: request.method,
+        url: `${pathname}${search}`,
+        headers: Object.fromEntries(request.headers),
         body: text === "" ? undefined : JSON.parse(text),
       };
       received.push(entry);
-      const { status, body, headers, stall } = answer(entry);
-      response.writeHead(status, { "Content-Type": "application/json", ...headers });
+      const { status, body, headers, stall, failBody } = answer(entry);
+      const init = { status, headers: { "Content-Type": "application/json", ...headers } };
       if (stall === true) {
-        response.write("{");
-        return;
+        await new Promise((resolve) => request.signal.addEventListener("abort", resolve));
+        return HttpResponse.error();
       }
-      response.end(body === undefined ? "" : JSON.stringify(body));
-    });
-  });
-  servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, received };
+      if (failBody !== undefined) {
+        const stream = new ReadableStream<Uint8Array>({ start: (controller) => controller.error(failBody) });
+        return new HttpResponse(stream, init);
+      }
+      return new HttpResponse(body === undefined ? null : JSON.stringify(body), init);
+    }),
+  );
+  return { address, received };
+}
+
+/** An address whose every request fails as if Vault could not be reached. */
+function unreachableVault(): string {
+  const address = `http://localhost:${nextPort++}`;
+  server.use(http.all(`${address}/*`, () => HttpResponse.error()));
+  return address;
 }
 
 /** A KV v2 read answer. */
@@ -126,7 +136,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
     const directory = await mkdtemp(join(tmpdir(), "vault-k8s-"));
     const jwtFile = join(directory, "token");
     await writeFile(jwtFile, "jwt-1\n");
-    const vault = await fakeVault((request) =>
+    const vault = fakeVault((request) =>
       request.url === "/v1/auth/k8s/login"
         ? { status: 200, body: { auth: { client_token: "s.k8s", lease_duration: 3600 } } }
         : kvAnswer({ token: "value" }, 4),
@@ -152,7 +162,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
 
   it("logs in again once when Vault calls a token from a login invalid", async () => {
     let logins = 0;
-    const vault = await fakeVault((request) => {
+    const vault = fakeVault((request) => {
       if (request.url.startsWith("/v1/auth/")) {
         logins += 1;
         return { status: 200, body: { auth: { client_token: `s.${logins}`, lease_duration: 0 } } };
@@ -179,7 +189,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
 
   it("does not log in again on a plain policy denial", async () => {
     let logins = 0;
-    const vault = await fakeVault((request) => {
+    const vault = fakeVault((request) => {
       if (request.url.startsWith("/v1/auth/")) {
         logins += 1;
         return { status: 200, body: { auth: { client_token: "s.1", lease_duration: 600 } } };
@@ -201,7 +211,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
 
   it("caches KV secrets per tenant until the TTL is over", async () => {
     let reads = 0;
-    const vault = await fakeVault(() => {
+    const vault = fakeVault(() => {
       reads += 1;
       return kvAnswer({ a: `v${reads}` }, reads);
     });
@@ -218,7 +228,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("checks tenants, mounts and path prefixes before calling Vault", async () => {
-    const vault = await fakeVault(() => kvAnswer({ a: "b" }));
+    const vault = fakeVault(() => kvAnswer({ a: "b" }));
     const provider = createVaultSecretProvider(configFor(vault.address, { tenants: ["ten_a", "ten_b"] }));
     for (const [text, tenantId] of [
       ["vault://secret/fundus/ten_a/x#a", "ten_c"],
@@ -245,7 +255,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("guards lease operations by tenant, mount and path", async () => {
-    const vault = await fakeVault((request) =>
+    const vault = fakeVault((request) =>
       request.url === "/v1/sys/leases/renew"
         ? { status: 400, body: { errors: ["lease not found"] } }
         : { status: 204 },
@@ -282,7 +292,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("binds leases on a shared path to the tenant they were issued to and caps them at the token's end", async () => {
-    const vault = await fakeVault((request) => {
+    const vault = fakeVault((request) => {
       if (request.url.startsWith("/v1/auth/")) {
         return { status: 200, body: { auth: { client_token: "s.1", lease_duration: 30 } } };
       }
@@ -329,7 +339,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("revokes the lease of a dynamic secret that lacks the requested field", async () => {
-    const vault = await fakeVault((request) =>
+    const vault = fakeVault((request) =>
       request.url === "/v1/sys/leases/revoke"
         ? { status: 204 }
         : {
@@ -356,7 +366,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("maps Vault failures to FundusErrors without Vault's error text", async () => {
-    const vault = await fakeVault((request) =>
+    const vault = fakeVault((request) =>
       request.url.includes("redirect")
         ? { status: 307, headers: { Location: "http://127.0.0.2/" } }
         : { status: 503, body: { errors: ["Vault is sealed s.leaked"] } },
@@ -375,7 +385,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
         { tenantId: "ten_a" },
       ),
     ).rejects.toMatchObject({ code: "secret_provider_unavailable" });
-    const stalling = await fakeVault(() => ({ status: 200, stall: true }));
+    const stalling = fakeVault(() => ({ status: 200, stall: true }));
     const slow = createVaultSecretProvider(
       configFor(stalling.address, { mounts: { secret: { kind: "kv" } }, timeout: "200ms" }),
     );
@@ -383,7 +393,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
       slow.resolve({ scheme: "vault", mount: "secret", path: "x", field: "a" }, { tenantId: "ten_a" }),
     ).rejects.toMatchObject({ code: "secret_provider_unavailable", details: { timedOut: true } });
     const unreachable = createVaultSecretProvider(
-      configFor("http://127.0.0.1:1", { mounts: { secret: { kind: "kv" } } }),
+      configFor(unreachableVault(), { mounts: { secret: { kind: "kv" } } }),
     );
     await expect(
       unreachable.resolve({ scheme: "vault", mount: "secret", path: "x", field: "a" }, { tenantId: "ten_a" }),
@@ -391,7 +401,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("refuses a token a header cannot carry, without repeating it or the transport error", async () => {
-    const vault = await fakeVault(() => kvAnswer({ a: "b" }));
+    const vault = fakeVault(() => kvAnswer({ a: "b" }));
     const provider = createVaultSecretProvider(
       configFor(vault.address, { auth: { method: "token", token: "s.leaked\nX-Injected: 1" } }),
     );
@@ -408,7 +418,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("never hands out a lease Vault returned twice, e.g. from a caching proxy", async () => {
-    const vault = await fakeVault(() => ({
+    const vault = fakeVault(() => ({
       status: 200,
       body: {
         lease_id: "aws/creds/role/same",
@@ -434,7 +444,7 @@ describe("createVaultSecretProvider against a fake Vault", () => {
 
   it("refuses to issue more leases than it can track, keeping the live ones manageable", async () => {
     let issued = 0;
-    const vault = await fakeVault((request) => {
+    const vault = fakeVault((request) => {
       if (request.url === "/v1/sys/leases/revoke") return { status: 204 };
       issued += 1;
       return {
@@ -458,20 +468,19 @@ describe("createVaultSecretProvider against a fake Vault", () => {
   });
 
   it("drops the transport error, which may quote a header", async () => {
-    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("bad header X-Vault-Token: s.marker")));
-    try {
-      const provider = createVaultSecretProvider(configFor("http://127.0.0.1:1"));
-      const failure = await provider
-        .resolve(
-          { scheme: "vault", mount: "secret", path: "fundus/ten_a/x", field: "a" },
-          { tenantId: "ten_a" },
-        )
-        .catch((error: unknown) => error);
-      expect(failure).toMatchObject({ code: "secret_provider_unavailable" });
-      expect((failure as Error).cause).toBeUndefined();
-      expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.marker");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    const vault = fakeVault(() => ({
+      status: 200,
+      failBody: new TypeError("bad header X-Vault-Token: s.marker"),
+    }));
+    const provider = createVaultSecretProvider(configFor(vault.address));
+    const failure = await provider
+      .resolve(
+        { scheme: "vault", mount: "secret", path: "fundus/ten_a/x", field: "a" },
+        { tenantId: "ten_a" },
+      )
+      .catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: "secret_provider_unavailable" });
+    expect((failure as Error).cause).toBeUndefined();
+    expect(JSON.stringify(failure) + String(failure) + (failure as Error).stack).not.toContain("s.marker");
   });
 });
