@@ -52,7 +52,7 @@ type Confirming = "suspend" | "delete" | null;
 /**
  * `/organization/service-accounts/$serviceAccountId`: one service account,
  * its owner and expiry, suspending, reactivating and deleting it, its
- * client secrets, and the roles and permissions given to it.
+ * client credentials, and the roles and permissions given to it.
  */
 export function ServiceAccountPage() {
   const { serviceAccountId } = useParams({ strict: false });

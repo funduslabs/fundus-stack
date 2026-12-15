@@ -94,9 +94,11 @@ Content Security Policy: whoever forwards the page sets it and replaces
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).
    - `/organization/service-accounts/<id>`: suspending, reactivating and
-     deleting it; its client secrets (creating one shows the secret once, kept
-     only in the dialog and never in the query cache; revoking; public keys
-     are registered through the API); the roles
+     deleting it; its client ID; its client credentials, at most two open
+     (creating a client secret shows the secret once, kept only in the dialog
+     and never in the query cache; registering a public key as a JWK for
+     `private_key_jwt`, refused in the browser when it has private members;
+     revoking either); the roles
      and permissions given to it directly (`platform.view_access`, changes
      with `platform.manage_access`, through `src/access/AssignmentEditor`).
    - `/organization/products` (`platform.manage_organization` in the
@@ -284,6 +286,7 @@ startup error are stories too.
   `playwright.config.ts` with `@fundusstack/storybook/playwright`: a test
   opens a story with `openStory(page, "routes--sign-in")`, drives the page
   and checks it with `expectAccessible` (axe, colour contrast included).
-  The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`
-  and `test/users.spec.ts` (the signed-in shell's top bar and the users'
-  page) are the first; the tests of `src/*.test.tsx` move there.
+  The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`,
+  `test/users.spec.ts` (the signed-in shell's top bar and the users' page)
+  and `test/serviceAccountCredentials.spec.ts` (creating and revoking client
+  credentials) are the first; the tests of `src/*.test.tsx` move there.

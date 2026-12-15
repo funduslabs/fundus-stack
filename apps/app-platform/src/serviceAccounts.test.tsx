@@ -50,7 +50,7 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 
 /**
  * The service-account operations of the platform API in memory, enough
- * for the screens: accounts, client secrets, linkage, users, roles, permissions.
+ * for the screens: accounts, client credentials, linkage, users, roles, permissions.
  */
 function inMemoryPlatform() {
   const received: Received[] = [];
@@ -152,7 +152,10 @@ function inMemoryPlatform() {
         attributes: { lastUsedAt: null, publicKey: null, createdAt: "2026-12-01T10:00:00Z", ...attributes },
       };
       credentials.set(credential.id, credential);
-      return json({ data: credential, meta: { secret: "fcs_s3cr3t" } }, 201);
+      return json(
+        { data: credential, ...(attributes["kind"] === "key" ? {} : { meta: { secret: "fcs_s3cr3t" } }) },
+        201,
+      );
     }
     const credential = /^\/credentials\/([0-9a-f-]{36})$/u.exec(rest ?? "");
     if (credential !== null && method === "DELETE") {
@@ -330,7 +333,38 @@ describe("service account screens", () => {
           request.path.endsWith("/credentials/01900000-001d-7000-9000-000000000001"),
       ),
     ).toBe(true);
-    expect(await screen.findByText("No client secrets")).toBeTruthy();
+    expect(await screen.findByText("No client credentials")).toBeTruthy();
+  });
+
+  it("registers a public key and refuses a private one before sending it", async () => {
+    const { received, credentials } = await renderScreens({
+      path: "/organization/service-accounts/01900000-0004-7310-8000-000000000000",
+    });
+    const key = {
+      kty: "EC",
+      crv: "P-256",
+      x: "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU",
+      y: "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0",
+    };
+
+    fireEvent.click(await screen.findByRole("button", { name: "Register public key" }));
+    const form = await openDialog();
+    fill("Name", "ci");
+    fill("Public key (JWK)", JSON.stringify({ ...key, d: "jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE9-E9LI" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Register key" }));
+    expect(await within(form).findByText(/without its private members/u)).toBeTruthy();
+    expect(received.some((request) => request.method === "POST")).toBe(false);
+
+    fill("Public key (JWK)", JSON.stringify(key));
+    fireEvent.click(within(form).getByRole("button", { name: "Register key" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(received.find((request) => request.method === "POST")?.body).toEqual({
+      data: { type: "service-account-credentials", attributes: { kind: "key", name: "ci", publicKey: key } },
+    });
+    expect(credentials.size).toBe(1);
+    expect(await screen.findByText("Public key")).toBeTruthy();
+    expect(screen.queryByLabelText("Secret")).toBeNull();
   });
 
   it("returns focus to the opener, or to Create secret once the row is gone", async () => {
@@ -349,7 +383,7 @@ describe("service account screens", () => {
     const revoke = await screen.findByRole("button", { name: "Revoke pipeline" });
     fireEvent.click(revoke);
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Revoke" }));
-    await screen.findByText("No client secrets");
+    await screen.findByText("No client credentials");
     await waitFor(() => expect(document.activeElement).toBe(create));
   });
 
@@ -418,7 +452,7 @@ describe("service account screens", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "ci" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Suspend" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Client secrets" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Client credentials" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Roles and permissions" })).toBeNull();
     const navigation = screen.getByRole("navigation", { name: "Main" });
     expect(within(navigation).queryByRole("link", { name: "Service accounts" })).toBeNull();

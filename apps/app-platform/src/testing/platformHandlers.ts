@@ -300,6 +300,8 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const serviceAccountCredentials = Object.fromEntries(
     Object.entries(fixtures.serviceAccountCredentials).map(([id, items]) => [id, copyOf(items)]),
   );
+  /** How many credentials the stories created, for their ids. */
+  let createdCredentials = 0;
   const authorized = Object.fromEntries(
     Object.entries(fixtures.authorizedApplications).map(([id, items]) => [id, copyOf(items)]),
   );
@@ -486,25 +488,43 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...collection(`${ORGANIZATION}/roles`, roles),
     ...collection(`${ORGANIZATION}/permissions`, permissions),
 
-    // Service accounts and their client secrets.
+    // Service accounts and their client credentials: at most two open, a key without private members.
     http.post(`${ORGANIZATION}/service-accounts/:id/credentials`, async ({ request, params }) => {
       const account = serviceAccounts.find(String(params["id"]));
       if (account === undefined) return notFound();
       const { attributes } = (await bodyOf(request)).data ?? {};
+      const kind = attributes?.kind === "key" ? "key" : "secret";
+      const publicKey = attributes?.publicKey;
+      if ((kind === "key") !== (publicKey !== undefined) || (publicKey !== undefined && "d" in publicKey)) {
+        return refuse(400, "invalid_request", "A key needs a public key, and a secret has none.");
+      }
       const accountCredentials = (serviceAccountCredentials[account.id] ??= []);
+      if (accountCredentials.length >= 2) {
+        return refuse(409, "credential_limit_reached", "Two credentials are open.");
+      }
+      if (accountCredentials.some((credential) => credential.attributes?.["name"] === attributes?.name)) {
+        return refuse(409, "name_taken", "The name is taken.");
+      }
+      createdCredentials += 1;
       const credential: Resource = {
         type: "service-account-credentials",
-        id: `01900000-001d-76e6-8577-000000000000${accountCredentials.length + 1}`,
+        id: `01900000-001d-76e6-8577-${String(createdCredentials).padStart(12, "0")}`,
         attributes: {
-          kind: "secret",
+          kind,
           name: attributes?.name,
-          publicKey: null,
+          publicKey: publicKey ?? null,
           lastUsedAt: null,
           createdAt: new Date().toISOString(),
         },
       };
       accountCredentials.push(credential);
-      return document({ data: credential, meta: { secret: "fcs_story_secret_shown_once" } }, { status: 201 });
+      return document(
+        {
+          data: credential,
+          ...(kind === "secret" ? { meta: { secret: "fcs_story_secret_shown_once" } } : {}),
+        },
+        { status: 201 },
+      );
     }),
     ...subList(`${ORGANIZATION}/service-accounts/:id/credentials`, (id) =>
       serviceAccounts.find(id) === undefined ? undefined : (serviceAccountCredentials[id] ??= []),
