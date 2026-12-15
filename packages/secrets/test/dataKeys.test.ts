@@ -3,11 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { generateDataKey } from "../generateDataKey.ts";
-import { createFileKeyManagement } from "./createFileKeyManagement.ts";
-import { createKeyManagement } from "./createKeyManagement.ts";
+import {
+  createFileKeyManagement,
+  createKeyManagement,
+  generateDataKey,
+  keyManagementSchema,
+} from "@fundusstack/secrets";
 import { describeDataKeys } from "./dataKeysSuite.ts";
-import { keyManagementSchema } from "./keyManagementSchema.ts";
 
 const directory = mkdtempSync(join(tmpdir(), "fundus-master-keys-"));
 const keyFile = (name: string): string => {

@@ -3,8 +3,8 @@ import type { AddressInfo } from "node:net";
 import { inspect } from "node:util";
 import { type FakeSecretProvider, startFakeSecretProvider } from "@fundusstack/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import document from "../openapi/secretProvider.v1.json" with { type: "json" };
-import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "./index.ts";
+import document from "@fundusstack/secrets/secretProvider.v1.json" with { type: "json" };
+import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "@fundusstack/secrets";
 
 const REFERENCE = "vault://kv/jira#token";
 const SECRET = "s3cret-value";

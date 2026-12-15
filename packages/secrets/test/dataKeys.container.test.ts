@@ -4,7 +4,7 @@
  */
 import { GenericContainer, type StartedTestContainer, Wait } from "testcontainers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTransitKeyManagement } from "./createTransitKeyManagement.ts";
+import { createTransitKeyManagement } from "@fundusstack/secrets";
 import { describeDataKeys } from "./dataKeysSuite.ts";
 
 const IMAGE = "openbao/openbao:2.4.4";

@@ -4,15 +4,17 @@
  * engine of OpenBao in a container (`dataKeys.container.test.ts`).
  */
 import { describe, expect, it } from "vitest";
-import { decryptSecret } from "../decryptSecret.ts";
-import { encryptSecret } from "../encryptSecret.ts";
-import { needsReEncryption } from "../needsReEncryption.ts";
-import { reEncryptSecret } from "../reEncryptSecret.ts";
-import { createDataKeys } from "./createDataKeys.ts";
-import { installationKeyOwner } from "./installationKeyOwner.ts";
-import type { DataKeyStore } from "./interfaces/DataKeyStore.ts";
-import type { KeyManagement } from "./interfaces/KeyManagement.ts";
-import type { StoredDataKey } from "./interfaces/StoredDataKey.ts";
+import {
+  createDataKeys,
+  type DataKeyStore,
+  decryptSecret,
+  encryptSecret,
+  installationKeyOwner,
+  type KeyManagement,
+  needsReEncryption,
+  reEncryptSecret,
+  type StoredDataKey,
+} from "@fundusstack/secrets";
 
 /** An implementation under test. */
 export interface KeyManagementUnderTest {
