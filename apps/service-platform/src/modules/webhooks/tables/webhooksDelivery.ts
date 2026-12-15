@@ -1,6 +1,7 @@
 import type { EventEnvelope } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
 import {
+  check,
   foreignKey,
   index,
   integer,
@@ -15,11 +16,14 @@ import { platformSchema, tenantIsolationPolicy, uuidColumn } from "../../../shar
 import { webhooksSubscription } from "./webhooksSubscription.ts";
 
 /**
- * One event to deliver to one subscription, and how its attempts went (the
- * delivery log, kept for `durations.webhookRetention`). The delivery
- * worker of any replica claims due deliveries (`next_attempt_at`) under
- * the `webhook_worker` policy; everything else reads and writes them under
- * `tenant_isolation`.
+ * One event of a tenant to deliver to one subscriber, and how its attempts
+ * went: the one delivery log, kept for `durations.webhookRetention`. The
+ * subscriber is a subscription of the tenant (`subscription_id`) or an
+ * internal subscriber of the installation (`subscriber`, its name in
+ * `platform.internalSubscribers`; its URL and secret stay in the
+ * configuration), exactly one of both. The delivery worker of any replica
+ * claims due deliveries (`next_attempt_at`) under the `webhook_worker`
+ * policy; everything else reads and writes them under `tenant_isolation`.
  */
 export const webhooksDelivery = platformSchema
   .table(
@@ -29,8 +33,10 @@ export const webhooksDelivery = platformSchema
       tenantId: uuidColumn("tenant_id").notNull(),
       /** Id of the delivery. */
       id: uuidColumn("id").notNull(),
-      /** The subscription it goes to. */
-      subscriptionId: uuidColumn("subscription_id").notNull(),
+      /** The tenant subscription it goes to; null for an internal subscriber. */
+      subscriptionId: uuidColumn("subscription_id"),
+      /** The internal subscriber it goes to; null for a tenant subscription. */
+      subscriber: text("subscriber"),
       /** Id of the event, also the `webhook-id` header. */
       eventId: uuidColumn("event_id").notNull(),
       /** Type of the event. */
@@ -60,6 +66,8 @@ export const webhooksDelivery = platformSchema
       nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).defaultNow(),
       /** Until when the replica that claimed it holds it. */
       lockedUntil: timestamp("locked_until", { withTimezone: true }),
+      /** Token of the claim that holds it; only that claim records an attempt. */
+      claimToken: text("claim_token"),
       /** When an attempt succeeded. */
       deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     },
@@ -68,6 +76,10 @@ export const webhooksDelivery = platformSchema
       uniqueIndex("webhooks_delivery_event")
         .on(table.tenantId, table.subscriptionId, table.eventId)
         .where(sql`redelivery_of is null`),
+      uniqueIndex("webhooks_delivery_subscriber_event")
+        .on(table.tenantId, table.subscriber, table.eventId)
+        .where(sql`subscriber is not null`),
+      check("webhooks_delivery_one_target", sql`(subscription_id is null) <> (subscriber is null)`),
       index("webhooks_delivery_due")
         .on(table.nextAttemptAt)
         .where(sql`next_attempt_at is not null`),

@@ -48,9 +48,10 @@ products:
     secretRef:
       name: example-platform-credentials
       key: client-secret
-    webhooks:
-      - url: http://example-fundus-example:3000/webhooks/platform
-        eventTypes: ["platform.user.deleted", "platform.product.*"]
-        secretRef:
-          name: example-platform-credentials
-          key: webhook-secret
+internalSubscribers:
+  example:
+    url: http://example-fundus-example:3000/webhooks/platform
+    eventTypes: ["platform.user.deleted", "platform.product.*"]
+    secretRef:
+      name: example-platform-credentials
+      key: webhook-secret

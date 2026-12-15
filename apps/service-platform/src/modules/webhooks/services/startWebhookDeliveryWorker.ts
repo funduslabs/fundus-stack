@@ -7,7 +7,8 @@ import { deliverClaimedDelivery } from "./deliverClaimedDelivery.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 
 /**
- * Starts this replica's webhook delivery worker, beside the outbox
+ * Starts this replica's webhook delivery worker for every delivery, to tenant
+ * subscriptions and to internal subscribers, beside the outbox
  * dispatcher: claims up to `webhooks.concurrency` due deliveries of every
  * tenant and attempts them at the same time, until none is due; then
  * deletes deliveries past the retention and waits `durations.webhookPoll`.

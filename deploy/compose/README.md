@@ -183,8 +183,8 @@ part.
    the slug), or `jwks`, its public keys for `private_key_jwt`: `secret: ${env:<NAME>}`, and the variable added to the
    `platform` service's `environment` (e.g. through a
    `compose.override.yaml`, which Compose reads by itself) and to `.env`.
-3. **Subscribers** of platform events under `webhooks`: `url` on the
-   product's origin, `eventTypes`, and the signing secret
+3. **Internal subscribers** of platform events under `platform.internalSubscribers`, for a service that is a
+   product or not: `name`, `url`, `eventTypes`, and the signing secret
    `whsec_<base64 of at least 24 bytes>` (`echo "whsec_$(openssl rand -base64 32)"`)
    as a reference like the client secret.
 4. **Database** of its own, if it keeps data: two roles of its own in the

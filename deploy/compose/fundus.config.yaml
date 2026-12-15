@@ -42,7 +42,10 @@ platform:
   #  - slug: example
   #    origin: http://host.docker.internal:4000
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
-  #    webhooks:
-  #      - url: http://host.docker.internal:4000/webhooks/platform
-  #        eventTypes: ["platform.user.deleted", "platform.product.*"]
-  #        secret: ${env:EXAMPLE_PRODUCT_WEBHOOK_SECRET}
+  # The services that react to the events of every tenant, by event type
+  # alone, whether or not they are products (README: Adding a product).
+  internalSubscribers: []
+  #  - name: example
+  #    url: http://host.docker.internal:4000/webhooks/platform
+  #    eventTypes: ["platform.user.deleted", "platform.product.*"]
+  #    secret: ${env:EXAMPLE_SUBSCRIBER_SECRET}

@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { DeliveryListQuery } from "../interfaces/DeliveryListQuery.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
@@ -7,7 +7,8 @@ import { deliverySortColumns } from "./deliverySortColumns.ts";
 import { sortConditionsOf } from "./sortConditionsOf.ts";
 
 /**
- * Reads the kept deliveries of the transaction's tenant that match the
+ * Reads the kept deliveries to subscriptions of the transaction's tenant (not those to
+ * internal subscribers, which tenants never see) that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listWebhookDeliveryRows(
@@ -22,6 +23,7 @@ export async function listWebhookDeliveryRows(
       and(
         eq(webhooksDelivery.tenantId, transaction.tenantId),
         gt(webhooksDelivery.createdAt, input.createdAfter),
+        isNotNull(webhooksDelivery.subscriptionId),
         input.subscriptionIds.length > 0
           ? inArray(webhooksDelivery.subscriptionId, [...input.subscriptionIds])
           : undefined,

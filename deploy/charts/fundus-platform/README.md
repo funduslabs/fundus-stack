@@ -130,6 +130,7 @@ these keys of the `platform` section itself:
 | `mail.smtp`                         | the bundled Mailpit, when `mailpit.enabled`                          |
 | `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable    |
 | `products`                          | from [`products`](#adding-a-product)                                 |
+| `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)         |
 
 `config.platform` is merged over them, so every key of the platform's
 schema (`apps/service-platform/src/config/platformConfigSchema.ts`) can be
@@ -286,19 +287,30 @@ existing Secret lacks a key, instead of generating a replacement.
 ## Adding a product
 
 A product is an entry under `products`, keyed by its slug. Every product listed is installed and, on a platform without operators, enabled for the tenant at each start. Secrets come from Secrets by `secretRef`; the chart turns
-them into variables `FUNDUS_PRODUCT_<SLUG>_SECRET` and
-`FUNDUS_PRODUCT_<SLUG>_WEBHOOK_<n>_SECRET` and references to them.
+them into variables `FUNDUS_PRODUCT_<SLUG>_SECRET` and references to them.
 
 ```yaml
 products:
   example:
     origin: http://fundus-fundus-example:3000
     secretRef: { name: example-platform-credentials, key: client-secret }
-    webhooks:
-      - url: http://fundus-fundus-example:3000/webhooks/platform
-        eventTypes: ["platform.user.deleted", "platform.product.*"]
-        # whsec_<base64 of at least 24 bytes>
-        secretRef: { name: example-platform-credentials, key: webhook-secret }
+```
+
+## Adding an internal subscriber
+
+An internal subscriber is a service of the installation that reacts to the events of every tenant, by event type
+alone, whether or not it is a product: the MCP gateway, `service-operator`, or a product that wants to hear of
+`platform.user.deleted`. It is an entry under `internalSubscribers`, keyed by its name. The signing secret
+(`whsec_<base64 of at least 24 bytes>`) comes from a Secret by `secretRef`; the chart turns it into a variable
+`FUNDUS_SUBSCRIBER_<NAME>_SECRET` and a reference to it. The URL is posted to from the platform directly, not
+through the proxy, so it may be any address.
+
+```yaml
+internalSubscribers:
+  example:
+    url: http://fundus-fundus-example:3000/webhooks/platform
+    eventTypes: ["platform.user.deleted", "platform.product.*"]
+    secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```
 
 Every value of a subchart is scoped to its parent, so an installation has
@@ -364,6 +376,7 @@ product repository's workflow pulls the chart and the image with
 | `config.platform.baseDomain`                     | unset                                | Completes the first part of a tenant's address                                                                                 |
 | `config.sections`                                | `{}`                                 | Further top-level sections of `fundus.config.yaml`                                                                             |
 | `products`                                       | `{}`                                 | Products by slug ([Adding a product](#adding-a-product))                                                                       |
+| `internalSubscribers`                            | `{}`                                 | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))                                 |
 | `secrets.existingSecret`                         | `""`                                 | Secret with the platform's secrets ([Secrets](#secrets))                                                                       |
 | `secrets.generate`                               | `false`                              | Evaluation: generate that Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                             |
 | `extraEnv`, `extraEnvFrom`                       | `[]`                                 | Extra environment of the platform containers                                                                                   |

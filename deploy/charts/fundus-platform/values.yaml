@@ -66,12 +66,18 @@ products: {}
 #    secretRef:
 #      name: example-platform-credentials
 #      key: client-secret
-#    webhooks:
-#      - url: http://example-fundus-example:3000/webhooks/platform
-#        eventTypes: ["platform.user.deleted", "platform.product.*"]
-#        secretRef:
-#          name: example-platform-credentials
-#          key: webhook-secret
+
+# The internal subscribers of the installation, by name: services that react
+# to the events of every tenant, whether or not they are products (the MCP
+# gateway, `service-operator`). Rendered into `platform.internalSubscribers`.
+internalSubscribers: {}
+#  example:
+#    url: http://example-fundus-example:3000/webhooks/platform
+#    eventTypes: ["platform.user.deleted", "platform.product.*"]
+#    # whsec_<base64 of at least 24 bytes>, from an existing Secret.
+#    secretRef:
+#      name: example-platform-credentials
+#      key: webhook-secret
 
 secrets:
   # Secret with the platform's secrets by key (README: Secrets). Required

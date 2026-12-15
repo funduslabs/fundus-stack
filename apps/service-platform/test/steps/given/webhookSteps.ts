@@ -1,13 +1,15 @@
 /**
  * @file `Given` steps for webhooks: subscriptions of the scenario's URLs
  * at the webhook receiver, created through the API, and the status the
- * receiver answers with, in general or at one path below the scenario's.
+ * receiver answers with, in general or at one path below the scenario's,
+ * and failing deliveries to an internal subscriber.
  */
 import { interpolate } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
+import { internalSubscriberPathOf } from "../../support/webhooks/internalSubscriberPathOf.ts";
 import { subscribeThroughApi } from "../../support/webhooks/subscribeThroughApi.ts";
 import { webhookReceiverPathOf } from "../../support/webhooks/webhookReceiverPathOf.ts";
 import { webhookReceiverUrlOf } from "../../support/webhooks/webhookReceiverUrlOf.ts";
@@ -57,5 +59,19 @@ Given(
   "the webhook receiver answers {int} at {string}",
   function (this: PlatformWorld, status: number, path: string) {
     this.environment.webhookReceiver.respondAt(`${webhookReceiverPathOf(this.scenarioId)}${path}`, status);
+  },
+);
+
+Given(
+  "the internal subscriber {string} fails the next platform event delivery",
+  function (this: PlatformWorld, subscriber: string) {
+    this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), 1);
+  },
+);
+
+Given(
+  "the internal subscriber {string} fails the next {int} platform event deliveries",
+  function (this: PlatformWorld, subscriber: string, count: number) {
+    this.environment.stubProduct.failNext(internalSubscriberPathOf(subscriber), count);
   },
 );

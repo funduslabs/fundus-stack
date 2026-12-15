@@ -4,6 +4,7 @@ import type { TestConfigInput } from "../interfaces/TestConfigInput.ts";
 import { harnessOperatorEmail } from "../identity/harnessOperatorEmail.ts";
 import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
 import { testBaseHost } from "../testBaseHost.ts";
+import { testInternalSubscribers } from "./testInternalSubscribers.ts";
 import { testProducts } from "./testProducts.ts";
 
 /**
@@ -61,6 +62,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         allowHttp: true,
         allowedPrivateAddresses: ["127.0.0.1"],
       },
+      internalSubscribers: testInternalSubscribers(input.stubProduct.url),
       products: testProducts(input.stubProduct.url),
       rateLimits: { requestsPerClient: 20, signInsPerAddress: 3 },
       oauth: { jwksUri: { allowHttp: true, allowedPrivateAddresses: ["127.0.0.1"] } },

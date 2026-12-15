@@ -120,21 +120,11 @@ slug order: `secretRef`s become `${env:…}` references to the variables of
 {{- $products := list }}
 {{- range $slug := keys .Values.products | sortAlpha }}
 {{- $product := get $.Values.products $slug }}
-{{- $entry := omit $product "secretRef" "webhooks" }}
+{{- $entry := omit $product "secretRef" }}
 {{- $_ := set $entry "slug" $slug }}
 {{- $_ := set $entry "origin" (required (printf "products.%s.origin is required" $slug) $product.origin) }}
 {{- if $product.secretRef }}
 {{- $_ := set $entry "secret" (printf "${env:%s}" (include "fundus-platform.productEnvName" (dict "slug" $slug "suffix" "SECRET"))) }}
-{{- end }}
-{{- $webhooks := list }}
-{{- range $index, $webhook := $product.webhooks | default list }}
-{{- $item := omit $webhook "secretRef" }}
-{{- $_ := required (printf "products.%s.webhooks[%d].secretRef is required" $slug $index) $webhook.secretRef }}
-{{- $_ := set $item "secret" (printf "${env:%s}" (include "fundus-platform.productEnvName" (dict "slug" $slug "suffix" (printf "WEBHOOK_%d_SECRET" $index)))) }}
-{{- $webhooks = append $webhooks $item }}
-{{- end }}
-{{- if $webhooks }}
-{{- $_ := set $entry "webhooks" $webhooks }}
 {{- end }}
 {{- $products = append $products $entry }}
 {{- end }}
@@ -152,13 +142,42 @@ slug order: `secretRef`s become `${env:…}` references to the variables of
       name: {{ required (printf "products.%s.secretRef.name is required" $slug) .name | quote }}
       key: {{ required (printf "products.%s.secretRef.key is required" $slug) .key | quote }}
 {{- end }}
-{{- range $index, $webhook := $product.webhooks | default list }}
-- name: {{ include "fundus-platform.productEnvName" (dict "slug" $slug "suffix" (printf "WEBHOOK_%d_SECRET" $index)) }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/* Name of the environment variable that holds the signing secret of an internal subscriber. */}}
+{{- define "fundus-platform.subscriberEnvName" -}}
+{{- printf "FUNDUS_SUBSCRIBER_%s_SECRET" (. | upper | replace "-" "_") }}
+{{- end }}
+
+{{/*
+The internal subscribers of `.Values.internalSubscribers` as the list of
+`platform.internalSubscribers`, in name order: `secretRef`s become `${env:…}`
+references to the variables of "fundus-platform.subscriberEnv".
+*/}}
+{{- define "fundus-platform.internalSubscribers" -}}
+{{- $subscribers := list }}
+{{- range $name := keys .Values.internalSubscribers | sortAlpha }}
+{{- $subscriber := get $.Values.internalSubscribers $name }}
+{{- $entry := omit $subscriber "secretRef" }}
+{{- $_ := required (printf "internalSubscribers.%s.secretRef is required" $name) $subscriber.secretRef }}
+{{- $_ := set $entry "name" $name }}
+{{- $_ := set $entry "secret" (printf "${env:%s}" (include "fundus-platform.subscriberEnvName" $name)) }}
+{{- $subscribers = append $subscribers $entry }}
+{{- end }}
+{{- toJson $subscribers }}
+{{- end }}
+
+{{/* Environment variables of the internal subscribers' signing secrets, from their Secrets. */}}
+{{- define "fundus-platform.subscriberEnv" -}}
+{{- range $name := keys .Values.internalSubscribers | sortAlpha }}
+{{- $subscriber := get $.Values.internalSubscribers $name }}
+- name: {{ include "fundus-platform.subscriberEnvName" $name }}
   valueFrom:
     secretKeyRef:
-      name: {{ required (printf "products.%s.webhooks[%d].secretRef.name is required" $slug $index) $webhook.secretRef.name | quote }}
-      key: {{ required (printf "products.%s.webhooks[%d].secretRef.key is required" $slug $index) $webhook.secretRef.key | quote }}
-{{- end }}
+      name: {{ required (printf "internalSubscribers.%s.secretRef.name is required" $name) $subscriber.secretRef.name | quote }}
+      key: {{ required (printf "internalSubscribers.%s.secretRef.key is required" $name) $subscriber.secretRef.key | quote }}
 {{- end }}
 {{- end }}
 
@@ -175,6 +194,7 @@ it, and `.Values.config.sections` beside it.
   "valkey" (dict "url" "${env:PLATFORM_VALKEY_URL}")
   "keyManagement" (dict "type" "file" "active" "k1" "keys" (dict "k1" "/etc/fundus-master-key/master-key"))
   "products" (include "fundus-platform.products" . | fromJsonArray)
+  "internalSubscribers" (include "fundus-platform.internalSubscribers" . | fromJsonArray)
 }}
 {{- if .Values.spicedb.enabled }}
 {{- $_ := set $platform.spiceDb "url" (printf "http://%s:8443" (include "fundus-platform.bundledName" (dict "root" . "service" "spicedb"))) }}

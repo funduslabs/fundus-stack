@@ -5,7 +5,7 @@ import { refreshProducts, syncEnabledProducts } from "./modules/registry/index.t
 import { installationKeyOwner } from "@fundusstack/secrets";
 import { listTenantIds } from "./modules/tenancy/index.ts";
 import { startSessionPurgeWorker } from "./modules/identity/index.ts";
-import { startProductDeliveryWorker, startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
+import { startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
 import { outboxConsumers } from "./outboxConsumers.ts";
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
 
@@ -27,7 +27,7 @@ export default definePlugin((nitroApp) => {
       const rewrapped = await context.dataKeys.rewrap(owners);
       if (rewrapped > 0) context.logger.info("data keys wrapped with the current master key", { rewrapped });
     },
-    workers: [startWebhookDeliveryWorker, startProductDeliveryWorker, startSessionPurgeWorker],
+    workers: [startWebhookDeliveryWorker, startSessionPurgeWorker],
   });
   application.logger.info("service started", { version: application.build.version });
   nitroApp.hooks.hook("request", (event) => {

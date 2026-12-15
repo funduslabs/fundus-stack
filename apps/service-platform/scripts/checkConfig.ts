@@ -25,7 +25,8 @@ if (unprovided.length > 0) {
 }
 for (const name of references) {
   if (process.env[name] !== undefined) continue;
-  if (/WEBHOOK_\d+_SECRET$/u.test(name)) process.env[name] = `whsec_${randomBytes(32).toString("base64")}`;
+  if (/(?:SUBSCRIBER_.+|WEBHOOK_\d+)_SECRET$/u.test(name))
+    process.env[name] = `whsec_${randomBytes(32).toString("base64")}`;
   else process.env[name] = "placeholder";
 }
 process.env.FUNDUS_CONFIG = file;

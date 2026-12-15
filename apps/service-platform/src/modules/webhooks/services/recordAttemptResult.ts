@@ -24,34 +24,37 @@ export async function recordAttemptResult(
   context: ApplicationContext,
   input: AttemptResultInput,
 ): Promise<void> {
-  const { delivery } = input.target;
-  const { outcome } = input;
-  const subscriptionId = delivery.subscriptionId;
+  const { delivery, subscription: loaded } = input.target;
+  const { claimToken, outcome } = input;
+  const subscriptionId = loaded.id;
   await withTenantTransaction(context, {
     tenantId: delivery.tenantId,
     work: async (transaction) => {
       const subscription = await lockWebhookSubscription(transaction, { subscriptionId });
       if (outcome.error === null) {
-        await recordDeliveryAttempt(transaction, {
+        const recorded = await recordDeliveryAttempt(transaction, {
           deliveryId: delivery.id,
+          claimToken,
           status: "succeeded",
           responseStatus: outcome.responseStatus,
           error: null,
           nextAttemptAt: null,
         });
-        if (subscription !== undefined) await resetSubscriptionFailures(transaction, { subscriptionId });
+        if (recorded && subscription !== undefined)
+          await resetSubscriptionFailures(transaction, { subscriptionId });
         return;
       }
       const attempts = delivery.attempts + 1;
       const retry = attempts < context.config.webhooks.maxAttempts;
-      await recordDeliveryAttempt(transaction, {
+      const recorded = await recordDeliveryAttempt(transaction, {
         deliveryId: delivery.id,
+        claimToken,
         status: retry ? "failed" : "dead",
         responseStatus: outcome.responseStatus,
         error: outcome.error,
         nextAttemptAt: retry ? new Date(Date.now() + retryDelayOf(context, attempts)) : null,
       });
-      if (subscription === undefined) return;
+      if (!recorded || subscription === undefined) return;
       const failures = await countSubscriptionFailure(transaction, { subscriptionId });
       if (subscription.status !== "active" || failures < context.config.webhooks.disableAfterFailures) return;
       await updateWebhookSubscriptionRow(transaction, {

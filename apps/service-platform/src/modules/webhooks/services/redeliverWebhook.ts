@@ -32,7 +32,7 @@ export async function redeliverWebhook(
         deliveryId: input.deliveryId,
         createdAfter: deliveryRetentionStartOf(context),
       });
-      if (original === undefined) return { kind: "not_found" };
+      if (original?.subscriptionId == null) return { kind: "not_found" };
       const subscription = await lockWebhookSubscription(transaction, {
         subscriptionId: original.subscriptionId,
       });

@@ -1,11 +1,11 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { DeliveryLookup } from "../interfaces/DeliveryLookup.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
- * Finds a delivery of the transaction's tenant that is still kept.
+ * Finds a delivery to a subscription of the transaction's tenant that is still kept.
  */
 export async function findWebhookDelivery(
   transaction: TenantTransaction,
@@ -19,6 +19,7 @@ export async function findWebhookDelivery(
         eq(webhooksDelivery.tenantId, transaction.tenantId),
         eq(webhooksDelivery.id, input.deliveryId),
         gt(webhooksDelivery.createdAt, input.createdAfter),
+        isNotNull(webhooksDelivery.subscriptionId),
       ),
     )
     .limit(1);

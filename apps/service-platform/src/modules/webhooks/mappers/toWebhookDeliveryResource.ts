@@ -25,7 +25,12 @@ export function toWebhookDeliveryResource(
       createdAt: delivery.createdAt.toISOString(),
     },
     relationships: {
-      subscription: { data: { type: "webhook-subscriptions", id: delivery.subscriptionId } },
+      subscription: {
+        data:
+          delivery.subscriptionId === null
+            ? null
+            : { type: "webhook-subscriptions", id: delivery.subscriptionId },
+      },
       redeliveryOf: {
         data:
           delivery.redeliveryOf === null ? null : { type: "webhook-deliveries", id: delivery.redeliveryOf },

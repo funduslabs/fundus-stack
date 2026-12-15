@@ -4,12 +4,15 @@ import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
 import { findDeliveryTarget } from "../repositories/findDeliveryTarget.ts";
 import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { attemptDelivery } from "./attemptDelivery.ts";
+import { deliverToInternalSubscriber } from "./deliverToInternalSubscriber.ts";
 import { recordAttemptResult } from "./recordAttemptResult.ts";
 
 /**
- * Makes one attempt of a claimed delivery and records it. A delivery whose
- * subscription is disabled gets no attempt and is `dead`; one that is done
- * or gone needs nothing.
+ * Makes one attempt of a claimed delivery, to a tenant subscription or to an
+ * internal subscriber, and records it. A delivery whose subscription is
+ * disabled, or whose internal subscriber is no longer configured, gets no
+ * attempt and is `dead`; one that is done, gone or claimed again by another
+ * replica (its lease ran out) needs nothing.
  */
 export async function deliverClaimedDelivery(
   context: ApplicationContext,
@@ -20,14 +23,27 @@ export async function deliverClaimedDelivery(
     work: (transaction) => findDeliveryTarget(transaction, { deliveryId: claimed.id }),
   });
   if (target === undefined || target.delivery.nextAttemptAt === null) return;
-  if (target.subscription.status !== "active") {
+  if (target.delivery.claimToken !== claimed.claimToken) return;
+  if (target.delivery.subscriber !== null) {
+    await deliverToInternalSubscriber(context, { delivery: target.delivery, claimToken: claimed.claimToken });
+    return;
+  }
+  if (target.subscription?.status !== "active") {
     await withTenantTransaction(context, {
       tenantId: claimed.tenantId,
       work: (transaction) =>
-        markDeliveryDead(transaction, { deliveryId: claimed.id, error: "The subscription is disabled." }),
+        markDeliveryDead(transaction, {
+          deliveryId: claimed.id,
+          claimToken: claimed.claimToken,
+          error: "The subscription is disabled.",
+        }),
     });
     return;
   }
-  const outcome = await attemptDelivery(context, target);
-  await recordAttemptResult(context, { target, outcome });
+  const outcome = await attemptDelivery(context, { ...target, subscription: target.subscription });
+  await recordAttemptResult(context, {
+    target: { ...target, subscription: target.subscription },
+    claimToken: claimed.claimToken,
+    outcome,
+  });
 }

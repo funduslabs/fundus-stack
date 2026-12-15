@@ -29,7 +29,7 @@ Feature: Enable or disable a product of a tenant
       """
     And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
-    And the product "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
+    And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"
     And the outbox of tenant "acme" holds 1 "platform.product.enabled" event by the operator "{olga.email}" with a time
 
   Scenario: An operator disables a product and access ends at once
@@ -64,7 +64,7 @@ Feature: Enable or disable a product of a tenant
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
-    And the product "wiki" receives a signed delivery of "platform.product.disabled" whose "/data/productId" is "wiki"
+    And the internal subscriber "wiki" receives a signed delivery of "platform.product.disabled" whose "/data/productId" is "wiki"
 
   Scenario: Enabling a product again restores its permissions
     Given the product "notes" is enabled for the organization "acme"

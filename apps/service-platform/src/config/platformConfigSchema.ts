@@ -3,6 +3,7 @@ import { keyManagementSchema } from "@fundusstack/secrets";
 import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 import { hostAddressSchema } from "../shared/schemas/hostAddressSchema.ts";
+import { internalSubscriberConfigSchema } from "./internalSubscriberConfigSchema.ts";
 import { productConfigSchema } from "./productConfigSchema.ts";
 
 /**
@@ -151,6 +152,19 @@ export const platformConfigSchema = z.object({
       allowedPrivateAddresses: z.array(z.string().min(1)).default([]),
     })
     .prefault({}),
+  /**
+   * The services of the installation that react to events of others
+   * (`Webhooks and realtime`): each gets the events of every tenant whose
+   * type matches, signed Standard Webhooks. A subscriber may be any service,
+   * whether or not it is a product.
+   */
+  internalSubscribers: z
+    .array(internalSubscriberConfigSchema)
+    .default([])
+    .refine(
+      (subscribers) => new Set(subscribers.map((subscriber) => subscriber.name)).size === subscribers.length,
+      "Every internal subscriber name may appear once.",
+    ),
   /**
    * The products of the installation (ADR G-0011 §3.4): where each is
    * reached and its credential secret. Every product listed is installed;

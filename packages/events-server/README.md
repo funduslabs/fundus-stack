@@ -2,8 +2,8 @@
 
 Event delivery for Fundus services: the transactional outbox
 a state change writes its `EventEnvelope` and its SpiceDB relationship changes
-into, the dispatcher that delivers them (to the platform, to webhook
-subscribers, to the authorisation API), background polling loops and
+into, the dispatcher that delivers them (to the platform and to the
+authorisation API), background polling loops and
 Standard Webhooks. The service owns its outbox table and its data access;
 this package owns the statements, the order of the steps and the protocol.
 
@@ -14,7 +14,6 @@ this package owns the statements, the order of the steps and the protocol.
 | `outboxTableSql`             | The table and indexes the product copies into its migrations                                                                                                          |
 | `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant                                                                                        |
 | `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                             |
-| `webhookEventTarget`         | Event target: a subscriber in `fundus.config.yaml`, as a signed Standard Webhook                                                                                      |
 | `dispatchOutboxMessage`      | Works off one claimed message with the service's `process`, `markProcessed`, `markFailed`; never throws                                                               |
 | `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged                                                                  |
 | `exponentialBackoff`         | `baseMs` doubled with every further attempt                                                                                                                           |
@@ -69,7 +68,7 @@ import { defineOutbox } from "@fundusstack/events-server";
 
 export const outbox = defineOutbox({
   table: "mcp_gateway.outbox_message",
-  eventTargets: ["platform", "siem"], // one message per target, retried on its own
+  eventTargets: ["platform"], // one message per target, retried on its own
 });
 
 // In the product's tenant transaction (`SET LOCAL app.tenant_id`):
@@ -111,7 +110,6 @@ import {
   createOutboxDispatcher,
   platformEventTarget,
   platformRelationshipTarget,
-  webhookEventTarget,
 } from "@fundusstack/events-server";
 import { createProductCredentials } from "@fundusstack/platform-sdk";
 
@@ -123,7 +121,6 @@ const dispatcher = createOutboxDispatcher({
   targets: {
     events: {
       platform: platformEventTarget({ platformUrl, credentials }),
-      siem: webhookEventTarget({ url: subscriber.url, secret: subscriber.secret }),
     },
     relationships: platformRelationshipTarget({
       platformUrl,
@@ -175,21 +172,21 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
   /authz/relationship-updates` with the message id as `Idempotency-Key`, deletes to
   `DELETE /authz/relationships`; `onZedToken` gets the ZedToken to store
   with the resource. When `onZedToken` throws, the message is retried.
-- **Webhooks:** the event as JSON with `webhook-id` (the event id),
-  `webhook-timestamp` and `webhook-signature`; any answer but `2xx` is
-  retried. Private and loopback addresses are refused unless
-  `allowedPrivateAddresses` lists them or the subscriber is marked
-  `configuredByOperator: true` (default off, the stricter choice).
+
+Only the platform delivers webhooks (Webhooks and realtime, Delivery (2)): a
+service has no event target of its own for webhooks. A service that reacts to
+events of others is an internal subscriber in the configuration of the
+installation (`platform.internalSubscribers`).
 
 `postWebhook` checks addresses only for endpoints a tenant chose. A
-subscriber the operator lists in `fundus.config.yaml` (for example the
-platform's deliveries to a product's origin) is posted with
+subscriber the operator lists in `fundus.config.yaml` (the platform's
+deliveries to an internal subscriber) is posted with
 `configuredByOperator: true` and may resolve to a private address.
 
 ## Receiving webhooks in a product
 
-The platform delivers its events (`platform.user.deleted`, `platform.product.enabled`, …) to the subscribers each product lists in
-`fundus.config.yaml` (see the service-platform README). A product's receiver
+The platform delivers its events (`platform.user.deleted`, `platform.product.enabled`, …) to the internal subscribers listed in
+`platform.internalSubscribers` of `fundus.config.yaml` (see the service-platform README). A receiver
 is a plain route on its own origin, reached by the platform directly, not
 through the proxy, so it carries no platform JWT: the signature is its only
 authentication. A request that reaches the route through the proxy (with a

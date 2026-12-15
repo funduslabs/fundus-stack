@@ -11,7 +11,13 @@ export async function includedSubscriptionsOf(
   context: RequestContext,
   input: IncludedSubscriptionsInput,
 ): Promise<JsonApiResource[]> {
-  const subscriptionIds = [...new Set(input.deliveries.map((delivery) => delivery.subscriptionId))];
+  const subscriptionIds = [
+    ...new Set(
+      input.deliveries.flatMap((delivery) =>
+        delivery.subscriptionId === null ? [] : [delivery.subscriptionId],
+      ),
+    ),
+  ];
   const subscriptions = await findWebhookSubscriptionsByIds(input.transaction, { subscriptionIds });
   return subscriptions.map((subscription) => toWebhookSubscriptionResource(context, subscription));
 }

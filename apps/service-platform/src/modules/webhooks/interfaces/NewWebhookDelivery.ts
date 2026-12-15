@@ -1,15 +1,26 @@
 import type { EventEnvelope } from "@fundusstack/core";
 
 /**
- * A delivery of one event to one subscription, to schedule.
+ * A delivery of one event to one subscriber, to schedule: a tenant
+ * subscription (`subscriptionId`) or an internal subscriber (`subscriber`).
  */
-export interface NewWebhookDelivery {
+export type NewWebhookDelivery = {
   /** Id. */
   readonly id: string;
-  /** The subscription. */
-  readonly subscriptionId: string;
   /** The event. */
   readonly event: EventEnvelope;
-  /** The delivery this one repeats, for a redelivery. */
-  readonly redeliveryOf?: string;
-}
+} & (
+  | {
+      /** The tenant subscription. */
+      readonly subscriptionId: string;
+      /** The delivery this one repeats, for a redelivery. */
+      readonly redeliveryOf?: string;
+      readonly subscriber?: undefined;
+    }
+  | {
+      /** Name of the internal subscriber in `platform.internalSubscribers`. */
+      readonly subscriber: string;
+      readonly subscriptionId?: undefined;
+      readonly redeliveryOf?: undefined;
+    }
+);

@@ -75,6 +75,9 @@ spec:
             {{- with include "fundus-platform.productEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}
+            {{- with include "fundus-platform.subscriberEnv" . | trim }}
+            {{- . | nindent 12 }}
+            {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

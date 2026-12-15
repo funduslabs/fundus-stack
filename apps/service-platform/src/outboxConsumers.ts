@@ -10,7 +10,7 @@ import {
 } from "./modules/tenancy/index.ts";
 import { publishRealtimeEvent } from "./modules/events/index.ts";
 import { endAuthorizationsOfRemovedUser, endAuthorizationsOfSuspendedTenant } from "./modules/oauth/index.ts";
-import { scheduleProductDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
+import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
@@ -33,7 +33,7 @@ export const outboxConsumers: OutboxConsumers = {
     endAuthorizationsOfSuspendedTenant,
     suspendServiceAccountsOfDeactivatedOwner,
     scheduleWebhookDeliveries,
-    scheduleProductDeliveries,
+    scheduleInternalDeliveries,
     publishRealtimeEvent,
   ],
 };

@@ -39,6 +39,7 @@ Feature: Start against empty infrastructure
       | platform.durations.licenseSweep  | platform.durations.licenseSweep is gone                      |
       | platform.products.0.plans        | plans are gone                                               |
       | platform.products.0.defaultPlan  | defaultPlan is gone                                          |
+      | platform.products.0.webhooks     | products[].webhooks is gone                                  |
       | platform.tenancy                 | platform.tenancy is gone                                     |
       | platform.baseUrl                 | platform.baseUrl is gone                                     |
       | platform.signingKeys             | platform.signingKeys is gone                                 |

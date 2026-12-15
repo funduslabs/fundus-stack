@@ -8,7 +8,6 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createOutboxDispatcher,
-  createWebhookSecret,
   defineOutbox,
   type EventDelivery,
   type EventTarget,
@@ -18,8 +17,6 @@ import {
   outboxTableSql,
   platformEventTarget,
   platformRelationshipTarget,
-  verifyWebhookSignature,
-  webhookEventTarget,
   type WrittenZedToken,
 } from "@fundusstack/events-server";
 
@@ -743,53 +740,6 @@ describe("delivery to the platform and to subscribers", () => {
     expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ applied: false });
 
     expect(requests.filter((request) => request.path !== "/api/platform/v1/auth/oauth/token")).toEqual([]);
-    expect((await storedMessages())[0]).toMatchObject({ status: "dead" });
-  });
-
-  it("delivers events to subscribers as signed Standard Webhooks", async () => {
-    answer = () => ({ status: 204 });
-    const secret = createWebhookSecret();
-    const outbox = defineOutbox({ table: TABLE, eventTargets: ["siem"] });
-    const dispatcher = dispatcherOf({
-      outbox,
-      targets: {
-        events: {
-          siem: webhookEventTarget({ url: `${url}/hooks`, secret, allowedPrivateAddresses: ["127.0.0.1"] }),
-        },
-      },
-    });
-    const event = await inTenantTransaction(TENANT_A, (transaction) =>
-      outbox.emitEvent(transaction, { type: "product.server_created", actor: ACTOR, data: {} }),
-    );
-
-    await dispatcher.dispatchBatch();
-
-    const [delivery] = requests.filter((request) => request.path === "/hooks");
-    expect(delivery?.headers["webhook-id"]).toBe(event.id);
-    expect(JSON.parse(delivery?.body ?? "{}")).toEqual(event);
-    const headers = Object.fromEntries(
-      Object.entries(delivery?.headers ?? {}).map(([name, value]) => [name, String(value)]),
-    );
-    expect(verifyWebhookSignature({ secret, headers, body: delivery?.body ?? "" })).toBe(true);
-    expect((await storedMessages())[0]).toMatchObject({ status: "processed" });
-  });
-
-  it("refuses a subscriber on a private address unless allowed", async () => {
-    const outbox = defineOutbox({ table: TABLE, eventTargets: ["siem"] });
-    const dispatcher = dispatcherOf({
-      outbox,
-      maxAttempts: 1,
-      targets: {
-        events: { siem: webhookEventTarget({ url: `${url}/hooks`, secret: createWebhookSecret() }) },
-      },
-    });
-    await inTenantTransaction(TENANT_A, (transaction) =>
-      outbox.emitEvent(transaction, { type: "product.server_created", actor: ACTOR, data: {} }),
-    );
-
-    await dispatcher.dispatchBatch();
-
-    expect(requests).toEqual([]);
     expect((await storedMessages())[0]).toMatchObject({ status: "dead" });
   });
 });

@@ -6,7 +6,8 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
- * Finds a delivery of the transaction's tenant with its subscription.
+ * Finds a delivery of the transaction's tenant with its subscription, which
+ * a delivery to an internal subscriber does not have.
  */
 export async function findDeliveryTarget(
   transaction: TenantTransaction,
@@ -15,7 +16,7 @@ export async function findDeliveryTarget(
   const [row] = await transaction.database
     .select({ delivery: webhooksDelivery, subscription: webhooksSubscription })
     .from(webhooksDelivery)
-    .innerJoin(
+    .leftJoin(
       webhooksSubscription,
       and(
         eq(webhooksSubscription.tenantId, webhooksDelivery.tenantId),
@@ -26,5 +27,7 @@ export async function findDeliveryTarget(
       and(eq(webhooksDelivery.tenantId, transaction.tenantId), eq(webhooksDelivery.id, input.deliveryId)),
     )
     .limit(1);
-  return row;
+  return row === undefined
+    ? undefined
+    : { delivery: row.delivery, subscription: row.subscription ?? undefined };
 }

@@ -5,7 +5,9 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
  * Ends a delivery without an attempt (`dead`), e.g. because its
- * subscription is disabled, and releases the worker's claim.
+ * subscription is disabled or its internal subscriber is no longer
+ * configured, and releases the worker's claim. Nothing changes when another
+ * claim holds the delivery by now.
  */
 export async function markDeliveryDead(
   transaction: TenantTransaction,
@@ -13,8 +15,12 @@ export async function markDeliveryDead(
 ): Promise<void> {
   await transaction.database
     .update(webhooksDelivery)
-    .set({ status: "dead", lastError: input.error, nextAttemptAt: null, lockedUntil: null })
+    .set({ status: "dead", lastError: input.error, nextAttemptAt: null, lockedUntil: null, claimToken: null })
     .where(
-      and(eq(webhooksDelivery.tenantId, transaction.tenantId), eq(webhooksDelivery.id, input.deliveryId)),
+      and(
+        eq(webhooksDelivery.tenantId, transaction.tenantId),
+        eq(webhooksDelivery.id, input.deliveryId),
+        eq(webhooksDelivery.claimToken, input.claimToken),
+      ),
     );
 }

@@ -154,29 +154,32 @@
           },
           "rateLimits": {
             "type": "object"
+          }
+        }
+      }
+    },
+    "internalSubscribers": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "eventTypes", "secretRef"],
+        "properties": {
+          "url": {
+            "type": "string"
           },
-          "webhooks": {
+          "eventTypes": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["url", "eventTypes", "secretRef"],
-              "properties": {
-                "url": {
-                  "type": "string"
-                },
-                "eventTypes": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "minItems": 1
-                },
-                "secretRef": {
-                  "$ref": "#/definitions/secretRef"
-                }
-              }
-            }
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "secretRef": {
+            "$ref": "#/definitions/secretRef"
           }
         }
       }

@@ -4,8 +4,8 @@ import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
- * Schedules the delivery of an event to a subscription in the
- * transaction's tenant, due at once. Returns `undefined` when the event
+ * Schedules the delivery of an event to a subscription or an internal
+ * subscriber in the transaction's tenant, due at once. Returns `undefined` when the event
  * was scheduled for it already (not for redeliveries), so working off an
  * event again schedules nothing twice.
  */
@@ -18,7 +18,8 @@ export async function insertWebhookDelivery(
     .values({
       tenantId: transaction.tenantId,
       id: input.id,
-      subscriptionId: input.subscriptionId,
+      subscriptionId: input.subscriptionId ?? null,
+      subscriber: input.subscriber ?? null,
       eventId: input.event.id,
       eventType: input.event.type,
       event: input.event,

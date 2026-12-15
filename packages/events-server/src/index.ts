@@ -2,7 +2,7 @@
  * @file Public API of `@fundusstack/events-server`: delivering a service's
  * events (ADR G-0011 §8): the outbox a state change writes its events and
  * relationship changes into, its dispatcher and delivery targets (the
- * platform's event intake and authorisation API, Standard Webhooks), the
+ * platform's event intake and authorisation API), the
  * background polling loops, and Standard Webhooks (signing, secrets,
  * posting with protection against server-side request forgery, and
  * verifying on the receiving side).
@@ -40,10 +40,8 @@ export type { RelationshipWriteInput } from "./outbox/interfaces/RelationshipWri
 export type { TenantOutboxInput } from "./outbox/interfaces/TenantOutboxInput.ts";
 export { platformEventTarget } from "./targets/platformEventTarget.ts";
 export { platformRelationshipTarget } from "./targets/platformRelationshipTarget.ts";
-export { webhookEventTarget } from "./targets/webhookEventTarget.ts";
 export type { PlatformRelationshipTargetInput } from "./targets/interfaces/PlatformRelationshipTargetInput.ts";
 export type { PlatformTargetInput } from "./targets/interfaces/PlatformTargetInput.ts";
-export type { WebhookTargetInput } from "./targets/interfaces/WebhookTargetInput.ts";
 export type { WrittenZedToken } from "./targets/interfaces/WrittenZedToken.ts";
 export { exponentialBackoff } from "./workers/exponentialBackoff.ts";
 export { startPollingWorker } from "./workers/startPollingWorker.ts";

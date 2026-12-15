@@ -1,18 +1,18 @@
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
-import type { ProductAttemptResultInput } from "../interfaces/ProductAttemptResultInput.ts";
-import { recordProductDeliveryAttempt } from "../repositories/recordProductDeliveryAttempt.ts";
+import type { InternalAttemptResultInput } from "../interfaces/InternalAttemptResultInput.ts";
+import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";
 
 /**
- * Records an attempt of a delivery to a product in its tenant:
+ * Records an attempt of a delivery to an internal subscriber in its tenant:
  * `succeeded`, or `failed` with the next attempt after the backoff, or
  * `dead` after `webhooks.maxAttempts`, which is logged as a warning for
  * the operator. A replica whose claim was taken over records and logs nothing.
  */
-export async function recordProductAttemptResult(
+export async function recordInternalAttemptResult(
   context: ApplicationContext,
-  input: ProductAttemptResultInput,
+  input: InternalAttemptResultInput,
 ): Promise<void> {
   const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;
@@ -22,7 +22,7 @@ export async function recordProductAttemptResult(
   const recorded = await withTenantTransaction(context, {
     tenantId: delivery.tenantId,
     work: (transaction) =>
-      recordProductDeliveryAttempt(transaction, {
+      recordDeliveryAttempt(transaction, {
         deliveryId: delivery.id,
         claimToken,
         status,
@@ -32,10 +32,10 @@ export async function recordProductAttemptResult(
       }),
   });
   if (recorded && status === "dead") {
-    context.logger.warn("product webhook delivery is dead", {
+    context.logger.warn("internal subscriber webhook delivery is dead", {
       deliveryId: delivery.id,
       tenantId: delivery.tenantId,
-      product: delivery.product,
+      subscriber: delivery.subscriber,
       eventType: delivery.eventType,
       reason: outcome.error,
     });

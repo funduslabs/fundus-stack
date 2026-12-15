@@ -1,6 +1,6 @@
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
-import type { DeliveryTarget } from "../interfaces/DeliveryTarget.ts";
+import type { SubscriptionDeliveryTarget } from "../interfaces/SubscriptionDeliveryTarget.ts";
 import { postSignedDelivery } from "./postSignedDelivery.ts";
 import { signingSecretsOf } from "./signingSecretsOf.ts";
 
@@ -11,7 +11,7 @@ import { signingSecretsOf } from "./signingSecretsOf.ts";
  */
 export async function attemptDelivery(
   context: ApplicationContext,
-  target: DeliveryTarget,
+  target: SubscriptionDeliveryTarget,
 ): Promise<AttemptOutcome> {
   return postSignedDelivery(context, {
     url: target.subscription.url,

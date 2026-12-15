@@ -1,7 +1,6 @@
 /**
- * @file Public API of the webhooks module (tenant webhook subscriptions
- * and their deliveries, and the deliveries to the webhook subscribers of
- * products): the only file other modules and the composition root import
+ * @file Public API of the webhooks module (tenant webhook subscriptions,
+ * the deliveries to internal subscribers, and the one delivery log): the only file other modules and the composition root import
  * from.
  */
 export { createWebhookSubscriptionHandler } from "./handlers/createWebhookSubscriptionHandler.ts";
@@ -13,9 +12,8 @@ export { listWebhookSubscriptionsHandler } from "./handlers/listWebhookSubscript
 export { redeliverWebhookHandler } from "./handlers/redeliverWebhookHandler.ts";
 export { rotateWebhookSecretHandler } from "./handlers/rotateWebhookSecretHandler.ts";
 export { updateWebhookSubscriptionHandler } from "./handlers/updateWebhookSubscriptionHandler.ts";
-export { scheduleProductDeliveries } from "./services/scheduleProductDeliveries.ts";
+export { scheduleInternalDeliveries } from "./services/scheduleInternalDeliveries.ts";
 export { scheduleWebhookDeliveries } from "./services/scheduleWebhookDeliveries.ts";
-export { startProductDeliveryWorker } from "./services/startProductDeliveryWorker.ts";
 export { startWebhookDeliveryWorker } from "./services/startWebhookDeliveryWorker.ts";
 export { createWebhookSubscriptionHeadersSchema } from "./schemas/createWebhookSubscriptionHeadersSchema.ts";
 export { createWebhookSubscriptionResponse201Schema } from "./schemas/createWebhookSubscriptionResponse201Schema.ts";
