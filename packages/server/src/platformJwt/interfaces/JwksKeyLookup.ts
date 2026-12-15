@@ -8,4 +8,4 @@ import type { CryptoKey } from "jose";
 export type JwksKeyLookup =
   | { readonly status: "found"; readonly key: CryptoKey }
   | { readonly status: "unknown" }
-  | { readonly status: "unavailable"; readonly reason: string };
+  | { readonly status: "unavailable"; readonly cause: unknown };

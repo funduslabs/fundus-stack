@@ -30,7 +30,7 @@ plugin) and extends `ServerApplication`:
 
 | Field              | Purpose                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `logger`           | The service logger; every request gets a child with `requestId` and `traceId`                                               |
+| `logger`           | The service logger; every request gets a child with `requestId`, `traceId` and `spanId`                                     |
 | `build`            | `BuildInfo` reported by `/version`                                                                                          |
 | `readinessChecks`  | `ReadinessCheck`s run by `/health/ready`                                                                                    |
 | `idempotencyStore` | `IdempotencyStore` shared by every replica (`createValkeyIdempotencyStore`; `createMemoryIdempotencyStore` for one)         |
@@ -42,14 +42,14 @@ store, `server`).
 
 ## Nitro middlewares and error handler
 
-| Export                          | Kind                    | Purpose                                                                                                                   |
-| ------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address; `X-Request-Id` and `traceresponse` on the response             |
-| `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`                                  |
-| `handOverErrors`                | Nitro middleware        | Hands errors to the `errorHandler` as `HTTPError`s; a `FundusError` is marked handled, so h3 does not print it as a crash |
-| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; no route `404`, `405`      |
-| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers                                  |
-| `createRequestFields`           | function                | The request fields of a plain `Request` (used by the middleware and the error handler)                                    |
+| Export                          | Kind                    | Purpose                                                                                                           |
+| ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address; `X-Request-Id` and `traceresponse` on the response     |
+| `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`; names no caller         |
+| `handOverErrors`                | Nitro middleware        | Hands errors to the `errorHandler` as handled `HTTPError`s, so h3 prints none; other errors as `500` `internal`   |
+| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors |
+| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers                          |
+| `createRequestFields`           | function                | The request fields of a plain `Request` (used by the middleware and the error handler)                            |
 
 ```ts
 // src/middleware/01.requestId.ts
@@ -80,6 +80,14 @@ response is the written one. With `server.validateResponses` on (tests), a
 result with an undocumented status or a body that does not match its
 `ResponseDefinition` is a `500` `invalid_response` that names the problem
 in the log.
+
+## Log entries
+
+The error handler logs every server error (`5xx` but `501`) once, as `request failed` with `code`, `operationId`
+and `error` (the `name`, `code` and stack trace of the cause); client errors are not logged. A function that throws
+does not log. `RequestFields.logger` carries `requestId`, `traceId` and `spanId` and, once whatever authenticates
+the request calls `RequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
+fields see them too. `createProductAuthenticationMiddleware` calls it.
 
 ## Input readers
 

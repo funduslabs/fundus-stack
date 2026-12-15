@@ -22,7 +22,7 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
   let readAt = Number.NEGATIVE_INFINITY;
   let attemptedAt = Number.NEGATIVE_INFINITY;
   let failedAt = Number.NEGATIVE_INFINITY;
-  let failure = "the JWKS was not read yet";
+  let failure: unknown;
   let reading: Promise<void> | undefined;
 
   /** Reads the JWKS and keeps its keys, or records why it failed. */
@@ -33,7 +33,7 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
       readAt = Date.now();
     } catch (error) {
       failedAt = Date.now();
-      failure = `the JWKS could not be read: ${error instanceof Error ? error.message : String(error)}`;
+      failure = error;
     }
   };
 
@@ -60,10 +60,10 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
   return {
     keyOf: async (keyId): Promise<JwksKeyLookup> => {
       if (isStale() && mayReadExpired()) await read();
-      if (isStale()) return { status: "unavailable", reason: failure };
+      if (isStale()) return { status: "unavailable", cause: failure };
       if (!keys.has(keyId) && mayReadUnknown()) {
         await read();
-        if (isStale()) return { status: "unavailable", reason: failure };
+        if (isStale()) return { status: "unavailable", cause: failure };
       }
       const key = keys.get(keyId);
       return key === undefined ? { status: "unknown" } : { status: "found", key };

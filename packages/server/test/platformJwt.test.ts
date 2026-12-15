@@ -1,4 +1,4 @@
-import { createLogger } from "@fundusstack/core";
+import { createLogger, type LogEntry } from "@fundusstack/core";
 import { type CryptoKey, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -114,12 +114,12 @@ function createVerifier(jwks: FakeJwks, input: Partial<PlatformJwtVerifierInput>
 }
 
 /** An h3 app wired like a product service, whose route answers with the caller of the request. */
-async function createApp(verifier: PlatformJwtVerifier): Promise<H3> {
+async function createApp(verifier: PlatformJwtVerifier, entries: LogEntry[] = []): Promise<H3> {
   const application: HttpApplication = {
     logger: createLogger({
       service: { name: "service-test", version: "0.0.0" },
-      level: "error",
-      sink: () => undefined,
+      level: "debug",
+      sink: (entry) => entries.push(entry),
     }),
     idempotencyStore: createMemoryIdempotencyStore(),
     server: { validateResponses: false, trustedProxies: [] },
@@ -136,6 +136,18 @@ async function createApp(verifier: PlatformJwtVerifier): Promise<H3> {
         createProductAuthenticationMiddleware({ verifierOf: () => verifier }),
       ],
       handler: (event) => readPlatformCaller(event),
+    }),
+  );
+  app.get(
+    "/failing",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "fail" }),
+        createProductAuthenticationMiddleware({ verifierOf: () => verifier }),
+      ],
+      handler: () => {
+        throw new Error("secret of the handler");
+      },
     }),
   );
   return app;
@@ -267,7 +279,7 @@ describe("createPlatformJwtVerifier", () => {
     });
     expect(await verify(await signToken(key))).toEqual({
       status: "unavailable",
-      reason: "platform unreachable",
+      cause: new Error("platform unreachable"),
     });
   });
 
@@ -365,7 +377,7 @@ describe("createPlatformJwtVerifier", () => {
     vi.advanceTimersByTime(60_000);
     expect(await verify(await signToken(key))).toEqual({
       status: "unavailable",
-      reason: "the JWKS could not be read: connection refused",
+      cause: expect.objectContaining({ message: "connection refused" }),
     });
     await verify(await signToken(key));
     expect(jwks.reads).toBe(2);
@@ -390,7 +402,7 @@ describe("createPlatformJwtVerifier", () => {
     const verify = createVerifier(jwks);
     expect(await verify(await signToken(key))).toEqual({
       status: "unavailable",
-      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+      cause: expect.objectContaining({ message: "the JWKS lists no usable RS256 key" }),
     });
     jwks.keys = [key.jwk];
     vi.advanceTimersByTime(1_000);
@@ -415,7 +427,7 @@ describe("createPlatformJwtVerifier", () => {
     const verify = createVerifier(jwks);
     expect(await verify(await signToken({ ...key, jwk: { ...key.jwk, kid: "enc" } }))).toEqual({
       status: "unavailable",
-      reason: "the JWKS could not be read: the JWKS lists no usable RS256 key",
+      cause: expect.objectContaining({ message: "the JWKS lists no usable RS256 key" }),
     });
   });
 
@@ -434,7 +446,7 @@ describe("createPlatformJwtVerifier", () => {
     jwks.failing = true;
     expect(await verify(await signToken(await createKey("k2")))).toEqual({
       status: "unavailable",
-      reason: "the JWKS could not be read: connection refused",
+      cause: expect.objectContaining({ message: "connection refused" }),
     });
   });
 
@@ -498,6 +510,48 @@ describe("createProductAuthenticationMiddleware", () => {
     expect(await unavailable.json()).toMatchObject({
       errors: [{ status: "503", code: "platform_unavailable" }],
     });
+  });
+
+  it("logs no refused token, a JWKS that cannot be read once, and the caller of a failed request", async () => {
+    const key = await createKey("k1");
+    const jwks = createFakeJwks([key.jwk]);
+    const entries: LogEntry[] = [];
+    const app = await createApp(createVerifier(jwks), entries);
+    const call = async (path: string, claims: Record<string, unknown> = {}): Promise<number> => {
+      const token = await signToken(key, { claims });
+      return (await app.request(path, { headers: { authorization: `Bearer ${token}` } })).status;
+    };
+    expect((await app.request("/caller")).status).toBe(401);
+    expect(await call("/caller", { aud: "other" })).toBe(401);
+    expect(entries).toEqual([]);
+
+    expect(await call("/failing", { act: { sub: "app_1" } })).toBe(500);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      level: "error",
+      msg: "request failed",
+      operationId: "fail",
+      sub: "usr_1",
+      tenantId: "ten_1",
+      act: { sub: "app_1" },
+      traceId: expect.stringMatching(/^[0-9a-f]{32}$/u),
+      spanId: expect.stringMatching(/^[0-9a-f]{16}$/u),
+      error: { name: "Error" },
+    });
+    expect(JSON.stringify(entries)).not.toContain("secret of the handler");
+
+    jwks.failing = true;
+    vi.advanceTimersByTime(60_000);
+    expect(await call("/caller")).toBe(503);
+    expect(entries).toHaveLength(2);
+    expect(entries[1]).toMatchObject({
+      level: "error",
+      msg: "request failed",
+      code: "platform_unavailable",
+      error: { name: "Error" },
+    });
+    expect(entries[1]).not.toHaveProperty("sub");
+    expect(JSON.stringify(entries)).not.toContain("connection refused");
   });
 });
 

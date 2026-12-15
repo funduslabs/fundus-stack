@@ -10,11 +10,11 @@ import { readRequestFields } from "./readRequestFields.ts";
 /**
  * Creates the middleware that lets only requests with a valid platform JWT
  * into a product (ADR G-0011 §6.7): without one the answer is `401`
- * `unauthenticated` with `WWW-Authenticate: Bearer` (the reason is
- * logged, not returned); when the
+ * `unauthenticated` with `WWW-Authenticate: Bearer`; when the
  * platform's JWKS cannot be read it is `503` `platform_unavailable`.
  * Otherwise the caller (`sub`, tenant, `act`, client) goes into
- * the request context, read with `readPlatformCaller`. As route
+ * the request context, read with `readPlatformCaller`, and `sub`, tenant
+ * and `act` into every later log entry of the request. As route
  * middleware it comes after `describeOperation` and before
  * `createIdempotencyRouteMiddleware`, whose scope it provides.
  */
@@ -25,16 +25,16 @@ export function createProductAuthenticationMiddleware(
     const token = readBearerToken(event.req);
     if (token === undefined) throw unauthenticated();
     const verification = await input.verifierOf(event)(token);
-    const logger = readRequestFields(event).logger;
     if (verification.status === "unavailable") {
-      logger.error("The platform JWT could not be verified.", { reason: verification.reason });
-      throw new FundusError("platform_unavailable", "The platform cannot be reached.", { status: 503 });
+      throw new FundusError("platform_unavailable", "The platform cannot be reached.", {
+        status: 503,
+        cause: verification.cause,
+      });
     }
-    if (verification.status === "invalid") {
-      logger.info("A platform JWT was refused.", { reason: verification.reason });
-      throw unauthenticated();
-    }
-    event.context[platformCallerKey] = callerOf(verification.claims);
+    if (verification.status === "invalid") throw unauthenticated();
+    const caller = callerOf(verification.claims);
+    readRequestFields(event).identifyCaller(caller);
+    event.context[platformCallerKey] = caller;
     return next();
   };
 }

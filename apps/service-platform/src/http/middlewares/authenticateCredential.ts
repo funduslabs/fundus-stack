@@ -35,11 +35,15 @@ export async function authenticateCredential(
   schemes: ReadonlySet<string>,
   audience = "platform",
 ): Promise<Principal | undefined> {
-  return (
+  const principal =
     (await authenticateUserSession(context, schemes)) ??
     (await authenticateBearer(context, schemes, audience)) ??
-    (await authenticateOperatorSession(context, schemes))
-  );
+    (await authenticateOperatorSession(context, schemes));
+  if (principal !== undefined) {
+    const tenantId = principal.type === "operator" ? undefined : principal.tenantId;
+    context.identifyCaller({ sub: principal.id, ...(tenantId === undefined ? {} : { tenantId }) });
+  }
+  return principal;
 }
 
 /** The user of a `__Host-fundus_session` cookie on a tenant host. */

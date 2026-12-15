@@ -79,12 +79,12 @@ async function issuerOf(
   tenantId: string | undefined,
 ): Promise<
   | { readonly status: "found"; readonly issuer: string | undefined }
-  | { readonly status: "unavailable"; readonly reason: string }
+  | { readonly status: "unavailable"; readonly cause: unknown }
 > {
   if (tenantId === undefined) return { status: "found", issuer: issuers.operatorIssuer };
   try {
     return { status: "found", issuer: await issuers.issuerOf(tenantId) };
   } catch (error) {
-    return { status: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+    return { status: "unavailable", cause: error };
   }
 }

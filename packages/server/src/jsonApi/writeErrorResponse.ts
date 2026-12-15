@@ -9,16 +9,17 @@ import { toOAuthError } from "./toOAuthError.ts";
 /**
  * Turns any thrown value into an error response of the given format:
  * `FundusError` status, code and details; anything else is a `500`. Server
- * errors are logged with their cause; client errors and `501` (not built
- * yet) only appear in the access log.
+ * errors are logged once, here, with their cause and `details.log`; client
+ * errors and `501` (not built yet) are not logged.
  */
 export function writeErrorResponse(input: ErrorResponseInput): Response {
   const error = toInternalError(input.thrown);
   if (error.status >= 500 && error.status !== 501) {
-    input.logger.error(error.message, {
+    input.logger.error("request failed", {
+      ...readErrorDetails(error).log,
       code: error.code,
       operationId: input.operationId,
-      cause: describeCause(error.cause ?? error),
+      error: error.cause ?? error,
     });
   }
   const headers = readErrorDetails(error).headers ?? {};
@@ -35,9 +36,4 @@ export function writeErrorResponse(input: ErrorResponseInput): Response {
     contentType: input.format.contentType,
     headers: isOAuth ? { "cache-control": "no-store", ...headers } : headers,
   });
-}
-
-/** A loggable description of an error's cause, with its stack. */
-function describeCause(cause: unknown): unknown {
-  return cause instanceof Error ? { name: cause.name, message: cause.message, stack: cause.stack } : cause;
 }

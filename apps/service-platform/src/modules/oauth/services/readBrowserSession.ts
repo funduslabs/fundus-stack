@@ -14,5 +14,6 @@ export async function readBrowserSession(context: RequestContext): Promise<Brows
   if (token === undefined || tenant === undefined) return undefined;
   const principal = await authenticateSession(context, { realm: { kind: "user", tenant }, token });
   if (principal?.type !== "user" || principal.credential.type !== "session") return undefined;
+  context.identifyCaller({ sub: principal.id, tenantId: principal.tenantId });
   return { principal, credential: principal.credential };
 }

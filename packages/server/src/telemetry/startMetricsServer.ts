@@ -26,10 +26,7 @@ export function startMetricsServer(input: MetricsServerInput): MetricsServer {
   server.unref();
   const url = new Promise<string | undefined>((resolve) => {
     server.on("error", (error) => {
-      input.logger.error("prometheus endpoint failed", {
-        port: input.config.port,
-        reason: error.message,
-      });
+      input.logger.error("prometheus endpoint failed", { error });
       resolve(undefined);
     });
     server.listen(input.config.port, input.config.host, () => {

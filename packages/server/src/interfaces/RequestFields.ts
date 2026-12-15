@@ -1,4 +1,5 @@
 import type { Logger } from "@fundusstack/core";
+import type { LogCaller } from "./LogCaller.ts";
 import type { TraceContext } from "./TraceContext.ts";
 
 /**
@@ -15,8 +16,12 @@ export interface RequestFields {
   readonly requestId: string;
   /** Trace context from `traceparent`. */
   readonly trace: TraceContext;
-  /** Logger that adds `requestId` and `traceId` to every line. */
+  /** Logger that adds `requestId`, `traceId` and `spanId` to every line, and the caller once known. */
   readonly logger: Logger;
+  /** Adds `sub`, `tenantId` and `act` to every later entry of `logger`; called by whatever authenticates. */
+  readonly identifyCaller: (caller: LogCaller) => void;
+  /** Logger of the access log, which names no caller (policy § 10.4 (1)). */
+  readonly accessLogger: Logger;
   /** When the request arrived, in milliseconds since the epoch. */
   readonly receivedAt: number;
   /** Address of the client: the socket, or `X-Forwarded-For` behind a trusted proxy. */

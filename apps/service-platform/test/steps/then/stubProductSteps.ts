@@ -25,7 +25,7 @@ Then(
     ok(request.token, "The request carried no bearer token.");
     ok(
       request.token.status === "valid",
-      `The platform JWT is not valid: ${request.token.status === "valid" ? "" : request.token.reason}`,
+      `The platform JWT is not valid: ${request.token.status === "invalid" ? request.token.reason : request.token.status}`,
     );
   },
 );

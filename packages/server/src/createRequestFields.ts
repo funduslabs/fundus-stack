@@ -1,3 +1,4 @@
+import { createRequestLogger } from "./createRequestLogger.ts";
 import type { RequestFields } from "./interfaces/RequestFields.ts";
 import type { HttpApplication } from "./interfaces/HttpApplication.ts";
 import type { TraceContext } from "./interfaces/TraceContext.ts";
@@ -7,7 +8,8 @@ import { readClientAddress } from "./readClientAddress.ts";
 
 /**
  * Creates the fields of one request: request id and trace context first,
- * a logger that carries both, the arrival time and the client address.
+ * a logger that carries both and, once `identifyCaller` names it, the
+ * caller, the arrival time and the client address.
  * The trace context is the one of the request span when there is one,
  * otherwise it is read from `traceparent`.
  */
@@ -17,12 +19,14 @@ export function createRequestFields(
   trace: TraceContext = readTraceContext(request.headers.get("traceparent")),
 ): RequestFields {
   const requestId = readRequestId(request.headers.get("x-request-id"));
+  const accessLogger = application.logger.child({ requestId, traceId: trace.traceId, spanId: trace.spanId });
   return {
     request,
     url: new URL(request.url),
     requestId,
     trace,
-    logger: application.logger.child({ requestId, traceId: trace.traceId }),
+    ...createRequestLogger(accessLogger),
+    accessLogger,
     receivedAt: Date.now(),
     clientAddress: readClientAddress({ request, trustedProxies: application.server.trustedProxies }),
   };

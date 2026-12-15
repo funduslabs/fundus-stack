@@ -11,7 +11,7 @@ export interface ErrorResponseInput {
   readonly format: ErrorFormat;
   /** Trace id of the request, sent in `meta.traceId` of JSON:API errors. */
   readonly traceId: string;
-  /** The request logger; server errors are logged with their cause. */
+  /** The request logger, for the one entry of a server error. */
   readonly logger: Logger;
   /** The OAuth error codes the API allows; any other code is sent as `invalid_request`. */
   readonly oauthCodes: readonly string[];

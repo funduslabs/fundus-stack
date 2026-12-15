@@ -4,7 +4,6 @@ import { isOperationResult } from "../responses/isOperationResult.ts";
 import { toOperationResponse } from "../responses/toOperationResponse.ts";
 import { assertAcceptable } from "../validation/assertAcceptable.ts";
 import type { ResponseMiddlewareInput } from "./interfaces/ResponseMiddlewareInput.ts";
-import { readRequestState } from "./readRequestState.ts";
 
 /**
  * Creates the last route middleware of an operation, the one closest to
@@ -21,13 +20,7 @@ export function createResponseMiddleware(input: ResponseMiddlewareInput): Middle
     const result = await next();
     if (!isOperationResult(result)) return result;
     if (input.applicationOf(event).server.validateResponses) {
-      const state = readRequestState(event);
-      checkOperationResult({
-        result,
-        responses: input.responses,
-        logger: state.fields.logger,
-        operationId: state.operationId,
-      });
+      checkOperationResult({ result, responses: input.responses });
     }
     return toOperationResponse({ result, definition: input.responses[String(result.status)] });
   };

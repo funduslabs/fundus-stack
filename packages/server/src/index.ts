@@ -41,6 +41,7 @@ export type { CheckedAgentInput } from "./egress/interfaces/CheckedAgentInput.ts
 export type { ProtectedAddressGuard } from "./egress/interfaces/ProtectedAddressGuard.ts";
 export type { ProtectedAddressGuardInput } from "./egress/interfaces/ProtectedAddressGuardInput.ts";
 export type { BuildInfo } from "./interfaces/BuildInfo.ts";
+export type { LogCaller } from "./interfaces/LogCaller.ts";
 export type { HttpApplication } from "./interfaces/HttpApplication.ts";
 export type { JsonResponseInput } from "./interfaces/JsonResponseInput.ts";
 export type { OAuthErrorFormat } from "./interfaces/OAuthErrorFormat.ts";

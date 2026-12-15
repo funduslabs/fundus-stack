@@ -23,7 +23,7 @@ export const logAccess: Middleware = async (event, next) => {
 /** Writes the access log line of the request. */
 function writeLine(event: H3Event, status: number): void {
   const state = readRequestState(event);
-  state.fields.logger.info("request", {
+  state.fields.accessLogger.info("request", {
     method: state.fields.request.method,
     path: state.fields.url.pathname,
     status,

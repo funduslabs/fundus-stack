@@ -6,6 +6,7 @@ import { readApplicationContext } from "../readApplicationContext.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import { rawPathOf } from "./rawPathOf.ts";
 import { admitProductCall } from "./admitProductCall.ts";
+import { callerOfToken } from "./callerOfToken.ts";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
@@ -51,6 +52,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     }
     const admission = await admitProductCall({ application, fields, rawPath });
     if (!admission.granted) return admission.answer;
+    fields.identifyCaller(callerOfToken(admission.token));
     return forwardRequest({
       fields,
       durations: application.config.durations,

@@ -1,6 +1,6 @@
 import { createLogger, FundusError, type LogEntry } from "@fundusstack/core";
 import { defineHandler, H3 } from "h3";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createErrorHandler,
   createIdempotencyRouteMiddleware,
@@ -156,17 +156,25 @@ describe("Nitro middlewares and error handler", () => {
     });
   });
 
-  it("hides unexpected errors behind a 500 and logs their cause", async () => {
+  it("hides unexpected errors behind a 500 and logs their cause once, without its message", async () => {
     const { app, entries } = createApp();
+    const printed = vi.spyOn(console, "error").mockImplementation(() => {});
     const response = await app.fetch(new Request("http://localhost/broken"));
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({
       errors: [{ code: "internal", detail: "The request could not be completed." }],
     });
-    expect(entries.find((entry) => entry.level === "error")).toMatchObject({
+    expect(printed).not.toHaveBeenCalled();
+    printed.mockRestore();
+    const errors = entries.filter((entry) => entry.level === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({
+      msg: "request failed",
+      code: "internal",
       operationId: "broken",
-      cause: { message: "database gone" },
+      error: { name: "Error", stack: expect.stringContaining("h3.test.ts") },
     });
+    expect(JSON.stringify(entries)).not.toContain("database gone");
   });
 
   it("replays a request with the same Idempotency-Key and rejects a reused key", async () => {

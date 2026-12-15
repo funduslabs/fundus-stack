@@ -39,6 +39,7 @@ export async function authenticateProductJwt(
     origin: context.url.origin,
   });
   if (claims === undefined) return undefined;
+  context.identifyCaller(claims);
   const tenantId = input.tenant.id;
   if (audience === "platform" && findRegisteredProduct(context, claims.sub) !== undefined) {
     return {
