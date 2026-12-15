@@ -285,4 +285,5 @@ startup error are stories too.
   opens a story with `openStory(page, "routes--sign-in")`, drives the page
   and checks it with `expectAccessible` (axe, colour contrast included).
   The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`
-  is the first; the tests of `src/*.test.tsx` move there.
+  and `test/users.spec.ts` (the signed-in shell's top bar and the users'
+  page) are the first; the tests of `src/*.test.tsx` move there.

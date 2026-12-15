@@ -7,6 +7,9 @@ afterEach(cleanup);
 
 const { Home, HomeAsMember, OrganizationSettings, UnavailableProduct } = composeStories(routeStories);
 
+/** The product switcher's name: the selected area's name, then what the button does. */
+const SWITCH_PRODUCT = /, switch product$/u;
+
 /** Boots the console of a route story and waits for its page. */
 async function boot(Story: typeof Home, heading: string) {
   await Story.load();
@@ -22,7 +25,7 @@ function sidebarLinks(): string[] {
 }
 
 /** Opens a menu of the top bar by its button's name; the menu has the same name. */
-function openMenu(name: string) {
+function openMenu(name: string | RegExp) {
   fireEvent.pointerDown(within(screen.getByRole("banner")).getByRole("button", { name }), {
     button: 0,
     ctrlKey: false,
@@ -52,10 +55,10 @@ describe("the top bar", () => {
       "Sources",
       "Syncs",
     ]);
-    expect(
-      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
-    ).toBe("All products");
-    expect(itemsOf(openMenu("Organization Kestrel Logistics"))).toEqual([
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: SWITCH_PRODUCT }).textContent).toBe(
+      "All products",
+    );
+    expect(itemsOf(openMenu("Kestrel Logistics, organization"))).toEqual([
       "Users",
       "Teams",
       "Service accounts",
@@ -67,7 +70,7 @@ describe("the top bar", () => {
       "Products",
     ]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    expect(itemsOf(openMenu("Switch product"))).toEqual([
+    expect(itemsOf(openMenu(SWITCH_PRODUCT))).toEqual([
       "All products",
       "Connector",
       "MCP Gateway",
@@ -89,24 +92,24 @@ describe("the top bar", () => {
       .filter((link) => link.getAttribute("aria-current") === "page")
       .map((link) => link.textContent);
     expect(current).toEqual(["Templates"]);
-    expect(
-      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
-    ).toBe("All products");
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: SWITCH_PRODUCT }).textContent).toBe(
+      "All products",
+    );
   });
 
   it("shows no sidebar on an unavailable product's page, and selects the product in the switcher", async () => {
     await boot(UnavailableProduct, "Legacy is unavailable");
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
-    expect(
-      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
-    ).toBe("Legacy");
-    const legacy = within(openMenu("Switch product")).getByRole("menuitem", { name: /^Legacy/u });
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: SWITCH_PRODUCT }).textContent).toBe(
+      "Legacy",
+    );
+    const legacy = within(openMenu(SWITCH_PRODUCT)).getByRole("menuitem", { name: /^Legacy/u });
     expect(legacy.getAttribute("aria-current")).toBe("page");
   });
 
   it("offers a member only the organization's pages they may see", async () => {
     await boot(HomeAsMember, "Welcome, Bob");
-    expect(itemsOf(openMenu("Organization Kestrel Logistics"))).toEqual(["Users", "Teams"]);
+    expect(itemsOf(openMenu("Kestrel Logistics, organization"))).toEqual(["Users", "Teams"]);
   });
 
   it("shows, inside the organization, a way back and only the organization's pages, and the switcher names it", async () => {
@@ -123,9 +126,9 @@ describe("the top bar", () => {
       "Organization settings",
       "Products",
     ]);
-    expect(
-      within(screen.getByRole("banner")).getByRole("button", { name: "Switch product" }).textContent,
-    ).toBe("Organization");
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: SWITCH_PRODUCT }).textContent).toBe(
+      "Organization",
+    );
     const sections = within(screen.getByRole("navigation", { name: "Main" }))
       .getAllByRole("list")
       .map((list) => list.getAttribute("aria-labelledby"))
@@ -139,12 +142,12 @@ describe("the top bar", () => {
     fireEvent.click(
       within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Overview" }),
     );
-    expect(itemsOf(openMenu("Switch product"))).toContain("Notes");
+    expect(itemsOf(openMenu(SWITCH_PRODUCT))).toContain("Notes");
     fireEvent.click(screen.getByRole("menuitem", { name: "Notes" }));
     await screen.findByRole("link", { name: "Notebooks" });
     expect(sidebarLinks()).toEqual(["Notebooks", "Shared with me", "Templates"]);
     fireEvent.click(
-      within(openMenu("Organization Kestrel Logistics")).getByRole("menuitem", { name: "Teams" }),
+      within(openMenu("Kestrel Logistics, organization")).getByRole("menuitem", { name: "Teams" }),
     );
     const back = await screen.findByRole("link", { name: "Back to Notes" });
     expect(back.getAttribute("href")).toBe("/notes/notebooks");

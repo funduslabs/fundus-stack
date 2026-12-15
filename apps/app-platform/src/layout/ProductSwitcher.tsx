@@ -48,7 +48,7 @@ export function ProductSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <AppShellTopBarItem aria-label={i18n.t("shell.switchProduct")} className="shrink">
+        <AppShellTopBarItem aria-label={i18n.t("shell.switchProduct", { area })} className="shrink">
           {/* Name and chevron turn like a rotating number plate when another product is selected. */}
           <FlipText value={area} order={order} className="gap-0.5">
             <span className="truncate">{area}</span>
