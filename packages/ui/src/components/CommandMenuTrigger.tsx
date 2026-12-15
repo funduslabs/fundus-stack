@@ -69,7 +69,7 @@ export function CommandMenuTrigger({
     >
       <Search aria-hidden="true" className="size-4 shrink-0" />
       <span className="hidden min-w-0 truncate sm:block">{label}</span>
-      <KbdShortcut keys={keys} aria-hidden="true" className="ml-auto hidden sm:inline-flex" />
+      <KbdShortcut keys={keys} decorative className="ml-auto hidden sm:inline-flex" />
     </button>
   );
 }
