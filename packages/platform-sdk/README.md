@@ -277,4 +277,4 @@ query aborts its request. Errors are the `FundusError`s of the client.
 ## Tests
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
-`@fundusstack/platform-sdk`, as its consumers do.
+`@fundusstack/platform-sdk`, as its consumers do. MSW plays the platform.

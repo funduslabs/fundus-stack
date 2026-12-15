@@ -1,7 +1,7 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
 import { FundusError } from "@fundusstack/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPlatformClient,
   type DeliverableEvent,
@@ -16,7 +16,8 @@ import {
 interface StubRequest {
   readonly method: string;
   readonly url: URL;
-  readonly headers: IncomingMessage["headers"];
+  /** The request headers, names in lower case. */
+  readonly headers: Readonly<Record<string, string | undefined>>;
   readonly body: string;
 }
 
@@ -27,9 +28,9 @@ interface StubAnswer {
   readonly headers?: Record<string, string>;
 }
 
-/** The local HTTP stub of the platform a test talks to. */
+/** The stub of the platform a test talks to, served by MSW. */
 interface StubPlatform {
-  /** `http://127.0.0.1:<port>`. */
+  /** `http://127.0.0.1:8420`. */
   readonly url: string;
   /** Every request, in order. */
   readonly requests: StubRequest[];
@@ -46,40 +47,43 @@ const RELATIONSHIP_UPDATES = "/api/platform/v1/authz/relationship-updates";
 const EVENTS = "/api/platform/v1/events";
 const ORGANIZATION = "/api/platform/v1/organization";
 
-let platform: StubPlatform;
-let server: Server;
+/** The address of the stub platform. */
+const PLATFORM_URL = "http://127.0.0.1:8420";
 
-beforeEach(async () => {
+let platform: StubPlatform;
+
+/** Answers the requests to the stub platform; a request to anywhere else fails the test. */
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+afterAll(() => server.close());
+
+beforeEach(() => {
   const handlers = new Map<string, (request: StubRequest) => StubAnswer>();
   const requests: StubRequest[] = [];
-  server = createServer((incoming: IncomingMessage, outgoing: ServerResponse) => {
-    const chunks: Buffer[] = [];
-    incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
-    incoming.on("end", () => {
+  server.use(
+    http.all(`${PLATFORM_URL}/*`, async ({ request: incoming }) => {
       const request: StubRequest = {
-        method: incoming.method ?? "GET",
-        url: new URL(incoming.url ?? "/", "http://stub"),
-        headers: incoming.headers,
-        body: Buffer.concat(chunks).toString("utf8"),
+        method: incoming.method,
+        url: new URL(incoming.url),
+        headers: Object.fromEntries(incoming.headers),
+        body: await incoming.text(),
       };
       requests.push(request);
       const answer = handlers.get(request.url.pathname)?.(request) ?? { status: 404 };
-      outgoing.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
-      outgoing.end(
+      return new HttpResponse(
         typeof answer.body === "string" || answer.body === undefined
-          ? answer.body
+          ? (answer.body ?? null)
           : JSON.stringify(answer.body),
+        { status: answer.status, headers: { "content-type": "application/json", ...answer.headers } },
       );
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  platform = { url, requests, answer: (path, handler) => handlers.set(path, handler) };
+    }),
+  );
+  platform = { url: PLATFORM_URL, requests, answer: (path, handler) => handlers.set(path, handler) };
 });
 
-afterEach(async () => {
+afterEach(() => {
   vi.useRealTimers();
-  await new Promise((resolve) => server.close(resolve));
+  server.resetHandlers();
 });
 
 /** An unsigned JWT with the claims the SDK reads. */
