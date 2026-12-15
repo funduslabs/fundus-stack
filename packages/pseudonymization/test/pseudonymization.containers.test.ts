@@ -22,7 +22,7 @@ import {
   type PseudonymSql,
   pseudonymMigrationSql,
   reidentificationSubjectType,
-} from "./index.ts";
+} from "@fundusstack/pseudonymization";
 
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
