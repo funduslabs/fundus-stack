@@ -1,8 +1,9 @@
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
-import { once } from "node:events";
-import { createServer } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { http, HttpResponse, type RequestHandler } from "msw";
+import { setupServer } from "msw/node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkApiCoverage,
@@ -53,16 +54,31 @@ const nitroDocument = {
   },
 };
 
+/**
+ * Answers the requests to 127.0.0.1:`port` with `handler` through MSW, which
+ * fails on any other request; returns a stop function. `sendHttpRequest`
+ * imports `request` from `node:http` by name, so the named exports follow
+ * MSW's patch while it runs.
+ */
+function serveWithMsw(handler: RequestHandler): { readonly stop: () => void } {
+  const server = setupServer(handler);
+  server.listen({ onUnhandledFrame: "error" });
+  syncBuiltinESMExports();
+  return {
+    stop: () => {
+      server.close();
+      syncBuiltinESMExports();
+    },
+  };
+}
+
 /** Serves `body` as `/_openapi.json` on a free port and returns the port and a stop function. */
 async function serveDocument(body: unknown): Promise<{ readonly port: number; readonly stop: () => void }> {
   const port = await findFreePort();
-  const server = createServer((request, response) => {
-    response.writeHead(request.url === "/_openapi.json" ? 200 : 404, { "content-type": "application/json" });
-    response.end(JSON.stringify(body));
-  });
-  server.listen(port, "127.0.0.1");
-  await once(server, "listening");
-  return { port, stop: () => server.close() };
+  const { stop } = serveWithMsw(
+    http.get(`http://127.0.0.1:${port}/_openapi.json`, () => HttpResponse.json(body as object)),
+  );
+  return { port, stop };
 }
 
 afterEach(() => {
@@ -162,13 +178,15 @@ describe("the API coverage gate", () => {
 describe("HTTP exchanges", () => {
   it("sends a request with an explicit Host and reads the response", async () => {
     const port = await findFreePort();
-    const server = createServer((request, response) => {
-      response.setHeader("set-cookie", ["a=1", "b=2"]);
-      response.writeHead(200, { "content-type": "application/vnd.api+json" });
-      response.end(JSON.stringify({ data: [{ type: "things", id: "thg_1" }], host: request.headers.host }));
-    });
-    server.listen(port, "127.0.0.1");
-    await once(server, "listening");
+    const server = serveWithMsw(
+      http.get(`http://127.0.0.1:${port}/things`, ({ request }) => {
+        const headers = new Headers({ "content-type": "application/vnd.api+json" });
+        headers.append("set-cookie", "a=1");
+        headers.append("set-cookie", "b=2");
+        const body = { data: [{ type: "things", id: "thg_1" }], host: request.headers.get("host") };
+        return new HttpResponse(JSON.stringify(body), { status: 200, headers });
+      }),
+    );
     try {
       const response = await sendHttpRequest({
         port,
@@ -190,7 +208,7 @@ describe("HTTP exchanges", () => {
       expect(listedIdsOf(world)).toEqual(["thg_1"]);
       expect(formatExchange(requireLastExchange(world))).toContain("-> 200");
     } finally {
-      server.close();
+      server.stop();
     }
   });
 

@@ -265,3 +265,8 @@ product with its schema `notes` under forced row-level security, an outbox,
 a webhook endpoint and message catalogs) behind the fake platform, together
 with the features in `test/features/` that exercise the generic and fake
 platform steps; `moduleBoundaries` runs in `service-platform`.
+
+## Tests of this package
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/testing`, as its consumers do, and MSW answers their requests.
