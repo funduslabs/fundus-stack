@@ -1,9 +1,6 @@
 {
   "shell": {
     "mainNavigation": "Main",
-    "navigation": "Navigation",
-    "openNavigation": "Open navigation",
-    "closeNavigation": "Close navigation",
     "backTo": "Back to {{name}}",
     "home": "Overview",
     "allProducts": "All products",
@@ -27,13 +24,7 @@
   },
   "commandMenu": {
     "open": "Search or run a command",
-    "title": "Command menu",
     "placeholder": "Search pages, users, teams… or type a command",
-    "empty": "No results.",
-    "searching": "Searching…",
-    "navigate": "to navigate",
-    "select": "to select",
-    "close": "to close",
     "groups": {
       "actions": "Actions",
       "pages": "Go to",
@@ -276,7 +267,6 @@
     "hiddenTitle": "No access to users",
     "hidden": "Ask an administrator of your organization for access to the directory.",
     "search": "Search by name or email",
-    "sortBy": "Sort by {{column}}",
     "empty": "No users found",
     "emptyHint": "Change the search or the filter.",
     "more": "Show more users"
@@ -539,7 +529,6 @@
     "active": "Active",
     "blocked": "Blocked",
     "search": "Search by name",
-    "sortBy": "Sort by {{column}}",
     "loadMore": "Show more",
     "loadFailed": "The applications could not be read.",
     "empty": "No applications yet",
@@ -672,12 +661,14 @@
       "description": "The platform sends the events you choose to this endpoint, signed with a secret.",
       "url": "Endpoint URL",
       "urlDescription": "An https URL your organization runs.",
+      "urlPlaceholder": "https://siem.example.com/fundus",
       "urlInvalid": "Enter a URL that starts with https://.",
       "urlRefused": "The platform does not deliver to this URL. Use https and a host on the public internet.",
       "label": "Description",
       "labelDescription": "Optional, for example the system that receives the events.",
       "eventTypes": "Event types",
       "eventTypesDescription": "One per line. A namespace with .* such as mcp-gateway.* takes all of its events, * takes every event.",
+      "eventTypesPlaceholder": "mcp-gateway.*",
       "eventTypesMissing": "Enter at least one event type.",
       "eventTypeRefused": "{{eventType}} cannot be subscribed. Use an event type, a namespace with .* or *, of a product that is enabled for your organization.",
       "cancel": "Cancel",
@@ -739,16 +730,11 @@
       "noResponse": "No response",
       "redelivery": "Redelivery",
       "redeliver": "Redeliver",
-      "redeliverContext": "{{event}} of {{time}}",
+      "redeliverLabel": "Redeliver {{event}} of {{time}}",
       "redelivered": "The event is delivered again.",
       "redeliverDisabled": "Enable the webhook to redeliver events.",
       "redeliverFailed": "The event could not be delivered again."
     },
     "never": "—"
-  },
-  "filters": {
-    "trigger": "Filter",
-    "clear": "Clear filters",
-    "remove": "Remove the filter {{group}}"
   }
 }

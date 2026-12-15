@@ -1,4 +1,5 @@
 import type { Language } from "@funduslabs/module-sdk";
+import { UiTranslationProvider } from "@funduslabs/ui";
 import { type ReactElement, StrictMode } from "react";
 import type { Root } from "react-dom/client";
 import { createHostI18n } from "../i18n/createHostI18n.ts";
@@ -83,7 +84,10 @@ export function createAuthPage(input: AuthPageInput): { title: string; element: 
       );
       break;
   }
-  return { title: i18n.t(`signIn.titles.${page}`), element };
+  return {
+    title: i18n.t(`signIn.titles.${page}`),
+    element: <UiTranslationProvider language={language}>{element}</UiTranslationProvider>,
+  };
 }
 
 /** Leaves the screen with a full navigation. */

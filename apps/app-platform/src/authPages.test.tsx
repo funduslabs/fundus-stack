@@ -2,6 +2,7 @@ import { FundusError } from "@funduslabs/core";
 import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
+import { UiTranslationProvider } from "@funduslabs/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -389,14 +390,17 @@ describe("the sign-in", () => {
   });
 
   it("speaks German and has no accessibility violations", async () => {
+    // `createAuthPage` sets the language of the UI kit as here.
     await act(async () => {
       render(
-        <SignInPage
-          i18n={createHostI18n("de")}
-          api={fakeApi()}
-          retryAfter={() => undefined}
-          onComplete={() => {}}
-        />,
+        <UiTranslationProvider language="de">
+          <SignInPage
+            i18n={createHostI18n("de")}
+            api={fakeApi()}
+            retryAfter={() => undefined}
+            onComplete={() => {}}
+          />
+        </UiTranslationProvider>,
       );
     });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Bei Fundus anmelden");

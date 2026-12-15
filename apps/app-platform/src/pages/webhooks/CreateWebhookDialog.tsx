@@ -165,7 +165,7 @@ export function CreateWebhookDialog({
                 type="url"
                 inputMode="url"
                 autoComplete="off"
-                placeholder="https://siem.example.com/fundus"
+                placeholder={i18n.t("webhooks.form.urlPlaceholder")}
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
               />
@@ -190,7 +190,7 @@ export function CreateWebhookDialog({
                 ref={eventTypesInput}
                 rows={3}
                 className="font-mono"
-                placeholder="mcp-gateway.*"
+                placeholder={i18n.t("webhooks.form.eventTypesPlaceholder")}
                 spellCheck={false}
                 value={eventTypesText}
                 onChange={(event) => setEventTypesText(event.target.value)}

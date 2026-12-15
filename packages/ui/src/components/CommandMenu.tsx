@@ -1,3 +1,4 @@
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { useRef, useState, type JSX } from "react";
 import {
   CommandDialog,
@@ -41,30 +42,6 @@ export interface CommandMenuGroup {
   readonly shouldFilter?: boolean;
 }
 
-/** The texts of a command menu. */
-export interface CommandMenuLabels {
-  /** Accessible name of the dialog and the list. */
-  readonly title: string;
-  readonly placeholder: string;
-  /** Shown when nothing matches the search. */
-  readonly empty: string;
-  /** Shown and announced while further items are searched for. */
-  readonly searching: string;
-  readonly navigate: string;
-  readonly select: string;
-  readonly close: string;
-}
-
-const defaultLabels: CommandMenuLabels = {
-  title: "Command menu",
-  placeholder: "Search or type a command…",
-  empty: "No results.",
-  searching: "Searching…",
-  navigate: "to navigate",
-  select: "to select",
-  close: "to close",
-};
-
 export interface CommandMenuProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -73,10 +50,10 @@ export interface CommandMenuProps {
   /** The search, when the app controls it (e.g. to search a server); cleared on close. */
   readonly search?: string;
   readonly onSearchChange?: (search: string) => void;
-  /** Further items are being searched for: shows `labels.searching` instead of `labels.empty`. */
+  /** Further items are being searched for: shows "Searching…" instead of "No results.". */
   readonly loading?: boolean;
-  /** Translations; English by default. */
-  readonly labels?: Partial<CommandMenuLabels>;
+  /** The search field's placeholder, e.g. what can be searched; "Search or type a command…" in the page's language by default. */
+  readonly placeholder?: string;
 }
 
 /**
@@ -92,9 +69,9 @@ export function CommandMenu({
   search: controlledSearch,
   onSearchChange,
   loading = false,
-  labels: labelOverrides,
+  placeholder,
 }: CommandMenuProps): JSX.Element {
-  const labels = { ...defaultLabels, ...labelOverrides };
+  const t = useUiTranslation();
   const [ownSearch, setOwnSearch] = useState("");
   const search = controlledSearch ?? ownSearch;
   // The item chosen, run once the menu has closed so focus is back where it was.
@@ -116,7 +93,7 @@ export function CommandMenu({
   const isEmpty = visible.length === 0 && !loading;
   return (
     <CommandDialog
-      title={labels.title}
+      title={t("commandMenu.title")}
       open={open}
       onOpenChange={changeOpen}
       commandProps={{ shouldFilter: false, loop: true, vimBindings: false }}
@@ -129,9 +106,13 @@ export function CommandMenu({
           if (item !== undefined) setTimeout(item.onSelect, 0);
         },
       }}
-      footer={<CommandMenuFooter labels={labels} loading={loading} isEmpty={isEmpty} />}
+      footer={<CommandMenuFooter loading={loading} isEmpty={isEmpty} />}
     >
-      <CommandInput placeholder={labels.placeholder} value={search} onValueChange={changeSearch} />
+      <CommandInput
+        placeholder={placeholder ?? t("commandMenu.placeholder")}
+        value={search}
+        onValueChange={changeSearch}
+      />
       <CommandList className={isEmpty ? "hidden" : undefined}>
         {visible.map((group) => (
           <CommandGroup key={group.id} heading={group.heading}>
@@ -160,40 +141,35 @@ export function CommandMenu({
         ))}
       </CommandList>
       {/* Outside the list: a listbox may only contain options. */}
-      {isEmpty && <p className="px-4 pt-6 pb-8 text-center text-base text-fg-muted">{labels.empty}</p>}
+      {isEmpty && (
+        <p className="px-4 pt-6 pb-8 text-center text-base text-fg-muted">{t("commandMenu.empty")}</p>
+      )}
     </CommandDialog>
   );
 }
 
 /** Keyboard hints, and a status that screen readers announce: searching, or nothing found. */
-function CommandMenuFooter({
-  labels,
-  loading,
-  isEmpty,
-}: {
-  labels: CommandMenuLabels;
-  loading: boolean;
-  isEmpty: boolean;
-}) {
+function CommandMenuFooter({ loading, isEmpty }: { loading: boolean; isEmpty: boolean }) {
+  const t = useUiTranslation();
   return (
     <>
       <span className="hidden items-center gap-1 sm:flex">
-        <Kbd>↑</Kbd>
-        <Kbd>↓</Kbd> {labels.navigate}
+        <Kbd>{t("commandMenu.keyUp")}</Kbd>
+        <Kbd>{t("commandMenu.keyDown")}</Kbd> {t("commandMenu.navigate")}
       </span>
       <span className="hidden items-center gap-1 sm:flex">
-        <Kbd>↵</Kbd> {labels.select}
+        <Kbd>{t("commandMenu.keyEnter")}</Kbd> {t("commandMenu.select")}
       </span>
       <output className="ml-auto flex items-center gap-1.5">
         {loading && (
           <>
-            <Spinner /> {labels.searching}
+            <Spinner /> {t("commandMenu.searching")}
           </>
         )}
-        {isEmpty && <span className="sr-only">{labels.empty}</span>}
+        {isEmpty && <span className="sr-only">{t("commandMenu.empty")}</span>}
       </output>
       <span className="flex items-center gap-1">
-        <Kbd>Esc</Kbd> {labels.close}
+        <Kbd>{t("commandMenu.keyEscape")}</Kbd> {t("commandMenu.close")}
       </span>
     </>
   );

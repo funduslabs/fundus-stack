@@ -138,11 +138,6 @@ export function UsersPage() {
               onValueChange: setStatuses,
             },
           ]}
-          labels={{
-            trigger: i18n.t("filters.trigger"),
-            clear: i18n.t("filters.clear"),
-            remove: (group) => i18n.t("filters.remove", { group }),
-          }}
         />
       </DataTableToolbar>
       <Card>
@@ -161,7 +156,6 @@ export function UsersPage() {
             sort={sort}
             onSortChange={(next) => setSort(next !== null && !SORTABLE.has(next.columnId) ? sort : next)}
             loading={users.isPending}
-            labels={{ sortBy: (header) => i18n.t("users.sortBy", { column: header }) }}
             emptyState={
               <EmptyState
                 icon={<Users />}

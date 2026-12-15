@@ -1,5 +1,6 @@
 import { Portal, Toast as ToastPrimitive } from "radix-ui";
 import { type ReactNode, useSyncExternalStore } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { toastStore } from "../lib/toastStore.ts";
 import { ToastCard } from "./ToastCard.tsx";
@@ -19,9 +20,9 @@ export interface ToasterProps {
   readonly position?: keyof typeof positions;
   /** Milliseconds a toast stays open unless it says otherwise. */
   readonly duration?: number;
-  /** Word screen readers hear before the text of a toast, translated. */
+  /** Word screen readers hear before the text of a toast; "Notification" in the page's language by default. */
   readonly label?: string;
-  /** Accessible name of the list of toasts, translated; `{hotkey}` is the key that focuses it. */
+  /** Accessible name of the list of toasts; `{hotkey}` is the key that focuses it. Translated by default. */
   readonly listLabel?: string;
 }
 
@@ -37,19 +38,20 @@ export interface ToasterProps {
 export function Toaster({
   position = "top-right",
   duration = 4000,
-  label = "Notification",
-  listLabel = "Notifications ({hotkey})",
+  label,
+  listLabel,
 }: ToasterProps): ReactNode {
+  const t = useUiTranslation();
   const toasts = useSyncExternalStore(toastStore.subscribe, toastStore.read, toastStore.read);
   return (
-    <ToastPrimitive.Provider duration={duration} label={label}>
+    <ToastPrimitive.Provider duration={duration} label={label ?? t("toaster.label")}>
       {toasts.map((entry) => (
         <ToastCard key={entry.id} toast={entry} />
       ))}
       <Portal.Root asChild>
         <div data-slot="toaster">
           <ToastPrimitive.Viewport
-            label={listLabel}
+            label={listLabel ?? t("toaster.list")}
             className={cn(
               "fixed z-[100] flex max-h-dvh w-full max-w-sm flex-col gap-2 p-4 outline-none",
               positions[position],

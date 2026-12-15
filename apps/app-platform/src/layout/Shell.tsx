@@ -1,7 +1,6 @@
 import { AppShell, AppShellBody, AppShellTopBar } from "@funduslabs/ui";
 import { Outlet } from "@tanstack/react-router";
 import { HostCommandMenu } from "../commands/HostCommandMenu.tsx";
-import { useHost } from "../host/HostContext.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductFocusProvider } from "./ProductFocus.tsx";
 import { AreaName, ProductSwitcher } from "./ProductSwitcher.tsx";
@@ -17,7 +16,6 @@ import { UserMenu } from "./UserMenu.tsx";
  * none for a product that could not be loaded; and the page of the route.
  */
 export function Shell() {
-  const { i18n } = useHost();
   // An unavailable product has no pages to navigate: its page fills the whole width.
   const unavailable = useUnavailableProduct();
   return (
@@ -40,11 +38,6 @@ export function Shell() {
             end={<UserMenu />}
           />
         }
-        labels={{
-          navigation: i18n.t("shell.navigation"),
-          openNavigation: i18n.t("shell.openNavigation"),
-          closeNavigation: i18n.t("shell.closeNavigation"),
-        }}
       >
         <AppShellBody>
           <Outlet />

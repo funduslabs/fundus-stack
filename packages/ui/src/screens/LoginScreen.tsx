@@ -8,6 +8,8 @@ import { Field } from "../components/Field.tsx";
 import { Input } from "../components/Input.tsx";
 import { QrCode } from "../components/QrCode.tsx";
 import { Separator } from "../components/Separator.tsx";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IUiTranslate } from "../interfaces/IUiTranslate.ts";
 import { AuthLayout } from "../layouts/AuthLayout.tsx";
 import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
 import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
@@ -49,154 +51,6 @@ export type LoginAction = "submit" | "resend";
 /** An authenticator code (six digits) or a recovery code, as entered. */
 export type MfaSubmission = { code: string } | { recoveryCode: string };
 
-export interface LoginScreenLabels {
-  title: (productName: string) => string;
-  continueWith: (methodLabel: string) => string;
-  divider: string;
-  email: string;
-  emailSubmit: string;
-  /** Opens the email-code form when a login connector enforces SSO. */
-  breakGlass: string;
-  emailCodeTitle: string;
-  /** Must not say whether the address exists. */
-  emailCodeSent: (email: string) => string;
-  emailCode: string;
-  verify: string;
-  attemptsRemaining: (count: number) => string;
-  resend: string;
-  resendIn: (seconds: number) => string;
-  resendExhausted: string;
-  /** Announced to screen readers when the cooldown ends. */
-  resendAvailable: string;
-  restart: string;
-  mfaTitle: string;
-  mfaDescription: string;
-  authenticatorCode: string;
-  useRecoveryCode: string;
-  recoveryCode: string;
-  recoveryCodeDescription: string;
-  useAuthenticatorCode: string;
-  enrollTitle: string;
-  enrollDescription: string;
-  appName: string;
-  appNameDescription: string;
-  enrollSubmit: string;
-  scanDescription: string;
-  qrCode: string;
-  manualKey: string;
-  copyKey: string;
-  copied: string;
-  copyFailed: string;
-  recoveryCodesTitle: string;
-  recoveryCodesDescription: string;
-  recoveryCodesList: string;
-  copyRecoveryCodes: string;
-  downloadRecoveryCodes: string;
-  recoveryCodesFileName: string;
-  recoveryCodesSaved: string;
-  continue: string;
-}
-
-const en: LoginScreenLabels = {
-  title: (productName) => `Sign in to ${productName}`,
-  continueWith: (methodLabel) => `Continue with ${methodLabel}`,
-  divider: "or",
-  email: "Email",
-  emailSubmit: "Continue with email",
-  breakGlass: "Sign in with an emergency account",
-  emailCodeTitle: "Check your email",
-  emailCodeSent: (email) => `If ${email} can sign in here, we have sent it a 6-digit code.`,
-  emailCode: "Code from the email",
-  verify: "Verify",
-  attemptsRemaining: (count) => (count === 1 ? "1 attempt left" : `${count} attempts left`),
-  resend: "Send a new code",
-  resendIn: (seconds) => `Send a new code in ${seconds} s`,
-  resendAvailable: "You can send a new code now.",
-  resendExhausted: "No more codes can be sent for this sign-in. Use another address to start again.",
-  restart: "Use another address",
-  mfaTitle: "Two-factor authentication",
-  mfaDescription: "Enter the 6-digit code from your authenticator app.",
-  authenticatorCode: "Authenticator code",
-  useRecoveryCode: "Use a recovery code instead",
-  recoveryCode: "Recovery code",
-  recoveryCodeDescription: "One of the codes you saved when you set up the app, like ABCDE-FGHIJ.",
-  useAuthenticatorCode: "Use the authenticator app instead",
-  enrollTitle: "Set up an authenticator app",
-  enrollDescription: "Your account needs a second factor. Name the app so you can recognise it later.",
-  appName: "Name of the app",
-  appNameDescription: "For example “Phone” or “Work laptop”.",
-  enrollSubmit: "Continue",
-  scanDescription: "Scan the QR code with your authenticator app, then enter the code it shows.",
-  qrCode: "QR code for your authenticator app",
-  manualKey: "Or enter this key in the app",
-  copyKey: "Copy key",
-  copied: "Copied",
-  copyFailed: "Could not copy. Select the text and copy it yourself.",
-  recoveryCodesTitle: "Save your recovery codes",
-  recoveryCodesDescription:
-    "Each code signs you in once if you lose your authenticator app. They are shown only now.",
-  recoveryCodesList: "Recovery codes",
-  copyRecoveryCodes: "Copy codes",
-  downloadRecoveryCodes: "Download",
-  recoveryCodesFileName: "recovery-codes.txt",
-  recoveryCodesSaved: "I have saved these codes",
-  continue: "Continue",
-};
-
-const de: LoginScreenLabels = {
-  title: (productName) => `Bei ${productName} anmelden`,
-  continueWith: (methodLabel) => `Weiter mit ${methodLabel}`,
-  divider: "oder",
-  email: "E-Mail",
-  emailSubmit: "Weiter mit E-Mail",
-  breakGlass: "Mit einem Notfallkonto anmelden",
-  emailCodeTitle: "Prüfen Sie Ihre E-Mails",
-  emailCodeSent: (email) =>
-    `Wenn sich ${email} hier anmelden kann, haben wir einen 6-stelligen Code an diese Adresse gesendet.`,
-  emailCode: "Code aus der E-Mail",
-  verify: "Bestätigen",
-  attemptsRemaining: (count) => (count === 1 ? "Noch 1 Versuch" : `Noch ${count} Versuche`),
-  resend: "Neuen Code senden",
-  resendIn: (seconds) => `Neuen Code senden in ${seconds} s`,
-  resendAvailable: "Sie können jetzt einen neuen Code senden.",
-  resendExhausted:
-    "Für diese Anmeldung können keine weiteren Codes gesendet werden. Beginnen Sie mit einer anderen Adresse neu.",
-  restart: "Andere Adresse verwenden",
-  mfaTitle: "Zwei-Faktor-Authentifizierung",
-  mfaDescription: "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
-  authenticatorCode: "Authenticator-Code",
-  useRecoveryCode: "Stattdessen einen Wiederherstellungscode verwenden",
-  recoveryCode: "Wiederherstellungscode",
-  recoveryCodeDescription:
-    "Einer der Codes, die Sie beim Einrichten der App gespeichert haben, etwa ABCDE-FGHIJ.",
-  useAuthenticatorCode: "Stattdessen die Authenticator-App verwenden",
-  enrollTitle: "Authenticator-App einrichten",
-  enrollDescription:
-    "Ihr Konto braucht einen zweiten Faktor. Geben Sie der App einen Namen, damit Sie sie später wiedererkennen.",
-  appName: "Name der App",
-  appNameDescription: "Zum Beispiel „Smartphone“ oder „Arbeitslaptop“.",
-  enrollSubmit: "Weiter",
-  scanDescription:
-    "Scannen Sie den QR-Code mit Ihrer Authenticator-App und geben Sie den angezeigten Code ein.",
-  qrCode: "QR-Code für Ihre Authenticator-App",
-  manualKey: "Oder geben Sie diesen Schlüssel in der App ein",
-  copyKey: "Schlüssel kopieren",
-  copied: "Kopiert",
-  copyFailed: "Kopieren nicht möglich. Markieren und kopieren Sie den Text selbst.",
-  recoveryCodesTitle: "Wiederherstellungscodes speichern",
-  recoveryCodesDescription:
-    "Jeder Code meldet Sie einmal an, falls Sie Ihre Authenticator-App verlieren. Sie werden nur jetzt angezeigt.",
-  recoveryCodesList: "Wiederherstellungscodes",
-  copyRecoveryCodes: "Codes kopieren",
-  downloadRecoveryCodes: "Herunterladen",
-  recoveryCodesFileName: "wiederherstellungscodes.txt",
-  recoveryCodesSaved: "Ich habe diese Codes gespeichert",
-  continue: "Weiter",
-};
-
-/** Built-in translations; pass one as `labels`, or override single texts. */
-export const loginScreenLabels: Readonly<Record<"en" | "de", LoginScreenLabels>> = { en, de };
-
 export interface LoginScreenProps {
   /** Shown in the title, e.g. "Fundus". */
   productName: string;
@@ -225,8 +79,6 @@ export interface LoginScreenProps {
   /** Icons for SSO buttons, by method id. */
   methodIcons?: Readonly<Record<string, ReactNode>>;
   footer?: ReactNode;
-  /** Translations; English by default. See `loginScreenLabels`. */
-  labels?: Partial<LoginScreenLabels>;
 }
 
 const sixDigits = /^\d{6}$/;
@@ -265,7 +117,7 @@ function useSecondsUntil(timestamp: string | null): number | null {
 }
 
 interface StepProps {
-  labels: LoginScreenLabels;
+  t: IUiTranslate;
   pending: boolean;
   blocked: (action: LoginAction) => boolean;
 }
@@ -297,9 +149,8 @@ export function LoginScreen({
   logo,
   methodIcons,
   footer,
-  labels: labelOverrides,
 }: LoginScreenProps): JSX.Element {
-  const labels = { ...en, ...labelOverrides };
+  const t = useUiTranslation();
   const body = useRef<HTMLDivElement>(null);
   const phase = step.kind === "mfa-enrollment" ? `${step.kind}:${Boolean(step.otpauthUri)}` : step.kind;
   const previousPhase = useRef(phase);
@@ -315,13 +166,13 @@ export function LoginScreen({
     if (!target || document.activeElement === target) previousPhase.current = phase;
   }, [phase, pending]);
 
-  const stepProps = { labels, pending, blocked: (action: LoginAction) => disabledActions.includes(action) };
+  const stepProps = { t, pending, blocked: (action: LoginAction) => disabledActions.includes(action) };
   let title: string;
   let description: string | undefined;
   let content: ReactNode;
   switch (step.kind) {
     case "email":
-      title = labels.title(productName);
+      title = t("loginScreen.title", { productName });
       content = (
         <EmailStep
           {...stepProps}
@@ -333,8 +184,8 @@ export function LoginScreen({
       );
       break;
     case "email-code":
-      title = labels.emailCodeTitle;
-      description = labels.emailCodeSent(step.email);
+      title = t("loginScreen.emailCodeTitle");
+      description = t("loginScreen.emailCodeSent", { email: step.email });
       content = (
         <EmailCodeStep
           {...stepProps}
@@ -346,12 +197,12 @@ export function LoginScreen({
       );
       break;
     case "mfa":
-      title = labels.mfaTitle;
+      title = t("loginScreen.mfaTitle");
       content = <MfaStep {...stepProps} onMfaSubmit={onMfaSubmit} />;
       break;
     case "mfa-enrollment":
-      title = labels.enrollTitle;
-      description = step.otpauthUri ? labels.scanDescription : labels.enrollDescription;
+      title = t("loginScreen.enrollTitle");
+      description = step.otpauthUri ? t("loginScreen.scanDescription") : t("loginScreen.enrollDescription");
       content = step.otpauthUri ? (
         <MfaScanStep {...stepProps} otpauthUri={step.otpauthUri} onMfaSubmit={onMfaSubmit} />
       ) : (
@@ -359,8 +210,8 @@ export function LoginScreen({
       );
       break;
     case "recovery-codes":
-      title = labels.recoveryCodesTitle;
-      description = labels.recoveryCodesDescription;
+      title = t("loginScreen.recoveryCodesTitle");
+      description = t("loginScreen.recoveryCodesDescription");
       content = (
         <RecoveryCodesStep
           {...stepProps}
@@ -395,7 +246,7 @@ export function LoginScreen({
             disabled={pending}
             onClick={() => void onRestart?.()}
           >
-            {labels.restart}
+            {t("loginScreen.restart")}
           </Button>
         )}
       </div>
@@ -404,7 +255,7 @@ export function LoginScreen({
 }
 
 function EmailStep({
-  labels,
+  t,
   pending,
   blocked,
   methods,
@@ -443,7 +294,7 @@ function EmailStep({
               onClick={() => void onSsoSignIn?.(method)}
             >
               {methodIcons?.[method.id]}
-              {labels.continueWith(method.label)}
+              {t("loginScreen.continueWith", { method: method.label })}
             </Button>
           ))}
         </div>
@@ -456,15 +307,15 @@ function EmailStep({
           disabled={pending}
           onClick={() => setBreakGlassOpen(true)}
         >
-          {labels.breakGlass}
+          {t("loginScreen.breakGlass")}
         </Button>
       )}
 
       {emailCode && !behindBreakGlass && (
         <>
-          {sso.length > 0 && <Separator label={labels.divider} />}
+          {sso.length > 0 && <Separator label={t("loginScreen.divider")} />}
           <form onSubmit={submit} className="flex flex-col gap-3">
-            <Field label={labels.email}>
+            <Field label={t("loginScreen.email")}>
               <Input
                 ref={emailInput}
                 type="email"
@@ -486,7 +337,7 @@ function EmailStep({
               disabled={email.trim() === "" || blocked("submit")}
               loading={pending}
             >
-              {labels.emailSubmit}
+              {t("loginScreen.emailSubmit")}
             </Button>
           </form>
         </>
@@ -528,7 +379,7 @@ function CodeInput({
 }
 
 function EmailCodeStep({
-  labels,
+  t,
   pending,
   blocked,
   step,
@@ -556,10 +407,10 @@ function EmailCodeStep({
     <>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <CodeInput
-          label={labels.emailCode}
+          label={t("loginScreen.emailCode")}
           description={
             showAttempts && step.attemptsRemaining !== undefined
-              ? labels.attemptsRemaining(step.attemptsRemaining)
+              ? t("loginScreen.attemptsRemaining", { count: step.attemptsRemaining })
               : undefined
           }
           value={code}
@@ -574,12 +425,12 @@ function EmailCodeStep({
           disabled={!sixDigits.test(code) || blocked("submit")}
           loading={pending}
         >
-          {labels.verify}
+          {t("loginScreen.verify")}
         </Button>
       </form>
       <ResendButton
         key={step.resendAvailableAt}
-        labels={labels}
+        t={t}
         pending={pending}
         blocked={blocked}
         resendAvailableAt={step.resendAvailableAt}
@@ -590,7 +441,7 @@ function EmailCodeStep({
 }
 
 function ResendButton({
-  labels,
+  t,
   pending,
   blocked,
   resendAvailableAt,
@@ -602,17 +453,19 @@ function ResendButton({
   return (
     <>
       <Button className="w-full" disabled={!available} onClick={() => void onResendCode?.()}>
-        {resendIn ? labels.resendIn(resendIn) : labels.resend}
+        {resendIn ? t("loginScreen.resendIn", { seconds: resendIn }) : t("loginScreen.resend")}
       </Button>
-      {resendIn === null && <p className="text-center text-sm text-fg-muted">{labels.resendExhausted}</p>}
+      {resendIn === null && (
+        <p className="text-center text-sm text-fg-muted">{t("loginScreen.resendExhausted")}</p>
+      )}
       <output aria-live="polite" className="sr-only">
-        {coolingDown && available ? labels.resendAvailable : ""}
+        {coolingDown && available ? t("loginScreen.resendAvailable") : ""}
       </output>
     </>
   );
 }
 
-function MfaStep({ labels, pending, blocked, onMfaSubmit }: StepProps & Passed<"onMfaSubmit">) {
+function MfaStep({ t, pending, blocked, onMfaSubmit }: StepProps & Passed<"onMfaSubmit">) {
   const [mode, setMode] = useState<"code" | "recovery">("code");
   const [code, setCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
@@ -643,14 +496,14 @@ function MfaStep({ labels, pending, blocked, onMfaSubmit }: StepProps & Passed<"
       <form ref={form} onSubmit={submit} className="flex flex-col gap-3">
         {mode === "code" ? (
           <CodeInput
-            label={labels.authenticatorCode}
-            description={labels.mfaDescription}
+            label={t("loginScreen.authenticatorCode")}
+            description={t("loginScreen.mfaDescription")}
             value={code}
             onChange={setCode}
             pending={pending}
           />
         ) : (
-          <Field label={labels.recoveryCode} description={labels.recoveryCodeDescription}>
+          <Field label={t("loginScreen.recoveryCode")} description={t("loginScreen.recoveryCodeDescription")}>
             <Input
               name="recovery-code"
               autoComplete="off"
@@ -675,17 +528,17 @@ function MfaStep({ labels, pending, blocked, onMfaSubmit }: StepProps & Passed<"
           disabled={!valid || blocked("submit")}
           loading={pending}
         >
-          {labels.verify}
+          {t("loginScreen.verify")}
         </Button>
       </form>
       <Button variant="ghost" className="self-center" disabled={pending} onClick={switchMode}>
-        {mode === "code" ? labels.useRecoveryCode : labels.useAuthenticatorCode}
+        {mode === "code" ? t("loginScreen.useRecoveryCode") : t("loginScreen.useAuthenticatorCode")}
       </Button>
     </>
   );
 }
 
-function MfaNameStep({ labels, pending, blocked, onMfaEnroll }: StepProps & Passed<"onMfaEnroll">) {
+function MfaNameStep({ t, pending, blocked, onMfaEnroll }: StepProps & Passed<"onMfaEnroll">) {
   const [name, setName] = useState("");
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -695,7 +548,7 @@ function MfaNameStep({ labels, pending, blocked, onMfaEnroll }: StepProps & Pass
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <Field label={labels.appName} description={labels.appNameDescription}>
+      <Field label={t("loginScreen.appName")} description={t("loginScreen.appNameDescription")}>
         <Input
           name="mfa-name"
           autoComplete="off"
@@ -716,14 +569,14 @@ function MfaNameStep({ labels, pending, blocked, onMfaEnroll }: StepProps & Pass
         disabled={name.trim() === "" || blocked("submit")}
         loading={pending}
       >
-        {labels.enrollSubmit}
+        {t("loginScreen.enrollSubmit")}
       </Button>
     </form>
   );
 }
 
 function MfaScanStep({
-  labels,
+  t,
   pending,
   blocked,
   otpauthUri,
@@ -739,23 +592,28 @@ function MfaScanStep({
 
   return (
     <>
-      <QrCode value={otpauthUri} label={labels.qrCode} className="self-center" />
+      <QrCode value={otpauthUri} label={t("loginScreen.qrCode")} className="self-center" />
       {manualKey && (
         <div className="flex flex-col items-center gap-1 text-center">
-          <p className="text-sm text-fg-muted">{labels.manualKey}</p>
+          <p className="text-sm text-fg-muted">{t("loginScreen.manualKey")}</p>
           <div className="flex items-center gap-1">
             <code className="font-mono text-base break-all text-fg">{manualKey}</code>
             <CopyButton
               value={manualKey.replaceAll(" ", "")}
-              label={labels.copyKey}
-              copiedLabel={labels.copied}
-              failedLabel={labels.copyFailed}
+              label={t("loginScreen.copyKey")}
+              copiedLabel={t("loginScreen.copied")}
+              failedLabel={t("loginScreen.copyFailed")}
             />
           </div>
         </div>
       )}
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <CodeInput label={labels.authenticatorCode} value={code} onChange={setCode} pending={pending} />
+        <CodeInput
+          label={t("loginScreen.authenticatorCode")}
+          value={code}
+          onChange={setCode}
+          pending={pending}
+        />
         <Button
           type="submit"
           variant="primary"
@@ -764,7 +622,7 @@ function MfaScanStep({
           disabled={!sixDigits.test(code) || blocked("submit")}
           loading={pending}
         >
-          {labels.verify}
+          {t("loginScreen.verify")}
         </Button>
       </form>
     </>
@@ -772,7 +630,7 @@ function MfaScanStep({
 }
 
 function RecoveryCodesStep({
-  labels,
+  t,
   pending,
   blocked,
   recoveryCodes,
@@ -785,7 +643,7 @@ function RecoveryCodesStep({
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = labels.recoveryCodesFileName;
+    anchor.download = t("loginScreen.recoveryCodesFileName");
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -793,7 +651,7 @@ function RecoveryCodesStep({
   return (
     <>
       <ol
-        aria-label={labels.recoveryCodesList}
+        aria-label={t("loginScreen.recoveryCodesList")}
         tabIndex={-1}
         data-autofocus
         className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-md border border-border bg-surface-sunken p-4 text-center font-mono text-base text-fg"
@@ -805,17 +663,17 @@ function RecoveryCodesStep({
       <div className="flex items-center justify-center gap-2">
         <Button size="sm" onClick={download} disabled={pending}>
           <Download aria-hidden="true" />
-          {labels.downloadRecoveryCodes}
+          {t("loginScreen.downloadRecoveryCodes")}
         </Button>
         <CopyButton
           value={text}
-          label={labels.copyRecoveryCodes}
-          copiedLabel={labels.copied}
-          failedLabel={labels.copyFailed}
+          label={t("loginScreen.copyRecoveryCodes")}
+          copiedLabel={t("loginScreen.copied")}
+          failedLabel={t("loginScreen.copyFailed")}
           disabled={pending}
         />
       </div>
-      <Field label={labels.recoveryCodesSaved} orientation="horizontal">
+      <Field label={t("loginScreen.recoveryCodesSaved")} orientation="horizontal">
         <Checkbox
           checked={saved}
           disabled={pending}
@@ -830,7 +688,7 @@ function RecoveryCodesStep({
         loading={pending}
         onClick={() => void onRecoveryCodesSaved?.()}
       >
-        {labels.continue}
+        {t("loginScreen.continue")}
       </Button>
     </>
   );

@@ -1,12 +1,4 @@
-import {
-  Alert,
-  AuthLayout,
-  Button,
-  type IAuthMethod,
-  LoginScreen,
-  loginScreenLabels,
-  Spinner,
-} from "@funduslabs/ui";
+import { Alert, AuthLayout, Button, type IAuthMethod, LoginScreen, Spinner } from "@funduslabs/ui";
 import type { SignInApi, SignInDocument } from "../auth/signInApi.ts";
 import { useSignInFlow } from "../auth/useSignInFlow.ts";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
@@ -96,7 +88,6 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
       error={flow.error}
       pending={flow.pending}
       disabledActions={flow.disabledActions}
-      labels={loginScreenLabels[i18n.language]}
       onEmailSubmit={flow.onEmailSubmit}
       onEmailCodeSubmit={flow.onEmailCodeSubmit}
       onResendCode={flow.onResendCode}

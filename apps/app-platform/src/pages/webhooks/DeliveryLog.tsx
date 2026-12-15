@@ -152,13 +152,10 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
         <Button
           size="sm"
           // The visible label first, then which delivery (WCAG 2.5.3).
-          aria-label={`${i18n.t("webhooks.deliveries.redeliver")} ${i18n.t(
-            "webhooks.deliveries.redeliverContext",
-            {
-              event: row.eventType,
-              time: formatTime(i18n, row.createdAt),
-            },
-          )}`}
+          aria-label={i18n.t("webhooks.deliveries.redeliverLabel", {
+            event: row.eventType,
+            time: formatTime(i18n, row.createdAt),
+          })}
           disabled={!active || redelivering.has(row.id)}
           loading={redelivering.has(row.id)}
           title={active ? undefined : i18n.t("webhooks.deliveries.redeliverDisabled")}

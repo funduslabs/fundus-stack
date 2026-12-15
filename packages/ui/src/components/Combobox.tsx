@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { type JSX, type ReactNode, useState } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 import { useFieldControl } from "./Field.tsx";
@@ -21,8 +22,11 @@ export interface ComboboxProps {
   options: readonly ComboboxOption[];
   value: string | null;
   onValueChange: (value: string | null) => void;
+  /** Shown while nothing is selected; "Select…" in the page's language by default. */
   placeholder?: string;
+  /** "Search…" in the page's language by default. */
   searchPlaceholder?: string;
+  /** Shown when nothing matches the search; "No results" in the page's language by default. */
   emptyText?: string;
   /** Selecting the current option again clears the value. */
   clearable?: boolean;
@@ -38,9 +42,9 @@ export function Combobox({
   options,
   value,
   onValueChange,
-  placeholder = "Select…",
-  searchPlaceholder = "Search…",
-  emptyText = "No results",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   clearable = false,
   disabled,
   size,
@@ -48,6 +52,7 @@ export function Combobox({
   "aria-label": ariaLabel,
   className,
 }: ComboboxProps): JSX.Element {
+  const t = useUiTranslation();
   const [open, setOpen] = useState(false);
   const { labelId, required: _required, ...control } = useFieldControl({ id, disabled });
   const selected = options.find((option) => option.value === value);
@@ -74,7 +79,7 @@ export function Combobox({
       >
         <span className={cn("flex min-w-0 items-center gap-2 truncate", !selected && "text-fg-muted")}>
           {selected?.icon}
-          {selected?.label ?? placeholder}
+          {selected?.label ?? placeholder ?? t("combobox.placeholder")}
         </span>
         <ChevronsUpDown className="shrink-0 text-fg-subtle" aria-hidden="true" />
       </PopoverPrimitive.Trigger>
@@ -89,9 +94,9 @@ export function Combobox({
           )}
         >
           <Command>
-            <CommandInput placeholder={searchPlaceholder} />
+            <CommandInput placeholder={searchPlaceholder ?? t("combobox.search")} />
             <CommandList className="max-h-64">
-              <CommandEmpty>{emptyText}</CommandEmpty>
+              <CommandEmpty>{emptyText ?? t("combobox.empty")}</CommandEmpty>
               <CommandGroup>
                 {options.map((option) => (
                   <CommandItem

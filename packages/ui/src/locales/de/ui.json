@@ -1,0 +1,119 @@
+{
+  "alert": {
+    "dismiss": "Schließen"
+  },
+  "appShell": {
+    "navigation": "Navigation",
+    "openNavigation": "Navigation öffnen",
+    "closeNavigation": "Navigation schließen"
+  },
+  "avatarGroup": {
+    "more": "+{{count}}"
+  },
+  "breadcrumb": {
+    "label": "Navigationspfad"
+  },
+  "combobox": {
+    "placeholder": "Auswählen…",
+    "search": "Suchen…",
+    "empty": "Keine Ergebnisse"
+  },
+  "commandMenu": {
+    "title": "Befehlsmenü",
+    "placeholder": "Suchen oder Befehl eingeben…",
+    "empty": "Keine Ergebnisse.",
+    "searching": "Suche läuft …",
+    "keyUp": "↑",
+    "keyDown": "↓",
+    "navigate": "zum Bewegen",
+    "keyEnter": "↵",
+    "select": "zum Auswählen",
+    "keyEscape": "Esc",
+    "close": "zum Schließen"
+  },
+  "copyButton": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "failed": "Kopieren nicht möglich"
+  },
+  "dataTable": {
+    "selectAll": "Alle Zeilen auswählen",
+    "selectRow": "{{row}} auswählen",
+    "sortBy": "Nach {{column}} sortieren",
+    "empty": "Keine Ergebnisse"
+  },
+  "dataTableFilter": {
+    "trigger": "Filter",
+    "clear": "Filter zurücksetzen",
+    "remove": "Filter {{group}} entfernen",
+    "group": "{{group}}:"
+  },
+  "dialog": {
+    "close": "Schließen"
+  },
+  "field": {
+    "required": "*"
+  },
+  "pagination": {
+    "navigation": "Seitennavigation",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {{page}}",
+    "gap": "…"
+  },
+  "sheet": {
+    "close": "Schließen"
+  },
+  "sidebar": {
+    "label": "Hauptnavigation"
+  },
+  "toaster": {
+    "label": "Benachrichtigung",
+    "list": "Benachrichtigungen ({hotkey})"
+  },
+  "loginScreen": {
+    "title": "Bei {{productName}} anmelden",
+    "continueWith": "Weiter mit {{method}}",
+    "divider": "oder",
+    "email": "E-Mail",
+    "emailSubmit": "Weiter mit E-Mail",
+    "breakGlass": "Mit einem Notfallkonto anmelden",
+    "emailCodeTitle": "Prüfen Sie Ihre E-Mails",
+    "emailCodeSent": "Wenn sich {{email}} hier anmelden kann, haben wir einen 6-stelligen Code an diese Adresse gesendet.",
+    "emailCode": "Code aus der E-Mail",
+    "verify": "Bestätigen",
+    "attemptsRemaining_one": "Noch {{count}} Versuch",
+    "attemptsRemaining_other": "Noch {{count}} Versuche",
+    "resend": "Neuen Code senden",
+    "resendIn": "Neuen Code senden in {{seconds}} s",
+    "resendAvailable": "Sie können jetzt einen neuen Code senden.",
+    "resendExhausted": "Für diese Anmeldung können keine weiteren Codes gesendet werden. Beginnen Sie mit einer anderen Adresse neu.",
+    "restart": "Andere Adresse verwenden",
+    "mfaTitle": "Zwei-Faktor-Authentifizierung",
+    "mfaDescription": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+    "authenticatorCode": "Authenticator-Code",
+    "useRecoveryCode": "Stattdessen einen Wiederherstellungscode verwenden",
+    "recoveryCode": "Wiederherstellungscode",
+    "recoveryCodeDescription": "Einer der Codes, die Sie beim Einrichten der App gespeichert haben, etwa ABCDE-FGHIJ.",
+    "useAuthenticatorCode": "Stattdessen die Authenticator-App verwenden",
+    "enrollTitle": "Authenticator-App einrichten",
+    "enrollDescription": "Ihr Konto braucht einen zweiten Faktor. Geben Sie der App einen Namen, damit Sie sie später wiedererkennen.",
+    "appName": "Name der App",
+    "appNameDescription": "Zum Beispiel „Smartphone“ oder „Arbeitslaptop“.",
+    "enrollSubmit": "Weiter",
+    "scanDescription": "Scannen Sie den QR-Code mit Ihrer Authenticator-App und geben Sie den angezeigten Code ein.",
+    "qrCode": "QR-Code für Ihre Authenticator-App",
+    "manualKey": "Oder geben Sie diesen Schlüssel in der App ein",
+    "copyKey": "Schlüssel kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren nicht möglich. Markieren und kopieren Sie den Text selbst.",
+    "recoveryCodesTitle": "Wiederherstellungscodes speichern",
+    "recoveryCodesDescription": "Jeder Code meldet Sie einmal an, falls Sie Ihre Authenticator-App verlieren. Sie werden nur jetzt angezeigt.",
+    "recoveryCodesList": "Wiederherstellungscodes",
+    "copyRecoveryCodes": "Codes kopieren",
+    "downloadRecoveryCodes": "Herunterladen",
+    "recoveryCodesFileName": "wiederherstellungscodes.txt",
+    "recoveryCodesSaved": "Ich habe diese Codes gespeichert",
+    "continue": "Weiter"
+  }
+}

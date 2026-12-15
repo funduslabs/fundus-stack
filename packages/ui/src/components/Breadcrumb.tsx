@@ -1,21 +1,24 @@
 import { ChevronRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 
 export interface BreadcrumbProps extends ComponentProps<"nav"> {
-  /** Accessible name of the navigation landmark. */
+  /** Accessible name of the navigation landmark; "Breadcrumb" in the page's language by default. */
   "aria-label"?: string;
 }
 
 /** Where the current page sits in the hierarchy. */
-export function Breadcrumb({
-  "aria-label": ariaLabel = "Breadcrumb",
-  className,
-  ...props
-}: BreadcrumbProps): JSX.Element {
+export function Breadcrumb({ "aria-label": ariaLabel, className, ...props }: BreadcrumbProps): JSX.Element {
+  const t = useUiTranslation();
   return (
-    <nav data-slot="breadcrumb" aria-label={ariaLabel} className={cn("min-w-0", className)} {...props} />
+    <nav
+      data-slot="breadcrumb"
+      aria-label={ariaLabel ?? t("breadcrumb.label")}
+      className={cn("min-w-0", className)}
+      {...props}
+    />
   );
 }
 

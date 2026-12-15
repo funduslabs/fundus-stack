@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 
 /** Items inside a `SidebarGroup` render as list items; elsewhere (e.g. the footer) they do not. */
@@ -38,19 +39,20 @@ export function SidebarHeader({ className, ...props }: ComponentProps<"div">): J
 }
 
 export interface SidebarContentProps extends ComponentProps<"nav"> {
-  /** Accessible name of the navigation landmark. */
+  /** Accessible name of the navigation landmark; "Main" in the page's language by default. */
   "aria-label"?: string;
 }
 
 export function SidebarContent({
-  "aria-label": ariaLabel = "Main",
+  "aria-label": ariaLabel,
   className,
   ...props
 }: SidebarContentProps): JSX.Element {
+  const t = useUiTranslation();
   return (
     <nav
       data-slot="sidebar-content"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t("sidebar.label")}
       className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-1", className)}
       {...props}
     />

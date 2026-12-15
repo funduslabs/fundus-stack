@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { DialogDescription, DialogTitle, overlayClasses } from "./Dialog.tsx";
 import { IconButton } from "./IconButton.tsx";
@@ -22,6 +23,7 @@ const sides = {
 
 export interface SheetContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   side?: keyof typeof sides;
+  /** Accessible name of the close button; "Close" in the page's language by default. */
   closeLabel?: string;
   hideClose?: boolean;
 }
@@ -29,12 +31,13 @@ export interface SheetContentProps extends ComponentProps<typeof DialogPrimitive
 /** A panel sliding in from an edge: detail views, filters, mobile navigation. */
 export function SheetContent({
   side = "right",
-  closeLabel = "Close",
+  closeLabel,
   hideClose = false,
   className,
   children,
   ...props
 }: SheetContentProps): JSX.Element {
+  const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClasses} />
@@ -50,7 +53,12 @@ export function SheetContent({
         {children}
         {!hideClose && (
           <DialogPrimitive.Close asChild>
-            <IconButton label={closeLabel} icon={<X />} size="sm" className="absolute top-4 right-4" />
+            <IconButton
+              label={closeLabel ?? t("sheet.close")}
+              icon={<X />}
+              size="sm"
+              className="absolute top-4 right-4"
+            />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
