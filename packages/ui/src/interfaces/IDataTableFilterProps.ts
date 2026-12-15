@@ -1,6 +1,6 @@
 import type { IDataTableFilterGroup } from "./IDataTableFilterGroup.ts";
 
 export interface IDataTableFilterProps {
-  groups: readonly IDataTableFilterGroup[];
-  className?: string;
+  readonly groups: readonly IDataTableFilterGroup[];
+  readonly className?: string;
 }

@@ -59,9 +59,11 @@ export function ServiceAccountAccess({
       await queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", kind, serviceAccount.id),
       });
-      toast.success(i18n.t(action === "add" ? "access.added" : "access.removed", { name: label }));
+      toast(i18n.t(action === "add" ? "access.added" : "access.removed", { name: label }), {
+        variant: "success",
+      });
     },
-    onError: (error) => toast.error(errorText(i18n, error)),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
   });
   const roleNames = new Map(roles.map((role) => [role.id, role.name ?? role.id]));
   const permissionsById = new Map(permissions.map((permission) => [permission.id, permission]));

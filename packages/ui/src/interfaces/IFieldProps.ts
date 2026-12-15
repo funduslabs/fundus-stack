@@ -1,23 +1,23 @@
 import { type ComponentProps, type ReactNode } from "react";
 
 export interface IFieldProps extends Omit<ComponentProps<"div">, "children"> {
-  label: ReactNode;
+  readonly label: ReactNode;
   /** Help text below the control. */
-  description?: ReactNode;
+  readonly description?: ReactNode;
   /** Validation message. Marks the control as invalid. */
-  error?: ReactNode;
-  required?: boolean;
-  disabled?: boolean;
+  readonly error?: ReactNode;
+  readonly required?: boolean;
+  readonly disabled?: boolean;
   /** Hide the label visually; it stays available to screen readers. */
-  isLabelHidden?: boolean;
+  readonly isLabelHidden?: boolean;
   /**
    * `vertical`: label above the control (inputs, selects).
    * `horizontal`: control and label side by side (checkboxes, switches).
    */
-  orientation?: "vertical" | "horizontal";
+  readonly orientation?: "vertical" | "horizontal";
   /** For `horizontal`: put the control before (`start`) or after (`end`) the label. */
-  controlPlacement?: "start" | "end";
+  readonly controlPlacement?: "start" | "end";
   /** Id of the control. Generated when omitted. */
-  controlId?: string;
-  children: ReactNode;
+  readonly controlId?: string;
+  readonly children: ReactNode;
 }

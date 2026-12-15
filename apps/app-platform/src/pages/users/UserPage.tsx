@@ -77,20 +77,22 @@ export function UserPage() {
         etag,
       }),
     onSuccess: (_, { status }) =>
-      toast.success(i18n.t(status === "active" ? "user.reactivated" : "user.deactivated", { name })),
-    onError: (error) => toast.error(errorText(i18n, error)),
+      toast(i18n.t(status === "active" ? "user.reactivated" : "user.deactivated", { name }), {
+        variant: "success",
+      }),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: refresh,
   });
   const remove = useMutation({
     mutationFn: (etag: string | undefined) => writeDocument(fetch, "DELETE", `${USERS}/${userId}`, { etag }),
     onSuccess: async () => {
-      toast.success(i18n.t("user.deleted", { name }));
+      toast(i18n.t("user.deleted", { name }), { variant: "success" });
       queryClient.removeQueries({ queryKey: key("users", userId) });
       await navigate({ to: "/organization/users" });
       await queryClient.invalidateQueries({ queryKey: key("users") });
     },
     onError: async (error) => {
-      toast.error(errorText(i18n, error));
+      toast(errorText(i18n, error), { variant: "error" });
       await refresh();
     },
   });

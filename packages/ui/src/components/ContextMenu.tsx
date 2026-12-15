@@ -10,11 +10,30 @@ import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
 import type { IContextMenuItemProps } from "../interfaces/IContextMenuItemProps.ts";
 import { cn } from "../services/cn.ts";
 
-export const ContextMenu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
-export const ContextMenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
-export const ContextMenuGroup: typeof MenuPrimitive.Group = MenuPrimitive.Group;
-export const ContextMenuSub: typeof MenuPrimitive.Sub = MenuPrimitive.Sub;
-export const ContextMenuRadioGroup: typeof MenuPrimitive.RadioGroup = MenuPrimitive.RadioGroup;
+/** The `Root` part of Radix, as `ContextMenu`. */
+export function ContextMenu(props: ComponentProps<typeof MenuPrimitive.Root>): JSX.Element {
+  return <MenuPrimitive.Root {...props} />;
+}
+
+/** The `Trigger` part of Radix, as `ContextMenuTrigger`. */
+export function ContextMenuTrigger(props: ComponentProps<typeof MenuPrimitive.Trigger>): JSX.Element {
+  return <MenuPrimitive.Trigger {...props} />;
+}
+
+/** The `Group` part of Radix, as `ContextMenuGroup`. */
+export function ContextMenuGroup(props: ComponentProps<typeof MenuPrimitive.Group>): JSX.Element {
+  return <MenuPrimitive.Group {...props} />;
+}
+
+/** The `Sub` part of Radix, as `ContextMenuSub`. */
+export function ContextMenuSub(props: ComponentProps<typeof MenuPrimitive.Sub>): JSX.Element {
+  return <MenuPrimitive.Sub {...props} />;
+}
+
+/** The `RadioGroup` part of Radix, as `ContextMenuRadioGroup`. */
+export function ContextMenuRadioGroup(props: ComponentProps<typeof MenuPrimitive.RadioGroup>): JSX.Element {
+  return <MenuPrimitive.RadioGroup {...props} />;
+}
 
 export function ContextMenuContent({
   className,

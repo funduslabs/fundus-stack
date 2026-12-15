@@ -4,10 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 
 export interface ICommandDialogProps extends ComponentProps<typeof DialogPrimitive.Root> {
   /** Accessible name of the palette, e.g. "Command menu". Visually hidden. */
-  title: string;
+  readonly title: string;
   /** Hint at the bottom, e.g. keyboard instructions. */
-  footer?: ReactNode;
-  commandProps?: ComponentProps<typeof CommandPrimitive>;
+  readonly footer?: ReactNode;
+  readonly commandProps?: ComponentProps<typeof CommandPrimitive>;
   /** Props of the dialog panel, e.g. `onCloseAutoFocus`; `className` is merged. */
-  contentProps?: Omit<ComponentProps<typeof DialogPrimitive.Content>, "children" | "asChild">;
+  readonly contentProps?: Omit<ComponentProps<typeof DialogPrimitive.Content>, "children" | "asChild">;
 }

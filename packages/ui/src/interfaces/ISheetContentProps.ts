@@ -3,8 +3,8 @@ import type { ComponentProps } from "react";
 import type { SHEET_SIDES } from "../constants/SHEET_SIDES.ts";
 
 export interface ISheetContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
-  side?: keyof typeof SHEET_SIDES;
+  readonly side?: keyof typeof SHEET_SIDES;
   /** Accessible name of the close button; "Close" in the page's language by default. */
-  closeLabel?: string;
-  isCloseHidden?: boolean;
+  readonly closeLabel?: string;
+  readonly isCloseHidden?: boolean;
 }

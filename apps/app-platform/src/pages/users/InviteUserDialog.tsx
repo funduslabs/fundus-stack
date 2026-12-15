@@ -43,7 +43,7 @@ export function InviteUserDialog() {
         idempotent: true,
       }),
     onSuccess: async (_, address) => {
-      toast.success(i18n.t("invitations.sent", { email: address }));
+      toast(i18n.t("invitations.sent", { email: address }), { variant: "success" });
       setOpen(false);
       setEmail("");
       invite.reset();

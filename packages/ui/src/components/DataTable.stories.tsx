@@ -143,10 +143,10 @@ const TRANSPORT_GROUP = {
 function ServerFilter(): JSX.Element {
   const [status, setStatus] = useState<readonly string[]>(["healthy"]);
   const [transport, setTransport] = useState<readonly string[]>([]);
-  function handleStatusChange(value: string[]): void {
+  function handleStatusChange(value: readonly string[]): void {
     setStatus(value);
   }
-  function handleTransportChange(value: string[]): void {
+  function handleTransportChange(value: readonly string[]): void {
     setTransport(value);
   }
   return (

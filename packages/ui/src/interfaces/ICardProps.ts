@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 export interface ICardProps extends ComponentProps<"div"> {
   /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */
-  variant?: "raised" | "outline" | "sunken";
+  readonly variant?: "raised" | "outline" | "sunken";
   /** Cut the top-right corner (ADR 0012), for cards that introduce a feature or product. */
-  isNotched?: boolean;
+  readonly isNotched?: boolean;
 }

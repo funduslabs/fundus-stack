@@ -72,7 +72,7 @@ export function ServerDetailPage({ server }: { server: McpServer }): JSX.Element
         }
         actions={
           <>
-            <Button onClick={() => toast.success(`${server.name} restarted`)}>
+            <Button onClick={() => toast(`${server.name} restarted`, { variant: "success" })}>
               <RotateCw /> {t("console.serverDetailPage.restart")}
             </Button>
             <Button variant="primary">

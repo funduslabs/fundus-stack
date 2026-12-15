@@ -77,7 +77,7 @@ function AssignAccessForm({ subject, kind, assigned, onOpenChange }: AssignAcces
       return ids.length;
     },
     done: (count) => {
-      toast.success(i18n.t(`orgAccess.grants.assign.${kind}Done`, { count }));
+      toast(i18n.t(`orgAccess.grants.assign.${kind}Done`, { count }), { variant: "success" });
       onOpenChange(false);
     },
   });

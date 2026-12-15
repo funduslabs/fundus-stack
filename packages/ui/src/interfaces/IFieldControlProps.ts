@@ -1,10 +1,10 @@
 import { type AriaAttributes } from "react";
 
 export interface IFieldControlProps {
-  id?: string | undefined;
-  "aria-describedby"?: string | undefined;
-  "aria-labelledby"?: string | undefined;
-  "aria-invalid"?: AriaAttributes["aria-invalid"];
-  required?: boolean | undefined;
-  disabled?: boolean | undefined;
+  readonly id?: string | undefined;
+  readonly "aria-describedby"?: string | undefined;
+  readonly "aria-labelledby"?: string | undefined;
+  readonly "aria-invalid"?: AriaAttributes["aria-invalid"];
+  readonly required?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
 }

@@ -245,7 +245,11 @@ export type { ISsoMethod } from "./modules/login/interfaces/ISsoMethod.ts";
 export { badgeVariants } from "./services/badgeVariants.ts";
 export { buttonVariants } from "./services/buttonVariants.ts";
 export { isNavigationIconName } from "./services/isNavigationIconName.ts";
+export { dismissToast } from "./services/dismissToast.ts";
 export { toast } from "./services/toast.ts";
+export { toastPromise } from "./services/toastPromise.ts";
+export type { IToastPromiseTitles } from "./interfaces/IToastPromiseTitles.ts";
+export type { IToastVariant } from "./interfaces/IToastVariant.ts";
 
 // Layouts
 export { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./components/AppShell.tsx";

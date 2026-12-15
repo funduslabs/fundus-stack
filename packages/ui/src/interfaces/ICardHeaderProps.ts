@@ -1,10 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export interface ICardHeaderProps extends Omit<ComponentProps<"div">, "title"> {
-  title?: ReactNode;
-  description?: ReactNode;
+  readonly title?: ReactNode;
+  readonly description?: ReactNode;
   /** Buttons or menus on the right. */
-  actions?: ReactNode;
+  readonly actions?: ReactNode;
   /** Heading level of the title. */
-  titleAs?: "h2" | "h3" | "h4";
+  readonly titleAs?: "h2" | "h3" | "h4";
 }

@@ -73,8 +73,8 @@ export function UserCredentials({ userId, name, canManage, self }: UserCredentia
   const act = useMutation({
     mutationFn: (input: { method: "POST" | "DELETE"; path: string; done: string }) =>
       writeDocument(fetch, input.method, input.path, input.method === "POST" ? { idempotent: true } : {}),
-    onSuccess: (_, input) => toast.success(input.done),
-    onError: (error) => toast.error(errorText(i18n, error)),
+    onSuccess: (_, input) => toast(input.done, { variant: "success" }),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key("users", userId) }),
   });
 

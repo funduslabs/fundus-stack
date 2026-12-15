@@ -4,7 +4,7 @@ import type { badgeVariants } from "../services/badgeVariants.ts";
 
 export interface IBadgeProps extends ComponentProps<"span">, VariantProps<typeof badgeVariants> {
   /** Shows a coloured status dot before the label; `danger` shows a diamond. */
-  hasDot?: boolean;
+  readonly hasDot?: boolean;
   /** Moves the dot by tone (see `dotMotion`). Off by default; use it where one status needs attention. */
-  isAnimated?: boolean;
+  readonly isAnimated?: boolean;
 }

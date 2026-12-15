@@ -6,7 +6,10 @@ import { cn } from "../services/cn.ts";
 
 const VariantContext = createContext<ITabsVariant>("underline");
 
-export const Tabs: typeof TabsPrimitive.Root = TabsPrimitive.Root;
+/** The `Root` part of Radix, as `Tabs`. */
+export function Tabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Element {
+  return <TabsPrimitive.Root {...props} />;
+}
 
 export function TabsList({ variant = "underline", className, ...props }: ITabsListProps): JSX.Element {
   return (

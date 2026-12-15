@@ -2,5 +2,5 @@ import type { ComponentProps } from "react";
 import type { ITimelineItem } from "./ITimelineItem.ts";
 
 export interface ITimelineProps extends ComponentProps<"ol"> {
-  items: readonly ITimelineItem[];
+  readonly items: readonly ITimelineItem[];
 }

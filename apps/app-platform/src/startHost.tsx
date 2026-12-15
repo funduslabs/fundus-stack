@@ -112,7 +112,7 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
       (error: unknown) => {
         // A session that already ended is signed out; anything else can be retried.
         if (error instanceof FundusError && error.code === "unauthenticated") location.assign("/");
-        else toast.error(i18n.t("shell.signOutFailed"));
+        else toast(i18n.t("shell.signOutFailed"), { variant: "error" });
       },
     );
   };

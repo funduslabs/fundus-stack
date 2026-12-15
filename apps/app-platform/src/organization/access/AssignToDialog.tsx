@@ -74,16 +74,16 @@ function AssignToForm({ kind, target, assigned, onOpenChange }: AssignToDialogPr
       return given;
     },
     done: (given, principals) => {
-      toast.success(
-        i18n.t("orgAccess.assignees.assigned", { name: target.name, count: given.length }),
-        given.length < principals.length
+      toast(i18n.t("orgAccess.assignees.assigned", { name: target.name, count: given.length }), {
+        ...(given.length < principals.length
           ? {
               description: i18n.t("orgAccess.assignees.alreadyHeld", {
                 count: principals.length - given.length,
               }),
             }
-          : {},
-      );
+          : {}),
+        variant: "success",
+      });
       onOpenChange(false);
     },
   });

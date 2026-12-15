@@ -2,13 +2,13 @@ import { type ComponentProps, type ReactNode } from "react";
 
 export interface IFlipTextProps extends Omit<ComponentProps<"span">, "children"> {
   /** What is shown, e.g. the selected product's name. When it changes, the box turns. */
-  value: string;
+  readonly value: string;
   /** The content of the box's front, e.g. the name with a chevron; `value` by default. */
-  children?: ReactNode;
+  readonly children?: ReactNode;
   /**
    * Where `value` stands in the list it was picked from. The box rolls
    * towards it: a later item turns up from below, an earlier one down from
    * above. Without it, the box always turns up from below.
    */
-  order?: number;
+  readonly order?: number;
 }

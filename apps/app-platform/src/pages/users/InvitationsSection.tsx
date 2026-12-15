@@ -50,8 +50,8 @@ export function InvitationsSection() {
   const resend = useMutation({
     mutationFn: (id: string) =>
       writeDocument(fetch, "POST", `${INVITATIONS}/${id}/resend`, { idempotent: true }),
-    onSuccess: (_, id) => toast.success(i18n.t("invitations.resent", { email: emailOf(id) })),
-    onError: (error) => toast.error(errorText(i18n, error)),
+    onSuccess: (_, id) => toast(i18n.t("invitations.resent", { email: emailOf(id) }), { variant: "success" }),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     // Resending sends a new link with a new expiry.
     onSettled: refresh,
   });
@@ -64,8 +64,9 @@ export function InvitationsSection() {
         etag,
       });
     },
-    onSuccess: (_, id) => toast.success(i18n.t("invitations.revoked", { email: emailOf(id) })),
-    onError: (error) => toast.error(errorText(i18n, error)),
+    onSuccess: (_, id) =>
+      toast(i18n.t("invitations.revoked", { email: emailOf(id) }), { variant: "success" }),
+    onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
     onSettled: refresh,
   });
 

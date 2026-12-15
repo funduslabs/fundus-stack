@@ -109,10 +109,10 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
       queryClient.setQueryData(itemKey, updated);
       await invalidateList();
       const key = updated.status === "suspended" ? "suspended" : "reactivated";
-      toast.success(i18n.t(`serviceAccounts.detail.${key}`, { name: updated.name }));
+      toast(i18n.t(`serviceAccounts.detail.${key}`, { name: updated.name }), { variant: "success" });
     },
     onError: async (error) => {
-      toast.error(errorText(i18n, error));
+      toast(errorText(i18n, error), { variant: "error" });
       await queryClient.invalidateQueries({ queryKey: itemKey });
     },
     onSettled: () => setConfirming(null),
@@ -120,13 +120,13 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
   const remove = useMutation({
     mutationFn: () => client.serviceAccounts.delete(serviceAccount).then(valueOrThrow),
     onSuccess: async () => {
-      toast.success(i18n.t("serviceAccounts.detail.deleted", { name: serviceAccount.name }));
+      toast(i18n.t("serviceAccounts.detail.deleted", { name: serviceAccount.name }), { variant: "success" });
       await invalidateList();
       await navigate({ to: "/organization/service-accounts" });
       queryClient.removeQueries({ queryKey: itemKey });
     },
     onError: async (error) => {
-      toast.error(errorText(i18n, error));
+      toast(errorText(i18n, error), { variant: "error" });
       setConfirming(null);
       await queryClient.invalidateQueries({ queryKey: itemKey });
     },

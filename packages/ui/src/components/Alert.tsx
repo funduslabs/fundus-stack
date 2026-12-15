@@ -1,12 +1,11 @@
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IAlertProps } from "../interfaces/IAlertProps.ts";
 import { alertVariants } from "../services/alertVariants.ts";
+import { ALERT_ICONS } from "../constants/ALERT_ICONS.ts";
 import { cn } from "../services/cn.ts";
 import { IconButton } from "./IconButton.tsx";
-
-const icons = { neutral: Info, info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX };
 
 /**
  * An inline message about the surrounding content. Pass `role="alert"` when it
@@ -24,7 +23,7 @@ export function Alert({
   ...props
 }: IAlertProps): JSX.Element {
   const t = useUiTranslation();
-  const DefaultIcon = icons[tone ?? "neutral"];
+  const DefaultIcon = ALERT_ICONS[tone ?? "neutral"];
   return (
     <div data-slot="alert" className={cn(alertVariants({ tone }), className)} {...props}>
       {icon === undefined ? <DefaultIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : icon}

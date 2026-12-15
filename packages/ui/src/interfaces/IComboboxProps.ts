@@ -1,20 +1,20 @@
 import type { IComboboxOption } from "./IComboboxOption.ts";
 
 export interface IComboboxProps {
-  options: readonly IComboboxOption[];
-  value: string | null;
-  onValueChange: (value: string | null) => void;
+  readonly options: readonly IComboboxOption[];
+  readonly value: string | null;
+  readonly onValueChange: (value: string | null) => void;
   /** Shown while nothing is selected; "Select…" in the page's language by default. */
-  placeholder?: string;
+  readonly placeholder?: string;
   /** "Search…" in the page's language by default. */
-  searchPlaceholder?: string;
+  readonly searchPlaceholder?: string;
   /** Shown when nothing matches the search; "No results" in the page's language by default. */
-  emptyText?: string;
+  readonly emptyText?: string;
   /** Selecting the current option again clears the value. */
-  isClearable?: boolean;
-  disabled?: boolean;
-  size?: "sm" | "md" | "lg";
-  id?: string;
-  "aria-label"?: string;
-  className?: string;
+  readonly isClearable?: boolean;
+  readonly disabled?: boolean;
+  readonly size?: "sm" | "md" | "lg";
+  readonly id?: string;
+  readonly "aria-label"?: string;
+  readonly className?: string;
 }

@@ -8,9 +8,20 @@ import type { IDialogContentProps } from "../interfaces/IDialogContentProps.ts";
 import { cn } from "../services/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
-export const Dialog: typeof DialogPrimitive.Root = DialogPrimitive.Root;
-export const DialogTrigger: typeof DialogPrimitive.Trigger = DialogPrimitive.Trigger;
-export const DialogClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
+/** The `Root` part of Radix, as `Dialog`. */
+export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.Element {
+  return <DialogPrimitive.Root {...props} />;
+}
+
+/** The `Trigger` part of Radix, as `DialogTrigger`. */
+export function DialogTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element {
+  return <DialogPrimitive.Trigger {...props} />;
+}
+
+/** The `Close` part of Radix, as `DialogClose`. */
+export function DialogClose(props: ComponentProps<typeof DialogPrimitive.Close>): JSX.Element {
+  return <DialogPrimitive.Close {...props} />;
+}
 
 /**
  * A modal window. Always include a `DialogTitle`; add a `DialogDescription`

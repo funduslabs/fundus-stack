@@ -190,7 +190,7 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
                   <Button
                     size="sm"
                     variant="primary"
-                    onClick={() => toast.success(`Approved for ${approval.who}`)}
+                    onClick={() => toast(`Approved for ${approval.who}`, { variant: "success" })}
                   >
                     {t("console.overviewPage.approve")}
                   </Button>

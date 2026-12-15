@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { toast } from "../services/toast.ts";
 import { Button } from "./Button.tsx";
 import { Toaster } from "./Toast.tsx";
+import { toastPromise } from "../services/toastPromise.ts";
 
 const meta: Meta<typeof Toaster> = {
   title: "Overlays/Toast",
@@ -24,23 +25,23 @@ function handleDefaultClick(): void {
 }
 
 function handleSuccessClick(): void {
-  toast.success("Policy published", { description: "It applies to new requests now." });
+  toast("Policy published", { description: "It applies to new requests now.", variant: "success" });
 }
 
 function handleErrorClick(): void {
-  toast.error("Could not reach server", { description: "github-production timed out." });
+  toast("Could not reach server", { description: "github-production timed out.", variant: "error" });
 }
 
 function handleWarningClick(): void {
-  toast.warning("Token expires in 3 days");
+  toast("Token expires in 3 days", { variant: "warning" });
 }
 
 function handleInfoClick(): void {
-  toast.info("A new gateway version is available");
+  toast("A new gateway version is available", { variant: "info" });
 }
 
 function handleUndoClick(): void {
-  toast.success("Server enabled");
+  toast("Server enabled", { variant: "success" });
 }
 
 function handleWithActionClick(): void {
@@ -61,7 +62,7 @@ function handleFailingPromiseClick(): void {
 function handleSyncFailure(): void {}
 
 function handlePromiseClick(): void {
-  void toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
+  void toastPromise(new Promise((resolve) => setTimeout(resolve, 1500)), {
     loading: "Syncing members…",
     success: "214 members synced",
     error: "Sync failed",

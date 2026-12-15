@@ -1,20 +1,10 @@
-import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { Toast as ToastPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
-import type { IToast } from "../interfaces/IToast.ts";
 import type { IToastCardProps } from "../interfaces/IToastCardProps.ts";
-import { toastStore } from "../services/toastStore.ts";
+import { useToastStore } from "../clients/useToastStore.ts";
+import { TOAST_ICONS } from "../constants/TOAST_ICONS.ts";
+import { cn } from "../services/cn.ts";
 import { Button } from "./Button.tsx";
-import { Spinner } from "./Spinner.tsx";
-
-const icons: Record<IToast["variant"], ReactNode> = {
-  default: null,
-  success: <CircleCheck className="size-4 text-success" />,
-  error: <CircleX className="size-4 text-danger" />,
-  warning: <TriangleAlert className="size-4 text-warning" />,
-  info: <Info className="size-4 text-info" />,
-  loading: <Spinner className="size-4 text-fg-muted" />,
-};
 
 /**
  * One toast of the `Toaster`.
@@ -24,8 +14,9 @@ const icons: Record<IToast["variant"], ReactNode> = {
  */
 export function ToastCard({ toast }: IToastCardProps): ReactNode {
   const { id, title, description, action, variant, duration, isOpen } = toast;
+  const icon = TOAST_ICONS[variant];
   function handleOpenChange(isNowOpen: boolean): void {
-    if (!isNowOpen) toastStore.close(id);
+    if (!isNowOpen) useToastStore().close(id);
   }
   return (
     <ToastPrimitive.Root
@@ -36,9 +27,9 @@ export function ToastCard({ toast }: IToastCardProps): ReactNode {
       onOpenChange={handleOpenChange}
       className="pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border bg-surface-raised p-4 text-base text-fg shadow-popover focus-ring data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=end]:animate-fade-out data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
     >
-      {icons[variant] && (
+      {icon && (
         <span aria-hidden="true" className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
-          {icons[variant]}
+          <icon.Icon className={cn("size-4", icon.className)} />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

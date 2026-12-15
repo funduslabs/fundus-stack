@@ -116,7 +116,10 @@ export function ServersPage({ navigate }: { navigate: Navigate }): JSX.Element {
               {t("console.serversPage.disable")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="danger" onSelect={() => toast.error(`${server.name} removed`)}>
+            <DropdownMenuItem
+              variant="danger"
+              onSelect={() => toast(`${server.name} removed`, { variant: "error" })}
+            >
               {t("console.serversPage.remove")}
             </DropdownMenuItem>
           </DropdownMenuContent>
