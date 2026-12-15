@@ -51,6 +51,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "jsdom": "catalog:",
+    "msw": "catalog:",
     "oxfmt": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",
