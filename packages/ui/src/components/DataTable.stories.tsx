@@ -133,6 +133,9 @@ export const Default: Story = {
   },
 };
 
+/** The table's own texts (sorting, selection) follow the language of the page. */
+export const InGerman: Story = { ...Default, globals: { language: "de" } };
+
 /** The search field sits on the left, the filters on the right. */
 export const WithToolbar: Story = {
   render: function Render() {

@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 import type { ClassProp } from "class-variance-authority/types";
@@ -31,6 +32,7 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title">, Varian
   actions?: ReactNode;
   /** Shows a close button. */
   onDismiss?: () => void;
+  /** Accessible name of the close button; "Dismiss" in the page's language by default. */
   dismissLabel?: string;
 }
 
@@ -44,11 +46,12 @@ export function Alert({
   icon,
   actions,
   onDismiss,
-  dismissLabel = "Dismiss",
+  dismissLabel,
   className,
   children,
   ...props
 }: AlertProps): JSX.Element {
+  const t = useUiTranslation();
   const DefaultIcon = icons[tone ?? "neutral"];
   return (
     <div data-slot="alert" className={cn(alertVariants({ tone }), className)} {...props}>
@@ -59,7 +62,13 @@ export function Alert({
         {actions && <div className="mt-2 flex items-center gap-2">{actions}</div>}
       </div>
       {onDismiss && (
-        <IconButton label={dismissLabel} icon={<X />} size="sm" className="-my-1 -mr-1" onClick={onDismiss} />
+        <IconButton
+          label={dismissLabel ?? t("alert.dismiss")}
+          icon={<X />}
+          size="sm"
+          className="-my-1 -mr-1"
+          onClick={onDismiss}
+        />
       )}
     </div>
   );

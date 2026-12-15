@@ -1,5 +1,6 @@
 import { ListFilter, X } from "lucide-react";
 import type { JSX, ReactNode } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "./Button.tsx";
 import {
@@ -28,26 +29,10 @@ export interface DataTableFilterGroup {
   onValueChange: (value: string[]) => void;
 }
 
-export interface DataTableFilterLabels {
-  /** Text of the button that opens the menu. */
-  trigger: string;
-  /** Menu item that removes every filter. */
-  clear: string;
-  /** Accessible name of the button that removes the filter of one group. */
-  remove: (group: string) => string;
-}
-
 export interface DataTableFilterProps {
   groups: readonly DataTableFilterGroup[];
-  labels?: Partial<DataTableFilterLabels>;
   className?: string;
 }
-
-const defaultLabels: DataTableFilterLabels = {
-  trigger: "Filter",
-  clear: "Clear filters",
-  remove: (group) => `Remove the filter ${group}`,
-};
 
 /**
  * Filters for a `DataTableToolbar`: a menu with one checkable list per
@@ -55,12 +40,8 @@ const defaultLabels: DataTableFilterLabels = {
  * values of one property match any of them. Presentational: the product
  * filters the rows.
  */
-export function DataTableFilter({
-  groups,
-  labels: labelsProp,
-  className,
-}: DataTableFilterProps): JSX.Element {
-  const labels = { ...defaultLabels, ...labelsProp };
+export function DataTableFilter({ groups, className }: DataTableFilterProps): JSX.Element {
+  const t = useUiTranslation();
   const active = groups.filter((group) => group.value.length > 0);
   const count = active.reduce((sum, group) => sum + group.value.length, 0);
   return (
@@ -68,12 +49,12 @@ export function DataTableFilter({
       {active.map((group) => (
         <FilterChip
           key={group.id}
-          label={group.label}
+          label={t("dataTableFilter.group", { group: group.label })}
           values={group.options
             .filter((option) => group.value.includes(option.value))
             .map((option) => option.label)
             .join(", ")}
-          removeLabel={labels.remove(group.label)}
+          removeLabel={t("dataTableFilter.remove", { group: group.label })}
           onRemove={() => group.onValueChange([])}
         />
       ))}
@@ -81,7 +62,7 @@ export function DataTableFilter({
         <DropdownMenuTrigger asChild>
           <Button variant="secondary">
             <ListFilter aria-hidden="true" />
-            {labels.trigger}
+            {t("dataTableFilter.trigger")}
             {/* The chips name the filters; the count only repeats them for the eye. */}
             {count > 0 && (
               <span
@@ -121,7 +102,7 @@ export function DataTableFilter({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => groups.forEach((group) => group.onValueChange([]))}>
-                {labels.clear}
+                {t("dataTableFilter.clear")}
               </DropdownMenuItem>
             </>
           )}
@@ -147,7 +128,7 @@ function FilterChip({
       data-slot="data-table-filter-chip"
       className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface pr-1.5 pl-3 text-base"
     >
-      <span className="text-fg-muted">{label}:</span>
+      <span className="text-fg-muted">{label}</span>
       <span className="font-medium text-fg">{values}</span>
       <button
         type="button"

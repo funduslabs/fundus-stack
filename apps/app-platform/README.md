@@ -55,7 +55,9 @@ Content Security Policy: whoever forwards the page sets it and replaces
    product switcher (the chosen product or "All products") on the left, the
    command menu in the middle, the user's avatar with applications and
    sign-out on the right. English and German (i18next, the user's `locale`,
-   else the browser's).
+   else the browser's). The console and the screens before it render
+   `UiTranslationProvider` of `@funduslabs/ui` with the same language, so the
+   UI kit's own texts, in the host and in every product, are in it too.
 4. **`usePlatform()`.** Each product's routes and slot fills get the
    platform object of their product: principal, tenant, product,
    permissions, `fetch` with the session cookie, `useEvents` over

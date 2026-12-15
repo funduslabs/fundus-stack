@@ -1,9 +1,6 @@
 {
   "shell": {
     "mainNavigation": "Hauptnavigation",
-    "navigation": "Navigation",
-    "openNavigation": "Navigation öffnen",
-    "closeNavigation": "Navigation schließen",
     "backTo": "Zurück zu {{name}}",
     "home": "Übersicht",
     "allProducts": "Alle Produkte",
@@ -27,13 +24,7 @@
   },
   "commandMenu": {
     "open": "Suchen oder Befehl ausführen",
-    "title": "Befehlsmenü",
     "placeholder": "Seiten, Benutzer, Teams … suchen oder Befehl eingeben",
-    "empty": "Keine Ergebnisse.",
-    "searching": "Suche läuft …",
-    "navigate": "zum Bewegen",
-    "select": "zum Auswählen",
-    "close": "zum Schließen",
     "groups": {
       "actions": "Aktionen",
       "pages": "Gehe zu",
@@ -276,7 +267,6 @@
     "hiddenTitle": "Kein Zugriff auf Benutzer",
     "hidden": "Bitten Sie eine Administratorin oder einen Administrator Ihrer Organisation um Zugriff auf das Verzeichnis.",
     "search": "Nach Name oder E-Mail suchen",
-    "sortBy": "Nach {{column}} sortieren",
     "empty": "Keine Benutzer gefunden",
     "emptyHint": "Ändern Sie die Suche oder den Filter.",
     "more": "Weitere Benutzer anzeigen"
@@ -539,7 +529,6 @@
     "active": "Aktiv",
     "blocked": "Gesperrt",
     "search": "Nach Namen suchen",
-    "sortBy": "Nach {{column}} sortieren",
     "loadMore": "Mehr anzeigen",
     "loadFailed": "Die Anwendungen konnten nicht gelesen werden.",
     "empty": "Noch keine Anwendungen",
@@ -672,12 +661,14 @@
       "description": "Die Plattform sendet die gewählten Ereignisse an diesen Endpunkt, signiert mit einem Geheimnis.",
       "url": "Endpunkt-URL",
       "urlDescription": "Eine https-URL, die Ihre Organisation betreibt.",
+      "urlPlaceholder": "https://siem.example.com/fundus",
       "urlInvalid": "Geben Sie eine URL ein, die mit https:// beginnt.",
       "urlRefused": "An diese URL stellt die Plattform nicht zu. Verwenden Sie https und einen Host im öffentlichen Internet.",
       "label": "Beschreibung",
       "labelDescription": "Optional, zum Beispiel das System, das die Ereignisse empfängt.",
       "eventTypes": "Ereignistypen",
       "eventTypesDescription": "Einer pro Zeile. Ein Namensraum mit .* wie mcp-gateway.* umfasst alle seine Ereignisse, * umfasst alle Ereignisse.",
+      "eventTypesPlaceholder": "mcp-gateway.*",
       "eventTypesMissing": "Geben Sie mindestens einen Ereignistyp ein.",
       "eventTypeRefused": "{{eventType}} kann nicht abonniert werden. Verwenden Sie einen Ereignistyp, einen Namensraum mit .* oder *, eines Produkts, das für Ihre Organisation aktiviert ist.",
       "cancel": "Abbrechen",
@@ -739,16 +730,11 @@
       "noResponse": "Keine Antwort",
       "redelivery": "Erneute Zustellung",
       "redeliver": "Erneut zustellen",
-      "redeliverContext": "{{event}} vom {{time}}",
+      "redeliverLabel": "Erneut zustellen: {{event}} vom {{time}}",
       "redelivered": "Das Ereignis wird erneut zugestellt.",
       "redeliverDisabled": "Aktivieren Sie den Webhook, um Ereignisse erneut zuzustellen.",
       "redeliverFailed": "Das Ereignis konnte nicht erneut zugestellt werden."
     },
     "never": "—"
-  },
-  "filters": {
-    "trigger": "Filter",
-    "clear": "Filter zurücksetzen",
-    "remove": "Filter {{group}} entfernen"
   }
 }

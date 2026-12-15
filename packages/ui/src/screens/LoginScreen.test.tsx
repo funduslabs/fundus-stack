@@ -3,7 +3,8 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
 import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
-import { type LoginStep, LoginScreen, loginScreenLabels, type MfaSubmission } from "./LoginScreen.tsx";
+import { UiTranslationProvider } from "../providers/UiTranslationProvider.tsx";
+import { type LoginStep, LoginScreen, type MfaSubmission } from "./LoginScreen.tsx";
 
 async function axeViolations() {
   const { violations } = await axe.run(document.body, {
@@ -377,14 +378,11 @@ describe("LoginScreen: recovery codes", () => {
 });
 
 describe("LoginScreen: German", () => {
-  it("renders every text from the labels", () => {
+  it("renders every text in the language of the UiTranslationProvider", () => {
     render(
-      <LoginScreen
-        productName="Fundus"
-        methods={methods}
-        step={codeStep(null)}
-        labels={loginScreenLabels.de}
-      />,
+      <UiTranslationProvider language="de">
+        <LoginScreen productName="Fundus" methods={methods} step={codeStep(null)} />
+      </UiTranslationProvider>,
     );
     expect(screen.getByRole("heading", { name: "Prüfen Sie Ihre E-Mails" })).toBeTruthy();
     expect(screen.getByLabelText("Code aus der E-Mail")).toBeTruthy();

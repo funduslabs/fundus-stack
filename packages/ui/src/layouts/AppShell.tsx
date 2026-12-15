@@ -3,26 +3,11 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, type JSX, type ReactNode, useContext, useState } from "react";
 import { overlayClasses } from "../components/Dialog.tsx";
 import { IconButton } from "../components/IconButton.tsx";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
-
-interface AppShellLabels {
-  /** Name of the mobile navigation drawer. */
-  navigation: string;
-  /** Button that opens the drawer on small screens. */
-  openNavigation: string;
-  /** Button that closes the drawer. */
-  closeNavigation: string;
-}
-
-const defaultLabels: AppShellLabels = {
-  navigation: "Navigation",
-  openNavigation: "Open navigation",
-  closeNavigation: "Close navigation",
-};
 
 interface AppShellContextValue {
   setMobileNavOpen: (open: boolean) => void;
-  labels: AppShellLabels;
   /** Whether a top bar holds the drawer's button, so the content header does not. */
   hasTopBar: boolean;
   /** Whether there is a sidebar, and so a drawer to open at all. */
@@ -47,12 +32,11 @@ export interface AppShellProps extends ComponentProps<"div"> {
   sidebar?: ReactNode;
   /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
   topBar?: ReactNode;
-  /** Title at the top of the mobile drawer, e.g. the current area; `labels.navigation` by default. */
+  /** Title at the top of the mobile drawer, e.g. the current area; "Navigation" in the page's language by default. */
   navigationTitle?: ReactNode;
   /** Controls the mobile drawer; uncontrolled when omitted. */
   mobileNavOpen?: boolean;
   onMobileNavOpenChange?: (open: boolean) => void;
-  labels?: Partial<AppShellLabels>;
 }
 
 /**
@@ -66,12 +50,11 @@ export function AppShell({
   navigationTitle,
   mobileNavOpen,
   onMobileNavOpenChange,
-  labels: labelOverrides,
   className,
   children,
   ...props
 }: AppShellProps): JSX.Element {
-  const labels = { ...defaultLabels, ...labelOverrides };
+  const t = useUiTranslation();
   const hasSidebar = sidebar !== undefined && sidebar !== null && sidebar !== false;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = mobileNavOpen ?? internalOpen;
@@ -82,7 +65,7 @@ export function AppShell({
 
   return (
     <AppShellContext.Provider
-      value={{ setMobileNavOpen: setOpen, labels, hasTopBar: topBar !== undefined, hasSidebar }}
+      value={{ setMobileNavOpen: setOpen, hasTopBar: topBar !== undefined, hasSidebar }}
     >
       <div
         data-slot="app-shell"
@@ -109,10 +92,10 @@ export function AppShell({
                 >
                   <div className="flex h-12 shrink-0 items-center justify-between gap-2 pr-3 pl-5">
                     <DialogPrimitive.Title className="truncate text-md font-semibold text-fg">
-                      {navigationTitle ?? labels.navigation}
+                      {navigationTitle ?? t("appShell.navigation")}
                     </DialogPrimitive.Title>
                     <DialogPrimitive.Close asChild>
-                      <IconButton label={labels.closeNavigation} icon={<X />} size="sm" />
+                      <IconButton label={t("appShell.closeNavigation")} icon={<X />} size="sm" />
                     </DialogPrimitive.Close>
                   </div>
                   <div className="flex min-h-0 flex-1">
@@ -142,6 +125,7 @@ export function AppShell({
 /** The top bar of the content panel: title or breadcrumb on the left, actions on the right. */
 export function AppShellHeader({ className, children, ...props }: ComponentProps<"header">): JSX.Element {
   const shell = useContext(AppShellContext);
+  const t = useUiTranslation();
   return (
     <header
       data-slot="app-shell-header"
@@ -150,7 +134,7 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
     >
       {shell && shell.hasSidebar && !shell.hasTopBar && (
         <IconButton
-          label={shell.labels.openNavigation}
+          label={t("appShell.openNavigation")}
           icon={<PanelLeft />}
           size="sm"
           className="md:hidden"
@@ -184,6 +168,7 @@ export function AppShellTopBar({
   ...props
 }: AppShellTopBarProps): JSX.Element {
   const shell = useContext(AppShellContext);
+  const t = useUiTranslation();
   return (
     <header
       data-slot="app-shell-top-bar"
@@ -198,7 +183,7 @@ export function AppShellTopBar({
       <div className="flex min-w-0 items-center gap-2">
         {shell?.hasSidebar && (
           <IconButton
-            label={shell.labels.openNavigation}
+            label={t("appShell.openNavigation")}
             icon={<PanelLeft />}
             size="sm"
             className="md:hidden"

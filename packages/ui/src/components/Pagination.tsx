@@ -1,21 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { buttonVariants } from "./Button.tsx";
-
-export interface PaginationLabels {
-  navigation: string;
-  previous: string;
-  next: string;
-  page: (page: number) => string;
-}
-
-const defaultLabels: PaginationLabels = {
-  navigation: "Pagination",
-  previous: "Previous page",
-  next: "Next page",
-  page: (page) => `Page ${page}`,
-};
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange"> {
   /** Current page, starting at 1. */
@@ -24,7 +11,6 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange">
   onPageChange: (page: number) => void;
   /** Pages shown on each side of the current page. */
   siblingCount?: number;
-  labels?: Partial<PaginationLabels>;
 }
 
 type PageItem = number | "ellipsis-start" | "ellipsis-end";
@@ -50,16 +36,15 @@ export function Pagination({
   pageCount,
   onPageChange,
   siblingCount = 1,
-  labels: labelOverrides,
   className,
   ...props
 }: PaginationProps): JSX.Element {
-  const labels = { ...defaultLabels, ...labelOverrides };
+  const t = useUiTranslation();
   const ghost = buttonVariants({ variant: "ghost", size: "sm" });
   return (
     <nav
       data-slot="pagination"
-      aria-label={labels.navigation}
+      aria-label={t("pagination.navigation")}
       className={cn("flex items-center", className)}
       {...props}
     >
@@ -68,7 +53,7 @@ export function Pagination({
           <button
             type="button"
             className={cn(ghost, "w-8 px-0")}
-            aria-label={labels.previous}
+            aria-label={t("pagination.previous")}
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           >
@@ -80,7 +65,7 @@ export function Pagination({
             <li key={item}>
               <button
                 type="button"
-                aria-label={labels.page(item)}
+                aria-label={t("pagination.page", { page: item })}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}
                 className={cn(
@@ -93,7 +78,7 @@ export function Pagination({
             </li>
           ) : (
             <li key={item} aria-hidden="true" className="flex w-8 justify-center text-sm text-fg-subtle">
-              …
+              {t("pagination.gap")}
             </li>
           ),
         )}
@@ -101,7 +86,7 @@ export function Pagination({
           <button
             type="button"
             className={cn(ghost, "w-8 px-0")}
-            aria-label={labels.next}
+            aria-label={t("pagination.next")}
             disabled={page >= pageCount}
             onClick={() => onPageChange(page + 1)}
           >

@@ -4,5 +4,5 @@
     "declaration": true,
     "isolatedDeclarations": true
   },
-  "include": ["src", ".storybook", "*.config.ts", "*.setup.ts"]
+  "include": ["src", "test", ".storybook", "*.config.ts", "*.setup.ts"]
 }

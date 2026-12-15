@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
@@ -20,7 +21,7 @@ const dialogSizes = {
 
 export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   size?: keyof typeof dialogSizes;
-  /** Accessible name of the close button. */
+  /** Accessible name of the close button; "Close" in the page's language by default. */
   closeLabel?: string;
   hideClose?: boolean;
 }
@@ -31,12 +32,13 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  */
 export function DialogContent({
   size = "md",
-  closeLabel = "Close",
+  closeLabel,
   hideClose = false,
   className,
   children,
   ...props
 }: DialogContentProps): JSX.Element {
+  const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClasses} />
@@ -54,7 +56,12 @@ export function DialogContent({
         {children}
         {!hideClose && (
           <DialogPrimitive.Close asChild>
-            <IconButton label={closeLabel} icon={<X />} size="sm" className="absolute top-4 right-4" />
+            <IconButton
+              label={closeLabel ?? t("dialog.close")}
+              icon={<X />}
+              size="sm"
+              className="absolute top-4 right-4"
+            />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

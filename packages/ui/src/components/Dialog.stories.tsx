@@ -74,6 +74,9 @@ export const Default: Story = { render: () => <NewServerDialog /> };
 
 export const Open: Story = { tags: ["!autodocs"], render: () => <NewServerDialog defaultOpen /> };
 
+/** The close button's name follows the language of the page. */
+export const OpenInGerman: Story = { ...Open, globals: { language: "de" } };
+
 export const Small: Story = {
   render: () => (
     <Dialog>

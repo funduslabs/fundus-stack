@@ -8,6 +8,7 @@ import {
   useContext,
   useId,
 } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 
 export interface LabelProps extends ComponentProps<typeof LabelPrimitive.Root> {
@@ -16,6 +17,7 @@ export interface LabelProps extends ComponentProps<typeof LabelPrimitive.Root> {
 }
 
 export function Label({ required = false, className, children, ...props }: LabelProps): JSX.Element {
+  const t = useUiTranslation();
   return (
     <LabelPrimitive.Root
       data-slot="label"
@@ -29,7 +31,7 @@ export function Label({ required = false, className, children, ...props }: Label
       {children}
       {required && (
         <span aria-hidden="true" className="text-danger-fg">
-          *
+          {t("field.required")}
         </span>
       )}
     </LabelPrimitive.Root>

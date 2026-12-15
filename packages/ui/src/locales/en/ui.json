@@ -1,0 +1,119 @@
+{
+  "alert": {
+    "dismiss": "Dismiss"
+  },
+  "appShell": {
+    "navigation": "Navigation",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation"
+  },
+  "avatarGroup": {
+    "more": "+{{count}}"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
+  },
+  "combobox": {
+    "placeholder": "Select…",
+    "search": "Search…",
+    "empty": "No results"
+  },
+  "commandMenu": {
+    "title": "Command menu",
+    "placeholder": "Search or type a command…",
+    "empty": "No results.",
+    "searching": "Searching…",
+    "keyUp": "↑",
+    "keyDown": "↓",
+    "navigate": "to navigate",
+    "keyEnter": "↵",
+    "select": "to select",
+    "keyEscape": "Esc",
+    "close": "to close"
+  },
+  "copyButton": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "failed": "Could not copy"
+  },
+  "dataTable": {
+    "selectAll": "Select all rows",
+    "selectRow": "Select {{row}}",
+    "sortBy": "Sort by {{column}}",
+    "empty": "No results"
+  },
+  "dataTableFilter": {
+    "trigger": "Filter",
+    "clear": "Clear filters",
+    "remove": "Remove the filter {{group}}",
+    "group": "{{group}}:"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "field": {
+    "required": "*"
+  },
+  "pagination": {
+    "navigation": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "gap": "…"
+  },
+  "sheet": {
+    "close": "Close"
+  },
+  "sidebar": {
+    "label": "Main"
+  },
+  "toaster": {
+    "label": "Notification",
+    "list": "Notifications ({hotkey})"
+  },
+  "loginScreen": {
+    "title": "Sign in to {{productName}}",
+    "continueWith": "Continue with {{method}}",
+    "divider": "or",
+    "email": "Email",
+    "emailSubmit": "Continue with email",
+    "breakGlass": "Sign in with an emergency account",
+    "emailCodeTitle": "Check your email",
+    "emailCodeSent": "If {{email}} can sign in here, we have sent it a 6-digit code.",
+    "emailCode": "Code from the email",
+    "verify": "Verify",
+    "attemptsRemaining_one": "{{count}} attempt left",
+    "attemptsRemaining_other": "{{count}} attempts left",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {{seconds}} s",
+    "resendAvailable": "You can send a new code now.",
+    "resendExhausted": "No more codes can be sent for this sign-in. Use another address to start again.",
+    "restart": "Use another address",
+    "mfaTitle": "Two-factor authentication",
+    "mfaDescription": "Enter the 6-digit code from your authenticator app.",
+    "authenticatorCode": "Authenticator code",
+    "useRecoveryCode": "Use a recovery code instead",
+    "recoveryCode": "Recovery code",
+    "recoveryCodeDescription": "One of the codes you saved when you set up the app, like ABCDE-FGHIJ.",
+    "useAuthenticatorCode": "Use the authenticator app instead",
+    "enrollTitle": "Set up an authenticator app",
+    "enrollDescription": "Your account needs a second factor. Name the app so you can recognise it later.",
+    "appName": "Name of the app",
+    "appNameDescription": "For example “Phone” or “Work laptop”.",
+    "enrollSubmit": "Continue",
+    "scanDescription": "Scan the QR code with your authenticator app, then enter the code it shows.",
+    "qrCode": "QR code for your authenticator app",
+    "manualKey": "Or enter this key in the app",
+    "copyKey": "Copy key",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "recoveryCodesTitle": "Save your recovery codes",
+    "recoveryCodesDescription": "Each code signs you in once if you lose your authenticator app. They are shown only now.",
+    "recoveryCodesList": "Recovery codes",
+    "copyRecoveryCodes": "Copy codes",
+    "downloadRecoveryCodes": "Download",
+    "recoveryCodesFileName": "recovery-codes.txt",
+    "recoveryCodesSaved": "I have saved these codes",
+    "continue": "Continue"
+  }
+}

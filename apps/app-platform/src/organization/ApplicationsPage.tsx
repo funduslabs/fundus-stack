@@ -267,11 +267,6 @@ function ApplicationsTable() {
               onValueChange: setStatuses,
             },
           ]}
-          labels={{
-            trigger: i18n.t("filters.trigger"),
-            clear: i18n.t("filters.clear"),
-            remove: (group) => i18n.t("filters.remove", { group }),
-          }}
         />
       </DataTableToolbar>
       <Card>
@@ -284,7 +279,6 @@ function ApplicationsTable() {
           sort={sort}
           onSortChange={(next) => setSort(next !== null && !SORTABLE.has(next.columnId) ? null : next)}
           loading={applications.isPending}
-          labels={{ sortBy: (header) => i18n.t("applications.sortBy", { column: header }) }}
           emptyState={
             <EmptyState
               icon={<AppWindow />}

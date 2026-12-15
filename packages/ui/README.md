@@ -8,7 +8,9 @@ layouts and the shared login screen that every Fundus product is built with.
 - **Accessible:** behaviour from [Radix UI](https://www.radix-ui.com) and
   [cmdk](https://cmdk.paco.me); every story is tested with axe.
 - **Themeable:** light, dark and system themes and a brand accent via CSS variables.
-- **Translatable:** built-in strings can be replaced through `labels` props.
+- **Translated:** the kit's own texts (close buttons, table sorting, the login
+  screen, …) come from i18next in English and German and follow the page's
+  language; see [Language](#language).
 
 ## Setup
 
@@ -33,13 +35,15 @@ With Tailwind CSS v4, import the tokens instead (gives your code `bg-surface`,
 Then wrap the app once and pick a theme:
 
 ```tsx
-import { Toaster, TooltipProvider } from "@funduslabs/ui";
+import { Toaster, TooltipProvider, UiTranslationProvider } from "@funduslabs/ui";
 
 // <html data-theme="system">  (light | dark | system)
-<TooltipProvider>
-  <App />
-  <Toaster />
-</TooltipProvider>;
+<UiTranslationProvider language={language}>
+  <TooltipProvider>
+    <App />
+    <Toaster />
+  </TooltipProvider>
+</UiTranslationProvider>;
 ```
 
 The base styles also give every enabled interactive element (buttons, links,
@@ -67,7 +71,7 @@ Missing faces fall back to Inter and then the system font.
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                            |
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                 |
 | Layouts      | `AppShell`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                         |
-| Screens      | `LoginScreen`, `loginScreenLabels`                                                                                                                                                                                                                                                         |
+| Screens      | `LoginScreen`                                                                                                                                                                                                                                                                              |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                               |
 
 Compound components export their parts:
@@ -94,10 +98,9 @@ Compound components export their parts:
 
 Components with props of their own export them as `<Name>Props` (`ButtonProps`, `DialogContentProps`,
 …). Further types: `ComboboxOption`, `DataTableColumn`, `DataTableSort`,
-`SortDirection`, `DataTableLabels`, `DescriptionListItem`, `TimelineItem`,
-`PaginationLabels`, `LoginScreenLabels`, `LoginStep`, `LoginAction`,
+`SortDirection`, `DescriptionListItem`, `TimelineItem`, `LoginStep`, `LoginAction`,
 `MfaSubmission`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `CommandMenuGroup`, `CommandMenuItem` and
-`CommandMenuLabels`.
+`IUiTranslationProviderProps`.
 
 `CommandMenu` is the command palette of a console, opened by
 `CommandMenuTrigger` and by ⌘K or Ctrl+K (`useCommandMenuShortcut`). It
@@ -125,18 +128,17 @@ useCommandMenuShortcut(() => setOpen((current) => !current));
     { id: "pages", heading: t("goTo"), items: pages },
     { id: "users", heading: t("users"), shouldFilter: false, items: foundUsers },
   ]}
-  labels={{ title: t("commandMenu"), placeholder: t("searchOrCommand") }} // English by default
+  placeholder={t("searchPagesAndUsers")} // "Search or type a command…" by default
 />;
 ```
 
 ```tsx
-import { LoginScreen, loginScreenLabels, type LoginStep } from "@funduslabs/ui";
+import { LoginScreen, type LoginStep } from "@funduslabs/ui";
 
 <LoginScreen
   productName="Fundus"
   methods={[{ type: "oidc", id: "entra", label: "Microsoft Entra ID" }, { type: "email-code" }]}
-  step={step} // mapped from the status of `/auth/sign-ins`
-  labels={loginScreenLabels.de} // English by default
+  step={step} // mapped from the status of `/auth/sign-ins`; its texts follow the `UiTranslationProvider`
   onSsoSignIn={(method) => startSso(method.id)}
   onEmailSubmit={(email) => createSignIn(email)}
   onEmailCodeSubmit={(code) => verifyEmailCode(code)}
@@ -192,6 +194,36 @@ labels), `led` with `--led` (square status pixels) and `spectrum` (mint to
 chalkboard with one orange step, as hard-edged bands; tokens `--fui-spectrum-1…5`).
 An optional grain for the canvas: `--fui-texture: var(--fui-grain)`.
 
+## Language
+
+Every text of the kit itself is an i18next resource in
+`src/locales/<language>/ui.json`, in English (`en`) and German (`de`);
+components take no translation tables. `UiTranslationProvider` sets the
+language for every component below it, a BCP 47 tag (`de`, `de-AT`); a
+language the kit does not have, or a page without the provider, gets
+English.
+
+The kit has an i18next instance of its own and does not use the host's. The
+host and every module share the kit as one strict singleton, but not i18next:
+each module bundles its own i18next and brings its own translations (Module
+SDK, "A module brings and loads its own translations"). So the kit cannot
+reach a module's instance, and relying on the host's would tie every module to
+an instance it does not share. The host renders `UiTranslationProvider` once at
+its root with the user's language; modules render inside it and get the same
+language without doing anything.
+
+A prop remains where a caller needs another text than the kit's: `caption` of
+`DataTable`, `placeholder` of `CommandMenu`, `closeLabel` of `DialogContent` and
+`SheetContent`, `dismissLabel` of `Alert`, `label`, `copiedLabel` and
+`failedLabel` of `CopyButton`, `placeholder`, `searchPlaceholder` and
+`emptyText` of `Combobox`, `label` and `listLabel` of `Toaster`, and the
+`aria-label` of `Breadcrumb` and `SidebarContent`. Without them the kit's
+text in the page's language shows.
+
+Policy 07 § 7.15 (1) applies to every file of the kit except `*.stories.tsx`:
+no literal is a JSX text or the value of `aria-label`, `title`, `alt` or
+`placeholder`.
+
 ## Branding
 
 Override the brand colours (or any `--fui-*` token) after the stylesheet. The
@@ -230,7 +262,7 @@ pnpm storybook        # http://localhost:6006
 pnpm --filter @funduslabs/ui test
 ```
 
-The Storybook toolbar switches theme and the heading face (candidates: Geist,
+The Storybook toolbar switches theme, language (English, German) and the heading face (candidates: Geist,
 Hanken Grotesk, Schibsted Grotesk, Inter). "Examples / Gateway console" is a small
 navigable app and "Foundations / Type specimen" shows every text style, for
 judging both on realistic content.
@@ -238,8 +270,13 @@ judging both on realistic content.
 Every component has stories in `*.stories.tsx` next to it. `src/stories.test.tsx`
 renders every story in Vitest and fails on axe violations, so a new story is
 also a new accessibility test. Colour contrast is checked in Storybook's
-Accessibility panel.
+Accessibility panel. A story in German sets `globals: { language: "de" }`.
 
-Adding a component: keep it presentational, accept `className`, take
-user-facing strings as props with English defaults, write stories for its
-states, export it from `src/index.ts` and add it to the table above.
+The module tests in `test/` (`pnpm test:modules`) open stories of the built
+Storybook in Chromium: `LoginScreen`, `DataTable` and `Dialog` speak German
+without any text passed in.
+
+Adding a component: keep it presentational, accept `className`, take its own
+texts from `useUiTranslation()` with keys in `src/locales/en/ui.json` and
+`src/locales/de/ui.json`, write stories for its states, export it from
+`src/index.ts` and add it to the table above.

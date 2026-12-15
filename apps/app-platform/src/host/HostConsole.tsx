@@ -1,6 +1,6 @@
 import { PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
-import { Toaster, TooltipProvider } from "@funduslabs/ui";
+import { Toaster, TooltipProvider, UiTranslationProvider } from "@funduslabs/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { BootedHost } from "../bootstrap/bootHost.ts";
@@ -13,7 +13,10 @@ export interface HostConsoleProps {
   readonly signOut: () => void;
 }
 
-/** The console of a booted host: its providers, the event bus of the products, the router and the toaster. */
+/**
+ * The console of a booted host: its providers, the event bus of the products,
+ * the language of the UI kit, which the products share, the router and the toaster.
+ */
 export function HostConsole({ host, signOut }: HostConsoleProps) {
   const { session, loaded, unavailable, i18n, fetch } = host;
   return (
@@ -26,10 +29,12 @@ export function HostConsole({ host, signOut }: HostConsoleProps) {
             principalId={session.principal.id}
           >
             <PlatformRuntimeProvider runtime={host.runtime}>
-              <TooltipProvider>
-                <RouterProvider router={host.router} />
-                <Toaster />
-              </TooltipProvider>
+              <UiTranslationProvider language={i18n.language}>
+                <TooltipProvider>
+                  <RouterProvider router={host.router} />
+                  <Toaster />
+                </TooltipProvider>
+              </UiTranslationProvider>
             </PlatformRuntimeProvider>
           </PlatformClientProvider>
         </QueryClientProvider>

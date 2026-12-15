@@ -87,16 +87,7 @@ export const NoResults: Story = {
   args: { search: "nothing matches this" },
 };
 
+/** The kit's own texts follow the language of the page (the toolbar's "Language"). */
 export const InGerman: Story = {
-  args: {
-    labels: {
-      title: "Befehlsmenü",
-      placeholder: "Suchen oder Befehl eingeben …",
-      empty: "Keine Ergebnisse.",
-      searching: "Suche läuft …",
-      navigate: "zum Bewegen",
-      select: "zum Auswählen",
-      close: "zum Schließen",
-    },
-  },
+  globals: { language: "de" },
 };

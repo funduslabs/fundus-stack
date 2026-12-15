@@ -58,7 +58,6 @@ export {
   CommandMenu,
   type CommandMenuGroup,
   type CommandMenuItem,
-  type CommandMenuLabels,
   type CommandMenuProps,
 } from "./components/CommandMenu.tsx";
 export {
@@ -87,7 +86,6 @@ export { CopyButton, type CopyButtonProps } from "./components/CopyButton.tsx";
 export {
   DataTable,
   type DataTableColumn,
-  type DataTableLabels,
   type DataTableProps,
   type DataTableSort,
   DataTableToolbar,
@@ -97,7 +95,6 @@ export {
 export {
   DataTableFilter,
   type DataTableFilterGroup,
-  type DataTableFilterLabels,
   type DataTableFilterOption,
   type DataTableFilterProps,
 } from "./components/DataTableFilter.tsx";
@@ -156,7 +153,7 @@ export {
   navigationIcons,
 } from "./components/NavigationIcon.tsx";
 export { Link, type LinkProps } from "./components/Link.tsx";
-export { Pagination, type PaginationLabels, type PaginationProps } from "./components/Pagination.tsx";
+export { Pagination, type PaginationProps } from "./components/Pagination.tsx";
 export {
   Popover,
   PopoverAnchor,
@@ -280,13 +277,17 @@ export {
   type SidebarStackProps,
 } from "./layouts/Sidebar.tsx";
 
+// Translation
+export {
+  type IUiTranslationProviderProps,
+  UiTranslationProvider,
+} from "./providers/UiTranslationProvider.tsx";
+
 // Screens
 export {
   type LoginAction,
   LoginScreen,
-  type LoginScreenLabels,
   type LoginScreenProps,
-  loginScreenLabels,
   type LoginStep,
   type MfaSubmission,
 } from "./screens/LoginScreen.tsx";

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { type JSX, type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import { Checkbox } from "./Checkbox.tsx";
 import { Skeleton } from "./Skeleton.tsx";
@@ -24,18 +25,6 @@ export interface DataTableColumn<Row> {
   className?: string;
 }
 
-export interface DataTableLabels {
-  selectAll: string;
-  selectRow: (rowLabel: string) => string;
-  sortBy: (header: string) => string;
-}
-
-const defaultLabels: DataTableLabels = {
-  selectAll: "Select all rows",
-  selectRow: (rowLabel) => `Select ${rowLabel}`,
-  sortBy: (header) => `Sort by ${header}`,
-};
-
 export interface DataTableProps<Row> {
   columns: readonly DataTableColumn<Row>[];
   rows: readonly Row[];
@@ -59,7 +48,6 @@ export interface DataTableProps<Row> {
   loadingRowCount?: number;
   /** Shown instead of rows when `rows` is empty. */
   emptyState?: ReactNode;
-  labels?: Partial<DataTableLabels>;
   className?: string;
 }
 
@@ -138,10 +126,9 @@ export function DataTable<Row>({
   loading = false,
   loadingRowCount = 5,
   emptyState,
-  labels: labelOverrides,
   className,
 }: DataTableProps<Row>): JSX.Element {
-  const labels = { ...defaultLabels, ...labelOverrides };
+  const t = useUiTranslation();
   const selectable = selectedRowIds !== undefined;
   const rowIds = rows.map(getRowId);
   const selectedCount = rowIds.filter((id) => selectedRowIds?.has(id)).length;
@@ -172,7 +159,7 @@ export function DataTable<Row>({
           {selectable && (
             <TableHead className="w-12 pr-0">
               <Checkbox
-                aria-label={labels.selectAll}
+                aria-label={t("dataTable.selectAll")}
                 checked={allSelected ? true : selectedCount > 0 ? "indeterminate" : false}
                 onCheckedChange={toggleAll}
                 disabled={rows.length === 0}
@@ -193,7 +180,11 @@ export function DataTable<Row>({
                   <button
                     type="button"
                     onClick={() => onSortChange(nextSort(sort, column.id))}
-                    aria-label={typeof column.header === "string" ? labels.sortBy(column.header) : undefined}
+                    aria-label={
+                      typeof column.header === "string"
+                        ? t("dataTable.sortBy", { column: column.header })
+                        : undefined
+                    }
                     className={cn(
                       "-mx-1.5 inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 hover:bg-hover hover:text-fg focus-ring",
                       sorted && "text-fg",
@@ -226,7 +217,7 @@ export function DataTable<Row>({
         ) : rows.length === 0 ? (
           <TableRow>
             <TableCell colSpan={columnCount} className="h-auto py-10 text-center text-fg-muted">
-              {emptyState ?? "No results"}
+              {emptyState ?? t("dataTable.empty")}
             </TableCell>
           </TableRow>
         ) : (
@@ -249,7 +240,7 @@ export function DataTable<Row>({
                 {selectable && (
                   <TableCell className="w-12 pr-0">
                     <Checkbox
-                      aria-label={labels.selectRow(getRowLabel?.(row) ?? id)}
+                      aria-label={t("dataTable.selectRow", { row: getRowLabel?.(row) ?? id })}
                       checked={selected}
                       onCheckedChange={() => toggleRow(id)}
                     />

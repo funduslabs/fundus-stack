@@ -23,6 +23,7 @@ import type { Preview } from "@storybook/react-vite";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "../src/components/Toast.tsx";
 import { TooltipProvider } from "../src/components/Tooltip.tsx";
+import { UiTranslationProvider } from "../src/providers/UiTranslationProvider.tsx";
 
 const dmMono = '"DM Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
 
@@ -54,6 +55,18 @@ const fonts = {
 
 const preview: Preview = {
   globalTypes: {
+    language: {
+      description: "Language of the kit's own texts",
+      toolbar: {
+        title: "Language",
+        icon: "globe",
+        dynamicTitle: true,
+        items: [
+          { value: "en", title: "English" },
+          { value: "de", title: "Deutsch" },
+        ],
+      },
+    },
     font: {
       description: "Display and code faces",
       toolbar: {
@@ -70,7 +83,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { font: "geist" },
+  initialGlobals: { font: "geist", language: "en" },
   // One Toaster for the whole preview, like at the root of an app. Mounting it
   // per story would give docs pages one toaster (and one copy of each toast)
   // per story.
@@ -114,10 +127,12 @@ const preview: Preview = {
       document.documentElement.style.setProperty("--font-mono", font.mono);
       return <Story />;
     },
-    (Story) => (
-      <TooltipProvider>
-        <Story />
-      </TooltipProvider>
+    (Story, context) => (
+      <UiTranslationProvider language={String(context.globals["language"] ?? "en")}>
+        <TooltipProvider>
+          <Story />
+        </TooltipProvider>
+      </UiTranslationProvider>
     ),
     withThemeByDataAttribute({
       themes: { Light: "light", Dark: "dark" },

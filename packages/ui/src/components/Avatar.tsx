@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
 import { Children, type ComponentProps, type JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { cn } from "../lib/cn.ts";
 import type { ClassProp } from "class-variance-authority/types";
 
@@ -74,6 +75,7 @@ export function AvatarGroup({
   children,
   ...props
 }: AvatarGroupProps): JSX.Element {
+  const t = useUiTranslation();
   const items = Children.toArray(children);
   const visible = max === undefined ? items : items.slice(0, max);
   const hidden = items.length - visible.length;
@@ -91,7 +93,7 @@ export function AvatarGroup({
             "bg-surface-sunken text-fg-muted shadow-[inset_0_0_0_1px_var(--color-border)]",
           )}
         >
-          +{hidden}
+          {t("avatarGroup.more", { count: hidden })}
         </span>
       )}
     </div>

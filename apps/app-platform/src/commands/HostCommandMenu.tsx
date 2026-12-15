@@ -27,15 +27,7 @@ export function HostCommandMenu() {
         search={search}
         onSearchChange={setSearch}
         loading={isSearching}
-        labels={{
-          title: i18n.t("commandMenu.title"),
-          placeholder: i18n.t("commandMenu.placeholder"),
-          empty: i18n.t("commandMenu.empty"),
-          searching: i18n.t("commandMenu.searching"),
-          navigate: i18n.t("commandMenu.navigate"),
-          select: i18n.t("commandMenu.select"),
-          close: i18n.t("commandMenu.close"),
-        }}
+        placeholder={i18n.t("commandMenu.placeholder")}
       />
     </>
   );

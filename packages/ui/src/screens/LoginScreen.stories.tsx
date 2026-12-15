@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, KeyRound } from "lucide-react";
 import { Link } from "../components/Link.tsx";
 import { type ComponentProps, useState } from "react";
-import { LoginScreen, loginScreenLabels } from "./LoginScreen.tsx";
+import { LoginScreen } from "./LoginScreen.tsx";
 
 function Logo() {
   return (
@@ -136,18 +136,22 @@ export const MfaEnrollmentScan: Story = { args: { step: { kind: "mfa-enrollment"
 export const RecoveryCodes: Story = { args: { step: { kind: "recovery-codes", recoveryCodes } } };
 
 export const German: Story = {
-  args: { labels: loginScreenLabels.de, footer: undefined },
+  globals: { language: "de" },
+  args: { footer: undefined },
 };
 
 export const GermanEmailCode: Story = {
-  args: { labels: loginScreenLabels.de, footer: undefined },
+  globals: { language: "de" },
+  args: { footer: undefined },
   render: (args) => <CoolingDown {...args} />,
 };
 
 export const GermanMfaEnrollmentScan: Story = {
-  args: { labels: loginScreenLabels.de, footer: undefined, step: { kind: "mfa-enrollment", otpauthUri } },
+  globals: { language: "de" },
+  args: { footer: undefined, step: { kind: "mfa-enrollment", otpauthUri } },
 };
 
 export const GermanRecoveryCodes: Story = {
-  args: { labels: loginScreenLabels.de, footer: undefined, step: { kind: "recovery-codes", recoveryCodes } },
+  globals: { language: "de" },
+  args: { footer: undefined, step: { kind: "recovery-codes", recoveryCodes } },
 };
