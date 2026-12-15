@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { JSX } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,9 +21,14 @@ const meta: Meta<typeof AlertDialog> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function RevokeDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
+interface IRevokeDialogProps {
+  /** Whether the dialog is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+}
+
+function RevokeDialog({ isDefaultOpen = false }: IRevokeDialogProps): JSX.Element {
   return (
-    <AlertDialog defaultOpen={defaultOpen}>
+    <AlertDialog defaultOpen={isDefaultOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="danger">Revoke all tokens</Button>
       </AlertDialogTrigger>
@@ -44,4 +50,4 @@ function RevokeDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
 export const Default: IStory = { render: () => <RevokeDialog /> };
 
-export const Open: IStory = { tags: ["!autodocs"], render: () => <RevokeDialog defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <RevokeDialog isDefaultOpen /> };

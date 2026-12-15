@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alert } from "./Alert.tsx";
 import { Button } from "./Button.tsx";
 
+function handleDismiss(): void {}
+
 const meta: Meta<typeof Alert> = {
   title: "Data display/Alert",
   component: Alert,
@@ -56,7 +58,7 @@ export const WithActions: IStory = {
         </Button>
       </>
     ),
-    onDismiss: () => {},
+    onDismiss: handleDismiss,
   },
 };
 

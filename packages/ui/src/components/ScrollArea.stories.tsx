@@ -9,7 +9,9 @@ const meta: Meta<typeof ScrollArea> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-const tools = Array.from({ length: 40 }, (_, index) => `tool_${String(index + 1).padStart(2, "0")}`);
+function tools(): readonly string[] {
+  return Array.from({ length: 40 }, (_, index) => `tool_${String(index + 1).padStart(2, "0")}`);
+}
 
 export const Default: IStory = {
   render: () => (
@@ -19,7 +21,7 @@ export const Default: IStory = {
       aria-label="Tools"
     >
       <ul className="p-2">
-        {tools.map((tool) => (
+        {tools().map((tool) => (
           <li key={tool} className="rounded-md px-2 py-1 font-mono text-sm text-fg-muted hover:bg-hover">
             {tool}
           </li>

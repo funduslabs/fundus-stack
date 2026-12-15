@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { JSX } from "react";
 import { Button } from "./Button.tsx";
 import {
   Dialog,
@@ -24,9 +25,42 @@ const meta: Meta<typeof Dialog> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function NewServerDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
+function NewServerFields(): JSX.Element {
   return (
-    <Dialog defaultOpen={defaultOpen}>
+    <DialogBody className="flex flex-col gap-4">
+      <Field label="Name" required>
+        <Input placeholder="github-production" />
+      </Field>
+      <Field label="Endpoint URL" required description="Streamable HTTP endpoint of the server.">
+        <Input type="url" placeholder="https://" />
+      </Field>
+      <Field label="Authentication">
+        <Select defaultValue="oauth">
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="oauth">OAuth 2.1 (per user)</SelectItem>
+            <SelectItem value="token">Service token</SelectItem>
+            <SelectItem value="none">None</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field label="Notes">
+        <Textarea placeholder="Optional" />
+      </Field>
+    </DialogBody>
+  );
+}
+
+interface INewServerDialogProps {
+  /** Whether the dialog is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+}
+
+function NewServerDialog({ isDefaultOpen = false }: INewServerDialogProps): JSX.Element {
+  return (
+    <Dialog defaultOpen={isDefaultOpen}>
       <DialogTrigger asChild>
         <Button variant="primary">New server</Button>
       </DialogTrigger>
@@ -37,29 +71,7 @@ function NewServerDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
             Tools of this server become available to the tenant after review.
           </DialogDescription>
         </DialogHeader>
-        <DialogBody className="flex flex-col gap-4">
-          <Field label="Name" required>
-            <Input placeholder="github-production" />
-          </Field>
-          <Field label="Endpoint URL" required description="Streamable HTTP endpoint of the server.">
-            <Input type="url" placeholder="https://" />
-          </Field>
-          <Field label="Authentication">
-            <Select defaultValue="oauth">
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="oauth">OAuth 2.1 (per user)</SelectItem>
-                <SelectItem value="token">Service token</SelectItem>
-                <SelectItem value="none">None</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Notes">
-            <Textarea placeholder="Optional" />
-          </Field>
-        </DialogBody>
+        <NewServerFields />
         <DialogFooter>
           <DialogClose asChild>
             <Button>Cancel</Button>
@@ -73,7 +85,7 @@ function NewServerDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
 export const Default: IStory = { render: () => <NewServerDialog /> };
 
-export const Open: IStory = { tags: ["!autodocs"], render: () => <NewServerDialog defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <NewServerDialog isDefaultOpen /> };
 
 /** The close button's name follows the language of the page. */
 export const OpenInGerman: IStory = { ...Open, globals: { language: "de" } };

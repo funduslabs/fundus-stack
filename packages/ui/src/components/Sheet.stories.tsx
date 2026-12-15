@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { JSX } from "react";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Code } from "./Code.tsx";
@@ -23,15 +24,16 @@ const meta: Meta<typeof Sheet> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function RequestSheet({
-  defaultOpen = false,
-  side = "right",
-}: {
-  defaultOpen?: boolean;
-  side?: "left" | "right" | "bottom";
-}) {
+interface IRequestSheetProps {
+  /** Whether the sheet is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+  /** The edge of the screen the sheet slides in from. */
+  readonly side?: "left" | "right" | "bottom";
+}
+
+function RequestSheet({ isDefaultOpen = false, side = "right" }: IRequestSheetProps): JSX.Element {
   return (
-    <Sheet defaultOpen={defaultOpen}>
+    <Sheet defaultOpen={isDefaultOpen}>
       <SheetTrigger asChild>
         <Button>View request</Button>
       </SheetTrigger>
@@ -66,4 +68,4 @@ function RequestSheet({
 export const Right: IStory = { render: () => <RequestSheet /> };
 export const Left: IStory = { render: () => <RequestSheet side="left" /> };
 export const Bottom: IStory = { render: () => <RequestSheet side="bottom" /> };
-export const Open: IStory = { tags: ["!autodocs"], render: () => <RequestSheet defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <RequestSheet isDefaultOpen /> };

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, KeyRound } from "lucide-react";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type JSX, useState } from "react";
 import { fn } from "storybook/test";
 import { Link } from "../../../components/Link.tsx";
 import { LoginScreen } from "./LoginScreen.tsx";
 
-function Logo() {
+function Logo(): JSX.Element {
   return (
     <div className="flex items-center gap-2 font-display text-lg font-medium tracking-display text-fg">
       <span className="grid size-8 place-items-center rounded-md bg-primary font-display text-on-primary">
@@ -16,7 +16,7 @@ function Logo() {
   );
 }
 
-const inSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000).toISOString();
+const inSeconds = (seconds: number): string => new Date(Date.now() + seconds * 1000).toISOString();
 const OTPAUTH_URI =
   "otpauth://totp/Fundus:ada%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Fundus&algorithm=SHA1&digits=6&period=30";
 const RECOVERY_CODES = [
@@ -103,7 +103,7 @@ export const EmailCode: IStory = {
 };
 
 /** Starts the cooldown when the story mounts, not when the module loads. */
-function CoolingDown(props: ComponentProps<typeof LoginScreen>) {
+function CoolingDown(props: ComponentProps<typeof LoginScreen>): JSX.Element {
   const [resendAvailableAt] = useState(() => inSeconds(45));
   return (
     <LoginScreen {...props} step={{ kind: "email-code", email: "ada@example.com", resendAvailableAt }} />

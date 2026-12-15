@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, LayoutDashboard, Plus, Search, Server, Settings, Shield, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { Button } from "./Button.tsx";
 import {
   Command,
@@ -23,7 +23,7 @@ const meta: Meta<typeof Command> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-function Items() {
+function Items(): JSX.Element {
   return (
     <>
       <CommandEmpty>No results.</CommandEmpty>
@@ -68,41 +68,59 @@ export const Inline: IStory = {
   ),
 };
 
-function Palette({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  const [isOpen, setOpen] = useState(defaultOpen);
+function PaletteFooter(): JSX.Element {
+  return (
+    <>
+      <span className="flex items-center gap-1">
+        <Kbd>↑</Kbd>
+        <Kbd>↓</Kbd> to navigate
+      </span>
+      <span className="flex items-center gap-1">
+        <Kbd>↵</Kbd> to select
+      </span>
+      <span className="ml-auto flex items-center gap-1">
+        <Kbd>Esc</Kbd> to close
+      </span>
+    </>
+  );
+}
+
+interface IPaletteProps {
+  /** Whether the palette is open on the first render. */
+  readonly isDefaultOpen?: boolean;
+}
+
+function Palette({ isDefaultOpen = false }: IPaletteProps): JSX.Element {
+  const [isOpen, setOpen] = useState(isDefaultOpen);
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    function handleKeyDown(event: KeyboardEvent): void {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         setOpen((isCurrent) => !isCurrent);
       }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  function handleClick(): void {
+    setOpen(true);
+  }
+
+  function handleOpenChange(isNextOpen: boolean): void {
+    setOpen(isNextOpen);
+  }
+
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button onClick={handleClick}>
         <Search /> Search <KbdShortcut keys={["⌘", "K"]} className="ml-2" />
       </Button>
       <CommandDialog
         title="Command menu"
         open={isOpen}
-        onOpenChange={setOpen}
-        footer={
-          <>
-            <span className="flex items-center gap-1">
-              <Kbd>↑</Kbd>
-              <Kbd>↓</Kbd> to navigate
-            </span>
-            <span className="flex items-center gap-1">
-              <Kbd>↵</Kbd> to select
-            </span>
-            <span className="ml-auto flex items-center gap-1">
-              <Kbd>Esc</Kbd> to close
-            </span>
-          </>
-        }
+        onOpenChange={handleOpenChange}
+        footer={<PaletteFooter />}
       >
         <CommandInput placeholder="Type a command or search…" />
         <CommandList>
@@ -115,4 +133,4 @@ function Palette({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
 export const CommandPalette: IStory = { name: "Command palette (⌘K)", render: () => <Palette /> };
 
-export const PaletteOpen: IStory = { tags: ["!autodocs"], render: () => <Palette defaultOpen /> };
+export const PaletteOpen: IStory = { tags: ["!autodocs"], render: () => <Palette isDefaultOpen /> };
