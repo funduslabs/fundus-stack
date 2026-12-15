@@ -146,3 +146,8 @@ test("the sign-in page sends a code", async ({ page }) => {
   story shows part of a page). Run it after the page's data has loaded.
 - **`test`** fails a test whose page throws an uncaught error or sends a
   request below `/api/` that no handler of the story answers.
+
+## Tests of this package
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/storybook`, as its consumers do, and MSW answers their requests.
