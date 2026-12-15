@@ -19,6 +19,7 @@ export type { UpdateTenantProductRequest } from "./interfaces/UpdateTenantProduc
 export { serveModuleAsset } from "./services/serveModuleAsset.ts";
 export { mintProductJwt } from "./services/mintProductJwt.ts";
 export { isProductEnabled } from "./services/isProductEnabled.ts";
+export { findNotificationTemplate } from "./services/findNotificationTemplate.ts";
 export { refreshProducts } from "./services/refreshProducts.ts";
 export { syncEnabledProducts } from "./services/syncEnabledProducts.ts";
 export { getProductPathSchema } from "./schemas/getProductPathSchema.ts";

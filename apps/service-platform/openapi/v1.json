@@ -1271,6 +1271,230 @@
         "x-fundus-events": ["platform.mfa_factor.activated", "platform.recovery_codes.generated"]
       }
     },
+    "/api/platform/v1/auth/notifications": {
+      "get": {
+        "tags": ["notifications"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[read]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "description": "Only read or only unread ones."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `createdAt`."
+          },
+          {
+            "name": "fields[notifications]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listNotifications",
+        "summary": "List your notifications",
+        "description": "The signed-in user's in-app notifications, derived from the events whose type a product's manifest declares, with `title` and `body` in the user's language (else the organization's default). Kept for `durations.notificationRetention`. Default order: newest first. No operation creates one.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      }
+    },
+    "/api/platform/v1/auth/notifications/{id}": {
+      "get": {
+        "tags": ["notifications"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[notifications]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getNotification",
+        "summary": "Get one of your notifications",
+        "description": "One notification of the signed-in user, in the user's language, with the `ETag` a change of it needs. Another user's is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      },
+      "patch": {
+        "tags": ["notifications"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateNotification",
+        "summary": "Mark one of your notifications as read or unread",
+        "description": "Sets `read`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationsUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": []
+      }
+    },
     "/api/platform/v1/auth/oauth/authorize": {
       "get": {
         "tags": ["oauth"],
@@ -13344,6 +13568,122 @@
           },
           "meta": {
             "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "Notifications": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "notifications"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/NotificationsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "NotificationsAttributes": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "description": "The type of the event the notification was created from.",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "description": "In the language of the reader.",
+            "readOnly": true
+          },
+          "body": {
+            "type": "string",
+            "description": "In the language of the reader.",
+            "readOnly": true
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the receiver marked it as read."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "NotificationsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Notifications"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "NotificationsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notifications"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "NotificationsUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "notifications"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "read": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
           }
         }
       },

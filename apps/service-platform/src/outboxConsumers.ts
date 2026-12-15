@@ -11,6 +11,7 @@ import {
 import { publishRealtimeEvent } from "./modules/events/index.ts";
 import { endAuthorizationsOfRemovedUser, endAuthorizationsOfSuspendedTenant } from "./modules/oauth/index.ts";
 import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
+import { createNotifications, removeNotificationsOfDeletedUser } from "./modules/notifications/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
@@ -21,6 +22,8 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
  * suspended service accounts) come before
  * the webhook deliveries (tenant subscriptions, then the webhook
  * subscribers of products) and the realtime fan-out of the event itself.
+ * In-app notifications come last: a failure to create them holds back none
+ * of these.
  */
 export const outboxConsumers: OutboxConsumers = {
   events: [
@@ -32,8 +35,10 @@ export const outboxConsumers: OutboxConsumers = {
     endAuthorizationsOfRemovedUser,
     endAuthorizationsOfSuspendedTenant,
     suspendServiceAccountsOfDeactivatedOwner,
+    removeNotificationsOfDeletedUser,
     scheduleWebhookDeliveries,
     scheduleInternalDeliveries,
     publishRealtimeEvent,
+    createNotifications,
   ],
 };

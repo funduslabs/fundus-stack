@@ -24,6 +24,7 @@ export type { User } from "./interfaces/User.ts";
 export { toUserResource } from "./mappers/toUserResource.ts";
 export { findUserByEmail } from "./repositories/findUserByEmail.ts";
 export { listActiveUserIds } from "./repositories/listActiveUserIds.ts";
+export { listEveryActiveUserId } from "./repositories/listEveryActiveUserId.ts";
 export { findUserById } from "./repositories/findUserById.ts";
 export { recordUserSignIn } from "./repositories/recordUserSignIn.ts";
 export { setUserMfaEnabled } from "./repositories/setUserMfaEnabled.ts";

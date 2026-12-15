@@ -1,0 +1,58 @@
+import { jsonApiMediaType, readValidatedPath, readValidatedQuery } from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import { operationMiddleware, operationResponses } from "../../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../../http/readRequestContext.ts";
+import {
+  getNotificationHandler,
+  getNotificationQuerySchema,
+  notificationPathSchema,
+  notificationsDocumentSchema,
+} from "../../../../../../modules/notifications/index.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "getNotification",
+    tags: ["notifications"],
+    summary: "Get one of your notifications",
+    description:
+      "One notification of the signed-in user, in the user's language, with the `ETag` a change of it needs. Another user's is 404.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      { $ref: "#/components/parameters/Id" },
+      { name: "fields[notifications]", in: "query", schema: { type: "string" } },
+    ],
+    responses: {
+      "200": {
+        description: "OK",
+        content: {
+          "application/vnd.api+json": { schema: { $ref: "#/components/schemas/NotificationsDocument" } },
+        },
+        headers: { ETag: { $ref: "#/components/headers/ETag" } },
+      },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ sessionCookie: [] }],
+    "x-fundus-permission": "self",
+  },
+});
+
+/** `GET /auth/notifications/{id}`: Get one of your notifications. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "getNotification",
+      servers: ["tenantHost"],
+      security: [["sessionCookie"]],
+    }),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: notificationsDocumentSchema, headers: ["ETag"] },
+    }),
+  ],
+  handler: async (event) => {
+    const path = await readValidatedPath(event, notificationPathSchema);
+    const query = await readValidatedQuery(event, { schema: getNotificationQuerySchema });
+    return getNotificationHandler(readRequestContext(event), { path, query });
+  },
+});

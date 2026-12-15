@@ -1,0 +1,23 @@
+import type { LocalizedText } from "@fundusstack/manifest";
+
+/** A `{field}` placeholder of a template. */
+const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
+
+/**
+ * A template in every language with its `{field}` placeholders filled from
+ * the event's `data`; a field that is no string, number or boolean is left
+ * empty.
+ */
+export function fillTemplate(template: LocalizedText, data: unknown): LocalizedText {
+  const fields = new Map(typeof data === "object" && data !== null ? Object.entries(data) : []);
+  const filled = (text: string): string =>
+    text.replaceAll(PLACEHOLDER, (_placeholder, name: string) => {
+      const value: unknown = fields.get(name);
+      return ["string", "number", "boolean"].includes(typeof value) ? String(value) : "";
+    });
+  return {
+    ...Object.fromEntries(Object.entries(template).map(([language, text]) => [language, filled(text)])),
+    en: filled(template.en),
+    de: filled(template.de),
+  };
+}

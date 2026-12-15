@@ -23,7 +23,7 @@ const base = {
  * The manifests the stub product serves (see `startStubProduct`): `wiki`'s
  * in the earlier format (`id`), the others in the current one with the
  * members the platform still reads.
- * `notes` has a navigation entry, a command and a fill of the platform's home page
+ * `notes` declares `notes.notebook.shared` as a notification, has a navigation entry, a command and a fill of the platform's home page
  * only for holders of `notes.manage`, and fills a slot `wiki` offers, but
  * for a version of `wiki` that is not the one served; `wiki` emits events under the prefix `encyclopedia`, not its namespace;
  * `legacy` needs a platform major version that does not exist; `wonky`
@@ -93,7 +93,16 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       "  permission edit = owner & tenant->notes_edit & tenant->member",
       "}",
     ].join("\n"),
-    events: ["notes.notebook_created", "notes.notebook_archived"],
+    notifications: [
+      {
+        event: "notes.notebook.shared",
+        title: { en: "A notebook was shared with you", de: "Ein Notizbuch wurde mit dir geteilt" },
+        body: {
+          en: "Notebook {notebook} is yours to read.",
+          de: "Du kannst das Notizbuch {notebook} lesen.",
+        },
+      },
+    ],
     apiRoutes: [
       { pathPrefix: "/admin", permission: "manage" },
       { pathPrefix: "/admin/help", methods: ["GET"], permission: "use" },

@@ -1,0 +1,18 @@
+import type { JsonApiResource } from "@fundusstack/server";
+import type { Notification } from "../interfaces/Notification.ts";
+
+/** Turns a notification into its `notifications` resource, in the reader's language. */
+export function toNotificationResource(notification: Notification, language: "en" | "de"): JsonApiResource {
+  return {
+    type: "notifications",
+    id: notification.id,
+    attributes: {
+      eventType: notification.eventType,
+      title: notification.title[language],
+      body: notification.body[language],
+      read: notification.read,
+      createdAt: notification.createdAt.toISOString(),
+    },
+    links: { self: `/api/platform/v1/auth/notifications/${notification.id}` },
+  };
+}

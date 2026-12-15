@@ -313,6 +313,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/auth/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List your notifications
+     * @description The signed-in user's in-app notifications, derived from the events whose type a product's manifest declares, with `title` and `body` in the user's language (else the organization's default). Kept for `durations.notificationRetention`. Default order: newest first. No operation creates one.
+     */
+    get: operations["listNotifications"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/auth/notifications/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get one of your notifications
+     * @description One notification of the signed-in user, in the user's language, with the `ETag` a change of it needs. Another user's is 404.
+     */
+    get: operations["getNotification"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mark one of your notifications as read or unread
+     * @description Sets `read`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.
+     */
+    patch: operations["updateNotification"];
+    trace?: never;
+  };
   "/api/platform/v1/auth/oauth/authorize": {
     parameters: {
       query?: never;
@@ -2882,6 +2926,46 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
+    Notifications: {
+      /** @constant */
+      type: "notifications";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["NotificationsAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    NotificationsAttributes: {
+      /** @description The type of the event the notification was created from. */
+      readonly eventType?: string;
+      /** @description In the language of the reader. */
+      readonly title?: string;
+      /** @description In the language of the reader. */
+      readonly body?: string;
+      /** @description Whether the receiver marked it as read. */
+      read?: boolean;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+    };
+    NotificationsDocument: {
+      data: components["schemas"]["Notifications"];
+      included?: Record<string, unknown>[];
+    };
+    NotificationsListDocument: {
+      data: components["schemas"]["Notifications"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    NotificationsUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "notifications";
+        id: components["schemas"]["Id"];
+        attributes: {
+          read?: boolean;
+        };
+      };
+    };
     OAuthError: {
       /** @enum {string} */
       error:
@@ -4923,6 +5007,106 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listNotifications: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Only read or only unread ones. */
+        "filter[read]"?: "true" | "false";
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
+        sort?: string;
+        "fields[notifications]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["NotificationsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getNotification: {
+    parameters: {
+      query?: {
+        "fields[notifications]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["NotificationsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateNotification: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["NotificationsUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["NotificationsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };

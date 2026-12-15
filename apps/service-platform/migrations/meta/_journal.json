@@ -183,6 +183,13 @@
       "when": 1797600000000,
       "tag": "0025_customer_and_local_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797374747065,
+      "tag": "0026_notifications",
+      "breakpoints": true
     }
   ]
 }

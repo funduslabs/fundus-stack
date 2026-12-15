@@ -6,13 +6,14 @@ import { installationKeyOwner } from "@fundusstack/secrets";
 import { listTenantIds } from "./modules/tenancy/index.ts";
 import { startSessionPurgeWorker, syncOperators } from "./modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
+import { startNotificationPurgeWorker } from "./modules/notifications/index.ts";
 import { outboxConsumers } from "./outboxConsumers.ts";
 import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
 
 /**
  * The one Nitro plugin of the service: creates the application context at
  * start with the modules' outbox consumers, starts migrations, the outbox
- * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions and sign-ins, the product registry, the SpiceDB schema and the enabled
+ * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions, sign-ins and notifications, the product registry, the SpiceDB schema and the enabled
  * products in the background, attaches the context to every request event and stops
  * everything on shutdown, flushing traces and metrics last.
  */
@@ -28,7 +29,7 @@ export default definePlugin((nitroApp) => {
       const rewrapped = await context.dataKeys.rewrap(owners);
       if (rewrapped > 0) context.logger.info("data keys wrapped with the current master key", { rewrapped });
     },
-    workers: [startWebhookDeliveryWorker, startSessionPurgeWorker],
+    workers: [startWebhookDeliveryWorker, startSessionPurgeWorker, startNotificationPurgeWorker],
   });
   application.logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
