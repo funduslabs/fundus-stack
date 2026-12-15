@@ -1,58 +1,35 @@
-import { FundusError } from "@funduslabs/core";
 import { buildPlatform } from "../buildPlatform.ts";
-import { loadTranslations } from "../i18n/loadTranslations.ts";
-import type { ModuleTranslations } from "../interfaces/ModuleRoutes.ts";
 import type {
   Platform,
   PlatformFetch,
+  PlatformModule,
   PlatformPrincipal,
   PlatformTenant,
   PlatformToast,
 } from "../interfaces/Platform.ts";
-import { isLanguage, type Language } from "../languages.ts";
-import type { PlatformEventStream } from "./createEventStream.ts";
+import type { Language } from "../languages.ts";
 
 export interface CreatePlatformInput {
   readonly principal: PlatformPrincipal;
   readonly tenant: PlatformTenant;
-  readonly product: { readonly slug: string; readonly version: string };
+  /** The module: the slug and name of its registration and its version; `platform` for the host's own pages. */
+  readonly module: PlatformModule;
   /** The tenant-wide permissions the principal holds (`mcp-gateway.use`, …). */
   readonly permissions: Iterable<string>;
-  readonly language: Language;
-  /** The product's translations, from its `defineRoutes`. */
-  readonly translations: ModuleTranslations;
-  /** The page's realtime channel. */
-  readonly events: PlatformEventStream;
   /** Shows a toast in the host's toaster. */
   readonly toast: (toast: PlatformToast) => void;
+  /** The language of the messages of the default `fetch`; `en` by default. */
+  readonly language?: Language;
   /** Default: `createPlatformFetch({ language })`. */
   readonly fetch?: PlatformFetch;
 }
 
 /**
- * The platform object of one product (ADR G-0016 §4), built by the host after
- * it loaded the product's `./routes`: it loads the translations, binds `t`
- * to the product's namespace and copies only the members of the contract, so
- * nothing else the host knows (an email address, a token) reaches the module.
+ * The platform object of one module (ADR G-0016 §4): it copies only the
+ * members of the contract, so nothing else the host knows (an email
+ * address, a token) reaches the module. The event bus, the language and the
+ * theme are shared by every module of the page, in `createPlatformRuntime`.
  */
-export async function createPlatform({
-  translations,
-  events,
-  ...input
-}: CreatePlatformInput): Promise<Platform> {
-  if (translations === undefined || events === undefined) {
-    throw new FundusError(
-      "invalid_config",
-      "createPlatform needs the product's translations and the event stream.",
-    );
-  }
-  if (!isLanguage(input.language)) {
-    throw new FundusError("invalid_config", `The platform does not speak ${JSON.stringify(input.language)}.`);
-  }
-  const resources = await loadTranslations(translations, input.language);
-  return buildPlatform({
-    ...input,
-    resources,
-    subscribe: (type, handler) => events.subscribe(type, handler),
-  });
+export function createPlatform(input: CreatePlatformInput): Platform {
+  return buildPlatform(input);
 }

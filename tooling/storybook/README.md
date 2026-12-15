@@ -89,18 +89,19 @@ a test that keeps it so:
 ```tsx
 // src/routes.stories.tsx of a remote
 export const Servers: Story = {
-  render: () => <ModuleRoutesStory routes={routes} product={{ slug: "mcp-gateway" }} translations={{ en, de }} path="/servers" permissions={[…]} />,
+  render: () => <ModuleRoutesStory routes={routes} module={{ slug: "mcp-gateway" }} language="de" path="/servers" permissions={[…]} />,
 };
 
 // a test
-const { router } = createModuleStoryRouter({ routes, product: { slug: "mcp-gateway" } });
+const { router } = createModuleStoryRouter({ routes, module: { slug: "mcp-gateway" } });
 expect(uncoveredRoutes(router, storyPaths)).toEqual([]);
 ```
 
 `ModuleRoutesStory` answers `platform.fetch` with the browser's `fetch`
-(MSW), unless `fetch` is given; `permissions`, `language`, `principal` and
-`tenant` set the test platform. Lazy translations of `defineRoutes` are
-not loaded: pass `translations` resolved for another language than English.
+(MSW), unless `fetch` is given; `permissions`, `language`, `theme`,
+`principal` and `tenant` set the test platform. The pages get the test
+platform's event bus, language and theme (`useEvent`, `useLanguage`,
+`useTheme`); the module brings its own translations.
 
 ## Module tests
 

@@ -1,13 +1,14 @@
-// The example configuration of the vault note "Module SDK", apart from the
-// listeners (the event bus is not part of the module SDK yet) and with the
-// platform range, which no build preset sets here: the tests load it without a build.
+// The example configuration of the vault note "Module SDK", with the platform
+// range, which no build preset sets here: the tests load it without a build.
 import {
   defineModule,
   definePlugin,
+  on,
   platformNavigationItems,
   platformRoutes,
   type IModule,
 } from "@funduslabs/module-sdk";
+import { handoffOpened } from "../handoff/events.ts";
 import { serverTabs } from "./extensionPoints/serverTabs.ts";
 
 const config: IModule = defineModule({
@@ -27,5 +28,6 @@ const config: IModule = defineModule({
       meta: { label: { en: "Approvals", de: "Freigaben" }, icon: "check", path: "/approvals" },
     }),
   ],
+  listeners: [on(handoffOpened, () => import("./listeners/showHandoff.ts").then((file) => file.showHandoff))],
 });
 export default config;

@@ -1,6 +1,6 @@
 import { FundusError } from "@funduslabs/core";
 import { createContext, type JSX, type ReactNode, useContext } from "react";
-import type { Platform, PlatformEventHandler } from "./interfaces/Platform.ts";
+import type { Platform } from "./interfaces/Platform.ts";
 
 const PlatformContext = createContext<Platform | undefined>(undefined);
 
@@ -10,8 +10,8 @@ export interface PlatformProviderProps {
 }
 
 /**
- * Gives the components below it their product's platform object. The host
- * renders it in each product's `/<slug>` route; tests render it through
+ * Gives the components below it their module's platform object. The host
+ * renders it around every page and plugin of a module; tests render it through
  * `TestPlatformProvider`.
  */
 export function PlatformProvider({ platform, children }: PlatformProviderProps): JSX.Element {
@@ -20,7 +20,7 @@ export function PlatformProvider({ platform, children }: PlatformProviderProps):
 
 /**
  * The platform object of the calling module (ADR G-0016 §4): principal,
- * tenant, product, permissions, `fetch`, `useEvents`, notifications and i18n.
+ * tenant, module, permissions, `fetch` and notifications.
  */
 export function usePlatform(): Platform {
   const platform = useContext(PlatformContext);
@@ -31,9 +31,4 @@ export function usePlatform(): Platform {
     );
   }
   return platform;
-}
-
-/** `usePlatform().useEvents(type, handler)`. */
-export function useEvents(type: string, handler: PlatformEventHandler): void {
-  usePlatform().useEvents(type, handler);
 }

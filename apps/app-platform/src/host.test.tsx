@@ -1,5 +1,11 @@
-import { defineRoutes, PLATFORM_SLOTS, type PlatformFetch, usePlatform } from "@funduslabs/module-sdk";
-import { createEventStream } from "@funduslabs/module-sdk/host";
+import {
+  defineRoutes,
+  PLATFORM_SLOTS,
+  type PlatformFetch,
+  useLanguage,
+  usePlatform,
+} from "@funduslabs/module-sdk";
+import { createPlatformRuntime, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -61,29 +67,26 @@ const notes = product("notes", {
   slotFills: [{ slot: PLATFORM_SLOTS.homeWidgets, expose: "./RecentNotes", order: 1 }],
 });
 
+/** The sample product's own texts, as a remote brings them. */
+const TEXTS = {
+  en: { notebooks: "Notebooks", recent: "Recent notes" },
+  de: { notebooks: "Notizbücher", recent: "Neueste Notizen" },
+} as const;
+
 function NotebooksPage() {
-  const { i18n, product: own } = usePlatform();
-  return <h1>{`${i18n.t("notebooks")} (${own.slug})`}</h1>;
+  const { module: own } = usePlatform();
+  return <h1>{`${TEXTS[useLanguage()].notebooks} (${own.slug})`}</h1>;
 }
 
 function RecentNotes() {
-  const { i18n } = usePlatform();
-  return <p data-testid="recent-notes">{i18n.t("recent")}</p>;
+  return <p data-testid="recent-notes">{TEXTS[useLanguage()].recent}</p>;
 }
 
 /** The `./routes` of the sample product, as a remote exports it. */
-const notesRoutes = defineRoutes(
-  (parentRoute) => [
-    createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage }),
-    createRoute({ getParentRoute: () => parentRoute, path: "notebooks", component: NotebooksPage }),
-  ],
-  {
-    translations: {
-      en: { notebooks: "Notebooks", recent: "Recent notes" },
-      de: { notebooks: "Notizbücher", recent: "Neueste Notizen" },
-    },
-  },
-);
+const notesRoutes = defineRoutes((parentRoute) => [
+  createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage }),
+  createRoute({ getParentRoute: () => parentRoute, path: "notebooks", component: NotebooksPage }),
+]);
 
 /** A Module Federation runtime that serves exposed modules from a map. */
 function fakeFederation(modules: Record<string, unknown>): FederationRuntime & {
@@ -123,7 +126,6 @@ async function renderHost(input: {
       session: hostSession,
       products: input.products,
       federation,
-      events: createEventStream({ tenantId: "01900000-0001-7310-8000-000000000000" }),
       toast: () => {},
     })),
     queryClient,
@@ -150,7 +152,11 @@ async function renderHost(input: {
               tenantId="01900000-0001-7310-8000-000000000000"
               principalId="01900000-0000-7310-8000-000000000000"
             >
-              <RouterProvider router={router} />
+              <PlatformRuntimeProvider
+                runtime={createPlatformRuntime({ language: hostSession.language, theme: "light" })}
+              >
+                <RouterProvider router={router} />
+              </PlatformRuntimeProvider>
             </PlatformClientProvider>
           </QueryClientProvider>
         </FederationProvider>
@@ -174,7 +180,7 @@ describe("loading products", () => {
     ]);
     expect(federation.requested).not.toContain("fundus_legacy/routes");
     expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
-    expect(loaded[0]?.platform.product).toEqual({ slug: "notes", namespace: "notes", version: "1.0.0" });
+    expect(loaded[0]?.platform.module).toEqual({ slug: "notes", name: "Notes", version: "1.0.0" });
     expect(unavailable.map((entry) => [entry.product.slug, entry.reason])).toEqual([
       ["legacy", "the product is incompatible"],
       ["offline", "the product is unreachable"],
@@ -186,7 +192,7 @@ describe("loading products", () => {
       products: [notes, product("wiki"), product("broken")],
       modules: {
         "fundus_notes/routes": { default: notesRoutes },
-        "fundus_wiki/routes": { default: { createRoutes: () => [], translations: {} } },
+        "fundus_wiki/routes": { default: { createRoutes: () => [] } },
       },
     });
     expect(loaded.map((entry) => entry.product.slug)).toEqual(["notes"]);
@@ -194,13 +200,10 @@ describe("loading products", () => {
     expect(unavailable[0]?.reason).toMatch(/not a defineRoutes result/);
   });
   it("shows a product whose routes break the tree as unavailable and keeps the others", async () => {
-    const duplicate = defineRoutes(
-      (parentRoute) => [
-        createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
-        createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
-      ],
-      { translations: { en: {}, de: {} } },
-    );
+    const duplicate = defineRoutes((parentRoute) => [
+      createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
+      createRoute({ getParentRoute: () => parentRoute, path: "same", component: NotebooksPage }),
+    ]);
     const { loaded, unavailable } = await renderHost({
       products: [notes, product("wiki")],
       modules: {

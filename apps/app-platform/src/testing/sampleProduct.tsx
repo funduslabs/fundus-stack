@@ -1,21 +1,37 @@
-import { usePlatform, useRequestedAction } from "@funduslabs/module-sdk";
+import { useLanguage, useRequestedAction } from "@funduslabs/module-sdk";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@funduslabs/ui";
 import { useState } from "react";
 import type { FederationRuntime } from "../bootstrap/loadProducts.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
 
+/** The sample product's own texts, in every language. */
+const TEXTS = {
+  en: {
+    recent: "Recent notes",
+    create: "Create notebook",
+    createDescription: "The sample product opened this dialog for its command.",
+    close: "Close",
+  },
+  de: {
+    recent: "Neueste Notizen",
+    create: "Notizbuch anlegen",
+    createDescription: "Das Beispielprodukt hat diesen Dialog für seinen Befehl geöffnet.",
+    close: "Schließen",
+  },
+} as const;
+
 /** The notebooks; the command `create-notebook` of the manifest opens its create dialog. */
 function NotebooksPage() {
-  const { i18n } = usePlatform();
+  const text = TEXTS[useLanguage()];
   const [creating, setCreating] = useState(false);
   useRequestedAction("create", () => setCreating(true));
   return (
     <MockListPage page={notesPages.notebooks}>
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent closeLabel={i18n.t("close")}>
+        <DialogContent closeLabel={text.close}>
           <DialogHeader>
-            <DialogTitle>{i18n.t("create")}</DialogTitle>
-            <DialogDescription>{i18n.t("createDescription")}</DialogDescription>
+            <DialogTitle>{text.create}</DialogTitle>
+            <DialogDescription>{text.createDescription}</DialogDescription>
           </DialogHeader>
         </DialogContent>
       </Dialog>
@@ -24,29 +40,11 @@ function NotebooksPage() {
 }
 
 function RecentNotes() {
-  const { i18n } = usePlatform();
-  return <p>{i18n.t("recent")}</p>;
+  return <p>{TEXTS[useLanguage()].recent}</p>;
 }
 
 /** The `./routes` of the sample product `notes`, as its remote would export it. */
-const notesRoutes = mockRoutes(
-  Object.values(notesPages),
-  { notebooks: NotebooksPage },
-  {
-    en: {
-      recent: "Recent notes",
-      create: "Create notebook",
-      createDescription: "The sample product opened this dialog for its command.",
-      close: "Close",
-    },
-    de: {
-      recent: "Neueste Notizen",
-      create: "Notizbuch anlegen",
-      createDescription: "Das Beispielprodukt hat diesen Dialog für seinen Befehl geöffnet.",
-      close: "Schließen",
-    },
-  },
-);
+const notesRoutes = mockRoutes(Object.values(notesPages), { notebooks: NotebooksPage });
 
 /** What the remote `fundus_notes` exposes. */
 const exposed: Record<string, unknown> = {

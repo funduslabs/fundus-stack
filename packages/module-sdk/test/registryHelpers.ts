@@ -28,6 +28,6 @@ export function register(
     slug,
     name: `Module ${slug}`,
     position: options.position ?? 0,
-    platform: createTestPlatform({ product: { slug } }).platform,
+    platform: createTestPlatform({ module: { slug } }).platform,
   });
 }

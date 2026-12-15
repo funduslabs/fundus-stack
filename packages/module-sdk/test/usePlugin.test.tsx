@@ -23,7 +23,7 @@ const formatter = defineExtensionPoint({
 });
 
 function Widget() {
-  return <p>{`Widget of ${usePlatform().product.slug}`}</p>;
+  return <p>{`Widget of ${usePlatform().module.slug}`}</p>;
 }
 
 function Crashing(): ReactNode {

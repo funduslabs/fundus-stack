@@ -1,4 +1,5 @@
 import { SDK_BRANDS } from "../constants/SDK_BRANDS.ts";
+import { checkEvent } from "./checkEvent.ts";
 import { checkExtensionPoint } from "./checkExtensionPoint.ts";
 import { checkPlugin } from "./checkPlugin.ts";
 import { fieldOf } from "./fieldOf.ts";
@@ -48,10 +49,10 @@ function checkList(
   return undefined;
 }
 
-/** Why `value` is not a listener. */
+/** Why `value` is not a listener of `on` with a valid event. */
 function checkListener(value: unknown): string | undefined {
-  if (typeof value !== "object" || value === null || typeof fieldOf(value, "load") !== "function") {
-    return "a listener has no load function";
-  }
-  return undefined;
+  if (!hasBrand(value, SDK_BRANDS.listener)) return "a listener is not an on result of the shared module SDK";
+  if (typeof fieldOf(value, "load") !== "function") return "a listener has no load function";
+  const reason = checkEvent(fieldOf(value, "event"));
+  return reason === undefined ? undefined : `a listener is invalid: ${reason}`;
 }

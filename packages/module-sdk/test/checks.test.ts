@@ -3,10 +3,13 @@ import {
   defineModule,
   definePlugin,
   localizedText,
+  on,
   platformNavigationItems,
+  serverEvent,
 } from "@funduslabs/module-sdk";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
+import { handoffOpened } from "./fixtures/handoff/events.ts";
 import { register, testRegistry } from "./registryHelpers.ts";
 
 const item = { label: { en: "Items", de: "Einträge" }, icon: "list", path: "/items" };
@@ -67,6 +70,9 @@ describe("the checks of the host (table Checks of the vault note Module federati
       ["plugins", [{ ...navigation }]],
       ["extensionPoints", [{ id: "notes.tabs", version: 1, kind: "meta", isMultiple: true }]],
       ["listeners", [{ event: { id: "notes.opened" } }]],
+      ["listeners", [{ event: handoffOpened, load: () => Promise.resolve(() => {}) }]],
+      ["listeners", [on(serverEvent("platform.user"), () => Promise.resolve(() => {}))]],
+      ["listeners", [on({ ...handoffOpened }, () => Promise.resolve(() => {}))]],
     ] as const) {
       expect(await defectOf(defineModule({ ...valid, [field]: invalid }), "notes")).toMatchObject({
         kind: "module_defective",

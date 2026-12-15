@@ -1,6 +1,7 @@
-import { FundusError, type EventEnvelope } from "@funduslabs/core";
+import { FundusError } from "@funduslabs/core";
 import { assertEventTypePattern, matchesEventType } from "../eventTypes.ts";
-import type { PlatformEventHandler } from "../interfaces/Platform.ts";
+import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts";
+import type { IServerEventSource } from "../interfaces/IServerEventSource.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
 
 /** The platform's realtime stream (ADR 0010, `GET /events`). */
@@ -18,12 +19,18 @@ export interface CreateEventStreamOptions {
   /** Path of the stream on the tenant origin; `/api/platform/v1/events` by default. */
   readonly url?: string;
   readonly EventSource?: EventSourceConstructor;
-  /** Called when a message is not a `EventEnvelope` or a handler throws. */
+  /** Called when a message is not an event envelope or a handler throws. */
   readonly onError?: (error: unknown) => void;
 }
 
-/** One connection to the realtime channel, shared by every module of the page. */
-export interface PlatformEventStream {
+/** Receives one event of the realtime channel. */
+export type PlatformEventHandler = (event: IServerEventEnvelope) => void;
+
+/**
+ * One connection to the realtime channel, shared by every module of the page
+ * through the event bus of `createPlatformRuntime`.
+ */
+export interface PlatformEventStream extends IServerEventSource {
   /** Subscribes to one event type or a `<slug>.*` wildcard; returns the unsubscribe. */
   subscribe(type: string, handler: PlatformEventHandler): () => void;
   /** Closes the connection and drops every subscription (sign-out, tenant change). */
@@ -66,7 +73,7 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
       reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
       return;
     }
-    let event: EventEnvelope;
+    let event: IServerEventEnvelope;
     try {
       event = parseEvent(message.data);
     } catch (error) {
@@ -130,16 +137,21 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   };
 }
 
-function parseEvent(data: unknown): EventEnvelope {
+function parseEvent(data: unknown): IServerEventEnvelope {
   const event: unknown = typeof data === "string" ? JSON.parse(data) : undefined;
   if (
     typeof event !== "object" ||
     event === null ||
     !("id" in event && typeof event.id === "string") ||
     !("type" in event && typeof event.type === "string") ||
-    !("tenantId" in event && typeof event.tenantId === "string")
+    !("tenantId" in event && typeof event.tenantId === "string") ||
+    !("occurredAt" in event && typeof event.occurredAt === "string") ||
+    !("data" in event)
   ) {
-    throw new FundusError("internal", "The realtime channel sent a message that is not a EventEnvelope.");
+    throw new FundusError("internal", "The realtime channel sent a message that is not an event envelope.");
   }
-  return event as EventEnvelope;
+  // Only the members of the small envelope reach the modules.
+  const { id, type, tenantId, occurredAt, data: payload } = event;
+  const audience = "audience" in event && Array.isArray(event.audience) ? { audience: event.audience } : {};
+  return Object.freeze({ id, type, tenantId, occurredAt, data: payload, ...audience });
 }

@@ -1,6 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRoute, createRootRouteWithContext } from "@tanstack/react-router";
-import type { Language } from "../languages.ts";
 import type { Platform } from "./Platform.ts";
 
 /**
@@ -21,24 +20,6 @@ export type ModuleParentRoute = ReturnType<
   ReturnType<typeof createRootRouteWithContext<ModuleRouterContext>>
 >;
 
-/** i18next resources of one language: nested objects of strings. */
-export interface TranslationResource {
-  readonly [key: string]: string | TranslationResource;
-}
-
-/** The resources of one language, or a lazy loader (`() => import("./locales/de.json")`). */
-export type TranslationSource =
-  | TranslationResource
-  | (() => Promise<TranslationResource | { readonly default: TranslationResource }>);
-
-/** The resources of the product's i18n namespace, in every supported language. */
-export type ModuleTranslations = Readonly<Record<Language, TranslationSource>>;
-
-/** @deprecated Removed with FUN-210, together with `defineRoutes`. */
-export interface DefineRoutesOptions {
-  readonly translations: ModuleTranslations;
-}
-
 /**
  * Creates the module's routes as children of the host's `/<slug>` route.
  * @deprecated Removed with FUN-210: use `ICreateModuleRoutes`, the value of `platformRoutes`.
@@ -51,5 +32,4 @@ export type CreateModuleRoutes = (parentRoute: ModuleParentRoute) => readonly An
  */
 export interface ModuleRoutes {
   readonly createRoutes: CreateModuleRoutes;
-  readonly translations: ModuleTranslations;
 }

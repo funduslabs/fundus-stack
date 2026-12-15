@@ -11,6 +11,7 @@ import { checkOwners } from "./checkOwners.ts";
 import { createRegistryStore } from "./createRegistryStore.ts";
 import { findProblems } from "./findProblems.ts";
 import { reevaluateModules } from "./reevaluateModules.ts";
+import { startListeners } from "./startListeners.ts";
 import { toIsEnabledContext } from "./toIsEnabledContext.ts";
 import { toRegisteredModule } from "./toRegisteredModule.ts";
 
@@ -19,10 +20,11 @@ import { toRegisteredModule } from "./toRegisteredModule.ts";
  * keeps the plugins of the modules that pass, checks each plugin against the
  * definition the owner of its extension point offers, hands them to
  * `usePlugin` (render `PluginRegistryProvider` with it) and runs `isEnabled`
- * again when the user changes. Registration order is the `position` of a
+ * again when the user changes. With the event bus, the listeners of every
+ * registered module receive their events while it is enabled. Registration order is the `position` of a
  * module in the list of the platform, not the order in which modules finish
  * loading.
- * @param args The platform version, the user, the host's extension points and the fallbacks.
+ * @param args The platform version, the user, the host's extension points, the fallbacks and the event bus.
  * @returns The registry.
  */
 export function createPluginRegistry(args: ICreatePluginRegistryArgs): IPluginRegistry {
@@ -60,6 +62,14 @@ export function createPluginRegistry(args: ICreatePluginRegistryArgs): IPluginRe
       // The user changed while the module was checked: run isEnabled again for the new one.
       store.update(checkedFor === context ? next : reevaluateModules(next, context));
       store.update(applyOwnerChecks(store.get(), await checkOwners(store.get())));
+      if (args.bus !== undefined) {
+        startListeners({
+          bus: args.bus,
+          module: checked.value.module,
+          platform: registration.platform,
+          store,
+        });
+      }
       return ok(checked.value.module);
     },
     setContext(next) {

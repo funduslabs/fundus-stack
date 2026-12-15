@@ -1,96 +1,52 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useEvents, usePlatform } from "@funduslabs/module-sdk";
+import { useLanguage, usePlatform, useTheme } from "@funduslabs/module-sdk";
 import { createTestPlatform, TestPlatformProvider } from "@funduslabs/module-sdk/testing";
 
+/** The module brings its own texts, in every language. */
+const GREETINGS = { en: "Hello", de: "Hallo" } as const;
+
 function Greeting() {
-  const { i18n, principal, permissions } = usePlatform();
+  const { principal, permissions } = usePlatform();
+  const language = useLanguage();
+  const theme = useTheme();
   return (
     <p>
-      {i18n.t("greeting", { name: principal.displayName })}
+      {`${GREETINGS[language]} ${principal.displayName} (${theme})`}
       {permissions.has("sample.approve") ? " (approver)" : ""}
     </p>
   );
 }
 
-function Counter() {
-  const { notifications } = usePlatform();
-  useEvents("sample.*", (event) => notifications.toast({ title: event.type }));
-  return null;
-}
-
 describe("usePlatform", () => {
   it("fails outside the host or a test provider", () => {
     expect(() => renderHook(() => usePlatform())).toThrow(/usePlatform\(\) needs the platform/);
+    expect(() => renderHook(() => useLanguage())).toThrow(/need the platform/);
   });
 
   it("gives components the platform of the provider", () => {
     render(
-      <TestPlatformProvider
-        language="de"
-        permissions={["sample.approve"]}
-        translations={{ en: { greeting: "Hello {{name}}" }, de: { greeting: "Hallo {{name}}" } }}
-      >
+      <TestPlatformProvider language="de" theme="dark" permissions={["sample.approve"]}>
         <Greeting />
       </TestPlatformProvider>,
     );
-    expect(screen.getByText("Hallo Test User (approver)")).toBeDefined();
+    expect(screen.getByText("Hallo Test User (dark) (approver)")).toBeDefined();
   });
 });
 
-describe("useEvents", () => {
-  it("delivers emitted events while mounted, always to the latest handler", () => {
+describe("useLanguage and useTheme", () => {
+  it("show the new language and theme without a reload", () => {
     const test = createTestPlatform();
-    const view = render(
-      <TestPlatformProvider platform={test.platform}>
-        <Counter />
+    render(
+      <TestPlatformProvider platform={test}>
+        <Greeting />
       </TestPlatformProvider>,
     );
-    act(() => {
-      test.emit({ type: "sample.item_created" });
-      test.emit({ type: "other.item_created" });
-    });
-    view.rerender(
-      <TestPlatformProvider platform={test.platform}>
-        <Counter />
-      </TestPlatformProvider>,
-    );
-    act(() => void test.emit({ type: "sample.item_deleted" }));
-    view.unmount();
-    act(() => void test.emit({ type: "sample.item_updated" }));
-    expect(test.toasts).toEqual([
-      { title: "sample.item_created", tone: "neutral" },
-      { title: "sample.item_deleted", tone: "neutral" },
-    ]);
-  });
-
-  it("resubscribes when the provider gets another platform", () => {
-    const first = createTestPlatform();
-    const second = createTestPlatform();
-    const view = render(
-      <TestPlatformProvider platform={first.platform}>
-        <Counter />
-      </TestPlatformProvider>,
-    );
-    view.rerender(
-      <TestPlatformProvider platform={second.platform}>
-        <Counter />
-      </TestPlatformProvider>,
-    );
-    act(() => {
-      first.emit({ type: "sample.item_created" });
-      second.emit({ type: "sample.item_deleted" });
-    });
-    expect(first.toasts).toEqual([]);
-    expect(second.toasts).toEqual([{ title: "sample.item_deleted", tone: "neutral" }]);
-  });
-
-  it("refuses a type that is not an event type or a wildcard", () => {
-    expect(() =>
-      renderHook(() => useEvents("*", () => {}), {
-        wrapper: ({ children }) => <TestPlatformProvider>{children}</TestPlatformProvider>,
-      }),
-    ).toThrow(/useEvents takes one event type/);
+    expect(screen.getByText("Hello Test User (light)")).toBeDefined();
+    act(() => test.setLanguage("de"));
+    expect(screen.getByText("Hallo Test User (light)")).toBeDefined();
+    act(() => test.setTheme("dark"));
+    expect(screen.getByText("Hallo Test User (dark)")).toBeDefined();
   });
 });
 
@@ -105,26 +61,16 @@ describe("createTestPlatform", () => {
   });
 
   it("applies the host's fetch rules", async () => {
-    const test = createTestPlatform();
+    const test = createTestPlatform({ fetch: () => new Response(null, { status: 404 }) });
     await expect(test.platform.fetch("https://evil.example/")).rejects.toMatchObject({ code: "forbidden" });
     await expect(test.platform.fetch("/api/sample/v1/items")).rejects.toMatchObject({ code: "not_found" });
   });
 
-  it("does not deliver events of another tenant", () => {
-    const test = createTestPlatform();
-    render(
-      <TestPlatformProvider platform={test.platform}>
-        <Counter />
-      </TestPlatformProvider>,
-    );
-    act(() => void test.emit({ type: "sample.item_created", tenantId: "ten_other" }));
-    expect(test.toasts).toEqual([]);
-  });
-
-  it("fills emitted events in for the test tenant", () => {
-    const test = createTestPlatform({ tenant: { id: "ten_x" } });
-    expect(test.emit({ type: "sample.item_created", data: { id: "itm_1" } })).toMatchObject({
-      type: "sample.item_created",
+  it("fills emitted server events in for the test tenant", () => {
+    const test = createTestPlatform({ tenant: { id: "ten_x" }, module: { slug: "x-notes" } });
+    expect(test.platform.module).toEqual({ slug: "x-notes", name: "Sample", version: "1.0.0" });
+    expect(test.emit({ type: "sample.item.created", data: { id: "itm_1" } })).toMatchObject({
+      type: "sample.item.created",
       tenantId: "ten_x",
       data: { id: "itm_1" },
     });

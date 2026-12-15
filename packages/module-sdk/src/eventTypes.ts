@@ -8,7 +8,7 @@ export function assertEventTypePattern(pattern: string): void {
   if (typeof pattern !== "string" || !EVENT_TYPE_PATTERN.test(pattern)) {
     throw new FundusError(
       "bad_request",
-      `useEvents takes one event type or a "<slug>.*" wildcard, not ${JSON.stringify(pattern)}.`,
+      `The event stream takes one event type or a "<slug>.*" wildcard, not ${JSON.stringify(pattern)}.`,
     );
   }
 }

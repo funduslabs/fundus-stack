@@ -1,12 +1,15 @@
-import { usePlatform } from "@funduslabs/module-sdk";
+import { useLanguage, usePlatform } from "@funduslabs/module-sdk";
 import { createElement } from "react";
+
+/** The sample product's own greeting, in every language. */
+const GREETINGS = {
+  en: (name: string, slug: string) => `Hello ${name}, these are your notebooks in ${slug}`,
+  de: (name: string, slug: string) => `Hallo ${name}, das sind deine Notizbücher in ${slug}`,
+} as const;
 
 /** The page of the sample product: who sees it, through the host's platform object. */
 export default function NotebooksPage() {
-  const { i18n, principal, product } = usePlatform();
-  return createElement(
-    "h1",
-    { "data-testid": "notes-page" },
-    i18n.t("greeting", { name: principal.displayName, product: product.slug }),
-  );
+  const { principal, module } = usePlatform();
+  const greet = GREETINGS[useLanguage()];
+  return createElement("h1", { "data-testid": "notes-page" }, greet(principal.displayName, module.slug));
 }

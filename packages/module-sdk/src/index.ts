@@ -26,35 +26,40 @@ export type { IMetaInputOf } from "./interfaces/IMetaInputOf.ts";
 export type { IMetaOutputOf } from "./interfaces/IMetaOutputOf.ts";
 export type { IPropsOf } from "./interfaces/IPropsOf.ts";
 export type { IValueOf } from "./interfaces/IValueOf.ts";
+export { defineEvent } from "./services/defineEvent.ts";
+export { serverEvent } from "./services/serverEvent.ts";
+export { on } from "./services/on.ts";
+export { usePublish } from "./hooks/usePublish.ts";
+export { useEvent } from "./hooks/useEvent.ts";
+export { useLanguage } from "./hooks/useLanguage.ts";
+export { useTheme } from "./hooks/useTheme.ts";
+export type { IEvent } from "./interfaces/IEvent.ts";
+export type { IEventDirection } from "./interfaces/IEventDirection.ts";
+export type { IServerEvent } from "./interfaces/IServerEvent.ts";
+export type { IServerEventEnvelope } from "./interfaces/IServerEventEnvelope.ts";
+export type { IBusEvent } from "./interfaces/IBusEvent.ts";
+export type { IPayloadOf } from "./interfaces/IPayloadOf.ts";
+export type { IEventHandler } from "./interfaces/IEventHandler.ts";
+export type { IListenerHandler } from "./interfaces/IListenerHandler.ts";
+export type { IPublish } from "./interfaces/IPublish.ts";
+export type { ITheme } from "./interfaces/ITheme.ts";
 export type {
-  DateInput,
   Platform,
-  PlatformEventHandler,
   PlatformFetch,
-  PlatformI18n,
+  PlatformModule,
   PlatformNotifications,
   PlatformPermissions,
   PlatformPrincipal,
-  PlatformProduct,
   PlatformTenant,
   PlatformToast,
   ToastTone,
-  TranslateFunction,
-  TranslationValues,
-  UseEvents,
 } from "./interfaces/Platform.ts";
-export type {
-  ModuleParentRoute,
-  ModuleRouterContext,
-  ModuleTranslations,
-  TranslationResource,
-  TranslationSource,
-} from "./interfaces/ModuleRoutes.ts";
+export type { ModuleParentRoute, ModuleRouterContext } from "./interfaces/ModuleRoutes.ts";
 export { isLanguage, type Language, SUPPORTED_LANGUAGES } from "./languages.ts";
-export { useEvents, usePlatform } from "./PlatformContext.tsx";
+export { usePlatform } from "./PlatformContext.tsx";
 export { useRequestedAction } from "./useRequestedAction.ts";
 
 // Deprecated: removed with FUN-210, when the host loads modules by their module configuration.
 export { defineRoutes } from "./defineRoutes.ts";
-export type { CreateModuleRoutes, DefineRoutesOptions, ModuleRoutes } from "./interfaces/ModuleRoutes.ts";
+export type { CreateModuleRoutes, ModuleRoutes } from "./interfaces/ModuleRoutes.ts";
 export { PLATFORM_SLOTS, type PlatformSlot } from "./platformSlots.ts";
