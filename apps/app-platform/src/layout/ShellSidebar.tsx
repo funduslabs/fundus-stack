@@ -166,7 +166,7 @@ function NavigationItem({
   return (
     <SidebarItem
       asChild
-      active={active}
+      isActive={active}
       icon={<NavigationIcon name={icon} />}
       className={nested ? "pl-9" : undefined}
     >

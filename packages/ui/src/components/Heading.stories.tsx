@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Code, Heading, Text } from "./Typography.tsx";
+import { Code } from "./Code.tsx";
+import { Heading } from "./Heading.tsx";
+import { Text } from "./Text.tsx";
 
 const meta: Meta<typeof Text> = {
   title: "Components/Typography",
@@ -15,11 +17,11 @@ const meta: Meta<typeof Text> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Body: Story = {};
+export const Body: IStory = {};
 
-export const Headings: Story = {
+export const Headings: IStory = {
   render: () => (
     <div className="flex flex-col gap-3">
       <Heading level={1} size="2xl">
@@ -32,7 +34,7 @@ export const Headings: Story = {
   ),
 };
 
-export const Tones: Story = {
+export const Tones: IStory = {
   render: () => (
     <div className="flex flex-col gap-1">
       <Text>Default text for content.</Text>
@@ -46,7 +48,7 @@ export const Tones: Story = {
   ),
 };
 
-export const InlineCode: Story = {
+export const InlineCode: IStory = {
   render: () => (
     <Text className="max-w-md">
       Events use the type <Code>policy.published</Code> and carry the tenant in <Code>tenantId</Code>.

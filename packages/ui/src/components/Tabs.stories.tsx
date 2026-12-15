@@ -9,9 +9,9 @@ const meta: Meta<typeof Tabs> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Underline: Story = {
+export const Underline: IStory = {
   render: () => (
     <Tabs defaultValue="tools">
       <TabsList aria-label="Server sections">
@@ -41,7 +41,7 @@ export const Underline: Story = {
   ),
 };
 
-export const Segmented: Story = {
+export const Segmented: IStory = {
   render: () => (
     <Tabs defaultValue="json">
       <TabsList variant="segmented" aria-label="Format">

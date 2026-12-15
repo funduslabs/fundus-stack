@@ -7,7 +7,7 @@ import {
   Button,
   Code,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   EmptyState,
   PageSection,
   toast,
@@ -86,7 +86,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
       });
     }
   };
-  const columns: DataTableColumn<WebhookDelivery>[] = [
+  const columns: IDataTableColumn<WebhookDelivery>[] = [
     {
       id: "event",
       header: i18n.t("webhooks.columns.event"),
@@ -104,7 +104,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
         <span className="flex flex-col items-start gap-1">
           {row.status !== undefined && (
             // Only deliveries still on their way move: pending pings, failed ticks until the next attempt.
-            <Badge tone={TONES[row.status]} dot animated={isInFlight(row.status)}>
+            <Badge tone={TONES[row.status]} hasDot isAnimated={isInFlight(row.status)}>
               {i18n.t(`webhooks.deliveries.status.${row.status}`)}
             </Badge>
           )}
@@ -157,7 +157,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
             time: formatTime(i18n, row.createdAt),
           })}
           disabled={!active || redelivering.has(row.id)}
-          loading={redelivering.has(row.id)}
+          isLoading={redelivering.has(row.id)}
           title={active ? undefined : i18n.t("webhooks.deliveries.redeliverDisabled")}
           onClick={() => void redeliver(row.id)}
         >
@@ -191,7 +191,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
           rows={rows}
           getRowId={(row) => row.id}
           getRowLabel={(row) => `${row.eventType ?? row.id} ${formatTime(i18n, row.createdAt)}`}
-          loading={deliveries.isPending}
+          isLoading={deliveries.isPending}
           emptyState={
             <EmptyState
               icon={<Send />}
@@ -203,7 +203,7 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
       )}
       {deliveries.hasNextPage && (
         <div className="mt-4 flex justify-center">
-          <Button loading={deliveries.isFetchingNextPage} onClick={() => void deliveries.fetchNextPage()}>
+          <Button isLoading={deliveries.isFetchingNextPage} onClick={() => void deliveries.fetchNextPage()}>
             {i18n.t("webhooks.loadMore")}
           </Button>
         </div>

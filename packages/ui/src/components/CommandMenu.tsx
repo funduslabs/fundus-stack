@@ -1,5 +1,7 @@
-import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import { useRef, useState, type JSX } from "react";
+import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { ICommandMenuItem } from "../interfaces/ICommandMenuItem.ts";
+import type { ICommandMenuProps } from "../interfaces/ICommandMenuProps.ts";
 import {
   CommandDialog,
   CommandGroup,
@@ -11,50 +13,6 @@ import {
 import { Kbd, KbdShortcut } from "./Kbd.tsx";
 import { NavigationIcon } from "./NavigationIcon.tsx";
 import { Spinner } from "./Spinner.tsx";
-
-/** One entry of a command menu: a page to go to, an object to open or an action to run. */
-export interface CommandMenuItem {
-  /** Unique within the menu. */
-  readonly id: string;
-  readonly label: string;
-  /** Secondary text after the label, e.g. an email address or the product of a page. */
-  readonly description?: string;
-  /** A name of the icon set (`NavigationIcon`); an unknown name shows a neutral circle. */
-  readonly icon?: string;
-  /** Further words the search matches when typed in full, e.g. `["add", "new"]`. */
-  readonly keywords?: readonly string[];
-  /** Keys shown at the end of the item, e.g. `["G", "U"]`. Display only. */
-  readonly shortcut?: readonly string[];
-  /** Runs once the menu has closed and given focus back. */
-  readonly onSelect: () => void;
-}
-
-/** Items under one heading, e.g. "Go to" or "Users". */
-export interface CommandMenuGroup {
-  /** Unique within the menu. */
-  readonly id: string;
-  readonly heading: string;
-  readonly items: readonly CommandMenuItem[];
-  /**
-   * Whether the menu filters the items by the search (default). `false`
-   * for items that already match it, e.g. the results of a server search.
-   */
-  readonly shouldFilter?: boolean;
-}
-
-export interface CommandMenuProps {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  /** In this order; groups without a matching item are left out. */
-  readonly groups: readonly CommandMenuGroup[];
-  /** The search, when the app controls it (e.g. to search a server); cleared on close. */
-  readonly search?: string;
-  readonly onSearchChange?: (search: string) => void;
-  /** Further items are being searched for: shows "Searching…" instead of "No results.". */
-  readonly loading?: boolean;
-  /** The search field's placeholder, e.g. what can be searched; "Search or type a command…" in the page's language by default. */
-  readonly placeholder?: string;
-}
 
 /**
  * A command palette, usually opened with ⌘K or Ctrl+K
@@ -68,21 +26,21 @@ export function CommandMenu({
   groups,
   search: controlledSearch,
   onSearchChange,
-  loading = false,
+  isLoading = false,
   placeholder,
-}: CommandMenuProps): JSX.Element {
+}: ICommandMenuProps): JSX.Element {
   const t = useUiTranslation();
   const [ownSearch, setOwnSearch] = useState("");
   const search = controlledSearch ?? ownSearch;
   // The item chosen, run once the menu has closed so focus is back where it was.
-  const chosen = useRef<CommandMenuItem | undefined>(undefined);
+  const chosen = useRef<ICommandMenuItem | undefined>(undefined);
   const changeSearch = (next: string) => {
     setOwnSearch(next);
     onSearchChange?.(next);
   };
-  const changeOpen = (next: boolean) => {
-    if (!next) changeSearch("");
-    onOpenChange(next);
+  const changeOpen = (isNext: boolean) => {
+    if (!isNext) changeSearch("");
+    onOpenChange(isNext);
   };
   const visible = groups
     .map((group) => ({
@@ -90,7 +48,7 @@ export function CommandMenu({
       items: group.shouldFilter === false ? group.items : group.items.filter((item) => matches(item, search)),
     }))
     .filter((group) => group.items.length > 0);
-  const isEmpty = visible.length === 0 && !loading;
+  const isEmpty = visible.length === 0 && !isLoading;
   return (
     <CommandDialog
       title={t("commandMenu.title")}
@@ -106,7 +64,7 @@ export function CommandMenu({
           if (item !== undefined) setTimeout(item.onSelect, 0);
         },
       }}
-      footer={<CommandMenuFooter loading={loading} isEmpty={isEmpty} />}
+      footer={<CommandMenuFooter loading={isLoading} isEmpty={isEmpty} />}
     >
       <CommandInput
         placeholder={placeholder ?? t("commandMenu.placeholder")}
@@ -195,7 +153,7 @@ function wordsOf(text: string): string[] {
  * description, or is one of its keywords: "inv" finds "Invite user", "add"
  * finds an item with the keyword "add", "ad" does not.
  */
-function matches(item: CommandMenuItem, search: string): boolean {
+function matches(item: ICommandMenuItem, search: string): boolean {
   const words = wordsOf(`${item.label} ${item.description ?? ""}`);
   const keywords = new Set((item.keywords ?? []).flatMap(wordsOf));
   return wordsOf(search).every(

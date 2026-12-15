@@ -14,11 +14,11 @@ const meta: Meta<typeof EmptyState> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const WithActions: Story = {
+export const WithActions: IStory = {
   args: {
     icon: <SearchX />,
     title: "No results",

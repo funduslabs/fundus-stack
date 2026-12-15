@@ -200,7 +200,7 @@ function RolePermissions({
             <Button
               variant="primary"
               disabled={!changed}
-              loading={save.isPending}
+              isLoading={save.isPending}
               onClick={() => save.mutate({ id: resource.id, etag: draft.etag, permissionIds: [...selected] })}
             >
               {i18n.t("orgAccess.roles.savePermissions")}

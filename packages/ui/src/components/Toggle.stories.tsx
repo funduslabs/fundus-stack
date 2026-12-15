@@ -8,9 +8,9 @@ const meta: Meta<typeof Toggle> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <Toggle defaultPressed>
       <Archive /> Show archived
@@ -18,7 +18,7 @@ export const Default: Story = {
   ),
 };
 
-export const IconOnly: Story = {
+export const IconOnly: IStory = {
   render: () => (
     <Toggle aria-label="Bold">
       <Bold />
@@ -26,7 +26,7 @@ export const IconOnly: Story = {
   ),
 };
 
-export const Multiple: Story = {
+export const Multiple: IStory = {
   render: () => (
     <ToggleGroup type="multiple" aria-label="Text style" defaultValue={["bold"]}>
       <ToggleGroupItem value="bold" aria-label="Bold">
@@ -42,7 +42,7 @@ export const Multiple: Story = {
   ),
 };
 
-export const Single: Story = {
+export const Single: IStory = {
   render: () => (
     <ToggleGroup type="single" aria-label="Alignment" defaultValue="left">
       <ToggleGroupItem value="left" aria-label="Align left">

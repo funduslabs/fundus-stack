@@ -5,7 +5,7 @@ import {
   Badge,
   Button,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   Dialog,
   DialogBody,
   DialogContent,
@@ -89,14 +89,14 @@ export function TeamMembersSection({ team, manage }: TeamMembersSectionProps) {
           columns={columns}
           rows={rows}
           getRowId={principalKey}
-          loading={members.isPending}
+          isLoading={members.isPending}
           emptyState={i18n.t("orgAccess.members.empty")}
         />
       )}
       {members.hasNextPage && (
         <Button
           variant="ghost"
-          loading={members.isFetchingNextPage}
+          isLoading={members.isFetchingNextPage}
           onClick={() => void members.fetchNextPage()}
         >
           {i18n.t("orgAccess.loadMore")}
@@ -159,7 +159,7 @@ function AddMembersForm({
         <Button type="button" onClick={onDone}>
           {i18n.t("orgAccess.cancel")}
         </Button>
-        <Button type="submit" variant="primary" loading={write.isPending} disabled={selected.size === 0}>
+        <Button type="submit" variant="primary" isLoading={write.isPending} disabled={selected.size === 0}>
           {i18n.t("orgAccess.members.addSubmit")}
         </Button>
       </DialogFooter>
@@ -182,8 +182,8 @@ function memberColumns({
   nameOf,
   removing,
   onRemove,
-}: MemberColumnsInput): DataTableColumn<TeamMember>[] {
-  const columns: DataTableColumn<TeamMember>[] = [
+}: MemberColumnsInput): IDataTableColumn<TeamMember>[] {
+  const columns: IDataTableColumn<TeamMember>[] = [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),

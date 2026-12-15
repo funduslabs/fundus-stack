@@ -12,11 +12,11 @@ const meta: Meta<typeof Avatar> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Initials: Story = {};
+export const Initials: IStory = {};
 
-export const Sizes: Story = {
+export const Sizes: IStory = {
   render: () => (
     <div className="flex items-center gap-3">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -26,7 +26,7 @@ export const Sizes: Story = {
   ),
 };
 
-export const Colors: Story = {
+export const Colors: IStory = {
   render: () => (
     <div className="flex items-center gap-2">
       {[
@@ -43,9 +43,9 @@ export const Colors: Story = {
   ),
 };
 
-export const Square: Story = { args: { name: "Platform Team", shape: "square" } };
+export const Square: IStory = { args: { name: "Platform Team", shape: "square" } };
 
-export const Group: Story = {
+export const Group: IStory = {
   render: () => (
     <AvatarGroup max={4}>
       {[

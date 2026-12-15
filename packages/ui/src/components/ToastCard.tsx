@@ -2,6 +2,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { Toast as ToastPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import type { IToast } from "../interfaces/IToast.ts";
+import type { IToastCardProps } from "../interfaces/IToastCardProps.ts";
 import { toastStore } from "../services/toastStore.ts";
 import { Button } from "./Button.tsx";
 import { Spinner } from "./Spinner.tsx";
@@ -14,12 +15,6 @@ const icons: Record<IToast["variant"], ReactNode> = {
   info: <Info className="size-4 text-info" />,
   loading: <Spinner className="size-4 text-fg-muted" />,
 };
-
-/** Props of {@link ToastCard}. */
-export interface IToastCardProps {
-  /** The toast to render. */
-  readonly toast: IToast;
-}
 
 /**
  * One toast of the `Toaster`.
@@ -35,8 +30,8 @@ export function ToastCard({ toast }: IToastCardProps): ReactNode {
       open={isOpen}
       // Radix treats a missing duration as "the Toaster's".
       {...(duration !== undefined && { duration })}
-      onOpenChange={function handleOpenChange(open) {
-        if (!open) toastStore.close(id);
+      onOpenChange={function handleOpenChange(isOpen) {
+        if (!isOpen) toastStore.close(id);
       }}
       className="pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border bg-surface-raised p-4 text-base text-fg shadow-popover focus-ring data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=end]:animate-fade-out data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
     >

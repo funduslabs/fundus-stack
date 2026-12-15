@@ -1,6 +1,6 @@
 import type { Assignee } from "@fundusstack/platform-sdk";
 import { usePermissionAssignees, useRoleAssignees } from "@fundusstack/platform-sdk/react";
-import { Badge, Button, DataTable, type DataTableColumn, IconButton, PageSection } from "@fundusstack/ui";
+import { Badge, Button, DataTable, type IDataTableColumn, IconButton, PageSection } from "@fundusstack/ui";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useHost } from "../../host/HostContext.tsx";
@@ -82,12 +82,16 @@ export function AssigneesSection({ kind, target, assignable }: AssigneesSectionP
           columns={columns}
           rows={assignees}
           getRowId={(assignee) => `${assignee.type}:${assignee.id}`}
-          loading={query.isPending}
+          isLoading={query.isPending}
           emptyState={i18n.t("orgAccess.assignees.empty")}
         />
       )}
       {query.hasNextPage && (
-        <Button variant="ghost" loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <Button
+          variant="ghost"
+          isLoading={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
           {i18n.t("orgAccess.loadMore")}
         </Button>
       )}
@@ -117,8 +121,8 @@ function assigneeColumns({
   nameOf,
   removing,
   onRemove,
-}: AssigneeColumnsInput): DataTableColumn<Assignee>[] {
-  const columns: DataTableColumn<Assignee>[] = [
+}: AssigneeColumnsInput): IDataTableColumn<Assignee>[] {
+  const columns: IDataTableColumn<Assignee>[] = [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),

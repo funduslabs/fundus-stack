@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: OrganizationProduct }) {
         : undefined;
   const name = i18n.pick(product.name);
   return (
-    <Card notched className="flex h-full flex-col" data-product={product.slug}>
+    <Card isNotched className="flex h-full flex-col" data-product={product.slug}>
       <CardHeader
         titleAs="h2"
         title={name}
@@ -30,7 +30,7 @@ export function ProductCard({ product }: { product: OrganizationProduct }) {
           )
         }
         actions={
-          <Badge tone={product.enabled ? "success" : "neutral"} dot>
+          <Badge tone={product.enabled ? "success" : "neutral"} hasDot>
             {i18n.t(product.enabled ? "productOverview.enabled" : "productOverview.notEnabled")}
           </Badge>
         }

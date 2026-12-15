@@ -6,7 +6,7 @@ import {
   Button,
   Code,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   EmptyState,
   Link,
   Page,
@@ -44,13 +44,13 @@ function Webhooks() {
   const addButton = useRef<HTMLButtonElement>(null);
   const [created, setCreated] = useState<{ id: string; secret: string }>();
   const rows = subscriptions.data?.pages.flatMap((page) => page.items) ?? [];
-  const columns: DataTableColumn<WebhookSubscription>[] = [
+  const columns: IDataTableColumn<WebhookSubscription>[] = [
     {
       id: "endpoint",
       header: i18n.t("webhooks.columns.endpoint"),
       cell: (row) => (
         <TableCellText
-          truncate
+          shouldTruncate
           title={
             <Link asChild>
               <RouterLink to={webhookPath(row.id)}>{row.url}</RouterLink>
@@ -106,7 +106,7 @@ function Webhooks() {
           getRowId={(row) => row.id}
           onRowClick={(row) => void navigate({ to: webhookPath(row.id) })}
           getRowLabel={(row) => row.url ?? row.id}
-          loading={subscriptions.isPending}
+          isLoading={subscriptions.isPending}
           emptyState={
             <EmptyState
               icon={<Webhook />}
@@ -119,7 +119,7 @@ function Webhooks() {
       {subscriptions.hasNextPage && (
         <div className="mt-4 flex justify-center">
           <Button
-            loading={subscriptions.isFetchingNextPage}
+            isLoading={subscriptions.isFetchingNextPage}
             onClick={() => void subscriptions.fetchNextPage()}
           >
             {i18n.t("webhooks.loadMore")}

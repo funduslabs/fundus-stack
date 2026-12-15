@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Checkbox } from "./Checkbox.tsx";
 import { Field, Fieldset } from "./Field.tsx";
-import { Input, Textarea } from "./Input.tsx";
+import { Input } from "./Input.tsx";
 import { Switch } from "./Switch.tsx";
+import { Textarea } from "./Textarea.tsx";
 
 const meta: Meta<typeof Field> = {
   title: "Forms/Field",
@@ -12,11 +13,11 @@ const meta: Meta<typeof Field> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const WithDescription: Story = {
+export const WithDescription: IStory = {
   args: {
     label: "Server name",
     description: "Shown to users in tool approvals. Lowercase letters, digits and dashes.",
@@ -24,7 +25,7 @@ export const WithDescription: Story = {
   },
 };
 
-export const WithError: Story = {
+export const WithError: IStory = {
   args: {
     label: "Endpoint URL",
     error: "Enter a URL starting with https://",
@@ -32,19 +33,19 @@ export const WithError: Story = {
   },
 };
 
-export const Disabled: Story = {
+export const Disabled: IStory = {
   args: { label: "Tenant ID", disabled: true, children: <Input defaultValue="ten_acme" /> },
 };
 
-export const TextareaField: Story = {
+export const TextareaField: IStory = {
   args: {
     label: "Justification",
     description: "Reviewers see this when they approve the request.",
-    children: <Textarea autoResize placeholder="Why do you need access?" />,
+    children: <Textarea shouldAutoResize placeholder="Why do you need access?" />,
   },
 };
 
-export const CheckboxField: Story = {
+export const CheckboxField: IStory = {
   args: {
     label: "Require approval for write tools",
     description: "Tools that change data need a second person to approve each call.",
@@ -53,7 +54,7 @@ export const CheckboxField: Story = {
   },
 };
 
-export const SettingRow: Story = {
+export const SettingRow: IStory = {
   args: {
     label: "Observe mode",
     description: "Log policy decisions without blocking requests.",
@@ -63,7 +64,7 @@ export const SettingRow: Story = {
   },
 };
 
-export const Group: Story = {
+export const Group: IStory = {
   render: () => (
     <Fieldset legend="Notifications" description="Where approval requests are sent.">
       <Field label="Email" orientation="horizontal">

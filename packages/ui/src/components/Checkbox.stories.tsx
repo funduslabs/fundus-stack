@@ -10,11 +10,11 @@ const meta: Meta<typeof Checkbox> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const States: Story = {
+export const States: IStory = {
   render: () => (
     <div className="flex items-center gap-4">
       <Checkbox aria-label="Unchecked" />
@@ -26,7 +26,7 @@ export const States: Story = {
   ),
 };
 
-export const WithLabel: Story = {
+export const WithLabel: IStory = {
   render: () => (
     <Field label="I have read the data processing terms" orientation="horizontal">
       <Checkbox />
@@ -34,22 +34,22 @@ export const WithLabel: Story = {
   ),
 };
 
-const tools = ["read_file", "search_code", "create_issue"] as const;
+const TOOLS = ["read_file", "search_code", "create_issue"] as const;
 
-export const SelectAll: Story = {
+export const SelectAll: IStory = {
   render: function SelectAllStory() {
     const [selected, setSelected] = useState<string[]>(["read_file"]);
-    const all = selected.length === tools.length;
+    const isAll = selected.length === TOOLS.length;
     return (
       <div className="flex flex-col gap-2">
         <Field label="All tools" orientation="horizontal">
           <Checkbox
-            checked={all ? true : selected.length > 0 ? "indeterminate" : false}
-            onCheckedChange={() => setSelected(all ? [] : [...tools])}
+            checked={isAll ? true : selected.length > 0 ? "indeterminate" : false}
+            onCheckedChange={() => setSelected(isAll ? [] : [...TOOLS])}
           />
         </Field>
         <div className="ml-6 flex flex-col gap-2">
-          {tools.map((tool) => (
+          {TOOLS.map((tool) => (
             <Field key={tool} label={tool} orientation="horizontal">
               <Checkbox
                 checked={selected.includes(tool)}

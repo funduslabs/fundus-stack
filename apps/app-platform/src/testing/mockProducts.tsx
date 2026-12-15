@@ -3,9 +3,9 @@
 import { defineRoutes, type ModuleRoutes, useLanguage } from "@fundusstack/module-sdk";
 import {
   Badge,
-  type BadgeProps,
+  type IBadgeProps,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   Page,
   PageHeader,
   TableCellText,
@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 
 type Text = { en: string; de: string };
 type Row = Record<string, string>;
-type Tone = NonNullable<BadgeProps["tone"]>;
+type Tone = NonNullable<IBadgeProps["tone"]>;
 
 /** A list page of a mock product: a table of made-up rows. */
 export interface MockPage {
@@ -35,7 +35,7 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
   // A product brings its own texts: here, those of its pages.
   const language = useLanguage();
   const [first, ...rest] = page.columns.filter((column) => column.id !== page.subline);
-  const columns: DataTableColumn<Row>[] = [
+  const columns: IDataTableColumn<Row>[] = [
     ...(first === undefined
       ? []
       : [
@@ -59,7 +59,7 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
         return tone === undefined ? (
           <span className="text-fg-muted">{value}</span>
         ) : (
-          <Badge tone={tone} dot>
+          <Badge tone={tone} hasDot>
             {value}
           </Badge>
         );

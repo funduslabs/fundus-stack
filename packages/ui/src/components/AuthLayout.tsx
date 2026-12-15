@@ -1,14 +1,6 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import type { IAuthLayoutProps } from "../interfaces/IAuthLayoutProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface AuthLayoutProps extends Omit<ComponentProps<"main">, "title"> {
-  title: ReactNode;
-  description?: ReactNode;
-  /** Product or customer logo above the card. */
-  logo?: ReactNode;
-  /** Below the card: legal links, "need help?", version. */
-  footer?: ReactNode;
-}
 
 /** Full-page layout for sign-in, sign-up, password reset and similar flows. */
 export function AuthLayout({
@@ -19,7 +11,7 @@ export function AuthLayout({
   className,
   children,
   ...props
-}: AuthLayoutProps): JSX.Element {
+}: IAuthLayoutProps): JSX.Element {
   return (
     <main
       data-slot="auth-layout"

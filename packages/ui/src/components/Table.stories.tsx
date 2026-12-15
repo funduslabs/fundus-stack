@@ -19,16 +19,16 @@ const meta: Meta<typeof Table> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-const usage = [
+const USAGE = [
   { tool: "search_code", server: "github-production", calls: 8_412, blocked: 0 },
   { tool: "create_pull_request", server: "github-production", calls: 1_204, blocked: 87 },
   { tool: "query", server: "warehouse", calls: 6_380, blocked: 112 },
   { tool: "send_message", server: "teams", calls: 2_406, blocked: 15 },
-];
+] as const;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <Table>
       <TableCaption>Tool usage in the last 24 hours</TableCaption>
@@ -41,7 +41,7 @@ export const Default: Story = {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {usage.map((row) => (
+        {USAGE.map((row) => (
           <TableRow key={row.tool}>
             <TableCell className="font-mono text-sm">{row.tool}</TableCell>
             <TableCell className="text-fg-muted">{row.server}</TableCell>
@@ -68,7 +68,7 @@ export const Default: Story = {
 };
 
 /** `TableCellText`: a name with a quieter line below, as in a directory. */
-export const WithCellText: Story = {
+export const WithCellText: IStory = {
   render: () => (
     <Table>
       <TableHeader>

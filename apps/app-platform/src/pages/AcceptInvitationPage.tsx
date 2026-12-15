@@ -115,7 +115,7 @@ export function AcceptInvitationPage({
           size="lg"
           className="w-full"
           disabled={displayName.trim() === "" || blockedFor > 0}
-          loading={pending}
+          isLoading={pending}
         >
           {i18n.t("invitation.accept")}
         </Button>

@@ -9,8 +9,8 @@ import {
   DataTable,
   DataTableFilter,
   DataTableToolbar,
-  type DataTableColumn,
-  type DataTableSort,
+  type IDataTableColumn,
+  type IDataTableSort,
   EmptyState,
   Input,
   Page,
@@ -74,7 +74,7 @@ function ApplicationsTable() {
   const [search, setSearch] = useState("");
   useRequestedSearch(setSearch);
   const query = useDebounced(search.trim(), 300);
-  const [sort, setSort] = useState<DataTableSort | null>({ columnId: "lastUsedAt", direction: "desc" });
+  const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "lastUsedAt", direction: "desc" });
   const [confirmation, setConfirmation] = useState<Confirmation>();
   const latestAction = useRef(0);
   const filter: ApplicationFilter = {
@@ -154,11 +154,11 @@ function ApplicationsTable() {
     });
   };
 
-  const columns: DataTableColumn<Application>[] = [
+  const columns: IDataTableColumn<Application>[] = [
     {
       id: "clientName",
       header: i18n.t("applications.name"),
-      sortable: true,
+      isSortable: true,
       cell: (application) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium">{application.clientName ?? application.id}</span>
@@ -176,11 +176,11 @@ function ApplicationsTable() {
       header: i18n.t("applications.status"),
       cell: (application) =>
         application.status === "blocked" ? (
-          <Badge tone="danger" dot>
+          <Badge tone="danger" hasDot>
             {i18n.t("applications.blocked")}
           </Badge>
         ) : (
-          <Badge tone="success" dot>
+          <Badge tone="success" hasDot>
             {i18n.t("applications.active")}
           </Badge>
         ),
@@ -188,7 +188,7 @@ function ApplicationsTable() {
     {
       id: "registeredAt",
       header: i18n.t("applications.registeredAt"),
-      sortable: true,
+      isSortable: true,
       cell: (application) => (
         <span className="text-fg-muted">{formatDate(i18n.language, application.registeredAt)}</span>
       ),
@@ -196,7 +196,7 @@ function ApplicationsTable() {
     {
       id: "lastUsedAt",
       header: i18n.t("applications.lastUsedAt"),
-      sortable: true,
+      isSortable: true,
       cell: (application) => (
         <span className="text-fg-muted">
           {application.lastUsedAt == null
@@ -278,7 +278,7 @@ function ApplicationsTable() {
           getRowLabel={(application) => application.clientName ?? application.id}
           sort={sort}
           onSortChange={(next) => setSort(next !== null && !SORTABLE.has(next.columnId) ? null : next)}
-          loading={applications.isPending}
+          isLoading={applications.isPending}
           emptyState={
             <EmptyState
               icon={<AppWindow />}
@@ -302,7 +302,10 @@ function ApplicationsTable() {
       )}
       {applications.hasNextPage && !applications.isFetchNextPageError && (
         <div className="mt-4 flex justify-center">
-          <Button loading={applications.isFetchingNextPage} onClick={() => void applications.fetchNextPage()}>
+          <Button
+            isLoading={applications.isFetchingNextPage}
+            onClick={() => void applications.fetchNextPage()}
+          >
             {i18n.t("applications.loadMore")}
           </Button>
         </div>

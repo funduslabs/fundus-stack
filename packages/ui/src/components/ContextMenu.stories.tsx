@@ -14,9 +14,9 @@ const meta: Meta<typeof ContextMenu> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <ContextMenu>
       <ContextMenuTrigger className="grid h-40 w-80 place-items-center rounded-xl border border-dashed border-border-strong text-base text-fg-muted">

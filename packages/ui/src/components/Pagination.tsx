@@ -1,21 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IPageItem } from "../interfaces/IPageItem.ts";
+import type { IPaginationProps } from "../interfaces/IPaginationProps.ts";
+import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
-import { buttonVariants } from "./Button.tsx";
 
-export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange"> {
-  /** Current page, starting at 1. */
-  page: number;
-  pageCount: number;
-  onPageChange: (page: number) => void;
-  /** Pages shown on each side of the current page. */
-  siblingCount?: number;
-}
-
-type PageItem = number | "ellipsis-start" | "ellipsis-end";
-
-function pageItems(page: number, pageCount: number, siblings: number): PageItem[] {
+function pageItems(page: number, pageCount: number, siblings: number): IPageItem[] {
   const total = siblings * 2 + 5;
   if (pageCount <= total) return Array.from({ length: pageCount }, (_, index) => index + 1);
   const start = Math.max(2, Math.min(page - siblings, pageCount - siblings * 2 - 2));
@@ -38,7 +29,7 @@ export function Pagination({
   siblingCount = 1,
   className,
   ...props
-}: PaginationProps): JSX.Element {
+}: IPaginationProps): JSX.Element {
   const t = useUiTranslation();
   const ghost = buttonVariants({ variant: "ghost", size: "sm" });
   return (

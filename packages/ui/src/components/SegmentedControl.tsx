@@ -1,19 +1,13 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import type { ISegmentedControlProps } from "../interfaces/ISegmentedControlProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface SegmentedControlProps extends Omit<
-  ComponentProps<typeof RadioGroupPrimitive.Root>,
-  "orientation"
-> {
-  size?: "sm" | "md";
-}
 
 /**
  * Pick one of a few options, shown as physical keys in a tray, e.g. a view
  * switch (List / Board). Needs an `aria-label` or `aria-labelledby`.
  */
-export function SegmentedControl({ size = "md", className, ...props }: SegmentedControlProps): JSX.Element {
+export function SegmentedControl({ size = "md", className, ...props }: ISegmentedControlProps): JSX.Element {
   return (
     <RadioGroupPrimitive.Root
       data-slot="segmented-control"

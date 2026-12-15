@@ -1,57 +1,14 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { type JSX, type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
+import { type JSX, type MouseEvent, useLayoutEffect, useRef } from "react";
+import { DATA_TABLE_ALIGN_CLASSES } from "../constants/DATA_TABLE_ALIGN_CLASSES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IDataTableProps } from "../interfaces/IDataTableProps.ts";
+import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
+import type { IDataTableToolbarProps } from "../interfaces/IDataTableToolbarProps.ts";
 import { cn } from "../services/cn.ts";
 import { Checkbox } from "./Checkbox.tsx";
 import { Skeleton } from "./Skeleton.tsx";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "./Table.tsx";
-
-export type SortDirection = "asc" | "desc";
-
-export interface DataTableSort {
-  columnId: string;
-  direction: SortDirection;
-}
-
-export interface DataTableColumn<Row> {
-  id: string;
-  header: ReactNode;
-  cell: (row: Row) => ReactNode;
-  /** Shows a sort button in the header. Sorting itself is done by the product. */
-  sortable?: boolean;
-  align?: "start" | "center" | "end";
-  /** CSS width, e.g. `"8rem"` or `"30%"`. */
-  width?: string;
-  className?: string;
-}
-
-export interface DataTableProps<Row> {
-  columns: readonly DataTableColumn<Row>[];
-  rows: readonly Row[];
-  getRowId: (row: Row) => string;
-  /** Human-readable name of a row, used in the selection checkbox label. Defaults to the row id. */
-  getRowLabel?: (row: Row) => string;
-  /** Accessible table caption; visually hidden unless `showCaption`. */
-  caption: string;
-  showCaption?: boolean;
-  sort?: DataTableSort | null;
-  onSortChange?: (sort: DataTableSort | null) => void;
-  /** Enables row checkboxes. Controlled via `selectedRowIds`. */
-  selectedRowIds?: ReadonlySet<string>;
-  onSelectedRowIdsChange?: (ids: Set<string>) => void;
-  /**
-   * Opens a row: the whole row is clickable and highlights on hover. Keep a
-   * link or button to the same place in a cell for keyboard users.
-   */
-  onRowClick?: (row: Row) => void;
-  loading?: boolean;
-  loadingRowCount?: number;
-  /** Shown instead of rows when `rows` is empty. */
-  emptyState?: ReactNode;
-  className?: string;
-}
-
-const alignClasses = { start: "text-start", center: "text-center", end: "text-end" } as const;
 
 /** Clicks on a control inside the row, or that end a text selection, do not open the row. */
 function opensRow(event: MouseEvent<HTMLTableRowElement>): boolean {
@@ -60,17 +17,9 @@ function opensRow(event: MouseEvent<HTMLTableRowElement>): boolean {
   return !window.getSelection()?.toString();
 }
 
-function nextSort(current: DataTableSort | null | undefined, columnId: string): DataTableSort | null {
+function nextSort(current: IDataTableSort | null | undefined, columnId: string): IDataTableSort | null {
   if (current?.columnId !== columnId) return { columnId, direction: "asc" };
   return current.direction === "asc" ? { columnId, direction: "desc" } : null;
-}
-
-export interface DataTableToolbarProps {
-  /** Filters and view controls (usually a `DataTableFilter`), on the right. */
-  children?: ReactNode;
-  /** The search field, always on the left. */
-  search?: ReactNode;
-  className?: string;
 }
 
 /**
@@ -78,7 +27,7 @@ export interface DataTableToolbarProps {
  * on the right. It sticks to the top of the page and tells the table header,
  * through `--data-table-toolbar-height` on its parent, to stick below it.
  */
-export function DataTableToolbar({ children, search, className }: DataTableToolbarProps): JSX.Element {
+export function DataTableToolbar({ children, search, className }: IDataTableToolbarProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const toolbar = ref.current;
@@ -111,34 +60,34 @@ export function DataTableToolbar({ children, search, className }: DataTableToolb
  * A presentational data table. It renders whatever `rows` it gets: sorting,
  * filtering and pagination happen in the product (usually on the server).
  */
-export function DataTable<Row>({
+export function DataTable<TRow>({
   columns,
   rows,
   getRowId,
   getRowLabel,
   caption,
-  showCaption = false,
+  isCaptionShown = false,
   sort,
   onSortChange,
   selectedRowIds,
   onSelectedRowIdsChange,
   onRowClick,
-  loading = false,
+  isLoading = false,
   loadingRowCount = 5,
   emptyState,
   className,
-}: DataTableProps<Row>): JSX.Element {
+}: IDataTableProps<TRow>): JSX.Element {
   const t = useUiTranslation();
-  const selectable = selectedRowIds !== undefined;
+  const isSelectable = selectedRowIds !== undefined;
   const rowIds = rows.map(getRowId);
   const selectedCount = rowIds.filter((id) => selectedRowIds?.has(id)).length;
-  const allSelected = rows.length > 0 && selectedCount === rows.length;
-  const columnCount = columns.length + (selectable ? 1 : 0);
+  const isAllSelected = rows.length > 0 && selectedCount === rows.length;
+  const columnCount = columns.length + (isSelectable ? 1 : 0);
 
   const toggleAll = () => {
     const next = new Set(selectedRowIds);
     for (const id of rowIds) {
-      if (allSelected) next.delete(id);
+      if (isAllSelected) next.delete(id);
       else next.add(id);
     }
     onSelectedRowIdsChange?.(next);
@@ -152,15 +101,15 @@ export function DataTable<Row>({
   };
 
   return (
-    <Table className={className} aria-busy={loading || undefined}>
-      <TableCaption className={cn(!showCaption && "sr-only")}>{caption}</TableCaption>
+    <Table className={className} aria-busy={isLoading || undefined}>
+      <TableCaption className={cn(!isCaptionShown && "sr-only")}>{caption}</TableCaption>
       <TableHeader>
         <TableRow>
-          {selectable && (
+          {isSelectable && (
             <TableHead className="w-12 pr-0">
               <Checkbox
                 aria-label={t("dataTable.selectAll")}
-                checked={allSelected ? true : selectedCount > 0 ? "indeterminate" : false}
+                checked={isAllSelected ? true : selectedCount > 0 ? "indeterminate" : false}
                 onCheckedChange={toggleAll}
                 disabled={rows.length === 0}
               />
@@ -174,9 +123,9 @@ export function DataTable<Row>({
                 key={column.id}
                 style={column.width ? { width: column.width } : undefined}
                 aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
-                className={cn(alignClasses[column.align ?? "start"])}
+                className={cn(DATA_TABLE_ALIGN_CLASSES[column.align ?? "start"])}
               >
-                {column.sortable && onSortChange ? (
+                {column.isSortable && onSortChange ? (
                   <button
                     type="button"
                     onClick={() => onSortChange(nextSort(sort, column.id))}
@@ -202,14 +151,14 @@ export function DataTable<Row>({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {loading ? (
+        {isLoading ? (
           Array.from({ length: loadingRowCount }, (_, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- placeholder rows have no identity
             <TableRow key={index}>
               {Array.from({ length: columnCount }, (_cell, cellIndex) => (
                 // oxlint-disable-next-line react/no-array-index-key -- placeholder cells have no identity
                 <TableCell key={cellIndex}>
-                  <Skeleton className={cn("h-4", cellIndex === 0 && selectable ? "w-4" : "w-3/4")} />
+                  <Skeleton className={cn("h-4", cellIndex === 0 && isSelectable ? "w-4" : "w-3/4")} />
                 </TableCell>
               ))}
             </TableRow>
@@ -223,11 +172,11 @@ export function DataTable<Row>({
         ) : (
           rows.map((row) => {
             const id = getRowId(row);
-            const selected = selectedRowIds?.has(id) ?? false;
+            const isSelected = selectedRowIds?.has(id) ?? false;
             return (
               <TableRow
                 key={id}
-                data-state={selected ? "selected" : undefined}
+                data-state={isSelected ? "selected" : undefined}
                 className={cn(onRowClick && "cursor-pointer hover:bg-hover")}
                 onClick={
                   onRowClick
@@ -237,11 +186,11 @@ export function DataTable<Row>({
                     : undefined
                 }
               >
-                {selectable && (
+                {isSelectable && (
                   <TableCell className="w-12 pr-0">
                     <Checkbox
                       aria-label={t("dataTable.selectRow", { row: getRowLabel?.(row) ?? id })}
-                      checked={selected}
+                      checked={isSelected}
                       onCheckedChange={() => toggleRow(id)}
                     />
                   </TableCell>
@@ -249,7 +198,7 @@ export function DataTable<Row>({
                 {columns.map((column) => (
                   <TableCell
                     key={column.id}
-                    className={cn(alignClasses[column.align ?? "start"], column.className)}
+                    className={cn(DATA_TABLE_ALIGN_CLASSES[column.align ?? "start"], column.className)}
                   >
                     {column.cell(row)}
                   </TableCell>

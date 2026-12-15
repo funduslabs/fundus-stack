@@ -8,11 +8,11 @@ const meta: Meta<typeof Kbd> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Key: Story = {};
+export const Key: IStory = {};
 
-export const Shortcuts: Story = {
+export const Shortcuts: IStory = {
   render: () => (
     <div className="flex flex-col gap-2 text-base text-fg-muted">
       <div className="flex items-center justify-between gap-8">

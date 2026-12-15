@@ -19,7 +19,7 @@ import {
   Button,
   Card,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   EmptyState,
   PageSection,
   toast,
@@ -70,7 +70,7 @@ export function ServiceAccountCredentials({
     onSettled: () => setRevoking(null),
   });
   const rows = credentials.data?.pages.flatMap((page) => page.items) ?? [];
-  const columns: DataTableColumn<ServiceAccountCredential>[] = [
+  const columns: IDataTableColumn<ServiceAccountCredential>[] = [
     {
       id: "name",
       header: i18n.t("serviceAccounts.credentials.columns.name"),
@@ -125,7 +125,7 @@ export function ServiceAccountCredentials({
                 {i18n.t("serviceAccounts.credentials.revoke")}
               </Button>
             ),
-          } satisfies DataTableColumn<ServiceAccountCredential>,
+          } satisfies IDataTableColumn<ServiceAccountCredential>,
         ]
       : []),
   ];
@@ -169,7 +169,7 @@ export function ServiceAccountCredentials({
             columns={columns}
             rows={rows}
             getRowId={(credential) => credential.id}
-            loading={credentials.isPending}
+            isLoading={credentials.isPending}
             loadingRowCount={2}
             emptyState={
               <EmptyState

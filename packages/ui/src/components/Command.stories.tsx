@@ -21,7 +21,7 @@ const meta: Meta<typeof Command> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function Items() {
   return (
@@ -57,7 +57,7 @@ function Items() {
   );
 }
 
-export const Inline: Story = {
+export const Inline: IStory = {
   render: () => (
     <Command label="Commands" className="w-[28rem] rounded-xl border border-border shadow-popover">
       <CommandInput placeholder="Type a command or search…" />
@@ -69,12 +69,12 @@ export const Inline: Story = {
 };
 
 function Palette({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [isOpen, setOpen] = useState(defaultOpen);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        setOpen((current) => !current);
+        setOpen((isCurrent) => !isCurrent);
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -87,7 +87,7 @@ function Palette({ defaultOpen = false }: { defaultOpen?: boolean }) {
       </Button>
       <CommandDialog
         title="Command menu"
-        open={open}
+        open={isOpen}
         onOpenChange={setOpen}
         footer={
           <>
@@ -113,6 +113,6 @@ function Palette({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export const CommandPalette: Story = { name: "Command palette (⌘K)", render: () => <Palette /> };
+export const CommandPalette: IStory = { name: "Command palette (⌘K)", render: () => <Palette /> };
 
-export const PaletteOpen: Story = { tags: ["!autodocs"], render: () => <Palette defaultOpen /> };
+export const PaletteOpen: IStory = { tags: ["!autodocs"], render: () => <Palette defaultOpen /> };

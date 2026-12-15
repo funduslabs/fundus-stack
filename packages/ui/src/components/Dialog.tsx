@@ -1,30 +1,16 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
+import { DIALOG_SIZES } from "../constants/DIALOG_SIZES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IDialogContentProps } from "../interfaces/IDialogContentProps.ts";
 import { cn } from "../services/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 
 export const Dialog: typeof DialogPrimitive.Root = DialogPrimitive.Root;
 export const DialogTrigger: typeof DialogPrimitive.Trigger = DialogPrimitive.Trigger;
 export const DialogClose: typeof DialogPrimitive.Close = DialogPrimitive.Close;
-
-export const overlayClasses =
-  "fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
-
-const dialogSizes = {
-  sm: "max-w-sm",
-  md: "max-w-lg",
-  lg: "max-w-2xl",
-  xl: "max-w-4xl",
-} as const;
-
-export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
-  size?: keyof typeof dialogSizes;
-  /** Accessible name of the close button; "Close" in the page's language by default. */
-  closeLabel?: string;
-  hideClose?: boolean;
-}
 
 /**
  * A modal window. Always include a `DialogTitle`; add a `DialogDescription`
@@ -33,28 +19,28 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
 export function DialogContent({
   size = "md",
   closeLabel,
-  hideClose = false,
+  isCloseHidden = false,
   className,
   children,
   ...props
-}: DialogContentProps): JSX.Element {
+}: IDialogContentProps): JSX.Element {
   const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={overlayClasses} />
+      <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col",
           "rounded-xl border border-border bg-surface text-fg shadow-dialog outline-none",
           "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
-          dialogSizes[size],
+          DIALOG_SIZES[size],
           className,
         )}
         {...props}
       >
         {children}
-        {!hideClose && (
+        {!isCloseHidden && (
           <DialogPrimitive.Close asChild>
             <IconButton
               label={closeLabel ?? t("dialog.close")}

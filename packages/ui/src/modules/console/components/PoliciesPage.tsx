@@ -1,15 +1,15 @@
-import { useConsoleText } from "../hooks/useConsoleText.ts";
 import { Plus } from "lucide-react";
 import { useState, type JSX } from "react";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Card, CardContent, CardFooter, CardHeader } from "../../../components/Card.tsx";
+import { Code } from "../../../components/Code.tsx";
 import { CodeBlock } from "../../../components/CodeBlock.tsx";
 import { DescriptionList } from "../../../components/DescriptionList.tsx";
-import { SegmentedControl, SegmentedControlItem } from "../../../components/SegmentedControl.tsx";
-import { Code } from "../../../components/Typography.tsx";
 import { Page, PageHeader } from "../../../components/Page.tsx";
+import { SegmentedControl, SegmentedControlItem } from "../../../components/SegmentedControl.tsx";
 import { cedarPolicy, policies, policyModeLabel, policyModeTone } from "../constants/data.ts";
+import { useConsoleText } from "../hooks/useConsoleText.ts";
 
 const yamlPolicy = `name: No write tools outside business hours
 effect: forbid

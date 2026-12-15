@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Inbox, LayoutDashboard, Server, Settings, Shield } from "lucide-react";
+import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar, AppShellTopBarItem } from "./AppShell.tsx";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "./Breadcrumb.tsx";
 import { Button } from "./Button.tsx";
 import { CommandMenuTrigger } from "./CommandMenuTrigger.tsx";
 import { EmptyState } from "./EmptyState.tsx";
-import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar, AppShellTopBarItem } from "./AppShell.tsx";
 import { Page, PageHeader } from "./Page.tsx";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem } from "./Sidebar.tsx";
 
@@ -15,7 +15,7 @@ const meta: Meta<typeof AppShell> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 const sidebar = (
   <Sidebar>
@@ -27,7 +27,7 @@ const sidebar = (
         <SidebarItem href="#inbox" icon={<Inbox />} count={3}>
           Inbox
         </SidebarItem>
-        <SidebarItem href="#overview" icon={<LayoutDashboard />} active>
+        <SidebarItem href="#overview" icon={<LayoutDashboard />} isActive>
           Overview
         </SidebarItem>
       </SidebarGroup>
@@ -51,7 +51,7 @@ const sidebar = (
   </Sidebar>
 );
 
-export const Default: Story = {
+export const Default: IStory = {
   args: {
     sidebar,
     children: (
@@ -86,7 +86,7 @@ export const Default: Story = {
   },
 };
 
-export const Mobile: Story = {
+export const Mobile: IStory = {
   ...Default,
   globals: { viewport: { value: "mobile1" } },
 };
@@ -100,7 +100,7 @@ const page = (
 );
 
 /** A bar across the whole window: the app's name on the left, as an `AppShellTopBarItem`, the search in the middle. */
-export const WithTopBar: Story = {
+export const WithTopBar: IStory = {
   args: {
     sidebar,
     topBar: (
@@ -114,12 +114,12 @@ export const WithTopBar: Story = {
   },
 };
 
-export const WithTopBarOnMobile: Story = {
+export const WithTopBarOnMobile: IStory = {
   ...WithTopBar,
   globals: { viewport: { value: "mobile1" } },
 };
 
 /** No sidebar, e.g. for a page with nothing to navigate: the content fills the width, and there is no drawer. */
-export const WithoutSidebar: Story = {
+export const WithoutSidebar: IStory = {
   args: { ...WithTopBar.args, sidebar: undefined },
 };

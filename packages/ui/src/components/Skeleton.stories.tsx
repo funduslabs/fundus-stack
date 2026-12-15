@@ -7,9 +7,9 @@ const meta: Meta<typeof Skeleton> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const ListItem: Story = {
+export const ListItem: IStory = {
   render: () => (
     <div className="flex w-80 flex-col gap-4">
       {[0, 1, 2].map((row) => (

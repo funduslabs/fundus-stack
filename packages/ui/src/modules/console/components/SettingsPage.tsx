@@ -1,9 +1,10 @@
-import { useConsoleText } from "../hooks/useConsoleText.ts";
 import { Plus } from "lucide-react";
+import type { JSX } from "react/jsx-runtime";
 import { Button } from "../../../components/Button.tsx";
 import { CopyButton } from "../../../components/CopyButton.tsx";
 import { Field, Fieldset } from "../../../components/Field.tsx";
-import { Input, Textarea } from "../../../components/Input.tsx";
+import { Input } from "../../../components/Input.tsx";
+import { Page, PageHeader, PageSection } from "../../../components/Page.tsx";
 import { RadioGroup, RadioGroupItem } from "../../../components/RadioGroup.tsx";
 import {
   Select,
@@ -23,9 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/Table.tsx";
-import { Page, PageHeader, PageSection } from "../../../components/Page.tsx";
+import { Textarea } from "../../../components/Textarea.tsx";
 import { apiKeys } from "../constants/data.ts";
-import type { JSX } from "react/jsx-runtime";
+import { useConsoleText } from "../hooks/useConsoleText.ts";
 
 export function SettingsPage(): JSX.Element {
   const t = useConsoleText();

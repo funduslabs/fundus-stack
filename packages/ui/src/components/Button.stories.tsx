@@ -17,15 +17,15 @@ const meta: Meta<typeof Button> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Primary: Story = { args: { variant: "primary" } };
-export const Secondary: Story = { args: { variant: "secondary" } };
-export const Ghost: Story = { args: { variant: "ghost" } };
-export const Danger: Story = { args: { variant: "danger", children: "Revoke access" } };
-export const DangerGhost: Story = { args: { variant: "danger-ghost", children: "Revoke" } };
+export const Primary: IStory = { args: { variant: "primary" } };
+export const Secondary: IStory = { args: { variant: "secondary" } };
+export const Ghost: IStory = { args: { variant: "ghost" } };
+export const Danger: IStory = { args: { variant: "danger", children: "Revoke access" } };
+export const DangerGhost: IStory = { args: { variant: "danger-ghost", children: "Revoke" } };
 
-export const Variants: Story = {
+export const Variants: IStory = {
   render: () => (
     <div className="flex items-center gap-2">
       <Button variant="primary">Primary</Button>
@@ -37,7 +37,7 @@ export const Variants: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Sizes: IStory = {
   render: () => (
     <div className="flex items-center gap-2">
       <Button size="sm">Small</Button>
@@ -47,7 +47,7 @@ export const Sizes: Story = {
   ),
 };
 
-export const WithIcons: Story = {
+export const WithIcons: IStory = {
   render: () => (
     <div className="flex items-center gap-2">
       <Button variant="primary">
@@ -66,10 +66,10 @@ export const WithIcons: Story = {
   ),
 };
 
-export const Loading: Story = { args: { variant: "primary", loading: true, children: "Saving" } };
-export const Disabled: Story = { args: { disabled: true } };
+export const Loading: IStory = { args: { variant: "primary", isLoading: true, children: "Saving" } };
+export const Disabled: IStory = { args: { disabled: true } };
 
-export const AsLink: Story = {
+export const AsLink: IStory = {
   render: () => (
     <Button asChild variant="secondary">
       <a href="#docs">Read the docs</a>

@@ -1,34 +1,10 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import { Children, type ComponentProps, type JSX } from "react";
+import { Children, type JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IAvatarGroupProps } from "../interfaces/IAvatarGroupProps.ts";
+import type { IAvatarProps } from "../interfaces/IAvatarProps.ts";
+import { avatarVariants } from "../services/avatarVariants.ts";
 import { cn } from "../services/cn.ts";
-import type { ClassProp } from "class-variance-authority/types";
-
-const avatarVariants: (
-  props?: {
-    size?: "lg" | "xs" | "sm" | "md" | "xl" | null | undefined;
-    shape?: "circle" | "square" | null | undefined;
-  } & ClassProp,
-) => string = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium text-white bg-[#1b7250]",
-  {
-    variants: {
-      size: {
-        xs: "size-4 text-[0.5rem]",
-        sm: "size-5 text-[0.5625rem]",
-        md: "size-6 text-[0.625rem]",
-        lg: "size-8 text-sm",
-        xl: "size-10 text-md",
-      },
-      shape: {
-        circle: "rounded-full",
-        square: "rounded-md",
-      },
-    },
-    defaultVariants: { size: "md", shape: "circle" },
-  },
-);
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -37,15 +13,8 @@ function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-export interface AvatarProps
-  extends Omit<ComponentProps<typeof AvatarPrimitive.Root>, "children">, VariantProps<typeof avatarVariants> {
-  /** Person or entity shown; used for the image alt text and the initials fallback. */
-  name: string;
-  src?: string | undefined;
-}
-
 /** A picture of a user, team or service, falling back to initials on green. */
-export function Avatar({ name, src, size, shape, className, ...props }: AvatarProps): JSX.Element {
+export function Avatar({ name, src, size, shape, className, ...props }: IAvatarProps): JSX.Element {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -66,12 +35,6 @@ export function Avatar({ name, src, size, shape, className, ...props }: AvatarPr
   );
 }
 
-export interface AvatarGroupProps extends ComponentProps<"div"> {
-  /** Show at most this many avatars, then a "+N" counter. */
-  max?: number;
-  size?: AvatarProps["size"];
-}
-
 /** Overlapping avatars, e.g. the members of a team. */
 export function AvatarGroup({
   max,
@@ -79,7 +42,7 @@ export function AvatarGroup({
   className,
   children,
   ...props
-}: AvatarGroupProps): JSX.Element {
+}: IAvatarGroupProps): JSX.Element {
   const t = useUiTranslation();
   const items = Children.toArray(children);
   const visible = max === undefined ? items : items.slice(0, max);

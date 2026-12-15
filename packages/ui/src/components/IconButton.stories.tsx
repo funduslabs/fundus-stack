@@ -14,11 +14,11 @@ const meta: Meta<typeof IconButton> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Variants: Story = {
+export const Variants: IStory = {
   render: () => (
     <div className="flex items-center gap-2">
       <IconButton label="New" icon={<Plus />} variant="primary" />
@@ -29,7 +29,7 @@ export const Variants: Story = {
   ),
 };
 
-export const WithTooltip: Story = {
+export const WithTooltip: IStory = {
   render: () => (
     <Tooltip content="Filter" shortcut={["F"]}>
       <IconButton label="Filter" icon={<Filter />} variant="secondary" />
@@ -37,4 +37,4 @@ export const WithTooltip: Story = {
   ),
 };
 
-export const Loading: Story = { args: { loading: true, variant: "secondary" } };
+export const Loading: IStory = { args: { isLoading: true, variant: "secondary" } };

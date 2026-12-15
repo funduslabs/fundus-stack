@@ -10,11 +10,11 @@ const meta: Meta<typeof Switch> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const States: Story = {
+export const States: IStory = {
   render: () => (
     <div className="flex items-center gap-4">
       <Switch aria-label="Off" />
@@ -26,7 +26,7 @@ export const States: Story = {
   ),
 };
 
-export const Settings: Story = {
+export const Settings: IStory = {
   render: () => (
     <div className="flex w-96 flex-col divide-y divide-border-subtle rounded-xl border border-border bg-surface shadow-card">
       {[

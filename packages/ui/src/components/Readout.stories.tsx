@@ -10,11 +10,11 @@ const meta: Meta<typeof Readout> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Sizes: Story = {
+export const Sizes: IStory = {
   render: () => (
     <div className="flex items-end gap-4">
       <Readout size="sm" label="Small" value="42" />
@@ -24,14 +24,14 @@ export const Sizes: Story = {
   ),
 };
 
-export const LivePanel: Story = {
+export const LivePanel: IStory = {
   render: () => (
     <div className="grid w-[34rem] grid-cols-3 gap-4 rounded-xl border border-border bg-surface p-5 shadow-card">
       <Readout
         label="Requests / s"
         value="312"
         indicator={
-          <StatusIndicator tone="success" live size="sm">
+          <StatusIndicator tone="success" isLive size="sm">
             <span className="sr-only">Live</span>
           </StatusIndicator>
         }

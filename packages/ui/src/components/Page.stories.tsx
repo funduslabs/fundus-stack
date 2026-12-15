@@ -10,10 +10,10 @@ import {
 import { Button } from "./Button.tsx";
 import { Field } from "./Field.tsx";
 import { Input } from "./Input.tsx";
+import { Page, PageHeader, PageSection } from "./Page.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select.tsx";
 import { Switch } from "./Switch.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs.tsx";
-import { Page, PageHeader, PageSection } from "./Page.tsx";
 
 const meta: Meta<typeof Page> = {
   title: "Layouts/Page",
@@ -22,9 +22,9 @@ const meta: Meta<typeof Page> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Settings: Story = {
+export const Settings: IStory = {
   render: () => (
     <div className="min-h-dvh bg-surface">
       <Page>
@@ -109,7 +109,7 @@ export const Settings: Story = {
 };
 
 /** A page below another one: a back link to the parent above the title. */
-export const Detail: Story = {
+export const Detail: IStory = {
   render: () => (
     <div className="min-h-dvh bg-surface">
       <Page>

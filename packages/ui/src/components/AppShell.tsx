@@ -1,43 +1,15 @@
 import { PanelLeft, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { type ComponentProps, createContext, type JSX, type ReactNode, useContext, useState } from "react";
-import { overlayClasses } from "./Dialog.tsx";
-import { IconButton } from "./IconButton.tsx";
+import { type ComponentProps, type JSX, useContext, useState } from "react";
+import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
+import type { IAppShellProps } from "../interfaces/IAppShellProps.ts";
+import type { IAppShellTopBarItemProps } from "../interfaces/IAppShellTopBarItemProps.ts";
+import type { IAppShellTopBarProps } from "../interfaces/IAppShellTopBarProps.ts";
+import { AppShellContext } from "../providers/AppShellContext.ts";
+import { AppShellDrawerContext } from "../providers/AppShellDrawerContext.ts";
 import { cn } from "../services/cn.ts";
-
-interface AppShellContextValue {
-  setMobileNavOpen: (open: boolean) => void;
-  /** Whether a top bar holds the drawer's button, so the content header does not. */
-  hasTopBar: boolean;
-  /** Whether there is a sidebar, and so a drawer to open at all. */
-  hasSidebar: boolean;
-}
-
-const AppShellContext = createContext<AppShellContextValue | null>(null);
-
-const AppShellDrawerContext = createContext(false);
-
-/** Whether the sidebar renders in the mobile drawer, which has a title and a close button of its own. */
-export function useInAppShellDrawer(): boolean {
-  return useContext(AppShellDrawerContext);
-}
-
-export interface AppShellProps extends ComponentProps<"div"> {
-  /**
-   * Usually a `Sidebar`. Static on wide screens, a drawer on small ones.
-   * Without one, e.g. on a page with nothing to navigate, the content fills
-   * the whole width and there is no drawer to open.
-   */
-  sidebar?: ReactNode;
-  /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
-  topBar?: ReactNode;
-  /** Title at the top of the mobile drawer, e.g. the current area; "Navigation" in the page's language by default. */
-  navigationTitle?: ReactNode;
-  /** Controls the mobile drawer; uncontrolled when omitted. */
-  mobileNavOpen?: boolean;
-  onMobileNavOpenChange?: (open: boolean) => void;
-}
+import { IconButton } from "./IconButton.tsx";
 
 /**
  * The frame of a product: navigation on the canvas, content on a panel
@@ -48,19 +20,19 @@ export function AppShell({
   sidebar,
   topBar,
   navigationTitle,
-  mobileNavOpen,
+  isMobileNavOpen,
   onMobileNavOpenChange,
   className,
   children,
   ...props
-}: AppShellProps): JSX.Element {
+}: IAppShellProps): JSX.Element {
   const t = useUiTranslation();
   const hasSidebar = sidebar !== undefined && sidebar !== null && sidebar !== false;
-  const [internalOpen, setInternalOpen] = useState(false);
-  const open = mobileNavOpen ?? internalOpen;
-  const setOpen = (next: boolean) => {
-    setInternalOpen(next);
-    onMobileNavOpenChange?.(next);
+  const [isInternalOpen, setInternalOpen] = useState(false);
+  const isOpen = isMobileNavOpen ?? isInternalOpen;
+  const setOpen = (isNext: boolean) => {
+    setInternalOpen(isNext);
+    onMobileNavOpenChange?.(isNext);
   };
 
   return (
@@ -77,9 +49,9 @@ export function AppShell({
           {hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}
 
           {hasSidebar && (
-            <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+            <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
               <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className={cn(overlayClasses, "md:hidden")} />
+                <DialogPrimitive.Overlay className={cn(DIALOG_OVERLAY_CLASSES, "md:hidden")} />
                 <DialogPrimitive.Content
                   aria-describedby={undefined}
                   onClick={(event) => {
@@ -146,15 +118,6 @@ export function AppShellHeader({ className, children, ...props }: ComponentProps
   );
 }
 
-export interface AppShellTopBarProps extends Omit<ComponentProps<"header">, "children"> {
-  /** On the left, after the drawer's button on small screens: e.g. the product or a breadcrumb. */
-  start?: ReactNode;
-  /** In the middle of the window, e.g. a `CommandMenuTrigger`. */
-  center?: ReactNode;
-  /** On the right, e.g. the user menu. */
-  end?: ReactNode;
-}
-
 /**
  * The bar across the whole window, the `topBar` of an `AppShell`: what
  * belongs to the app rather than to a page, with `center` centred in the
@@ -166,7 +129,7 @@ export function AppShellTopBar({
   end,
   className,
   ...props
-}: AppShellTopBarProps): JSX.Element {
+}: IAppShellTopBarProps): JSX.Element {
   const shell = useContext(AppShellContext);
   const t = useUiTranslation();
   return (
@@ -205,11 +168,6 @@ export function AppShellBody({ className, ...props }: ComponentProps<"div">): JS
   );
 }
 
-export interface AppShellTopBarItemProps extends ComponentProps<"button"> {
-  /** `label` for text, e.g. a product switcher; `round` for an avatar. */
-  shape?: "label" | "round";
-}
-
 /**
  * A button of the top bar, usually the trigger of a menu
  * (`<DropdownMenuTrigger asChild>`). Pressed, only its inside shrinks and
@@ -221,7 +179,7 @@ export function AppShellTopBarItem({
   className,
   children,
   ...props
-}: AppShellTopBarItemProps): JSX.Element {
+}: IAppShellTopBarItemProps): JSX.Element {
   return (
     <button
       type="button"

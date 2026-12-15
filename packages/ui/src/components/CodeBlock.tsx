@@ -1,22 +1,16 @@
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
+import type { ICodeBlockProps } from "../interfaces/ICodeBlockProps.ts";
 import { cn } from "../services/cn.ts";
 import { CopyButton } from "./CopyButton.tsx";
-
-export interface CodeBlockProps extends Omit<ComponentProps<"pre">, "children"> {
-  code: string;
-  /** Shows a copy button in the corner. */
-  copyable?: boolean;
-  copyLabel?: string;
-}
 
 /** Preformatted code or configuration, without syntax highlighting. */
 export function CodeBlock({
   code,
-  copyable = true,
+  isCopyable = true,
   copyLabel,
   className,
   ...props
-}: CodeBlockProps): JSX.Element {
+}: ICodeBlockProps): JSX.Element {
   return (
     <div data-slot="code-block" className="group/code relative">
       <pre
@@ -28,7 +22,7 @@ export function CodeBlock({
       >
         <code>{code}</code>
       </pre>
-      {copyable && (
+      {isCopyable && (
         <CopyButton
           value={code}
           {...(copyLabel ? { label: copyLabel } : {})}

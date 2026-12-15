@@ -9,9 +9,9 @@ const meta: Meta<typeof SegmentedControl> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: (args) => (
     <SegmentedControl {...args}>
       <SegmentedControlItem value="24h">24h</SegmentedControlItem>
@@ -22,7 +22,7 @@ export const Default: Story = {
   ),
 };
 
-export const WithIcons: Story = {
+export const WithIcons: IStory = {
   render: () => (
     <SegmentedControl aria-label="View" defaultValue="list" size="sm">
       <SegmentedControlItem value="list">

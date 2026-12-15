@@ -11,8 +11,8 @@ import {
   Plus,
   Search,
   Server,
-  Shield,
   Settings,
+  Shield,
   Users,
 } from "lucide-react";
 import { useState } from "react";
@@ -38,9 +38,9 @@ const meta: Meta<typeof Sidebar> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: () => (
     <Sidebar>
       <SidebarHeader>
@@ -59,13 +59,13 @@ export const Default: Story = {
           <SidebarItem href="#inbox" icon={<Inbox />} count={3}>
             Inbox
           </SidebarItem>
-          <SidebarItem href="#overview" icon={<LayoutDashboard />} active>
+          <SidebarItem href="#overview" icon={<LayoutDashboard />} isActive>
             Overview
           </SidebarItem>
         </SidebarGroup>
         <SidebarGroup
           label="Gateway"
-          collapsible
+          isCollapsible
           actions={<IconButton label="Connect server" icon={<Plus />} size="sm" className="size-7" />}
         >
           <SidebarItem href="#servers" icon={<Server />} count={12}>
@@ -81,7 +81,7 @@ export const Default: Story = {
             Audit log
           </SidebarItem>
         </SidebarGroup>
-        <SidebarGroup label="Access" collapsible>
+        <SidebarGroup label="Access" isCollapsible>
           <SidebarItem href="#members" icon={<Users />}>
             Members
           </SidebarItem>
@@ -100,12 +100,12 @@ export const Default: Story = {
 };
 
 function StackedSidebar() {
-  const [inSettings, setInSettings] = useState(false);
+  const [isInSettings, setInSettings] = useState(false);
   return (
     <Sidebar>
       <SidebarContent>
-        <SidebarStack level={inSettings ? 1 : 0}>
-          {inSettings ? (
+        <SidebarStack level={isInSettings ? 1 : 0}>
+          {isInSettings ? (
             <>
               <SidebarGroup>
                 <SidebarItem icon={<ArrowLeft />} onClick={() => setInSettings(false)}>
@@ -113,7 +113,7 @@ function StackedSidebar() {
                 </SidebarItem>
               </SidebarGroup>
               <SidebarGroup label="Settings">
-                <SidebarItem href="#members" icon={<Users />} active>
+                <SidebarItem href="#members" icon={<Users />} isActive>
                   Members
                 </SidebarItem>
                 <SidebarItem href="#keys" icon={<KeyRound />}>
@@ -123,7 +123,7 @@ function StackedSidebar() {
             </>
           ) : (
             <SidebarGroup>
-              <SidebarItem href="#overview" icon={<LayoutDashboard />} active>
+              <SidebarItem href="#overview" icon={<LayoutDashboard />} isActive>
                 Overview
               </SidebarItem>
               <SidebarItem href="#servers" icon={<Server />}>
@@ -141,6 +141,6 @@ function StackedSidebar() {
 }
 
 /** `SidebarStack`: "Settings" pushes a level onto the stack, "Back" pops it. */
-export const Stack: Story = {
+export const Stack: IStory = {
   render: () => <StackedSidebar />,
 };

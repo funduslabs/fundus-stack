@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Archive, Copy, Ellipsis, Pencil, Power, Share2, Trash2, UserPlus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "./Button.tsx";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -16,7 +17,6 @@ import {
   DropdownMenuTrigger,
 } from "./DropdownMenu.tsx";
 import { IconButton } from "./IconButton.tsx";
-import { Button } from "./Button.tsx";
 
 const meta: Meta<typeof DropdownMenu> = {
   title: "Overlays/DropdownMenu",
@@ -24,7 +24,7 @@ const meta: Meta<typeof DropdownMenu> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function ServerActions({ defaultOpen = false }: { defaultOpen?: boolean }) {
   return (
@@ -68,14 +68,30 @@ function ServerActions({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export const Default: Story = { render: () => <ServerActions /> };
+export const Default: IStory = { render: () => <ServerActions /> };
 
-export const Open: Story = { tags: ["!autodocs"], render: () => <ServerActions defaultOpen /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <ServerActions defaultOpen /> };
 
-export const CheckboxesAndRadios: Story = {
+export const CheckboxesAndRadios: IStory = {
   render: function ViewOptions() {
-    const [columns, setColumns] = useState({ owner: true, lastSeen: true, region: false });
+    const [columns, setColumns] = useState({
+      isOwnerShown: true,
+      isLastSeenShown: true,
+      isRegionShown: false,
+    });
     const [grouping, setGrouping] = useState("status");
+    function handleOwnerChange(isChecked: boolean): void {
+      setColumns({ ...columns, isOwnerShown: isChecked });
+    }
+    function handleLastSeenChange(isChecked: boolean): void {
+      setColumns({ ...columns, isLastSeenShown: isChecked });
+    }
+    function handleRegionChange(isChecked: boolean): void {
+      setColumns({ ...columns, isRegionShown: isChecked });
+    }
+    function handleGroupingChange(value: string): void {
+      setGrouping(value);
+    }
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -83,27 +99,18 @@ export const CheckboxesAndRadios: Story = {
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-52">
           <DropdownMenuLabel>Columns</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem
-            checked={columns.owner}
-            onCheckedChange={(owner) => setColumns({ ...columns, owner })}
-          >
+          <DropdownMenuCheckboxItem checked={columns.isOwnerShown} onCheckedChange={handleOwnerChange}>
             Owner
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem
-            checked={columns.lastSeen}
-            onCheckedChange={(lastSeen) => setColumns({ ...columns, lastSeen })}
-          >
+          <DropdownMenuCheckboxItem checked={columns.isLastSeenShown} onCheckedChange={handleLastSeenChange}>
             Last seen
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem
-            checked={columns.region}
-            onCheckedChange={(region) => setColumns({ ...columns, region })}
-          >
+          <DropdownMenuCheckboxItem checked={columns.isRegionShown} onCheckedChange={handleRegionChange}>
             Region
           </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Group by</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={grouping} onValueChange={setGrouping}>
+          <DropdownMenuRadioGroup value={grouping} onValueChange={handleGroupingChange}>
             <DropdownMenuRadioItem value="status">Status</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="owner">Owner</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="none">No grouping</DropdownMenuRadioItem>

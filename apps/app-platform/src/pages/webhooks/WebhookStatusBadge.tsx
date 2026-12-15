@@ -7,18 +7,18 @@ export function WebhookStatusBadge({ subscription }: { subscription: WebhookSubs
   const { i18n } = useHost();
   if (subscription.status === "active") {
     return (
-      <Badge tone="success" dot>
+      <Badge tone="success" hasDot>
         {i18n.t("webhooks.status.active")}
       </Badge>
     );
   }
   return subscription.disabledReason === "consecutive_failures" ? (
     // Shakes: the platform switched it off, and only an admin can switch it on again.
-    <Badge tone="danger" dot animated>
+    <Badge tone="danger" hasDot isAnimated>
       {i18n.t("webhooks.status.disabledAfterFailures")}
     </Badge>
   ) : (
-    <Badge tone="neutral" dot>
+    <Badge tone="neutral" hasDot>
       {i18n.t("webhooks.status.disabled")}
     </Badge>
   );

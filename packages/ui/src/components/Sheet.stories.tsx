@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
+import { Code } from "./Code.tsx";
 import { DescriptionList } from "./DescriptionList.tsx";
 import {
   Sheet,
@@ -13,7 +14,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "./Sheet.tsx";
-import { Code } from "./Typography.tsx";
 
 const meta: Meta<typeof Sheet> = {
   title: "Overlays/Sheet",
@@ -21,7 +21,7 @@ const meta: Meta<typeof Sheet> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 function RequestSheet({
   defaultOpen = false,
@@ -63,7 +63,7 @@ function RequestSheet({
   );
 }
 
-export const Right: Story = { render: () => <RequestSheet /> };
-export const Left: Story = { render: () => <RequestSheet side="left" /> };
-export const Bottom: Story = { render: () => <RequestSheet side="bottom" /> };
-export const Open: Story = { tags: ["!autodocs"], render: () => <RequestSheet defaultOpen /> };
+export const Right: IStory = { render: () => <RequestSheet /> };
+export const Left: IStory = { render: () => <RequestSheet side="left" /> };
+export const Bottom: IStory = { render: () => <RequestSheet side="bottom" /> };
+export const Open: IStory = { tags: ["!autodocs"], render: () => <RequestSheet defaultOpen /> };

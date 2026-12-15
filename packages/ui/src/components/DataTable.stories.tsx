@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search, Server } from "lucide-react";
 import { useMemo, useState } from "react";
+import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
+import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
 import { Avatar } from "./Avatar.tsx";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
-import { DataTable, type DataTableColumn, type DataTableSort, DataTableToolbar } from "./DataTable.tsx";
+import { DataTable, DataTableToolbar } from "./DataTable.tsx";
 import { DataTableFilter } from "./DataTableFilter.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { Input } from "./Input.tsx";
 
-interface McpServer {
+interface IMcpServer {
   id: string;
   name: string;
   status: "healthy" | "degraded" | "offline";
@@ -18,7 +20,7 @@ interface McpServer {
   lastSeenMinutes: number;
 }
 
-const servers: McpServer[] = [
+const SERVERS = [
   {
     id: "srv_1",
     name: "github-production",
@@ -38,28 +40,28 @@ const servers: McpServer[] = [
     owner: "Barbara Liskov",
     lastSeenMinutes: 1,
   },
-];
+] as const satisfies Readonly<IMcpServer[]>;
 
-const statusTone = { healthy: "success", degraded: "warning", offline: "danger" } as const;
+const STATUS_TONE = { healthy: "success", degraded: "warning", offline: "danger" } as const;
 
-const columns: DataTableColumn<McpServer>[] = [
+const columns: IDataTableColumn<IMcpServer>[] = [
   {
     id: "name",
     header: "Name",
-    sortable: true,
+    isSortable: true,
     cell: (server) => <span className="font-medium">{server.name}</span>,
   },
   {
     id: "status",
     header: "Status",
-    sortable: true,
+    isSortable: true,
     cell: (server) => (
-      <Badge tone={statusTone[server.status]} dot>
+      <Badge tone={STATUS_TONE[server.status]} hasDot>
         {server.status[0]?.toUpperCase() + server.status.slice(1)}
       </Badge>
     ),
   },
-  { id: "tools", header: "Tools", sortable: true, align: "end", cell: (server) => server.tools },
+  { id: "tools", header: "Tools", isSortable: true, align: "end", cell: (server) => server.tools },
   {
     id: "owner",
     header: "Owner",
@@ -72,7 +74,7 @@ const columns: DataTableColumn<McpServer>[] = [
   {
     id: "lastSeen",
     header: "Last seen",
-    sortable: true,
+    isSortable: true,
     align: "end",
     cell: (server) => (
       <span className="text-fg-muted tabular-nums">
@@ -84,7 +86,7 @@ const columns: DataTableColumn<McpServer>[] = [
   },
 ];
 
-const sortValue: Record<string, (server: McpServer) => string | number> = {
+const sortValue: Record<string, (server: IMcpServer) => string | number> = {
   name: (server) => server.name,
   status: (server) => server.status,
   tools: (server) => server.tools,
@@ -102,17 +104,17 @@ const meta: Meta = {
 };
 
 export default meta;
-type Story = StoryObj;
+type IStory = StoryObj;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: function DefaultStory() {
-    const [sort, setSort] = useState<DataTableSort | null>({ columnId: "name", direction: "asc" });
+    const [sort, setSort] = useState<IDataTableSort | null>({ columnId: "name", direction: "asc" });
     const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["srv_2"]));
     // In a product, sorting usually happens on the server.
     const rows = useMemo(() => {
-      if (!sort) return servers;
+      if (!sort) return SERVERS;
       const value = sortValue[sort.columnId] ?? (() => 0);
-      return servers.toSorted((a, b) => {
+      return SERVERS.toSorted((a, b) => {
         const order = value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0;
         return sort.direction === "asc" ? order : -order;
       });
@@ -134,10 +136,10 @@ export const Default: Story = {
 };
 
 /** The table's own texts (sorting, selection) follow the language of the page. */
-export const InGerman: Story = { ...Default, globals: { language: "de" } };
+export const InGerman: IStory = { ...Default, globals: { language: "de" } };
 
 /** The search field sits on the left, the filters on the right. */
-export const WithToolbar: Story = {
+export const WithToolbar: IStory = {
   render: function Render() {
     const [status, setStatus] = useState<string[]>(["healthy"]);
     const [transport, setTransport] = useState<string[]>([]);
@@ -180,19 +182,19 @@ export const WithToolbar: Story = {
             ]}
           />
         </DataTableToolbar>
-        <DataTable caption="MCP servers" columns={columns} rows={servers} getRowId={(server) => server.id} />
+        <DataTable caption="MCP servers" columns={columns} rows={SERVERS} getRowId={(server) => server.id} />
       </div>
     );
   },
 };
 
-export const Loading: Story = {
+export const Loading: IStory = {
   render: () => (
-    <DataTable caption="MCP servers" columns={columns} rows={[]} getRowId={(server) => server.id} loading />
+    <DataTable caption="MCP servers" columns={columns} rows={[]} getRowId={(server) => server.id} isLoading />
   ),
 };
 
-export const Empty: Story = {
+export const Empty: IStory = {
   render: () => (
     <DataTable
       caption="MCP servers"

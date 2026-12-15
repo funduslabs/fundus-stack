@@ -1,25 +1,19 @@
-import { type ComponentProps, type JSX, useMemo } from "react";
+import { type JSX, useMemo } from "react";
 import { encode } from "uqr";
+import type { IQrCodeProps } from "../interfaces/IQrCodeProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface QrCodeProps extends Omit<ComponentProps<"svg">, "children" | "viewBox" | "role"> {
-  /** The text to encode, e.g. an `otpauth://` URI. */
-  value: string;
-  /** Describes the code for screen readers, e.g. "QR code for your authenticator app". */
-  label: string;
-}
 
 /**
  * A QR code as an inline SVG. Always dark on white with a quiet zone, so it
  * scans in dark mode too. Rendered from `value` only; nothing is stored.
  */
-export function QrCode({ value, label, className, ...props }: QrCodeProps): JSX.Element {
+export function QrCode({ value, label, className, ...props }: IQrCodeProps): JSX.Element {
   const { size, path } = useMemo(() => {
     const qr = encode(value, { ecc: "M", border: 4 });
     let d = "";
     qr.data.forEach((row, y) =>
-      row.forEach((dark, x) => {
-        if (dark) d += `M${x} ${y}h1v1h-1z`;
+      row.forEach((isDark, x) => {
+        if (isDark) d += `M${x} ${y}h1v1h-1z`;
       }),
     );
     return { size: qr.size, path: d };

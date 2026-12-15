@@ -119,7 +119,7 @@ export function OverviewPage({ navigate }: { navigate: Navigate }): JSX.Element 
           description={t("console.overviewPage.euCentral13Nodes")}
           titleAs="h2"
           actions={
-            <StatusIndicator tone="success" live>
+            <StatusIndicator tone="success" isLive>
               {t("console.overviewPage.online")}
             </StatusIndicator>
           }

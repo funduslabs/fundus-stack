@@ -11,22 +11,22 @@ const meta: Meta<typeof FlipText> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-const products = ["Notes", "MCP Gateway", "Connector", "All products"];
+const PRODUCTS = ["Notes", "MCP Gateway", "Connector", "All products"] as const;
 
 function Switcher() {
   const [index, setIndex] = useState(0);
   return (
     <div className="flex items-center gap-4">
-      <Button onClick={() => setIndex((index + products.length - 1) % products.length)}>
+      <Button onClick={() => setIndex((index + PRODUCTS.length - 1) % PRODUCTS.length)}>
         Previous product
       </Button>
-      <Button onClick={() => setIndex((index + 1) % products.length)}>Next product</Button>
-      <FlipText value={products[index] ?? ""} order={index} className="gap-0.5 text-md font-medium">
-        {products[index]}
+      <Button onClick={() => setIndex((index + 1) % PRODUCTS.length)}>Next product</Button>
+      <FlipText value={PRODUCTS[index] ?? ""} order={index} className="gap-0.5 text-md font-medium">
+        {PRODUCTS[index]}
         <ChevronDown className="size-4 text-fg-subtle" aria-hidden="true" />
       </FlipText>
     </div>
@@ -34,6 +34,6 @@ function Switcher() {
 }
 
 /** The label, with its chevron, turns up to the next product and down to the previous one. */
-export const Turning: Story = {
+export const Turning: IStory = {
   render: () => <Switcher />,
 };

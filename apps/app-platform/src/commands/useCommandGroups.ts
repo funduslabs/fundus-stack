@@ -1,4 +1,4 @@
-import type { CommandMenuGroup, CommandMenuItem } from "@fundusstack/ui";
+import type { ICommandMenuGroup, ICommandMenuItem } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { HostNavigationEntry, LoadedProduct } from "../bootstrap/interfaces.ts";
 import { type HostContextValue, useHost } from "../host/HostContext.tsx";
@@ -12,7 +12,7 @@ type Go = (path: string, search?: Readonly<Record<string, string>>) => () => voi
 
 /** The groups of the command menu and whether the platform is still being searched. */
 export interface CommandGroups {
-  readonly groups: readonly CommandMenuGroup[];
+  readonly groups: readonly ICommandMenuGroup[];
   readonly isSearching: boolean;
 }
 
@@ -46,7 +46,7 @@ export function useCommandGroups(search: string): CommandGroups {
 }
 
 /** The platform's actions the user may take, then each product's commands. */
-function actionItems({ i18n, session, loaded }: HostContextValue, go: Go): CommandMenuItem[] {
+function actionItems({ i18n, session, loaded }: HostContextValue, go: Go): ICommandMenuItem[] {
   const platform = hostActions
     .filter((action) => session.permissions.includes(action.permission))
     .map((action) => ({
@@ -70,7 +70,7 @@ function actionItems({ i18n, session, loaded }: HostContextValue, go: Go): Comma
 }
 
 /** The pages of the sidebar: the platform's main pages, the products', then the organization's. */
-function pageItems({ i18n, session, loaded }: HostContextValue, go: Go): CommandMenuItem[] {
+function pageItems({ i18n, session, loaded }: HostContextValue, go: Go): ICommandMenuItem[] {
   const organization = i18n.t("shell.organization");
   const hostItems = (group: "main" | "organization") =>
     hostNavigationOf(group, session.permissions).map((entry) => ({
@@ -88,8 +88,8 @@ function pageItems({ i18n, session, loaded }: HostContextValue, go: Go): Command
 }
 
 /** A product's navigation entries and their children, named with the product. */
-function productPages({ product }: LoadedProduct, i18n: HostI18n, go: Go): CommandMenuItem[] {
-  const itemsOf = (entry: HostNavigationEntry): CommandMenuItem[] => [
+function productPages({ product }: LoadedProduct, i18n: HostI18n, go: Go): ICommandMenuItem[] {
+  const itemsOf = (entry: HostNavigationEntry): ICommandMenuItem[] => [
     {
       id: `page:${product.slug}:${entry.path}`,
       label: i18n.pick(entry.label),
@@ -103,7 +103,7 @@ function productPages({ product }: LoadedProduct, i18n: HostI18n, go: Go): Comma
 }
 
 /** What the user menu offers: the user's applications and signing out. */
-function accountItems({ i18n, signOut }: HostContextValue, go: Go): CommandMenuItem[] {
+function accountItems({ i18n, signOut }: HostContextValue, go: Go): ICommandMenuItem[] {
   return [
     {
       id: "account:applications",
@@ -116,7 +116,7 @@ function accountItems({ i18n, signOut }: HostContextValue, go: Go): CommandMenuI
 }
 
 /** The objects of one kind the platform found, shown as found. */
-function resultGroup({ search, hits }: EntityResults, i18n: HostI18n, go: Go): CommandMenuGroup {
+function resultGroup({ search, hits }: EntityResults, i18n: HostI18n, go: Go): ICommandMenuGroup {
   return {
     id: search.id,
     heading: search.heading(i18n),

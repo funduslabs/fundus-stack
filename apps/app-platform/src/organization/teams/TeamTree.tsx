@@ -31,7 +31,7 @@ export function TeamList({ teams, label, expandable, hasMore, loadingMore, onLoa
         ))}
       </ul>
       {hasMore && (
-        <Button variant="ghost" className="mt-2" loading={loadingMore} onClick={onLoadMore}>
+        <Button variant="ghost" className="mt-2" isLoading={loadingMore} onClick={onLoadMore}>
           {i18n.t("orgAccess.loadMore")}
         </Button>
       )}

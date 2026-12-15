@@ -12,11 +12,11 @@ const meta: Meta<typeof Tooltip> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const WithShortcut: Story = {
+export const WithShortcut: IStory = {
   render: () => (
     <div className="flex items-center gap-1">
       <Tooltip content="Create" shortcut={["C"]}>
@@ -32,7 +32,7 @@ export const WithShortcut: Story = {
   ),
 };
 
-export const Open: Story = {
+export const Open: IStory = {
   tags: ["!autodocs"],
   args: { defaultOpen: true, content: "Copy link", shortcut: ["⌘", "L"], side: "bottom" },
 };

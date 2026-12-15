@@ -206,7 +206,7 @@ export function UserPage() {
               key: "status",
               term: i18n.t("users.status"),
               details: (
-                <Badge tone={userStatusTone(attributes.status)} dot>
+                <Badge tone={userStatusTone(attributes.status)} hasDot>
                   {i18n.t(`users.statuses.${attributes.status ?? "active"}`)}
                 </Badge>
               ),

@@ -1,18 +1,9 @@
 import { Slot } from "radix-ui";
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import type { IIconButtonProps } from "../interfaces/IIconButtonProps.ts";
+import { buttonVariants } from "../services/buttonVariants.ts";
 import { cn } from "../services/cn.ts";
-import { type ButtonProps, buttonVariants } from "./Button.tsx";
 import { Spinner } from "./Spinner.tsx";
-
-export interface IconButtonProps extends Omit<ComponentProps<"button">, "children" | "aria-label"> {
-  /** Accessible name. Required, because the button shows only an icon. */
-  label: string;
-  icon: ReactNode;
-  variant?: ButtonProps["variant"];
-  size?: ButtonProps["size"];
-  loading?: boolean;
-  asChild?: boolean;
-}
 
 /** A square button showing only an icon. Defaults to the `ghost` variant. */
 export function IconButton({
@@ -20,13 +11,13 @@ export function IconButton({
   icon,
   variant = "ghost",
   size,
-  loading = false,
+  isLoading = false,
   asChild = false,
   disabled,
   className,
   type,
   ...props
-}: IconButtonProps): JSX.Element {
+}: IIconButtonProps): JSX.Element {
   const classes = cn(buttonVariants({ variant, size, iconOnly: true }), className);
   if (asChild) {
     return (
@@ -41,11 +32,11 @@ export function IconButton({
       type={type ?? "button"}
       aria-label={label}
       className={classes}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       {...props}
     >
-      {loading ? <Spinner /> : icon}
+      {isLoading ? <Spinner /> : icon}
     </button>
   );
 }

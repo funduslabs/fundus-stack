@@ -3,7 +3,7 @@ import type { Role } from "@fundusstack/platform-sdk";
 import {
   Button,
   DataTable,
-  type DataTableColumn,
+  type IDataTableColumn,
   Link,
   Page,
   PageHeader,
@@ -53,7 +53,7 @@ export function RolesPage() {
         rows={roles.data ?? []}
         getRowId={(role) => role.id}
         onRowClick={(role) => void navigate({ to: `/organization/roles/${encodeURIComponent(role.id)}` })}
-        loading={roles.isPending}
+        isLoading={roles.isPending}
       />
       <RoleFormDialog mode="create" open={creating} onOpenChange={setCreating} />
     </Page>
@@ -61,7 +61,7 @@ export function RolesPage() {
 }
 
 /** The columns of the roles table: name with description (linking to the role) and kind. */
-function roleColumns(i18n: HostI18n): DataTableColumn<Role>[] {
+function roleColumns(i18n: HostI18n): IDataTableColumn<Role>[] {
   return [
     {
       id: "name",

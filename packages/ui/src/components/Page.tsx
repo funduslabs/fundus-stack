@@ -1,27 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import { Slot } from "radix-ui";
-import type { ComponentProps, JSX, ReactElement, ReactNode } from "react";
+import type { JSX } from "react";
+import type { IPageHeaderProps } from "../interfaces/IPageHeaderProps.ts";
+import type { IPageProps } from "../interfaces/IPageProps.ts";
+import type { IPageSectionProps } from "../interfaces/IPageSectionProps.ts";
 import { cn } from "../services/cn.ts";
 
-export interface PageProps extends ComponentProps<"div"> {
-  /** @deprecated Ignored: every page is as wide as the window. */
-  width?: "narrow" | "default" | "wide" | "full";
-}
-
 /** The padded content of a page inside `AppShellBody`, as wide as the window. */
-export function Page({ width: _width, className, ...props }: PageProps): JSX.Element {
+export function Page({ width: _width, className, ...props }: IPageProps): JSX.Element {
   return <div data-slot="page" className={cn("w-full px-5 py-8 md:px-10 md:py-10", className)} {...props} />;
-}
-
-export interface PageHeaderProps extends Omit<ComponentProps<"div">, "title"> {
-  title: ReactNode;
-  description?: ReactNode;
-  /** Primary actions on the right. */
-  actions?: ReactNode;
-  /** Shown above the title, usually a `Breadcrumb`. */
-  breadcrumb?: ReactNode;
-  /** A back link above the breadcrumb, for pages below another one: the parent page's name and a link to it (e.g. a router link without children). */
-  back?: { label: string; link: ReactElement };
 }
 
 /** The title block of a page. Renders the page's `<h1>`. */
@@ -34,7 +21,7 @@ export function PageHeader({
   className,
   children,
   ...props
-}: PageHeaderProps): JSX.Element {
+}: IPageHeaderProps): JSX.Element {
   return (
     <div data-slot="page-header" className={cn("mb-8 flex flex-col gap-3", className)} {...props}>
       {back && (
@@ -60,14 +47,6 @@ export function PageHeader({
   );
 }
 
-export interface PageSectionProps extends Omit<ComponentProps<"section">, "title"> {
-  title: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  /** `split` puts the heading in a column left of the content, as on settings pages. */
-  layout?: "stacked" | "split";
-}
-
 /** A titled section of a page, separated from the previous one by a line. */
 export function PageSection({
   title,
@@ -77,7 +56,7 @@ export function PageSection({
   className,
   children,
   ...props
-}: PageSectionProps): JSX.Element {
+}: IPageSectionProps): JSX.Element {
   return (
     <section
       data-slot="page-section"

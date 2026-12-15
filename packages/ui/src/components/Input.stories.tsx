@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "lucide-react";
 import { CopyButton } from "./CopyButton.tsx";
-import { Input, Textarea } from "./Input.tsx";
+import { Input } from "./Input.tsx";
 import { Kbd } from "./Kbd.tsx";
+import { Textarea } from "./Textarea.tsx";
 
 const meta: Meta<typeof Input> = {
   title: "Forms/Input",
@@ -13,11 +14,11 @@ const meta: Meta<typeof Input> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Sizes: Story = {
+export const Sizes: IStory = {
   render: () => (
     <div className="flex flex-col gap-2">
       <Input size="sm" placeholder="Small" aria-label="Small" />
@@ -27,11 +28,11 @@ export const Sizes: Story = {
   ),
 };
 
-export const WithLeadingIcon: Story = {
+export const WithLeadingIcon: IStory = {
   args: { leading: <Search />, trailing: <Kbd>/</Kbd> },
 };
 
-export const WithUnit: Story = {
+export const WithUnit: IStory = {
   args: {
     type: "number",
     defaultValue: 30,
@@ -41,7 +42,7 @@ export const WithUnit: Story = {
   },
 };
 
-export const ReadOnlyWithCopy: Story = {
+export const ReadOnlyWithCopy: IStory = {
   args: {
     readOnly: true,
     defaultValue: "https://gateway.example.com/mcp/v1",
@@ -50,10 +51,10 @@ export const ReadOnlyWithCopy: Story = {
   },
 };
 
-export const Invalid: Story = { args: { "aria-invalid": true, defaultValue: "not-an-email" } };
+export const Invalid: IStory = { args: { "aria-invalid": true, defaultValue: "not-an-email" } };
 
-export const Disabled: Story = { args: { disabled: true, defaultValue: "Locked by policy" } };
+export const Disabled: IStory = { args: { disabled: true, defaultValue: "Locked by policy" } };
 
-export const TextArea: Story = {
+export const TextArea: IStory = {
   render: () => <Textarea aria-label="Description" placeholder="Describe what this server is for." />,
 };

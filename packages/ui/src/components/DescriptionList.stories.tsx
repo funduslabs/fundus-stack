@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "./Badge.tsx";
+import { Code } from "./Code.tsx";
 import { CopyButton } from "./CopyButton.tsx";
 import { DescriptionList } from "./DescriptionList.tsx";
-import { Code } from "./Typography.tsx";
 
 const meta: Meta<typeof DescriptionList> = {
   title: "Data display/DescriptionList",
@@ -13,7 +13,7 @@ const meta: Meta<typeof DescriptionList> = {
       {
         term: "Status",
         details: (
-          <Badge tone="success" dot>
+          <Badge tone="success" hasDot>
             Healthy
           </Badge>
         ),
@@ -36,7 +36,7 @@ const meta: Meta<typeof DescriptionList> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {};
-export const Vertical: Story = { args: { orientation: "vertical" } };
+export const Horizontal: IStory = {};
+export const Vertical: IStory = { args: { orientation: "vertical" } };

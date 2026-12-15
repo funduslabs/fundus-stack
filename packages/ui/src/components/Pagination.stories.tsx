@@ -9,23 +9,23 @@ const meta: Meta<typeof Pagination> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: IStory = {
   render: function DefaultStory(args) {
     const [page, setPage] = useState(5);
     return <Pagination {...args} page={page} onPageChange={setPage} />;
   },
 };
 
-export const FewPages: Story = {
+export const FewPages: IStory = {
   render: function FewPagesStory() {
     const [page, setPage] = useState(1);
     return <Pagination page={page} pageCount={4} onPageChange={setPage} />;
   },
 };
 
-export const WithSummary: Story = {
+export const WithSummary: IStory = {
   render: function WithSummaryStory() {
     const [page, setPage] = useState(1);
     const pageSize = 25;

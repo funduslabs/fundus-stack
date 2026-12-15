@@ -11,8 +11,8 @@ const meta: Meta<typeof QrCode> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Large: Story = { args: { className: "size-64" } };
+export const Large: IStory = { args: { className: "size-64" } };

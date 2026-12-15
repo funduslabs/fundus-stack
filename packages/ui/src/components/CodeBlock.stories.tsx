@@ -16,10 +16,10 @@ const meta: Meta<typeof CodeBlock> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: IStory = {};
 
-export const Command: Story = { args: { code: "docker run -p 8080:8080 ghcr.io/funduslabs/mcp-gateway" } };
+export const Command: IStory = { args: { code: "docker run -p 8080:8080 ghcr.io/funduslabs/mcp-gateway" } };
 
-export const NotCopyable: Story = { args: { copyable: false } };
+export const NotCopyable: IStory = { args: { isCopyable: false } };

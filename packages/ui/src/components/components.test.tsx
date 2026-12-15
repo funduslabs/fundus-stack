@@ -1,18 +1,21 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
+import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
+import { cn } from "../services/cn.ts";
 import { Button } from "./Button.tsx";
 import { CopyButton } from "./CopyButton.tsx";
-import { DataTable, type DataTableColumn, type DataTableSort } from "./DataTable.tsx";
+import { DataTable } from "./DataTable.tsx";
 import { DataTableFilter } from "./DataTableFilter.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./DropdownMenu.tsx";
 import { Field } from "./Field.tsx";
 import { FlipText } from "./FlipText.tsx";
 import { Input } from "./Input.tsx";
-import { NavigationIcon, isNavigationIconName } from "./NavigationIcon.tsx";
+import { isNavigationIconName } from "../services/isNavigationIconName.ts";
+import { NavigationIcon } from "./NavigationIcon.tsx";
 import { Pagination } from "./Pagination.tsx";
-import { Switch } from "./Switch.tsx";
 import { SidebarStack } from "./Sidebar.tsx";
-import { cn } from "../services/cn.ts";
+import { Switch } from "./Switch.tsx";
 
 // The texts the tests render. Policy 07 § 7.15 (1) keeps literals out of JSX in tests as well.
 const SAVE = "Save";
@@ -34,7 +37,7 @@ describe("cn", () => {
 
 describe("Button", () => {
   it("is disabled and busy while loading", () => {
-    render(<Button loading>{SAVE}</Button>);
+    render(<Button isLoading>{SAVE}</Button>);
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toHaveProperty("disabled", true);
     expect(button.getAttribute("aria-busy")).toBe("true");
@@ -123,12 +126,12 @@ describe("DataTable", () => {
     { id: "a", name: "alpha" },
     { id: "b", name: "beta" },
   ];
-  const columns: DataTableColumn<Row>[] = [
-    { id: "name", header: "Name", sortable: true, cell: (row) => row.name },
+  const columns: IDataTableColumn<Row>[] = [
+    { id: "name", header: "Name", isSortable: true, cell: (row) => row.name },
   ];
 
   it("cycles sorting asc → desc → none", () => {
-    const onSortChange = vi.fn<(sort: DataTableSort | null) => void>();
+    const onSortChange = vi.fn<(sort: IDataTableSort | null) => void>();
     const { rerender } = render(
       <DataTable
         caption="Rows"

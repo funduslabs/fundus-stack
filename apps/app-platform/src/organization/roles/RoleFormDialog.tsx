@@ -150,7 +150,7 @@ function RoleForm(props: RoleFormDialogProps) {
         <Button type="button" onClick={() => props.onOpenChange(false)}>
           {i18n.t("orgAccess.cancel")}
         </Button>
-        <Button type="submit" variant="primary" loading={write.isPending} disabled={name.trim() === ""}>
+        <Button type="submit" variant="primary" isLoading={write.isPending} disabled={name.trim() === ""}>
           {props.mode === "edit" ? i18n.t("orgAccess.save") : i18n.t("orgAccess.roles.create")}
         </Button>
       </DialogFooter>

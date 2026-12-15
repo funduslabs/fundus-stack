@@ -1,4 +1,5 @@
 import type { ComponentProps, JSX } from "react";
+import type { IKbdShortcutProps } from "../interfaces/IKbdShortcutProps.ts";
 import { cn } from "../services/cn.ts";
 
 /** A single key, rendered as a small keycap. */
@@ -16,35 +17,22 @@ export function Kbd({ className, ...props }: ComponentProps<"kbd">): JSX.Element
   );
 }
 
-export interface KbdShortcutProps extends Omit<ComponentProps<"kbd">, "children"> {
-  /** Keys pressed together, e.g. `["⌘", "K"]`. */
-  keys: readonly string[];
-  /**
-   * A hint inside a control that is named by its own text, such as a
-   * search button: the keys are hidden from assistive technology and drawn
-   * as generated content, so they are not part of the control's visible
-   * label (WCAG 2.5.3, Label in Name). Describe the shortcut with
-   * `aria-keyshortcuts` on the control instead.
-   */
-  decorative?: boolean;
-}
-
 /** A key combination such as ⌘ K. */
 export function KbdShortcut({
   keys,
-  decorative = false,
+  isDecorative = false,
   className,
   ...props
-}: KbdShortcutProps): JSX.Element {
+}: IKbdShortcutProps): JSX.Element {
   return (
     <kbd
       data-slot="kbd-shortcut"
-      aria-hidden={decorative || undefined}
+      aria-hidden={isDecorative || undefined}
       className={cn("inline-flex items-center gap-0.5", className)}
       {...props}
     >
       {keys.map((key) =>
-        decorative ? (
+        isDecorative ? (
           <Kbd key={key} data-key={key} className="before:content-[attr(data-key)]" />
         ) : (
           <Kbd key={key}>{key}</Kbd>

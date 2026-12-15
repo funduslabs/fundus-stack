@@ -8,7 +8,7 @@ export function ServiceAccountStatusBadge({ serviceAccount }: { serviceAccount: 
   const { i18n } = useHost();
   const status = serviceAccountStatus(serviceAccount);
   return (
-    <Badge tone={STATUS_TONE[status]} dot>
+    <Badge tone={STATUS_TONE[status]} hasDot>
       {i18n.t(`serviceAccounts.status.${status}`)}
     </Badge>
   );

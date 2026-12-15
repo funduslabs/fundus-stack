@@ -1,18 +1,6 @@
-import type { ComponentProps, JSX, ReactNode } from "react";
+import type { JSX } from "react";
+import type { IDescriptionListProps } from "../interfaces/IDescriptionListProps.ts";
 import { cn } from "../services/cn.ts";
-
-export interface DescriptionListItem {
-  term: ReactNode;
-  details: ReactNode;
-  /** Defaults to the index; pass one when the list can change. */
-  key?: string;
-}
-
-export interface DescriptionListProps extends ComponentProps<"dl"> {
-  items: readonly DescriptionListItem[];
-  /** `horizontal`: term and details side by side. `vertical`: term above details. */
-  orientation?: "horizontal" | "vertical";
-}
 
 /** Key–value pairs, e.g. the properties of a resource in a detail view. */
 export function DescriptionList({
@@ -20,7 +8,7 @@ export function DescriptionList({
   orientation = "horizontal",
   className,
   ...props
-}: DescriptionListProps): JSX.Element {
+}: IDescriptionListProps): JSX.Element {
   return (
     <dl
       data-slot="description-list"

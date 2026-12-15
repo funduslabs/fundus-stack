@@ -7,8 +7,9 @@ import { Avatar } from "../../../components/Avatar.tsx";
 import { Badge } from "../../../components/Badge.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Card } from "../../../components/Card.tsx";
-import { DataTable, type DataTableColumn, DataTableToolbar } from "../../../components/DataTable.tsx";
+import { DataTable, DataTableToolbar } from "../../../components/DataTable.tsx";
 import { Input } from "../../../components/Input.tsx";
+import { Page, PageHeader } from "../../../components/Page.tsx";
 import { Pagination } from "../../../components/Pagination.tsx";
 import { SegmentedControl, SegmentedControlItem } from "../../../components/SegmentedControl.tsx";
 import {
@@ -18,10 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/Select.tsx";
-import { Page, PageHeader } from "../../../components/Page.tsx";
-import { type AuditEvent, auditEvents, decisionTone } from "../constants/data.ts";
+import type { IDataTableColumn } from "../../../interfaces/IDataTableColumn.ts";
+import { auditEvents, decisionTone, type AuditEvent } from "../constants/data.ts";
 
-const columns: DataTableColumn<AuditEvent>[] = [
+const columns: IDataTableColumn<AuditEvent>[] = [
   {
     id: "time",
     header: "Time",

@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { action } from "storybook/actions";
-import { CommandMenu, type CommandMenuGroup } from "./CommandMenu.tsx";
+import type { ICommandMenuGroup } from "../interfaces/ICommandMenuGroup.ts";
+import { CommandMenu } from "./CommandMenu.tsx";
 
 const select = (id: string) => () => action("select")(id);
 
-const actions: CommandMenuGroup = {
+const actions: ICommandMenuGroup = {
   id: "actions",
   heading: "Actions",
   items: [
@@ -20,7 +21,7 @@ const actions: CommandMenuGroup = {
   ],
 };
 
-const pages: CommandMenuGroup = {
+const pages: ICommandMenuGroup = {
   id: "pages",
   heading: "Go to",
   items: [
@@ -38,7 +39,7 @@ const pages: CommandMenuGroup = {
 };
 
 /** Server results: already matching the search, so the menu shows them as they are. */
-const users: CommandMenuGroup = {
+const users: ICommandMenuGroup = {
   id: "users",
   heading: "Users",
   shouldFilter: false,
@@ -68,26 +69,26 @@ const meta: Meta<typeof CommandMenu> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type IStory = StoryObj<typeof meta>;
 
 /** Actions and pages, filtered by what the user types. */
-export const Open: Story = {};
+export const Open: IStory = {};
 
 /** The search found users on the server; the static items are filtered locally. */
-export const WithSearchResults: Story = {
+export const WithSearchResults: IStory = {
   args: { search: "a", groups: [actions, pages, users] },
 };
 
 /** A server search is still running: the footer says so instead of "No results". */
-export const Searching: Story = {
-  args: { search: "zz", loading: true },
+export const Searching: IStory = {
+  args: { search: "zz", isLoading: true },
 };
 
-export const NoResults: Story = {
+export const NoResults: IStory = {
   args: { search: "nothing matches this" },
 };
 
 /** The kit's own texts follow the language of the page (the toolbar's "Language"). */
-export const InGerman: Story = {
+export const InGerman: IStory = {
   globals: { language: "de" },
 };

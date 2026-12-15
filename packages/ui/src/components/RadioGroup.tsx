@@ -1,12 +1,12 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
-import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
+import { type JSX, useId } from "react";
+import type { IRadioGroupItemProps } from "../interfaces/IRadioGroupItemProps.ts";
+import type { IRadioGroupProps } from "../interfaces/IRadioGroupProps.ts";
 import { cn } from "../services/cn.ts";
-import { toggleKeyClasses } from "./Checkbox.tsx";
-
-export type RadioGroupProps = ComponentProps<typeof RadioGroupPrimitive.Root>;
+import { TOGGLE_KEY_CLASSES } from "../constants/TOGGLE_KEY_CLASSES.ts";
 
 /** A set of mutually exclusive options. Wrap in a `Fieldset` for a visible group label. */
-export function RadioGroup({ className, orientation = "vertical", ...props }: RadioGroupProps): JSX.Element {
+export function RadioGroup({ className, orientation = "vertical", ...props }: IRadioGroupProps): JSX.Element {
   return (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
@@ -17,21 +17,13 @@ export function RadioGroup({ className, orientation = "vertical", ...props }: Ra
   );
 }
 
-export interface RadioGroupItemProps extends Omit<
-  ComponentProps<typeof RadioGroupPrimitive.Item>,
-  "children"
-> {
-  label: ReactNode;
-  description?: ReactNode;
-}
-
 export function RadioGroupItem({
   label,
   description,
   className,
   id,
   ...props
-}: RadioGroupItemProps): JSX.Element {
+}: IRadioGroupItemProps): JSX.Element {
   const generatedId = useId();
   const itemId = id ?? generatedId;
   const descriptionId = description ? `${itemId}-description` : undefined;
@@ -42,7 +34,7 @@ export function RadioGroupItem({
         aria-describedby={descriptionId}
         className={cn(
           "peer mt-px grid size-[1.125rem] shrink-0 place-items-center rounded-full",
-          toggleKeyClasses,
+          TOGGLE_KEY_CLASSES,
         )}
         {...props}
       >

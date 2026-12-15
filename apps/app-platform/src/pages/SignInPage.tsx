@@ -61,7 +61,7 @@ export function SignInPage({ i18n, api, retryAfter, forceSignIn, initial, onComp
             variant="primary"
             size="lg"
             className="w-full"
-            loading={flow.pending}
+            isLoading={flow.pending}
             disabled={flow.disabledActions.includes("submit")}
             onClick={() => void flow.retry()}
           >
