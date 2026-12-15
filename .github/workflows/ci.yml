@@ -15,46 +15,43 @@ jobs:
   check:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      # The tools of mise.toml: gitleaks, oasdiff, shellcheck, Trivy, …
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Lint commit messages
-        if: github.event_name == 'pull_request'
-        run: pnpm commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
-      - name: Lint pull request title
-        if: github.event_name == 'pull_request'
+      # 04 Continuous integration § 4.9: after the install, before the checks.
+      - name: Scan the dependencies with Trivy
+        run: pnpm scan:dependencies
+      # A pull request, a push to main (through release.yml) or the dispatch
+      # of the version PR, which starts from main.
+      - name: Commit checks
         env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: echo "$TITLE" | pnpm commitlint --verbose
-      - name: Check the OpenAPI snapshot is up to date
-        run: pnpm openapi:check
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm sherif
-      - run: pnpm knip
-      - run: pnpm typecheck
-      - run: pnpm test
-      # Version PRs only change versions, changelogs and changesets, and main
-      # runs the features before anything is published.
-      # The sign-in screens are tested in a real browser (Playwright), and so
-      # are the stories of the module tests.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: pnpm check:commits "$BASE" "$HEAD"
+      # The version PR only changes what a release commit may change, and the
+      # push to main after its merge runs every check (§ 4.3 (3)).
+      - name: Push checks
+        if: github.head_ref == 'changeset-release/main' || github.ref_name == 'changeset-release/main'
+        run: pnpm check:push
+      # The sign-in screens and the stories of the module tests are tested in
+      # a real browser (Playwright).
       - name: Install Chromium for the features and module tests
-        if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
+        if: github.head_ref != 'changeset-release/main' && github.ref_name != 'changeset-release/main'
         run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
-      - name: Cucumber features
-        if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
-        run: pnpm test:features
-      - name: Module tests
-        if: ${{ !startsWith(github.head_ref || github.ref_name, 'changeset-release/') }}
-        run: pnpm test:modules
-      - run: pnpm build
-      - run: pnpm publint
+      - name: Full checks
+        if: github.head_ref != 'changeset-release/main' && github.ref_name != 'changeset-release/main'
+        run: pnpm check
 
   # The image of app-platform, started on its own.
   app-image:
@@ -63,8 +60,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: trivy
       - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
+      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
+      - name: Scan the image with Trivy
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app-platform:ci
       - run: scripts/smokeTestAppImage.sh app-platform:ci
+
+  # The image fundus-gateway, built and scanned.
+  gateway-image:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: trivy
+      - run: docker build -f apps/service-gateway/Dockerfile -t fundus-gateway:ci .
+      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
+      - name: Scan the image with Trivy
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fundus-gateway:ci
 
   # The image fundus-platform and deploy/compose from an empty volume.
   compose:
@@ -96,17 +116,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: helm kind kubectl trivy yq
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Chart version follows service-platform
         run: node scripts/syncChartVersion.ts --check
-      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
-        with:
-          version: v4.3.1
       # Lints the chart and checks the fundus.config.yaml it renders against
       # the platform's schema, for every values file in ci/.
       - name: Lint
@@ -122,10 +143,10 @@ jobs:
             pnpm --filter @fundusstack/service-platform config:check "$config" "$env"
           done
       - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
-      - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
-        with:
-          version: v0.33.0
-          cluster_name: fundus
+      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
+      - name: Scan the image with Trivy
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fundus-platform:ci
+      - run: kind create cluster --name fundus --wait 2m
       - run: kind load docker-image fundus-platform:ci --name fundus
       - name: Validate the production-like manifests
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
@@ -148,3 +169,5 @@ jobs:
         run: |
           kubectl get all,pvc,events
           kubectl logs --all-containers --prefix --tail=200 -l app.kubernetes.io/instance=fundus
+      - if: always()
+        run: kind delete cluster --name fundus
