@@ -1,20 +1,25 @@
 import { z } from "zod";
 
 /**
- * A product's credential for one tenant (ADR G-0012 §5.2). The product
- * authenticates with `client_id` = its slug and the secret referenced
- * in `fundus.config.yaml` as HTTP Basic.
+ * A service's JWT for itself and one tenant (policy § 9.7 (3)). The
+ * service authenticates as its own service account: `client_id` is its slug,
+ * and it sends the secret referenced in `fundus.config.yaml` as HTTP Basic
+ * or a signed assertion with the keys configured for it.
  *
  * **The tenant is named in `resource`** as
  * `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
- * platform API of that tenant). Products know the `tenantId` from the
- * JWT and events, not the tenant host, so the URN is accepted on every
- * host, including the operator address and the internal service address. On a
- * tenant host, `resource` may be omitted and defaults to that tenant;
- * naming another tenant there is `invalid_target`.
+ * tenant). Services know the `tenantId` from the JWT and events, not the
+ * tenant host, so the URN is accepted on every host, including the operator
+ * address and the internal service address. On a tenant host, `resource`
+ * may be omitted and defaults to that tenant; naming another tenant there is
+ * `invalid_target`.
  *
- * Issued only while the product is enabled for the tenant. Products cache
- * one credential per tenant until shortly before `exp`.
+ * **The receiver is named in `audience`**: the slug of the platform
+ * (`platform`, the default) or of another service of the installation that
+ * the tenant has enabled. A service whose product the tenant disabled still
+ * gets a JWT for `platform`, so that it can delete its data.
+ *
+ * Services cache one JWT per tenant and receiver until shortly before `exp`.
  *
  *
  * The OpenAPI component `ClientCredentialsRequest`.
@@ -30,6 +35,12 @@ export const clientCredentialsRequestSchema = z.object({
       new RegExp("^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u"),
     )
     .optional(),
+  /**
+   * The slug of the receiver; `platform` when left out.
+   *
+   * @example "platform"
+   */
+  audience: z.string().min(1).optional(),
   /**
    * Optional next to `client_assertion`.
    */

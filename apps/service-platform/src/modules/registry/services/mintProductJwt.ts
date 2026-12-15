@@ -32,7 +32,7 @@ export async function mintProductJwt(context: RequestContext, input: ProductSlug
 }
 
 /** The client that made the call with this credential. */
-function clientIdOf(principal: Exclude<Principal, { type: "operator" | "product" }>): string {
+function clientIdOf(principal: Exclude<Principal, { type: "operator" }>): string {
   const { credential } = principal;
   if (credential.type === "oauthAccessToken") return credential.applicationId;
   return credential.type === "session" ? SESSION_CLIENT_ID : principal.id;

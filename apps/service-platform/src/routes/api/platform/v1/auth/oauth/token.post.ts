@@ -17,9 +17,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "token",
     tags: ["oauth"],
-    summary: "Exchange a code, refresh a token, or get a product credential",
+    summary: "Exchange a code, refresh a token, or get the JWT of a service",
     description:
-      "One endpoint, three grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: products only (ADR G-0012 §5.2), see\n  `ClientCredentialsRequest`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nProducts use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `platform.token.revoked` with `reason: reuse_detected`.\n",
+      "One endpoint, four grants (`grant_type`):\n\n- **`authorization_code`**: `code`, `redirect_uri` and\n  `code_verifier`. Codes are single-use and valid for 60 seconds; a\n  reused code revokes every token issued from it, and a code whose\n  browser session was signed out, revoked or expired is\n  `invalid_grant`.\n- **`refresh_token`**: `refresh_token`, optionally `resource` (must be\n  the one of the original grant). Refresh tokens rotate on every use\n  (OAuth 2.1 §4.3.1); a reused refresh token revokes the whole grant.\n  A refresh fails with `invalid_grant` once the user is deactivated,\n  the consent revoked, the application blocked, or, for a product\n  resource, the product disabled or `<slug>.use` withdrawn.\n- **`client_credentials`**: the services of the installation get a JWT for\n  themselves, one per tenant and receiver (policy § 9.7 (3)), see\n  `ClientCredentialsRequest`. Any other service account gets an opaque access\n  token instead (FUN-211); an application is `unauthorized_client`.\n- **`urn:ietf:params:oauth:grant-type:token-exchange`** (RFC 8693): a service\n  of the installation exchanges the JWT it received for a JWT of another\n  service (policy § 9.7 (1)), see `TokenExchangeRequest`. The new JWT keeps\n  `sub` and `tenantId`, has the requested service as `aud` and the calling\n  service in `act`. A `subject_token` issued to another service, an expired\n  one or one of another tenant is `invalid_grant`.\n\nClient authentication: public clients send `client_id` in the body\n(`token_endpoint_auth_method: none`); confidential applications use\n`client_secret_basic`, or `private_key_jwt` with\n`client_assertion_type` and `client_assertion`, each only the method\nit registered; a `client_secret` in the body is `invalid_client`.\nServices use the\nsecret referenced in `fundus.config.yaml` with `client_secret_basic`, or the\nkeys configured there with `private_key_jwt`.\nResponses carry `Cache-Control: no-store`.\n\nIssuing and rotating tokens emits no event (consents do, at\n`/auth/oauth/authorize`); revoking a grant because a code or refresh\ntoken was reused emits `platform.token.revoked` with `reason: reuse_detected`.\n",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -38,6 +38,7 @@ defineRouteMeta({
               { $ref: "#/components/schemas/AuthorizationCodeRequest" },
               { $ref: "#/components/schemas/RefreshTokenRequest" },
               { $ref: "#/components/schemas/ClientCredentialsRequest" },
+              { $ref: "#/components/schemas/TokenExchangeRequest" },
             ],
             discriminator: {
               propertyName: "grant_type",
@@ -45,6 +46,8 @@ defineRouteMeta({
                 authorization_code: "#/components/schemas/AuthorizationCodeRequest",
                 refresh_token: "#/components/schemas/RefreshTokenRequest",
                 client_credentials: "#/components/schemas/ClientCredentialsRequest",
+                "urn:ietf:params:oauth:grant-type:token-exchange":
+                  "#/components/schemas/TokenExchangeRequest",
               },
             },
           },
@@ -58,11 +61,22 @@ defineRouteMeta({
                 code_verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
               },
             },
-            productCredential: {
-              summary: "Product credential (Authorization: Basic base64(mcp-gateway:<secret>))",
+            serviceCredential: {
+              summary: "JWT of a service for itself (Authorization: Basic base64(mcp-gateway:<secret>))",
               value: {
                 grant_type: "client_credentials",
                 resource: "urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
+                audience: "platform",
+              },
+            },
+            tokenExchange: {
+              summary:
+                "JWT of another service for the caller (Authorization: Basic base64(mcp-gateway:<secret>))",
+              value: {
+                grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+                subject_token: "<the JWT the service received>",
+                subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
+                audience: "platform",
               },
             },
           },
@@ -86,7 +100,7 @@ defineRouteMeta({
       },
       "400": {
         description:
-          'RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` for anything but a product) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or has not enabled the product |\n\nFor product credentials, an unknown tenant and a tenant that has\nnot enabled the product are the same `invalid_target`, with the\n`error_description` "this product is not enabled for the tenant".\n',
+          'RFC 6749 §5.2 and RFC 8707 errors:\n\n| `error` | When |\n| --- | --- |\n| `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |\n| `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform |\n| `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` and `token-exchange` for an application) |\n| `unsupported_grant_type` | any other `grant_type` |\n| `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |\n| `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials` and `token-exchange`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |\n\nFor the JWT of a service, an unknown or suspended tenant and a tenant that\nhas not enabled the product are the same `invalid_target`, with the\n`error_description` "this product is not enabled for the tenant".\n',
         headers: { "Cache-Control": { $ref: "#/components/headers/NoStore" } },
         content: {
           "application/json": {
@@ -104,7 +118,7 @@ defineRouteMeta({
       },
       "401": {
         description:
-          "`invalid_client`: client authentication failed (unknown client, wrong secret, a product secret that is not configured).",
+          "`invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`).",
         headers: {
           "WWW-Authenticate": { schema: { type: "string", examples: ['Basic realm="fundus"'] } },
           "Cache-Control": { $ref: "#/components/headers/NoStore" },
@@ -120,7 +134,7 @@ defineRouteMeta({
   },
 });
 
-/** `POST /auth/oauth/token`: Exchange a code, refresh a token, or get a product credential. */
+/** `POST /auth/oauth/token`: Exchange a code, refresh a token, or get the JWT of a service. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

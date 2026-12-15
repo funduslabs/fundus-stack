@@ -40,7 +40,7 @@ const tenantPlatform = createPlatformClient({ platformUrl, transport: credential
 
 - **Forwarded JWT:** sent as it is; it lives 60 seconds, so such a client
   belongs to one request.
-- **Product credential:** client credentials grant at
+- **Service JWT for itself:** client credentials grant at
   `/api/platform/v1/auth/oauth/token` with `client_secret_basic`
   (`client_id` = product slug) and `resource=urn:fundus:tenant:<id>`.
   **One cached token per tenant**, shared by concurrent calls, renewed

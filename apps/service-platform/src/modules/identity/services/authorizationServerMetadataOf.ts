@@ -22,7 +22,12 @@ export function authorizationServerMetadataOf(context: RequestContext): Authoriz
     userinfo_endpoint: endpoint("userinfo"),
     scopes_supported: ["openid", "profile", "email", "offline_access"],
     response_types_supported: ["code"],
-    grant_types_supported: ["authorization_code", "refresh_token", "client_credentials"],
+    grant_types_supported: [
+      "authorization_code",
+      "refresh_token",
+      "client_credentials",
+      "urn:ietf:params:oauth:grant-type:token-exchange",
+    ],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
     token_endpoint_auth_signing_alg_values_supported: [...clientAssertionAlgorithms],

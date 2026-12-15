@@ -1,3 +1,4 @@
+import { isUuid } from "@funduslabs/core";
 import { decodeJwt } from "jose";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
@@ -8,20 +9,20 @@ import type { AuthenticateProductJwtInput } from "../interfaces/AuthenticateProd
 import type { Principal } from "../interfaces/Principal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 
-/** `sub` of a product credential: `product:<slug>`. */
-const PRODUCT_SUBJECT = /^product:([a-z0-9-]+)$/u;
-
 /**
  * Authenticates a JWT the platform signed (security scheme `productJwt`)
  * on a tenant host: it must verify as every service verifies one (policy
- * § 9.6 (4)) for the host's tenant. With `aud: platform` it is the product
- * credential of a configured product (`sub: product:<slug>`). Anything else
- * is `undefined`, except the temporary case below.
+ * § 9.6 (4)) for the host's tenant. With `aud: platform` it is one of two
+ * kinds: the JWT of a service of the installation for itself (client
+ * credentials, `sub` is the slug of the service), whose principal
+ * is its service account, or the JWT a service got by token exchange for its
+ * caller (`sub` is the user or service account, `act` the service), whose
+ * principal is that caller while it may still act. Anything else is
+ * `undefined`, except the temporary case below.
  *
  * Temporary until FUN-190: a JWT the proxy minted for a product, forwarded
  * by that product (`aud` = the product), is its caller while that caller may
- * still act. It goes away with token exchange, which gives a product a JWT
- * with `aud: platform` instead.
+ * still act. It goes away when the products exchange tokens.
  */
 export async function authenticateProductJwt(
   context: RequestContext,
@@ -39,19 +40,20 @@ export async function authenticateProductJwt(
   });
   if (claims === undefined) return undefined;
   const tenantId = input.tenant.id;
-  if (audience === "platform") {
-    const product = PRODUCT_SUBJECT.exec(claims.sub)?.[1];
-    if (product === undefined || findRegisteredProduct(context, product) === undefined) return undefined;
+  if (audience === "platform" && findRegisteredProduct(context, claims.sub) !== undefined) {
     return {
-      type: "product",
-      id: product,
+      type: "service_account",
+      id: claims.sub,
       tenantId,
-      credential: { type: "productCredential", tokenId: claims.jti },
+      credential: { type: "serviceCredential", tokenId: claims.jti },
     };
   }
+  const service = audience === "platform" ? claims.act?.sub : audience;
+  if (service === undefined || findRegisteredProduct(context, service) === undefined) return undefined;
+  if (!isUuid(claims.sub)) return undefined;
   const subject = {
     subjectId: claims.sub,
-    credential: { type: "productJwt", product: audience, tokenId: claims.jti },
+    credential: { type: "productJwt", product: service, tokenId: claims.jti },
   } as const;
   return withTenantTransaction(context, {
     tenantId,

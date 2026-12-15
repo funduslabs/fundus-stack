@@ -538,7 +538,7 @@ describe("delivery to the platform and to subscribers", () => {
     headers?: Record<string, string>;
   } {
     const tenantId = new URLSearchParams(request.body).get("resource")?.replace("urn:fundus:tenant:", "");
-    const claims = { iss: `${url}/`, tenantId, sub: "product:product" };
+    const claims = { iss: `${url}/`, tenantId, sub: "product" };
     const token = `${base64UrlJson({ alg: "none" })}.${base64UrlJson(claims)}.`;
     return { status: 200, body: { access_token: token, token_type: "Bearer", expires_in: 300 } };
   }

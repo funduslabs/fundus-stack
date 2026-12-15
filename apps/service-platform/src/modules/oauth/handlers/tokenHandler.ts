@@ -5,7 +5,7 @@ import type { TokenRequest } from "../interfaces/TokenRequest.ts";
 
 /**
  * `POST /auth/oauth/token`: exchanges a code, refreshes tokens, or issues
- * a product credential.
+ * the JWT of a service.
  */
 export async function tokenHandler(context: RequestContext, input: TokenRequest): Promise<OperationResult> {
   return {

@@ -65,7 +65,7 @@ export async function postToken(input: FakeRequest): Promise<void> {
     claims: {
       iss: state.issuer,
       aud: "platform",
-      sub: `product:${state.manifest.slug}`,
+      sub: state.manifest.slug,
       tenantId: tenant.id,
       client_id: state.manifest.slug,
     },

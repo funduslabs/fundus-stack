@@ -2,6 +2,7 @@ import { type Relationship, writeRelationships } from "@funduslabs/authz";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { toEnabledRelationship } from "../mappers/toEnabledRelationship.ts";
+import { toServiceMemberRelationship } from "../mappers/toServiceMemberRelationship.ts";
 import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
@@ -20,8 +21,10 @@ const TENANT_CONCURRENCY = 6;
  * products and the schema are read, at the start of this replica: a
  * platform without operators is self-hosted, so it enables every installed
  * product for every tenant (`Product enablement.md`); then it writes the
- * relationship `tenant#enabled_<namespace>` of every enabled product that
- * is installed, which also restores them after the schema changed. A
+ * relationships `tenant#enabled_<namespace>` and `tenant#member` of the
+ * service account of every enabled product that is installed (the account
+ * of a service of the installation is a subject in every tenant that has its
+ * product enabled), which also restores them after the schema changed. A
  * product that is no longer installed keeps its row, so enabling it again
  * restores its data.
  */
@@ -46,7 +49,10 @@ export async function syncEnabledProducts(
           });
       for (const row of enabled) {
         if (installed.includes(row.product)) {
-          pending.push(toEnabledRelationship({ tenantId, product: row.product }));
+          pending.push(
+            toEnabledRelationship({ tenantId, product: row.product }),
+            toServiceMemberRelationship({ tenantId, product: row.product }),
+          );
         }
       }
       await flush();

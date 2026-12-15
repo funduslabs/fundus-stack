@@ -515,7 +515,12 @@ defineRouteMeta({
               scopes_supported: ["openid", "profile", "email", "offline_access"],
               response_types_supported: ["code"],
               response_modes_supported: ["query"],
-              grant_types_supported: ["authorization_code", "refresh_token", "client_credentials"],
+              grant_types_supported: [
+                "authorization_code",
+                "refresh_token",
+                "client_credentials",
+                "urn:ietf:params:oauth:grant-type:token-exchange",
+              ],
               code_challenge_methods_supported: ["S256"],
               token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
               token_endpoint_auth_signing_alg_values_supported: ["ES256", "PS256", "RS256"],

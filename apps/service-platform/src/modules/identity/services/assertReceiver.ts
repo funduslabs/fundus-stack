@@ -1,0 +1,33 @@
+import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import { findRegisteredProduct } from "../../../shared/products/index.ts";
+import { isProductEnabled } from "../../registry/index.ts";
+import type { ReceiverInput } from "../interfaces/ReceiverInput.ts";
+import { oauthError } from "./oauthError.ts";
+
+/**
+ * Refuses (`invalid_target`) a JWT that a service may not have for this
+ * receiver in this tenant: the receiver must be the platform or another
+ * service of the installation that the tenant has enabled, and the calling
+ * service must have its own product enabled. A service whose product the
+ * tenant did not enable, or disabled again, gets a JWT only for `platform`
+ * and only for itself: the platform accepts it to delete the data and the
+ * relationships of that product, nothing else.
+ *
+ * @param context - The request.
+ * @param input - The calling service, the tenant and the receiver.
+ * @returns Nothing.
+ */
+export async function assertReceiver(context: RequestContext, input: ReceiverInput): Promise<void> {
+  const { service, tenantId, audience } = input;
+  const receiver = audience === "platform" ? undefined : findRegisteredProduct(context, audience);
+  if (audience !== "platform" && (receiver === undefined || receiver.slug === service.slug)) {
+    throw oauthError("invalid_target", "audience is not a service the caller may reach.");
+  }
+  const enabled = await isProductEnabled(context, { tenantId, product: service.slug });
+  if (!enabled && !(audience === "platform" && input.mayBeDisabled)) {
+    throw oauthError("invalid_target", "this product is not enabled for the tenant");
+  }
+  if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {
+    throw oauthError("invalid_target", "audience is not enabled for the tenant");
+  }
+}

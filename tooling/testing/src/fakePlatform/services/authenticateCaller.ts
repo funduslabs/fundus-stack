@@ -7,7 +7,7 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
 
 /**
  * Authenticates a call of the platform API (ADR G-0012 §5): a product
- * credential of the product (`aud: platform`, `sub: product:<slug>`) or a
+ * credential of the product (`aud: platform`, `sub` the slug) or a
  * product JWT it forwards (`aud: <slug>`, a user or service account the
  * fake platform knows in that tenant). The tenant must still exist, so a
  * token from before `reset` no longer works. Anything else is `401`.
@@ -20,7 +20,7 @@ export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller
   const credentialTenant = credential?.["tenantId"];
   if (
     credential !== undefined &&
-    credential.sub === `product:${slug}` &&
+    credential.sub === slug &&
     typeof credentialTenant === "string" &&
     state.tenants.has(credentialTenant)
   ) {

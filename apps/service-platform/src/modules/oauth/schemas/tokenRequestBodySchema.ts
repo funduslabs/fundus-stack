@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authorizationCodeRequestSchema } from "./authorizationCodeRequestSchema.ts";
-import { clientCredentialsRequestSchema } from "../../identity/index.ts";
+import { clientCredentialsRequestSchema, tokenExchangeRequestSchema } from "../../identity/index.ts";
 import { refreshTokenRequestSchema } from "./refreshTokenRequestSchema.ts";
 
 /**
@@ -10,4 +10,5 @@ export const tokenRequestBodySchema = z.discriminatedUnion("grant_type", [
   authorizationCodeRequestSchema,
   refreshTokenRequestSchema,
   clientCredentialsRequestSchema,
+  tokenExchangeRequestSchema,
 ]);

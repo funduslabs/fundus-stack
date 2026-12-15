@@ -3,15 +3,23 @@ import type { ProductCredentialResponse } from "../interfaces/ProductCredentialR
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { issueProductCredential, oauthError, readClientAuthentication } from "../../identity/index.ts";
+import {
+  exchangeToken,
+  issueServiceToken,
+  oauthError,
+  readClientAuthentication,
+} from "../../identity/index.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
 import { refreshTokens } from "./refreshTokens.ts";
 
 /**
  * The token endpoint by `grant_type`: `authorization_code` and
- * `refresh_token` for applications, `client_credentials` for products
- * only; an application asking for it is `unauthorized_client`.
+ * `refresh_token` for applications; `client_credentials` and
+ * `token-exchange` for the services of the installation, which get a JWT
+ * (policy § 9.6). An application asking for either is `unauthorized_client`
+ * once it has authenticated; any other service account gets an opaque
+ * access token with `client_credentials` instead (FUN-211).
  */
 export async function issueTokens(
   context: RequestContext,
@@ -29,13 +37,34 @@ export async function issueTokens(
         body,
       });
     case "client_credentials": {
-      const clientId = readClientAuthentication(context, body)?.clientId ?? "";
-      // An application's `client_id` is its id, a UUID; a product's is its slug.
-      if (isUuid(clientId)) {
-        await authenticateApplication(context, { body, endpoint: "token" });
-        throw oauthError("unauthorized_client", "client_credentials is reserved for products.");
-      }
-      return issueProductCredential(context, { body });
+      await refuseApplication(context, body);
+      return issueServiceToken(context, { body });
+    }
+    case "urn:ietf:params:oauth:grant-type:token-exchange": {
+      await refuseApplication(context, body);
+      return exchangeToken(context, { body });
     }
   }
+}
+
+/**
+ * Applications are no services of the installation: one that authenticates
+ * is refused with `unauthorized_client`, one that does not is a failed
+ * client authentication. An application's `client_id` is its id, a UUID; a
+ * service's is its slug.
+ */
+async function refuseApplication(
+  context: RequestContext,
+  body: Extract<
+    TokenRequestBody,
+    { grant_type: "client_credentials" | "urn:ietf:params:oauth:grant-type:token-exchange" }
+  >,
+): Promise<void> {
+  const clientId = readClientAuthentication(context, body)?.clientId ?? "";
+  if (!isUuid(clientId)) return;
+  await authenticateApplication(context, { body, endpoint: "token" });
+  throw oauthError(
+    "unauthorized_client",
+    `${body.grant_type} is reserved for the services of the installation.`,
+  );
 }

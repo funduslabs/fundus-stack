@@ -101,7 +101,7 @@ function issueCredentials(expiresIn = 300): void {
     return {
       status: 200,
       body: {
-        access_token: jwt({ iss: `${platform.url}/`, tenantId, sub: "product:mcp-gateway", n: issued }),
+        access_token: jwt({ iss: `${platform.url}/`, tenantId, sub: "mcp-gateway", n: issued }),
         token_type: "Bearer",
         expires_in: expiresIn,
       },
@@ -671,7 +671,7 @@ describe("events", () => {
     expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
     expect(bearerClaims(request)).toMatchObject({
       tenantId: "01900000-0001-7413-8100-000000000000",
-      sub: "product:mcp-gateway",
+      sub: "mcp-gateway",
     });
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {

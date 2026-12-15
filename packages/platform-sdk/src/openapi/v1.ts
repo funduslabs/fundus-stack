@@ -419,8 +419,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Exchange a code, refresh a token, or get a product credential
-     * @description One endpoint, three grants (`grant_type`):
+     * Exchange a code, refresh a token, or get the JWT of a service
+     * @description One endpoint, four grants (`grant_type`):
      *
      *     - **`authorization_code`**: `code`, `redirect_uri` and
      *       `code_verifier`. Codes are single-use and valid for 60 seconds; a
@@ -433,16 +433,25 @@ export interface paths {
      *       A refresh fails with `invalid_grant` once the user is deactivated,
      *       the consent revoked, the application blocked, or, for a product
      *       resource, the product disabled or `<slug>.use` withdrawn.
-     *     - **`client_credentials`**: products only (ADR G-0012 §5.2), see
-     *       `ClientCredentialsRequest`.
+     *     - **`client_credentials`**: the services of the installation get a JWT for
+     *       themselves, one per tenant and receiver (policy § 9.7 (3)), see
+     *       `ClientCredentialsRequest`. Any other service account gets an opaque access
+     *       token instead (FUN-211); an application is `unauthorized_client`.
+     *     - **`urn:ietf:params:oauth:grant-type:token-exchange`** (RFC 8693): a service
+     *       of the installation exchanges the JWT it received for a JWT of another
+     *       service (policy § 9.7 (1)), see `TokenExchangeRequest`. The new JWT keeps
+     *       `sub` and `tenantId`, has the requested service as `aud` and the calling
+     *       service in `act`. A `subject_token` issued to another service, an expired
+     *       one or one of another tenant is `invalid_grant`.
      *
      *     Client authentication: public clients send `client_id` in the body
      *     (`token_endpoint_auth_method: none`); confidential applications use
      *     `client_secret_basic`, or `private_key_jwt` with
      *     `client_assertion_type` and `client_assertion`, each only the method
      *     it registered; a `client_secret` in the body is `invalid_client`.
-     *     Products use the
-     *     secret referenced in `fundus.config.yaml` with `client_secret_basic`.
+     *     Services use the
+     *     secret referenced in `fundus.config.yaml` with `client_secret_basic`, or the
+     *     keys configured there with `private_key_jwt`.
      *     Responses carry `Cache-Control: no-store`.
      *
      *     Issuing and rotating tokens emits no event (consents do, at
@@ -733,7 +742,7 @@ export interface paths {
     put?: never;
     /**
      * Deliver an event of the calling product
-     * @description How products hand their events to the platform, from their outbox. Called with the product credential of the event's tenant (client credentials grant, `aud: platform`, `sub: product:<slug>`). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
+     * @description How products hand their events to the platform, from their outbox. Called with the JWT of the service for the event's tenant (client credentials grant, `aud: platform`, `sub` the slug of the service). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
      */
     post: operations["publishEvent"];
     delete?: never;
@@ -2099,20 +2108,25 @@ export interface components {
       meta?: components["schemas"]["ListMeta"];
     };
     /**
-     * @description A product's credential for one tenant (ADR G-0012 §5.2). The product
-     *     authenticates with `client_id` = its slug and the secret referenced
-     *     in `fundus.config.yaml` as HTTP Basic.
+     * @description A service's JWT for itself and one tenant (policy § 9.7 (3)). The service
+     *     authenticates as its own service account: `client_id` is its slug, and it
+     *     sends the secret referenced in `fundus.config.yaml` as HTTP Basic or a
+     *     signed assertion with the keys configured for it.
      *
      *     **The tenant is named in `resource`** as
      *     `urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the
-     *     platform API of that tenant). Products know the `tenantId` from the
-     *     JWT and events, not the tenant host, so the URN is accepted on every
-     *     host, including the operator address and the internal service address. On a
-     *     tenant host, `resource` may be omitted and defaults to that tenant;
-     *     naming another tenant there is `invalid_target`.
+     *     tenant). Services know the `tenantId` from the JWT and events, not the
+     *     tenant host, so the URN is accepted on every host, including the operator
+     *     address and the internal service address. On a tenant host, `resource` may be
+     *     omitted and defaults to that tenant; naming another tenant there is
+     *     `invalid_target`.
      *
-     *     Issued only while the product is enabled for the tenant. Products cache one credential per tenant until
-     *     shortly before `exp`.
+     *     **The receiver is named in `audience`**: `platform` (the default) or another
+     *     service of the installation that the tenant has enabled. A service whose
+     *     product the tenant disabled still gets a JWT for `platform`, so that it can
+     *     delete its data.
+     *
+     *     Services cache one JWT per tenant and receiver until shortly before `exp`.
      */
     ClientCredentialsRequest: {
       /**
@@ -2122,6 +2136,11 @@ export interface components {
       grant_type: "client_credentials";
       /** @example urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70 */
       resource?: string;
+      /**
+       * @description The slug of the receiver; `platform` when left out.
+       * @example platform
+       */
+      audience?: string;
       /**
        * @description Optional next to `client_assertion`.
        * @example mcp-gateway
@@ -2713,13 +2732,14 @@ export interface components {
       keywords?: components["schemas"]["LocalizedText"];
     };
     /**
-     * @description Payload of a product credential. Header: `alg: RS256`, `typ: at+jwt`
-     *     (RFC 9068), `kid`. Like the product JWT it carries no scopes, roles or
-     *     permissions; what the product may do is evaluated in SpiceDB.
+     * @description Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,
+     *     `typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;
+     *     what the principal in `sub` may do is evaluated in SpiceDB. After a token
+     *     exchange `sub` is the principal the service acts for, and `act.sub` the service.
      * @example {
      *       "iss": "https://acme.example.com/",
      *       "aud": "platform",
-     *       "sub": "product:mcp-gateway",
+     *       "sub": "mcp-gateway",
      *       "tenantId": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
      *       "client_id": "mcp-gateway",
      *       "jti": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",
@@ -2733,14 +2753,25 @@ export interface components {
        * @example https://acme.example.com/
        */
       iss: string;
-      /** @constant */
-      aud: "platform";
-      /** @example product:mcp-gateway */
+      /**
+       * @description The slug of the receiver.
+       * @example platform
+       */
+      aud: string;
+      /**
+       * @description The slug of the service for `client_credentials`; the principal the service acts for after a token exchange.
+       * @example mcp-gateway
+       */
       sub: string;
+      /** @description After a token exchange: the calling service (RFC 8693). */
+      act?: {
+        /** @example mcp-gateway */
+        sub: string;
+      };
       /** @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70 */
       tenantId: string;
       /**
-       * @description The product slug (RFC 9068).
+       * @description The slug of the calling service (RFC 9068).
        * @example mcp-gateway
        */
       client_id: string;
@@ -2749,14 +2780,19 @@ export interface components {
       /** @description `iat` + 60. */
       exp: number;
     };
-    /** @description Response to `client_credentials`; no refresh token. */
+    /** @description Response to `client_credentials` and `token-exchange`; no refresh token. */
     ProductCredentialResponse: {
-      /** @description A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. Products send it as `Authorization: Bearer` to this API (security scheme `productJwt`). */
+      /** @description A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`). */
       access_token: string;
+      /**
+       * @description Only a token exchange names it (RFC 8693 §2.2.1).
+       * @constant
+       */
+      issued_token_type?: "urn:ietf:params:oauth:token-type:access_token";
       /** @constant */
       token_type: "Bearer";
       /**
-       * @description Seconds; one minute.
+       * @description Seconds; at most 60.
        * @example 60
        */
       expires_in: number;
@@ -3465,6 +3501,39 @@ export interface components {
     };
     ToOne: {
       data?: components["schemas"]["ResourceIdentifier"] | null;
+    };
+    /** @description A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`. */
+    TokenExchangeRequest: {
+      /**
+       * @description The discriminator.
+       * @enum {string}
+       */
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange";
+      /** @description The JWT the calling service received for a request. */
+      subject_token: string;
+      /** @enum {unknown} */
+      subject_token_type:
+        | "urn:ietf:params:oauth:token-type:access_token"
+        | "urn:ietf:params:oauth:token-type:jwt";
+      /**
+       * @description The slug of the receiver: `platform` or another service of the installation.
+       * @example platform
+       */
+      audience: string;
+      /**
+       * @description Only this type is issued.
+       * @constant
+       */
+      requested_token_type?: "urn:ietf:params:oauth:token-type:access_token";
+      /**
+       * @description Optional next to `client_assertion`.
+       * @example mcp-gateway
+       */
+      client_id?: string;
+      /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
+      client_assertion_type?: string;
+      /** @description The signed assertion of a service with `private_key_jwt` (RFC 7523). */
+      client_assertion?: string;
     };
     UserCreateMeta: {
       /**
@@ -4463,7 +4532,8 @@ export interface operations {
         "application/x-www-form-urlencoded":
           | components["schemas"]["AuthorizationCodeRequest"]
           | components["schemas"]["RefreshTokenRequest"]
-          | components["schemas"]["ClientCredentialsRequest"];
+          | components["schemas"]["ClientCredentialsRequest"]
+          | components["schemas"]["TokenExchangeRequest"];
       };
     };
     responses: {
@@ -4485,14 +4555,14 @@ export interface operations {
        *     | `error` | When |
        *     | --- | --- |
        *     | `invalid_request` | missing or repeated parameter, missing `code_verifier`, more than one `resource` |
-       *     | `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked |
-       *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` for anything but a product) |
+       *     | `invalid_grant` | code expired, used or not issued to this client, wrong `redirect_uri` or `code_verifier`; refresh token unknown, used or revoked; user deactivated; consent revoked; `subject_token` expired, of another tenant, not issued to the calling service or not signed by the platform |
+       *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials` and `token-exchange` for an application) |
        *     | `unsupported_grant_type` | any other `grant_type` |
        *     | `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |
-       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, a tenant that does not exist or has not enabled the product |
+       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials` and `token-exchange`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |
        *
-       *     For product credentials, an unknown tenant and a tenant that has
-       *     not enabled the product are the same `invalid_target`, with the
+       *     For the JWT of a service, an unknown or suspended tenant and a tenant that
+       *     has not enabled the product are the same `invalid_target`, with the
        *     `error_description` "this product is not enabled for the tenant".
        */
       400: {
@@ -4504,7 +4574,7 @@ export interface operations {
           "application/json": components["schemas"]["OAuthError"];
         };
       };
-      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a product secret that is not configured). */
+      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`). */
       401: {
         headers: {
           "WWW-Authenticate"?: string;

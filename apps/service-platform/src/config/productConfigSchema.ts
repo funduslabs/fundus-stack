@@ -1,4 +1,6 @@
+import { isUuid } from "@funduslabs/core";
 import { z } from "zod";
+import { clientJwksSchema } from "../shared/clientKeys/index.ts";
 import { eventTypePattern } from "./eventTypePattern.ts";
 import { isPlatformEventNamespace } from "./isPlatformEventNamespace.ts";
 
@@ -14,8 +16,8 @@ const MIN_SECRET_BYTES = 24;
 /**
  * zod schema of one product in `platform.products` of `fundus.config.yaml`
  * (ADR G-0011 §3.4): its slug, the origin the proxy
- * forwards to and its manifest is read from, the secret of its client
- * credentials grant (a reference such as `${env:NAME}`), the
+ * forwards to and its manifest is read from, the secret or public keys of
+ * its service account (policy § 9.7 (4)), the
  * proxy's rate limits for it and its webhook subscribers.
  */
 export const productConfigSchema = z
@@ -26,13 +28,23 @@ export const productConfigSchema = z
       .regex(SLUG_PATTERN)
       .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
       .refine(
+        (slug) => !isUuid(slug),
+        "The slug must not be a UUID: it is the id of the service's service account.",
+      )
+      .refine(
         (slug) => !isPlatformEventNamespace(slug.replaceAll("-", "_")),
         "The slug is the namespace of platform events.",
       ),
     /** Base URL of the product; its manifest is `<origin>/fundus-manifest.json`. */
     origin: z.url(),
-    /** Secret of the product's client credentials grant; without it the product gets no credential. */
+    /**
+     * Secret of the product's service account (`client_secret_basic`); a
+     * reference such as `${env:NAME}`. Without a secret and without `jwks` the
+     * product gets no JWT.
+     */
     secret: z.string().min(1).optional(),
+    /** The public keys of the product's service account (`private_key_jwt`), instead of or next to the secret. */
+    jwks: clientJwksSchema.optional(),
     /** Removed: a product is enabled or not, without plans, trials or limits. */
     plans: z
       .never({ error: "plans are gone: a product is enabled or not for a tenant, without variants." })

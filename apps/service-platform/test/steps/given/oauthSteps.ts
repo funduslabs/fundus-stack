@@ -3,6 +3,7 @@
  * applications, PKCE verifiers and whole authorizations.
  */
 import { Given } from "@cucumber/cucumber";
+import { type CryptoKey, importJWK } from "jose";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { authorizeThroughApi } from "../../support/oauth/authorizeThroughApi.ts";
 import { blockApplicationThroughApi } from "../../support/oauth/blockApplicationThroughApi.ts";
@@ -12,6 +13,7 @@ import { signClientAssertion } from "../../support/oauth/signClientAssertion.ts"
 import { createPkceVerifier } from "../../support/oauth/createPkceVerifier.ts";
 import { pkceChallengeOf } from "../../support/oauth/pkceChallengeOf.ts";
 import { registerApplicationThroughApi } from "../../support/oauth/registerApplicationThroughApi.ts";
+import { testServiceKey } from "../../support/service/testServiceKey.ts";
 
 Given(
   "the application {string} is registered in {string}",
@@ -53,6 +55,19 @@ Given(
   "I remember a client assertion of {string} for tenant {string} as {string}",
   async function (this: PlatformWorld, application: string, tenant: string, name: string) {
     this.values.set(name, await signClientAssertion(this, { application, tenant }));
+  },
+);
+
+Given(
+  "I remember a client assertion of the service {string} for tenant {string} as {string}",
+  async function (this: PlatformWorld, service: string, tenant: string, name: string) {
+    const { publicJwk, privateJwk } = testServiceKey();
+    this.clientKeys.set(service, {
+      privateKey: (await importJWK(privateJwk, "ES256")) as CryptoKey,
+      publicJwk,
+    });
+    this.values.set(`${service}.clientId`, service);
+    this.values.set(name, await signClientAssertion(this, { application: service, tenant }));
   },
 );
 

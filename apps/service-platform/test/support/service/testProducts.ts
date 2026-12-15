@@ -1,5 +1,6 @@
 import { productWebhookPathOf } from "../registry/productWebhookPathOf.ts";
 import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
+import { testServiceKey } from "./testServiceKey.ts";
 
 /**
  * The products of the test installation, all served by the stub product
@@ -7,7 +8,7 @@ import { productWebhookSecretOf } from "../registry/productWebhookSecretOf.ts";
  * still serves the earlier path and format):
  * `notes` (a declared permission, a route permission, a
  * SpiceDB fragment and events), `wiki` (a small rate limit per
- * credential and a webhook subscriber), `legacy` (its manifest needs another platform version),
+ * credential, a webhook subscriber and a public key for `private_key_jwt`), `legacy` (its manifest needs another platform version),
  * `wonky` (its manifest is invalid), `ungated` (its SpiceDB fragment has a
  * permission without `& tenant->member`), `copycat` (claims the event
  * prefix of `notes`, listed before it), `bulky` (its manifest is too
@@ -26,6 +27,7 @@ export function testProducts(stubProductUrl: string): Record<string, unknown>[] 
       slug: "wiki",
       origin: `${stubProductUrl}/wiki`,
       secret: "wiki-test-secret",
+      jwks: { keys: [testServiceKey().publicJwk] },
       rateLimits: { perCredential: 3 },
       webhooks: [
         {

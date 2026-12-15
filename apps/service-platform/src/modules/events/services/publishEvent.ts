@@ -15,7 +15,7 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
 
 /**
  * Accepts an event a product delivers from its outbox (ADR G-0012 §5.3):
- * only with a product credential (`403` `forbidden`), of a type that
+ * only with the credential of a service (`403` `forbidden`), of a type that
  * starts with the product's slug (`422`; § 8.11). Tenant and producing
  * product come from the credential. The id is the product's: the first
  * delivery is recorded and put into the outbox, which forwards it to the
@@ -28,9 +28,12 @@ export async function publishEvent(
   input: PublishEventInput,
 ): Promise<Exclude<EventIntake, { kind: "conflict" }>> {
   const principal = context.principal;
-  const product = principal?.type === "product" ? findRegisteredProduct(context, principal.id) : undefined;
+  const product =
+    principal?.type === "service_account" && principal.credential.type === "serviceCredential"
+      ? findRegisteredProduct(context, principal.id)
+      : undefined;
   if (product === undefined)
-    throw new FundusError("forbidden", "Only product credentials deliver events.", { status: 403 });
+    throw new FundusError("forbidden", "Only the credential of a service delivers events.", { status: 403 });
   const tenantId = requestTenantOf(context).id;
   const { id, attributes } = input.document.data;
   if (serviceOfEventType(attributes.type) !== product.slug) {

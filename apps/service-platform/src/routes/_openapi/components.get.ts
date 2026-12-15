@@ -44,7 +44,7 @@ defineRouteMeta({
             scheme: "bearer",
             bearerFormat: "JWT",
             description:
-              "Product calls: the forwarded request JWT (`aud` = product) or a product credential token (`aud: platform`, `sub: product:<slug>`) from the client credentials grant at `/auth/oauth/token`, with the tenant named as `resource=urn:fundus:tenant:<tenantId>` (`ClientCredentialsRequest`).",
+              "Calls of services: the forwarded request JWT (`aud` = product), a JWT with `aud: platform` from the token exchange grant (`sub` the principal, `act` the service), or the JWT of a service for itself (`aud: platform`, `sub` the slug of the service) from the client credentials grant at `/auth/oauth/token`, with the tenant named as `resource=urn:fundus:tenant:<tenantId>` (`ClientCredentialsRequest`, `TokenExchangeRequest`).",
           },
           oauthAccessToken: {
             type: "http",

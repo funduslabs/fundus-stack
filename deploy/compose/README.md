@@ -179,8 +179,8 @@ part.
    your machine is reached at `http://host.docker.internal:<port>`; a product
    container joins the network `fundus_fundus` and is reached by its service
    name.
-2. **Secret** of its client credentials (`POST /auth/oauth/token`, `sub:
-   product:<slug>`): `secret: ${env:<NAME>}`, and the variable added to the
+2. **Secret** of its service account (`POST /auth/oauth/token`, `client_id` is
+   the slug), or `jwks`, its public keys for `private_key_jwt`: `secret: ${env:<NAME>}`, and the variable added to the
    `platform` service's `environment` (e.g. through a
    `compose.override.yaml`, which Compose reads by itself) and to `.env`.
 3. **Subscribers** of platform events under `webhooks`: `url` on the

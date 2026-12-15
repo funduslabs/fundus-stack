@@ -339,7 +339,7 @@ defineRouteMeta({
           ClientCredentialsRequest: {
             type: "object",
             description:
-              "A product's credential for one tenant (ADR G-0012 §5.2). The product\nauthenticates with `client_id` = its slug and the secret referenced\nin `fundus.config.yaml` as HTTP Basic.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\nplatform API of that tenant). Products know the `tenantId` from the\nJWT and events, not the tenant host, so the URN is accepted on every\nhost, including the operator address and the internal service address. On a\ntenant host, `resource` may be omitted and defaults to that tenant;\nnaming another tenant there is `invalid_target`.\n\nIssued only while the product is enabled for the tenant. Products cache one credential per tenant until\nshortly before `exp`.\n",
+              "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default) or another\nservice of the installation that the tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n",
             required: ["grant_type"],
             properties: {
               grant_type: { const: "client_credentials" },
@@ -347,6 +347,11 @@ defineRouteMeta({
                 type: "string",
                 pattern: "^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
                 examples: ["urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"],
+              },
+              audience: {
+                type: "string",
+                description: "The slug of the receiver; `platform` when left out.",
+                examples: ["platform"],
               },
               client_id: {
                 type: "string",
@@ -361,6 +366,48 @@ defineRouteMeta({
               client_assertion: {
                 type: "string",
                 description: "The signed assertion of a client with `private_key_jwt` (RFC 7523).",
+              },
+            },
+          },
+          TokenExchangeRequest: {
+            type: "object",
+            description:
+              "A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`.",
+            required: ["grant_type", "subject_token", "subject_token_type", "audience"],
+            properties: {
+              grant_type: { const: "urn:ietf:params:oauth:grant-type:token-exchange" },
+              subject_token: {
+                type: "string",
+                description: "The JWT the calling service received for a request.",
+              },
+              subject_token_type: {
+                enum: [
+                  "urn:ietf:params:oauth:token-type:access_token",
+                  "urn:ietf:params:oauth:token-type:jwt",
+                ],
+              },
+              audience: {
+                type: "string",
+                description: "The slug of the receiver: `platform` or another service of the installation.",
+                examples: ["platform"],
+              },
+              requested_token_type: {
+                const: "urn:ietf:params:oauth:token-type:access_token",
+                description: "Only this type is issued.",
+              },
+              client_id: {
+                type: "string",
+                description: "Optional next to `client_assertion`.",
+                examples: ["mcp-gateway"],
+              },
+              client_assertion_type: {
+                type: "string",
+                description:
+                  "`urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`.",
+              },
+              client_assertion: {
+                type: "string",
+                description: "The signed assertion of a service with `private_key_jwt` (RFC 7523).",
               },
             },
           },
@@ -395,22 +442,26 @@ defineRouteMeta({
           },
           ProductCredentialResponse: {
             type: "object",
-            description: "Response to `client_credentials`; no refresh token.",
+            description: "Response to `client_credentials` and `token-exchange`; no refresh token.",
             required: ["access_token", "token_type", "expires_in"],
             properties: {
               access_token: {
                 type: "string",
                 description:
-                  "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. Products send it as `Authorization: Bearer` to this API (security scheme `productJwt`).",
+                  "A JWT with `ProductCredentialClaims`, signed with a key of `/auth/oauth/jwks`. A service sends it as `Authorization: Bearer` to the receiver in its `aud`; to this API it sends the one with `aud: platform` (security scheme `productJwt`).",
+              },
+              issued_token_type: {
+                const: "urn:ietf:params:oauth:token-type:access_token",
+                description: "Only a token exchange names it (RFC 8693 §2.2.1).",
               },
               token_type: { const: "Bearer" },
-              expires_in: { type: "integer", description: "Seconds; one minute.", examples: [60] },
+              expires_in: { type: "integer", description: "Seconds; at most 60.", examples: [60] },
             },
           },
           ProductCredentialClaims: {
             type: "object",
             description:
-              "Payload of a product credential. Header: `alg: RS256`, `typ: at+jwt`\n(RFC 9068), `kid`. Like the product JWT it carries no scopes, roles or\npermissions; what the product may do is evaluated in SpiceDB.\n",
+              "Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,\n`typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;\nwhat the principal in `sub` may do is evaluated in SpiceDB. After a token\nexchange `sub` is the principal the service acts for, and `act.sub` the service.\n",
             required: ["iss", "aud", "sub", "tenantId", "client_id", "jti", "iat", "exp"],
             properties: {
               iss: {
@@ -419,12 +470,23 @@ defineRouteMeta({
                   "The tenant issuer `https://<tenant-host>/`, also when requested on the operator address.",
                 examples: ["https://acme.example.com/"],
               },
-              aud: { const: "platform" },
-              sub: { type: "string", pattern: "^product:[a-z0-9-]+$", examples: ["product:mcp-gateway"] },
+              aud: { type: "string", description: "The slug of the receiver.", examples: ["platform"] },
+              sub: {
+                type: "string",
+                description:
+                  "The slug of the service for `client_credentials`; the principal the service acts for after a token exchange.",
+                examples: ["mcp-gateway"],
+              },
+              act: {
+                type: "object",
+                description: "After a token exchange: the calling service (RFC 8693).",
+                required: ["sub"],
+                properties: { sub: { type: "string", examples: ["mcp-gateway"] } },
+              },
               tenantId: { type: "string", examples: ["019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"] },
               client_id: {
                 type: "string",
-                description: "The product slug (RFC 9068).",
+                description: "The slug of the calling service (RFC 9068).",
                 examples: ["mcp-gateway"],
               },
               jti: { type: "string" },
@@ -435,7 +497,7 @@ defineRouteMeta({
               {
                 iss: "https://acme.example.com/",
                 aud: "platform",
-                sub: "product:mcp-gateway",
+                sub: "mcp-gateway",
                 tenantId: "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
                 client_id: "mcp-gateway",
                 jti: "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",

@@ -1,10 +1,14 @@
 Feature: Tokens from the token endpoint
-  Products get a credential for one tenant with the client credentials
-  grant: `client_id` is the slug, the secret is the one configured for
-  it, and the tenant is named in `resource` (on a tenant host it defaults
-  to that tenant). The product must be enabled for the tenant. The credential is a JWT with `aud: platform` and
-  `sub: product:<slug>`, valid 60 seconds. Applications get no product
-  credential.
+  A service of the installation is a service account of its own: it gets
+  a JWT for itself for one tenant with the client credentials grant.
+  `client_id` is the slug, it authenticates with the secret configured for
+  it or a signed assertion with the keys configured for it, the tenant is
+  named in `resource` (on a tenant host it defaults to that tenant) and the
+  receiver in `audience` (`platform` by default, else another service that
+  the tenant has enabled). The JWT has the slug as `sub` and `client_id`
+  and is valid 60 seconds. The product must be enabled for the tenant; a
+  product that is not still gets a JWT for the platform, with which it
+  deletes its data. Applications get no JWT of a service.
 
   Applications exchange an authorization code (single use, 60 seconds,
   bound to client, `redirect_uri`, the S256 PKCE challenge and the open
@@ -32,7 +36,7 @@ Feature: Tokens from the token endpoint
     And the response value "/expires_in" is "60"
     And the access token header "typ" is "at+jwt"
     And the access token claim "aud" is "platform"
-    And the access token claim "sub" is "product:notes"
+    And the access token claim "sub" is "notes"
     And the access token claim "client_id" is "notes"
     And the access token claim "tenantId" is "{acme.id}"
     And the access token claim "iss" is "http://{acme.host}/"
@@ -71,12 +75,13 @@ Feature: Tokens from the token endpoint
     And the response header "WWW-Authenticate" is "Basic realm=\"fundus\""
     And the response matches the documented schema
 
-  Scenario: A tenant that has not enabled the product gets no credential
+  Scenario: A tenant that has not enabled the product gets no JWT for another service
     Given an organization "globex" with the owner "gina"
+    And the product "wiki" is enabled for the organization "globex"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
       """
-      grant_type=client_credentials&resource=urn:fundus:tenant:{globex.id}
+      grant_type=client_credentials&resource=urn:fundus:tenant:{globex.id}&audience=wiki
       """
     When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response status is 400
@@ -85,7 +90,7 @@ Feature: Tokens from the token endpoint
     And the response header "Cache-Control" is "no-store"
     And the response matches the documented schema
 
-  Scenario: A product that is disabled again gets no credential
+  Scenario: A product that is disabled again gets a JWT only for the platform
     Given the product "notes" is not enabled any more for the organization "acme"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
     And the request body is:
@@ -93,8 +98,75 @@ Feature: Tokens from the token endpoint
       grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}
       """
     When I send POST "/api/platform/v1/auth/oauth/token"
+    Then the response status is 200
+    And the access token claim "aud" is "platform"
+    And the access token claim "sub" is "notes"
+    Given the product "wiki" is enabled for the organization "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=wiki
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token"
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
+
+  Scenario: A product gets a JWT for another service that the tenant has enabled
+    Given the product "wiki" is enabled for the organization "acme"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=wiki
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token"
+    Then the response status is 200
+    And the response value "/expires_in" is "60"
+    And the access token claim "aud" is "wiki"
+    And the access token claim "sub" is "notes"
+    And the access token claim "client_id" is "notes"
+    And the access token claim "tenantId" is "{acme.id}"
+    And the response matches the documented schema
+
+  Scenario Outline: A JWT for <case> is refused
+    Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=<audience>
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_target"
+    And the response matches the documented schema
+
+    Examples:
+      | case                                 | audience |
+      | a service that is not installed      | crm      |
+      | a service the tenant has not enabled | wiki     |
+      | the calling service itself           | notes    |
+
+  Scenario: A product authenticates with a signed assertion
+    Given the product "wiki" is enabled for the organization "acme"
+    And I remember a client assertion of the service "wiki" for tenant "acme" as "assertion"
+    And the request body is:
+      """
+      grant_type=client_credentials&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the access token claim "sub" is "wiki"
+    And the access token claim "client_id" is "wiki"
+
+  Scenario: An assertion of another client than the client_id is refused
+    Given the product "notes" is enabled for the organization "acme"
+    And I remember a client assertion of the service "wiki" for tenant "acme" as "assertion"
+    And the request body is:
+      """
+      grant_type=client_credentials&client_id=notes&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={assertion}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 401
+    And the response is the OAuth error "invalid_client"
 
   Scenario: An unknown tenant looks like one that has not enabled the product
     Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
