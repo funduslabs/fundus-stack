@@ -250,7 +250,8 @@
     "validation_failed": "Die Eingabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "rate_limited": "Zu viele Anfragen. Warten Sie kurz und versuchen Sie es erneut.",
     "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
-    "name_taken": "Dieser Name ist bereits vergeben."
+    "name_taken": "Dieser Name ist bereits vergeben.",
+    "credential_limit_reached": "Das Konto hat bereits zwei Zugangsdaten. Widerrufen Sie zuerst eines."
   },
   "users": {
     "title": "Benutzer",
@@ -269,10 +270,7 @@
     "search": "Nach Name oder E-Mail suchen",
     "empty": "Keine Benutzer gefunden",
     "emptyHint": "Ändern Sie die Suche oder den Filter.",
-    "more": "Weitere Benutzer anzeigen",
-    "deactivateDescription": "Die Person wird sofort überall abgemeldet, ihre App-Freigaben enden. Sie können sie später wieder aktivieren.",
-    "deleteDescription": "Name und Adresse werden gelöscht, Rollen, Teammitgliedschaften und Sitzungen enden. Das lässt sich nicht rückgängig machen.",
-    "managed": "Dieser Benutzer wird vom Connector {{connector}} gepflegt. Status und Profil ändern sich dort; Sitzungen können Sie hier beenden."
+    "more": "Weitere Benutzer anzeigen"
   },
   "invitations": {
     "invite": "Benutzer einladen",
@@ -306,15 +304,15 @@
     "backToUsers": "Zurück zu den Benutzern",
     "deactivate": "Deaktivieren",
     "deactivateTitle": "{{name}} deaktivieren?",
-    "deactivateDescription": "Die Person wird sofort überall abgemeldet, ihre Tokens und App-Freigaben enden. Sie können sie später wieder aktivieren.",
+    "deactivateDescription": "Die Person wird sofort überall abgemeldet, ihre App-Freigaben enden. Sie können sie später wieder aktivieren.",
     "deactivated": "{{name}} deaktiviert",
     "reactivate": "Wieder aktivieren",
     "reactivated": "{{name}} wieder aktiviert",
     "delete": "Benutzer löschen",
     "deleteTitle": "{{name}} löschen?",
-    "deleteDescription": "Name und Adresse werden gelöscht, Rollen, Teammitgliedschaften, Sitzungen und Tokens enden. Das lässt sich nicht rückgängig machen.",
+    "deleteDescription": "Name und Adresse werden gelöscht, Rollen, Teammitgliedschaften und Sitzungen enden. Das lässt sich nicht rückgängig machen.",
     "deleted": "{{name}} gelöscht",
-    "managed": "Dieser Benutzer wird vom Connector {{connector}} gepflegt. Status und Profil ändern sich dort; Sitzungen und Tokens können Sie hier beenden."
+    "managed": "Dieser Benutzer wird vom Connector {{connector}} gepflegt. Status und Profil ändern sich dort; Sitzungen können Sie hier beenden."
   },
   "credentials": {
     "name": "Name",
@@ -427,8 +425,8 @@
     },
     "detail": {
       "overview": "Übersicht",
-      "id": "ID",
-      "copyId": "ID kopieren",
+      "id": "Client-ID",
+      "copyId": "Client-ID kopieren",
       "suspend": "Sperren",
       "reactivate": "Reaktivieren",
       "delete": "Löschen",
@@ -442,28 +440,40 @@
       "expiredNotice": "Dieses Konto ist abgelaufen und kann sich daher nicht anmelden."
     },
     "credentials": {
-      "title": "Client-Geheimnisse",
-      "description": "Das Konto meldet sich am Token-Endpunkt mit seiner Client-ID und einem dieser Geheimnisse an und erhält ein kurzlebiges Zugriffstoken. Ein Geheimnis wird einmal angezeigt, wenn es erstellt wird. Es sind höchstens zwei Geheimnisse gleichzeitig offen.",
+      "title": "Client-Zugangsdaten",
+      "description": "Das Konto meldet sich am Token-Endpunkt mit seiner Client-ID und entweder einem Client-Geheimnis oder einer Assertion an, die mit dem privaten Schlüssel eines registrierten öffentlichen Schlüssels signiert ist, und erhält ein kurzlebiges Zugriffstoken. Ein Geheimnis wird einmal angezeigt, wenn es erstellt wird. Es sind höchstens zwei Zugangsdaten gleichzeitig offen.",
       "create": "Geheimnis erstellen",
+      "registerKey": "Öffentlichen Schlüssel registrieren",
       "intro": "Ein Client-Geheimnis von {{name}}. Die Zugriffstokens, die es ausstellt, handeln mit den Rollen und Berechtigungen des Kontos.",
-      "caption": "Client-Geheimnisse von {{name}}",
+      "keyIntro": "Ein öffentlicher Schlüssel von {{name}} für Client-Assertions, signiert mit ES256, PS256 oder RS256 (private_key_jwt). Der private Schlüssel bleibt bei Ihnen.",
+      "caption": "Client-Zugangsdaten von {{name}}",
       "columns": {
         "name": "Name",
+        "kind": "Art",
         "created": "Erstellt",
         "lastUsed": "Zuletzt verwendet"
       },
+      "kinds": {
+        "secret": "Client-Geheimnis",
+        "key": "Öffentlicher Schlüssel"
+      },
       "neverUsed": "Nie",
-      "empty": "Keine Client-Geheimnisse",
-      "emptyDescription": "Erstellen Sie ein Geheimnis für jeden Ort, an dem das Konto verwendet wird, damit Sie eines widerrufen können, ohne die anderen.",
+      "empty": "Keine Client-Zugangsdaten",
+      "emptyDescription": "Erstellen Sie ein Geheimnis oder registrieren Sie einen Schlüssel für jeden Ort, an dem das Konto verwendet wird, damit Sie eines widerrufen können, ohne die anderen.",
       "revoke": "Widerrufen",
       "revokeLabel": "{{name}} widerrufen",
       "revokeTitle": "{{name}} widerrufen?",
-      "revokeDescription": "Alles, was sich mit diesem Geheimnis anmeldet, verliert sofort den Zugriff, ebenso die damit ausgestellten Zugriffstokens. Das lässt sich nicht rückgängig machen.",
+      "revokeDescription": "Alles, was sich mit diesen Zugangsdaten anmeldet, verliert sofort den Zugriff, ebenso die damit ausgestellten Zugriffstokens. Das lässt sich nicht rückgängig machen.",
       "revoked": "{{name}} wurde widerrufen.",
+      "registered": "{{name}} wurde registriert.",
       "form": {
         "name": "Name",
-        "nameDescription": "Zum Beispiel, wo das Geheimnis verwendet wird, etwa „Deploy-Pipeline“.",
-        "submit": "Geheimnis erstellen"
+        "nameDescription": "Zum Beispiel, wo sie verwendet werden, etwa „Deploy-Pipeline“.",
+        "submit": "Geheimnis erstellen",
+        "publicKey": "Öffentlicher Schlüssel (JWK)",
+        "publicKeyDescription": "Der öffentliche RSA- oder EC-Schlüssel als JSON Web Key.",
+        "publicKeyInvalid": "Geben Sie einen öffentlichen RSA- oder EC-Schlüssel als JSON Web Key ein, ohne seine privaten Bestandteile.",
+        "registerSubmit": "Schlüssel registrieren"
       },
       "secretTitle": "Neues Geheimnis kopieren",
       "secretDescription": "Das Client-Geheimnis {{name}}.",

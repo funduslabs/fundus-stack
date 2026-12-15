@@ -25,7 +25,7 @@ import {
   toast,
 } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Plus } from "lucide-react";
+import { FileKey, KeyRound, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { errorText } from "../../api/errorText.ts";
 import { formatDate } from "../../i18n/formatDate.ts";
@@ -34,9 +34,9 @@ import { useReturnFocus } from "../../host/useReturnFocus.ts";
 import { CreateCredentialDialog } from "./CreateCredentialDialog.tsx";
 
 /**
- * The client secrets of a service account that are not revoked, never their
- * values: create one (the secret is shown once) and revoke one. Public keys
- * are registered through the API.
+ * The client credentials of a service account that are not revoked, never
+ * a secret's value: create a client secret (shown once), register a public
+ * key for `private_key_jwt`, and revoke either.
  */
 export function ServiceAccountCredentials({
   serviceAccount,
@@ -49,9 +49,9 @@ export function ServiceAccountCredentials({
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const credentials = useServiceAccountCredentials(serviceAccount.id);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<"secret" | "key" | null>(null);
   const createButton = useRef<HTMLButtonElement>(null);
-  // A revoked credential's row is gone; focus goes to "Create credential".
+  // A revoked credential's row is gone; focus goes to "Create secret".
   const returnFocus = useReturnFocus(createButton);
   const [revoking, setRevoking] = useState<ServiceAccountCredential | null>(null);
   const revoke = useMutation({
@@ -78,6 +78,15 @@ export function ServiceAccountCredentials({
         <span className="flex flex-col">
           <span className="font-medium">{credential.name}</span>
           <span className="font-mono text-xs text-fg-muted">{credential.id}</span>
+        </span>
+      ),
+    },
+    {
+      id: "kind",
+      header: i18n.t("serviceAccounts.credentials.columns.kind"),
+      cell: (credential) => (
+        <span className="text-fg-muted">
+          {i18n.t(`serviceAccounts.credentials.kinds.${credential.kind ?? "secret"}`)}
         </span>
       ),
     },
@@ -127,16 +136,27 @@ export function ServiceAccountCredentials({
       description={i18n.t("serviceAccounts.credentials.description")}
       actions={
         canManage && (
-          <Button
-            ref={createButton}
-            size="sm"
-            onClick={(event) => {
-              returnFocus.remember(event.currentTarget);
-              setCreating(true);
-            }}
-          >
-            <Plus /> {i18n.t("serviceAccounts.credentials.create")}
-          </Button>
+          <>
+            <Button
+              size="sm"
+              onClick={(event) => {
+                returnFocus.remember(event.currentTarget);
+                setCreating("key");
+              }}
+            >
+              <FileKey /> {i18n.t("serviceAccounts.credentials.registerKey")}
+            </Button>
+            <Button
+              ref={createButton}
+              size="sm"
+              onClick={(event) => {
+                returnFocus.remember(event.currentTarget);
+                setCreating("secret");
+              }}
+            >
+              <Plus /> {i18n.t("serviceAccounts.credentials.create")}
+            </Button>
+          </>
         )
       }
     >
@@ -173,10 +193,11 @@ export function ServiceAccountCredentials({
           )}
         </Card>
       )}
-      {creating && (
+      {creating !== null && (
         <CreateCredentialDialog
           serviceAccount={serviceAccount}
-          onClose={() => setCreating(false)}
+          kind={creating}
+          onClose={() => setCreating(null)}
           onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         />
       )}

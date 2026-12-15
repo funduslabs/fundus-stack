@@ -250,7 +250,8 @@
     "validation_failed": "The entry is not valid. Check it and try again.",
     "rate_limited": "Too many requests. Wait a moment and try again.",
     "unavailable": "The platform could not be reached. Try again in a moment.",
-    "name_taken": "This name is already taken."
+    "name_taken": "This name is already taken.",
+    "credential_limit_reached": "The account already has two credentials. Revoke one first."
   },
   "users": {
     "title": "Users",
@@ -269,10 +270,7 @@
     "search": "Search by name or email",
     "empty": "No users found",
     "emptyHint": "Change the search or the filter.",
-    "more": "Show more users",
-    "deactivateDescription": "They are signed out everywhere at once, and their app consents end. You can reactivate them later.",
-    "deleteDescription": "Their name and address are erased, and their roles, team memberships and sessions end. This cannot be undone.",
-    "managed": "This user is maintained by the connector {{connector}}. Status and profile change there; you can still end their sessions."
+    "more": "Show more users"
   },
   "invitations": {
     "invite": "Invite user",
@@ -306,15 +304,15 @@
     "backToUsers": "Back to users",
     "deactivate": "Deactivate",
     "deactivateTitle": "Deactivate {{name}}?",
-    "deactivateDescription": "They are signed out everywhere at once, and their tokens and app consents end. You can reactivate them later.",
+    "deactivateDescription": "They are signed out everywhere at once, and their app consents end. You can reactivate them later.",
     "deactivated": "{{name}} deactivated",
     "reactivate": "Reactivate",
     "reactivated": "{{name}} reactivated",
     "delete": "Delete user",
     "deleteTitle": "Delete {{name}}?",
-    "deleteDescription": "Their name and address are erased, and their roles, team memberships, sessions and tokens end. This cannot be undone.",
+    "deleteDescription": "Their name and address are erased, and their roles, team memberships and sessions end. This cannot be undone.",
     "deleted": "{{name}} deleted",
-    "managed": "This user is maintained by the connector {{connector}}. Status and profile change there; you can still end their sessions and tokens."
+    "managed": "This user is maintained by the connector {{connector}}. Status and profile change there; you can still end their sessions."
   },
   "credentials": {
     "name": "Name",
@@ -427,8 +425,8 @@
     },
     "detail": {
       "overview": "Overview",
-      "id": "ID",
-      "copyId": "Copy ID",
+      "id": "Client ID",
+      "copyId": "Copy client ID",
       "suspend": "Suspend",
       "reactivate": "Reactivate",
       "delete": "Delete",
@@ -442,28 +440,40 @@
       "expiredNotice": "This account has expired, so it cannot sign in."
     },
     "credentials": {
-      "title": "Client secrets",
-      "description": "The account signs in at the token endpoint with its client ID and one of these secrets and gets a short-lived access token. A secret is shown once, when it is created. At most two secrets are open at a time.",
+      "title": "Client credentials",
+      "description": "The account signs in at the token endpoint with its client ID and either a client secret or an assertion signed with the private key of a registered public key, and gets a short-lived access token. A secret is shown once, when it is created. At most two credentials are open at a time.",
       "create": "Create secret",
+      "registerKey": "Register public key",
       "intro": "A client secret of {{name}}. The access tokens it issues act with the account's roles and permissions.",
-      "caption": "Client secrets of {{name}}",
+      "keyIntro": "A public key of {{name}} for client assertions signed with ES256, PS256 or RS256 (private_key_jwt). Its private key never leaves you.",
+      "caption": "Client credentials of {{name}}",
       "columns": {
         "name": "Name",
+        "kind": "Type",
         "created": "Created",
         "lastUsed": "Last used"
       },
+      "kinds": {
+        "secret": "Client secret",
+        "key": "Public key"
+      },
       "neverUsed": "Never",
-      "empty": "No client secrets",
-      "emptyDescription": "Create a secret for each place the account is used, so you can revoke one without the others.",
+      "empty": "No client credentials",
+      "emptyDescription": "Create a secret or register a key for each place the account is used, so you can revoke one without the others.",
       "revoke": "Revoke",
       "revokeLabel": "Revoke {{name}}",
       "revokeTitle": "Revoke {{name}}?",
-      "revokeDescription": "Everything that signs in with this secret loses access at once, and so do the access tokens it issued. This cannot be undone.",
+      "revokeDescription": "Everything that signs in with this credential loses access at once, and so do the access tokens it issued. This cannot be undone.",
       "revoked": "{{name}} was revoked.",
+      "registered": "{{name}} was registered.",
       "form": {
         "name": "Name",
-        "nameDescription": "For example where the secret is used, such as \"deploy pipeline\".",
-        "submit": "Create secret"
+        "nameDescription": "For example where it is used, such as \"deploy pipeline\".",
+        "submit": "Create secret",
+        "publicKey": "Public key (JWK)",
+        "publicKeyDescription": "The public RSA or EC key as a JSON Web Key.",
+        "publicKeyInvalid": "Enter a public RSA or EC key as a JSON Web Key, without its private members.",
+        "registerSubmit": "Register key"
       },
       "secretTitle": "Copy the new secret",
       "secretDescription": "The client secret {{name}}.",
