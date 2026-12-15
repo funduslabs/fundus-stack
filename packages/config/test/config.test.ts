@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { durationSchema, loadFundusConfig, parseDuration } from "./index.ts";
+import { durationSchema, loadFundusConfig, parseDuration } from "@fundusstack/config";
 
 /** Writes a configuration file into a fresh temporary folder and returns its path. */
 function writeConfig(text: string): string {

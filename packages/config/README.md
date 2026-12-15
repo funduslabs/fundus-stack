@@ -24,3 +24,8 @@ platform:
 
 The schema of each section belongs to its deployable for now; the shared
 schema of the whole file follows with the configuration contract.
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/config`, as its consumers do.
