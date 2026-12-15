@@ -10,7 +10,7 @@ import {
   readRetryAfter,
   type ResourcePage,
   signalOption,
-} from "./index.ts";
+} from "@fundusstack/api-client";
 
 const gateway = createJsonApiClient({ service: "gateway" });
 
