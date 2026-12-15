@@ -5,7 +5,7 @@ import {
   lookupResources,
   type SpiceDbContext,
   writeRelationships,
-} from "./index.ts";
+} from "@fundusstack/authz";
 
 const context: SpiceDbContext = { spiceDb: { url: "http://spicedb.test:8443", presharedKey: "key" } };
 

@@ -59,3 +59,8 @@ definition notes/notebook {
   permission edit = owner & tenant->notes_edit & tenant->member
 }
 ```
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/authz`, as its consumers do.
