@@ -250,3 +250,8 @@ platformQueryKey(oldScope) })`); after a change,
 `queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "users") })`
 refetches one resource. Queries pass TanStack's `signal`, so a cancelled
 query aborts its request. Errors are the `FundusError`s of the client.
+
+## Tests
+
+`pnpm test` runs the tests in `test/`. They import the package only by its name
+`@fundusstack/platform-sdk`, as its consumers do.
