@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createVaultSecretProvider, type VaultConfig, vaultConfigSchema } from "./index.ts";
+import { createVaultSecretProvider, type VaultConfig, vaultConfigSchema } from "@fundusstack/secrets-vault";
 import type { FakeVaultAnswer } from "./interfaces/FakeVaultAnswer.ts";
 import type { FakeVaultRequest } from "./interfaces/FakeVaultRequest.ts";
 

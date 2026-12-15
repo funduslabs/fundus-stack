@@ -8,7 +8,11 @@ import {
   type VaultEndpoint,
 } from "@fundusstack/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createVaultSecretProvider, vaultConfigSchema, type VaultSecretProvider } from "./index.ts";
+import {
+  createVaultSecretProvider,
+  vaultConfigSchema,
+  type VaultSecretProvider,
+} from "@fundusstack/secrets-vault";
 
 /** Starting containers can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 180_000;
