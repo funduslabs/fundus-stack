@@ -1,6 +1,6 @@
 // Column `cell` functions are render callbacks, not components.
 /* oxlint-disable react/no-unstable-nested-components */
-import { defineRoutes, type ModuleRoutes, usePlatform } from "@funduslabs/module-sdk";
+import { defineRoutes, type ModuleRoutes, useLanguage } from "@funduslabs/module-sdk";
 import {
   Badge,
   type BadgeProps,
@@ -30,25 +30,10 @@ export interface MockPage {
   readonly subline?: string;
 }
 
-const keyOf = (page: MockPage) => page.path.replaceAll("/", "_");
-
-/** The translations of the pages' titles and headers, as a product ships them. */
-function translationsOf(pages: readonly MockPage[], language: keyof Text) {
-  return Object.fromEntries(
-    pages.map((page) => [
-      keyOf(page),
-      {
-        title: page.title[language],
-        columns: Object.fromEntries(page.columns.map((column) => [column.id, column.header[language]])),
-      },
-    ]),
-  );
-}
-
 /** A page of a mock product, with `children` below its table (e.g. a dialog). */
 export function MockListPage({ page, children }: { page: MockPage; children?: ReactNode }) {
-  const { i18n } = usePlatform();
-  const key = keyOf(page);
+  // A product brings its own texts: here, those of its pages.
+  const language = useLanguage();
   const [first, ...rest] = page.columns.filter((column) => column.id !== page.subline);
   const columns: DataTableColumn<Row>[] = [
     ...(first === undefined
@@ -56,7 +41,7 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
       : [
           {
             id: first.id,
-            header: i18n.t(`${key}.columns.${first.id}`),
+            header: first.header[language],
             cell: (row: Row) => (
               <TableCellText
                 title={row[first.id]}
@@ -67,7 +52,7 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
         ]),
     ...rest.map((column) => ({
       id: column.id,
-      header: i18n.t(`${key}.columns.${column.id}`),
+      header: column.header[language],
       cell: (row: Row) => {
         const value = row[column.id] ?? "";
         const tone = page.status?.column === column.id ? page.status.tones[value] : undefined;
@@ -83,9 +68,9 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
   ];
   return (
     <Page>
-      <PageHeader title={i18n.t(`${key}.title`)} />
+      <PageHeader title={page.title[language]} />
       <DataTable
-        caption={i18n.t(`${key}.title`)}
+        caption={page.title[language]}
         columns={columns}
         rows={page.rows}
         getRowId={(row) => row[first?.id ?? ""] ?? ""}
@@ -104,32 +89,23 @@ export function MockListPage({ page, children }: { page: MockPage; children?: Re
 export function mockRoutes(
   pages: readonly MockPage[],
   components: Readonly<Record<string, () => ReactNode>> = {},
-  translations: { en?: object; de?: object } = {},
 ): ModuleRoutes {
-  return defineRoutes(
-    (parentRoute) => [
+  return defineRoutes((parentRoute) => [
+    createRoute({
+      getParentRoute: () => parentRoute,
+      path: "/",
+      beforeLoad: () => {
+        throw redirect({ to: `${parentRoute.fullPath}/${pages[0]?.path ?? ""}`, replace: true });
+      },
+    }),
+    ...pages.map((page) =>
       createRoute({
         getParentRoute: () => parentRoute,
-        path: "/",
-        beforeLoad: () => {
-          throw redirect({ to: `${parentRoute.fullPath}/${pages[0]?.path ?? ""}`, replace: true });
-        },
+        path: page.path,
+        component: components[page.path] ?? (() => <MockListPage page={page} />),
       }),
-      ...pages.map((page) =>
-        createRoute({
-          getParentRoute: () => parentRoute,
-          path: page.path,
-          component: components[page.path] ?? (() => <MockListPage page={page} />),
-        }),
-      ),
-    ],
-    {
-      translations: {
-        en: { ...translationsOf(pages, "en"), ...translations.en },
-        de: { ...translationsOf(pages, "de"), ...translations.de },
-      },
-    },
-  );
+    ),
+  ]);
 }
 
 const text = (en: string, de: string): Text => ({ en, de });

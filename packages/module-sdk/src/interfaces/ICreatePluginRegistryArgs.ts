@@ -1,3 +1,4 @@
+import type { IEventBus } from "./IEventBus.ts";
 import type { IExtensionPoint } from "./IExtensionPoint.ts";
 import type { IPluginFallbacks } from "./IPluginFallbacks.ts";
 import type { IPluginRegistryContext } from "./IPluginRegistryContext.ts";
@@ -12,4 +13,10 @@ export interface ICreatePluginRegistryArgs {
   readonly extensionPoints?: readonly IExtensionPoint[];
   /** What a `component` plugin shows while it loads and after it failed; empty places by default. */
   readonly fallbacks?: Partial<IPluginFallbacks>;
+  /**
+   * The event bus of the page, `createPlatformRuntime().bus`: the listeners of
+   * every registered module receive their events on it while the module is
+   * enabled. Without it, listeners never run.
+   */
+  readonly bus?: IEventBus;
 }

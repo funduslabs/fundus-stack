@@ -22,7 +22,7 @@ export function createModulePagesRoute({
   platform,
   pages,
 }: ICreateModulePagesRouteArgs): IResult<AnyRoute, FundusError> {
-  const { slug } = platform.product;
+  const { slug } = platform.module;
   const moduleRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: slug,

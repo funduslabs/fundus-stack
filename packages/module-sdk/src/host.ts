@@ -15,9 +15,25 @@ export type { IPluginProblem } from "./interfaces/IPluginProblem.ts";
 export type { IPluginProblemKind } from "./interfaces/IPluginProblemKind.ts";
 export type { IRegisterModuleArgs } from "./interfaces/IRegisterModuleArgs.ts";
 export type { IResolvedPlugin } from "./interfaces/IResolvedPlugin.ts";
+export { createPlatformRuntime } from "./services/createPlatformRuntime.ts";
+export { createEventBus } from "./services/createEventBus.ts";
+export { createPreferencesStore } from "./services/createPreferencesStore.ts";
+export {
+  PlatformRuntimeProvider,
+  type IPlatformRuntimeProviderProps,
+} from "./providers/PlatformRuntimeProvider.tsx";
+export type { IPlatformRuntime } from "./interfaces/IPlatformRuntime.ts";
+export type { ICreatePlatformRuntimeArgs } from "./interfaces/ICreatePlatformRuntimeArgs.ts";
+export type { IEventBus } from "./interfaces/IEventBus.ts";
+export type { ICreateEventBusArgs } from "./interfaces/ICreateEventBusArgs.ts";
+export type { IListenArgs } from "./interfaces/IListenArgs.ts";
+export type { IServerEventSource } from "./interfaces/IServerEventSource.ts";
+export type { IPreferences } from "./interfaces/IPreferences.ts";
+export type { IPreferencesStore } from "./interfaces/IPreferencesStore.ts";
 export {
   type CreateEventStreamOptions,
   createEventStream,
+  type PlatformEventHandler,
   type PlatformEventStream,
 } from "./host/createEventStream.ts";
 export { type CreatePlatformInput, createPlatform } from "./host/createPlatform.ts";

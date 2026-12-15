@@ -99,6 +99,7 @@ async function start(root: Root, fetch: PlatformFetch, browserLanguage: string):
   const signOut = () => {
     fetch("/api/platform/v1/auth/sessions/current", { method: "DELETE" }).then(
       () => {
+        host.runtime.bus.close();
         events.close();
         location.assign("/");
       },

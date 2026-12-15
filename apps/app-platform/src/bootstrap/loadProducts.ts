@@ -1,5 +1,5 @@
 import type { PlatformToast } from "@funduslabs/module-sdk";
-import { createPlatform, isModuleRoutes, type PlatformEventStream } from "@funduslabs/module-sdk/host";
+import { createPlatform, isModuleRoutes } from "@funduslabs/module-sdk/host";
 import type { HostProduct, HostSession, LoadedProduct, UnavailableProduct } from "./interfaces.ts";
 
 /** The parts of the Module Federation runtime the host uses; tests pass a fake. */
@@ -12,7 +12,6 @@ export interface LoadProductsInput {
   readonly session: HostSession;
   readonly products: readonly HostProduct[];
   readonly federation: FederationRuntime;
-  readonly events: PlatformEventStream;
   readonly toast: (toast: PlatformToast) => void;
 }
 
@@ -51,14 +50,16 @@ export async function loadProducts(
       if (!isModuleRoutes(routes)) {
         throw new Error(`${product.module.remoteName}/routes is not a defineRoutes result of the shared SDK`);
       }
-      const platform = await createPlatform({
+      const platform = createPlatform({
         principal: session.principal,
         tenant: session.tenant,
-        product: { slug: product.slug, version: product.version },
+        module: {
+          slug: product.slug,
+          name: product.name[session.language] ?? product.name.en,
+          version: product.version,
+        },
         permissions: session.permissions,
         language: session.language,
-        translations: routes.translations,
-        events: input.events,
         toast: input.toast,
       });
       return { product, platform, routes };

@@ -1,5 +1,10 @@
 import type { PlatformFetch, PlatformToast } from "@funduslabs/module-sdk";
-import { createEventStream, type PlatformEventStream } from "@funduslabs/module-sdk/host";
+import {
+  createEventStream,
+  createPlatformRuntime,
+  type IPlatformRuntime,
+  type PlatformEventStream,
+} from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch, type PlatformClient } from "@funduslabs/platform-sdk";
 import { toast } from "@funduslabs/ui";
 import { QueryClient } from "@tanstack/react-query";
@@ -30,6 +35,8 @@ export interface BootedHost extends HostState {
   readonly fetch: PlatformFetch;
   readonly federation: FederationRuntime;
   readonly events: PlatformEventStream;
+  /** The event bus, language and theme every product of the page shares. */
+  readonly runtime: IPlatformRuntime;
   readonly queryClient: QueryClient;
   readonly router: ReturnType<typeof createHostRouter>["router"];
   /** The client of the hooks of `@funduslabs/platform-sdk/react` in the host's own pages. */
@@ -54,9 +61,11 @@ export async function bootHost({
   const i18n = createHostI18n(session.language);
   document.documentElement.lang = session.language;
   const events = createEventStream({ tenantId: session.tenant.id });
+  // The host has one theme so far; `runtime.preferences.set` changes it for every product.
+  const runtime = createPlatformRuntime({ server: events, language: session.language, theme: "light" });
   const queryClient = new QueryClient();
   const { router, loaded, unavailable } = createHostRouter({
-    ...(await loadProducts({ session, products, federation, events, toast: showToast })),
+    ...(await loadProducts({ session, products, federation, toast: showToast })),
     queryClient,
     ...(history === undefined ? {} : { history }),
   });
@@ -73,6 +82,7 @@ export async function bootHost({
     fetch,
     federation,
     events,
+    runtime,
     queryClient,
     router,
     platformClient,

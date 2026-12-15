@@ -10,21 +10,23 @@ import {
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defineRoutes, type ModuleRouterContext, usePlatform } from "@funduslabs/module-sdk";
+import { defineRoutes, type ModuleRouterContext, useLanguage, usePlatform } from "@funduslabs/module-sdk";
 import { createTestPlatform } from "@funduslabs/module-sdk/testing";
-import { createModuleRoute } from "@funduslabs/module-sdk/host";
+import { createModuleRoute, PlatformRuntimeProvider } from "@funduslabs/module-sdk/host";
 
 // TanStack Router restores the scroll position, which jsdom does not implement.
 beforeAll(() => {
   window.scrollTo = () => {};
 });
 
-const translations = { en: { title: "Items of {{tenant}}" }, de: { title: "Einträge von {{tenant}}" } };
+/** The module's own texts, in the language of the user. */
+const TITLES = { en: "Items of", de: "Einträge von" } as const;
 
 function ItemsPage() {
-  const { i18n, tenant } = usePlatform();
+  const { tenant } = usePlatform();
+  const language = useLanguage();
   const { count } = itemsRoute.useLoaderData();
-  return <h1>{`${i18n.t("title", { tenant: tenant.name })}: ${count}`}</h1>;
+  return <h1>{`${TITLES[language]} ${tenant.name}: ${count}`}</h1>;
 }
 
 let itemsRoute: ReturnType<typeof createItemsRoute>;
@@ -42,21 +44,19 @@ function createItemsRoute(parentRoute: Parameters<Parameters<typeof defineRoutes
   });
 }
 
-const sampleRoutes = defineRoutes(
-  (parentRoute) => {
-    itemsRoute = createItemsRoute(parentRoute);
-    return [itemsRoute];
-  },
-  { translations },
-);
+const sampleRoutes = defineRoutes((parentRoute) => {
+  itemsRoute = createItemsRoute(parentRoute);
+  return [itemsRoute];
+});
+
+const test = createTestPlatform({
+  language: "de",
+  tenant: { name: "Acme" },
+  fetch: () => Response.json({ data: [1, 2, 3] }),
+});
 
 function hostRouter(routes: unknown, path: string) {
-  const { platform } = createTestPlatform({
-    language: "de",
-    translations,
-    tenant: { name: "Acme" },
-    fetch: () => Response.json({ data: [1, 2, 3] }),
-  });
+  const { platform } = test;
   const rootRoute = createRootRouteWithContext<Pick<ModuleRouterContext, "queryClient">>()({
     component: () => <Outlet />,
   });
@@ -71,13 +71,17 @@ function hostRouter(routes: unknown, path: string) {
 describe("createModuleRoute", () => {
   it("mounts the module's routes below /<slug> with the platform in context and in usePlatform()", async () => {
     const router = hostRouter(sampleRoutes, "/sample/items");
-    render(<RouterProvider router={router} />);
+    render(
+      <PlatformRuntimeProvider runtime={test.runtime}>
+        <RouterProvider router={router} />
+      </PlatformRuntimeProvider>,
+    );
     expect((await screen.findByRole("heading")).textContent).toBe("Einträge von Acme: 3");
     expect(router.state.matches.at(-1)?.loaderData).toEqual({ count: 3, hasQueryClient: true });
   });
 
   it("refuses an export that is not a defineRoutes result of the shared SDK", () => {
-    expect(() => hostRouter({ createRoutes: () => [], translations }, "/")).toThrow(
+    expect(() => hostRouter({ createRoutes: () => [] }, "/")).toThrow(
       /not a defineRoutes result of the shared @funduslabs\/module-sdk/,
     );
   });
@@ -85,17 +89,14 @@ describe("createModuleRoute", () => {
   it("refuses routes that are not children of the product route", () => {
     const ownRoot = createRootRouteWithContext<ModuleRouterContext>()();
     const outside = createRoute({ getParentRoute: () => ownRoot, path: "admin" });
-    const routes = defineRoutes(() => [outside], { translations });
+    const routes = defineRoutes(() => [outside]);
     expect(() => hostRouter(routes, "/")).toThrow(/must be a child of the route the host passes/);
-    const nested = defineRoutes(
-      (parentRoute) => {
-        const items = createRoute({ getParentRoute: () => parentRoute, path: "items" });
-        return [items.addChildren([outside])];
-      },
-      { translations },
-    );
+    const nested = defineRoutes((parentRoute) => {
+      const items = createRoute({ getParentRoute: () => parentRoute, path: "items" });
+      return [items.addChildren([outside])];
+    });
     expect(() => hostRouter(nested, "/")).toThrow(/must be a child/);
-    const rootOnly = defineRoutes(() => [ownRoot], { translations });
+    const rootOnly = defineRoutes(() => [ownRoot]);
     expect(() => hostRouter(rootOnly, "/")).toThrow(/must be a child/);
   });
 });

@@ -87,7 +87,7 @@ describe("the example configuration of the vault note Module SDK", () => {
         slug: module.slug,
         name: module.slug,
         position,
-        platform: createTestPlatform({ product: { slug: module.slug } }).platform,
+        platform: createTestPlatform({ module: { slug: module.slug } }).platform,
       });
       expect(result.isOk).toBe(true);
     }

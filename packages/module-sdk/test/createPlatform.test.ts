@@ -1,48 +1,49 @@
-import { describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PlatformToast } from "@funduslabs/module-sdk";
-import {
-  createPlatform,
-  type CreatePlatformInput,
-  type PlatformEventStream,
-} from "@funduslabs/module-sdk/host";
+import { createPlatform, type CreatePlatformInput } from "@funduslabs/module-sdk/host";
 
-const events: PlatformEventStream = { subscribe: () => () => {}, close: () => {} };
+const server = setupServer(
+  http.get(`${location.origin}/api/mcp-gateway/v1/servers`, ({ request }) =>
+    HttpResponse.json({ data: [], requestId: request.headers.get("x-request-id") }),
+  ),
+  http.get(`${location.origin}/api/mcp-gateway/v1/missing`, () =>
+    HttpResponse.json({ errors: [{ code: "not_found", detail: "No such server." }] }, { status: 404 }),
+  ),
+);
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+afterAll(() => server.close());
 
 function input(overrides: Partial<CreatePlatformInput> = {}): CreatePlatformInput {
   return {
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
     tenant: { id: "ten_1", name: "Acme" },
-    product: { slug: "mcp-gateway", version: "1.4.0" },
+    module: { slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" },
     permissions: ["mcp-gateway.use", "mcp-gateway.approve_servers"],
-    language: "de",
-    translations: {
-      en: { greeting: "Hello {{name}}", servers: { title: "Servers", empty: "No servers yet" } },
-      de: () =>
-        Promise.resolve({
-          default: {
-            greeting: "Hallo {{name}}",
-            items_one: "{{count}} Eintrag",
-            items_other: "{{count}} Einträge",
-            servers: { title: "Server" },
-          },
-        }),
-    },
-    events,
     toast: () => {},
     ...overrides,
   };
 }
 
 describe("createPlatform", () => {
-  it("binds product, tenant and principal, and derives the namespace", async () => {
-    const platform = await createPlatform(input());
-    expect(platform.product).toEqual({ slug: "mcp-gateway", namespace: "mcp_gateway", version: "1.4.0" });
+  it("has the members of the contract: principal, tenant, module, permissions, fetch and notifications", () => {
+    const platform = createPlatform(input());
+    expect(Object.keys(platform)).toEqual([
+      "principal",
+      "tenant",
+      "module",
+      "permissions",
+      "fetch",
+      "notifications",
+    ]);
+    expect(platform.module).toEqual({ slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" });
     expect(platform.tenant).toEqual({ id: "ten_1", name: "Acme" });
     expect(platform.principal).toEqual({ id: "usr_1", type: "user", displayName: "Ada" });
     expect(Object.isFrozen(platform)).toBe(true);
   });
 
-  it("copies only the members of the contract: no email address or token reaches the module", async () => {
+  it("copies only the members of the contract: no email address or token reaches the module", () => {
     const principal = {
       id: "usr_1",
       type: "user" as const,
@@ -51,46 +52,31 @@ describe("createPlatform", () => {
       token: "t",
     };
     const tenant = { id: "ten_1", name: "Acme", secret: "s" };
-    const platform = await createPlatform(input({ principal, tenant }));
+    const platform = createPlatform(input({ principal, tenant }));
     expect(JSON.stringify(platform)).not.toMatch(/ada@example\.com|"t"|"s"/);
     expect(Object.keys(platform.principal)).toEqual(["id", "type", "displayName"]);
   });
 
-  it("answers tenant-wide permission checks", async () => {
-    const platform = await createPlatform(input());
+  it("answers tenant-wide permission checks", () => {
+    const platform = createPlatform(input());
     expect(platform.permissions.has("mcp-gateway.approve_servers")).toBe(true);
     expect(platform.permissions.has("mcp-gateway.manage")).toBe(false);
   });
 
-  it("translates in the namespace of the product, with English as the fallback", async () => {
-    const { i18n } = await createPlatform(input());
-    expect(i18n.language).toBe("de");
-    expect(i18n.t("greeting", { name: "Ada" })).toBe("Hallo Ada");
-    expect(i18n.t("servers.title")).toBe("Server");
-    expect(i18n.t("servers.empty")).toBe("No servers yet");
-    expect(i18n.t("greeting", { name: "<b>" })).toBe("Hallo <b>");
-    // A placeholder named like an i18next option does not change the language or namespace.
-    expect(i18n.t("greeting", { name: "Ada", lng: "en", ns: "other" })).toBe("Hallo Ada");
-    expect(i18n.t("items", { count: 1 })).toBe("1 Eintrag");
-    expect(i18n.t("items", { count: 2 })).toBe("2 Einträge");
+  it("sends requests of the tenant's origin with a request id, and throws error answers", async () => {
+    const platform = createPlatform(input({ language: "de" }));
+    const response = await platform.fetch("/api/mcp-gateway/v1/servers");
+    const body: unknown = await response.json();
+    expect(body).toMatchObject({ data: [], requestId: expect.any(String) });
+    await expect(platform.fetch("/api/mcp-gateway/v1/missing")).rejects.toMatchObject({
+      code: "not_found",
+      status: 404,
+    });
   });
 
-  it("formats dates, numbers and relative times in the user's language", async () => {
-    const { i18n } = await createPlatform(input());
-    expect(i18n.formatNumber(1234.5)).toBe("1.234,5");
-    expect(i18n.formatDate("2026-12-01T12:00:00.000Z", { dateStyle: "long", timeZone: "UTC" })).toBe(
-      "1. Dezember 2026",
-    );
-    const now = new Date("2026-12-01T12:00:00.000Z");
-    expect(i18n.formatRelativeTime(new Date("2026-11-30T12:00:00.000Z"), now)).toBe("gestern");
-    expect(i18n.formatRelativeTime(new Date("2026-12-01T12:03:00.000Z"), now)).toBe("in 3 Minuten");
-    const english = (await createPlatform(input({ language: "en" }))).i18n;
-    expect(english.formatRelativeTime(new Date("2026-12-01T11:59:30.000Z"), now)).toBe("30 seconds ago");
-  });
-
-  it("shows toasts in the host's toaster, neutral by default", async () => {
+  it("shows toasts in the host's toaster, neutral by default", () => {
     const toast = vi.fn<(toast: PlatformToast) => void>();
-    const platform = await createPlatform(input({ toast }));
+    const platform = createPlatform(input({ toast }));
     platform.notifications.toast({ title: "Saved" });
     platform.notifications.toast({ title: "Failed", description: "Try again", tone: "danger" });
     expect(toast.mock.calls).toEqual([
@@ -99,21 +85,21 @@ describe("createPlatform", () => {
     ]);
   });
 
-  it.each(["platform", "MCP", "mcp_gateway", ""])("refuses the slug %j", async (slug) => {
-    await expect(createPlatform(input({ product: { slug, version: "1.0.0" } }))).rejects.toMatchObject({
-      code: "invalid_config",
-    });
+  it("builds the host's own platform object with the slug platform", () => {
+    expect(
+      createPlatform(input({ module: { slug: "platform", name: "Platform", version: "3.2.0" } })).module.slug,
+    ).toBe("platform");
   });
 
-  it("refuses a language the platform does not speak", async () => {
-    await expect(createPlatform(input({ language: "fr" as never }))).rejects.toMatchObject({
-      code: "invalid_config",
-    });
+  it.each(["MCP", "mcp_gateway", ""])("refuses the slug %j", (slug) => {
+    expect(() => createPlatform(input({ module: { slug, name: "X", version: "1.0.0" } }))).toThrow(
+      expect.objectContaining({ code: "invalid_config" }),
+    );
   });
 
-  it("refuses translations that are not objects", async () => {
-    await expect(
-      createPlatform(input({ translations: { en: {}, de: () => Promise.resolve("x" as never) } })),
-    ).rejects.toMatchObject({ code: "invalid_config" });
+  it("refuses a language the platform does not speak", () => {
+    expect(() => createPlatform(input({ language: "fr" as never }))).toThrow(
+      expect.objectContaining({ code: "invalid_config" }),
+    );
   });
 });

@@ -20,7 +20,7 @@ beforeAll(() => {
   window.scrollTo = () => {};
 });
 
-const { platform } = createTestPlatform({ product: { slug: "mcp-gateway" } });
+const { platform } = createTestPlatform({ module: { slug: "mcp-gateway" } });
 
 describe("createModulePagesRoute", () => {
   it("mounts the pages of the plugins of platformRoutes below /<slug>", async () => {

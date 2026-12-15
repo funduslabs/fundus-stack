@@ -1,4 +1,4 @@
-import { defineRoutes, usePlatform } from "@funduslabs/module-sdk";
+import { defineRoutes, useLanguage, usePlatform } from "@funduslabs/module-sdk";
 import { useQuery } from "@tanstack/react-query";
 import { createRoute, Link, useSearch } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -8,8 +8,12 @@ import { createModuleStoryRouter, mockApiLoader, ModuleRoutesStory, uncoveredRou
 
 afterEach(cleanup);
 
+/** The module's own texts. */
+const TITLES = { en: "Notebooks", de: "Notizbücher" } as const;
+
 function NotebooksPage() {
-  const { fetch, i18n } = usePlatform();
+  const { fetch } = usePlatform();
+  const language = useLanguage();
   const { filter } = useSearch({ strict: false }) as { filter?: string };
   const { data } = useQuery({
     queryKey: ["notebooks"],
@@ -17,7 +21,7 @@ function NotebooksPage() {
   });
   return (
     <>
-      <h1>{i18n.t("title")}</h1>
+      <h1>{TITLES[language]}</h1>
       <p>{`filter: ${filter ?? "none"}`}</p>
       <ul>
         {data?.names.map((name) => (
@@ -35,24 +39,21 @@ function NotebookPage() {
   return <h1>Notebook</h1>;
 }
 
-const routes = defineRoutes(
-  (parentRoute) => [
-    createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage }),
-    createRoute({
-      getParentRoute: () => parentRoute,
-      path: "notebooks/$notebookId",
-      component: NotebookPage,
-    }),
-  ],
-  { translations: { en: { title: "Notebooks" }, de: () => Promise.resolve({ title: "Notizbücher" }) } },
-);
+const routes = defineRoutes((parentRoute) => [
+  createRoute({ getParentRoute: () => parentRoute, path: "/", component: NotebooksPage }),
+  createRoute({
+    getParentRoute: () => parentRoute,
+    path: "notebooks/$notebookId",
+    component: NotebookPage,
+  }),
+]);
 
 const notebooks = http.get("*/api/notes/v1/notebooks", () => HttpResponse.json({ names: ["Ideas"] }));
 
 describe("ModuleRoutesStory", () => {
   it("opens a module's page below its slug, with the API answered by the story's handlers", async () => {
     await mockApiLoader({ parameters: { mockApi: { handlers: { notebooks: [notebooks] } } } });
-    render(<ModuleRoutesStory routes={routes} product={{ slug: "notes" }} path="/?filter=mine" />);
+    render(<ModuleRoutesStory routes={routes} module={{ slug: "notes" }} path="/?filter=mine" />);
 
     expect(await screen.findByRole("heading", { name: "Notebooks" })).toBeDefined();
     expect(await screen.findByText("Ideas")).toBeDefined();
@@ -65,7 +66,7 @@ describe("ModuleRoutesStory", () => {
   it("starts each story with its own handlers only, and an unanswered API request fails", async () => {
     await mockApiLoader({ parameters: { mockApi: { handlers: [notebooks] } } });
     await mockApiLoader({ parameters: {} });
-    const { test } = createModuleStoryRouter({ routes, product: { slug: "notes" } });
+    const { test } = createModuleStoryRouter({ routes, module: { slug: "notes" } });
 
     // MSW errors the request; depending on the runtime, the platform's fetch reports it as unreachable.
     await expect(test.platform.fetch("/api/notes/v1/notebooks")).rejects.toThrow(
@@ -76,7 +77,7 @@ describe("ModuleRoutesStory", () => {
 
 describe("uncoveredRoutes", () => {
   it("lists the pages no path opens", () => {
-    const { router } = createModuleStoryRouter({ routes, product: { slug: "notes" } });
+    const { router } = createModuleStoryRouter({ routes, module: { slug: "notes" } });
 
     expect(uncoveredRoutes(router, ["/notes"])).toEqual(["/notes/notebooks/$notebookId"]);
     expect(uncoveredRoutes(router, ["/notes?filter=mine", "/notes/notebooks/nb_7"])).toEqual([]);

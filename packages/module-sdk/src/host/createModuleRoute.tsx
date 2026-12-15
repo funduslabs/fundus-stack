@@ -26,7 +26,7 @@ export function createModuleRoute({ parentRoute, routes, platform }: CreateModul
   if (!isModuleRoutes(routes)) {
     throw new FundusError(
       "invalid_config",
-      `The ./routes of ${platform.product.slug} is not a defineRoutes result of the shared @funduslabs/module-sdk.`,
+      `The ./routes of ${platform.module.slug} is not a defineRoutes result of the shared @funduslabs/module-sdk.`,
     );
   }
   const route = createModulePagesRoute({ parentRoute, platform, pages: [routes.createRoutes] });

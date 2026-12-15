@@ -1,5 +1,5 @@
 import { FundusError } from "@funduslabs/core";
-import { createEventStream, createPlatformFetch } from "@funduslabs/module-sdk/host";
+import { createPlatformFetch } from "@funduslabs/module-sdk/host";
 import { createPlatformClient, moduleFetch } from "@funduslabs/platform-sdk";
 import { PlatformClientProvider } from "@funduslabs/platform-sdk/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -710,7 +710,6 @@ describe("my applications", () => {
         session,
         products: [],
         federation: { registerRemotes: () => {}, loadRemote: async () => undefined },
-        events: createEventStream({ tenantId: "01900000-0001-7310-8000-000000000000" }),
         toast: () => {},
       })),
       queryClient,

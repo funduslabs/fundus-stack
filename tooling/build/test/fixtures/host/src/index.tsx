@@ -2,7 +2,9 @@ import {
   createEventStream,
   createModulePagesRoute,
   createPlatform,
+  createPlatformRuntime,
   createPluginRegistry,
+  PlatformRuntimeProvider,
 } from "@funduslabs/module-sdk/host";
 // Module Federation provides only the singletons the host's build imports:
 // the host imports the root entry of the SDK, not only its `/host` entry.
@@ -40,15 +42,21 @@ async function start() {
   const query = new URLSearchParams(location.search);
   registerRemotes([{ name: "fundus_sample", entry: query.get("entry") ?? "" }]);
   const exposed = await loadRemote<{ default: unknown }>("fundus_sample/module");
-  const platform = await createPlatform({
-    ...USER,
-    product: { slug: "sample", version: "1.0.0" },
+  const runtime = createPlatformRuntime({
+    server: createEventStream({ tenantId: USER.tenant.id }),
     language: "en",
-    translations: { en: {}, de: {} },
-    events: createEventStream({ tenantId: USER.tenant.id }),
+    theme: "light",
+  });
+  const platform = createPlatform({
+    ...USER,
+    module: { slug: "sample", name: "Sample", version: "1.0.0" },
     toast: () => {},
   });
-  const registry = createPluginRegistry({ platformVersion: query.get("platform") ?? "", context: USER });
+  const registry = createPluginRegistry({
+    platformVersion: query.get("platform") ?? "",
+    context: USER,
+    bus: runtime.bus,
+  });
   const registered = await registry.register({
     module: exposed?.default,
     slug: "sample",
@@ -66,7 +74,11 @@ async function start() {
     history: createMemoryHistory({ initialEntries: ["/sample"] }),
     context: { queryClient: new QueryClient() },
   });
-  createRoot(document.querySelector("#root")!).render(<RouterProvider router={router} />);
+  createRoot(document.querySelector("#root")!).render(
+    <PlatformRuntimeProvider runtime={runtime}>
+      <RouterProvider router={router} />
+    </PlatformRuntimeProvider>,
+  );
   window.fundusSmoke = { mounted: true, platform: registered.value.platform };
 }
 
