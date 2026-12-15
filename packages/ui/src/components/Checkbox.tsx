@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { useFieldControl } from "./Field.tsx";
 
 /** Shared look of checkable keys (checkbox, radio). */

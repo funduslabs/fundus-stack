@@ -11,8 +11,8 @@ import { Input } from "./Input.tsx";
 import { NavigationIcon, isNavigationIconName } from "./NavigationIcon.tsx";
 import { Pagination } from "./Pagination.tsx";
 import { Switch } from "./Switch.tsx";
-import { SidebarStack } from "../layouts/Sidebar.tsx";
-import { cn } from "../lib/cn.ts";
+import { SidebarStack } from "./Sidebar.tsx";
+import { cn } from "../services/cn.ts";
 
 // The texts the tests render. Policy 07 § 7.15 (1) keeps literals out of JSX in tests as well.
 const SAVE = "Save";

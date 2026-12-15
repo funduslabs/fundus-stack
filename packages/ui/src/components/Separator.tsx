@@ -1,6 +1,6 @@
 import { Separator as SeparatorPrimitive } from "radix-ui";
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface SeparatorProps extends ComponentProps<typeof SeparatorPrimitive.Root> {
   /** Optional text in the middle of a horizontal separator, e.g. "or". */

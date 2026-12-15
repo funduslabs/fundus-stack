@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { buttonVariants } from "./Button.tsx";
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange"> {

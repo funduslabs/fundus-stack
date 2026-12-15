@@ -2,11 +2,11 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { type JSX, type ReactNode, useState } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 import { useFieldControl } from "./Field.tsx";
 import { fieldBoxVariants } from "./Input.tsx";
-import { menuContentClasses } from "./menu.ts";
+import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 
 export interface ComboboxOption {
   value: string;
@@ -89,7 +89,7 @@ export function Combobox({
           sideOffset={4}
           collisionPadding={8}
           className={cn(
-            menuContentClasses,
+            MENU_CONTENT_CLASSES,
             "w-(--radix-popover-trigger-width) min-w-56 origin-(--radix-popover-content-transform-origin) p-0",
           )}
         >

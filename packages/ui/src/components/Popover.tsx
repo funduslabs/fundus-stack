@@ -1,6 +1,6 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export const Popover: typeof PopoverPrimitive.Root = PopoverPrimitive.Root;
 export const PopoverTrigger: typeof PopoverPrimitive.Trigger = PopoverPrimitive.Trigger;

@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface BreadcrumbProps extends ComponentProps<"nav"> {
   /** Accessible name of the navigation landmark; "Breadcrumb" in the page's language by default. */

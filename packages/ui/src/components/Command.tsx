@@ -2,9 +2,11 @@ import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { Search } from "lucide-react";
 import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui";
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { overlayClasses } from "./Dialog.tsx";
-import { menuItemBaseClasses, menuSeparatorClasses, menuShortcutClasses } from "./menu.ts";
+import { MENU_ITEM_BASE_CLASSES } from "../constants/MENU_ITEM_BASE_CLASSES.ts";
+import { MENU_SEPARATOR_CLASSES } from "../constants/MENU_SEPARATOR_CLASSES.ts";
+import { MENU_SHORTCUT_CLASSES } from "../constants/MENU_SHORTCUT_CLASSES.ts";
 
 /** A searchable list of actions: the base of command palettes and comboboxes. */
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>): JSX.Element {
@@ -83,7 +85,7 @@ export function CommandItem({
     <CommandPrimitive.Item
       className={cn(
         // cmdk always sets data-disabled and data-selected, to "true" or "false".
-        menuItemBaseClasses,
+        MENU_ITEM_BASE_CLASSES,
         "data-[selected=true]:bg-hover data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-default data-[disabled=true]:opacity-50",
         className,
       )}
@@ -112,14 +114,14 @@ export function CommandSeparator({
     <div
       aria-hidden="true"
       data-slot="command-separator"
-      className={cn(menuSeparatorClasses, className)}
+      className={cn(MENU_SEPARATOR_CLASSES, className)}
       {...props}
     />
   );
 }
 
 export function CommandShortcut({ className, ...props }: ComponentProps<"span">): JSX.Element {
-  return <span className={cn(menuShortcutClasses, className)} {...props} />;
+  return <span className={cn(MENU_SHORTCUT_CLASSES, className)} {...props} />;
 }
 
 export interface CommandDialogProps extends ComponentProps<typeof DialogPrimitive.Root> {

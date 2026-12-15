@@ -2,7 +2,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { Toast as ToastPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import type { IToast } from "../interfaces/IToast.ts";
-import { toastStore } from "../lib/toastStore.ts";
+import { toastStore } from "../services/toastStore.ts";
 import { Button } from "./Button.tsx";
 import { Spinner } from "./Spinner.tsx";
 

@@ -9,7 +9,7 @@ import {
   useId,
 } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface LabelProps extends ComponentProps<typeof LabelPrimitive.Root> {
   /** Adds a visual required marker. Mark the control itself as `required` too. */

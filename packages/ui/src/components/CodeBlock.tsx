@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { CopyButton } from "./CopyButton.tsx";
 
 export interface CodeBlockProps extends Omit<ComponentProps<"pre">, "children"> {

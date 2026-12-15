@@ -1,6 +1,6 @@
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 /** A scroll container with slim, overlay scrollbars that look the same on every OS. */
 export function ScrollArea({

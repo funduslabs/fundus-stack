@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { IconButton } from "./IconButton.tsx";
 import type { ClassProp } from "class-variance-authority/types";
 

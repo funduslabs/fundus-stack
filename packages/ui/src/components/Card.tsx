@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 export interface CardProps extends ComponentProps<"div"> {
   /** `raised` (default) floats on the canvas, `outline` is flat, `sunken` is recessed. */

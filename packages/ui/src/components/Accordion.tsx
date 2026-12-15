@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 
 /** Collapsible sections. `type="single"` (one open) or `type="multiple"`. */
 export function Accordion({

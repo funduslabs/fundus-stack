@@ -1,7 +1,7 @@
 import { ListFilter, X } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
-import { cn } from "../lib/cn.ts";
+import { cn } from "../services/cn.ts";
 import { Button } from "./Button.tsx";
 import {
   DropdownMenu,
