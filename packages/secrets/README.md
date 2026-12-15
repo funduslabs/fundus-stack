@@ -310,4 +310,5 @@ customer's vault are not part of this module.
 ## Tests
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
-`@fundusstack/secrets`, as its consumers do.
+`@fundusstack/secrets`, as its consumers do. MSW plays the OAuth servers and the
+failing secret providers; `startFakeSecretProvider` of `@fundusstack/testing` plays a working one.

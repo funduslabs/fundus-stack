@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createKeyRing,
   createOAuthConnectionClient,
@@ -23,48 +23,49 @@ const ROW = { record: "connection", id: "con_1" };
 const SESSION = "session-hash-1";
 const REDIRECT_URI = "https://gateway.example.com/connections/con_1/callback";
 
-/** The stub servers of the current test, closed after it. */
-const servers: Server[] = [];
+/** Answers the requests to the stubs; a request no stub answers fails the test. */
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
 
-afterEach(async () => {
-  for (const server of servers.splice(0)) {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-  }
-});
+/** The port of the next stub, so that each one has an address of its own. */
+let nextPort = 8440;
 
 /**
- * Starts a stub OAuth authorization server and protected resource on
- * 127.0.0.1: Protected Resource Metadata for `/mcp`, Authorization Server
+ * Serves a stub OAuth authorization server and protected resource on an
+ * address of its own: Protected Resource Metadata for `/mcp`, Authorization Server
  * Metadata, DCR, the token endpoint with PKCE and refresh rotation, and
  * revocation.
  */
-async function stubAuthorizationServer(options: StubOAuthOptions = {}) {
+function stubAuthorizationServer(options: StubOAuthOptions = {}) {
   const received: StubOAuthRequest[] = [];
   const clients = new Map<string, string | undefined>();
   const codes = new Map<string, StubOAuthCode>();
   const refreshTokens = new Map<string, string>();
   const revoked = new Set<string>();
   let counter = 0;
-  let base = "";
-  const server = createServer((request: IncomingMessage, response: ServerResponse) => {
-    let text = "";
-    request.on("data", (chunk: Buffer) => (text += chunk.toString()));
-    request.on("end", () => {
-      const isJson = request.headers["content-type"] === "application/json";
+  const base = `http://127.0.0.1:${nextPort++}`;
+  server.use(
+    http.all(`${base}/*`, async ({ request }) => {
+      const text = await request.text();
+      const isJson = request.headers.get("content-type") === "application/json";
+      const { pathname, search } = new URL(request.url);
       const entry: StubOAuthRequest = {
-        method: request.method ?? "",
-        path: request.url ?? "",
-        headers: request.headers,
+        method: request.method,
+        path: `${pathname}${search}`,
+        headers: Object.fromEntries(request.headers),
         form: new URLSearchParams(isJson ? "" : text),
         json: isJson ? JSON.parse(text) : undefined,
       };
       received.push(entry);
       const { status, body } = options.answer?.(entry) ?? route(entry);
-      response.writeHead(status, { "Content-Type": "application/json" });
-      response.end(body === undefined ? "" : JSON.stringify(body));
-    });
-  });
+      return new HttpResponse(body === undefined ? null : JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
 
   /** The stub's normal behaviour. */
   function route(request: StubOAuthRequest): { status: number; body?: unknown } {
@@ -178,9 +179,6 @@ async function stubAuthorizationServer(options: StubOAuthOptions = {}) {
     };
   }
 
-  servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
     base,
     received,
@@ -207,7 +205,7 @@ async function stubAuthorizationServer(options: StubOAuthOptions = {}) {
 }
 
 /** The stub's type. */
-type Stub = Awaited<ReturnType<typeof stubAuthorizationServer>>;
+type Stub = ReturnType<typeof stubAuthorizationServer>;
 
 /** A client with the test key ring, allowed to call the stub on loopback. */
 function oauthClient(overrides: Partial<OAuthConnectionClientConfig> = {}) {
@@ -289,7 +287,7 @@ async function errorOf(
 
 describe("discoverOAuthTarget", () => {
   it("finds the authorization server through the resource's well-known metadata", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       metadata: { revocation_endpoint_auth_methods_supported: ["client_secret_basic"] },
     });
     const target = await oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp` });
@@ -312,7 +310,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("follows the resource_metadata and scope of the Bearer challenge, not text in another challenge", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/meta/prm"
           ? { status: 200, body: { resource: `${stub.base}/mcp`, authorization_servers: [stub.base] } }
@@ -327,7 +325,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("reads a Bearer challenge after a token68 credential with slashes", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/meta/prm"
           ? { status: 200, body: { resource: `${stub.base}/mcp`, authorization_servers: [stub.base] } }
@@ -341,7 +339,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("keeps a resource path's trailing slash in the well-known URL", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/.well-known/oauth-protected-resource/mcp/"
           ? { status: 200, body: { resource: `${stub.base}/mcp/`, authorization_servers: [stub.base] } }
@@ -352,7 +350,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("refuses an oversized response", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path.includes("protected-resource")
           ? { status: 200, body: { padding: "x".repeat(1_100_000) } }
@@ -366,7 +364,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("keeps the resource's query in the well-known URL", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/.well-known/oauth-protected-resource/mcp?tenant=acme"
           ? {
@@ -380,7 +378,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("takes a configured issuer for a target without resource metadata, without a resource indicator", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const target = await oauthClient().discoverOAuthTarget({
       resource: `${stub.base}/mcp`,
       issuer: stub.base,
@@ -391,7 +389,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("falls back to OpenID Connect Discovery", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) => {
         if (request.path === "/.well-known/oauth-authorization-server") return { status: 404 };
         if (request.path === "/.well-known/openid-configuration") {
@@ -415,7 +413,7 @@ describe("discoverOAuthTarget", () => {
 
   it("refuses metadata for another resource, even one that differs only in form, or another issuer", async () => {
     for (const resource of ["https://evil.example/mcp", "/mcp/"]) {
-      const stub = await stubAuthorizationServer({
+      const stub = stubAuthorizationServer({
         answer: (request) =>
           request.path === "/.well-known/oauth-protected-resource/mcp"
             ? {
@@ -434,7 +432,7 @@ describe("discoverOAuthTarget", () => {
         message: "The resource's metadata names another resource.",
       });
     }
-    const otherIssuer = await stubAuthorizationServer({ metadata: { issuer: "https://evil.example" } });
+    const otherIssuer = stubAuthorizationServer({ metadata: { issuer: "https://evil.example" } });
     expect(
       await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${otherIssuer.base}/mcp` })),
     ).toMatchObject({
@@ -444,7 +442,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("refuses an authorization server without S256 PKCE", async () => {
-    const stub = await stubAuthorizationServer({ metadata: { code_challenge_methods_supported: ["plain"] } });
+    const stub = stubAuthorizationServer({ metadata: { code_challenge_methods_supported: ["plain"] } });
     expect(
       await errorOf(() => oauthClient().discoverOAuthTarget({ resource: `${stub.base}/mcp` })),
     ).toMatchObject({
@@ -473,7 +471,7 @@ describe("discoverOAuthTarget", () => {
         message: "The resource must not be an internal address.",
       });
     }
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       resourceMetadata: { authorization_servers: ["https://169.254.169.254"] },
     });
     expect(
@@ -502,7 +500,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("does not follow redirects", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) => (request.path.includes("protected-resource") ? { status: 302 } : undefined),
     });
     expect(
@@ -513,7 +511,7 @@ describe("discoverOAuthTarget", () => {
   });
 
   it("reports a target without metadata", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) => (request.path.includes("protected-resource") ? { status: 404 } : undefined),
     });
     expect(
@@ -530,7 +528,7 @@ describe("discoverOAuthTarget", () => {
 
 describe("registerClient", () => {
   it("registers a confidential client and returns its secret encrypted", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const oauth = oauthClient();
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client = await oauth.registerClient({
@@ -556,7 +554,7 @@ describe("registerClient", () => {
   });
 
   it("refuses a target without registration or without a common authentication method", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const oauth = oauthClient();
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const { registrationEndpoint: _, ...withoutRegistration } = target;
@@ -583,7 +581,7 @@ describe("registerClient", () => {
       { redirect_uris: [REDIRECT_URI], grant_types: ["authorization_code"] },
       { redirect_uris: [REDIRECT_URI], token_endpoint_auth_method: "private_key_jwt" },
     ]) {
-      const stub = await stubAuthorizationServer({
+      const stub = stubAuthorizationServer({
         answer: (request) =>
           request.path === "/register"
             ? { status: 201, body: { client_id: "c", client_secret: "s", ...change } }
@@ -602,7 +600,7 @@ describe("registerClient", () => {
 
 describe("authorization code with PKCE", () => {
   it("connects a person and returns tokens only encrypted", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const oauth = oauthClient();
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client = await oauth.registerClient({
@@ -664,7 +662,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("binds the state to the person, tenant, browser session, target and lifetime", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const { state } = oauth.startAuthorization({
       target,
@@ -713,7 +711,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("refuses a redirect URI with a query", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     expect(
       await errorOf(() =>
@@ -729,7 +727,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("checks the callback's shape before using up the state", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const callback = callbackOf(stub, oauth, target, client);
     let consumed = 0;
@@ -753,7 +751,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("keeps the issuer check and token endpoint of the start even if the target changes", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const callback = callbackOf(stub, oauth, target, client);
     const before = stub.tokenRequests();
@@ -778,7 +776,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("uses a state once, even with a fresh code", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const callback = callbackOf(stub, oauth, target, client);
     await oauth.completeAuthorization(callback);
@@ -801,7 +799,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("refuses mixed-up callbacks before any token request", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const before = stub.tokenRequests();
     const callback = callbackOf(stub, oauth, target, client);
@@ -840,7 +838,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("reports a denial with known error codes only", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const callback = callbackOf(stub, oauth, target, client);
     const denied = await errorOf(() =>
@@ -867,7 +865,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("fails a code exchanged with the wrong verifier, without the target's description", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const first = oauth.startAuthorization({
       target,
@@ -888,7 +886,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("keeps an error code that echoes a credential out of the details", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       answer: (request) =>
         request.path === "/token" ? { status: 400, body: { error: "client-secret-1" } } : undefined,
     });
@@ -898,7 +896,7 @@ describe("authorization code with PKCE", () => {
   });
 
   it("requires the connection row before exchanging the code", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const before = stub.tokenRequests();
     expect(
@@ -915,7 +913,7 @@ describe("authorization code with PKCE", () => {
 
 describe("tokens", () => {
   it("binds the tokens to the person and the connection row", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, grant } = await connect(stub);
     expect(
       await errorOf(() =>
@@ -936,7 +934,7 @@ describe("tokens", () => {
   });
 
   it("refreshes with rotation and reports the old refresh token as an invalid grant", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client, grant } = await connect(stub);
     const refreshed = await oauth.refreshGrant({ target, client, grant, owner: OWNER, associatedData: ROW });
     expect(refreshed.refreshToken).not.toBe(grant.refreshToken);
@@ -954,7 +952,7 @@ describe("tokens", () => {
   });
 
   it("keeps the refresh token when the target does not rotate", async () => {
-    const stub = await stubAuthorizationServer({ rotate: false });
+    const stub = stubAuthorizationServer({ rotate: false });
     const { oauth, target, client, grant } = await connect(stub);
     const refreshed = await oauth.refreshGrant({ target, client, grant, owner: OWNER, associatedData: ROW });
     expect(refreshed.refreshToken).toBe(grant.refreshToken);
@@ -962,7 +960,7 @@ describe("tokens", () => {
   });
 
   it("revokes the grant at the target, after which refresh fails", async () => {
-    const stub = await stubAuthorizationServer({ rotate: false });
+    const stub = stubAuthorizationServer({ rotate: false });
     const { oauth, target, client, grant } = await connect(stub);
     expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
       revoked: true,
@@ -985,7 +983,7 @@ describe("tokens", () => {
   });
 
   it("authenticates at the revocation endpoint the way it accepts", async () => {
-    const stub = await stubAuthorizationServer({
+    const stub = stubAuthorizationServer({
       metadata: { revocation_endpoint_auth_methods_supported: ["client_secret_post"] },
     });
     const { oauth, target, client, grant } = await connect(stub);
@@ -999,7 +997,7 @@ describe("tokens", () => {
   });
 
   it("authenticates at a revocation endpoint that names no methods with HTTP Basic", async () => {
-    const stub = await stubAuthorizationServer({ rotate: false });
+    const stub = stubAuthorizationServer({ rotate: false });
     stub.preRegister("gateway", "pre-registered-secret");
     const oauth = oauthClient({
       secretResolver: { resolve: () => Promise.resolve({ value: "pre-registered-secret" }) },
@@ -1019,7 +1017,7 @@ describe("tokens", () => {
   });
 
   it("refuses a grant used with another client", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client, grant } = await connect(stub);
     expect(
       await errorOf(() =>
@@ -1049,7 +1047,7 @@ describe("pre-registered clients", () => {
   }
 
   it("resolves the client secret reference for the tenant", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     stub.preRegister("gateway", "pre-registered-secret");
     const resolved: string[] = [];
     const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
@@ -1067,7 +1065,7 @@ describe("pre-registered clients", () => {
   });
 
   it("never sends a client's secret to another issuer", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const resolved: string[] = [];
     const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
@@ -1108,7 +1106,7 @@ describe("pre-registered clients", () => {
   });
 
   it("does not use a registered client's secret for another tenant", async () => {
-    const stub = await stubAuthorizationServer();
+    const stub = stubAuthorizationServer();
     const { oauth, target, client } = await connect(stub);
     const owner = { tenantId: "ten_b", principalId: "prn_bob" };
     const { url } = oauth.startAuthorization({

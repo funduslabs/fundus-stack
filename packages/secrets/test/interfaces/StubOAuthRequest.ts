@@ -1,5 +1,3 @@
-import type { IncomingHttpHeaders } from "node:http";
-
 /**
  * A request the stub authorization server of the tests received.
  */
@@ -9,7 +7,7 @@ export interface StubOAuthRequest {
   /** Path and query. */
   readonly path: string;
   /** Request headers. */
-  readonly headers: IncomingHttpHeaders;
+  readonly headers: Readonly<Record<string, string | undefined>>;
   /** The form body; empty for JSON or no body. */
   readonly form: URLSearchParams;
   /** The JSON body, if any. */
