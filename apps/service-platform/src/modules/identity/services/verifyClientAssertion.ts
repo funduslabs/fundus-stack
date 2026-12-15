@@ -53,11 +53,7 @@ async function verifiedClaimsOf(
       requiredClaims: ["aud", "exp", "jti"],
     });
     return verified.payload;
-  } catch (error) {
-    context.logger.info("client assertion refused", {
-      clientId: input.clientId,
-      reason: error instanceof Error ? error.name : "unknown",
-    });
+  } catch {
     throw refused();
   }
 }

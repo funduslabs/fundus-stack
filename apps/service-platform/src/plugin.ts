@@ -30,7 +30,7 @@ export default definePlugin((nitroApp) => {
     },
     workers: [startWebhookDeliveryWorker, startSessionPurgeWorker],
   });
-  application.logger.info("service started", { version: application.build.version });
+  application.logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
     // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
     (event as H3Event).context[APPLICATION_CONTEXT_KEY] = application;

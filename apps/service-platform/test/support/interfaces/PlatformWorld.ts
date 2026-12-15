@@ -1,3 +1,4 @@
+import type { Server } from "node:net";
 import type { HttpExchange, MailMessage, ServiceProcess } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
@@ -72,6 +73,8 @@ export interface PlatformWorld extends IWorld {
   harnessOperatorErased: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
+  /** Mail servers of the scenario's own, closed after it. */
+  mailServers: Server[];
   /** Why the service the scenario tried to start did not start: its error with the log. */
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */

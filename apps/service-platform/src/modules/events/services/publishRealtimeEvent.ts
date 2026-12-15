@@ -9,9 +9,6 @@ import type { EventConsumer } from "../../../shared/outbox/index.ts";
 export const publishRealtimeEvent: EventConsumer = async (context, event) => {
   if (event.audience === undefined || event.audience.length === 0) return;
   await context.realtime.publish(event).catch((error: unknown) => {
-    context.logger.warn("realtime event not published", {
-      eventId: event.id,
-      reason: error instanceof Error ? error.message : String(error),
-    });
+    context.logger.warn("realtime event not published", { eventId: event.id, error });
   });
 };

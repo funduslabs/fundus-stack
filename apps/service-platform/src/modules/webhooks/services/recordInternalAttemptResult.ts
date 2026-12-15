@@ -7,7 +7,7 @@ import { retryDelayOf } from "./retryDelayOf.ts";
 /**
  * Records an attempt of a delivery to an internal subscriber in its tenant:
  * `succeeded`, or `failed` with the next attempt after the backoff, or
- * `dead` after `webhooks.maxAttempts`, which is logged as a warning for
+ * `dead` after `webhooks.maxAttempts`, which is logged as an error for
  * the operator. A replica whose claim was taken over records and logs nothing.
  */
 export async function recordInternalAttemptResult(
@@ -32,12 +32,13 @@ export async function recordInternalAttemptResult(
       }),
   });
   if (recorded && status === "dead") {
-    context.logger.warn("internal subscriber webhook delivery is dead", {
+    context.logger.error("internal subscriber webhook delivery is dead", {
       deliveryId: delivery.id,
       tenantId: delivery.tenantId,
       subscriber: delivery.subscriber,
       eventType: delivery.eventType,
-      reason: outcome.error,
+      responseStatus: outcome.responseStatus,
+      error: outcome.cause,
     });
   }
 }

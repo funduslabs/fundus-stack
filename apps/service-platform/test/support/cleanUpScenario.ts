@@ -18,6 +18,8 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   await Promise.allSettled(world.backgroundRequests);
   await Promise.all(world.replicas.map((replica) => replica.stop()));
   await Promise.all(world.jwksServers.map((jwks) => closeServer(jwks.server)));
+  // Their clients, the stopped replicas, are gone, so no connection keeps them open.
+  for (const server of world.mailServers) server.close();
   if (world.operatorsReconfigured) {
     await restoreOperators(world.environment, { resetHarness: world.harnessOperatorErased });
   }

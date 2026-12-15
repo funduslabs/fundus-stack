@@ -68,10 +68,7 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
   }
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
   await completeTenantSetup(context, { tenantId }).catch((error: unknown) => {
-    context.logger.error("tenant setup not complete", {
-      tenantId,
-      cause: error instanceof Error ? error.message : error,
-    });
+    context.logger.warn("tenant setup not complete", { tenantId, error });
   });
   await mailOwnerInvitation(context, { ...creation, ownerEmail: input.ownerEmail });
   return (await findTenantById(context, { tenantId })) ?? creation.tenant;
@@ -120,7 +117,7 @@ async function mailOwnerInvitation(context: RequestContext, input: OwnerInvitati
   }).catch((error: unknown) => {
     context.logger.error("owner invitation mail failed", {
       tenantId: input.tenant.id,
-      cause: error instanceof Error ? error.message : error,
+      error,
     });
   });
 }

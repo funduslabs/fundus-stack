@@ -6,4 +6,6 @@ export interface AttemptOutcome {
   readonly responseStatus: number | null;
   /** Why it failed, or null after a `2xx`. */
   readonly error: string | null;
+  /** The caught error of a request that got no answer, for the log. */
+  readonly cause?: unknown;
 }

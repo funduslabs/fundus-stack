@@ -44,7 +44,7 @@ export async function readManifest(
     text = await readLimitedText(response, manifestMaxBytes);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { status: "unreachable", reason: `the manifest cannot be fetched: ${message}` };
+    return { status: "unreachable", reason: `the manifest cannot be fetched: ${message}`, error };
   }
   if (text === undefined) {
     return { status: "incompatible", reason: `the manifest is larger than ${manifestMaxBytes} bytes` };

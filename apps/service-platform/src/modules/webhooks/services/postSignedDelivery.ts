@@ -34,6 +34,10 @@ export async function postSignedDelivery(
     const delivered = responseStatus >= 200 && responseStatus < 300;
     return { responseStatus, error: delivered ? null : `The endpoint answered ${responseStatus}.` };
   } catch (error) {
-    return { responseStatus: null, error: error instanceof Error ? error.message : String(error) };
+    return {
+      responseStatus: null,
+      error: error instanceof Error ? error.message : String(error),
+      cause: error,
+    };
   }
 }

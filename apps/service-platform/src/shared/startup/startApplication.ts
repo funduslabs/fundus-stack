@@ -84,9 +84,7 @@ async function refreshPeriodically(
     );
     if (options.signal.aborted) return;
     await options.input.refreshProducts(context).catch((error: unknown) => {
-      context.logger.warn("refreshing the products failed", {
-        reason: error instanceof Error ? error.message : String(error),
-      });
+      context.logger.warn("refreshing the products failed", { error });
     });
   }
 }

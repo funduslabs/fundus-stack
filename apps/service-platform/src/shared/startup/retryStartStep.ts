@@ -13,11 +13,11 @@ export async function retryStartStep(context: ApplicationContext, input: RetrySt
       await input.run();
       input.step.done = true;
       delete input.step.lastError;
-      context.logger.info(`${input.name} done`);
+      context.logger.info("start step done", { step: input.name });
       return;
     } catch (error) {
       input.step.lastError = error instanceof Error ? error.message : String(error);
-      context.logger.warn(`${input.name} failed; retrying`, { reason: input.step.lastError });
+      context.logger.warn("start step failed; retrying", { step: input.name, error });
       await sleep(context.config.durations.startRetry, undefined, { signal: input.signal }).catch(() => {});
     }
   }

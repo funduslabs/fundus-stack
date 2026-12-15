@@ -42,7 +42,6 @@ export async function acceptInvitationToken(
     actor: { type: "user", id: user.id },
     data: { userId: user.id, invitationId: invitation.id },
   });
-  context.logger.info("invitation accepted", { invitationId: invitation.id, userId: user.id });
   return user;
 }
 

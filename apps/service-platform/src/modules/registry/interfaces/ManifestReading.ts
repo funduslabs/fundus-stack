@@ -10,4 +10,6 @@ export interface ManifestReading {
   readonly manifest?: ProductManifest;
   /** Why it could not be read or does not fit, for the log and the administrators. */
   readonly reason?: string;
+  /** The error of a fetch that failed, for the log. */
+  readonly error?: unknown;
 }

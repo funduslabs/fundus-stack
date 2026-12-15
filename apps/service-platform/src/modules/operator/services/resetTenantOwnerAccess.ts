@@ -74,7 +74,7 @@ export async function resetTenantOwnerAccess(
     }).catch((error: unknown) => {
       context.logger.error("owner invitation mail failed", {
         tenantId: tenant.id,
-        cause: error instanceof Error ? error.message : error,
+        error,
       });
     });
   }

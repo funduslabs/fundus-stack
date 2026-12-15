@@ -1,0 +1,26 @@
+Feature: Log entries of a failed request
+  Every log entry is one JSON line on stdout with a fixed message, the
+  service, the trace and the caller of the request. Of a caught error it
+  holds only the name, the code and the stack trace, never the message, which
+  may repeat personal data.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+
+  Scenario: A mail server that refuses the recipient leaves no trace of the address
+    Given the requests of the scenario go to a replica whose mail server refuses every recipient
+    And the request body is:
+      """
+      { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
+    Then the response status is 201
+    And the replica logs "invitation mail failed" once at the level "error" with the caller "alice" of the organization "acme"
+    And the log of the replica does not contain "carol.{scenario}@mail.test"
+    And the log of the replica does not contain "Recipient address rejected"
+
+  Scenario: The gateway names the caller of a product call that fails
+    Given the product "notes" is enabled for the organization "acme"
+    When "alice" sends GET "/api/notes/broken" to tenant "acme"
+    Then the response status is 502
+    And the gateway logs "request failed" once at the level "error" with the caller "alice" of the organization "acme"

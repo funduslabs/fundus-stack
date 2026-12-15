@@ -53,9 +53,10 @@ async function refreshLockedProducts(
   const read = context.config.products.map((config, index): RegisteredProduct => {
     const reading = claims.readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
+      // The reason of a failed fetch quotes the error's message, so the error is logged instead.
       context.logger.warn("a product manifest could not be used", {
         product: config.slug,
-        reason: reading.reason,
+        ...(reading.error === undefined ? { reason: reading.reason } : { error: reading.error }),
       });
     }
     const outcome = registeredOutcomeOf({

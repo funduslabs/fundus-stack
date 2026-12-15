@@ -29,7 +29,7 @@ export async function writeProductSchema(
     } catch (error) {
       const next = changed[fallbacks];
       if (next === undefined || !isSpiceDbInvalidArgument(error)) throw error;
-      context.logger.warn("SpiceDB refused the schema of a product", { product: next.slug });
+      context.logger.warn("SpiceDB refused the schema of a product", { product: next.slug, error });
       const stored = input.stored.get(next.slug);
       products = products.map((product) =>
         product.slug === next.slug ? fallBack(product, stored) : product,

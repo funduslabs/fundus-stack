@@ -15,9 +15,6 @@ export async function mailInvitation(context: RequestContext, input: InvitedUser
     host: context.url.host,
     token: input.token,
   }).catch((error: unknown) => {
-    context.logger.error("invitation mail failed", {
-      invitationId: input.invitation.id,
-      cause: error instanceof Error ? error.message : error,
-    });
+    context.logger.error("invitation mail failed", { invitationId: input.invitation.id, error });
   });
 }

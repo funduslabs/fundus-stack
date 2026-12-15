@@ -102,7 +102,7 @@ export async function createUser(context: RequestContext, input: CreateUserInput
     }).catch((error: unknown) => {
       context.logger.error("welcome mail failed", {
         userId: creation.user.id,
-        cause: error instanceof Error ? error.message : error,
+        error,
       });
     });
   }

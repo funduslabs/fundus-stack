@@ -18,8 +18,6 @@ export function sendSignInCodeMail(context: RequestContext, input: SignInCodeMai
       `It is valid for ${minutes} minutes. If you did not try to sign in, ignore this mail.`,
     ].join("\n"),
   }).catch((error: unknown) => {
-    context.logger.error("sign-in code mail failed", {
-      cause: error instanceof Error ? error.message : error,
-    });
+    context.logger.error("sign-in code mail failed", { error });
   });
 }

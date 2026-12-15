@@ -17,7 +17,7 @@ export function createRealtimeHub(input: RealtimeHubInput): RealtimeHub {
   const listeners = new Map<string, Set<RealtimeListener>>();
   let subscription: Promise<void> | undefined;
   const logError = (error: Error): void => {
-    input.logger.warn("valkey connection failed", { reason: error.message });
+    input.logger.warn("valkey connection failed", { error });
   };
   publisher.on("error", logError);
   subscriber.on("error", logError);
