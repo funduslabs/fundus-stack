@@ -21,6 +21,9 @@ function isProduct(slug: string | undefined): boolean {
 /** What the gateway answers itself. */
 const OWN_PATHS: ReadonlySet<string> = new Set(["/health/live", "/health/ready", "/version"]);
 
+/** Paths of the platform for the gateway alone, which no client reaches through it, in any spelling. */
+const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
+
 /** Headers of the client that never reach `service-platform` or a product. */
 const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-fundus-lookup"]);
 
@@ -36,7 +39,12 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * call may go on and for the product's address and JWT (the answer to a
  * call that may not is the answer to the client), and the request goes to
  * the product with the JWT as bearer token; the cookie and the credential
- * of the client stay behind.
+ * of the client stay behind. A customer service of the tenant
+ * (`/api/x-<name>/…`) is reached with the tenant's client certificate and
+ * trusted only with the authority its registration names.
+ *
+ * `/_internal/…`, where the platform signs the gateway's client
+ * certificates, answers `404`: no client reaches it through the gateway.
  *
  * Everything else goes to `service-platform`. To an operation of
  * `/api/platform/…` that is not one of its authorisation server, the session
@@ -53,6 +61,9 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   const fields = read.value;
   assertSameOrigin(fields);
   const rawPath = rawPathOf(event);
+  if (INTERNAL_PATH.test(event.url.pathname) || INTERNAL_PATH.test(rawPath)) {
+    throw new FundusError("not_found", `No operation has the path ${event.url.pathname}.`, { status: 404 });
+  }
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
   if (isProduct(slug) || isProduct(rawSlug)) {
@@ -62,7 +73,15 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     const admission = await admitProductCall({ application, fields, rawPath });
     if (!admission.granted) return admission.answer;
     fields.identifyCaller(callerOfToken(admission.token));
+    const agent =
+      admission.tenant === undefined
+        ? undefined
+        : await application.tenantTransport.agentFor({
+            tenantId: admission.tenant.id,
+            authority: admission.tenant.authority,
+          });
     return forwardRequest({
+      ...(agent === undefined ? {} : { agent }),
       fields,
       durations: application.config.durations,
       transport: application.transport,

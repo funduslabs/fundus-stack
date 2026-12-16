@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import http, { type IncomingMessage } from "node:http";
-import https from "node:https";
+import https, { type Agent } from "node:https";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
@@ -74,6 +74,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
   try {
     upstream = await send({
       transport: input.transport,
+      ...(input.agent === undefined ? {} : { agent: input.agent }),
       base: new URL(input.base),
       path: input.path,
       method,
@@ -127,6 +128,7 @@ export async function forwardRequest(input: ForwardInput): Promise<Response> {
  */
 function send(input: {
   readonly transport: InternalTransport;
+  readonly agent?: Agent;
   readonly base: URL;
   readonly path: string;
   readonly method: string;
@@ -138,7 +140,7 @@ function send(input: {
   if (input.transport.isMutual && !isHttps) {
     return Promise.reject(new Error("Plain HTTP is refused: gateway.tls asks for mutual TLS."));
   }
-  const agent = isHttps ? input.transport.agent() : undefined;
+  const agent = isHttps ? (input.agent ?? input.transport.agent()) : undefined;
   return new Promise((resolve, reject) => {
     // Node frames the body of GET, DELETE and the like only when told to.
     const request = (isHttps ? https : http).request({

@@ -9,6 +9,7 @@ import { createPlatformOperations } from "../exchange/createPlatformOperations.t
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { createInternalTransport } from "../transport/createInternalTransport.ts";
+import { createTenantTransport } from "../transport/createTenantTransport.ts";
 
 /**
  * The one Nitro plugin of the gateway: creates the application context at
@@ -32,6 +33,7 @@ export default definePlugin((nitroApp) => {
     exchangeCache: createExchangeCache({ url: config.valkey?.url, logger }),
     platformOperations: createPlatformOperations({ config, logger, transport }),
     transport,
+    tenantTransport: createTenantTransport({ config, transport, logger }),
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
   logger.info("service started");
