@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   actorSchema,
+  attempt,
+  attemptSync,
   createLogger,
   createUuidV7,
   ERROR_CODES,
@@ -67,6 +69,16 @@ describe("loadConfig", () => {
     const result = loadConfig(schema, { PORT: "abc" });
     expect(result).toMatchObject({ isOk: false, error: { code: "invalid_config" } });
     expect(result.isOk ? "" : result.error.detail).toMatch(/PORT[\s\S]*DATABASE_URL/);
+  });
+});
+
+describe("attempt and attemptSync", () => {
+  it("return the value of the work or what it threw", async () => {
+    const failure = new Error("boom");
+    await expect(attempt(async () => 1)).resolves.toEqual({ isOk: true, value: 1 });
+    await expect(attempt(() => Promise.reject(failure))).resolves.toEqual({ isOk: false, error: failure });
+    expect(attemptSync(() => JSON.parse("2"))).toEqual({ isOk: true, value: 2 });
+    expect(attemptSync(() => JSON.parse("{"))).toMatchObject({ isOk: false, error: expect.any(SyntaxError) });
   });
 });
 
