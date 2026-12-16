@@ -5,16 +5,32 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  createDataKeys,
+  createDataKeys as createDataKeysResult,
   type DataKeyStore,
-  decryptSecret,
-  encryptSecret,
+  decryptSecret as decryptSecretResult,
+  encryptSecret as encryptSecretResult,
   installationKeyOwner,
   type KeyManagement,
-  needsReEncryption,
-  reEncryptSecret,
+  needsReEncryption as needsReEncryptionResult,
+  reEncryptSecret as reEncryptSecretResult,
   type StoredDataKey,
 } from "@fundusstack/secrets";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** `createDataKeys` of the package, giving its value and throwing its error. */
+const createDataKeys = unwrapped(createDataKeysResult);
+
+/** `decryptSecret` of the package, giving its value and throwing its error. */
+const decryptSecret = unwrapped(decryptSecretResult);
+
+/** `encryptSecret` of the package, giving its value and throwing its error. */
+const encryptSecret = unwrapped(encryptSecretResult);
+
+/** `needsReEncryption` of the package, giving its value and throwing its error. */
+const needsReEncryption = unwrapped(needsReEncryptionResult);
+
+/** `reEncryptSecret` of the package, giving its value and throwing its error. */
+const reEncryptSecret = unwrapped(reEncryptSecretResult);
 
 /** An implementation under test. */
 export interface KeyManagementUnderTest {
@@ -68,9 +84,11 @@ export function describeDataKeys(name: string, underTest: () => KeyManagementUnd
         /cannot be decrypted/,
       );
       expect(store.rows.map((row) => row.owner)).toEqual(["ten_a", "ten_b", installationKeyOwner]);
-      const unwrapped = await Promise.all(store.rows.map((row) => underTest().create().unwrapDataKey(row)));
-      expect(new Set(unwrapped.map((key) => key.toString("base64"))).size).toBe(3);
-      expect(unwrapped.every((key) => key.length === 32)).toBe(true);
+      const dataKeysOf = await Promise.all(
+        store.rows.map(async (row) => valueOf(await underTest().create().unwrapDataKey(row))),
+      );
+      expect(new Set(dataKeysOf.map((key) => key.toString("base64"))).size).toBe(3);
+      expect(dataKeysOf.every((key) => key.length === 32)).toBe(true);
     });
 
     it("refuses a wrapped key moved to another owner", async () => {
@@ -80,7 +98,8 @@ export function describeDataKeys(name: string, underTest: () => KeyManagementUnd
       await expect(
         underTest()
           .create()
-          .unwrapDataKey({ wrappedKey: row?.wrappedKey ?? "", owner: "ten_b" }),
+          .unwrapDataKey({ wrappedKey: row?.wrappedKey ?? "", owner: "ten_b" })
+          .then(valueOf),
       ).rejects.toThrow(/cannot be decrypted|Transit decrypt failed/);
     });
 

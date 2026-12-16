@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkResolvedHost } from "./checkResolvedHost.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthRequestInput } from "./interfaces/OAuthRequestInput.ts";
@@ -19,8 +19,9 @@ const MAX_BODY_BYTES = 1024 * 1024;
 export async function sendOAuthRequest(
   context: OAuthContext,
   input: OAuthRequestInput,
-): Promise<OAuthResponse> {
-  await checkResolvedHost(context, input.url);
+): Promise<IResult<OAuthResponse, IError>> {
+  const checked = await checkResolvedHost(context, input.url);
+  if (!checked.isOk) return checked;
   const headers: Record<string, string> = { Accept: "application/json", ...input.headers };
   let body: string | undefined;
   if (input.form !== undefined) {
@@ -31,7 +32,7 @@ export async function sendOAuthRequest(
     body = JSON.stringify(input.json);
   }
   const timeout = AbortSignal.timeout(context.timeout);
-  try {
+  const answered = await attempt(async () => {
     const response = await fetch(input.url, {
       method: input.method,
       headers,
@@ -39,20 +40,29 @@ export async function sendOAuthRequest(
       redirect: "error",
       signal: input.signal === undefined ? timeout : AbortSignal.any([input.signal, timeout]),
     });
-    const text = await limitedTextOf(response);
-    return { status: response.status, body: text === "" ? undefined : parseJson(text) };
-  } catch {
-    if (input.signal?.aborted === true) throw input.signal.reason;
-    throw new FundusError("oauth_target_unavailable", "The target could not be reached.", {
-      status: 503,
-      details: { url: safeUrlOf(input.url.href), timedOut: timeout.aborted },
+    return { status: response.status, text: await limitedTextOf(response) };
+  });
+  if (answered.isOk && answered.value.text.isOk) {
+    const { status, text } = answered.value;
+    return ok({ status, body: text.value === "" ? undefined : parseJson(text.value) });
+  }
+  if (input.signal?.aborted === true) {
+    return err({
+      code: "client_closed_request",
+      detail: "The request was cancelled.",
+      cause: input.signal.reason,
     });
   }
+  return err({
+    code: "oauth_target_unavailable",
+    detail: "The target could not be reached.",
+    cause: { url: safeUrlOf(input.url.href), timedOut: timeout.aborted },
+  });
 }
 
 /** The body as text; throws, cancelling the body, once it exceeds `MAX_BODY_BYTES`. */
-async function limitedTextOf(response: Response): Promise<string> {
-  if (response.body === null) return "";
+async function limitedTextOf(response: Response): Promise<IResult<string, Error>> {
+  if (response.body === null) return ok("");
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -62,18 +72,15 @@ async function limitedTextOf(response: Response): Promise<string> {
     size += value.byteLength;
     if (size > MAX_BODY_BYTES) {
       await reader.cancel();
-      throw new Error("The response body is too large.");
+      return err(new Error("The response body is too large."));
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return ok(Buffer.concat(chunks).toString("utf8"));
 }
 
 /** The parsed JSON, or `undefined` when the text is not JSON. */
 function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
+  const parsed = attemptSync((): unknown => JSON.parse(text));
+  return parsed.isOk ? parsed.value : undefined;
 }

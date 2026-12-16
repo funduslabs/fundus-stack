@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertClientOf } from "./assertClientOf.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
 import type { ClientAuthentication } from "./interfaces/ClientAuthentication.ts";
@@ -15,27 +15,32 @@ import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 export async function clientAuthenticationOf(
   context: OAuthContext,
   input: ClientAuthenticationInput,
-): Promise<ClientAuthentication> {
+): Promise<IResult<ClientAuthentication, IError>> {
   const { client } = input;
-  assertClientOf(input.target, client);
+  const checked = assertClientOf(input.target, client);
+  if (!checked.isOk) return checked;
   const method = input.method ?? client.tokenEndpointAuthMethod;
-  if (method === "none") return { headers: {}, parameters: { client_id: client.clientId } };
+  if (method === "none") return ok({ headers: {}, parameters: { client_id: client.clientId } });
   const secret = await clientSecretOf(context, input);
+  if (!secret.isOk) return secret;
   if (method === "client_secret_post") {
-    return { headers: {}, parameters: { client_id: client.clientId, client_secret: secret } };
+    return ok({ headers: {}, parameters: { client_id: client.clientId, client_secret: secret.value } });
   }
-  const basic = Buffer.from(`${formEncode(client.clientId)}:${formEncode(secret)}`).toString("base64");
-  return { headers: { Authorization: `Basic ${basic}` }, parameters: {} };
+  const basic = Buffer.from(`${formEncode(client.clientId)}:${formEncode(secret.value)}`).toString("base64");
+  return ok({ headers: { Authorization: `Basic ${basic}` }, parameters: {} });
 }
 
 /** The client's plain secret. */
-async function clientSecretOf(context: OAuthContext, input: ClientAuthenticationInput): Promise<string> {
+async function clientSecretOf(
+  context: OAuthContext,
+  input: ClientAuthenticationInput,
+): Promise<IResult<string, IError>> {
   const secret = input.client.clientSecret;
   if (secret === undefined) {
-    throw new FundusError(
-      "invalid_config",
-      `The OAuth client "${input.client.clientId}" needs a client secret.`,
-    );
+    return err({
+      code: "invalid_config",
+      detail: `The OAuth client "${input.client.clientId}" needs a client secret.`,
+    });
   }
   if ("ciphertext" in secret) {
     return decryptWithKeyRings(context, {
@@ -48,13 +53,13 @@ async function clientSecretOf(context: OAuthContext, input: ClientAuthentication
     });
   }
   if (context.secretResolver === undefined) {
-    throw new FundusError("invalid_config", "A client secret reference needs a secretResolver.");
+    return err({ code: "invalid_config", detail: "A client secret reference needs a secretResolver." });
   }
   const resolved = await context.secretResolver.resolve(secret.reference, {
     tenantId: input.tenantId,
     ...(input.signal === undefined ? {} : { signal: input.signal }),
   });
-  return resolved.value;
+  return resolved.isOk ? ok(resolved.value.value) : resolved;
 }
 
 /** `application/x-www-form-urlencoded` encoding, as HTTP Basic of OAuth needs (RFC 6749 §2.3.1). */

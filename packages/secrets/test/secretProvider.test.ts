@@ -4,7 +4,15 @@ import { http, HttpResponse, type HttpHandler } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import document from "@fundusstack/secrets/secretProvider.v1.json" with { type: "json" };
-import { createSecretProviderClient, parseSecretReference, secretProviderSchema } from "@fundusstack/secrets";
+import {
+  createSecretProviderClient as createSecretProviderClientResult,
+  parseSecretReference,
+  secretProviderSchema,
+} from "@fundusstack/secrets";
+import { unwrapped } from "./support/unwrapped.ts";
+
+/** `createSecretProviderClient` of the package, giving its value and throwing its error. */
+const createSecretProviderClient = unwrapped(createSecretProviderClientResult);
 
 const REFERENCE = "vault://kv/jira#token";
 const SECRET = "s3cret-value";

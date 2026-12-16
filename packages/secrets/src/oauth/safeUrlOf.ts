@@ -4,10 +4,6 @@
  * anything else.
  */
 export function safeUrlOf(text: string): string | undefined {
-  try {
-    const url = new URL(text);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : undefined;
-  } catch {
-    return undefined;
-  }
+  const url = URL.parse(text);
+  return url !== null && (url.protocol === "https:" || url.protocol === "http:") ? url.origin : undefined;
 }

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { AssociatedData } from "../interfaces/AssociatedData.ts";
 import type { ReadAuthorizationStateInput } from "./interfaces/ReadAuthorizationStateInput.ts";
 
@@ -9,12 +9,13 @@ import type { ReadAuthorizationStateInput } from "./interfaces/ReadAuthorization
  */
 export function stateAssociatedDataOf(
   input: Pick<ReadAuthorizationStateInput, "owner" | "sessionBinding">,
-): AssociatedData {
-  if (input.sessionBinding === "") throw new FundusError("internal", "sessionBinding must not be empty.");
-  return {
+): IResult<AssociatedData, IError<"internal">> {
+  if (input.sessionBinding === "")
+    return err({ code: "internal", detail: "sessionBinding must not be empty." });
+  return ok({
     tenantId: input.owner.tenantId,
     principalId: input.owner.principalId,
     session: input.sessionBinding,
     use: "oauth_state",
-  };
+  });
 }

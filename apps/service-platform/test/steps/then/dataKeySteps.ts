@@ -6,6 +6,7 @@ import { equal, notEqual } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { createFileKeyManagement } from "@fundusstack/secrets";
+import { orThrow } from "../../../src/shared/secrets/secretsBridge.ts";
 import { findFreePort, queryAsTenant, waitUntil } from "@fundusstack/testing";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -28,13 +29,15 @@ function wrappedKeysOf(world: PlatformWorld, alias: string): Promise<readonly st
 Then(
   "the tenants {string} each have a data key of their own",
   async function (this: PlatformWorld, list: string) {
-    const keyManagement = createFileKeyManagement({ active: "test", keys: { test: testMasterKeyFile() } });
+    const keyManagement = orThrow(
+      createFileKeyManagement({ active: "test", keys: { test: testMasterKeyFile() } }),
+    );
     const plain = new Set<string>();
     for (const alias of list.split(", ")) {
       const wrappedKeys = await wrappedKeysOf(this, alias);
       equal(wrappedKeys.length, 1);
       const owner = requireTenant(this, alias).id;
-      const key = await keyManagement.unwrapDataKey({ wrappedKey: wrappedKeys[0] ?? "", owner });
+      const key = orThrow(await keyManagement.unwrapDataKey({ wrappedKey: wrappedKeys[0] ?? "", owner }));
       plain.add(key.toString("base64"));
     }
     equal(plain.size, list.split(", ").length);
@@ -45,8 +48,10 @@ Given(
   "a data key of tenant {string} wrapped with the current master key",
   async function (this: PlatformWorld, alias: string) {
     const tenantId = requireTenant(this, alias).id;
-    const keyManagement = createFileKeyManagement({ active: "test", keys: { test: testMasterKeyFile() } });
-    const wrapped = await keyManagement.wrapDataKey({ dataKey: randomBytes(32), owner: tenantId });
+    const keyManagement = orThrow(
+      createFileKeyManagement({ active: "test", keys: { test: testMasterKeyFile() } }),
+    );
+    const wrapped = orThrow(await keyManagement.wrapDataKey({ dataKey: randomBytes(32), owner: tenantId }));
     this.values.set(`${alias}.wrappedKey`, wrapped);
     await queryAsTenant(
       { url: applicationUrl(this), tenantId },

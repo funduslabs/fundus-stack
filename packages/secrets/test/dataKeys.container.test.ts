@@ -4,8 +4,12 @@
  */
 import { GenericContainer, type StartedTestContainer, Wait } from "testcontainers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTransitKeyManagement } from "@fundusstack/secrets";
+import { createTransitKeyManagement as createTransitKeyManagementResult } from "@fundusstack/secrets";
 import { describeDataKeys } from "./dataKeysSuite.ts";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** `createTransitKeyManagement` of the package, giving its value and throwing its error. */
+const createTransitKeyManagement = unwrapped(createTransitKeyManagementResult);
 
 const IMAGE = "openbao/openbao:2.4.4";
 const TOKEN = "test-root-token";
@@ -38,7 +42,8 @@ afterAll(async () => {
   await container.stop();
 });
 
-const create = () => createTransitKeyManagement({ address, mount: "transit", key: "fundus", token: TOKEN });
+const create = () =>
+  valueOf(createTransitKeyManagementResult({ address, mount: "transit", key: "fundus", token: TOKEN }));
 
 describeDataKeys("the transit engine of OpenBao", () => ({
   create,

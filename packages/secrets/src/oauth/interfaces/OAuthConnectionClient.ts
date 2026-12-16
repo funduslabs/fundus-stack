@@ -1,3 +1,4 @@
+import type { IError, IResult } from "@fundusstack/core";
 import type { AccessTokenOfInput } from "./AccessTokenOfInput.ts";
 import type { AuthorizationRequest } from "./AuthorizationRequest.ts";
 import type { AuthorizationState } from "./AuthorizationState.ts";
@@ -22,25 +23,25 @@ import type { StartAuthorizationInput } from "./StartAuthorizationInput.ts";
  */
 export interface OAuthConnectionClient {
   /** Finds the target's authorization server (RFC 9728, RFC 8414). */
-  discoverOAuthTarget(input: DiscoverOAuthTargetInput): Promise<OAuthTarget>;
+  discoverOAuthTarget(input: DiscoverOAuthTargetInput): Promise<IResult<OAuthTarget, IError>>;
   /** Registers a client at the target (RFC 7591); its secret comes back encrypted. */
-  registerClient(input: RegisterOAuthClientInput): Promise<OAuthClientCredentials>;
+  registerClient(input: RegisterOAuthClientInput): Promise<IResult<OAuthClientCredentials, IError>>;
   /** The authorization URL with PKCE (S256) and a `state` bound to the person. */
-  startAuthorization(input: StartAuthorizationInput): AuthorizationRequest;
+  startAuthorization(input: StartAuthorizationInput): IResult<AuthorizationRequest, IError>;
   /** What a callback's `state` names, after checking it belongs to the signed-in person. */
-  readAuthorizationState(input: ReadAuthorizationStateInput): AuthorizationState;
+  readAuthorizationState(input: ReadAuthorizationStateInput): IResult<AuthorizationState, IError>;
   /** Checks the callback and exchanges its code for an encrypted grant. */
-  completeAuthorization(input: CompleteAuthorizationInput): Promise<OAuthGrant>;
+  completeAuthorization(input: CompleteAuthorizationInput): Promise<IResult<OAuthGrant, IError>>;
   /** Renews the access token; store the result, it may hold a new refresh token. */
-  refreshGrant(input: GrantInput): Promise<OAuthGrant>;
+  refreshGrant(input: GrantInput): Promise<IResult<OAuthGrant, IError>>;
   /** Revokes the grant at the target (RFC 7009), when it offers revocation. */
-  revokeGrant(input: GrantInput): Promise<RevokeGrantResult>;
+  revokeGrant(input: GrantInput): Promise<IResult<RevokeGrantResult, IError>>;
   /** The plain access token of a grant, for a call to the target. */
-  accessTokenOf(input: AccessTokenOfInput): string;
+  accessTokenOf(input: AccessTokenOfInput): IResult<string, IError>;
   /** A pre-registered client's secret as the encrypted `clientSecret` to store. */
-  encryptClientSecret(input: EncryptClientSecretInput): { readonly ciphertext: string };
+  encryptClientSecret(input: EncryptClientSecretInput): IResult<{ readonly ciphertext: string }, IError>;
   /** A stored grant with its tokens under the active key; the same object when they already are. */
-  reEncryptGrant(input: ReEncryptGrantInput): OAuthGrant;
+  reEncryptGrant(input: ReEncryptGrantInput): IResult<OAuthGrant, IError>;
   /** A stored client with its secret under the active key; the same object when there is nothing to move. */
-  reEncryptClientSecret(input: ReEncryptClientSecretInput): OAuthClientCredentials;
+  reEncryptClientSecret(input: ReEncryptClientSecretInput): IResult<OAuthClientCredentials, IError>;
 }

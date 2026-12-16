@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { encryptSecret } from "../encryptSecret.ts";
 import { assertClientOf } from "./assertClientOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
@@ -20,14 +20,22 @@ import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
 export function startAuthorization(
   context: OAuthContext,
   input: StartAuthorizationInput,
-): AuthorizationRequest {
+): IResult<AuthorizationRequest, IError> {
   const { target, client } = input;
-  assertClientOf(target, client);
-  const url = checkOAuthUrl(context, target.authorizationEndpoint, "authorization endpoint");
+  const checked = assertClientOf(target, client);
+  if (!checked.isOk) return checked;
+  const endpoint = checkOAuthUrl(context, target.authorizationEndpoint, "authorization endpoint");
+  if (!endpoint.isOk) return endpoint;
+  const url = endpoint.value;
   const redirect = URL.parse(input.redirectUri);
   if (redirect === null || redirect.search !== "" || redirect.hash !== "") {
-    throw new FundusError("invalid_config", "The redirect URI must be a URL without query or fragment.");
+    return err({
+      code: "invalid_config",
+      detail: "The redirect URI must be a URL without query or fragment.",
+    });
   }
+  const associatedData = stateAssociatedDataOf(input);
+  if (!associatedData.isOk) return associatedData;
   const id = randomBytes(16).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + context.authorizationTtl);
@@ -46,16 +54,17 @@ export function startAuthorization(
   const state = encryptSecret({
     keyRing: context.keyRing,
     plaintext: JSON.stringify(payload),
-    associatedData: stateAssociatedDataOf(input),
+    associatedData: associatedData.value,
   });
+  if (!state.isOk) return state;
   const scopes = input.scopes ?? target.scopes;
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", client.clientId);
   url.searchParams.set("redirect_uri", input.redirectUri);
   url.searchParams.set("code_challenge", createHash("sha256").update(verifier).digest("base64url"));
   url.searchParams.set("code_challenge_method", "S256");
-  url.searchParams.set("state", state);
+  url.searchParams.set("state", state.value);
   if (scopes !== undefined && scopes.length > 0) url.searchParams.set("scope", scopes.join(" "));
   if (target.resource !== undefined) url.searchParams.set("resource", target.resource);
-  return { url: url.href, state, id, expiresAt };
+  return ok({ url: url.href, state: state.value, id, expiresAt });
 }

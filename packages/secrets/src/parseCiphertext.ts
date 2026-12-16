@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { ciphertextVersion } from "./ciphertextVersion.ts";
 import type { CiphertextParts } from "./interfaces/CiphertextParts.ts";
 import { ivBytes } from "./ivBytes.ts";
@@ -12,7 +12,9 @@ const PART_PATTERN = /^[A-Za-z0-9_-]*$/;
  * Splits a ciphertext into its parts; a malformed one throws
  * `secret_decryption_failed`.
  */
-export function parseCiphertext(ciphertext: string): CiphertextParts {
+export function parseCiphertext(
+  ciphertext: string,
+): IResult<CiphertextParts, IError<"secret_decryption_failed">> {
   const parts = ciphertext.split(".");
   const [version, keyId = "", iv = "", tag = "", encrypted = ""] = parts;
   const valid =
@@ -29,7 +31,7 @@ export function parseCiphertext(ciphertext: string): CiphertextParts {
       }
     : undefined;
   if (result === undefined || result.iv.length !== ivBytes || result.tag.length !== TAG_BYTES) {
-    throw new FundusError("secret_decryption_failed", "The ciphertext is malformed.", { status: 500 });
+    return err({ code: "secret_decryption_failed", detail: "The ciphertext is malformed." });
   }
-  return result;
+  return ok(result);
 }

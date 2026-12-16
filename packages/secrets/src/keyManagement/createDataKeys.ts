@@ -1,4 +1,6 @@
+import type { IResult } from "@fundusstack/core";
 import type { KeyRing } from "../interfaces/KeyRing.ts";
+import type { KeyManagementError } from "./interfaces/KeyManagementError.ts";
 import type { DataKeys } from "./interfaces/DataKeys.ts";
 import type { DataKeysInput } from "./interfaces/DataKeysInput.ts";
 import { insertDataKey, loadKeyRing } from "./loadKeyRing.ts";
@@ -10,20 +12,28 @@ import { rewrapDataKeys } from "./rewrapDataKeys.ts";
  * cached in memory for `cacheTtlMs`.
  */
 export function createDataKeys(input: DataKeysInput): DataKeys {
-  const cache = new Map<string, { readonly ring: Promise<KeyRing>; readonly expiresAt: number }>();
+  const cache = new Map<
+    string,
+    { readonly ring: Promise<IResult<KeyRing, KeyManagementError>>; readonly expiresAt: number }
+  >();
   return {
     keyRingOf: (owner) => {
       const cached = cache.get(owner);
       if (cached !== undefined && cached.expiresAt > Date.now()) return cached.ring;
       const ring = loadKeyRing(input, owner);
       cache.set(owner, { ring, expiresAt: Date.now() + input.cacheTtlMs });
-      ring.catch(() => cache.delete(owner));
+      // A failed or rejected read is not cached, so the next call reads again.
+      void ring.then(
+        (read) => (read.isOk ? undefined : cache.delete(owner)),
+        () => cache.delete(owner),
+      );
       return ring;
     },
     rotate: async (owner) => {
       const versions = (await input.store.list(owner)).map((key) => key.version);
-      await insertDataKey(input, { owner, version: Math.max(0, ...versions) + 1 });
+      const inserted = await insertDataKey(input, { owner, version: Math.max(0, ...versions) + 1 });
       cache.delete(owner);
+      return inserted;
     },
     rewrap: (owners) => rewrapDataKeys(input, owners),
     remove: async (owner) => {

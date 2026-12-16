@@ -1,6 +1,8 @@
+import { type IResult, ok } from "@fundusstack/core";
 import { decryptSecret } from "../decryptSecret.ts";
 import { encryptSecret } from "../encryptSecret.ts";
 import type { AssociatedData } from "../interfaces/AssociatedData.ts";
+import type { SecretError } from "../interfaces/SecretError.ts";
 import { parseCiphertext } from "../parseCiphertext.ts";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
@@ -14,15 +16,17 @@ export function reEncryptWithKeyRings(
   context: OAuthContext,
   ciphertext: string,
   associatedData: AssociatedData,
-): string {
-  if (parseCiphertext(ciphertext).keyId === context.keyRing.activeKeyId) {
-    try {
-      decryptSecret({ keyRing: context.keyRing, ciphertext, associatedData });
-      return ciphertext;
-    } catch {
-      // A previous key ring may use the same key id; decrypt with every ring below.
-    }
+): IResult<string, SecretError> {
+  const parts = parseCiphertext(ciphertext);
+  if (!parts.isOk) return parts;
+  // A previous key ring may use the same key id, so the ciphertext must also decrypt with the active ring.
+  if (
+    parts.value.keyId === context.keyRing.activeKeyId &&
+    decryptSecret({ keyRing: context.keyRing, ciphertext, associatedData }).isOk
+  ) {
+    return ok(ciphertext);
   }
   const plaintext = decryptWithKeyRings(context, { ciphertext, associatedData });
-  return encryptSecret({ keyRing: context.keyRing, plaintext, associatedData });
+  if (!plaintext.isOk) return plaintext;
+  return encryptSecret({ keyRing: context.keyRing, plaintext: plaintext.value, associatedData });
 }

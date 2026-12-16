@@ -76,6 +76,7 @@
         "packages/platform-sdk/src/transports/**/*.ts",
         "packages/platform-sdk/src/webhooks/**/*.ts",
         "packages/platform-sdk/src/*.ts",
+        "packages/secrets/src/**/*.ts",
         "packages/server/src/**/*.ts"
       ],
       "rules": {

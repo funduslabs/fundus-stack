@@ -1,6 +1,7 @@
-import { isFundusError } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/core";
 import { decryptSecret } from "../decryptSecret.ts";
 import type { DecryptSecretInput } from "../interfaces/DecryptSecretInput.ts";
+import type { SecretError } from "../interfaces/SecretError.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 
 /**
@@ -13,16 +14,13 @@ import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 export function decryptWithKeyRings(
   context: OAuthContext,
   input: Omit<DecryptSecretInput, "keyRing">,
-): string {
-  let failure: unknown;
-  for (const keyRing of [context.keyRing, ...context.previousKeyRings]) {
-    try {
-      return decryptSecret({ ...input, keyRing });
-    } catch (error) {
-      if (failure === undefined || !isFundusError(error) || error.code !== "encryption_key_unknown") {
-        failure = error;
-      }
-    }
+): IResult<string, SecretError> {
+  let failure = decryptSecret({ ...input, keyRing: context.keyRing });
+  if (failure.isOk) return failure;
+  for (const keyRing of context.previousKeyRings) {
+    const decrypted = decryptSecret({ ...input, keyRing });
+    if (decrypted.isOk) return decrypted;
+    if (decrypted.error.code !== "encryption_key_unknown") failure = decrypted;
   }
-  throw failure;
+  return failure;
 }

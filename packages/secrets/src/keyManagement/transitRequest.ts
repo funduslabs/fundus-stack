@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { FundusError } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { TransitKeyManagementConfig } from "./interfaces/TransitKeyManagementConfig.ts";
 
 const TIMEOUT_MS = 10_000;
@@ -13,11 +13,11 @@ export async function transitRequest(
   config: Omit<TransitKeyManagementConfig, "type">,
   operation: "encrypt" | "decrypt" | "keys",
   body?: Readonly<Record<string, string>>,
-): Promise<unknown> {
-  try {
+): Promise<IResult<unknown, IError<"key_management_unavailable">>> {
+  const answer = await attempt(async () => {
     const token = config.token ?? (await readFile(config.tokenFile ?? "", "utf8")).trim();
     const base = config.address.replace(/\/+$/u, "");
-    const response = await fetch(`${base}/v1/${config.mount}/${operation}/${config.key}`, {
+    return fetch(`${base}/v1/${config.mount}/${operation}/${config.key}`, {
       method: body === undefined ? "GET" : "POST",
       headers: {
         "x-vault-token": token,
@@ -28,14 +28,25 @@ export async function transitRequest(
       redirect: "error",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const answer: unknown = await response.json();
-    return typeof answer === "object" && answer !== null && "data" in answer ? answer.data : undefined;
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new FundusError("key_management_unavailable", `Transit ${operation} failed: ${reason}`, {
-      status: 503,
-      cause: error,
-    });
-  }
+  });
+  if (!answer.isOk) return unavailable(operation, answer.error);
+  if (!answer.value.ok) return unavailable(operation, new Error(`HTTP ${answer.value.status}`));
+  const response = answer.value;
+  const parsed = await attempt((): Promise<unknown> => response.json());
+  if (!parsed.isOk) return unavailable(operation, parsed.error);
+  const data = parsed.value;
+  return ok(typeof data === "object" && data !== null && "data" in data ? data.data : undefined);
+}
+
+/** The `503` of a transit call that failed. */
+function unavailable(
+  operation: string,
+  error: unknown,
+): IResult<never, IError<"key_management_unavailable">> {
+  const reason = error instanceof Error ? error.message : String(error);
+  return err({
+    code: "key_management_unavailable",
+    detail: `Transit ${operation} failed: ${reason}`,
+    cause: error,
+  });
 }

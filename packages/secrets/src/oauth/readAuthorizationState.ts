@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { AuthorizationState } from "./interfaces/AuthorizationState.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { ReadAuthorizationStateInput } from "./interfaces/ReadAuthorizationStateInput.ts";
@@ -11,12 +12,13 @@ import { openAuthorizationState } from "./openAuthorizationState.ts";
 export function readAuthorizationState(
   context: OAuthContext,
   input: ReadAuthorizationStateInput,
-): AuthorizationState {
+): IResult<AuthorizationState, IError> {
   const payload = openAuthorizationState(context, input);
-  return {
-    id: payload.id,
-    issuer: payload.iss,
-    clientId: payload.cid,
-    ...(payload.ctx === undefined ? {} : { context: payload.ctx }),
-  };
+  if (!payload.isOk) return payload;
+  return ok({
+    id: payload.value.id,
+    issuer: payload.value.iss,
+    clientId: payload.value.cid,
+    ...(payload.value.ctx === undefined ? {} : { context: payload.value.ctx }),
+  });
 }

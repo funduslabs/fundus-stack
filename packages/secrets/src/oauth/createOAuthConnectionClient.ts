@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { accessTokenOf } from "./accessTokenOf.ts";
 import { completeAuthorization } from "./completeAuthorization.ts";
 import { discoverOAuthTarget } from "./discoverOAuthTarget.ts";
@@ -35,11 +35,13 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  * const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
  * ```
  */
-export function createOAuthConnectionClient(config: OAuthConnectionClientConfig): OAuthConnectionClient {
+export function createOAuthConnectionClient(
+  config: OAuthConnectionClientConfig,
+): IResult<OAuthConnectionClient, IError<"invalid_config">> {
   const timeout = config.timeout ?? DEFAULT_TIMEOUT;
   const authorizationTtl = config.authorizationTtl ?? DEFAULT_AUTHORIZATION_TTL;
   if (!(timeout > 0) || !(authorizationTtl > 0)) {
-    throw new FundusError("invalid_config", "timeout and authorizationTtl must be positive.");
+    return err({ code: "invalid_config", detail: "timeout and authorizationTtl must be positive." });
   }
   const context: OAuthContext = {
     keyRing: config.keyRing,
@@ -50,7 +52,7 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
     isAllowedUrl: config.isAllowedUrl,
     allowLoopback: config.allowLoopback === true,
   };
-  return {
+  return ok({
     discoverOAuthTarget: (input) => discoverOAuthTarget(context, input),
     registerClient: (input) => registerClient(context, input),
     startAuthorization: (input) => startAuthorization(context, input),
@@ -62,5 +64,5 @@ export function createOAuthConnectionClient(config: OAuthConnectionClientConfig)
     encryptClientSecret: (input) => encryptClientSecret(context, input),
     reEncryptGrant: (input) => reEncryptGrant(context, input),
     reEncryptClientSecret: (input) => reEncryptClientSecret(context, input),
-  };
+  });
 }

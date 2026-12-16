@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { FundusError } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { createKeyRing } from "../createKeyRing.ts";
 import { decryptSecret } from "../decryptSecret.ts";
 import { encryptSecret } from "../encryptSecret.ts";
@@ -13,10 +13,19 @@ import type { KeyManagement } from "./interfaces/KeyManagement.ts";
  * Kubernetes secret. Reads the files once, now; fails with `invalid_config`
  * for a missing file or a bad key.
  */
-export function createFileKeyManagement(config: Omit<FileKeyManagementConfig, "type">): KeyManagement {
-  const keys = Object.entries(config.keys).map(([keyId, path]) => [keyId, readKeyFile(path)]);
-  const keyRing = createKeyRing({ active: config.active, keys: Object.fromEntries(keys) });
-  return {
+export function createFileKeyManagement(
+  config: Omit<FileKeyManagementConfig, "type">,
+): IResult<KeyManagement, IError<"invalid_config">> {
+  const keys: [string, string][] = [];
+  for (const [keyId, path] of Object.entries(config.keys)) {
+    const key = readKeyFile(path);
+    if (!key.isOk) return key;
+    keys.push([keyId, key.value]);
+  }
+  const created = createKeyRing({ active: config.active, keys: Object.fromEntries(keys) });
+  if (!created.isOk) return created;
+  const keyRing = created.value;
+  return ok({
     wrapDataKey: async ({ dataKey, owner }) =>
       encryptSecret({
         keyRing,
@@ -24,18 +33,24 @@ export function createFileKeyManagement(config: Omit<FileKeyManagementConfig, "t
         associatedData: dataKeyBindingOf(owner),
       }),
     unwrapDataKey: async ({ wrappedKey, owner }) => {
-      const associatedData = dataKeyBindingOf(owner);
-      return Buffer.from(decryptSecret({ keyRing, ciphertext: wrappedKey, associatedData }), "base64");
+      const dataKey = decryptSecret({
+        keyRing,
+        ciphertext: wrappedKey,
+        associatedData: dataKeyBindingOf(owner),
+      });
+      return dataKey.isOk ? ok(Buffer.from(dataKey.value, "base64")) : dataKey;
     },
     needsRewrap: async (wrappedKey) => needsReEncryption({ keyRing, ciphertext: wrappedKey }),
-  };
+  });
 }
 
 /** The content of a key file without its trailing newline. */
-function readKeyFile(path: string): string {
-  try {
-    return readFileSync(path, "utf8").trim();
-  } catch (error) {
-    throw new FundusError("invalid_config", `The master key file ${path} cannot be read.`, { cause: error });
-  }
+function readKeyFile(path: string): IResult<string, IError<"invalid_config">> {
+  const text = attemptSync(() => readFileSync(path, "utf8").trim());
+  if (text.isOk) return text;
+  return err({
+    code: "invalid_config",
+    detail: `The master key file ${path} cannot be read.`,
+    cause: text.error,
+  });
 }

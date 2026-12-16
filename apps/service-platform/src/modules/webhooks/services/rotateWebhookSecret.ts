@@ -1,5 +1,5 @@
 import { createWebhookSecret } from "@fundusstack/events-server";
-import { encryptSecret } from "@fundusstack/secrets";
+import { encryptSecret } from "../../../shared/secrets/secretsBridge.ts";
 import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

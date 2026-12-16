@@ -1,11 +1,11 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 
 /**
  * The URL of the provider's operation below its configured address. Plain
  * HTTP is allowed, as the provider is inside the installation; user info, a
  * query and a fragment are `invalid_config`, without repeating the address.
  */
-export function secretProviderAddressOf(address: string): string {
+export function secretProviderAddressOf(address: string): IResult<string, IError<"invalid_config">> {
   const url = URL.parse(address);
   if (
     url === null ||
@@ -15,10 +15,11 @@ export function secretProviderAddressOf(address: string): string {
     url.search !== "" ||
     url.hash !== ""
   ) {
-    throw new FundusError(
-      "invalid_config",
-      "The address of the secret provider must be an http or https URL without user info, query or fragment.",
-    );
+    return err({
+      code: "invalid_config",
+      detail:
+        "The address of the secret provider must be an http or https URL without user info, query or fragment.",
+    });
   }
-  return `${url.origin}${url.pathname.replace(/\/+$/u, "")}/secret-resolutions`;
+  return ok(`${url.origin}${url.pathname.replace(/\/+$/u, "")}/secret-resolutions`);
 }
