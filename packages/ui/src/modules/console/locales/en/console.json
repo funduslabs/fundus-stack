@@ -17,7 +17,12 @@
       "n7d": "7d",
       "n30d": "30d",
       "auditEvents": "Audit events",
-      "pageRange": "{{from}}–{{to}} of 48,211 events"
+      "pageRange": "{{from}}–{{to}} of 48,211 events",
+      "time": "Time",
+      "event": "Event",
+      "actor": "Actor",
+      "resource": "Resource",
+      "decision": "Decision"
     },
     "console": {
       "acmeCorp": "Acme Corp",
@@ -79,7 +84,26 @@
       "graceHopper": "Grace Hopper",
       "approvedAccessTo": "approved access to",
       "warehouse": "warehouse",
-      "approvalReason": "“{{why}}” · {{age}} ago"
+      "approvalReason": "“{{why}}” · {{age}} ago",
+      "toolCallsToday": "Tool calls today",
+      "vsYesterday": "vs. yesterday",
+      "blockedByPolicy": "Blocked by policy",
+      "shareOfCalls": "0.98% of calls",
+      "activeAgents": "Active agents",
+      "acrossServers": "across 6 servers",
+      "p95Latency": "p95 latency",
+      "gatewayOverheadHint": "gateway overhead 9 ms",
+      "approvedFor": "Approved for {{who}}",
+      "deniedFor": "Denied for {{who}}",
+      "accessValidity": "Valid for 8 hours. Justification: quarterly report.",
+      "twoMinutesAgo": "2 min ago",
+      "blockedCall": "“No write tools outside business hours” blocked a call",
+      "blockedCallDetails": "release-bot tried create_pull_request on github-production.",
+      "oneHourAgo": "1 h ago",
+      "editedPolicy": "Alan Turing edited a policy",
+      "yesterday": "Yesterday",
+      "invitedMembers": "Ada Lovelace invited 3 members",
+      "monday": "Mon"
     },
     "policiesPage": {
       "policies": "Policies",
@@ -93,7 +117,13 @@
       "yaml": "YAML",
       "copyPolicy": "Copy policy",
       "simulate": "Simulate",
-      "editPolicy": "Edit policy"
+      "editPolicy": "Edit policy",
+      "policyId": "Policy ID",
+      "appliesTo": "Applies to",
+      "lastEdited": "Last edited",
+      "editedAtBy": "{{at}} by {{by}}",
+      "last24Hours": "Last 24 hours",
+      "decisionsInLast24Hours": "{{decisions}} decisions, {{blocked}} blocked"
     },
     "serverDetailPage": {
       "copyServerId": "Copy server ID",
@@ -127,7 +157,29 @@
       "askForApproval": "Ask for approval",
       "block": "Block",
       "passUserIdentityToThe": "Pass user identity to the server",
-      "sendsAnOnBehalfOf": "Sends an on-behalf-of token so the server can apply its own permissions."
+      "sendsAnOnBehalfOf": "Sends an on-behalf-of token so the server can apply its own permissions.",
+      "restarted": "{{server}} restarted",
+      "endpoint": "Endpoint",
+      "transport": "Transport",
+      "streamableHttp": "Streamable HTTP",
+      "authentication": "Authentication",
+      "oauthPerUser": "OAuth 2.1, per user, PKCE",
+      "owner": "Owner",
+      "lastSeen": "Last seen",
+      "toolCount": "{{tools}} (3 write)",
+      "toolCalls": "Tool calls",
+      "approvalsRequested": "Approvals requested",
+      "errorBudgetUsed": "Error budget used",
+      "ofMax": " / {{max}}",
+      "schemaChangeDetails": "New optional parameter path_filter. Agents keep working.",
+      "twoHoursAgo": "2 h ago",
+      "policyBlocked": "A policy blocked create_pull_request",
+      "policyBlockedDetails": "release-bot, outside business hours.",
+      "fiveHoursAgo": "5 h ago",
+      "approvedNewTools": "{{owner}} approved 3 new tools",
+      "yesterday": "Yesterday",
+      "serverConnected": "Server connected",
+      "connectedOn": "12 Nov 2026"
     },
     "serversPage": {
       "actions": "Actions",
@@ -145,7 +197,15 @@
       "selected": "selected",
       "clear": "Clear",
       "mcpServers": "MCP servers",
-      "actionsFor": "Actions for {{server}}"
+      "actionsFor": "Actions for {{server}}",
+      "name": "Name",
+      "status": "Status",
+      "tools": "Tools",
+      "callsToday": "Calls today",
+      "owner": "Owner",
+      "lastSeen": "Last seen",
+      "disabled": "{{server}} disabled",
+      "removed": "{{server}} removed"
     },
     "settingsPage": {
       "settings": "Settings",
@@ -180,7 +240,25 @@
       "lastUsed": "Last used",
       "deleteTenant": "Delete tenant",
       "removesAllServersPoliciesAnd": "Removes all servers, policies and audit data after 30 days. This cannot be undone.",
-      "maskedKey": "{{prefix}}••••••••••••"
+      "maskedKey": "{{prefix}}••••••••••••",
+      "acmeCorp": "Acme Corp",
+      "notice": "Use of AI agents is subject to the Acme acceptable use policy (AUP-7)."
+    },
+    "status": {
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "offline": "Offline"
+    },
+    "policyMode": {
+      "enforced": "Enforced",
+      "observe": "Observe",
+      "draft": "Draft"
+    },
+    "decision": {
+      "allowed": "Allowed",
+      "blocked": "Blocked",
+      "approved": "Approved",
+      "info": "—"
     }
   }
 }
