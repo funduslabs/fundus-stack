@@ -22,15 +22,17 @@ import { createWebhookSubscriptionsResource } from "./webhooks/createWebhookSubs
 
 /**
  * Creates a client of the platform API with the transport chosen here
- * (ADR G-0012 §11.3): `forwardedJwt(jwt)` on behalf of the caller,
- * `productCredentials.forTenant(tenantId)` for background work, or
+ * (ADR G-0012 §11.3): `serviceCredentials.exchange(jwt)` for the caller,
+ * `serviceCredentials.forTenant(tenantId)` for the service itself, or
  * `moduleFetch(usePlatform().fetch)` in the browser. Requests go to the
- * credential's tenant; errors are `FundusError`s.
+ * credential's tenant, or with `internalUrl` to the platform's internal
+ * address; errors are `FundusError`s.
  */
 export function createPlatformClient(input: PlatformClientInput): PlatformClient {
   const transport = {
     platformUrl: input.platformUrl,
     transport: input.transport,
+    ...(input.internalUrl === undefined ? {} : { internalUrl: input.internalUrl }),
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
   };
   const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: createTransportFetch(transport) });

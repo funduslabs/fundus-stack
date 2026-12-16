@@ -9,6 +9,12 @@ export interface ServiceCredentialsInput {
    * of its subdomains.
    */
   readonly platformUrl: string;
+  /**
+   * The platform's address inside the installation, whose token endpoint the
+   * service asks instead; it takes the tenant from the request. Must be
+   * `https`, with a `fetch` that presents the service's client certificate.
+   */
+  readonly internalUrl?: string;
   /** The slug of the service, the `client_id` of its service account (`mcp-gateway`). */
   readonly serviceSlug: string;
   /** How the service authenticates at the token endpoint. */

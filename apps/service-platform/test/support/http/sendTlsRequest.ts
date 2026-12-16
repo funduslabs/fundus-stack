@@ -3,20 +3,29 @@ import { request } from "node:https";
 import type { HttpExchange } from "@fundusstack/testing";
 
 /**
- * Sends `GET` over HTTPS to `localhost` on the port, trusting only the
- * authority, with the client certificate when one is given, and returns
- * the exchange as the response steps read it. Rejects when the connection
- * fails, the handshake included.
+ * Sends a request (`GET` unless another method is given) over HTTPS to
+ * `localhost` on the port, trusting only the authority, with the client
+ * certificate when one is given, and returns the exchange as the response
+ * steps read it. Rejects when the connection fails, the handshake included.
  */
 export function sendTlsRequest(input: {
   readonly port: number;
   readonly path: string;
+  readonly method?: string;
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly body?: string;
   readonly authorityFile: string;
   readonly client?: { readonly certificateFile: string; readonly privateKeyFile: string };
 }): Promise<HttpExchange> {
   const { client } = input;
   return new Promise((resolve, reject) => {
+    const method = input.method ?? "GET";
+    const headers = { ...input.headers };
     const outgoing = request(`https://localhost:${input.port}${input.path}`, {
+      method,
+      headers,
+      // The certificate names `localhost`, whatever `Host` the request sends.
+      servername: "localhost",
       ca: readFileSync(input.authorityFile, "utf8"),
       ...(client === undefined
         ? {}
@@ -34,7 +43,13 @@ export function sendTlsRequest(input: {
         const text = Buffer.concat(chunks).toString("utf8");
         const contentType = response.headers["content-type"] ?? "";
         resolve({
-          request: { method: "GET", host: `localhost:${input.port}`, path: input.path, headers: {} },
+          request: {
+            method,
+            host: headers.host ?? `localhost:${input.port}`,
+            path: input.path,
+            headers,
+            ...(input.body === undefined ? {} : { body: input.body }),
+          },
           response: {
             status: response.statusCode ?? 0,
             headers: Object.fromEntries(
@@ -47,6 +62,6 @@ export function sendTlsRequest(input: {
         });
       });
     });
-    outgoing.end();
+    outgoing.end(input.body);
   });
 }

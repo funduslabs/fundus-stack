@@ -2,6 +2,7 @@ import { type ApiError, type FetchFunction, toErrorResponse } from "@fundusstack
 import { attempt, err, type IResult, isErrorCode, ok } from "@fundusstack/core";
 import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
 import type { TransportFetchInput } from "../interfaces/TransportFetchInput.ts";
+import { internalOrigin } from "./internalOrigin.ts";
 import { moduleOrigin } from "./moduleOrigin.ts";
 import { platformError } from "./platformError.ts";
 import { reachPlatform } from "./platformJsonApi.ts";
@@ -10,8 +11,9 @@ import { tenantOrigin } from "./tenantOrigin.ts";
 
 /**
  * The `fetch` of a platform client. With a credential transport it sends
- * each request to the origin of the credential's tenant with
- * `Authorization: Bearer`, and, when the platform answers `401` and the
+ * each request to the origin of the credential's tenant (with `internalUrl`
+ * to the platform's internal address, still only for a credential of a
+ * tenant of the platform) with `Authorization: Bearer`, and, when the platform answers `401` and the
  * transport can renew its credential, once more with a new one. A
  * credential rejected twice is dropped as well. With `moduleFetch` it sends
  * the request through the module's `fetch` to the origin the module runs
@@ -29,6 +31,11 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
     return refuseEvery(platformError("bad_request", "The request names no tenant."));
   }
   if (!("credential" in transport)) {
+    if (input.internalUrl !== undefined) {
+      return refuseEvery(
+        platformError("bad_request", "A module in the browser cannot use the internal address."),
+      );
+    }
     if ("tenantId" in input) {
       return refuseEvery(
         platformError(
@@ -48,6 +55,8 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
     };
   }
   const send = reachPlatform(input.fetch);
+  const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
+  if (internal !== undefined && !internal.isOk) return refuseEvery(internal.error);
   const credentialOf = async (): Promise<IResult<PlatformCredential, ApiError>> => {
     // A transport of the caller may still reject instead of returning its failure.
     const attempted = await attempt(() => transport.credential());
@@ -69,9 +78,10 @@ export function createTransportFetch(input: TransportFetchInput): FetchFunction 
     const sendWith = async (credential: PlatformCredential): Promise<Response> => {
       const headers = new Headers(request.headers);
       headers.set("authorization", `Bearer ${credential.token}`);
+      // The issuer must be a tenant of the platform even when the request goes to the internal address.
       const origin = tenantOrigin(input.platformUrl, credential.issuer);
       if (!origin.isOk) return toErrorResponse(origin.error);
-      return send(retarget({ request, origin: origin.value, headers, body }));
+      return send(retarget({ request, origin: internal?.value ?? origin.value, headers, body }));
     };
     const credential = await credentialOf();
     if (!credential.isOk) return toErrorResponse(credential.error);

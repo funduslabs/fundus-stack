@@ -206,6 +206,7 @@ it, and `.Values.config.sections` beside it.
 {{- end }}
 {{- if .Values.mtls.enabled }}
 {{- $_ := set $platform "http" (dict "tls" (dict "certificateFile" "/etc/fundus-tls/tls.crt" "privateKeyFile" "/etc/fundus-tls/tls.key" "authorityFile" "/etc/fundus-tls/ca.crt")) }}
+{{- $_ := set $platform "internalAddress" (printf "%s:%d" (include "fundus-platform.fullname" .) (int .Values.service.port)) }}
 {{- end }}
 {{- $platform = mergeOverwrite $platform (deepCopy .Values.config.platform) }}
 {{- $secrets := dict

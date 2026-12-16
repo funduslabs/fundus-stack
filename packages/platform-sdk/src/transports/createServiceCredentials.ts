@@ -2,6 +2,7 @@ import type { ApiError } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { platformError } from "../http/platformError.ts";
 import createClient from "openapi-fetch";
+import { internalOrigin } from "../http/internalOrigin.ts";
 import { reachPlatform } from "../http/platformJsonApi.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { CachedCredential } from "../interfaces/CachedCredential.ts";
@@ -35,11 +36,15 @@ const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
  * JWT per received JWT and receiver. Each is cached and renewed
  * `renewBeforeExpiry` before it expires (at most half its lifetime);
  * concurrent calls share one token request; a failed request is not cached;
- * a JWT the receiver answers `401` to is dropped and requested again.
+ * a JWT the receiver answers `401` to is dropped and requested again. With
+ * `internalUrl` the token endpoint of the platform's internal address is
+ * asked.
  */
 export function createServiceCredentials(input: ServiceCredentialsInput): ServiceCredentials {
-  const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: reachPlatform(input.fetch) });
-  const tokenEndpoint = `${new URL(input.platformUrl).origin}${TOKEN_PATH}`;
+  const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
+  const baseUrl = internal?.isOk === true ? internal.value : input.platformUrl;
+  const api = createClient<paths>({ baseUrl, fetch: reachPlatform(input.fetch) });
+  const tokenEndpoint = `${new URL(baseUrl).origin}${TOKEN_PATH}`;
   const renewBeforeExpiry = input.renewBeforeExpiry ?? DEFAULT_RENEW_BEFORE_EXPIRY;
   const cache = new Map<string, CachedCredential>();
 
@@ -91,6 +96,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
   return {
     forTenant: (tenantId, options) => {
       const audience = options?.audience ?? PLATFORM;
+      if (internal?.isOk === false) return refusedTransport(internal.error);
       if (!TENANT_ID.test(tenantId)) {
         return refusedTransport(platformError("bad_request", `${tenantId} is not a tenant id.`));
       }
@@ -101,6 +107,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
     },
     exchange: (receivedJwt, options) => {
       const audience = options?.audience ?? PLATFORM;
+      if (internal?.isOk === false) return refusedTransport(internal.error);
       const claims = readTokenClaims(receivedJwt);
       if (!claims.isOk) return refusedTransport(claims.error);
       const { tenantId } = claims.value;

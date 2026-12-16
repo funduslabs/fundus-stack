@@ -5,6 +5,8 @@ import type { ClientTransport } from "./ClientTransport.ts";
 export interface TransportFetchInput {
   /** The platform's base URL. */
   readonly platformUrl: string;
+  /** The platform's address inside the installation, where server transports send every request. */
+  readonly internalUrl?: string;
   /** Where the credential comes from. */
   readonly transport: ClientTransport;
   /** `fetch` to use instead of the global one. */

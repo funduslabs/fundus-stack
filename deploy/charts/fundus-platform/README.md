@@ -167,6 +167,7 @@ these keys of the `platform` section itself:
 | `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable    |
 | `products`                          | from [`products`](#adding-a-product)                                 |
 | `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)         |
+| `http.tls`, `internalAddress`       | the mounted certificate and `<fullname>:<service.port>`, with `mtls` |
 
 `config.platform` is merged over them, so every key of the platform's
 schema (`apps/service-platform/src/config/platformConfigSchema.ts`) can be
@@ -269,6 +270,12 @@ mutual TLS. It needs [cert-manager](https://cert-manager.io):
   `service-gateway` does, and this chart does not include it yet. The chart refuses `mtls.enabled` with
   `ingress.enabled`. Run the gateway in front of the platform yourself, with `tls` and a certificate of the same
   issuer, until the chart includes it; then mutual TLS becomes its default.
+
+- **The internal address.** The platform answers the other services at `<fullname>:<service.port>`
+  (`internalAddress`), where it takes the tenant from the verified JWT instead of `Host` (note "Tenancy", section
+  Addressing, in the vault). Products call it at `https://<fullname>:<service.port>` (`internalUrl` of
+  `@fundusstack/platform-sdk`). The issuers of the tenants use `https` there; set `config.platform.publicScheme: http`
+  only when the tenants are served over plain HTTP.
 
 Product charts get their certificate from the same issuer (`issuerRef` of the Certificate:
 `<fullname>-internal`, kind `Issuer`) and set `https://` as their origin.
