@@ -6,7 +6,9 @@ import {
   commandMenuShortcutKeys,
   isNavigationIconName,
   NAVIGATION_ICONS,
+  dismissToast,
   toast,
+  toastPromise,
 } from "@fundusstack/ui";
 import { describe, expect, it } from "vitest";
 
@@ -73,14 +75,14 @@ describe("commandMenuShortcutKeys", () => {
 describe("toast", () => {
   it("returns the id of the toast, its own or a new one", () => {
     expect(toast("Saving", { id: "save" })).toBe("save");
-    expect(toast.success("Saved")).toMatch(/^[\da-f-]{36}$/u);
-    toast.dismiss();
+    expect(toast("Saved", { variant: "success" })).toMatch(/^[\da-f-]{36}$/u);
+    dismissToast();
   });
 
   it("hands on the outcome of its promise", async () => {
     await expect(
-      toast.promise(Promise.resolve(42), { loading: "…", success: "Done", error: "Failed" }),
+      toastPromise(Promise.resolve(42), { loading: "…", success: "Done", error: "Failed" }),
     ).resolves.toBe(42);
-    toast.dismiss();
+    dismissToast();
   });
 });

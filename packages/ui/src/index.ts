@@ -33,7 +33,6 @@ export { CodeBlock } from "./components/CodeBlock.tsx";
 export { Combobox } from "./components/Combobox.tsx";
 export {
   Command,
-  CommandDialog,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -42,13 +41,12 @@ export {
   CommandSeparator,
   CommandShortcut,
 } from "./components/Command.tsx";
+export { CommandDialog } from "./components/CommandDialog.tsx";
 export { CommandMenu } from "./components/CommandMenu.tsx";
-export {
-  commandMenuShortcutKeys,
-  CommandMenuTrigger,
-  useCommandMenuShortcut,
-  type CommandMenuTriggerProps,
-} from "./components/CommandMenuTrigger.tsx";
+export { CommandMenuTrigger } from "./components/CommandMenuTrigger.tsx";
+export { commandMenuShortcutKeys } from "./services/commandMenuShortcutKeys.ts";
+export { useCommandMenuShortcut } from "./hooks/useCommandMenuShortcut.ts";
+export type { ICommandMenuTriggerProps } from "./interfaces/ICommandMenuTriggerProps.ts";
 export {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -59,13 +57,16 @@ export {
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "./components/ContextMenu.tsx";
+export {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
-  ContextMenuTrigger,
-} from "./components/ContextMenu.tsx";
+} from "./components/ContextMenuSub.tsx";
 export { CopyButton } from "./components/CopyButton.tsx";
-export { DataTable, DataTableToolbar } from "./components/DataTable.tsx";
+export { DataTable } from "./components/DataTable.tsx";
+export { DataTableToolbar } from "./components/DataTableToolbar.tsx";
 export { DataTableFilter } from "./components/DataTableFilter.tsx";
 export { DescriptionList } from "./components/DescriptionList.tsx";
 export {
@@ -89,11 +90,13 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./components/DropdownMenu.tsx";
+export {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "./components/DropdownMenu.tsx";
+} from "./components/DropdownMenuSub.tsx";
 export { EmptyState } from "./components/EmptyState.tsx";
 export { Field, Fieldset } from "./components/Field.tsx";
 export { FlipText } from "./components/FlipText.tsx";

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Search, Server } from "lucide-react";
+import { Server } from "lucide-react";
 import { type JSX, type ReactNode, useState } from "react";
 import { fn } from "storybook/test";
 import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
@@ -7,10 +7,8 @@ import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
 import { Avatar } from "./Avatar.tsx";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
-import { DataTable, DataTableToolbar } from "./DataTable.tsx";
-import { DataTableFilter } from "./DataTableFilter.tsx";
+import { DataTable } from "./DataTable.tsx";
 import { EmptyState } from "./EmptyState.tsx";
-import { Input } from "./Input.tsx";
 
 interface IMcpServer {
   readonly id: string;
@@ -23,7 +21,14 @@ interface IMcpServer {
 }
 
 const SERVERS = [
-  { id: "srv_1", name: "github-production", status: "healthy", tools: 24, owner: "Ada Lovelace", lastSeen: 1 },
+  {
+    id: "srv_1",
+    name: "github-production",
+    status: "healthy",
+    tools: 24,
+    owner: "Ada Lovelace",
+    lastSeen: 1,
+  },
   { id: "srv_2", name: "warehouse", status: "degraded", tools: 6, owner: "Alan Turing", lastSeen: 4 },
   { id: "srv_3", name: "teams", status: "healthy", tools: 11, owner: "Grace Hopper", lastSeen: 2 },
   { id: "srv_4", name: "jira", status: "offline", tools: 18, owner: "Ken Thompson", lastSeen: 312 },
@@ -121,65 +126,6 @@ export const Default: IStory = { render: () => <SortableTable /> };
 
 /** The table's own texts (sorting, selection) follow the language of the page. */
 export const InGerman: IStory = { ...Default, globals: { language: "de" } };
-
-const STATUS_GROUP = {
-  id: "status",
-  label: "Status",
-  options: [
-    { value: "healthy", label: "Healthy" },
-    { value: "degraded", label: "Degraded" },
-    { value: "down", label: "Down" },
-  ],
-} as const;
-const TRANSPORT_GROUP = {
-  id: "transport",
-  label: "Transport",
-  options: [
-    { value: "http", label: "Streamable HTTP" },
-    { value: "sse", label: "SSE" },
-  ],
-} as const;
-
-function ServerFilter(): JSX.Element {
-  const [status, setStatus] = useState<readonly string[]>(["healthy"]);
-  const [transport, setTransport] = useState<readonly string[]>([]);
-  function handleStatusChange(value: readonly string[]): void {
-    setStatus(value);
-  }
-  function handleTransportChange(value: readonly string[]): void {
-    setTransport(value);
-  }
-  return (
-    <DataTableFilter
-      groups={[
-        { ...STATUS_GROUP, value: status, onValueChange: handleStatusChange },
-        { ...TRANSPORT_GROUP, value: transport, onValueChange: handleTransportChange },
-      ]}
-    />
-  );
-}
-
-/** The search field sits on the left, the filters on the right. */
-export const WithToolbar: IStory = {
-  render: () => (
-    <div>
-      <DataTableToolbar
-        search={
-          <Input
-            type="search"
-            leading={<Search />}
-            aria-label="Search servers"
-            placeholder="Search servers"
-            className="w-full sm:w-sm"
-          />
-        }
-      >
-        <ServerFilter />
-      </DataTableToolbar>
-      <DataTable caption="MCP servers" columns={columns()} rows={SERVERS} getRowId={serverName} />
-    </div>
-  ),
-};
 
 export const Loading: IStory = {
   render: () => (

@@ -100,7 +100,9 @@ export function CreateCredentialDialog({
       if (kind === "secret") {
         setCreated(credential);
       } else {
-        toast.success(i18n.t("serviceAccounts.credentials.registered", { name: credential.credential.name }));
+        toast(i18n.t("serviceAccounts.credentials.registered", { name: credential.credential.name }), {
+          variant: "success",
+        });
         onClose();
       }
     } catch (failure) {
