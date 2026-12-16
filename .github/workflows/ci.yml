@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +58,7 @@ jobs:
 
   # The image of app-platform, started on its own.
   app-image:
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -68,7 +68,7 @@ jobs:
 
   # The image fundus-platform and deploy/compose from an empty volume.
   compose:
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     defaults:
       run:
         working-directory: deploy/compose
@@ -89,7 +89,7 @@ jobs:
   # validated by the API server, and the evaluation values installed on kind
   # with the image built from this checkout, upgraded, and smoke-tested.
   chart:
-    runs-on: [self-hosted, fundus-hetzner]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
       CHART: deploy/charts/fundus-platform
     steps:
@@ -122,13 +122,10 @@ jobs:
             pnpm --filter @fundusstack/service-platform config:check "$config" "$env"
           done
       - run: docker build -f apps/service-platform/Dockerfile -t fundus-platform:ci .
-      # kind's own node image does not start in the runner's Sysbox container.
-      - run: docker build -t kindest-node:sysbox -f ci/kind-node.Dockerfile ci
       - uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
         with:
           version: v0.33.0
           cluster_name: fundus
-          node_image: kindest-node:sysbox
       - run: kind load docker-image fundus-platform:ci --name fundus
       - name: Validate the production-like manifests
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
