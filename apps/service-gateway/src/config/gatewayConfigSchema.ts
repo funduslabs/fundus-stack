@@ -60,7 +60,9 @@ export const gatewayConfigSchema = z
      * The way out for calls of the services to URLs that tenants entered
      * (policy § 9.5 (6)), on a port of its own that no Ingress or published
      * port points to; without it the gateway has none. With `tls` it serves
-     * mutual TLS only.
+     * mutual TLS only. Its networks also guard every other connection to a
+     * server of a tenant, such as a customer service, which without it is
+     * not reached.
      */
     wayOut: z
       .object({

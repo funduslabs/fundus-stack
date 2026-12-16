@@ -40,8 +40,10 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
  * call that may not is the answer to the client), and the request goes to
  * the product with the JWT as bearer token; the cookie and the credential
  * of the client stay behind. A customer service of the tenant
- * (`/api/x-<name>/…`) is reached with the tenant's client certificate and
- * trusted only with the authority its registration names.
+ * (`/api/x-<name>/…`) is reached with the tenant's client certificate,
+ * trusted only with the authority its registration names, and only at an
+ * address the address guard allows; any other is `502`, and no connection
+ * is opened to it.
  *
  * `/_internal/…`, where the platform signs the gateway's client
  * certificates, answers `404`: no client reaches it through the gateway.
@@ -79,6 +81,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
         : await application.tenantTransport.agentFor({
             tenantId: admission.tenant.id,
             authority: admission.tenant.authority,
+            signal: fields.request.signal,
           });
     return forwardRequest({
       ...(agent === undefined ? {} : { agent }),
