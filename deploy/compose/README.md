@@ -90,6 +90,7 @@ client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
 | `fundus`             | `proxy`, `gateway`, `platform`                   | join it to reach the platform                              |
 | `database`           | `postgres`                                       | join it if they keep data (own roles)                      |
 | `platform`           | `platform`, `postgres`, SpiceDB, Valkey, Mailpit | never: Mailpit holds sign-in codes, Valkey has no password |
+| `exchange`           | `gateway`, Valkey                                | never: Valkey holds the JWTs of the gateway for a minute   |
 
 ## First run
 

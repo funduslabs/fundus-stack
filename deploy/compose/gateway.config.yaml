@@ -2,6 +2,10 @@
 gateway:
   # Docker's DNS answers with the addresses of every platform replica.
   platformUrl: http://platform:3000
+  # The platform's Valkey: the JWTs of exchanged sessions and tokens are
+  # cached there, and the platform deletes them when it revokes one.
+  valkey:
+    url: redis://valkey:6379
   http:
     # The proxy service (its fixed address in compose.yaml): its
     # X-Forwarded-For names the client for rate limits and logs.

@@ -68,7 +68,7 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
-    networks: [platform]
+    networks: [platform, exchange]
 
   # Catches every mail (sign-in codes, invitations): http://localhost:8025.
   mailpit:
@@ -129,10 +129,12 @@ services:
       - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
     depends_on:
       - platform
+      - valkey
     restart: unless-stopped
     networks:
       fundus:
         ipv4_address: 10.89.250.11
+      exchange:
 
   # http://localhost:3000: spreads requests over the gateways. Its fixed
   # address is the trusted proxy of the gateway.
@@ -149,11 +151,12 @@ services:
       fundus:
         ipv4_address: 10.89.250.10
 
-# Three networks, so that a product container sees only what it needs:
+# Four networks, so that a product container sees only what it needs:
 # `fundus` (the proxy and the platform; products join it), `database`
 # (PostgreSQL; products with their own schema join it) and `platform`
 # (everything the platform uses, products never join it: Mailpit holds
-# sign-in codes, Valkey has no password).
+# sign-in codes, Valkey has no password) and `exchange` (the gateway and
+# Valkey, for the cached JWTs; products never join it either).
 networks:
   fundus:
     ipam:
@@ -164,6 +167,7 @@ networks:
           ip_range: 10.89.250.128/25
   database:
   platform:
+  exchange:
 
 # The master key of envelope encryption, mounted as
 # /run/secrets/platform-master-key.

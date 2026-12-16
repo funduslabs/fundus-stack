@@ -23,6 +23,9 @@ platform:
     # X-Forwarded-For names the client for rate limits and logs.
     trustedProxies:
       - 10.89.250.11
+    # Only the gateway reaches the platform here, so it may get the JWT it
+    # sends instead of a session cookie or token.
+    behindGateway: true
   # To try the API for operators, add their address, a domain of its own, and
   # who may sign in there (README: Operators). A platform with operators does
   # not enable products by itself.
