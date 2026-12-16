@@ -19,7 +19,7 @@ const START_ACTOR = { type: "system" } as const;
  * Creates the tenant of `platform.setup` with its built-in roles and the
  * invitation of its owner, once: under an advisory lock, so of replicas
  * that start together one creates it. An installation that already has
- * tenants gets none. The invitation is mailed without the start waiting for
+ * tenants, or whose tenant was deleted, gets none. The invitation is mailed without the start waiting for
  * it; a failure is logged, the command `send-owner-invitation` sends it
  * again.
  */
@@ -31,7 +31,7 @@ export async function createSetupTenant(
   const tenantId = createUuidV7();
   const creation = await withTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<TenantWithOwner | "created" | "occupied"> => {
+    work: async (transaction): Promise<TenantWithOwner | "created" | "occupied" | "deleted"> => {
       await transaction.database.execute(sql`select pg_advisory_xact_lock(${setupLockKey})`);
       const state = await readSetupState(transaction);
       if (state !== "free") return state;
@@ -55,6 +55,10 @@ export async function createSetupTenant(
     },
   });
   if (creation === "created") return;
+  if (creation === "deleted") {
+    context.logger.info("platform.setup creates no tenant: a tenant of this installation was deleted");
+    return;
+  }
   if (creation === "occupied") {
     context.logger.warn(
       "platform.setup creates no tenant: the installation already has tenants it did not create",

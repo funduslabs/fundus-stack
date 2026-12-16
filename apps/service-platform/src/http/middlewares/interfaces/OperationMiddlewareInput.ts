@@ -11,6 +11,11 @@ export interface OperationMiddlewareInput {
   readonly operationId: string;
   /** The hosts that serve the operation. */
   readonly servers: readonly ServerVariable[];
+  /**
+   * The tenant host also serves the operation while its tenant is being
+   * deleted: only for what the services need to confirm the deletion.
+   */
+  readonly servesTenantBeingDeleted?: boolean;
   /** `security` of `defineRouteMeta` as alternatives of scheme names; `[]` for a public operation. */
   readonly security: readonly (readonly SecurityScheme[])[];
   /** `x-fundus-permission` of `defineRouteMeta` when it is `operator`: the principal must hold the permission `operator` on the installation. */

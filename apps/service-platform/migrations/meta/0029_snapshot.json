@@ -1,6 +1,6 @@
 {
   "id": "8537c2a7-39b6-4787-a0b0-39fc913d0c2b",
-  "prevId": "5cee0435-7c6e-4447-9520-37903438dba5",
+  "prevId": "a9a16b0e-f8b8-4d37-9af5-7fda99cf6372",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3486,6 +3486,18 @@
           "notNull": true,
           "default": "'active'"
         },
+        "marked_for_deletion_at": {
+          "name": "marked_for_deletion_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "purge_due_at": {
+          "name": "purge_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "default_locale": {
           "name": "default_locale",
           "type": "text",
@@ -3936,6 +3948,110 @@
       },
       "checkConstraints": {},
       "isRLSEnabled": true
+    },
+    "platform.tenancy_deletion_confirmation": {
+      "name": "tenancy_deletion_confirmation",
+      "schema": "platform",
+      "columns": {
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service": {
+          "name": "service",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "tenancy_deletion_confirmation_service": {
+          "name": "tenancy_deletion_confirmation_service",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "service",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "tenancy_deletion_confirmation_tenant_id_id_pk": {
+          "name": "tenancy_deletion_confirmation_tenant_id_id_pk",
+          "columns": ["tenant_id", "id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "tenant_isolation": {
+          "name": "tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "platform.tenancy_deletion_marker": {
+      "name": "tenancy_deletion_marker",
+      "schema": "platform",
+      "columns": {
+        "only_row": {
+          "name": "only_row",
+          "type": "boolean",
+          "primaryKey": true,
+          "notNull": true,
+          "default": true
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tenancy_deletion_marker_only_row": {
+          "name": "tenancy_deletion_marker_only_row",
+          "value": "\"platform\".\"tenancy_deletion_marker\".\"only_row\""
+        }
+      },
+      "isRLSEnabled": false
     }
   },
   "enums": {},

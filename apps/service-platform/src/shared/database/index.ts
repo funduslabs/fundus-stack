@@ -7,6 +7,7 @@
 export type { DatabaseContext } from "./interfaces/DatabaseContext.ts";
 export type { KeysetField } from "./interfaces/KeysetField.ts";
 export type { PlatformTransaction } from "./interfaces/PlatformTransaction.ts";
+export type { TenantDataTable } from "./interfaces/TenantDataTable.ts";
 export type { TenantTransaction } from "./interfaces/TenantTransaction.ts";
 export type { TenantTransactionInput } from "./interfaces/TenantTransactionInput.ts";
 export { keysetCondition } from "./keysetCondition.ts";

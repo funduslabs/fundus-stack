@@ -1,0 +1,11 @@
+import type { ObjectReference } from "@fundusstack/authz";
+
+/**
+ * The tenant whose relationships `deleteTenantRelationships` deletes.
+ */
+export interface TenantRelationshipsInput {
+  /** The tenant. */
+  readonly tenantId: string;
+  /** Objects known to be the tenant's, also without a relation `tenant`: its users, teams, roles and service accounts. */
+  readonly objects: readonly ObjectReference[];
+}

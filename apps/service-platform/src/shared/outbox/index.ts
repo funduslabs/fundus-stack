@@ -8,6 +8,7 @@
 export { applyQueuedRelationships } from "./applyQueuedRelationships.ts";
 export { emitEvent } from "./emitEvent.ts";
 export { hasOpenRelationships } from "./hasOpenRelationships.ts";
+export { hasPendingMessages } from "./hasPendingMessages.ts";
 export { enqueueEvent } from "./enqueueEvent.ts";
 export { enqueueRelationshipDelete } from "./enqueueRelationshipDelete.ts";
 export { enqueueRelationshipWrite } from "./enqueueRelationshipWrite.ts";

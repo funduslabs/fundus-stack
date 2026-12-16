@@ -1,0 +1,97 @@
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
+import { defineHandler, defineRouteMeta } from "nitro";
+import {
+  idempotency,
+  operationMiddleware,
+  operationResponses,
+} from "../../../../../http/middlewares/index.ts";
+import { readRequestContext } from "../../../../../http/readRequestContext.ts";
+import {
+  createDeletionConfirmationHandler,
+  createDeletionConfirmationHeadersSchema,
+  deletionConfirmationsCreateDocumentSchema,
+  deletionConfirmationsDocumentSchema,
+} from "../../../../../modules/tenancy/index.ts";
+import { emptyQuerySchema } from "../../../../../shared/schemas/emptyQuerySchema.ts";
+
+defineRouteMeta({
+  openAPI: {
+    operationId: "createDeletionConfirmation",
+    tags: ["events"],
+    summary: "Confirm that the calling service has deleted the data of a tenant",
+    description:
+      "What a service answers to `platform.tenant.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted; the service and the tenant come from that token, never from the body. The platform deletes the tenant only after every installed service has confirmed, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion of the tenant has started it is 409. After the platform has deleted the tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.",
+    servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/vnd.api+json": {
+          schema: { $ref: "#/components/schemas/DeletionConfirmationsCreateDocument" },
+        },
+      },
+    },
+    responses: {
+      "200": {
+        description: "Confirmed earlier; nothing changed.",
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/DeletionConfirmationsDocument" },
+          },
+        },
+      },
+      "201": {
+        description: "Confirmed.",
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/DeletionConfirmationsDocument" },
+          },
+        },
+      },
+      "400": { $ref: "#/components/responses/BadRequest" },
+      "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": {
+        description: "Not the credential of a service (`code`: `forbidden`).",
+        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
+      },
+      "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
+      "422": { $ref: "#/components/responses/Unprocessable" },
+      "429": { $ref: "#/components/responses/TooManyRequests" },
+    },
+    security: [{ productJwt: [] }],
+    "x-fundus-events": [],
+    "x-fundus-permission": "self",
+  },
+});
+
+/** `POST /deletion-confirmations`: Confirm that the calling service has deleted the data of a tenant. */
+export default defineHandler({
+  middleware: [
+    ...operationMiddleware({
+      operationId: "createDeletionConfirmation",
+      servers: ["tenantHost"],
+      security: [["productJwt"]],
+      servesTenantBeingDeleted: true,
+    }),
+    idempotency(),
+    operationResponses({
+      "200": { contentType: jsonApiMediaType, schema: deletionConfirmationsDocumentSchema },
+      "201": { contentType: jsonApiMediaType, schema: deletionConfirmationsDocumentSchema },
+    }),
+  ],
+  handler: async (event) => {
+    await readValidatedQuery(event, { schema: emptyQuerySchema });
+    readValidatedHeaders(event, createDeletionConfirmationHeadersSchema);
+    await readValidatedRequestBody(event, {
+      contentType: jsonApiMediaType,
+      schema: deletionConfirmationsCreateDocumentSchema,
+    });
+    return createDeletionConfirmationHandler(readRequestContext(event));
+  },
+});

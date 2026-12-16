@@ -78,6 +78,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         session: "1m",
         sessionPurge: "200ms",
         notificationPurge: "200ms",
+        tenantDeletionPoll: "200ms",
         authorizationCode: "5s",
         authorizationRequest: "5s",
         accessToken: "1m",

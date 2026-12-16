@@ -14,7 +14,8 @@ const START_ACTOR = { type: "system" } as const;
  * `platform.tenant.updated` with `changed: ["host"]` when it differs. A new
  * address is a new token issuer: the outbox consumers of the event end the
  * tenant's sessions and tokens, so everyone signs in again. An address
- * another tenant has fails the start.
+ * another tenant has fails the start. A tenant that is being deleted keeps its
+ * address.
  */
 export async function applySetupAddress(
   context: ApplicationContext,
@@ -29,7 +30,7 @@ export async function applySetupAddress(
     tenantId,
     work: async (transaction) => {
       const current = await lockTenant(transaction);
-      if (current === undefined || current.host === host) return false;
+      if (current === undefined || current.host === host || current.status === "being_deleted") return false;
       await updateTenantRow(transaction, { tenantId, changes: { host } });
       await emitEvent(transaction, {
         type: "platform.tenant.updated",

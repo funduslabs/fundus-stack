@@ -1,6 +1,6 @@
 import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
 import { FundusError } from "@fundusstack/core";
-import { withTenantTransaction } from "../../../shared/database/index.ts";
+import { withTenantTransaction, type TenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
@@ -10,15 +10,23 @@ import { toTenantResource } from "../mappers/toTenantResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 import { assertOperatorAttributes } from "./assertOperatorAttributes.ts";
+import { assertStatusChange } from "./assertStatusChange.ts";
+import { deletionChangesOf } from "./deletionChangesOf.ts";
+import { startTenantPurge } from "./startTenantPurge.ts";
 import { tenantChangesOf } from "./tenantChangesOf.ts";
+import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
 
 /**
- * Renames, suspends or reactivates a tenant (operators) and emits
- * `platform.tenant.updated` with the changed attributes when something changed. A
+ * Renames, suspends or reactivates a tenant (operators), marks it for deletion,
+ * cancels that or starts the final deletion, and emits
+ * `platform.tenant.updated` with the changed attributes when something changed; the
+ * start of the final deletion also emits `platform.tenant.purge_due`. A
+ * tenant that is marked for deletion is suspended. A
  * suspended tenant's origin answers `404` until it is active again; its
  * sessions, tokens and OAuth authorisations end (the outbox consumers of the
  * event) and its webhook deliveries wait. An unknown tenant is `404`, a tenant
- * that is still `setting_up` and gets a new `status` `409`, a stale `If-Match`
+ * that is still `setting_up` and gets a new `status` `409`, a status it cannot
+ * reach now `409` (`assertStatusChange`), a stale `If-Match`
  * `412`, another `data.id` or an attribute of the tenant's admins `422`.
  */
 export async function updateTenant(context: RequestContext, input: ChangeTenantInput): Promise<Tenant> {
@@ -29,18 +37,27 @@ export async function updateTenant(context: RequestContext, input: ChangeTenantI
     work: async (transaction): Promise<Tenant | "setting_up" | undefined> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return undefined;
-      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(current)) });
+      const view =
+        current.status === "being_deleted" ? await viewOfDeleted(context, { transaction, current }) : current;
+      assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(view)) });
       const changes = tenantChangesOf(current, input.document.data.attributes);
       const changed = Object.keys(changes);
-      if (changed.length === 0) return current;
+      if (changed.length === 0) return view;
       if (current.status === "setting_up" && changes.status !== undefined) return "setting_up";
-      const updated = await updateTenantRow(transaction, { tenantId: current.id, changes });
+      assertStatusChange(current, changes);
+      const updated = await updateTenantRow(transaction, {
+        tenantId: current.id,
+        changes: { ...changes, ...deletionChangesOf(current, changes) },
+      });
+      const actor = principalActorOf(context);
       await emitEvent(transaction, {
         type: "platform.tenant.updated",
-        actor: principalActorOf(context),
+        actor,
         data: { tenantId: updated.id, changed, status: updated.status },
       });
-      return updated;
+      if (changes.status !== "being_deleted") return updated;
+      await startTenantPurge(context, transaction, { actor });
+      return viewOfDeleted(context, { transaction, current: updated });
     },
   });
   if (tenant === undefined) throw new FundusError("not_found", "The tenant does not exist.", { status: 404 });
@@ -55,4 +72,12 @@ export async function updateTenant(context: RequestContext, input: ChangeTenantI
     );
   }
   return tenant;
+}
+
+/** A tenant that is being deleted with the services that have not confirmed yet, as its resource shows it. */
+async function viewOfDeleted(
+  context: RequestContext,
+  input: { readonly transaction: TenantTransaction; readonly current: Tenant },
+): Promise<Tenant> {
+  return { ...input.current, unconfirmedServices: await unconfirmedServicesOf(context, input.transaction) };
 }

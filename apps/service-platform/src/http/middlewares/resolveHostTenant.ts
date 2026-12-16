@@ -10,12 +10,16 @@ import { isOperatorHost } from "../../shared/isOperatorHost.ts";
  * active tenant whose stored address is the host, and `undefined` on the
  * operator address. An unknown host, an unknown or suspended tenant or an
  * operation of the other kind of host is `404` `not_found`; a suspended
- * tenant's origin serves nothing until an operator reactivates it.
+ * tenant's origin serves nothing until an operator reactivates it. So does
+ * the origin of a tenant that is marked for deletion or being deleted,
+ * except that with `beingDeleted` the latter serves the operations with which
+ * the services confirm the deletion.
  */
 export async function resolveHostTenant(
   context: RequestContext,
-  servers: readonly ServerVariable[],
+  input: { readonly servers: readonly ServerVariable[]; readonly beingDeleted?: boolean },
 ): Promise<Tenant | undefined> {
+  const { servers } = input;
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(context.config, host)) {
     if (servers.includes("operatorHost")) return undefined;
@@ -23,7 +27,9 @@ export async function resolveHostTenant(
   }
   if (!servers.includes("tenantHost")) throw notServedHere(context);
   const tenant = await findTenantByHost(context, { host });
-  if (tenant?.status !== "active") throw notServedHere(context);
+  const served =
+    tenant?.status === "active" || (input.beingDeleted === true && tenant?.status === "being_deleted");
+  if (tenant === undefined || !served) throw notServedHere(context);
   return tenant;
 }
 

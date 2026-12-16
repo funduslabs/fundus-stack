@@ -36,6 +36,7 @@ export async function updateTenantProduct(
   const changed = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<boolean> => {
+      await input.assertChangeable(transaction);
       await lockTenantProducts(transaction);
       const row = await findEnabledProduct(transaction, { product });
       assertIfMatch({

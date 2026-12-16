@@ -290,6 +290,11 @@ const platformSettingsSchema = z.object({
       notificationRetention: durationSchema.prefault("90d"),
       /** Pause between two deletions of the notifications past `notificationRetention`. */
       notificationPurge: durationSchema.prefault("1h"),
+      /**
+       * Pause between two checks for tenants whose final deletion can run: all
+       * services confirmed. The 30 days before the final deletion are fixed.
+       */
+      tenantDeletionPoll: durationSchema.prefault("1m"),
       /** How long a stored response is replayed for the same `Idempotency-Key`. */
       idempotencyKey: durationSchema.prefault("24h"),
       /** How long one readiness check may take before it counts as failed. */

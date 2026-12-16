@@ -26,11 +26,20 @@ export const tenancyTenant = platformSchema.table(
     name: text("name").notNull(),
     /**
      * `setting_up` until SpiceDB holds the tenant's relationships, then
-     * `active`; `suspended` by operators. Only an `active` tenant is served.
+     * `active`; `suspended`, `deletion_due` (suspended and marked for
+     * deletion) and `being_deleted` by operators. Only an `active` tenant is
+     * served; a `being_deleted` one also answers the services that confirm
+     * its deletion.
      */
-    status: text("status", { enum: ["setting_up", "active", "suspended"] })
+    status: text("status", {
+      enum: ["setting_up", "active", "suspended", "deletion_due", "being_deleted"],
+    })
       .notNull()
       .default("active"),
+    /** When an operator marked the tenant for deletion; null while it is not marked. */
+    markedForDeletionAt: timestamp("marked_for_deletion_at", { withTimezone: true }),
+    /** When `platform.tenant.purge_due` was last emitted for the tenant being deleted. */
+    purgeDueAt: timestamp("purge_due_at", { withTimezone: true }),
     /** Language for users who chose none. */
     defaultLocale: text("default_locale", { enum: ["en", "de"] })
       .notNull()

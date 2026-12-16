@@ -549,6 +549,10 @@ export interface paths {
      *     Issuing and rotating tokens emits no event (consents do, at
      *     `/auth/oauth/authorize`); revoking a grant because a code or refresh
      *     token was reused emits `platform.token.revoked` with `reason: reuse_detected`.
+     *
+     *     While a tenant is being deleted its host serves only this endpoint and
+     *     `POST /deletion-confirmations`, and it issues only the JWT of a service
+     *     with `audience: platform`; every other grant is `404` there.
      */
     post: operations["token"];
     delete?: never;
@@ -853,6 +857,26 @@ export interface paths {
     get: operations["listSubjectResources"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/deletion-confirmations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm that the calling service has deleted the data of a tenant
+     * @description What a service answers to `platform.tenant.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted; the service and the tenant come from that token, never from the body. The platform deletes the tenant only after every installed service has confirmed, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion of the tenant has started it is 409. After the platform has deleted the tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.
+     */
+    post: operations["createDeletionConfirmation"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1830,8 +1854,10 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * Rename, suspend or reactivate a tenant
-     * @description Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended: 409.
+     * Rename, suspend, reactivate or delete a tenant
+     * @description Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended or deleted: 409.
+     *
+     *     Deleting takes two steps. `status: deletion_due` marks the tenant: it is shut like a suspended one and nothing is deleted. Nothing happens by itself; `status: suspended` cancels, and reactivating then restores everything except what ended. No sooner than 30 days after the mark, `status: being_deleted` starts the final deletion, which cannot be undone and cannot be changed afterwards (409): the platform emits `platform.tenant.purge_due`, shows in `unconfirmedServices` which services have not confirmed (`POST /deletion-confirmations`) and, only once every installed service has, deletes the relationships, keys and rows of the tenant. There is no way to delete without a confirmation. The tenant is then 404.
      */
     patch: operations["updateTenant"];
     trace?: never;
@@ -2593,6 +2619,33 @@ export interface components {
           status?: "active" | "disabled";
         };
         relationships?: components["schemas"]["CustomerServicesRelationships"];
+      };
+    };
+    DeletionConfirmationsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "deletion-confirmations";
+        attributes: {
+          /**
+           * @description The event the service has handled.
+           * @enum {string}
+           */
+          eventType: "platform.tenant.purge_due";
+        };
+      };
+    };
+    DeletionConfirmationsDocument: {
+      data: {
+        /** @constant */
+        type: "deletion-confirmations";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @description Slug of the service that confirmed. */
+          service: string;
+          /** @enum {string} */
+          eventType: "platform.tenant.purge_due";
+          confirmedAt: components["schemas"]["Timestamp"];
+        };
       };
     };
     Error: {
@@ -3928,10 +3981,16 @@ export interface components {
       /** @description The full address of the tenant, `host` or `host:port`. */
       readonly host?: string;
       /**
-       * @description `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.
+       * @description `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it. `deletion_due`: marked for deletion, shut like a suspended one, until an operator cancels or starts the final deletion. `being_deleted`: the platform waits for every service to confirm and then deletes it; nothing can be changed any more.
        * @enum {string}
        */
-      status?: "setting_up" | "active" | "suspended";
+      status?: "setting_up" | "active" | "suspended" | "deletion_due" | "being_deleted";
+      /** @description When the tenant was marked for deletion; absent unless it is `deletion_due` or `being_deleted`. */
+      readonly markedForDeletionAt?: components["schemas"]["Timestamp"];
+      /** @description From when on the final deletion can be started, 30 days after the tenant was marked. */
+      readonly finalDeletionAllowedAt?: components["schemas"]["Timestamp"];
+      /** @description While the tenant is `being_deleted`: the slugs of the services that have not confirmed yet. It is deleted only once this list is empty. */
+      readonly unconfirmedServices?: string[];
       /**
        * Format: email
        * @description Operators, on create: receives the owner invitation.
@@ -4017,10 +4076,10 @@ export interface components {
         attributes: {
           name?: string;
           /**
-           * @description Changed by operators only.
+           * @description Changed by operators only. `active` and `suspended`: reactivate and suspend. `deletion_due` marks the tenant for deletion (from `active` or `suspended`); `suspended` cancels the deletion; `being_deleted` starts the final deletion, which cannot be undone (from `deletion_due`, 30 days after the mark, else 409).
            * @enum {string}
            */
-          status?: "active" | "suspended";
+          status?: "active" | "suspended" | "deletion_due" | "being_deleted";
           /** @enum {string} */
           defaultLocale?: "en" | "de";
           settings?: {
@@ -5909,6 +5968,56 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["AuthzForbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createDeletionConfirmation: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["DeletionConfirmationsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Confirmed earlier; nothing changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DeletionConfirmationsDocument"];
+        };
+      };
+      /** @description Confirmed. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DeletionConfirmationsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      /** @description Not the credential of a service (`code`: `forbidden`). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+        };
+      };
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
     };
   };

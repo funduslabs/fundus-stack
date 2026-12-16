@@ -7,7 +7,8 @@ Feature: Deliver platform events to internal subscribers
   and nothing else decides: not the tenant, not whether a product is enabled
   for it. All deliveries are in the one delivery log.
   The test subscriber `wiki` subscribes to `platform.user.deleted`,
-  `platform.user.deactivated` and `platform.product.*`, the test subscriber
+  `platform.user.deactivated`, `platform.product.*` and
+  `platform.tenant.purge_due`, the test subscriber
   `service-operator`, which is no product, to `platform.user.deactivated` and
   `platform.tenant.*`.
 

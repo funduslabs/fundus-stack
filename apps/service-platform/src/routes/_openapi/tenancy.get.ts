@@ -207,6 +207,54 @@ defineRouteMeta({
               },
             },
           },
+          DeletionConfirmationsCreateDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "attributes"],
+                properties: {
+                  type: { const: "deletion-confirmations" },
+                  attributes: {
+                    type: "object",
+                    additionalProperties: false,
+                    required: ["eventType"],
+                    properties: {
+                      eventType: {
+                        type: "string",
+                        enum: ["platform.tenant.purge_due"],
+                        description: "The event the service has handled.",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          DeletionConfirmationsDocument: {
+            type: "object",
+            required: ["data"],
+            properties: {
+              data: {
+                type: "object",
+                required: ["type", "id", "attributes"],
+                properties: {
+                  type: { const: "deletion-confirmations" },
+                  id: { $ref: "#/components/schemas/Id" },
+                  attributes: {
+                    type: "object",
+                    required: ["service", "eventType", "confirmedAt"],
+                    properties: {
+                      service: { type: "string", description: "Slug of the service that confirmed." },
+                      eventType: { type: "string", enum: ["platform.tenant.purge_due"] },
+                      confirmedAt: { $ref: "#/components/schemas/Timestamp" },
+                    },
+                  },
+                },
+              },
+            },
+          },
           TenantsUpdateDocument: {
             type: "object",
             required: ["data"],
@@ -223,8 +271,9 @@ defineRouteMeta({
                       name: { type: "string", minLength: 1, maxLength: 120 },
                       status: {
                         type: "string",
-                        enum: ["active", "suspended"],
-                        description: "Changed by operators only.",
+                        enum: ["active", "suspended", "deletion_due", "being_deleted"],
+                        description:
+                          "Changed by operators only. `active` and `suspended`: reactivate and suspend. `deletion_due` marks the tenant for deletion (from `active` or `suspended`); `suspended` cancels the deletion; `being_deleted` starts the final deletion, which cannot be undone (from `deletion_due`, 30 days after the mark, else 409).",
                       },
                       defaultLocale: { type: "string", enum: ["en", "de"] },
                       settings: {

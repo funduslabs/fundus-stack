@@ -12,8 +12,12 @@ export interface Tenant {
   readonly host: string;
   /** Display name. */
   readonly name: string;
-  /** `setting_up` until its relationships are in SpiceDB, then `active`; `suspended` by operators. */
-  readonly status: "setting_up" | "active" | "suspended";
+  /** `setting_up` until its relationships are in SpiceDB, then `active`; `suspended`, `deletion_due` and `being_deleted` by operators. */
+  readonly status: "setting_up" | "active" | "suspended" | "deletion_due" | "being_deleted";
+  /** When an operator marked the tenant for deletion; null while it is not marked. */
+  readonly markedForDeletionAt: Date | null;
+  /** While it is `being_deleted`: the services that have not confirmed the deletion yet (`unconfirmedServicesOf`). */
+  readonly unconfirmedServices?: readonly string[];
   /** Language for users who chose none. */
   readonly defaultLocale: "en" | "de";
   /** Settings, defaults applied. */

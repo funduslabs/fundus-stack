@@ -9,11 +9,18 @@ import { oauthError } from "./oauthError.ts";
  *
  * @param context - The request.
  * @param tenantId - The tenant a service named or the subject token carries.
- * @returns The active tenant.
+ * @param options - With `beingDeleted`, a tenant that is being deleted counts
+ *   too: a service needs a JWT for the platform to confirm the deletion.
+ * @returns The active tenant, or with `beingDeleted` the one being deleted.
  */
-export async function activeTenantOf(context: RequestContext, tenantId: string): Promise<Tenant> {
+export async function activeTenantOf(
+  context: RequestContext,
+  tenantId: string,
+  options: { readonly beingDeleted?: boolean } = {},
+): Promise<Tenant> {
   const tenant = await findTenantById(context, { tenantId });
-  if (tenant?.status !== "active") {
+  const confirming = options.beingDeleted === true && tenant?.status === "being_deleted";
+  if (tenant === undefined || (tenant.status !== "active" && !confirming)) {
     throw oauthError("invalid_target", "this product is not enabled for the tenant");
   }
   return tenant;

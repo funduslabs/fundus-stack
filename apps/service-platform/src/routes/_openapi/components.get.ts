@@ -160,9 +160,28 @@ defineRouteMeta({
               },
               status: {
                 type: "string",
-                enum: ["setting_up", "active", "suspended"],
+                enum: ["setting_up", "active", "suspended", "deletion_due", "being_deleted"],
                 description:
-                  "`setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.",
+                  "`setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it. `deletion_due`: marked for deletion, shut like a suspended one, until an operator cancels or starts the final deletion. `being_deleted`: the platform waits for every service to confirm and then deletes it; nothing can be changed any more.",
+              },
+              markedForDeletionAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description:
+                  "When the tenant was marked for deletion; absent unless it is `deletion_due` or `being_deleted`.",
+                readOnly: true,
+              },
+              finalDeletionAllowedAt: {
+                $ref: "#/components/schemas/Timestamp",
+                description:
+                  "From when on the final deletion can be started, 30 days after the tenant was marked.",
+                readOnly: true,
+              },
+              unconfirmedServices: {
+                type: "array",
+                items: { type: "string" },
+                description:
+                  "While the tenant is `being_deleted`: the slugs of the services that have not confirmed yet. It is deleted only once this list is empty.",
+                readOnly: true,
               },
               ownerEmail: {
                 type: "string",

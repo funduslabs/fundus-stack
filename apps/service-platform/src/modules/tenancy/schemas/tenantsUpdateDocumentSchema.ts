@@ -11,9 +11,9 @@ export const tenantsUpdateDocumentSchema = z.object({
     attributes: z.object({
       name: z.string().min(1).max(120).optional(),
       /**
-       * Changed by operators only.
+       * Changed by operators only. `active` and `suspended`: reactivate and suspend. `deletion_due` marks the tenant for deletion (from `active` or `suspended`); `suspended` cancels the deletion; `being_deleted` starts the final deletion, which cannot be undone (from `deletion_due`, 30 days after the mark, else 409).
        */
-      status: z.enum(["active", "suspended"]).optional(),
+      status: z.enum(["active", "suspended", "deletion_due", "being_deleted"]).optional(),
       defaultLocale: z.enum(["en", "de"]).optional(),
       settings: z
         .object({

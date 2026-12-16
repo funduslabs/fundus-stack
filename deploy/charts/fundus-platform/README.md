@@ -345,9 +345,12 @@ through the proxy, so it may be any address.
 internalSubscribers:
   example:
     url: http://fundus-fundus-example:3000/webhooks/platform
-    eventTypes: ["platform.user.deleted", "platform.product.*"]
+    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
     secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```
+
+A tenant is deleted for good only after every product of `products` has confirmed that it deleted its data, so
+each product subscribes to `platform.tenant.purge_due` and has a credential (`secret` or `jwks`) to confirm with.
 
 Every value of a subchart is scoped to its parent, so an installation has
 exactly one `fundus-platform` dependency, and every product is registered

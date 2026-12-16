@@ -3,13 +3,15 @@ import type { ApplicationContext } from "../../../shared/interfaces/ApplicationC
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { ownerRoleIdOf } from "../../access/index.ts";
 import { reissueOwnerInvitation } from "../../directory/index.ts";
+import { assertTenantChangeable } from "../../tenancy/index.ts";
 import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
 
 /**
  * Gives the open owner invitation of a tenant a new token and a new expiry
  * (the old link stops working) and emits
  * `platform.tenant.owner_invitation_resent`. Returns the invitation with the
- * token to mail, or `undefined` when the owner accepted it.
+ * token to mail, or `undefined` when the owner accepted it. A tenant that is
+ * being deleted is `409`.
  */
 export function reissueOwnerInvitationOfTenant(
   context: ApplicationContext,
@@ -19,6 +21,7 @@ export function reissueOwnerInvitationOfTenant(
   return withTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
+      await assertTenantChangeable(transaction);
       const ownerRoleId = await ownerRoleIdOf(context, { transaction });
       const reissued = await reissueOwnerInvitation(context, { transaction, ownerRoleId });
       if (reissued === undefined) return undefined;

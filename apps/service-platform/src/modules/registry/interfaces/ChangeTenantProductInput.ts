@@ -1,3 +1,4 @@
+import type { TenantTransaction } from "../../../shared/database/index.ts";
 import type { ActiveUsersCounter } from "./ActiveUsersCounter.ts";
 import type { TenantProductsUpdateDocument } from "./TenantProductsUpdateDocument.ts";
 
@@ -15,4 +16,9 @@ export interface ChangeTenantProductInput {
   readonly ifMatch: string | undefined;
   /** Counts the active users of an enabled product. */
   readonly countActiveUsers: ActiveUsersCounter;
+  /**
+   * Throws when the tenant of the transaction must not be changed any more,
+   * and holds it until the transaction ends.
+   */
+  readonly assertChangeable: (transaction: TenantTransaction) => Promise<void>;
 }

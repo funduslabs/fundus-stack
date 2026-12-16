@@ -12,7 +12,9 @@ import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
  * (`next_attempt_at`), not held by another replica (`FOR UPDATE SKIP
  * LOCKED`, then a lease of twice `durations.webhookTimeout`), longest due
  * first. Only tenants that are `active` have deliveries claimed: those of a
- * tenant that is suspended wait until an operator reactivates it. A replica
+ * tenant that is suspended wait until an operator reactivates it. The one
+ * exception is `platform.tenant.purge_due`: its tenant is being deleted, and
+ * the services have to learn of it to confirm the deletion. A replica
  * that dies leaves its deliveries to the others once the lease ends. Each
  * claim gets a new token, so a replica whose lease ran out cannot record
  * over the claim of another.
@@ -30,7 +32,8 @@ export async function claimDueDeliveries(
       where (tenant_id, id) in (
         select tenant_id, id from platform.webhooks_delivery
         where next_attempt_at <= now() and (locked_until is null or locked_until < now())
-          and ${activeTenantCondition("webhooks_delivery.tenant_id")}
+          and (event_type = 'platform.tenant.purge_due'
+            or ${activeTenantCondition("webhooks_delivery.tenant_id")})
         order by next_attempt_at
         limit ${input.limit}
         for update skip locked

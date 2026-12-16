@@ -5,6 +5,7 @@ import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import { tenantSortValueOf } from "../mappers/tenantSortValueOf.ts";
 import { listTenantRows } from "../repositories/listTenantRows.ts";
+import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
 
 /**
  * Lists tenants with the filters, sort and cursor pagination of
@@ -15,7 +16,7 @@ export async function listTenants(
   query: ListTenantsInput,
 ): Promise<ListPage<Tenant>> {
   const filters = parseFilters(query);
-  return readListPage({
+  const page = await readListPage({
     query,
     sortable: ["name", "createdAt"],
     defaultSort: [{ field: "createdAt", direction: "ascending" }],
@@ -29,4 +30,6 @@ export async function listTenants(
       }),
     valueOf: tenantSortValueOf,
   });
+  const rows = await Promise.all(page.rows.map((tenant) => withUnconfirmedServices(context, tenant)));
+  return { ...page, rows };
 }

@@ -9,6 +9,7 @@ export const tenantColumns = {
   host: tenancyTenant.host,
   name: tenancyTenant.name,
   status: tenancyTenant.status,
+  markedForDeletionAt: tenancyTenant.markedForDeletionAt,
   defaultLocale: tenancyTenant.defaultLocale,
   settings: tenancyTenant.settings,
   createdAt: tenancyTenant.createdAt,

@@ -11,7 +11,12 @@ export function testInternalSubscribers(stubProductUrl: string): Record<string, 
     {
       name: "wiki",
       url: `${stubProductUrl}${internalSubscriberPathOf("wiki")}`,
-      eventTypes: ["platform.user.deleted", "platform.user.deactivated", "platform.product.*"],
+      eventTypes: [
+        "platform.user.deleted",
+        "platform.user.deactivated",
+        "platform.product.*",
+        "platform.tenant.purge_due",
+      ],
       secret: internalSubscriberSecretOf("wiki"),
     },
     {

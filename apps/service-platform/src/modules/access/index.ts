@@ -31,6 +31,7 @@ export { findUserIdsWithRoles } from "./repositories/findUserIdsWithRoles.ts";
 export { assertTeamAccessHeld } from "./services/assertTeamAccessHeld.ts";
 export { checkInvitationRoles } from "./services/checkInvitationRoles.ts";
 export { createBuiltInRoles } from "./services/createBuiltInRoles.ts";
+export { deleteTenantRelationships } from "./services/deleteTenantRelationships.ts";
 export { effectivePermissionIdsOf } from "./services/effectivePermissionIdsOf.ts";
 export { giveAssignments } from "./services/giveAssignments.ts";
 export { giveInvitedRoles } from "./services/giveInvitedRoles.ts";

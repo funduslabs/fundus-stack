@@ -21,9 +21,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "updateTenant",
     tags: ["operator"],
-    summary: "Rename, suspend or reactivate a tenant",
+    summary: "Rename, suspend, reactivate or delete a tenant",
     description:
-      "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended: 409.",
+      "Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended or deleted: 409.\n\nDeleting takes two steps. `status: deletion_due` marks the tenant: it is shut like a suspended one and nothing is deleted. Nothing happens by itself; `status: suspended` cancels, and reactivating then restores everything except what ended. No sooner than 30 days after the mark, `status: being_deleted` starts the final deletion, which cannot be undone and cannot be changed afterwards (409): the platform emits `platform.tenant.purge_due`, shows in `unconfirmedServices` which services have not confirmed (`POST /deletion-confirmations`) and, only once every installed service has, deletes the relationships, keys and rows of the tenant. There is no way to delete without a confirmation. The tenant is then 404.",
     servers: [
       {
         url: "https://{operatorHost}",
@@ -56,11 +56,11 @@ defineRouteMeta({
     },
     security: [{ operatorSession: [] }],
     "x-fundus-permission": "operator",
-    "x-fundus-events": ["platform.tenant.updated"],
+    "x-fundus-events": ["platform.tenant.updated", "platform.tenant.purge_due"],
   },
 });
 
-/** `PATCH /tenants/{id}`: Rename, suspend or reactivate a tenant. */
+/** `PATCH /tenants/{id}`: Rename, suspend, reactivate or delete a tenant. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({

@@ -6,7 +6,7 @@ import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { ownerRoleIdOf } from "../../access/index.ts";
 import { findUserByEmail, inviteUser, sendInvitationMail } from "../../directory/index.ts";
 import { resetUserCredentials } from "../../identity/index.ts";
-import { readTenant, type Tenant } from "../../tenancy/index.ts";
+import { assertTenantChangeable, readTenant, type Tenant } from "../../tenancy/index.ts";
 import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
 import type { OwnerAccessResetInput } from "../interfaces/OwnerAccessResetInput.ts";
 import type { OwnerInvitationInput } from "../interfaces/OwnerInvitationInput.ts";
@@ -23,7 +23,7 @@ const SESSION_REASON = "owner_access_reset";
  * new owner. Emits `platform.tenant.owner_access_reset` in the tenant,
  * without the operator's free-text reason, so its webhooks see it. An unknown tenant is
  * `404`; a user with the address who is no active owner is `409`
- * `not_owner`.
+ * `not_owner`; a tenant that is being deleted is `409` `conflict`.
  */
 export async function resetTenantOwnerAccess(
   context: RequestContext,
@@ -44,6 +44,7 @@ export async function resetTenantOwnerAccess(
   const reset = await withTenantTransaction(context, {
     tenantId: tenant.id,
     work: async (transaction): Promise<OwnerAccessReset> => {
+      await assertTenantChangeable(transaction);
       const outcome: OwnerAccessReset =
         user === undefined
           ? await inviteOwner(context, { transaction, email })

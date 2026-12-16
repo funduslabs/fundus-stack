@@ -51,7 +51,7 @@ products:
 internalSubscribers:
   example:
     url: http://example-fundus-example:3000/webhooks/platform
-    eventTypes: ["platform.user.deleted", "platform.product.*"]
+    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
     secretRef:
       name: example-platform-credentials
       key: webhook-secret

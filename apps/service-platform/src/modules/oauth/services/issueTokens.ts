@@ -1,4 +1,4 @@
-import { isUuid } from "@fundusstack/core";
+import { FundusError, isUuid } from "@fundusstack/core";
 import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
 import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
 import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
@@ -23,6 +23,10 @@ import { refreshTokens } from "./refreshTokens.ts";
  * (policy § 9.6). An application asking for either is `unauthorized_client`
  * once it has authenticated. A service account of the tenant gets an opaque
  * access token with `client_credentials` instead (policy § 9.3).
+ *
+ * The host of a tenant that is being deleted serves this endpoint only for
+ * the JWT of a service; every other grant is `404` there, like the rest of
+ * that host.
  */
 export async function issueTokens(
   context: RequestContext,
@@ -30,26 +34,40 @@ export async function issueTokens(
 ): Promise<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken> {
   switch (body.grant_type) {
     case "authorization_code":
+      assertActiveHost(context);
       return exchangeAuthorizationCode(context, {
         application: await authenticateApplication(context, { body, endpoint: "token" }),
         body,
       });
     case "refresh_token":
+      assertActiveHost(context);
       return refreshTokens(context, {
         application: await authenticateApplication(context, { body, endpoint: "token" }),
         body,
       });
     case "client_credentials": {
       const account = await findServiceAccountClient(context, body);
-      if (account !== undefined) return issueServiceAccountToken(context, { body, account });
+      if (account !== undefined) {
+        assertActiveHost(context);
+        return issueServiceAccountToken(context, { body, account });
+      }
       await refuseApplication(context, body);
       return issueServiceToken(context, { body });
     }
     case "urn:ietf:params:oauth:grant-type:token-exchange": {
+      assertActiveHost(context);
       await refuseApplication(context, body);
       return exchangeToken(context, { body });
     }
   }
+}
+
+/** `404` on the host of a tenant that is not active (on the operator address the grant checks the tenant). */
+function assertActiveHost(context: RequestContext): void {
+  if (context.tenant === undefined || context.tenant.status === "active") return;
+  throw new FundusError("not_found", `${context.url.pathname} is not served at ${context.url.hostname}.`, {
+    status: 404,
+  });
 }
 
 /**

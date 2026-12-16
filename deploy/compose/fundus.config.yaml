@@ -55,9 +55,11 @@ platform:
   #      url: http://host.docker.internal:4001 # where its user interface module is served
   #    secret: ${env:EXAMPLE_PRODUCT_SECRET}
   # The services that react to the events of every tenant, by event type
-  # alone, whether or not they are products (README: Adding a product).
+  # alone, whether or not they are products (README: Adding a product). Every
+  # product subscribes to `platform.tenant.purge_due` and confirms: a tenant is
+  # deleted only once each of them has.
   internalSubscribers: []
   #  - name: example
   #    url: http://host.docker.internal:4000/webhooks/platform
-  #    eventTypes: ["platform.user.deleted", "platform.product.*"]
+  #    eventTypes: ["platform.user.deleted", "platform.product.*", "platform.tenant.purge_due"]
   #    secret: ${env:EXAMPLE_SUBSCRIBER_SECRET}

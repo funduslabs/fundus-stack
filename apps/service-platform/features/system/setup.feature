@@ -145,6 +145,20 @@ Feature: The setup section creates the tenant of a self-hosted installation
     Then the command succeeds and says "Sent the owner invitation of Acme Corp"
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
 
+  Scenario: A tenant that was deleted for good is not created again
+    When the self-hosted installation starts with the setup section:
+      | address      | acme-{scenario}.platform.test:{servicePort} |
+      | organisation | Acme Corp                     |
+      | owner        | alice                         |
+    Then the database has 1 tenant
+    Given the final deletion removed the tenant of the setup section
+    When the self-hosted installation starts with the setup section:
+      | address      | acme-{scenario}.platform.test:{servicePort} |
+      | organisation | Acme Corp                     |
+      | owner        | alice                         |
+    Then the database has 0 tenants
+    And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
+
   Scenario Outline: An invalid setup section stops the start: <problem>
     When the service is started with the setup section:
       | address      | <address>    |

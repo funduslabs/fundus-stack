@@ -2,6 +2,7 @@
  * @file Public API of the tenancy module: the only file other modules and
  * the HTTP layer import from.
  */
+export { createDeletionConfirmationHandler } from "./handlers/createDeletionConfirmationHandler.ts";
 export { createTenantHandler } from "./handlers/createTenantHandler.ts";
 export { getOrganizationHandler } from "./handlers/getOrganizationHandler.ts";
 export { getTenantHandler } from "./handlers/getTenantHandler.ts";
@@ -19,6 +20,12 @@ export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServ
 export { activeTenantCondition } from "./repositories/activeTenantCondition.ts";
 export { findTenantById } from "./repositories/findTenantById.ts";
 export { listTenantIds } from "./repositories/listTenantIds.ts";
+export { startTenantDeletionWorker } from "./services/startTenantDeletionWorker.ts";
+export { assertTenantChangeable } from "./services/assertTenantChangeable.ts";
+export { isTenantChangeable } from "./services/isTenantChangeable.ts";
+export { createDeletionConfirmationHeadersSchema } from "./schemas/createDeletionConfirmationHeadersSchema.ts";
+export { deletionConfirmationsCreateDocumentSchema } from "./schemas/deletionConfirmationsCreateDocumentSchema.ts";
+export { deletionConfirmationsDocumentSchema } from "./schemas/deletionConfirmationsDocumentSchema.ts";
 export { getOrganizationQuerySchema } from "./schemas/getOrganizationQuerySchema.ts";
 export { organizationsDocumentSchema } from "./schemas/organizationsDocumentSchema.ts";
 export { createTenantHeadersSchema } from "./schemas/createTenantHeadersSchema.ts";

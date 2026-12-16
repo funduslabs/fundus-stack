@@ -19,9 +19,27 @@ export const tenantsAttributesSchema = z.object({
    */
   host: z.string().optional(),
   /**
-   * `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it.
+   * `setting_up` until the roles and the relationships of the tenant exist, then `active`; operators suspend and reactivate it. `deletion_due`: marked for deletion, shut like a suspended one, until an operator cancels or starts the final deletion. `being_deleted`: the platform waits for every service to confirm and then deletes it; nothing can be changed any more.
    */
-  status: z.enum(["setting_up", "active", "suspended"]).optional(),
+  status: z.enum(["setting_up", "active", "suspended", "deletion_due", "being_deleted"]).optional(),
+  /**
+   * When the tenant was marked for deletion; absent unless it is `deletion_due` or `being_deleted`.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  markedForDeletionAt: timestampSchema.optional(),
+  /**
+   * From when on the final deletion can be started, 30 days after the tenant was marked.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  finalDeletionAllowedAt: timestampSchema.optional(),
+  /**
+   * While the tenant is `being_deleted`: the slugs of the services that have not confirmed yet. It is deleted only once this list is empty.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  unconfirmedServices: z.array(z.string()).optional(),
   /**
    * Operators, on create: receives the owner invitation.
    *

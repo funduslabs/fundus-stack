@@ -1,13 +1,16 @@
 import type { EventEnvelope } from "@fundusstack/core";
 
+/** The states in which a tenant is shut: suspended, marked for deletion or being deleted. */
+const SHUT_STATES: readonly unknown[] = ["suspended", "deletion_due", "being_deleted"];
+
 /**
- * Whether an event says that an operator suspended its tenant:
- * `platform.tenant.updated` that changed `status` to `suspended`. The
- * consumers that end what a suspended tenant held, such as its sessions and
- * tokens, react to it.
+ * Whether an event says that an operator shut its tenant:
+ * `platform.tenant.updated` that changed `status` to `suspended`, to
+ * `deletion_due` or to `being_deleted`. The consumers that end what a
+ * suspended tenant held, such as its sessions and tokens, react to it.
  */
 export function isTenantSuspendedEvent(event: EventEnvelope): boolean {
   if (event.type !== "platform.tenant.updated") return false;
   const data = event.data as { readonly changed?: unknown; readonly status?: unknown } | null;
-  return Array.isArray(data?.changed) && data.changed.includes("status") && data.status === "suspended";
+  return Array.isArray(data?.changed) && data.changed.includes("status") && SHUT_STATES.includes(data.status);
 }

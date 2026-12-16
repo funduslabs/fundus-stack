@@ -36,6 +36,8 @@ const TENANT_CONCURRENCY = 6;
  * operator who enables or disables a product does, so a replica that
  * starts at the same moment cannot set again what an operator just removed:
  * the outbox applies the changes of a tenant in the order they were queued.
+ * A tenant that is deleted or being deleted is left alone, so nothing of it
+ * comes back.
  * It returns when each tenant's queue is applied, so `/health/ready` means
  * that SpiceDB is complete.
  */
@@ -53,6 +55,7 @@ export async function syncEnabledProducts(
       await withTenantTransaction(context, {
         tenantId,
         work: async (transaction) => {
+          if (!(await input.isTenantChangeable(transaction))) return;
           await lockTenantProducts(transaction);
           if (selfHosted) await enableProducts(transaction, { products: installed, actor: START_ACTOR });
           const rows = await findEnabledProducts(transaction);

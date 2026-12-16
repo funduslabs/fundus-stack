@@ -8,8 +8,12 @@ export interface TenantChanges {
   readonly host?: string;
   /** New display name. */
   readonly name?: string;
-  /** New status: set by operators (`active`, `suspended`) and by the end of the setup (`active`). */
-  readonly status?: "active" | "suspended";
+  /** New status: set by operators and by the end of the setup (`active`). */
+  readonly status?: "active" | "suspended" | "deletion_due" | "being_deleted";
+  /** Set when the tenant is marked for deletion, cleared when the deletion is cancelled. */
+  readonly markedForDeletionAt?: Date | null;
+  /** When `platform.tenant.purge_due` was emitted. */
+  readonly purgeDueAt?: Date;
   /** New language for users who chose none. */
   readonly defaultLocale?: "en" | "de";
   /** New settings, complete. */
