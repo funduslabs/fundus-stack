@@ -11,6 +11,11 @@ export async function createCustomerServiceHandler(
   context: RequestContext,
   input: CreateCustomerServiceRequest,
 ): Promise<OperationResult> {
-  const created = await createCustomerService(context, input.body.data.attributes);
+  const { attributes, relationships } = input.body.data;
+  const serviceAccountId = relationships?.serviceAccount?.data?.id;
+  const created = await createCustomerService(context, {
+    ...attributes,
+    ...(serviceAccountId === undefined ? {} : { serviceAccountId }),
+  });
   return createResourceResult({ status: 201, resource: toCustomerServiceResource(created) });
 }

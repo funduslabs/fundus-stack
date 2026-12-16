@@ -10,6 +10,8 @@ export interface NewCustomerService {
   readonly url: string;
   /** PEM of the certificate authority of the server certificate. */
   readonly certificateAuthority: string;
+  /** The service account that delivers its events, or `null`. */
+  readonly serviceAccountId: string | null;
   /** `active` or `disabled`. */
   readonly status: "active" | "disabled";
 }

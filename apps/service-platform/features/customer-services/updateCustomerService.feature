@@ -30,6 +30,57 @@ Feature: Change, disable or enable a customer service
     And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{service}"
     And the delivery value "/data/changed" is "[\"url\",\"certificateAuthority\"]"
 
+  Scenario: The service account that delivers the events is replaced and removed
+    Given the organization "acme" has the service account "first"
+    And the organization "acme" has the service account "second"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "id": "{service}", "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{first.id}" } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/relationships/serviceAccount/data/id" is "{first.id}"
+    And the response matches the documented schema
+    And I remember the response header "ETag" as "firstEtag"
+    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
+    And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{service}"
+    And the delivery value "/data/changed" is "[\"serviceAccount\"]"
+    Given the request header "If-Match" is "{firstEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "id": "{service}", "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{second.id}" } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/relationships/serviceAccount/data/id" is "{second.id}"
+    And I remember the response header "ETag" as "secondEtag"
+    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
+    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{first.id}"
+    Given the request header "If-Match" is "{secondEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "id": "{service}", "relationships": { "serviceAccount": { "data": null } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
+    Then the response status is 200
+    And the response matches the documented schema
+    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{second.id}"
+
+  @operation:updateCustomerService:409
+  Scenario: The service account of another customer service is a conflict
+    Given the organization "acme" has the service account "expenses"
+    And "alice" registered the customer service "x-expenses" in "acme" for the service account "expenses"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "id": "{service}", "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{expenses.id}" } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/customer-services/{service}" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the response matches the documented schema
+
   Scenario: A disabled service stays registered until it is enabled again
     Given the request header "If-Match" is "{etag}"
     And the request body is:

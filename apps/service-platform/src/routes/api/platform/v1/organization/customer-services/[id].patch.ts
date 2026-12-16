@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["customer-services"],
     summary: "Change, disable or enable a customer service",
     description:
-      "Changes `url`, `certificateAuthority` or `status` (`disabled`: the gateway forwards no call to the service); the slug never changes. `url` and `certificateAuthority` follow the rules of registering a service (422). Needs `platform.manage_services`.",
+      "Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {
@@ -46,6 +46,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },

@@ -23,6 +23,8 @@ export const registryCustomerService = platformSchema
       url: text("url").notNull(),
       /** PEM of the certificate authority of the service's server certificate. */
       certificateAuthority: text("certificate_authority").notNull(),
+      /** The service account that delivers the events of the service; `null` when it delivers none. */
+      serviceAccountId: uuidColumn("service_account_id"),
       /** `active`, or `disabled` (the gateway does not forward calls). */
       status: text("status", { enum: ["active", "disabled"] })
         .notNull()
@@ -35,6 +37,7 @@ export const registryCustomerService = platformSchema
     (table) => [
       primaryKey({ columns: [table.tenantId, table.id] }),
       uniqueIndex("registry_customer_service_slug").on(table.tenantId, table.slug),
+      uniqueIndex("registry_customer_service_service_account").on(table.tenantId, table.serviceAccountId),
       check("registry_customer_service_slug_form", sql`${table.slug} ~ '^x-[a-z0-9][a-z0-9-]{0,60}$'`),
       tenantIsolationPolicy(),
     ],

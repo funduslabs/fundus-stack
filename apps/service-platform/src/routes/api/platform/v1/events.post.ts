@@ -1,4 +1,9 @@
-import { jsonApiMediaType, readValidatedQuery, readValidatedRequestBody } from "@fundusstack/server";
+import {
+  jsonApiMediaType,
+  readValidatedHeaders,
+  readValidatedQuery,
+  readValidatedRequestBody,
+} from "@fundusstack/server";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../http/readRequestContext.ts";
@@ -6,6 +11,7 @@ import {
   eventsCreateDocumentSchema,
   eventsDocumentSchema,
   publishEventHandler,
+  publishEventHeadersSchema,
 } from "../../../../modules/events/index.ts";
 import { emptyQuerySchema } from "../../../../shared/schemas/emptyQuerySchema.ts";
 
@@ -13,10 +19,19 @@ defineRouteMeta({
   openAPI: {
     operationId: "publishEvent",
     tags: ["events"],
-    summary: "Deliver an event of the calling product",
+    summary: "Deliver an event of the calling service",
     description:
-      "How products hand their events to the platform, from their outbox. Called with the JWT of the service for the event's tenant (client credentials grant, `aud: platform`, `sub` the slug of the service). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
+      "How services hand their events to the platform, from their outbox: a service of the installation with the JWT of its service account for the event's tenant (client credentials grant, `aud: platform`), a customer service with the access token of its service account (the one its registration names). The tenant and the producing service come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the producing service (422); the body holds no other member than the ones of the envelope, and no `id`: the platform assigns it. The `Idempotency-Key` is the id of the service's outbox entry, per tenant and producing service, and is kept until the tenant is deleted: the same key with the same content returns 200 and is not processed again; with other content it is a 409 `conflict`. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
+    parameters: [
+      {
+        name: "Idempotency-Key",
+        in: "header",
+        required: true,
+        description: "The id of the service's outbox entry; its retries send the same.",
+        schema: { type: "string", minLength: 1, maxLength: 255 },
+      },
+    ],
     requestBody: {
       required: true,
       content: {
@@ -25,7 +40,7 @@ defineRouteMeta({
     },
     responses: {
       "200": {
-        description: "Already accepted earlier (same id and content); not processed again.",
+        description: "Already accepted earlier (same key and content); not processed again.",
         content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/EventsDocument" } } },
       },
       "201": {
@@ -35,26 +50,27 @@ defineRouteMeta({
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": {
-        description: "Not a product credential (`code`: `forbidden`).",
+        description:
+          "The caller may not deliver events in this organization (`code`: `permission_missing`), or a request with a session cookie names another `Origin` (`forbidden`).",
         content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } } },
       },
       "409": { $ref: "#/components/responses/Conflict" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
-    security: [{ productJwt: [] }],
+    security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
     "x-fundus-events": [],
-    "x-fundus-permission": "platform.manage_webhooks",
+    "x-fundus-permission": "platform.publish_events",
   },
 });
 
-/** `POST /events`: Deliver an event of the calling product. */
+/** `POST /events`: Deliver an event of the calling service. */
 export default defineHandler({
   middleware: [
     ...operationMiddleware({
       operationId: "publishEvent",
       servers: ["tenantHost"],
-      security: [["productJwt"]],
+      security: [["sessionCookie"], ["bearerToken"], ["productJwt"]],
     }),
     operationResponses({
       "200": { contentType: jsonApiMediaType, schema: eventsDocumentSchema },
@@ -63,10 +79,11 @@ export default defineHandler({
   ],
   handler: async (event) => {
     await readValidatedQuery(event, { schema: emptyQuerySchema });
+    const headers = readValidatedHeaders(event, publishEventHeadersSchema);
     const body = await readValidatedRequestBody(event, {
       contentType: jsonApiMediaType,
       schema: eventsCreateDocumentSchema,
     });
-    return publishEventHandler(readRequestContext(event), { body });
+    return publishEventHandler(readRequestContext(event), { headers, body });
   },
 });

@@ -3,7 +3,7 @@ import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
 
 /**
  * The `EventEnvelope` of a delivered event, as the platform forwards it:
- * the product's id and its tenant.
+ * the platform's id and the tenant of the producer's token.
  */
 export function toEventEnvelope(event: ReceivedEvent): EventEnvelope {
   return {

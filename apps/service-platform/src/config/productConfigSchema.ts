@@ -1,6 +1,7 @@
 import { isUuid } from "@fundusstack/core";
 import { z } from "zod";
 import { clientJwksSchema } from "../shared/clientKeys/index.ts";
+import { isCustomerServiceSlug } from "../shared/isCustomerServiceSlug.ts";
 import { isPlatformEventNamespace } from "./isPlatformEventNamespace.ts";
 
 /** A product slug: lower-case words joined by `-`; `platform` is the platform's own. */
@@ -19,6 +20,10 @@ export const productConfigSchema = z.object({
     .string()
     .regex(SLUG_PATTERN)
     .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
+    .refine(
+      (slug) => !isCustomerServiceSlug(slug),
+      "Slugs that start with x- are those of customer services.",
+    )
     .refine(
       (slug) => !isUuid(slug),
       "The slug must not be a UUID: it is the id of the service's service account.",

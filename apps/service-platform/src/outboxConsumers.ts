@@ -5,6 +5,7 @@ import {
   revokeSessionsOfTenant,
   revokeServiceAccountTokensOfMovedTenant,
 } from "./modules/identity/index.ts";
+import { unlinkDeletedServiceAccount } from "./modules/registry/index.ts";
 import {
   completeSetupOfCreatedTenant,
   suspendServiceAccountsOfDeactivatedOwner,
@@ -36,6 +37,7 @@ export const outboxConsumers: OutboxConsumers = {
     revokeSessionsOfDeactivatedUser,
     revokeSessionsOfTenant,
     revokeCredentialsOfServiceAccount,
+    unlinkDeletedServiceAccount,
     revokeCredentialsOfSuspendedTenant,
     revokeServiceAccountTokensOfMovedTenant,
     endAuthorizationsOfRemovedUser,

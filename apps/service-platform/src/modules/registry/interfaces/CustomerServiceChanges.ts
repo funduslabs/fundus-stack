@@ -6,6 +6,8 @@ export interface CustomerServiceChanges {
   readonly url?: string;
   /** PEM of the certificate authority. */
   readonly certificateAuthority?: string;
+  /** The service account that delivers its events; `null` for none. */
+  readonly serviceAccountId?: string | null;
   /** `active` or `disabled`. */
   readonly status?: "active" | "disabled";
 }

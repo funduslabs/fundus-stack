@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Delete a service account and revoke its tokens",
     description:
-      "Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`).",
+      "Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`). A customer service whose events the account delivered has none any more (`platform.customer_service.updated`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

@@ -22,14 +22,16 @@ Feature: Stream realtime events
     Then the response status is 200
     And the response content type is "text/event-stream"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-1-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201
+    And I remember the response value "/data/id" as "event"
     And "alice" receives the event "notes.notebook.created"
-    And the streamed event value "/id" is "01900000-000c-7000-8000-0000{scenario}"
+    And the streamed event value "/id" is "{event}"
     And the streamed event value "/tenantId" is "{acme.id}"
     And the streamed event value "/data/notebookId" is "01900000-001e-7310-8000-000000000000"
 
@@ -37,9 +39,10 @@ Feature: Stream realtime events
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-2-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "user", "id": "{bob.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "bob" receives the event "notes.notebook.created"
@@ -51,9 +54,10 @@ Feature: Stream realtime events
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-3-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "team", "id": "{devs.id}" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "bob" receives the event "notes.notebook.created"
@@ -73,9 +77,10 @@ Feature: Stream realtime events
     When "alice" opens the event stream of tenant "acme"
     And "bob" opens the event stream of tenant "acme"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-4-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "nbk_{scenario}" }, "audience": [ { "kind": "permission", "resource": "notes/notebook:nbk_{scenario}", "permission": "read" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.archived"
@@ -85,15 +90,17 @@ Feature: Stream realtime events
     When "alice" opens the event stream "/api/platform/v1/events?types=notes.notebook.archived" of tenant "acme"
     Then the response status is 200
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-5-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7610-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-6-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7620-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.archived"
@@ -104,15 +111,17 @@ Feature: Stream realtime events
     When "gary" opens the event stream of tenant "globex"
     And "alice" opens the event stream of tenant "acme"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-7-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7610-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-8-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7620-8000-0000{scenario}", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" } } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.archived", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" } } } }
       """
     And "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then "alice" receives the event "notes.notebook.created"

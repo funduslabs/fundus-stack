@@ -4,12 +4,14 @@ import type { CustomerServicesUpdateDocument } from "../interfaces/CustomerServi
 
 /**
  * The columns an update document changes, and the names of the changed
- * attributes; attributes equal to the stored ones change nothing.
+ * attributes and relationships; values equal to the stored ones change
+ * nothing.
  */
 export function customerServiceChangesOf(
   current: CustomerService,
-  attributes: CustomerServicesUpdateDocument["data"]["attributes"],
+  data: CustomerServicesUpdateDocument["data"],
 ): CustomerServiceUpdatePlan {
+  const attributes = data.attributes ?? {};
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};
   for (const name of ["url", "certificateAuthority", "status"] as const) {
@@ -18,6 +20,12 @@ export function customerServiceChangesOf(
       changes[name] = value;
       changed.push(name);
     }
+  }
+  const linkage = data.relationships?.serviceAccount;
+  const serviceAccountId = linkage === undefined ? undefined : (linkage.data?.id ?? null);
+  if (serviceAccountId !== undefined && serviceAccountId !== current.serviceAccountId) {
+    changes["serviceAccountId"] = serviceAccountId;
+    changed.push("serviceAccount");
   }
   return { changes, changed };
 }

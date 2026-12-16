@@ -8,7 +8,7 @@ import { idSchema } from "../../../shared/schemas/idSchema.ts";
 export const eventsSchema = z.object({
   type: z.literal("events"),
   /**
-   * The event id from the product's outbox.
+   * The event id, assigned by the platform.
    */
   id: idSchema,
   attributes: eventsAttributesSchema,

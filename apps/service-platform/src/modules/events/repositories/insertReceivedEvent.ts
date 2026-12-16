@@ -5,7 +5,7 @@ import { eventsReceivedEvent } from "../tables/eventsReceivedEvent.ts";
 
 /**
  * Records a delivered event in the transaction's tenant; `undefined` when
- * an event with its id was recorded before.
+ * its producer delivered an event with this `Idempotency-Key` before.
  */
 export async function insertReceivedEvent(
   transaction: TenantTransaction,

@@ -180,6 +180,32 @@ defineRouteMeta({
               updatedAt: { $ref: "#/components/schemas/Timestamp", readOnly: true },
             },
           },
+          CustomerServicesRelationships: {
+            type: "object",
+            properties: {
+              serviceAccount: {
+                type: "object",
+                description:
+                  "The service account of the organization with whose access token the service delivers its events; `null` when it delivers none. An account belongs to at most one customer service.",
+                required: ["data"],
+                properties: {
+                  data: {
+                    oneOf: [
+                      {
+                        type: "object",
+                        required: ["type", "id"],
+                        properties: {
+                          type: { const: "service-accounts" },
+                          id: { $ref: "#/components/schemas/Id" },
+                        },
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                },
+              },
+            },
+          },
           CustomerServices: {
             type: "object",
             required: ["type", "id", "attributes"],
@@ -187,6 +213,7 @@ defineRouteMeta({
               type: { const: "customer-services" },
               id: { $ref: "#/components/schemas/Id" },
               attributes: { $ref: "#/components/schemas/CustomerServicesAttributes" },
+              relationships: { $ref: "#/components/schemas/CustomerServicesRelationships" },
               links: { type: "object", properties: { self: { type: "string" } } },
             },
           },
@@ -227,6 +254,7 @@ defineRouteMeta({
                       status: { type: "string", enum: ["active", "disabled"] },
                     },
                   },
+                  relationships: { $ref: "#/components/schemas/CustomerServicesRelationships" },
                 },
               },
             },
@@ -237,7 +265,7 @@ defineRouteMeta({
             properties: {
               data: {
                 type: "object",
-                required: ["type", "id", "attributes"],
+                required: ["type", "id"],
                 properties: {
                   type: { const: "customer-services" },
                   id: { $ref: "#/components/schemas/Id" },
@@ -249,6 +277,7 @@ defineRouteMeta({
                       status: { type: "string", enum: ["active", "disabled"] },
                     },
                   },
+                  relationships: { $ref: "#/components/schemas/CustomerServicesRelationships" },
                 },
               },
             },

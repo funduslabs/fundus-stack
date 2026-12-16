@@ -25,9 +25,10 @@ Feature: Admins forward events to their own endpoints in the console
     Then the page shows the heading "{webhookReceiver}"
     And the page shows "No deliveries yet"
     Given the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "delivery-1-{scenario}"
     And the request body is:
       """
-      { "data": { "type": "events", "id": "01900000-000c-7000-8000-0000{scenario}", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-12-01T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "user", "id": "{alice.id}" }, "occurredAt": "2026-12-01T10:00:00.000Z", "data": { "notebookId": "01900000-001e-7310-8000-000000000000" }, "audience": [ { "kind": "tenant" } ] } } }
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
     Then the response status is 201

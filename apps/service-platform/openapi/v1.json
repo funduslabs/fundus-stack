@@ -3287,10 +3287,22 @@
       },
       "post": {
         "tags": ["events"],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "The id of the service's outbox entry; its retries send the same.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Already accepted earlier (same id and content); not processed again.",
+            "description": "Already accepted earlier (same key and content); not processed again.",
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -3316,7 +3328,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Not a product credential (`code`: `forbidden`).",
+            "description": "The caller may not deliver events in this organization (`code`: `permission_missing`), or a request with a session cookie names another `Origin` (`forbidden`).",
             "content": {
               "application/vnd.api+json": {
                 "schema": {
@@ -3336,8 +3348,8 @@
           }
         },
         "operationId": "publishEvent",
-        "summary": "Deliver an event of the calling product",
-        "description": "How products hand their events to the platform, from their outbox. Called with the JWT of the service for the event's tenant (client credentials grant, `aud: platform`, `sub` the slug of the service). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
+        "summary": "Deliver an event of the calling service",
+        "description": "How services hand their events to the platform, from their outbox: a service of the installation with the JWT of its service account for the event's tenant (client credentials grant, `aud: platform`), a customer service with the access token of its service account (the one its registration names). The tenant and the producing service come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the producing service (422); the body holds no other member than the ones of the envelope, and no `id`: the platform assigns it. The `Idempotency-Key` is the id of the service's outbox entry, per tenant and producing service, and is kept until the tenant is deleted: the same key with the same content returns 200 and is not processed again; with other content it is a 409 `conflict`. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -3360,11 +3372,17 @@
         },
         "security": [
           {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          },
+          {
             "productJwt": []
           }
         ],
         "x-fundus-events": [],
-        "x-fundus-permission": "platform.manage_webhooks"
+        "x-fundus-permission": "platform.publish_events"
       }
     },
     "/api/platform/v1/organization": {
@@ -4280,7 +4298,7 @@
         },
         "operationId": "createCustomerService",
         "summary": "Register a customer service",
-        "description": "Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. Needs `platform.manage_services`.",
+        "description": "Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4352,7 +4370,7 @@
         },
         "operationId": "deleteCustomerService",
         "summary": "Delete a customer service",
-        "description": "Removes the registration; the gateway no longer reaches the service. Needs `platform.manage_services`.",
+        "description": "Removes the registration; the gateway no longer reaches the service, and its service account delivers no events any more. Needs `platform.manage_services`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4484,6 +4502,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
           },
@@ -4499,7 +4520,7 @@
         },
         "operationId": "updateCustomerService",
         "summary": "Change, disable or enable a customer service",
-        "description": "Changes `url`, `certificateAuthority` or `status` (`disabled`: the gateway forwards no call to the service); the slug never changes. `url` and `certificateAuthority` follow the rules of registering a service (422). Needs `platform.manage_services`.",
+        "description": "Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -6154,7 +6175,7 @@
         },
         "operationId": "deleteServiceAccount",
         "summary": "Delete a service account and revoke its tokens",
-        "description": "Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`).",
+        "description": "Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`). A customer service whose events the account delivered has none any more (`platform.customer_service.updated`).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -12421,6 +12442,9 @@
           "attributes": {
             "$ref": "#/components/schemas/CustomerServicesAttributes"
           },
+          "relationships": {
+            "$ref": "#/components/schemas/CustomerServicesRelationships"
+          },
           "links": {
             "type": "object",
             "properties": {
@@ -12499,6 +12523,9 @@
                     "enum": ["active", "disabled"]
                   }
                 }
+              },
+              "relationships": {
+                "$ref": "#/components/schemas/CustomerServicesRelationships"
               }
             }
           }
@@ -12543,13 +12570,44 @@
           }
         }
       },
+      "CustomerServicesRelationships": {
+        "type": "object",
+        "properties": {
+          "serviceAccount": {
+            "type": "object",
+            "description": "The service account of the organization with whose access token the service delivers its events; `null` when it delivers none. An account belongs to at most one customer service.",
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["type", "id"],
+                    "properties": {
+                      "type": {
+                        "const": "service-accounts"
+                      },
+                      "id": {
+                        "$ref": "#/components/schemas/Id"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "CustomerServicesUpdateDocument": {
         "type": "object",
         "required": ["data"],
         "properties": {
           "data": {
             "type": "object",
-            "required": ["type", "id", "attributes"],
+            "required": ["type", "id"],
             "properties": {
               "type": {
                 "const": "customer-services"
@@ -12575,6 +12633,9 @@
                     "enum": ["active", "disabled"]
                   }
                 }
+              },
+              "relationships": {
+                "$ref": "#/components/schemas/CustomerServicesRelationships"
               }
             }
           }
@@ -12808,7 +12869,7 @@
           },
           "id": {
             "$ref": "#/components/schemas/Id",
-            "description": "The event id from the product's outbox."
+            "description": "The event id, assigned by the platform."
           },
           "attributes": {
             "$ref": "#/components/schemas/EventsAttributes"
@@ -12855,14 +12916,11 @@
         "properties": {
           "data": {
             "type": "object",
-            "required": ["type", "id", "attributes"],
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
             "properties": {
               "type": {
                 "const": "events"
-              },
-              "id": {
-                "$ref": "#/components/schemas/Id",
-                "description": "The event id from the product's outbox; retries send the same id."
               },
               "attributes": {
                 "type": "object",

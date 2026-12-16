@@ -2,16 +2,18 @@ import { assertIfMatch, computeEtag } from "@fundusstack/server";
 import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
+import { applyQueuedRelationships, emitEvent } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
 import { toCustomerServiceResource } from "../mappers/toCustomerServiceResource.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
+import { queuePublisherChange } from "./queuePublisherChange.ts";
 
 /**
- * Removes a customer service and emits `platform.customer_service.deleted`.
+ * Removes a customer service and emits `platform.customer_service.deleted`;
+ * its service account may deliver no events any more.
  * Needs `platform.manage_services` (else `403`); a missing service is
  * `404`, a stale `If-Match` `412`.
  */
@@ -31,6 +33,7 @@ export async function deleteCustomerService(
         currentEtag: computeEtag(toCustomerServiceResource(current)),
       });
       await deleteCustomerServiceRow(transaction, input);
+      await queuePublisherChange(transaction, { from: current.serviceAccountId, to: null });
       await emitEvent(transaction, {
         type: "platform.customer_service.deleted",
         actor: principalActorOf(context),
@@ -40,4 +43,5 @@ export async function deleteCustomerService(
     },
   });
   if (!deleted) throw notFoundError("The customer service");
+  await applyQueuedRelationships(context, { tenantId });
 }

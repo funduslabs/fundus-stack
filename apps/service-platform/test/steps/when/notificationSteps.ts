@@ -19,7 +19,6 @@ When(
     const document = {
       data: {
         type: "events",
-        id: randomUUID(),
         attributes: {
           type,
           actor: { type: "service_account", id: product },
@@ -30,7 +29,7 @@ When(
       },
     };
     this.pendingRequest = {
-      headers: { "content-type": "application/vnd.api+json" },
+      headers: { "content-type": "application/vnd.api+json", "idempotency-key": randomUUID() },
       body: JSON.stringify(document),
     };
     await sendScenarioRequest(this, {

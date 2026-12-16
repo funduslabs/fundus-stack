@@ -28,6 +28,67 @@ Feature: Register a customer service
     And the delivery value "/data/customerServiceId" is "{service}"
     And the delivery value "/data/slug" is "x-invoices"
 
+  Scenario: A service is registered with the service account that delivers its events
+    Given the organization "acme" has the service account "invoices"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://x-invoices.example.com", "certificateAuthority": "{customerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{invoices.id}" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/relationships/serviceAccount/data/type" is "service-accounts"
+    And the response value "/data/relationships/serviceAccount/data/id" is "{invoices.id}"
+    And the response matches the documented schema
+    And SpiceDB has the relationship "tenant:{acme.id}#event_publisher@service_account:{invoices.id}"
+
+  Scenario: A service account that is another customer service's is a conflict
+    Given the organization "acme" has the service account "invoices"
+    And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-expenses", "url": "https://x-expenses.example.com", "certificateAuthority": "{customerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{invoices.id}" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the error source pointer is "/data/relationships/serviceAccount"
+    And the response matches the documented schema
+
+  Scenario: An account the organization does not have is refused
+    Given the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://x-invoices.example.com", "certificateAuthority": "{customerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "01900000-0004-7756-8e6b-6e6f776e0000" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/relationships/serviceAccount"
+    And the response matches the documented schema
+
+  Scenario: The service account of another organization is refused
+    Given an organization "globex" with the owner "gary"
+    And the organization "globex" has the service account "theirs"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://x-invoices.example.com", "certificateAuthority": "{customerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{theirs.id}" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{theirs.id}"
+
+  Scenario: Naming a service account needs the permission to manage service accounts
+    Given the organization "acme" has the service account "invoices"
+    And the organization "acme" has the member "bob"
+    And "alice" gave the permission "platform.manage_services" to "bob" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://x-invoices.example.com", "certificateAuthority": "{customerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{invoices.id}" } } } } }
+      """
+    When "bob" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+
   Scenario: A service can be registered switched off, with a path and a bundle of authorities
     Given the request body is:
       """

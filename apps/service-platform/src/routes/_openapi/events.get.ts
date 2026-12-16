@@ -97,7 +97,7 @@ defineRouteMeta({
             required: ["type", "id", "attributes"],
             properties: {
               type: { const: "events" },
-              id: { $ref: "#/components/schemas/Id", description: "The event id from the product's outbox." },
+              id: { $ref: "#/components/schemas/Id", description: "The event id, assigned by the platform." },
               attributes: { $ref: "#/components/schemas/EventsAttributes" },
             },
           },
@@ -112,13 +112,10 @@ defineRouteMeta({
             properties: {
               data: {
                 type: "object",
-                required: ["type", "id", "attributes"],
+                additionalProperties: false,
+                required: ["type", "attributes"],
                 properties: {
                   type: { const: "events" },
-                  id: {
-                    $ref: "#/components/schemas/Id",
-                    description: "The event id from the product's outbox; retries send the same id.",
-                  },
                   attributes: {
                     type: "object",
                     additionalProperties: false,

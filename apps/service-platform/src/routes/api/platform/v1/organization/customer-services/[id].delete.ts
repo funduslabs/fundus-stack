@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["customer-services"],
     summary: "Delete a customer service",
     description:
-      "Removes the registration; the gateway no longer reaches the service. Needs `platform.manage_services`.",
+      "Removes the registration; the gateway no longer reaches the service, and its service account delivers no events any more. Needs `platform.manage_services`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

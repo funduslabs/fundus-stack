@@ -16,6 +16,14 @@ export function toCustomerServiceResource(customerService: CustomerService): Jso
       createdAt: customerService.createdAt.toISOString(),
       updatedAt: customerService.updatedAt.toISOString(),
     },
+    relationships: {
+      serviceAccount: {
+        data:
+          customerService.serviceAccountId === null
+            ? null
+            : { type: "service-accounts", id: customerService.serviceAccountId },
+      },
+    },
     links: { self: `/api/platform/v1/organization/customer-services/${customerService.id}` },
   };
 }

@@ -2,8 +2,9 @@ import type { z } from "zod";
 import type { customerServicesCreateDocumentSchema } from "../schemas/customerServicesCreateDocumentSchema.ts";
 
 /**
- * The attributes of `POST /organization/customer-services`.
+ * The attributes of `POST /organization/customer-services` and the service
+ * account that delivers the events of the service.
  */
 export type CreateCustomerServiceInput = z.output<
   typeof customerServicesCreateDocumentSchema
->["data"]["attributes"];
+>["data"]["attributes"] & { readonly serviceAccountId?: string };

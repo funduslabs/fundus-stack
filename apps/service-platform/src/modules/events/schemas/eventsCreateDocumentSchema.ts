@@ -1,19 +1,14 @@
 import { actorSchema } from "@fundusstack/core";
 import { z } from "zod";
 import { audienceSchema } from "./audienceSchema.ts";
-import { idSchema } from "../../../shared/schemas/idSchema.ts";
 import { timestampSchema } from "../../../shared/schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `EventsCreateDocument`.
  */
 export const eventsCreateDocumentSchema = z.object({
-  data: z.object({
+  data: z.strictObject({
     type: z.literal("events"),
-    /**
-     * The event id from the product's outbox; retries send the same id.
-     */
-    id: idSchema,
     attributes: z.strictObject({
       /**
        * @example "mcp-gateway.virtual_server.created"

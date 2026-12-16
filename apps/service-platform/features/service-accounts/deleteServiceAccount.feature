@@ -10,6 +10,18 @@ Feature: Delete a service account
     And "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
+  Scenario: A customer service loses the deleted account that delivered its events
+    Given "alice" registered the customer service "x-invoices" in "acme" for the service account "robot"
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_service.updated"
+    And the request header "If-Match" is "{etag}"
+    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "platform.customer_service.updated" whose "/data/customerServiceId" is "{x-invoices.id}"
+    And the delivery value "/data/changed" is "[\"serviceAccount\"]"
+    When "alice" sends GET "/api/platform/v1/organization/customer-services/{x-invoices.id}" to tenant "acme"
+    Then the response value "/data/relationships/serviceAccount/data" is "null"
+    And SpiceDB has no relationship "tenant:{acme.id}#event_publisher@service_account:{robot.id}"
+
   Scenario: An owner deletes a service account and its credentials are revoked
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.deleted,platform.service_account_credential.revoked,platform.team.member_removed"
     And "alice" created the team "bots" in "acme"

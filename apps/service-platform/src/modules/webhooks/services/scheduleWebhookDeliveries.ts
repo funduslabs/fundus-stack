@@ -4,6 +4,7 @@ import type { EventConsumer } from "../../../shared/outbox/index.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 import { platformSlug, serviceOfEventType } from "../../../shared/outbox/index.ts";
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
+import { isCustomerServiceSlug } from "../../../shared/isCustomerServiceSlug.ts";
 import { matchesEventType } from "../../../shared/matchesEventType.ts";
 import { isProductEnabled } from "../../registry/index.ts";
 
@@ -12,7 +13,8 @@ import { isProductEnabled } from "../../registry/index.ts";
  * subscription of the event's tenant whose event types match, due at
  * once. Events of a product (by the slug their type starts with, also of
  * a product no longer configured) that is not enabled for the tenant
- * (`isProductEnabled`) are delivered to no subscription. The delivery worker (`startWebhookDeliveryWorker`) attempts them
+ * (`isProductEnabled`) are delivered to no subscription; those of the
+ * platform and of the tenant's customer services are not of a product. The delivery worker (`startWebhookDeliveryWorker`) attempts them
  * beside the outbox, so a slow or failing endpoint holds back neither the
  * outbox nor other endpoints.
  */
@@ -20,6 +22,7 @@ export const scheduleWebhookDeliveries: EventConsumer = async (context, event) =
   const producer = serviceOfEventType(event.type);
   if (
     producer !== platformSlug &&
+    !isCustomerServiceSlug(producer) &&
     !(await isProductEnabled(context, { tenantId: event.tenantId, product: producer }))
   ) {
     return;

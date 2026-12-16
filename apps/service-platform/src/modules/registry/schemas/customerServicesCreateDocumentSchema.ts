@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerServiceAccountSchema } from "./customerServiceAccountSchema.ts";
 import { customerServiceSlugSchema } from "./customerServiceSlugSchema.ts";
 
 /**
@@ -13,5 +14,6 @@ export const customerServicesCreateDocumentSchema = z.object({
       certificateAuthority: z.string().min(1).max(65536),
       status: z.enum(["active", "disabled"]).optional(),
     }),
+    relationships: z.object({ serviceAccount: customerServiceAccountSchema.optional() }).optional(),
   }),
 });
