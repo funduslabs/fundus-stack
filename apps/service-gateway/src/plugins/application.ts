@@ -1,13 +1,13 @@
 import { createLogger } from "@fundusstack/core";
 import { createMemoryIdempotencyStore, createTelemetry } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
-import packageJson from "../package.json" with { type: "json" };
-import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
-import { loadGatewayConfig } from "./config/loadGatewayConfig.ts";
-import { createExchangeCache } from "./exchange/createExchangeCache.ts";
-import { createPlatformOperations } from "./exchange/createPlatformOperations.ts";
-import { createPlatformReadinessCheck } from "./forwarding/createPlatformReadinessCheck.ts";
-import type { ApplicationContext } from "./interfaces/ApplicationContext.ts";
+import packageJson from "../../package.json" with { type: "json" };
+import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
+import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
+import { createExchangeCache } from "../exchange/createExchangeCache.ts";
+import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
+import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
+import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 
 /**
  * The one Nitro plugin of the gateway: creates the application context at
