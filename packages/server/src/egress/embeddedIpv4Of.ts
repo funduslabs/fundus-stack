@@ -1,16 +1,17 @@
 import { hextetsOf } from "./hextetsOf.ts";
 
-/** Prefixes whose low 32 bits are an IPv4 address: IPv4-mapped, IPv4-compatible and the NAT64 well-known prefix. */
+/** Prefixes whose low 32 bits are an IPv4 address: IPv4-mapped, IPv4-compatible, IPv4-translated (RFC 7915) and the NAT64 well-known prefix. */
 const TRANSLATING_PREFIXES: readonly (readonly number[])[] = [
   [0, 0, 0, 0, 0, 0xffff],
   [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0xffff, 0],
   [0x64, 0xff9b, 0, 0, 0, 0],
 ];
 
 /**
  * The IPv4 address an IPv6 address carries in its low 32 bits, for the
  * `/96` prefixes that translate to IPv4 (`::ffff:a9fe:a9fe` →
- * `169.254.169.254`): IPv4-mapped, IPv4-compatible, the NAT64 well-known
+ * `169.254.169.254`): IPv4-mapped, IPv4-compatible, IPv4-translated, the NAT64 well-known
  * prefix `64:ff9b::/96` and the network-specific `nat64Prefixes` (their
  * first 96 bits as hextets). Else `undefined`.
  */

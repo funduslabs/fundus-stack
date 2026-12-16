@@ -245,12 +245,12 @@ A service that calls URLs configured by its users (upstream servers, a
 target system's OAuth endpoints) guards those connections against
 server-side request forgery with `createAddressGuard`:
 
-| Export                        | Purpose                                                                                                                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alwaysForbiddenNetworks`     | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), loopback, `0.0.0.0/8`, `::`                                                 |
-| `createAddressGuard`          | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests; `invalid_config` for an entry that is no address or network |
-| `resolveHostAddresses`        | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                                                                          |
-| `createProtectedAddressGuard` | `ProtectedAddressGuard`: `current(signal?)` is an `AddressGuard` that also refuses `protectedHosts`, resolved at start and periodically                                                   |
+| Export                        | Purpose                                                                                                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alwaysForbiddenNetworks`     | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), the metadata services outside link-local (`fd20:ce::254`, `100.100.100.200`, `192.0.0.192`, `168.63.129.16`), loopback, `0.0.0.0/8`, `::` |
+| `createAddressGuard`          | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests; `invalid_config` for an entry that is no address or network                                                               |
+| `resolveHostAddresses`        | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                                                                                                                                        |
+| `createProtectedAddressGuard` | `ProtectedAddressGuard`: `current(signal?)` is an `AddressGuard` that also refuses `protectedHosts`, resolved at start and periodically                                                                                                                 |
 
 `AddressGuard` has `isForbidden(address)`, `checkHostAllowed(hostname)`
 (IP literals), `lookup` (for `net.connect`: forbidden addresses are removed
@@ -260,7 +260,7 @@ exact address dialled, so DNS rebinding between a check and the connection
 is not possible. A refused connection fails with an `Error` with the code
 `outbound_address_forbidden` (`502`); `current(signal?)` of a `ProtectedAddressGuard` is an `IResult`, with
 `outbound_guard_unavailable` before the protected hosts are first resolved. IPv4 written as IPv6 (`::ffff:…`,
-`::a.b.c.d`, `64:ff9b::…` and the installation's own `nat64Prefixes`, as
+`::ffff:0:a.b.c.d`, `::a.b.c.d`, `64:ff9b::…` and the installation's own `nat64Prefixes`, as
 `/96` networks) is checked as IPv4. Private networks are not refused: a
 product that must reach internal systems leaves them to the customer's
 firewalls. When the forbidden addresses change, create a new guard and new
@@ -280,6 +280,44 @@ const guard = createAddressGuard({ forbidden: await resolveHostAddresses(["postg
 const agent = guard.createAgent({ protocol: "https:", keepAlive: true });
 https.request(url, { agent }, onResponse);
 ```
+
+## The way out
+
+A service connects to no URL a tenant entered: it calls it through
+`service-gateway` (policy § 9.5 (6)). The gateway refuses blocked networks,
+loopback, cloud metadata addresses and the installation's own networks,
+presents the tenant's client certificate when the server asks for one, and
+writes an access log with the host of the call. Other private addresses are
+reached unless the installation blocks them.
+
+```ts
+const send = createWayOutFetch({
+  wayOutUrl: "https://gateway:3001",
+  token: async () => jwtFor(tenantId), // client_credentials with audience=gateway; cache it
+  fetch: internalFetch.fetch, // createMtlsFetch, when the installation uses mutual TLS
+});
+const answer = await send("https://mcp.customer.example/mcp", {
+  method: "POST",
+  headers: { authorization: `Bearer ${targetToken}` },
+  body: stream,
+  signal,
+});
+```
+
+| Export              | Purpose                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect })` to the target's `Response`, or why there is none (`IError`) |
+| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                           |
+| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway                  |
+
+Headers, credentials included, reach the target unchanged, and request and
+answer are streamed. No redirect is followed: it is returned as the answer
+(`redirect: "manual"`, the default) or fails with
+`upstream_redirect_refused` (`redirect: "error"`); a service that follows one
+makes a new call, which is checked like the first. A refusal of the gateway
+is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
+`bad_gateway`, `gateway_timeout`), so an error answer of the target stays a
+`Response`.
 
 ## Idempotency stores
 

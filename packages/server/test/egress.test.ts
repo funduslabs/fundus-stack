@@ -44,6 +44,19 @@ describe("createAddressGuard", () => {
     for (const address of ["::1", "::", "0.0.0.0", "[::1]"]) expect(guard.isForbidden(address)).toBe(true);
   });
 
+  it("refuses the metadata services outside link-local", () => {
+    for (const address of [
+      "100.100.100.200",
+      "192.0.0.192",
+      "168.63.129.16",
+      "fd20:ce::254",
+      "::ffff:0:a9fe:a9fe",
+    ]) {
+      expect(guard.isForbidden(address)).toBe(true);
+    }
+    expect(guard.isForbidden("100.100.100.201")).toBe(false);
+  });
+
   it("refuses IPv4 written as IPv6", () => {
     for (const address of [
       "::ffff:169.254.169.254",
