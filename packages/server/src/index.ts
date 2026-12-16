@@ -128,3 +128,10 @@ export type { PlatformJwtVerification } from "./platformJwt/interfaces/PlatformJ
 export type { PlatformJwtVerifier } from "./platformJwt/interfaces/PlatformJwtVerifier.ts";
 export type { PlatformJwtVerifierInput } from "./platformJwt/interfaces/PlatformJwtVerifierInput.ts";
 export type { ProductAuthenticationMiddlewareInput } from "./h3/interfaces/ProductAuthenticationMiddlewareInput.ts";
+
+export { sessionCookieNames } from "./cookies/sessionCookieNames.ts";
+export { isOriginOfHost } from "./requests/isOriginOfHost.ts";
+
+export { exchangeKeysOf, hashOfCredential } from "./exchange/exchangeKeysOf.ts";
+export { EXCHANGE_CACHE_MS, EXCHANGE_REVOCATION_MS } from "./exchange/exchangeLifetimes.ts";
+export type { ExchangeKeys } from "./exchange/interfaces/ExchangeKeys.ts";
