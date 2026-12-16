@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.8.1
+
+### Patch Changes
+
+- 6ef9fd7: The tests mock the network with MSW and call the service process, response and fake secret provider
+  helpers. The published code is unchanged.
+
 ## 0.8.0
 
 ### Minor Changes
