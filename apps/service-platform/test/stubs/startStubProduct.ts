@@ -18,11 +18,8 @@ import { verifyPlatformJwt } from "./verifyPlatformJwt.ts";
 /** Matches `Authorization: Bearer <token>`. */
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 
-/** `/<product>/.well-known/fundus-manifest`, or the earlier `/<product>/fundus-manifest.json`. */
-const MANIFEST_PATTERN = /^\/([a-z-]+)\/(\.well-known\/fundus-manifest|fundus-manifest\.json)$/;
-
-/** The product that still serves its manifest at the earlier path only, in the earlier format. */
-const EARLIER_PRODUCT = "wiki";
+/** `/<product>/.well-known/fundus-manifest`. */
+const MANIFEST_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-manifest$/;
 
 /** `/…/stream/<kind>`: an answer of server-sent events. */
 const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
@@ -36,8 +33,7 @@ const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
 /**
  * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
  * test product under its slug. It serves their manifests
- * (`/<product>/.well-known/fundus-manifest`, `wiki`'s at the earlier path,
- * not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
+ * (`/<product>/.well-known/fundus-manifest`, not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
  * as malformed JSON; failing as `failManifest` says) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after the gateway's forward timeout, `…/broken` by closing the
@@ -59,13 +55,8 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
   let manifestFailures = new Map<string, ManifestFailure>();
   const manifestReads = new Map<string, number>();
   const server = createServer(async (request, response) => {
-    const [, product = "", manifestPath] = MANIFEST_PATTERN.exec(request.url ?? "") ?? [];
-    const isCurrentPath = manifestPath === ".well-known/fundus-manifest";
-    if (manifestPath !== undefined && isCurrentPath === (product === EARLIER_PRODUCT)) {
-      response.writeHead(404).end();
-      return;
-    }
-    if (manifestPath !== undefined) {
+    const [, product] = MANIFEST_PATTERN.exec(request.url ?? "") ?? [];
+    if (product !== undefined) {
       manifestReads.set(product, (manifestReads.get(product) ?? 0) + 1);
       answerWithManifest(response, product, manifestFailures.get(product));
       return;

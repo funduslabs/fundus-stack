@@ -6,15 +6,13 @@ import {
 } from "@fundusstack/server";
 import { toProductResource } from "../mappers/toProductResource.ts";
 import { listProducts } from "../services/listProducts.ts";
-import { moduleViewOf } from "../services/moduleViewOf.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { hasTenantPermission } from "../../../shared/authorization/index.ts";
 import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
 
 /**
  * `GET /organization/products`: a page of the products the caller may see,
- * each with whether it is enabled and, for those the caller may use, what the
- * host loads.
+ * each with whether it is enabled.
  */
 export async function listProductsHandler(
   context: RequestContext,
@@ -22,14 +20,13 @@ export async function listProductsHandler(
 ): Promise<OperationResult> {
   const page = await listProducts(context, input.query);
   const fieldsets = parseFieldsets(input.query);
-  const moduleViews = await Promise.all(page.rows.map((view) => moduleViewOf(context, view)));
   const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
   return {
     status: 200,
     document: createCollectionDocument({
-      resources: page.rows.map((view, index) =>
+      resources: page.rows.map((view) =>
         applySparseFieldsets({
-          resource: toProductResource(view.product, view.enabled, moduleViews[index], administrator),
+          resource: toProductResource(view.product, view.enabled, administrator),
           fieldsets,
         }),
       ),
