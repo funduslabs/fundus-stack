@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
 import type { IdempotencyStore } from "../interfaces/IdempotencyStore.ts";
 
@@ -10,9 +11,9 @@ export function createMemoryIdempotencyStore(): IdempotencyStore {
   return {
     claim: async (key, record) => {
       const current = records.get(key);
-      if (current !== undefined && current.expiresAt > Date.now()) return current;
+      if (current !== undefined && current.expiresAt > Date.now()) return ok(current);
       records.set(key, record);
-      return undefined;
+      return ok(undefined);
     },
     save: async (key, record) => {
       records.set(key, record);

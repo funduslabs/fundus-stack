@@ -1,4 +1,5 @@
-import { pageRowsInMemory, readListPage } from "@fundusstack/server";
+import { pageRowsInMemory } from "@fundusstack/server";
+import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";

@@ -6,7 +6,7 @@ import { setRequestHeaders } from "../requests/setRequestHeaders.ts";
 import { findRequestState } from "./findRequestState.ts";
 import type { ErrorHandler } from "./interfaces/ErrorHandler.ts";
 import type { ErrorHandlerInput } from "./interfaces/ErrorHandlerInput.ts";
-import { toFundusError } from "./toFundusError.ts";
+import { responseErrorOf } from "./responseErrorOf.ts";
 
 /** The error format of a route that declares none. */
 const JSON_API_ERRORS: ErrorFormat = { kind: "jsonApi", contentType: jsonApiMediaType };
@@ -25,7 +25,7 @@ export function createErrorHandler(input: ErrorHandlerInput): ErrorHandler {
     const state = findRequestState(event);
     const fields = state?.fields ?? createRequestFields(application, event.req);
     const response = writeErrorResponse({
-      thrown: toFundusError(error, event),
+      error: responseErrorOf(error, event),
       format: state?.errorFormat ?? JSON_API_ERRORS,
       traceId: fields.trace.traceId,
       logger: fields.logger,

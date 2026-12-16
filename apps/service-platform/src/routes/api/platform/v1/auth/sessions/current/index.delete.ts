@@ -1,4 +1,4 @@
-import { readValidatedQuery } from "@fundusstack/server";
+import { readValidatedQuery } from "../../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware, operationResponses } from "../../../../../../../http/middlewares/index.ts";
 import { readRequestContext } from "../../../../../../../http/readRequestContext.ts";

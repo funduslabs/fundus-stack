@@ -8,11 +8,11 @@ import { setupServer } from "msw/node";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createErrorHandler,
+  createErrorMiddleware,
   createMemoryIdempotencyStore,
   createRequestFieldsMiddleware,
   createTelemetry,
   describeOperation,
-  handOverErrors,
   type HttpApplication,
   logAccess,
   type Telemetry,
@@ -91,7 +91,7 @@ function createApp(telemetry: Telemetry | undefined): { readonly app: H3; readon
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(logAccess);
-  app.use(handOverErrors);
+  app.use(createErrorMiddleware({ applicationOf }));
   app.get(
     "/things/:id",
     defineHandler({

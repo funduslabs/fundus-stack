@@ -1,4 +1,4 @@
-import type { FundusError } from "@fundusstack/core";
+import type { RequestError } from "../../jsonApi/interfaces/RequestError.ts";
 import type { BodyValidationErrorInput } from "./BodyValidationErrorInput.ts";
 
 /**
@@ -7,4 +7,4 @@ import type { BodyValidationErrorInput } from "./BodyValidationErrorInput.ts";
  * `unsupported_grant_type`); `undefined` keeps the JSON:API validation
  * error.
  */
-export type BodyValidationError = (input: BodyValidationErrorInput) => FundusError | undefined;
+export type BodyValidationError = (input: BodyValidationErrorInput) => RequestError | undefined;

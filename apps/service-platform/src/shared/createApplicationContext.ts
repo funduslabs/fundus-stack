@@ -1,6 +1,11 @@
-import { createLogger } from "@fundusstack/core";
+import { createLogger, FundusError } from "@fundusstack/core";
 import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
-import { createTelemetry, createValkeyIdempotencyStore } from "@fundusstack/server";
+import {
+  createTelemetry,
+  createValkeyIdempotencyStore,
+  type IdempotencyStore,
+  type IdempotencyValkey,
+} from "@fundusstack/server";
 import packageJson from "../../package.json" with { type: "json" };
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import { createClientKeysCache } from "./clientKeys/index.ts";
@@ -62,7 +67,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
       createSpiceDbReadinessCheck(dependencies),
       createValkeyReadinessCheck({ realtime, timeoutMs: config.durations.readinessTimeout }),
     ],
-    idempotencyStore: createValkeyIdempotencyStore({ valkey, service: "platform" }),
+    idempotencyStore: valkeyIdempotencyStoreOf(valkey),
     server: {
       validateResponses: config.http.validateResponses,
       trustedProxies: config.http.trustedProxies,
@@ -78,4 +83,11 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     clientKeysCache: createClientKeysCache(),
     realtime,
   };
+}
+
+/** The idempotency store of the platform in Valkey; "platform" is a service slug, so it is always created. */
+function valkeyIdempotencyStoreOf(valkey: IdempotencyValkey): IdempotencyStore {
+  const store = createValkeyIdempotencyStore({ valkey, service: "platform" });
+  if (!store.isOk) throw new FundusError(store.error.code, store.error.detail);
+  return store.value;
 }

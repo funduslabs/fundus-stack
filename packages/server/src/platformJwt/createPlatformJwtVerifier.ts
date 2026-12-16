@@ -1,6 +1,8 @@
+import { attempt } from "@fundusstack/core";
 import { decodeProtectedHeader, jwtVerify } from "jose";
 import { createJwksCache } from "./createJwksCache.ts";
 import { fetchJsonDocument } from "./fetchJsonDocument.ts";
+import type { JwksCache } from "./interfaces/JwksCache.ts";
 import type { PlatformJwtVerification } from "./interfaces/PlatformJwtVerification.ts";
 import type { PlatformJwtVerifier } from "./interfaces/PlatformJwtVerifier.ts";
 import type { PlatformJwtVerifierInput } from "./interfaces/PlatformJwtVerifierInput.ts";
@@ -30,44 +32,53 @@ const CLOCK_TOLERANCE_SECONDS = 5;
  * with `sub`, `client_id`, `jti` and `iat`. Never throws.
  */
 export function createPlatformJwtVerifier(input: PlatformJwtVerifierInput): PlatformJwtVerifier {
+  const { fetchJson } = input;
   const jwks = createJwksCache({
     url: new URL(platformJwksPath, input.platformUrl),
-    fetchJson: input.fetchJson ?? fetchJsonDocument,
+    fetchJson: fetchJson === undefined ? fetchJsonDocument : (url) => attempt(() => fetchJson(url)),
     maxAgeMs: input.jwksMaxAgeMs ?? DEFAULT_JWKS_MAX_AGE_MS,
     refreshIntervalMs: input.jwksRefreshIntervalMs ?? DEFAULT_JWKS_REFRESH_INTERVAL_MS,
   });
   return async (token): Promise<PlatformJwtVerification> => {
-    try {
-      const header = decodeProtectedHeader(token);
-      if (header.alg !== "RS256") return { status: "invalid", reason: "the token is not signed with RS256" };
-      if (header.kid === undefined) return { status: "invalid", reason: "the token has no kid" };
-      const lookup = await jwks.keyOf(header.kid);
-      if (lookup.status === "unavailable") return lookup;
-      if (lookup.status === "unknown") return { status: "invalid", reason: "the JWKS does not list the kid" };
-      const { payload } = await jwtVerify(token, lookup.key, {
-        algorithms: ["RS256"],
-        typ: "at+jwt",
-        audience: input.audience,
-        requiredClaims: ["exp", "iat"],
-        maxTokenAge: MAX_LIFETIME_SECONDS,
-        clockTolerance: CLOCK_TOLERANCE_SECONDS,
-      });
-      const claims = platformJwtClaimsSchema.safeParse(payload);
-      if (!claims.success) return { status: "invalid", reason: "the claims are not those of a platform JWT" };
-      const issuer = await issuerOf(input.issuers, claims.data.tenantId);
-      if (issuer.status === "unavailable") return issuer;
-      if (claims.data.iss !== issuer.issuer)
-        return { status: "invalid", reason: "the issuer is not the issuer of the tenant" };
-      if (claims.data.aud !== input.audience)
-        return { status: "invalid", reason: "the audience is not this product" };
-      if (claims.data.exp - claims.data.iat > MAX_LIFETIME_SECONDS) {
-        return { status: "invalid", reason: "the token lives longer than 60 seconds" };
-      }
-      return { status: "valid", claims: claims.data };
-    } catch (error) {
-      return { status: "invalid", reason: error instanceof Error ? error.message : String(error) };
-    }
+    const verification = await attempt(() => verify(token, input, jwks));
+    if (verification.isOk) return verification.value;
+    const { error } = verification;
+    return { status: "invalid", reason: error instanceof Error ? error.message : String(error) };
   };
+}
+
+/** Verifies a platform JWT; `jose` throws for a malformed token or a bad signature. */
+async function verify(
+  token: string,
+  input: PlatformJwtVerifierInput,
+  jwks: JwksCache,
+): Promise<PlatformJwtVerification> {
+  const header = decodeProtectedHeader(token);
+  if (header.alg !== "RS256") return { status: "invalid", reason: "the token is not signed with RS256" };
+  if (header.kid === undefined) return { status: "invalid", reason: "the token has no kid" };
+  const lookup = await jwks.keyOf(header.kid);
+  if (lookup.status === "unavailable") return lookup;
+  if (lookup.status === "unknown") return { status: "invalid", reason: "the JWKS does not list the kid" };
+  const { payload } = await jwtVerify(token, lookup.key, {
+    algorithms: ["RS256"],
+    typ: "at+jwt",
+    audience: input.audience,
+    requiredClaims: ["exp", "iat"],
+    maxTokenAge: MAX_LIFETIME_SECONDS,
+    clockTolerance: CLOCK_TOLERANCE_SECONDS,
+  });
+  const claims = platformJwtClaimsSchema.safeParse(payload);
+  if (!claims.success) return { status: "invalid", reason: "the claims are not those of a platform JWT" };
+  const issuer = await issuerOf(input.issuers, claims.data.tenantId);
+  if (issuer.status === "unavailable") return issuer;
+  if (claims.data.iss !== issuer.issuer)
+    return { status: "invalid", reason: "the issuer is not the issuer of the tenant" };
+  if (claims.data.aud !== input.audience)
+    return { status: "invalid", reason: "the audience is not this product" };
+  if (claims.data.exp - claims.data.iat > MAX_LIFETIME_SECONDS) {
+    return { status: "invalid", reason: "the token lives longer than 60 seconds" };
+  }
+  return { status: "valid", claims: claims.data };
 }
 
 /**
@@ -82,9 +93,8 @@ async function issuerOf(
   | { readonly status: "unavailable"; readonly cause: unknown }
 > {
   if (tenantId === undefined) return { status: "found", issuer: issuers.operatorIssuer };
-  try {
-    return { status: "found", issuer: await issuers.issuerOf(tenantId) };
-  } catch (error) {
-    return { status: "unavailable", cause: error };
-  }
+  const issuer = await attempt(() => issuers.issuerOf(tenantId));
+  return issuer.isOk
+    ? { status: "found", issuer: issuer.value }
+    : { status: "unavailable", cause: issuer.error };
 }

@@ -1,12 +1,13 @@
 import type { Logger } from "@fundusstack/core";
 import type { ErrorFormat } from "./ErrorFormat.ts";
+import type { ResponseError } from "./ResponseError.ts";
 
 /**
  * What {@link writeErrorResponse} needs to answer an error.
  */
 export interface ErrorResponseInput {
-  /** What was thrown; anything but a `FundusError` becomes a `500`. */
-  readonly thrown: unknown;
+  /** The error to answer. */
+  readonly error: ResponseError;
   /** How the operation writes its errors. */
   readonly format: ErrorFormat;
   /** Trace id of the request, sent in `meta.traceId` of JSON:API errors. */

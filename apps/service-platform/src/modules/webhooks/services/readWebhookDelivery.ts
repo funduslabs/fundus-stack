@@ -1,4 +1,4 @@
-import { parseInclude } from "@fundusstack/server";
+import { parseInclude } from "../../../http/serverReaders.ts";
 import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

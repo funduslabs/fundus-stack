@@ -28,13 +28,15 @@ export function createJwksCache(input: JwksCacheInput): JwksCache {
   /** Reads the JWKS and keeps its keys, or records why it failed. */
   const load = async (): Promise<void> => {
     attemptedAt = Date.now();
-    try {
-      keys = await importSigningKeys(await input.fetchJson(input.url));
+    const document = await input.fetchJson(input.url);
+    const imported = document.isOk ? await importSigningKeys(document.value) : document;
+    if (imported.isOk) {
+      keys = imported.value;
       readAt = Date.now();
-    } catch (error) {
-      failedAt = Date.now();
-      failure = error;
+      return;
     }
+    failedAt = Date.now();
+    failure = imported.error;
   };
 
   /** Reads the JWKS once; lookups arriving meanwhile wait for the same read. */

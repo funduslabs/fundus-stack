@@ -1,6 +1,6 @@
-import { FundusError } from "@fundusstack/core";
 import type { ErrorDetail } from "./interfaces/ErrorDetail.ts";
 import type { ErrorSource } from "./interfaces/ErrorSource.ts";
+import type { RequestError } from "./interfaces/RequestError.ts";
 import type { ValidationErrorInput } from "./interfaces/ValidationErrorInput.ts";
 import type { ValidationIssue } from "./interfaces/ValidationIssue.ts";
 
@@ -9,15 +9,12 @@ import type { ValidationIssue } from "./interfaces/ValidationIssue.ts";
  * its schema, with one error object per issue and its
  * `source.pointer`, `source.parameter` or `source.header`.
  */
-export function createValidationError(input: ValidationErrorInput): FundusError {
+export function createValidationError(input: ValidationErrorInput): RequestError {
   const errors: ErrorDetail[] = input.issues.map((issue) => ({
     detail: issue.message,
     source: sourceOf(input.location, keysOf(issue)),
   }));
-  return new FundusError("invalid_request", "The request does not match the API document.", {
-    status: 400,
-    details: { errors },
-  });
+  return { code: "invalid_request", detail: "The request does not match the API document.", errors };
 }
 
 /** The JSON:API `source` of an issue at `path` in the given part of the request. */

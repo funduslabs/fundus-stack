@@ -1,7 +1,8 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { decodeCursor } from "./decodeCursor.ts";
 import type { CursorPage } from "./interfaces/CursorPage.ts";
 import type { PageQuery } from "./interfaces/PageQuery.ts";
+import type { RequestError } from "./interfaces/RequestError.ts";
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -9,18 +10,24 @@ const DEFAULT_PAGE_SIZE = 50;
  * Reads the cursor pagination parameters of a validated list query.
  * `page[after]` and `page[before]` together are a `400`.
  */
-export function parsePageParameters(query: PageQuery): CursorPage {
+export function parsePageParameters(query: PageQuery): IResult<CursorPage, RequestError> {
   const after = query["page[after]"];
   const before = query["page[before]"];
   if (after !== undefined && before !== undefined) {
-    throw new FundusError("invalid_request", "Use either page[after] or page[before], not both.", {
-      status: 400,
-      details: { source: { parameter: "page[before]" } },
+    return err({
+      code: "invalid_request",
+      detail: "Use either page[after] or page[before], not both.",
+      source: { parameter: "page[before]" },
     });
   }
-  return {
-    size: query["page[size]"] ?? DEFAULT_PAGE_SIZE,
-    ...(after === undefined ? {} : { after: decodeCursor(after, "page[after]") }),
-    ...(before === undefined ? {} : { before: decodeCursor(before, "page[before]") }),
-  };
+  const size = query["page[size]"] ?? DEFAULT_PAGE_SIZE;
+  if (after !== undefined) {
+    const cursor = decodeCursor(after, "page[after]");
+    return cursor.isOk ? ok({ size, after: cursor.value }) : cursor;
+  }
+  if (before !== undefined) {
+    const cursor = decodeCursor(before, "page[before]");
+    return cursor.isOk ? ok({ size, before: cursor.value }) : cursor;
+  }
+  return ok({ size });
 }

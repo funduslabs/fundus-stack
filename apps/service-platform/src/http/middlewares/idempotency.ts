@@ -1,4 +1,4 @@
-import { createIdempotencyRouteMiddleware } from "@fundusstack/server";
+import { type IdempotentRequestInput, runIdempotentRequest, toHttpError } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { readApplicationContext } from "../../readApplicationContext.ts";
 import { idempotencyScopeOf } from "../idempotencyScopeOf.ts";
@@ -11,8 +11,17 @@ const SETTINGS = {
   storeOf: (event: H3Event) => readApplicationContext(event).idempotencyStore,
 };
 
-const REPLAYING = createIdempotencyRouteMiddleware(SETTINGS);
-const WITHHOLDING = createIdempotencyRouteMiddleware({ ...SETTINGS, replay: "conflict" });
+/** The middleware of `runIdempotentRequest` with the given settings; a failure is thrown with `toHttpError`. */
+function idempotencyMiddleware(settings: IdempotentRequestInput): Middleware {
+  return async (event, next) => {
+    const result = await runIdempotentRequest(event, next, settings);
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
+  };
+}
+
+const REPLAYING = idempotencyMiddleware(SETTINGS);
+const WITHHOLDING = idempotencyMiddleware({ ...SETTINGS, replay: "conflict" });
 
 /**
  * Route middleware for every `POST` that creates something and documents

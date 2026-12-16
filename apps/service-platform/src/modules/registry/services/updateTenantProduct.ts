@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { assertDocumentId, assertIfMatch } from "@fundusstack/server";
+import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";

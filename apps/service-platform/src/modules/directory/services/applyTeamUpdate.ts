@@ -1,4 +1,5 @@
-import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { computeEtag } from "@fundusstack/server";
+import { assertIfMatch } from "../../../http/serverReaders.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";

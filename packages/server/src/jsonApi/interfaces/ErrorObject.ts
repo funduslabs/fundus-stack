@@ -6,7 +6,7 @@ import type { ErrorSource } from "./ErrorSource.ts";
 export interface ErrorObject {
   /** HTTP status as a string, e.g. `"404"`. */
   readonly status: string;
-  /** The `FundusError` code, e.g. `not_found`. */
+  /** The error code of the registry, e.g. `not_found`. */
   readonly code: string;
   /** The reason phrase of the status. */
   readonly title: string;

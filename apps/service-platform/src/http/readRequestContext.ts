@@ -1,4 +1,4 @@
-import { readRequestFields } from "@fundusstack/server";
+import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { H3Event } from "nitro";
 import { readApplicationContext } from "../readApplicationContext.ts";
 import type { RequestContext } from "../shared/interfaces/RequestContext.ts";
@@ -13,9 +13,11 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
  */
 export function readRequestContext(event: H3Event): RequestContext {
   const { tenant, principal } = readPlatformRequestState(event);
+  const fields = readRequestFields(event);
+  if (!fields.isOk) throw toHttpError(fields.error);
   return {
     ...readApplicationContext(event),
-    ...readRequestFields(event),
+    ...fields.value,
     ...(tenant === undefined ? {} : { tenant }),
     ...(principal === undefined ? {} : { principal }),
   };

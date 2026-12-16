@@ -1,4 +1,4 @@
-import { createResponseMiddleware, type ResponseDefinition } from "@fundusstack/server";
+import { respondToOperation, type ResponseDefinition, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../../readApplicationContext.ts";
 
@@ -11,5 +11,12 @@ import { readApplicationContext } from "../../readApplicationContext.ts";
  * `defineRouteMeta` with their zod schemas.
  */
 export function operationResponses(responses: Readonly<Record<string, ResponseDefinition>>): Middleware {
-  return createResponseMiddleware({ responses, applicationOf: readApplicationContext });
+  return async (event, next) => {
+    const result = await respondToOperation(event, next, {
+      responses,
+      applicationOf: readApplicationContext,
+    });
+    if (!result.isOk) throw toHttpError(result.error);
+    return result.value;
+  };
 }

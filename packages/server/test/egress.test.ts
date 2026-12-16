@@ -1,16 +1,34 @@
 import { createServer, get, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { FundusError } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   alwaysForbiddenNetworks,
   createAddressGuard,
   createProtectedAddressGuard,
+  type ProtectedAddressGuard,
   resolveHostAddresses,
 } from "@fundusstack/server";
 
+/** The value of a result; fails the test on an error. */
+function valueOf<TValue>(result: IResult<TValue, { readonly detail: string }>): TValue {
+  if (!result.isOk) throw new Error(result.error.detail);
+  return result.value;
+}
+
+/** An address guard of a valid input. */
+const guardOf = (...input: Parameters<typeof createAddressGuard>) => valueOf(createAddressGuard(...input));
+
+/** A protected address guard of a valid input. */
+const protectedGuardOf = (...input: Parameters<typeof createProtectedAddressGuard>) =>
+  valueOf(createProtectedAddressGuard(...input));
+
+/** The current guard of a protected address guard. */
+const currentOf = async (guard: ProtectedAddressGuard, signal?: AbortSignal) =>
+  valueOf(await guard.current(signal));
+
 describe("createAddressGuard", () => {
-  const guard = createAddressGuard({ forbidden: ["10.1.2.3", "192.168.7.0/24", "fd12::/16"] });
+  const guard = guardOf({ forbidden: ["10.1.2.3", "192.168.7.0/24", "fd12::/16"] });
 
   it("refuses metadata, link-local, loopback and unspecified addresses", () => {
     for (const address of [
@@ -38,7 +56,7 @@ describe("createAddressGuard", () => {
   });
 
   it("refuses IPv4 in compressed, upper-case and network-specific NAT64 forms", () => {
-    const nat64 = createAddressGuard({ forbidden: ["10.1.2.3"], nat64Prefixes: ["2001:db8:64::/96"] });
+    const nat64 = guardOf({ forbidden: ["10.1.2.3"], nat64Prefixes: ["2001:db8:64::/96"] });
     for (const address of [
       "64:ff9b::1",
       "64:FF9B:0:0:0:0:a9fe:a9fe",
@@ -49,11 +67,14 @@ describe("createAddressGuard", () => {
     }
     expect(nat64.isForbidden("2001:db8:65::a01:203")).toBe(false);
     expect(nat64.isForbidden("fe80::1%eth0")).toBe(true);
-    expect(() => createAddressGuard({ nat64Prefixes: ["2001:db8:64::/64"] })).toThrow(RangeError);
+    expect(createAddressGuard({ nat64Prefixes: ["2001:db8:64::/64"] })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config" },
+    });
   });
 
   it("refuses the IPv4 equivalent of a forbidden NAT64 address", () => {
-    const guard64 = createAddressGuard({
+    const guard64 = guardOf({
       forbidden: ["64:ff9b::a00:5", "2001:db8:64::a00:6"],
       nat64Prefixes: ["2001:db8:64::/96"],
     });
@@ -64,7 +85,7 @@ describe("createAddressGuard", () => {
   });
 
   it("keeps ::1 loopback under allowLoopback and :: refused", () => {
-    const local = createAddressGuard({ allowLoopback: true });
+    const local = guardOf({ allowLoopback: true });
     expect(local.isForbidden("::1")).toBe(false);
     expect(local.isForbidden("127.0.0.1")).toBe(false);
     expect(local.isForbidden("::")).toBe(true);
@@ -92,23 +113,35 @@ describe("createAddressGuard", () => {
   });
 
   it("fails on an entry that is no address or network", () => {
-    expect(() => createAddressGuard({ forbidden: ["intranet"] })).toThrow(RangeError);
-    expect(() => createAddressGuard({ forbidden: ["10.0.0.0/33"] })).toThrow(RangeError);
+    expect(createAddressGuard({ forbidden: ["intranet"] })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config" },
+    });
+    expect(createAddressGuard({ forbidden: ["10.0.0.0/33"] })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config" },
+    });
   });
 
   it("checks IP literals in URLs and lets host names pass to the lookup", () => {
-    expect(() => guard.assertHostAllowed("[::1]")).toThrow(FundusError);
-    expect(() => guard.assertHostAllowed("169.254.169.254")).toThrow(/must not be reached/u);
-    expect(() => guard.assertHostAllowed("10.0.0.1")).not.toThrow();
-    expect(() => guard.assertHostAllowed("mcp.example.com")).not.toThrow();
+    expect(guard.checkHostAllowed("[::1]")).toMatchObject({
+      isOk: false,
+      error: { code: "outbound_address_forbidden" },
+    });
+    expect(guard.checkHostAllowed("169.254.169.254")).toMatchObject({
+      isOk: false,
+      error: { detail: expect.stringMatching(/must not be reached/u) },
+    });
+    expect(guard.checkHostAllowed("10.0.0.1")).toEqual({ isOk: true, value: undefined });
+    expect(guard.checkHostAllowed("mcp.example.com")).toEqual({ isOk: true, value: undefined });
   });
 
   it("fails a lookup whose every address is forbidden", async () => {
     const error = await new Promise<Error | null>((resolve) => {
       guard.lookup("localhost", {}, (failure) => resolve(failure));
     });
-    expect(error).toBeInstanceOf(FundusError);
-    expect((error as FundusError).code).toBe("outbound_address_forbidden");
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toMatchObject({ code: "outbound_address_forbidden", status: 502 });
   });
 
   it("lists the fixed networks", () => {
@@ -130,10 +163,7 @@ describe("createAgent", () => {
   afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
   /** The status of a GET through the agent, or the error that stopped it. */
-  function fetchThrough(
-    agentGuard: ReturnType<typeof createAddressGuard>,
-    host: string,
-  ): Promise<number | Error> {
+  function fetchThrough(agentGuard: ReturnType<typeof guardOf>, host: string): Promise<number | Error> {
     const agent = agentGuard.createAgent({ protocol: "http:" });
     return new Promise((resolve) => {
       const request = get({ host, port, path: "/", agent }, (response) => {
@@ -145,22 +175,22 @@ describe("createAgent", () => {
   }
 
   it("refuses a forbidden IP literal and a host name resolving to one", async () => {
-    const literal = await fetchThrough(createAddressGuard(), "127.0.0.1");
-    expect(literal).toBeInstanceOf(FundusError);
-    const named = await fetchThrough(createAddressGuard(), "localhost");
-    expect(named).toBeInstanceOf(FundusError);
+    const literal = await fetchThrough(guardOf(), "127.0.0.1");
+    expect(literal).toMatchObject({ code: "outbound_address_forbidden" });
+    const named = await fetchThrough(guardOf(), "localhost");
+    expect(named).toMatchObject({ code: "outbound_address_forbidden" });
   });
 
   it("connects when the address is allowed", async () => {
-    const local = createAddressGuard({ allowLoopback: true });
+    const local = guardOf({ allowLoopback: true });
     expect(await fetchThrough(local, "127.0.0.1")).toBe(200);
     expect(await fetchThrough(local, "localhost")).toBe(200);
     expect(local.isForbidden("169.254.169.254")).toBe(true);
   });
 
   it("refuses the product's addresses even with loopback allowed", async () => {
-    const local = createAddressGuard({ allowLoopback: true, forbidden: ["127.0.0.1"] });
-    expect(await fetchThrough(local, "127.0.0.1")).toBeInstanceOf(FundusError);
+    const local = guardOf({ allowLoopback: true, forbidden: ["127.0.0.1"] });
+    expect(await fetchThrough(local, "127.0.0.1")).toMatchObject({ code: "outbound_address_forbidden" });
   });
 });
 
@@ -175,28 +205,31 @@ describe("resolveHostAddresses", () => {
 
 describe("createProtectedAddressGuard", () => {
   it("refuses the protected hosts once they are resolved", async () => {
-    const guard = createProtectedAddressGuard({ protectedHosts: ["10.20.30.40", "localhost"] });
-    const current = await guard.current();
+    const guard = protectedGuardOf({ protectedHosts: ["10.20.30.40", "localhost"] });
+    const current = await currentOf(guard);
     expect(current.isForbidden("10.20.30.40")).toBe(true);
     expect(current.isForbidden("10.20.30.41")).toBe(false);
     expect(guard.protectedAddresses()).toContain("10.20.30.40");
-    expect(await guard.current()).toBe(current);
+    expect(await currentOf(guard)).toBe(current);
     guard.close();
   });
 
   it("fails while a protected host was never resolved", async () => {
     const failed: string[] = [];
-    const guard = createProtectedAddressGuard({
+    const guard = protectedGuardOf({
       protectedHosts: ["no-such-host.invalid"],
       onResolveFailed: (host) => failed.push(host),
     });
-    await expect(guard.current()).rejects.toMatchObject({ code: "outbound_guard_unavailable" });
+    await expect(guard.current()).resolves.toMatchObject({
+      isOk: false,
+      error: { code: "outbound_guard_unavailable" },
+    });
     expect(failed).toEqual(["no-such-host.invalid"]);
     guard.close();
   });
 
   it("stops waiting for the first resolution when the caller aborts", async () => {
-    const guard = createProtectedAddressGuard({ protectedHosts: ["no-such-host.invalid"] });
+    const guard = protectedGuardOf({ protectedHosts: ["no-such-host.invalid"] });
     const controller = new AbortController();
     controller.abort(new Error("cancelled"));
     await expect(guard.current(controller.signal)).rejects.toThrow("cancelled");
@@ -204,11 +237,11 @@ describe("createProtectedAddressGuard", () => {
   });
 
   it("allows protected addresses on loopback only with allowLoopback", async () => {
-    const guard = createProtectedAddressGuard({
+    const guard = protectedGuardOf({
       protectedHosts: ["127.0.0.1", "10.0.0.7"],
       allowLoopback: true,
     });
-    const current = await guard.current();
+    const current = await currentOf(guard);
     expect(guard.protectedAddresses()).toEqual(["10.0.0.7"]);
     expect(current.isForbidden("127.0.0.1")).toBe(false);
     expect(current.isForbidden("169.254.169.254")).toBe(true);

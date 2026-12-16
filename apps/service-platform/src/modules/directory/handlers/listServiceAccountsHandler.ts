@@ -2,9 +2,9 @@ import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
-  parseInclude,
   type OperationResult,
 } from "@fundusstack/server";
+import { parseInclude } from "../../../http/serverReaders.ts";
 import { toServiceAccountResource } from "../mappers/toServiceAccountResource.ts";
 import { listServiceAccounts } from "../services/listServiceAccounts.ts";
 import { serviceAccountIncludes } from "../services/serviceAccountIncludes.ts";

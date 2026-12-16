@@ -1,3 +1,5 @@
+import type { IResult } from "@fundusstack/core";
+import type { RequestError } from "../jsonApi/interfaces/RequestError.ts";
 import type { IdempotencyRecord } from "./IdempotencyRecord.ts";
 
 /**
@@ -11,7 +13,10 @@ export interface IdempotencyStore {
    * Returns the live record that was there, or `undefined` once the given
    * record is stored.
    */
-  readonly claim: (key: string, record: IdempotencyRecord) => Promise<IdempotencyRecord | undefined>;
+  readonly claim: (
+    key: string,
+    record: IdempotencyRecord,
+  ) => Promise<IResult<IdempotencyRecord | undefined, RequestError>>;
   /** Stores or replaces the record of a key. */
   readonly save: (key: string, record: IdempotencyRecord) => Promise<void>;
   /** Forgets a key, e.g. after the first request failed. */

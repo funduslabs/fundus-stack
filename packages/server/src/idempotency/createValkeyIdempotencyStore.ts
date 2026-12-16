@@ -1,3 +1,4 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IdempotencyRecord } from "../interfaces/IdempotencyRecord.ts";
 import type { IdempotencyStore } from "../interfaces/IdempotencyStore.ts";
 import type { ValkeyIdempotencyStoreInput } from "../interfaces/ValkeyIdempotencyStoreInput.ts";
@@ -16,13 +17,20 @@ const CLAIM_ATTEMPTS = 3;
  * record is a JSON string that expires at its `expiresAt`, and `claim`
  * stores it with `SET … NX`, so only one replica runs the first request.
  * Keys are `fundus:idempotency:<service>:<key>`, so services sharing one
- * Valkey never meet; a `service` that is no slug is refused.
+ * Valkey never meet.
+ *
+ * @param input - The Valkey client and the slug of the service.
+ * @returns The store, or `invalid_config` for a `service` that is no slug.
  */
-export function createValkeyIdempotencyStore(input: ValkeyIdempotencyStoreInput): IdempotencyStore {
-  if (!SERVICE_PATTERN.test(input.service)) throw new Error(`${input.service} is no service slug.`);
+export function createValkeyIdempotencyStore(
+  input: ValkeyIdempotencyStoreInput,
+): IResult<IdempotencyStore, IError<"invalid_config">> {
+  if (!SERVICE_PATTERN.test(input.service)) {
+    return err({ code: "invalid_config", detail: `${input.service} is no service slug.` });
+  }
   const { valkey } = input;
   const prefix = `${KEY_PREFIX}${input.service}:`;
-  return {
+  return ok({
     claim: async (key, record) => {
       for (let attempt = 0; attempt < CLAIM_ATTEMPTS; attempt++) {
         const stored = await valkey.set(
@@ -32,11 +40,11 @@ export function createValkeyIdempotencyStore(input: ValkeyIdempotencyStoreInput)
           record.expiresAt,
           "NX",
         );
-        if (stored === "OK") return undefined;
+        if (stored === "OK") return ok(undefined);
         const current = await valkey.get(`${prefix}${key}`);
-        if (current !== null) return JSON.parse(current) as IdempotencyRecord;
+        if (current !== null) return ok(JSON.parse(current) as IdempotencyRecord);
       }
-      throw new Error("The Idempotency-Key could not be claimed.");
+      return err({ code: "unavailable", detail: "The Idempotency-Key could not be claimed." });
     },
     save: async (key, record) => {
       await valkey.set(`${prefix}${key}`, JSON.stringify(record), "PXAT", record.expiresAt);
@@ -44,5 +52,5 @@ export function createValkeyIdempotencyStore(input: ValkeyIdempotencyStoreInput)
     remove: async (key) => {
       await valkey.del(`${prefix}${key}`);
     },
-  };
+  });
 }

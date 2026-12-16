@@ -1,6 +1,6 @@
 import type { Middleware } from "h3";
 import type { OperationDescription } from "./interfaces/OperationDescription.ts";
-import { readRequestState } from "./readRequestState.ts";
+import { findRequestState } from "./findRequestState.ts";
 
 /**
  * Creates the first route middleware of an operation: it records the
@@ -11,9 +11,11 @@ import { readRequestState } from "./readRequestState.ts";
  */
 export function describeOperation(input: OperationDescription): Middleware {
   return (event, next) => {
-    const state = readRequestState(event);
-    state.operationId = input.operationId;
-    if (input.errorFormat !== undefined) state.errorFormat = input.errorFormat;
+    const state = findRequestState(event);
+    if (state !== undefined) {
+      state.operationId = input.operationId;
+      if (input.errorFormat !== undefined) state.errorFormat = input.errorFormat;
+    }
     return next();
   };
 }

@@ -3,15 +3,16 @@ import { defineHandler, H3 } from "h3";
 import { describe, expect, it, vi } from "vitest";
 import {
   createErrorHandler,
-  createIdempotencyRouteMiddleware,
+  createErrorMiddleware,
+  runIdempotentRequest,
   createMemoryIdempotencyStore,
   createRequestFieldsMiddleware,
   describeOperation,
-  handOverErrors,
   type HttpApplication,
   logAccess,
   readRequestFields,
 } from "@fundusstack/server";
+import { orThrow } from "./support/orThrow.ts";
 
 /** An h3 app wired like a Nitro service: global middlewares, route middleware and the error handler. */
 function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
@@ -29,7 +30,7 @@ function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
   app.use(logAccess);
-  app.use(handOverErrors);
+  app.use(createErrorMiddleware({ applicationOf }));
   let created = 0;
   app.get(
     "/things/:id",
@@ -41,7 +42,7 @@ function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
         }
         return {
           data: { type: "things", id: event.context.params?.["id"] },
-          requestId: readRequestFields(event).requestId,
+          requestId: orThrow(readRequestFields(event)).requestId,
         };
       },
     }),
@@ -74,11 +75,14 @@ function createApp(): { readonly app: H3; readonly entries: LogEntry[] } {
     defineHandler({
       middleware: [
         describeOperation({ operationId: "createThing" }),
-        createIdempotencyRouteMiddleware({
-          scopeOf: (event) => readRequestFields(event).clientAddress,
-          retentionOf: () => 60_000,
-          storeOf: () => application.idempotencyStore,
-        }),
+        async (event, next) =>
+          orThrow(
+            await runIdempotentRequest(event, next, {
+              scopeOf: (event) => orThrow(readRequestFields(event)).clientAddress,
+              retentionOf: () => 60_000,
+              storeOf: () => application.idempotencyStore,
+            }),
+          ),
       ],
       handler: () => {
         created += 1;
