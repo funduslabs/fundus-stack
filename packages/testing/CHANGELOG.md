@@ -1,5 +1,21 @@
 # @fundusstack/testing
 
+## 0.12.0
+
+### Minor Changes
+
+- c6095e2: The contract suite has the feature `deletion`, with the option `deletion`: a service deletes all it holds of a tenant
+  when the platform asks for it, confirms it, and deletes nothing when the platform does not ask. The fake platform
+  starts, confirms and finishes deletions (`startDeletion`, `deletionConfirmedAt`, `finishDeletion`).
+
+### Patch Changes
+
+- f4edb8d: Parallel Cucumber workers are threads of one process: each one now saves the OpenAPI document through a temporary file of its own.
+- b551351: The fixtures keep their signatures and still fail by throwing. Inside the package, the fake platform's request
+  handling, the OpenAPI and catalog readers and the contract helpers return an `IResult`. One answer of the fake platform
+  changes: SpiceDB refusing a request (an unknown definition or permission) is now `400` `invalid_request` on every
+  operation, as on the platform, also where it was `500` before.
+
 ## 0.11.1
 
 ### Patch Changes
