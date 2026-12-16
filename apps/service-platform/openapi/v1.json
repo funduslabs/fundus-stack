@@ -161,7 +161,7 @@
         },
         "operationId": "getProtectedResourceMetadata",
         "summary": "Protected Resource Metadata (RFC 9728)",
-        "description": "Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the MCP gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path (ADR G-0012 §7.6); which paths, e.g. which virtual\nservers, its user may reach is the product's decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata=\"https://<tenant-host>/.well-known/oauth-protected-resource/<path>\"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the product is enabled for the organization.\n",
+        "description": "Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the MCP gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path; which paths, e.g. which virtual\nservers, its user may reach is the product's decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata=\"https://<tenant-host>/.well-known/oauth-protected-resource/<path>\"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the product is enabled for the organization.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1670,7 +1670,7 @@
         },
         "operationId": "getJwks",
         "summary": "Signing keys of product JWTs, product credentials and ID tokens",
-        "description": "JSON Web Key Set (RFC 7517) of the tenant issuer. It verifies the\nproduct JWT the proxy mints (ADR G-0012 §4), product credentials and\nID tokens. Keys rotate on a schedule: a new key is published at least\ntwice `max-age` before it signs, and an old key stays published at\nleast twice `max-age` after it stopped signing. Verifiers cache the\nset and refetch it once for an unknown `kid`.\n",
+        "description": "JSON Web Key Set (RFC 7517) of the tenant issuer. It verifies the\nproduct JWT the proxy mints, product credentials and\nID tokens. Keys rotate on a schedule: a new key is published at least\ntwice `max-age` before it signs, and an old key stays published at\nleast twice `max-age` after it stopped signing. Verifiers cache the\nset and refetch it once for an unknown `kid`.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -1731,7 +1731,7 @@
         },
         "operationId": "registerClient",
         "summary": "Register an application (Dynamic Client Registration, RFC 7591)",
-        "description": "Open registration without an initial access token, so MCP clients\nregister themselves (ADR G-0012 §7.4). The registration is the\n`applications` resource of the organization, `status: active`; admins\ncan block it. Rate-limited per client address.\n\nRules:\n\n- `redirect_uris` are `https` URLs, loopback URLs\n  (`http://127.0.0.1:<any port>/…`, `http://[::1]:…`,\n  `http://localhost:…`; the port is ignored when matching, RFC 8252\n  §7.3) or private-use schemes (`com.example.app:/callback`). No\n  fragments, no wildcards.\n- `grant_types` are `authorization_code` and `refresh_token`;\n  `client_credentials` is reserved for products\n  (`invalid_client_metadata`).\n- `token_endpoint_auth_method: none` registers a public client (the\n  default, for native and MCP clients); `client_secret_basic`\n  returns a `client_secret`, shown once; `private_key_jwt` needs\n  exactly one of `jwks` and `jwks_uri` (RFC 7523).\n- `client_name` is shown on the consent screen and in the lists of\n  admins and users, together with the host of the redirect URIs, so\n  users can tell look-alike names apart.\n\nReading, updating or deleting a registration with a registration\naccess token (RFC 7592) is not supported; a client that needs other\nmetadata registers again.\n",
+        "description": "Open registration without an initial access token, so MCP clients\nregister themselves. The registration is the\n`applications` resource of the organization, `status: active`; admins\ncan block it. Rate-limited per client address.\n\nRules:\n\n- `redirect_uris` are `https` URLs, loopback URLs\n  (`http://127.0.0.1:<any port>/…`, `http://[::1]:…`,\n  `http://localhost:…`; the port is ignored when matching, RFC 8252\n  §7.3) or private-use schemes (`com.example.app:/callback`). No\n  fragments, no wildcards.\n- `grant_types` are `authorization_code` and `refresh_token`;\n  `client_credentials` is reserved for products\n  (`invalid_client_metadata`).\n- `token_endpoint_auth_method: none` registers a public client (the\n  default, for native and MCP clients); `client_secret_basic`\n  returns a `client_secret`, shown once; `private_key_jwt` needs\n  exactly one of `jwks` and `jwks_uri` (RFC 7523).\n- `client_name` is shown on the consent screen and in the lists of\n  admins and users, together with the host of the redirect URIs, so\n  users can tell look-alike names apart.\n\nReading, updating or deleting a registration with a registration\naccess token (RFC 7592) is not supported; a client that needs other\nmetadata registers again.\n",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -11998,7 +11998,7 @@
           },
           "access": {
             "type": "array",
-            "description": "What the application may do: act as the user in these products. There are no scopes (ADR G-0012 §3.2); the user's own permissions apply.",
+            "description": "What the application may do: act as the user in these products. There are no scopes; the user's own permissions apply.",
             "items": {
               "$ref": "#/components/schemas/AuthorizedApplicationAccess"
             },
@@ -14297,7 +14297,7 @@
             "readOnly": true
           },
           "module": {
-            "description": "What the host loads (ADR G-0016 §6.3.5): the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
+            "description": "What the host loads: the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ProductModule"
@@ -14326,7 +14326,7 @@
           },
           "slotFills": {
             "type": "array",
-            "description": "The product's slot fills the caller may see (ADR G-0016 §7.3): the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`.",
+            "description": "The product's slot fills the caller may see: the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`.",
             "items": {
               "$ref": "#/components/schemas/ProductSlotFill"
             },
@@ -16354,7 +16354,7 @@
         "properties": {
           "access_token": {
             "type": "string",
-            "description": "Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act` (ADR G-0012 §7.6). Without `resource`, valid only at `/auth/oauth/userinfo`."
+            "description": "Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act`. Without `resource`, valid only at `/auth/oauth/userinfo`."
           },
           "token_type": {
             "const": "Bearer"

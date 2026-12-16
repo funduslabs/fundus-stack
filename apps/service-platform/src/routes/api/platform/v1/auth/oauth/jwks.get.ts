@@ -9,7 +9,7 @@ defineRouteMeta({
     tags: ["oidc"],
     summary: "Signing keys of product JWTs, product credentials and ID tokens",
     description:
-      "JSON Web Key Set (RFC 7517) of the tenant issuer. It verifies the\nproduct JWT the proxy mints (ADR G-0012 §4), product credentials and\nID tokens. Keys rotate on a schedule: a new key is published at least\ntwice `max-age` before it signs, and an old key stays published at\nleast twice `max-age` after it stopped signing. Verifiers cache the\nset and refetch it once for an unknown `kid`.\n",
+      "JSON Web Key Set (RFC 7517) of the tenant issuer. It verifies the\nproduct JWT the proxy mints, product credentials and\nID tokens. Keys rotate on a schedule: a new key is published at least\ntwice `max-age` before it signs, and an old key stays published at\nleast twice `max-age` after it stopped signing. Verifiers cache the\nset and refetch it once for an unknown `kid`.\n",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {

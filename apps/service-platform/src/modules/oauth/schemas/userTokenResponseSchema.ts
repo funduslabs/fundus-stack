@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export const userTokenResponseSchema = z.object({
   /**
-   * Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act` (ADR G-0012 §7.6). Without `resource`, valid only at `/auth/oauth/userinfo`.
+   * Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act`. Without `resource`, valid only at `/auth/oauth/userinfo`.
    */
   access_token: z.string(),
   token_type: z.literal("Bearer"),

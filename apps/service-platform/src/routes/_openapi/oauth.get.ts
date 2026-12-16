@@ -139,7 +139,7 @@ defineRouteMeta({
               access: {
                 type: "array",
                 description:
-                  "What the application may do: act as the user in these products. There are no scopes (ADR G-0012 §3.2); the user's own permissions apply.",
+                  "What the application may do: act as the user in these products. There are no scopes; the user's own permissions apply.",
                 items: { $ref: "#/components/schemas/AuthorizedApplicationAccess" },
                 readOnly: true,
               },
@@ -419,7 +419,7 @@ defineRouteMeta({
               access_token: {
                 type: "string",
                 description:
-                  "Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act` (ADR G-0012 §7.6). Without `resource`, valid only at `/auth/oauth/userinfo`.",
+                  "Opaque, stored hashed. With `resource`, bound to that product: the proxy exchanges it for the product JWT with the client in `act`. Without `resource`, valid only at `/auth/oauth/userinfo`.",
               },
               token_type: { const: "Bearer" },
               expires_in: { type: "integer", description: "Seconds; one hour.", examples: [3600] },

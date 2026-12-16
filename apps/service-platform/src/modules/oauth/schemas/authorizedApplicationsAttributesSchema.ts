@@ -43,7 +43,7 @@ export const authorizedApplicationsAttributesSchema = z.object({
     .nullable()
     .optional(),
   /**
-   * What the application may do: act as the user in these products. There are no scopes (ADR G-0012 §3.2); the user's own permissions apply.
+   * What the application may do: act as the user in these products. There are no scopes; the user's own permissions apply.
    *
    * Read-only: set by the server, ignored in requests.
    */
