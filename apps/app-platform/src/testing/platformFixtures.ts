@@ -584,7 +584,6 @@ export const products: Schema<"Products">[] = [
     attributes: {
       name: "Notes",
       description: "Notebooks for the whole organization.",
-      version: "1.0.0",
       status: "available",
       enabled: true,
       localizedName: { en: "Notes", de: "Notizen" },
@@ -596,7 +595,6 @@ export const products: Schema<"Products">[] = [
     attributes: {
       name: "Legacy",
       description: "A product whose version this platform does not support.",
-      version: "0.9.0",
       status: "incompatible",
       enabled: true,
       localizedName: { en: "Legacy", de: "Altsystem" },
@@ -608,7 +606,6 @@ export const products: Schema<"Products">[] = [
     attributes: {
       name: "MCP Gateway",
       description: "Governs the MCP tools of agents.",
-      version: "1.4.0",
       status: "available",
       enabled: true,
       localizedName: { en: "MCP Gateway", de: "MCP-Gateway" },
@@ -620,7 +617,6 @@ export const products: Schema<"Products">[] = [
     attributes: {
       name: "Connector",
       description: "Brings the organization's data to its agents.",
-      version: "0.3.0",
       status: "available",
       enabled: true,
       localizedName: { en: "Connector", de: "Connector" },
@@ -632,7 +628,6 @@ export const products: Schema<"Products">[] = [
     attributes: {
       name: "Reports",
       description: "Reports on how the organization's agents work.",
-      version: "0.2.0",
       status: "available",
       // The one product the organization has not enabled: only the overview of the products shows it.
       enabled: false,
