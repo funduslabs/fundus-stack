@@ -139,8 +139,8 @@ a `--replace` until Caddy requires the fixed version itself.
      copy of the secret.
    - Teams, roles and permissions: see below.
 
-   Permissions only hide controls; the platform decides (a denied resource
-   is a 404, shown as not found). Writes send the `ETag` of the answer shown
+   Permissions only hide controls; the platform decides (an unknown resource
+   is a 404 and a denied one a 403). Writes send the `ETag` of the answer shown
    in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate
    excepted).
    Application changes read the resource again with its `ETag`

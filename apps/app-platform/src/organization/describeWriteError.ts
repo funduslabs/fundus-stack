@@ -13,6 +13,7 @@ const KNOWN_CODES = [
   "last_owner",
   "not_found",
   "forbidden",
+  "permission_missing",
   "rate_limited",
   "unavailable",
 ] as const;

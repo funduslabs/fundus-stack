@@ -20,7 +20,7 @@ export function useCollection<TAttributes>(
     queryFn: ({ pageParam, signal }) => readCollection<TAttributes>(fetch, pageParam, signal),
     initialPageParam: path,
     getNextPageParam: (page) => page.next,
-    // A denied collection is a 404 (G-0012): asking again does not change that.
+    // A denied or unknown collection stays one: asking again does not change that.
     retry: (failures, error) => !isHidden(error) && failures < 2,
   });
 }

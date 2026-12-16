@@ -3,8 +3,7 @@ import type { HostI18n } from "../i18n/createHostI18n.ts";
 
 /**
  * What the screen says when a change failed: changed meanwhile (409, 412),
- * gone or not allowed (403, 404: the platform answers 404 without the
- * permission), too many requests (429), or that it did not work.
+ * gone or not allowed (403, 404), too many requests (429), or that it did not work.
  */
 export function errorTextOf(error: unknown, i18n: HostI18n): string {
   const status = error instanceof FundusError ? error.status : undefined;

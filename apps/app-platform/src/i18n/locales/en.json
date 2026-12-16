@@ -73,6 +73,7 @@
       "last_owner": "The organization needs at least one owner.",
       "not_found": "It no longer exists, or you may not change it.",
       "forbidden": "You may not do this.",
+      "permission_missing": "You may not do this.",
       "rate_limited": "Too many requests. Try again in a moment.",
       "unavailable": "The platform could not be reached. Try again in a moment.",
       "failed": "The change failed. Try again."
@@ -229,6 +230,7 @@
     "failed": "That did not work. Try again.",
     "not_found": "This no longer exists, or you may not see it.",
     "forbidden": "You may not do this.",
+    "permission_missing": "You may not do this.",
     "permission_not_held": "You may not do this.",
     "unauthenticated": "Your session has ended. Sign in again.",
     "conflict": "This conflicts with the current state. Reload and try again.",

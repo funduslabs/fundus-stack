@@ -240,7 +240,7 @@ export function UserPage() {
           ]}
         />
       </PageSection>
-      {/* `user#view_credentials` is the user and admins; for anyone else the API answers empty lists. */}
+      {/* `user#view_credentials` is the user and admins; for anyone else the API answers 403. */}
       {(canManage || self) && (
         <UserCredentials userId={userId} name={name} canManage={canManage} self={self} />
       )}

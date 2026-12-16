@@ -361,6 +361,24 @@ describe("a user", () => {
     });
   });
 
+  it("leaves out the authenticator apps the platform refuses on one's own page", async () => {
+    const self = "01900000-0000-7616-8461-000000000000";
+    await renderPage({
+      path: `/organization/users/${self}`,
+      permissions: ["platform.view_directory"],
+      answers: {
+        [`GET ${API}/users/${self}`]: { status: 200, body: { data: user(self) }, etag: '"1"' },
+        [`GET ${API}/users/${self}/mfa`]: {
+          status: 403,
+          body: { errors: [{ status: "403", code: "permission_missing" }] },
+        },
+        [`GET ${API}/users/${self}/sessions`]: sessions,
+      },
+    });
+    expect(await screen.findByText("Firefox")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText("Authenticator apps")).toBeNull());
+  });
+
   it("deletes a user and goes back to the list", async () => {
     const { received, router } = await renderPage({
       path: "/organization/users/01900000-0000-7626-8f62-000000000000",

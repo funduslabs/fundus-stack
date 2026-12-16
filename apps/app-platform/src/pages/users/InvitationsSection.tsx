@@ -34,7 +34,7 @@ const INVITATIONS = "/api/platform/v1/organization/invitations";
 /**
  * The pending invitations of the organisation (`platform.manage_users`):
  * when each expires, sending the mail again and revoking. Without the
- * permission the platform answers 404 and the section is not shown.
+ * permission the platform answers 403 and the section is not shown.
  */
 export function InvitationsSection() {
   const { i18n, fetch } = useHost();

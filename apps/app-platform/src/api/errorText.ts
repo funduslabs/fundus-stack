@@ -12,7 +12,10 @@ export function errorText(i18n: HostI18n, error: unknown): string {
   return i18n.t(`errors.${error.code}`, { defaultValue: fallback });
 }
 
-/** Whether the platform answered that the resource is not there for this principal (a denial is a 404, G-0012). */
+/** The codes of a resource that is not there for this principal: unknown, or one it may not see. */
+const HIDDEN_CODES: ReadonlySet<string> = new Set(["not_found", "forbidden", "permission_missing"]);
+
+/** Whether the platform answered that there is nothing to show this principal (`404`, or `403`). */
 export function isHidden(error: unknown): boolean {
-  return error instanceof FundusError && (error.code === "not_found" || error.code === "forbidden");
+  return error instanceof FundusError && HIDDEN_CODES.has(error.code);
 }

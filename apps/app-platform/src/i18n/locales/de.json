@@ -73,6 +73,7 @@
       "last_owner": "Die Organisation braucht mindestens einen Owner.",
       "not_found": "Das gibt es nicht mehr, oder du darfst es nicht ändern.",
       "forbidden": "Das darfst du nicht.",
+      "permission_missing": "Das darfst du nicht.",
       "rate_limited": "Zu viele Anfragen. Versuch es gleich noch einmal.",
       "unavailable": "Die Plattform ist nicht erreichbar. Versuch es gleich noch einmal.",
       "failed": "Die Änderung ist fehlgeschlagen. Versuch es noch einmal."
@@ -229,6 +230,7 @@
     "failed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
     "not_found": "Das gibt es nicht mehr, oder Sie dürfen es nicht sehen.",
     "forbidden": "Das dürfen Sie nicht.",
+    "permission_missing": "Das dürfen Sie nicht.",
     "permission_not_held": "Das dürfen Sie nicht.",
     "unauthenticated": "Ihre Sitzung ist beendet. Melden Sie sich erneut an.",
     "conflict": "Das passt nicht zum aktuellen Stand. Laden Sie neu und versuchen Sie es erneut.",
