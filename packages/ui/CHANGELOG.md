@@ -1,5 +1,12 @@
 # @fundusstack/ui
 
+## 2.0.2
+
+### Patch Changes
+
+- 3c7d1a8: A keyboard can reach and scroll a `CodeBlock` and a `ScrollArea` (WCAG 2.1.1), and the description of a disabled `RadioGroupItem` is no longer dimmed, so it meets the colour contrast.
+- 5ad80b7: The tests of the kit are module tests in Playwright against its Storybook and package tests in `test/`, no longer jsdom tests in `src/`. `Code`, `Label`, `Text`, `Textarea`, `DataTableFilter` and `UiTranslationProvider` have stories of their own. No change to the components.
+
 ## 2.0.1
 
 ### Patch Changes
