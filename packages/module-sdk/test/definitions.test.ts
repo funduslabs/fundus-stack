@@ -4,7 +4,6 @@ import {
   definePlugin,
   isLanguage,
   localizedText,
-  PLATFORM_SLOTS,
   platformCommands,
   SUPPORTED_LANGUAGES,
   type,
@@ -60,10 +59,6 @@ describe("the definitions of a module", () => {
   it("speaks English and German", () => {
     expect(SUPPORTED_LANGUAGES).toEqual(["en", "de"]);
     expect([isLanguage("de"), isLanguage("fr")]).toEqual([true, false]);
-  });
-
-  it("keeps the deprecated slots until FUN-210", () => {
-    expect(PLATFORM_SLOTS.homeWidgets).toBe("platform.home.widgets");
   });
 
   it("isOwnOriginPath accepts only paths on the page's own origin", () => {

@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AnyRoute, createRootRouteWithContext } from "@tanstack/react-router";
+import type { createRootRouteWithContext } from "@tanstack/react-router";
 import type { Platform } from "./Platform.ts";
 
 /**
@@ -19,17 +19,3 @@ export interface ModuleRouterContext {
 export type ModuleParentRoute = ReturnType<
   ReturnType<typeof createRootRouteWithContext<ModuleRouterContext>>
 >;
-
-/**
- * Creates the module's routes as children of the host's `/<slug>` route.
- * @deprecated Removed with FUN-210: use `ICreateModuleRoutes`, the value of `platformRoutes`.
- */
-export type CreateModuleRoutes = (parentRoute: ModuleParentRoute) => readonly AnyRoute[];
-
-/**
- * What `./routes` default-exports: the result of `defineRoutes`.
- * @deprecated Removed with FUN-210, together with `defineRoutes`.
- */
-export interface ModuleRoutes {
-  readonly createRoutes: CreateModuleRoutes;
-}

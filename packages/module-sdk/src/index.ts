@@ -58,8 +58,3 @@ export type { ModuleParentRoute, ModuleRouterContext } from "./interfaces/Module
 export { isLanguage, type Language, SUPPORTED_LANGUAGES } from "./languages.ts";
 export { usePlatform } from "./PlatformContext.tsx";
 export { useRequestedAction } from "./useRequestedAction.ts";
-
-// Deprecated: removed with FUN-210, when the host loads modules by their module configuration.
-export { defineRoutes } from "./defineRoutes.ts";
-export type { CreateModuleRoutes, ModuleRoutes } from "./interfaces/ModuleRoutes.ts";
-export { PLATFORM_SLOTS, type PlatformSlot } from "./platformSlots.ts";

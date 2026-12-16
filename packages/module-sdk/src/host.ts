@@ -41,7 +41,3 @@ export { type CreatePlatformInput, createPlatform } from "./host/createPlatform.
 export { type CreatePlatformFetchOptions, createPlatformFetch } from "./host/createPlatformFetch.ts";
 export { isOwnOriginPath } from "./isOwnOriginPath.ts";
 export { PlatformProvider, type PlatformProviderProps } from "./PlatformContext.tsx";
-
-// Deprecated: removed with FUN-210, when the host loads modules by their module configuration.
-export { type CreateModuleRouteInput, createModuleRoute } from "./host/createModuleRoute.tsx";
-export { isModuleRoutes } from "./defineRoutes.ts";
