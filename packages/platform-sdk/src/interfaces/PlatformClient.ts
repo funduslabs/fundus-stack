@@ -4,6 +4,7 @@ import type { CustomerModulesResource } from "./CustomerModulesResource.ts";
 import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
 import type { LocalModulesResource } from "./LocalModulesResource.ts";
 import type { ModulesResource } from "./ModulesResource.ts";
+import type { NotificationsResource } from "./NotificationsResource.ts";
 import type { EventsResource } from "./EventsResource.ts";
 import type { PermissionsResource } from "./PermissionsResource.ts";
 import type { RolesResource } from "./RolesResource.ts";
@@ -37,6 +38,8 @@ export interface PlatformClient {
   readonly customerModules: CustomerModulesResource;
   /** The local modules of the signed-in user, `/auth/local-modules`. */
   readonly localModules: LocalModulesResource;
+  /** The in-app notifications of the signed-in user, `/auth/notifications`; `moduleFetch` only. */
+  readonly notifications: NotificationsResource;
   /** The modules of the user interface in their fixed order, `/organization/modules`. */
   readonly modules: ModulesResource;
   /** Webhook subscriptions of the organisation, `/webhook/subscriptions`. */

@@ -173,6 +173,24 @@ A customer module's slug starts with `x-`, never changes and is unique in the or
 A local module's `url` must be `http` or `https` on `localhost` or `127.0.0.1` with a port. The module list gives no
 address: the browser loads a module only through the module proxy.
 
+### In-app notifications
+
+The signed-in user's own notifications, which the platform derives from the events of products
+(`Webhooks and realtime` in the vault). No operation creates one.
+
+| Call                                       | Operation                                                                    |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| `notifications.list`, `.page`              | `GET /auth/notifications`, newest first (`sort: "createdAt"`: oldest first)  |
+| `notifications.get(id)`                    | `GET /auth/notifications/{id}`, with its `etag`                              |
+| `notifications.update(id, { etag, read })` | `PATCH /auth/notifications/{id}` with `If-Match`; marks it as read or unread |
+
+`title` and `body` are in the user's language. `filter: { read: false }` lists the unread ones. Another user's
+notification is `404`; a change in between is `412`.
+
+The operations accept a session only, so only a client with the `moduleFetch` transport can call them; with
+`forwardedJwt` or product credentials the platform answers `401` (`unauthenticated`). There are no React hooks
+for them yet.
+
 ### Webhooks
 
 The organisation's webhook subscriptions and their delivery log. Every call needs `platform.manage_webhooks`;

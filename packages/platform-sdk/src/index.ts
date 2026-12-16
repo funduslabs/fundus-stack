@@ -5,7 +5,8 @@
  * JWT, product credential) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their credentials, its customer services and its webhooks. React hooks:
+ * service accounts and their credentials, its customer services and its webhooks, and the in-app
+ * notifications of the signed-in user. React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -101,9 +102,14 @@ export type { LocalModule } from "./interfaces/LocalModule.ts";
 export type { LocalModulesResource } from "./interfaces/LocalModulesResource.ts";
 export type { Module } from "./interfaces/Module.ts";
 export type { ModulesResource } from "./interfaces/ModulesResource.ts";
+export type { Notification } from "./interfaces/Notification.ts";
+export type { NotificationFilter } from "./interfaces/NotificationFilter.ts";
+export type { NotificationsResource } from "./interfaces/NotificationsResource.ts";
 export type { UpdateCustomerModuleInput } from "./interfaces/UpdateCustomerModuleInput.ts";
 export type { UpdateLocalModuleInput } from "./interfaces/UpdateLocalModuleInput.ts";
+export type { UpdateNotificationInput } from "./interfaces/UpdateNotificationInput.ts";
 export type { VersionedCustomerModule } from "./interfaces/VersionedCustomerModule.ts";
 export type { VersionedLocalModule } from "./interfaces/VersionedLocalModule.ts";
+export type { VersionedNotification } from "./interfaces/VersionedNotification.ts";
 export { createProductCredentials } from "./transports/createProductCredentials.ts";
 export { forwardedJwt } from "./transports/forwardedJwt.ts";

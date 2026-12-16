@@ -1813,6 +1813,112 @@ describe("webhooks", () => {
   });
 });
 
+const NOTIFICATIONS = "/api/platform/v1/auth/notifications";
+
+/** A `notifications` resource of the stub. */
+function notification(id: string, attributes: Record<string, unknown>) {
+  return { type: "notifications", id, attributes, links: { self: `${NOTIFICATIONS}/${id}` } };
+}
+
+describe("notifications", () => {
+  const first = "01900000-0011-7310-8000-000000000000";
+  const second = "01900000-0011-7320-8000-000000000000";
+
+  it("lists the unread notifications over every page, sorted by createdAt, with the session", async () => {
+    platform.answer(NOTIFICATIONS, (request) =>
+      request.url.searchParams.get("page[after]") === "c2"
+        ? {
+            status: 200,
+            body: { data: [notification(second, { title: "Second", read: false })], links: { next: null } },
+          }
+        : {
+            status: 200,
+            body: {
+              data: [notification(first, { title: "First", read: false })],
+              links: { next: `${NOTIFICATIONS}?page%5Bafter%5D=c2` },
+            },
+          },
+    );
+    const { client } = moduleClient();
+
+    const unread = await collect(
+      client.notifications.list({ filter: { read: false }, sort: "createdAt", pageSize: 1 }),
+    );
+
+    expect(unread).toEqual([
+      { id: first, title: "First", read: false },
+      { id: second, title: "Second", read: false },
+    ]);
+    const [page, next] = requestsTo(NOTIFICATIONS);
+    expect(Object.fromEntries(page?.url.searchParams ?? [])).toEqual({
+      "filter[read]": "false",
+      sort: "createdAt",
+      "page[size]": "1",
+    });
+    expect(next?.url.searchParams.get("filter[read]")).toBe("false");
+    expect(next?.url.searchParams.get("page[after]")).toBe("c2");
+    expect([page?.headers.cookie, page?.headers.authorization]).toEqual(["session=s", undefined]);
+  });
+
+  it("filters the read notifications, or none without a filter", async () => {
+    platform.answer(NOTIFICATIONS, () => ({ status: 200, body: { data: [], links: { next: null } } }));
+    const { client } = moduleClient();
+
+    await client.notifications.page({ filter: { read: true } });
+    await client.notifications.page({ filter: {} });
+    await client.notifications.page();
+
+    expect(requestsTo(NOTIFICATIONS).map((request) => Object.fromEntries(request.url.searchParams))).toEqual([
+      { "filter[read]": "true" },
+      {},
+      {},
+    ]);
+  });
+
+  it("reads a notification with its etag and marks it as read with If-Match", async () => {
+    platform.answer(`${NOTIFICATIONS}/${first}`, (request) => ({
+      status: 200,
+      headers: { etag: request.method === "PATCH" ? '"v2"' : '"v1"' },
+      body: { data: notification(first, { title: "First", read: request.method === "PATCH" }) },
+    }));
+    const { client } = moduleClient();
+
+    const found = await client.notifications.get(first);
+    const updated = await client.notifications.update(found.id, { etag: found.etag, read: true });
+
+    expect(found).toEqual({ id: first, title: "First", read: false, etag: '"v1"' });
+    expect(updated).toEqual({ id: first, title: "First", read: true, etag: '"v2"' });
+    const [, patch] = requestsTo(`${NOTIFICATIONS}/${first}`);
+    expect([patch?.method, patch?.headers["if-match"], patch?.headers["content-type"]]).toEqual([
+      "PATCH",
+      '"v1"',
+      "application/vnd.api+json",
+    ]);
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: { type: "notifications", id: first, attributes: { read: true } },
+    });
+  });
+
+  it("maps errors and refuses an answer without the etag and an id that is no id", async () => {
+    platform.answer(`${NOTIFICATIONS}/${first}`, () => ({
+      status: 200,
+      body: { data: notification(first, { read: false }) },
+    }));
+    platform.answer(`${NOTIFICATIONS}/${second}`, () => ({
+      status: 412,
+      body: { errors: [{ code: "precondition_failed", detail: "It changed." }] },
+    }));
+    const { client } = moduleClient();
+
+    expect(await rejectionOf(client.notifications.get(first))).toMatchObject({ status: 502 });
+    expect(
+      await rejectionOf(client.notifications.update(second, { etag: '"v1"', read: true })),
+    ).toMatchObject({ code: "precondition_failed", status: 412 });
+    expect((await rejectionOf(client.notifications.get("../users"))).code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(2);
+  });
+});
+
 describe("module fetch", () => {
   it("sends requests through the module's fetch without a bearer token", async () => {
     platform.answer(`${ORGANIZATION}/users/01900000-0000-7310-8000-000000000000`, () => ({

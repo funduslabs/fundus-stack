@@ -10,6 +10,7 @@ import { createCustomerModulesResource } from "./registry/createCustomerModulesR
 import { createCustomerServicesResource } from "./registry/createCustomerServicesResource.ts";
 import { createLocalModulesResource } from "./registry/createLocalModulesResource.ts";
 import { createModulesResource } from "./registry/createModulesResource.ts";
+import { createNotificationsResource } from "./notifications/createNotificationsResource.ts";
 import { createPermissionsResource } from "./organization/createPermissionsResource.ts";
 import { createRolesResource } from "./organization/createRolesResource.ts";
 import { createServiceAccountsResource } from "./organization/createServiceAccountsResource.ts";
@@ -44,6 +45,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
     customerServices: createCustomerServicesResource(api),
     customerModules: createCustomerModulesResource(api),
     localModules: createLocalModulesResource(api),
+    notifications: createNotificationsResource(api),
     modules: createModulesResource(api),
     webhookSubscriptions: createWebhookSubscriptionsResource(api),
     webhookDeliveries: createWebhookDeliveriesResource(api),
