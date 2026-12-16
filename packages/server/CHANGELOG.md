@@ -1,5 +1,13 @@
 # @fundusstack/server
 
+## 0.13.0
+
+### Minor Changes
+
+- d932dd4: `AddressGuard.guardAgent(agent)` checks every connection of an agent made elsewhere, such as one that presents a client
+  certificate, as `createAgent` does: IP literals before connecting, host names on the address dialled with the guard's
+  lookup, which replaces one of the agent or the request (FUN-293).
+
 ## 0.12.0
 
 ### Minor Changes

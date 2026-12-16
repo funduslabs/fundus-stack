@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/module-sdk",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, and a fake platform with story helpers in /testing.",
   "license": "Apache-2.0",
   "repository": {

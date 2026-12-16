@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.15.0
+
+### Patch Changes
+
+- Updated dependencies [d932dd4]
+  - @fundusstack/server@0.13.0
+
 ## 0.14.0
 
 ### Minor Changes
