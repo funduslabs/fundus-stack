@@ -20,6 +20,7 @@ export { resendInvitationHandler } from "./handlers/resendInvitationHandler.ts";
 export { updateInvitationHandler } from "./handlers/updateInvitationHandler.ts";
 export { updateTeamHandler } from "./handlers/updateTeamHandler.ts";
 export { updateUserHandler } from "./handlers/updateUserHandler.ts";
+export type { InvitedUser } from "./interfaces/InvitedUser.ts";
 export type { User } from "./interfaces/User.ts";
 export { toUserResource } from "./mappers/toUserResource.ts";
 export { findUserByEmail } from "./repositories/findUserByEmail.ts";

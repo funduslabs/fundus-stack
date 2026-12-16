@@ -2,7 +2,7 @@ import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
 import { ownerRoleIdOf } from "../../access/index.ts";
-import { reissueOwnerInvitation } from "../../directory/index.ts";
+import { type InvitedUser, reissueOwnerInvitation } from "../../directory/index.ts";
 import { assertTenantChangeable } from "../../tenancy/index.ts";
 import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
 
@@ -16,7 +16,7 @@ import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvi
 export function reissueOwnerInvitationOfTenant(
   context: ApplicationContext,
   input: ReissueOwnerInvitationInput,
-) {
+): Promise<InvitedUser | undefined> {
   const { tenantId, actor } = input;
   return withTenantTransaction(context, {
     tenantId,
