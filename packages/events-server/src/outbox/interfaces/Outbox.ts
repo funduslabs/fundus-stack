@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@fundusstack/core";
+import type { EventEnvelope, IError, IResult } from "@fundusstack/core";
 import type { EmitEventInput } from "./EmitEventInput.ts";
 import type { OutboxTransaction } from "./OutboxTransaction.ts";
 import type { RelationshipDeleteInput } from "./RelationshipDeleteInput.ts";
@@ -18,8 +18,11 @@ export interface Outbox<TUpdate, TFilter> {
     transaction: OutboxTransaction,
     input: EmitEventInput<TType, TData>,
   ) => Promise<EventEnvelope<TType, TData>>;
-  /** Queues an existing event of the transaction's tenant, as it is, for every event target. */
-  readonly enqueueEvent: (transaction: OutboxTransaction, event: EventEnvelope) => Promise<void>;
+  /** Queues an existing event of the transaction's tenant, as it is, for every event target; `invalid_request` for an event of another tenant. */
+  readonly enqueueEvent: (
+    transaction: OutboxTransaction,
+    event: EventEnvelope,
+  ) => Promise<IResult<void, IError<"invalid_request">>>;
   /**
    * Queues relationship updates and returns the message id (for
    * `applyQueuedRelationships`); an empty list queues nothing. Holds the

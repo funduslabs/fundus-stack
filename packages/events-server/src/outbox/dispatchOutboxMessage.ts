@@ -1,3 +1,4 @@
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import type { ClaimedMessage } from "./interfaces/ClaimedMessage.ts";
 import type { OutboxHandling } from "./interfaces/OutboxHandling.ts";
 
@@ -10,20 +11,31 @@ export async function dispatchOutboxMessage<TMessage extends ClaimedMessage>(
   handling: OutboxHandling<TMessage>,
   message: TMessage,
 ): Promise<void> {
-  try {
-    await handling.process(message);
-    await handling.markProcessed(message);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    // The last attempt failed for good; before it, the backoff recovers.
-    const isLast = handling.maxAttempts !== undefined && message.attempts >= handling.maxAttempts;
-    handling.logger[isLast ? "error" : "warn"]("outbox message failed", {
-      messageId: message.id,
-      attempts: message.attempts,
-      error,
-    });
-    await handling.markFailed({ message, error: reason }).catch((failure: unknown) => {
-      handling.logger.warn("outbox failure not recorded", { messageId: message.id, error: failure });
-    });
+  const processed = await processAndMark(handling, message);
+  if (processed.isOk) return;
+  const { error } = processed;
+  const reason = error instanceof Error ? error.message : String(error);
+  // The last attempt failed for good; before it, the backoff recovers.
+  const isLast = handling.maxAttempts !== undefined && message.attempts >= handling.maxAttempts;
+  handling.logger[isLast ? "error" : "warn"]("outbox message failed", {
+    messageId: message.id,
+    attempts: message.attempts,
+    error,
+  });
+  const recorded = await attempt(() => handling.markFailed({ message, error: reason }));
+  if (!recorded.isOk) {
+    handling.logger.warn("outbox failure not recorded", { messageId: message.id, error: recorded.error });
   }
+}
+
+/** Processes a message and marks it processed; a failed result or a rejection of either is the failure. */
+async function processAndMark<TMessage extends ClaimedMessage>(
+  handling: OutboxHandling<TMessage>,
+  message: TMessage,
+): Promise<IResult<void, unknown>> {
+  const processed = await attempt(() => handling.process(message));
+  if (!processed.isOk) return processed;
+  if (!processed.value.isOk) return err(processed.value.error);
+  const marked = await attempt(() => handling.markProcessed(message));
+  return marked.isOk ? ok(undefined) : marked;
 }

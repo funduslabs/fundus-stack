@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { RelationshipTarget } from "../outbox/interfaces/RelationshipTarget.ts";
 import type { PlatformRelationshipTargetInput } from "./interfaces/PlatformRelationshipTargetInput.ts";
@@ -16,17 +17,21 @@ export function platformRelationshipTarget(
 ): RelationshipTarget<RelationshipUpdate, DeleteRelationshipsInput> {
   return {
     write: async (delivery) => {
-      const { zedToken } = await platformClientOf(input, delivery.tenantId).authz.updateRelationships({
+      const written = await platformClientOf(input, delivery.tenantId).authz.updateRelationships({
         updates: delivery.updates,
         idempotencyKey: delivery.messageId,
       });
-      await input.onZedToken?.({ ...zedTokenContextOf(delivery), zedToken });
+      if (!written.isOk) return written;
+      await input.onZedToken?.({ ...zedTokenContextOf(delivery), zedToken: written.value.zedToken });
+      return ok(undefined);
     },
     delete: async (delivery) => {
-      const { zedToken } = await platformClientOf(input, delivery.tenantId).authz.deleteRelationships(
+      const deleted = await platformClientOf(input, delivery.tenantId).authz.deleteRelationships(
         delivery.filter,
       );
-      await input.onZedToken?.({ ...zedTokenContextOf(delivery), zedToken });
+      if (!deleted.isOk) return deleted;
+      await input.onZedToken?.({ ...zedTokenContextOf(delivery), zedToken: deleted.value.zedToken });
+      return ok(undefined);
     },
   };
 }

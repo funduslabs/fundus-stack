@@ -9,6 +9,8 @@ import { platformOutbox } from "./platformOutbox.ts";
  * like the platform's own events. The message gets its own id; the
  * event keeps the product's.
  */
-export function enqueueEvent(transaction: TenantTransaction, event: EventEnvelope): Promise<void> {
-  return platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
+export async function enqueueEvent(transaction: TenantTransaction, event: EventEnvelope): Promise<void> {
+  const queued = await platformOutbox.enqueueEvent(outboxTransactionOf(transaction), event);
+  // A bridge until service-platform handles results (FUN-268): the event of another tenant throws, as before.
+  if (!queued.isOk) throw new Error(queued.error.detail);
 }

@@ -1,4 +1,4 @@
-import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
+import { createUuidV7, err, type EventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
 import type { DeleteRelationshipsInput, RelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { Outbox } from "./interfaces/Outbox.ts";
 import type { OutboxInput } from "./interfaces/OutboxInput.ts";
@@ -17,14 +17,26 @@ import { lockTenantRelationshipsStatement } from "./statements/lockTenantRelatio
  * relationship changes of one tenant are serialised from that point on, so
  * the changes are applied in commit order. The relationship types
  * default to those of `@fundusstack/platform-sdk`.
+ *
+ * @param input - The table, the event targets and the audience of events.
+ * @returns The outbox, or `invalid_config` for a table name that is no plain
+ *   `<schema>.<table>`, no event target or two targets with the same name.
  */
 export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
   input: OutboxInput,
-): Outbox<TUpdate, TFilter> {
-  const table = checkedTableName(input.table);
-  if (input.eventTargets.length === 0) throw new Error("An outbox needs at least one event target.");
-  if (new Set(input.eventTargets).size !== input.eventTargets.length)
-    throw new Error("The event targets of an outbox must have distinct names.");
+): IResult<Outbox<TUpdate, TFilter>, IError<"invalid_config">> {
+  const checked = checkedTableName(input.table);
+  if (!checked.isOk) return checked;
+  const table = checked.value;
+  if (input.eventTargets.length === 0) {
+    return err({ code: "invalid_config", detail: "An outbox needs at least one event target." });
+  }
+  if (new Set(input.eventTargets).size !== input.eventTargets.length) {
+    return err({
+      code: "invalid_config",
+      detail: "The event targets of an outbox must have distinct names.",
+    });
+  }
 
   /** Writes one message in the caller's transaction; returns its id. */
   const insert = async (
@@ -46,15 +58,23 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
   };
 
   /** Queues an event once per event target. */
-  const queueEvent = async (transaction: OutboxTransaction, event: EventEnvelope): Promise<void> => {
-    if (event.tenantId !== transaction.tenantId)
-      throw new Error(`The event ${event.id} belongs to another tenant than the transaction.`);
+  const queueEvent = async (
+    transaction: OutboxTransaction,
+    event: EventEnvelope,
+  ): Promise<IResult<void, IError<"invalid_request">>> => {
+    if (event.tenantId !== transaction.tenantId) {
+      return err({
+        code: "invalid_request",
+        detail: `The event ${event.id} belongs to another tenant than the transaction.`,
+      });
+    }
     for (const target of input.eventTargets) {
       await insert(transaction, { kind: "event", target, event });
     }
+    return ok(undefined);
   };
 
-  return {
+  return ok({
     table,
     eventTargets: [...input.eventTargets],
     emitEvent: async (transaction, event) => {
@@ -68,6 +88,7 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
       };
       const audience = input.audienceOf?.(created);
       const emitted = audience === undefined ? created : { ...created, audience };
+      // The event takes the tenant of the transaction, so queueing it cannot fail.
       await queueEvent(transaction, emitted);
       return emitted;
     },
@@ -86,5 +107,5 @@ export function defineOutbox<TUpdate = RelationshipUpdate, TFilter = DeleteRelat
         filter: deletion.filter,
         ...(deletion.resource === undefined ? {} : { resource: deletion.resource }),
       }),
-  };
+  });
 }

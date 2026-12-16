@@ -18,7 +18,7 @@ export async function postSignedDelivery(
   const id = input.event.id;
   const signatures = input.secrets.map((secret) => signWebhook({ secret, id, timestamp, body }));
   try {
-    const responseStatus = await postWebhook({
+    const posted = await postWebhook({
       url: input.url,
       headers: {
         "content-type": "application/json",
@@ -31,6 +31,9 @@ export async function postSignedDelivery(
       configuredByOperator: input.chosenBy === "operator",
       timeoutMs: context.config.durations.webhookTimeout,
     });
+    // A bridge until service-platform handles results (FUN-268): the catch below records the failure.
+    if (!posted.isOk) throw posted.error;
+    const responseStatus = posted.value;
     const delivered = responseStatus >= 200 && responseStatus < 300;
     return { responseStatus, error: delivered ? null : `The endpoint answered ${responseStatus}.` };
   } catch (error) {

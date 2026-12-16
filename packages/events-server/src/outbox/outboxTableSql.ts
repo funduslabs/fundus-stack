@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { OutboxTableInput } from "./interfaces/OutboxTableInput.ts";
 import { checkedTableName } from "./statements/checkedTableName.ts";
 
@@ -6,11 +7,16 @@ import { checkedTableName } from "./statements/checkedTableName.ts";
  * product to copy into its own migrations (it owns the table, its
  * row-level security and its grants; ADR G-0011 §7.4). The columns are
  * what `defineOutbox` and `createOutboxDispatcher` read and write.
+ *
+ * @param input - The table name.
+ * @returns The SQL, or `invalid_config` for a table name that is no plain `<schema>.<table>`.
  */
-export function outboxTableSql(input: OutboxTableInput): string {
-  const table = checkedTableName(input.table);
+export function outboxTableSql(input: OutboxTableInput): IResult<string, IError<"invalid_config">> {
+  const checked = checkedTableName(input.table);
+  if (!checked.isOk) return checked;
+  const table = checked.value;
   const name = table.slice(table.lastIndexOf(".") + 1);
-  return `create table ${table} (
+  return ok(`create table ${table} (
   tenant_id uuid not null,
   id uuid not null,
   payload jsonb not null,
@@ -27,5 +33,5 @@ export function outboxTableSql(input: OutboxTableInput): string {
 create index ${name}_pending on ${table} (available_at) where status = 'pending';
 create index ${name}_pending_position on ${table} (tenant_id, position) where status = 'pending';
 create index ${name}_processed on ${table} (processed_at) where status = 'processed';
-`;
+`);
 }

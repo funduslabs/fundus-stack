@@ -1,4 +1,5 @@
 import { deleteRelationships, writeRelationships } from "@fundusstack/authz";
+import { ok } from "@fundusstack/core";
 import { createOutboxDispatcher, type OutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../database/withOutboxDispatcherTransaction.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
@@ -14,7 +15,7 @@ import { unwrapSpiceDb } from "../authorization/unwrapSpiceDb.ts";
  */
 export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatcher {
   const { config } = context;
-  return createOutboxDispatcher({
+  const dispatcher = createOutboxDispatcher({
     outbox: platformOutbox,
     execute: (statement) =>
       withOutboxDispatcherTransaction(context, (database) => executeStatement(database, statement)),
@@ -22,14 +23,17 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
       events: {
         [CONSUMERS_TARGET]: async ({ event }) => {
           for (const consume of context.outboxConsumers.events) await consume(context, event);
+          return ok(undefined);
         },
       },
       relationships: {
         write: async ({ updates }) => {
           unwrapSpiceDb(await writeRelationships(context, { updates }));
+          return ok(undefined);
         },
         delete: async ({ filter }) => {
           unwrapSpiceDb(await deleteRelationships(context, { filter }));
+          return ok(undefined);
         },
       },
     },
@@ -41,4 +45,7 @@ export function outboxDispatcherOf(context: ApplicationContext): OutboxDispatche
     pollMs: config.durations.outboxPoll,
     retentionMs: config.durations.outboxRetention,
   });
+  // A bridge until service-platform handles results (FUN-268): every target is given, so this does not fail.
+  if (!dispatcher.isOk) throw new Error(dispatcher.error.detail);
+  return dispatcher.value;
 }

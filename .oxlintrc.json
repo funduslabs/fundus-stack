@@ -61,9 +61,21 @@
     {
       "files": [
         "packages/approvals/src/**/*.ts",
+        "packages/api-client/src/**/*.ts",
         "packages/authz/src/**/*.ts",
         "packages/config/src/**/*.ts",
         "packages/core/src/**/*.ts",
+        "packages/events-server/src/**/*.ts",
+        "packages/platform-sdk/src/authz/**/*.ts",
+        "packages/platform-sdk/src/events/**/*.ts",
+        "packages/platform-sdk/src/http/**/*.ts",
+        "packages/platform-sdk/src/interfaces/**/*.ts",
+        "packages/platform-sdk/src/notifications/**/*.ts",
+        "packages/platform-sdk/src/organization/**/*.ts",
+        "packages/platform-sdk/src/registry/**/*.ts",
+        "packages/platform-sdk/src/transports/**/*.ts",
+        "packages/platform-sdk/src/webhooks/**/*.ts",
+        "packages/platform-sdk/src/*.ts",
         "packages/server/src/**/*.ts"
       ],
       "rules": {

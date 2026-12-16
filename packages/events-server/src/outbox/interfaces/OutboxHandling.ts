@@ -1,4 +1,4 @@
-import type { Logger } from "@fundusstack/core";
+import type { IResult, Logger } from "@fundusstack/core";
 import type { ClaimedMessage } from "./ClaimedMessage.ts";
 import type { MessageFailure } from "./MessageFailure.ts";
 
@@ -8,7 +8,7 @@ import type { MessageFailure } from "./MessageFailure.ts";
  */
 export interface OutboxHandling<TMessage extends ClaimedMessage> {
   /** Works off one message (delivers its event, applies its changes). */
-  readonly process: (message: TMessage) => Promise<void>;
+  readonly process: (message: TMessage) => Promise<IResult<void, unknown>>;
   /** Records that a message was worked off. */
   readonly markProcessed: (message: TMessage) => Promise<void>;
   /** Records a failed attempt, e.g. due again after a backoff or dead. */
