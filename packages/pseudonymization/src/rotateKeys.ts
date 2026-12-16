@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions, keyVersionsOf } from "./activeKeyVersions.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { KeyRotationProgress } from "./interfaces/KeyRotationProgress.ts";
@@ -22,12 +22,13 @@ const DEFAULT_BATCH_SIZE = 100;
 export async function rotateKeys(
   context: PseudonymizerContext,
   input: RotateKeysInput,
-): Promise<KeyRotationProgress> {
+): Promise<IResult<KeyRotationProgress, IError>> {
   const { sql, tenantId } = input;
-  await checkTenantTransaction(sql, tenantId);
+  const transaction = await checkTenantTransaction(sql, tenantId);
+  if (!transaction.isOk) return transaction;
   const batchSize = input.batchSize ?? DEFAULT_BATCH_SIZE;
   if (!Number.isSafeInteger(batchSize) || batchSize < 1) {
-    throw new FundusError("bad_request", "batchSize is an integer of at least 1.");
+    return err({ code: "bad_request", detail: "batchSize is an integer of at least 1." });
   }
   const { names } = context;
   const [row] = await sql.query(
@@ -35,7 +36,7 @@ export async function rotateKeys(
     [tenantId],
   );
   const seen = keyVersionsOf(row);
-  if (row === undefined || seen.previous === undefined) return { rotated: 0, done: true };
+  if (row === undefined || seen.previous === undefined) return ok({ rotated: 0, done: true });
   const [left] = await sql.query(
     `select 1 from ${names.mapping} where tenant_id = $1 and key_version = $2 limit 1`,
     [tenantId, seen.previous],
@@ -47,36 +48,58 @@ export async function rotateKeys(
        and not exists (select 1 from ${names.mapping} where tenant_id = $1 and key_version = $2)`,
       [tenantId, seen.previous],
     );
-    return { rotated: 0, done: true };
+    return ok({ rotated: 0, done: true });
   }
   const versions = await activeKeyVersions(context, sql, tenantId);
-  if (versions.previous === undefined) return { rotated: 0, done: true };
-  const previous = versions.previous;
+  if (!versions.isOk) return versions;
+  if (versions.value.previous === undefined) return ok({ rotated: 0, done: true });
+  return rotateBatch(context, input, {
+    previous: versions.value.previous,
+    current: versions.value.current,
+    batchSize,
+  });
+}
+
+/** Moves one batch of mapping rows from the previous key version to the current one. */
+async function rotateBatch(
+  context: PseudonymizerContext,
+  { sql, tenantId }: RotateKeysInput,
+  versions: { readonly previous: number; readonly current: number; readonly batchSize: number },
+): Promise<IResult<KeyRotationProgress, IError>> {
+  const { names } = context;
+  const { previous, current } = versions;
   const previousKey = await storedKeyOf(context, { sql, tenantId, version: previous });
-  const currentKey = await storedKeyOf(context, { sql, tenantId, version: versions.current });
+  if (!previousKey.isOk) return previousKey;
+  const currentKey = await storedKeyOf(context, { sql, tenantId, version: current });
+  if (!currentKey.isOk) return currentKey;
   const rows = await sql.query(
     `select pseudonym, subject from ${names.mapping} where tenant_id = $1 and key_version = $2
      order by pseudonym limit $3`,
-    [tenantId, previous, batchSize],
+    [tenantId, previous, versions.batchSize],
   );
   let rotated = 0;
   for (const candidate of rows) {
     const pseudonym = String(candidate["pseudonym"]);
     const userId = decryptSubject(
-      previousKey,
+      previousKey.value,
       { tenantId, pseudonym, keyVersion: previous },
       String(candidate["subject"]),
     );
-    const lookup = lookupOf(currentKey, tenantId, userId);
+    if (!userId.isOk) return userId;
+    const lookup = lookupOf(currentKey.value, tenantId, userId.value);
     await lockSubject(sql, names.lockScope, tenantId, lookup);
-    const subject = encryptSubject(currentKey, { tenantId, pseudonym, keyVersion: versions.current }, userId);
+    const subject = encryptSubject(
+      currentKey.value,
+      { tenantId, pseudonym, keyVersion: current },
+      userId.value,
+    );
     // A row erased meanwhile is gone; one rotated meanwhile no longer has the previous version.
     const updated = await sql.query(
       `update ${names.mapping} set subject = $3, lookup = $4, key_version = $5
        where tenant_id = $1 and pseudonym = $2 and key_version = $6 returning pseudonym`,
-      [tenantId, pseudonym, subject, lookup, versions.current, previous],
+      [tenantId, pseudonym, subject, lookup, current, previous],
     );
     rotated += updated.length;
   }
-  return { rotated, done: false };
+  return ok({ rotated, done: false });
 }

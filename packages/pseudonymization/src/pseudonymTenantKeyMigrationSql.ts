@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import type { PseudonymMigrationInput } from "./interfaces/PseudonymMigrationInput.ts";
 import { checkName, tableNamesOf } from "./tableNamesOf.ts";
 import { tenantIsolationSql } from "./tenantIsolationSql.ts";
@@ -8,11 +9,16 @@ import { tenantIsolationSql } from "./tenantIsolationSql.ts";
  * one row per tenant and key version, with forced row-level security on
  * `app.tenant_id`.
  */
-export function pseudonymTenantKeyMigrationSql(input: PseudonymMigrationInput): string {
-  const names = tableNamesOf(input);
-  checkName("applicationRole", input.applicationRole);
-  const role = `"${input.applicationRole}"`;
-  return `create table ${names.tenantKey} (
+export function pseudonymTenantKeyMigrationSql(
+  input: PseudonymMigrationInput,
+): IResult<string, IError<"invalid_config">> {
+  const checked = tableNamesOf(input);
+  if (!checked.isOk) return checked;
+  const role = checkName("applicationRole", input.applicationRole);
+  if (!role.isOk) return role;
+  const names = checked.value;
+  const roleName = `"${input.applicationRole}"`;
+  return ok(`create table ${names.tenantKey} (
   tenant_id text not null,
   version integer not null check (version > 0),
   ciphertext text not null,
@@ -20,7 +26,7 @@ export function pseudonymTenantKeyMigrationSql(input: PseudonymMigrationInput): 
   primary key (tenant_id, version)
 );
 ${tenantIsolationSql(names.tenantKey)}
-grant usage on schema "${input.schema}" to ${role};
-grant select, insert, update, delete on ${names.tenantKey} to ${role};
-`;
+grant usage on schema "${input.schema}" to ${roleName};
+grant select, insert, update, delete on ${names.tenantKey} to ${roleName};
+`);
 }

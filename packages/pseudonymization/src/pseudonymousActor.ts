@@ -1,4 +1,4 @@
-import { type IdentifiedActor, FundusError } from "@fundusstack/core";
+import { err, type IdentifiedActor, type IError, type IResult, ok } from "@fundusstack/core";
 import { isPseudonym } from "./isPseudonym.ts";
 
 /**
@@ -6,9 +6,9 @@ import { isPseudonym } from "./isPseudonym.ts";
  * without `displayName` (ADR 0013 §4). Anything but a pseudonym throws, so a
  * user id can never be marked by mistake.
  */
-export function pseudonymousActor(pseudonym: string): IdentifiedActor {
+export function pseudonymousActor(pseudonym: string): IResult<IdentifiedActor, IError<"bad_request">> {
   if (!isPseudonym(pseudonym)) {
-    throw new FundusError("bad_request", "A pseudonymous actor needs a pseudonym (psn_…) as id.");
+    return err({ code: "bad_request", detail: "A pseudonymous actor needs a pseudonym (psn_…) as id." });
   }
-  return { type: "user", id: pseudonym };
+  return ok({ type: "user", id: pseudonym });
 }

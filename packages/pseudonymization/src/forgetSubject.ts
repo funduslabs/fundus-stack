@@ -1,4 +1,4 @@
-import { isFundusError } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { checkSubject } from "./checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
@@ -15,13 +15,24 @@ import { subjectLookups } from "./subjectLookups.ts";
  * one: a restore brings back the keys of the backup, and the replay must
  * still recognise the subject under them.
  */
-async function journalSubject(context: PseudonymizerContext, input: SubjectInput): Promise<void> {
+async function journalSubject(
+  context: PseudonymizerContext,
+  input: SubjectInput,
+): Promise<IResult<void, IError>> {
   const { sql, tenantId, userId } = input;
   const erasedAt = new Date().toISOString();
   for (const keyVersion of await context.keys.versionsOf({ sql, tenantId })) {
     const key = await storedKeyOf(context, { sql, tenantId, version: keyVersion });
-    await context.journal.append({ tenantId, keyVersion, lookup: lookupOf(key, tenantId, userId), erasedAt });
+    if (!key.isOk) return key;
+    const appended = await context.journal.append({
+      tenantId,
+      keyVersion,
+      lookup: lookupOf(key.value, tenantId, userId),
+      erasedAt,
+    });
+    if (!appended.isOk) return appended;
   }
+  return ok(undefined);
 }
 
 /**
@@ -30,23 +41,27 @@ async function journalSubject(context: PseudonymizerContext, input: SubjectInput
  * entry stays even if the product's transaction rolls back afterwards, so
  * the user stays fenced and a retry deletes the row.
  */
-export async function forgetSubject(context: PseudonymizerContext, input: SubjectInput): Promise<Erasure> {
+export async function forgetSubject(
+  context: PseudonymizerContext,
+  input: SubjectInput,
+): Promise<IResult<Erasure, IError>> {
   const { sql, tenantId, userId } = input;
-  checkSubject(tenantId, userId);
-  await checkTenantTransaction(sql, tenantId);
-  const versions = await activeKeyVersions(context, sql, tenantId).catch((error: unknown) => {
-    // A purged tenant has no mapping left, and its journal goes with the purge.
-    if (isFundusError(error) && error.code === "tenant_purged") return undefined;
-    throw error;
-  });
-  if (versions === undefined) return { deleted: false };
-  const lookups = await subjectLookups(context, versions, input);
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
-  await journalSubject(context, input);
-  const placeholders = lookups.all.map((_, index) => `$${index + 2}`).join(", ");
+  const subject = checkSubject(tenantId, userId);
+  if (!subject.isOk) return subject;
+  const transaction = await checkTenantTransaction(sql, tenantId);
+  if (!transaction.isOk) return transaction;
+  const versions = await activeKeyVersions(context, sql, tenantId);
+  // A purged tenant has no mapping left, and its journal goes with the purge.
+  if (!versions.isOk) return ok({ deleted: false });
+  const lookups = await subjectLookups(context, versions.value, input);
+  if (!lookups.isOk) return lookups;
+  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  const journaled = await journalSubject(context, input);
+  if (!journaled.isOk) return journaled;
+  const placeholders = lookups.value.all.map((_, index) => `$${index + 2}`).join(", ");
   const deleted = await sql.query(
     `delete from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders}) returning pseudonym`,
-    [tenantId, ...lookups.all],
+    [tenantId, ...lookups.value.all],
   );
-  return { deleted: deleted.length > 0 };
+  return ok({ deleted: deleted.length > 0 });
 }

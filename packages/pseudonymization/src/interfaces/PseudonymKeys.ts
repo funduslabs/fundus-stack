@@ -1,3 +1,4 @@
+import type { IError, IResult } from "@fundusstack/core";
 import type { PseudonymKeyInput } from "./PseudonymKeyInput.ts";
 import type { TenantWorkInput } from "./TenantWorkInput.ts";
 
@@ -10,11 +11,11 @@ import type { TenantWorkInput } from "./TenantWorkInput.ts";
  */
 export interface PseudonymKeys {
   /** The bytes of a stored version, `undefined` when the tenant has no such version. Never creates one. */
-  keyOf(input: PseudonymKeyInput): Promise<Uint8Array | undefined>;
+  keyOf(input: PseudonymKeyInput): Promise<IResult<Uint8Array | undefined, IError>>;
   /** The bytes of a version, generating and storing a key first when there is none. */
-  createKey(input: PseudonymKeyInput): Promise<Uint8Array>;
+  createKey(input: PseudonymKeyInput): Promise<IResult<Uint8Array, IError>>;
   /** The stored versions of a tenant, ascending. */
   versionsOf(input: TenantWorkInput): Promise<readonly number[]>;
   /** Deletes every key of a tenant; repeating it changes nothing. */
-  destroy(input: TenantWorkInput): Promise<void>;
+  destroy(input: TenantWorkInput): Promise<IResult<void, IError>>;
 }

@@ -3,18 +3,37 @@ import type { Actor, IdentifiedActor } from "@fundusstack/core";
 import { describe, expect, it } from "vitest";
 import {
   createPseudonym,
-  createPseudonymizer,
-  createSqlPseudonymKeys,
+  createPseudonymizer as createPseudonymizerResult,
+  createSqlPseudonymKeys as createSqlPseudonymKeysResult,
   type ErasureJournal,
-  erasureJournalMigrationSql,
+  erasureJournalMigrationSql as erasureJournalMigrationSqlResult,
   isPseudonym,
   type PseudonymKeys,
   type PseudonymSql,
-  pseudonymMigrationSql,
-  pseudonymTenantKeyMigrationSql,
-  pseudonymousActor,
+  pseudonymMigrationSql as pseudonymMigrationSqlResult,
+  pseudonymTenantKeyMigrationSql as pseudonymTenantKeyMigrationSqlResult,
+  pseudonymousActor as pseudonymousActorResult,
   reidentificationSubjectType,
 } from "@fundusstack/pseudonymization";
+import { unwrapped } from "./support/unwrapped.ts";
+
+/** `createPseudonymizer` of the package, giving its value and throwing its error. */
+const createPseudonymizer = unwrapped(createPseudonymizerResult);
+
+/** `createSqlPseudonymKeys` of the package, giving its value and throwing its error. */
+const createSqlPseudonymKeys = unwrapped(createSqlPseudonymKeysResult);
+
+/** `erasureJournalMigrationSql` of the package, giving its value and throwing its error. */
+const erasureJournalMigrationSql = unwrapped(erasureJournalMigrationSqlResult);
+
+/** `pseudonymMigrationSql` of the package, giving its value and throwing its error. */
+const pseudonymMigrationSql = unwrapped(pseudonymMigrationSqlResult);
+
+/** `pseudonymTenantKeyMigrationSql` of the package, giving its value and throwing its error. */
+const pseudonymTenantKeyMigrationSql = unwrapped(pseudonymTenantKeyMigrationSqlResult);
+
+/** `pseudonymousActor` of the package, giving its value and throwing its error. */
+const pseudonymousActor = unwrapped(pseudonymousActorResult);
 
 const TENANT = "ten_a";
 const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };

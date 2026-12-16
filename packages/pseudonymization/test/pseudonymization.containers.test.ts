@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
-import type { IdentifiedActor } from "@fundusstack/core";
+import { type IdentifiedActor, ok } from "@fundusstack/core";
 import {
   createDataKeys,
   createFileKeyManagement,
@@ -24,19 +24,37 @@ import {
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  createPseudonymizer,
-  createSqlErasureJournal,
-  createSqlPseudonymKeys,
+  createPseudonymizer as createPseudonymizerResult,
+  createSqlErasureJournal as createSqlErasureJournalResult,
+  createSqlPseudonymKeys as createSqlPseudonymKeysResult,
   type ErasureJournal,
-  erasureJournalMigrationSql,
+  erasureJournalMigrationSql as erasureJournalMigrationSqlResult,
   isPseudonym,
-  type Pseudonymizer,
   type PseudonymSql,
-  pseudonymMigrationSql,
-  pseudonymTenantKeyMigrationSql,
+  pseudonymMigrationSql as pseudonymMigrationSqlResult,
+  pseudonymTenantKeyMigrationSql as pseudonymTenantKeyMigrationSqlResult,
   reidentificationSubjectType,
   type SqlPseudonymKeys,
 } from "@fundusstack/pseudonymization";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** `createPseudonymizer` of the package, giving its value and throwing its error. */
+const createPseudonymizer = unwrapped(createPseudonymizerResult);
+
+/** `createSqlErasureJournal` of the package, giving its value and throwing its error. */
+const createSqlErasureJournal = unwrapped(createSqlErasureJournalResult);
+
+/** `createSqlPseudonymKeys` of the package, giving its value and throwing its error. */
+const createSqlPseudonymKeys = unwrapped(createSqlPseudonymKeysResult);
+
+/** `erasureJournalMigrationSql` of the package, giving its value and throwing its error. */
+const erasureJournalMigrationSql = unwrapped(erasureJournalMigrationSqlResult);
+
+/** `pseudonymMigrationSql` of the package, giving its value and throwing its error. */
+const pseudonymMigrationSql = unwrapped(pseudonymMigrationSqlResult);
+
+/** `pseudonymTenantKeyMigrationSql` of the package, giving its value and throwing its error. */
+const pseudonymTenantKeyMigrationSql = unwrapped(pseudonymTenantKeyMigrationSqlResult);
 
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
@@ -70,15 +88,19 @@ function createMemoryDataKeyStore(): DataKeyStore & { readonly rows: StoredDataK
 const dataKeyStore = createMemoryDataKeyStore();
 let dataKeysInput: DataKeysInput;
 let dataKeys: DataKeys;
-let keys: SqlPseudonymKeys;
+/** The tenant keys as the pseudonymizer gets them, and as the tests call them. */
+let sqlKeys: SqlPseudonymKeys;
+let keys: ReturnType<typeof createSqlPseudonymKeys>;
 let keyDirectory: string;
 
 let postgresContainer: StartedContainer<PostgresEndpoint>;
 let product: Sql;
 let journalDatabase: Sql;
 let superuser: Sql;
-let pseudonymizer: Pseudonymizer;
-let journal: ErasureJournal;
+let pseudonymizer: ReturnType<typeof createPseudonymizer>;
+/** The erasure journal as the pseudonymizer gets it, and as the tests call it. */
+let sqlJournal: ErasureJournal;
+let journal: ReturnType<typeof createSqlErasureJournal>;
 
 /** Runs work in a READ COMMITTED transaction of one tenant, the way a service's tenant transaction does. */
 function inTenantTransaction<T>(
@@ -191,20 +213,24 @@ ${erasureJournalMigrationSql({ schema: "erasure", applicationRole: journalRoles.
   keyDirectory = await mkdtemp(join(tmpdir(), "pseudonym-master-key-"));
   await writeFile(join(keyDirectory, "k1"), generateDataKey());
   dataKeysInput = {
-    keyManagement: createFileKeyManagement({ active: "k1", keys: { k1: join(keyDirectory, "k1") } }),
+    keyManagement: valueOf(createFileKeyManagement({ active: "k1", keys: { k1: join(keyDirectory, "k1") } })),
     store: dataKeyStore,
     cacheTtlMs: 60_000,
   };
   dataKeys = createDataKeys(dataKeysInput);
-  keys = createSqlPseudonymKeys({ tables: TABLES, dataKeys });
-  journal = createSqlErasureJournal({
-    tables: { schema: "erasure" },
-    inTenantTransaction: (tenantId, work) => inTenantTransaction(journalDatabase, tenantId, work),
-  });
+  sqlKeys = valueOf(createSqlPseudonymKeysResult({ tables: TABLES, dataKeys }));
+  keys = unwrapped(() => sqlKeys)();
+  sqlJournal = valueOf(
+    createSqlErasureJournalResult({
+      tables: { schema: "erasure" },
+      inTenantTransaction: (tenantId, work) => inTenantTransaction(journalDatabase, tenantId, work),
+    }),
+  );
+  journal = unwrapped(() => sqlJournal)();
   pseudonymizer = createPseudonymizer({
     tables: TABLES,
-    keys,
-    journal,
+    keys: sqlKeys,
+    journal: sqlJournal,
     slug: "mcp-gateway",
   });
 }, CONTAINER_TIMEOUT);
@@ -339,11 +365,13 @@ describe("createSqlPseudonymKeys", () => {
     const read = await inProduct("ten_d", (sql) => rotating.keyOf({ sql, tenantId: "ten_d", version: 1 }));
     expect(read).toEqual(before);
     // A service that starts afterwards reads the key with the new data key.
-    const later = createSqlPseudonymKeys({ tables: TABLES, dataKeys: createDataKeys(dataKeysInput) });
+    const later = valueOf(
+      createSqlPseudonymKeysResult({ tables: TABLES, dataKeys: createDataKeys(dataKeysInput) }),
+    );
     const laterPseudonymizer = createPseudonymizer({
       tables: TABLES,
       keys: later,
-      journal,
+      journal: sqlJournal,
       slug: "mcp-gateway",
     });
     expect(
@@ -639,7 +667,7 @@ describe("createSqlErasureJournal", () => {
       inTenantTransaction: (_tenantId, work) => inTenantTransaction(journalDatabase, "ten_other", work),
     });
     await expect(
-      misrouted.contains({ tenantId: "ten_a", lookupOf: () => Promise.resolve("x") }),
+      misrouted.contains({ tenantId: "ten_a", lookupOf: () => Promise.resolve(ok("x")) }),
     ).rejects.toMatchObject({ code: "internal" });
   });
 });

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import { assignPseudonym } from "./assignPseudonym.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
@@ -27,23 +27,27 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
  * `pseudonymMigrationSql`. Bad tables, slug or initial version
  * are `invalid_config`.
  */
-export function createPseudonymizer(input: PseudonymizerInput): Pseudonymizer {
+export function createPseudonymizer(
+  input: PseudonymizerInput,
+): IResult<Pseudonymizer, IError<"invalid_config">> {
   const initialKeyVersion = input.initialKeyVersion ?? 1;
   if (!Number.isSafeInteger(initialKeyVersion) || initialKeyVersion < 1) {
-    throw new FundusError("invalid_config", "initialKeyVersion is an integer of at least 1.");
+    return err({ code: "invalid_config", detail: "initialKeyVersion is an integer of at least 1." });
   }
   const approvalMaxAgeMs = input.approvalMaxAgeMs ?? DEFAULT_APPROVAL_MAX_AGE_MS;
   if (!Number.isSafeInteger(approvalMaxAgeMs) || approvalMaxAgeMs < 1) {
-    throw new FundusError("invalid_config", "approvalMaxAgeMs is an integer of at least 1.");
+    return err({ code: "invalid_config", detail: "approvalMaxAgeMs is an integer of at least 1." });
   }
   if (input.approvalsValidFrom !== undefined && Number.isNaN(input.approvalsValidFrom.getTime())) {
-    throw new FundusError("invalid_config", "approvalsValidFrom is not a valid time.");
+    return err({ code: "invalid_config", detail: "approvalsValidFrom is not a valid time." });
   }
   if (!SLUG_PATTERN.test(input.slug)) {
-    throw new FundusError("invalid_config", `slug must match ${SLUG_PATTERN}.`);
+    return err({ code: "invalid_config", detail: `slug must match ${SLUG_PATTERN}.` });
   }
+  const names = tableNamesOf(input.tables);
+  if (!names.isOk) return names;
   const context: PseudonymizerContext = {
-    names: tableNamesOf(input.tables),
+    names: names.value,
     keys: input.keys,
     journal: input.journal,
     slug: input.slug,
@@ -51,18 +55,18 @@ export function createPseudonymizer(input: PseudonymizerInput): Pseudonymizer {
     approvalsValidFrom: input.approvalsValidFrom,
     approvalMaxAgeMs,
   };
-  return {
+  return ok({
     assign: (work) => assignPseudonym(context, work),
     reidentify: (work) => reidentifyPseudonym(context, work),
     forget: (work) => forgetSubject(context, work),
     keyVersions: async (work) => {
-      await checkTenantTransaction(work.sql, work.tenantId);
-      return activeKeyVersions(context, work.sql, work.tenantId);
+      const checked = await checkTenantTransaction(work.sql, work.tenantId);
+      return checked.isOk ? activeKeyVersions(context, work.sql, work.tenantId) : checked;
     },
     startKeyRotation: (work) => startKeyRotation(context, work),
     rotateKeys: (work) => rotateKeys(context, work),
     replayErasureJournal: (work) => replayErasureJournal(context, work),
     purgeTenant: (work) => purgeTenant(context, work),
     finishTenantPurge: (work) => finishTenantPurge(context, work),
-  };
+  });
 }

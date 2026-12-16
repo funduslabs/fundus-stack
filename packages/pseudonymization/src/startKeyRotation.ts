@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkKeyVersion } from "./checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { currentKeyOf } from "./currentKeyOf.ts";
@@ -15,18 +16,20 @@ import { rotatableVersionsOf } from "./rotatableVersionsOf.ts";
 export async function startKeyRotation(
   context: PseudonymizerContext,
   input: StartKeyRotationInput,
-): Promise<KeyVersions> {
+): Promise<IResult<KeyVersions, IError>> {
   const { sql, tenantId, version } = input;
-  await checkTenantTransaction(sql, tenantId);
-  checkKeyVersion(version);
+  const transaction = await checkTenantTransaction(sql, tenantId);
+  if (!transaction.isOk) return transaction;
+  const checkedVersion = checkKeyVersion(version);
+  if (!checkedVersion.isOk) return checkedVersion;
   const inserted = await sql.query(
     `insert into ${context.names.key} (tenant_id, current_version) values ($1, $2)
      on conflict do nothing returning current_version`,
     [tenantId, version],
   );
   if (inserted.length > 0) {
-    await context.keys.createKey({ sql, tenantId, version });
-    return { current: version };
+    const created = await context.keys.createKey({ sql, tenantId, version });
+    return created.isOk ? ok({ current: version }) : created;
   }
   // A first use may have created the row meanwhile: lock and read the winner.
   const [row] = await sql.query(
@@ -34,12 +37,15 @@ export async function startKeyRotation(
     [tenantId],
   );
   const versions = rotatableVersionsOf(row, version);
+  if (!versions.isOk) return versions;
   // Both keys are read from now on, also for a tenant that never used the old version.
-  await currentKeyOf(context, { sql, tenantId, version: versions.current });
-  await context.keys.createKey({ sql, tenantId, version });
+  const previous = await currentKeyOf(context, { sql, tenantId, version: versions.value.current });
+  if (!previous.isOk) return previous;
+  const created = await context.keys.createKey({ sql, tenantId, version });
+  if (!created.isOk) return created;
   await sql.query(
     `update ${context.names.key} set current_version = $2, previous_version = $3 where tenant_id = $1`,
-    [tenantId, version, versions.current],
+    [tenantId, version, versions.value.current],
   );
-  return { current: version, previous: versions.current };
+  return ok({ current: version, previous: versions.value.current });
 }

@@ -1,3 +1,4 @@
+import { type IError, type IResult, ok } from "@fundusstack/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
@@ -10,9 +11,13 @@ import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
  * mapping, the used approvals and the tenant's keys. The erasure journal
  * stays until `finishTenantPurge`, so a rollback loses no fence.
  */
-export async function purgeTenant(context: PseudonymizerContext, input: TenantWorkInput): Promise<void> {
+export async function purgeTenant(
+  context: PseudonymizerContext,
+  input: TenantWorkInput,
+): Promise<IResult<void, IError>> {
   const { sql, tenantId } = input;
-  await checkTenantTransaction(sql, tenantId);
+  const checked = await checkTenantTransaction(sql, tenantId);
+  if (!checked.isOk) return checked;
   const { names } = context;
   await sql.query(
     `insert into ${names.key} as k (tenant_id, current_version, purged_at) values ($1, $2, now())
@@ -23,5 +28,6 @@ export async function purgeTenant(context: PseudonymizerContext, input: TenantWo
   );
   await sql.query(`delete from ${names.mapping} where tenant_id = $1`, [tenantId]);
   await sql.query(`delete from ${names.reidentification} where tenant_id = $1`, [tenantId]);
-  await context.keys.destroy(input);
+  const destroyed = await context.keys.destroy(input);
+  return destroyed.isOk ? ok(undefined) : destroyed;
 }
