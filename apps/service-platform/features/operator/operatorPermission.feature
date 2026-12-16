@@ -13,6 +13,7 @@ Feature: Operators are configuration, and their permission is a relationship in 
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 200
 
+  @replica
   Scenario: A replica that starts without an address ends its sessions and erases its credentials
     Given "olga" is signed in as an operator
     And the operator "olga" has an open session, an authenticator app and recovery codes
@@ -23,6 +24,7 @@ Feature: Operators are configuration, and their permission is a relationship in 
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 401
 
+  @replica
   Scenario: An address that is added again enrols a new authenticator app
     Given "olga" is signed in as an operator
     When a replica starts without the operator "olga"
@@ -34,6 +36,7 @@ Feature: Operators are configuration, and their permission is a relationship in 
     When "olga" sends GET "/api/platform/v1/tenants"
     Then the response status is 200
 
+  @replica
   Scenario: Replicas that start together with another operator list leave one consistent state
     Given "olga" is signed in as an operator
     And "otto" is signed in as an operator

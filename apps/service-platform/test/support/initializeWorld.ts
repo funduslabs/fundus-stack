@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { createTestClient } from "./createTestClient.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
+import { REPLICA_TAG } from "./replicaTag.ts";
 import { certificateValueOf } from "./registry/certificateValueOf.ts";
 import { webhookReceiverUrlOf } from "./webhooks/webhookReceiverUrlOf.ts";
 
@@ -12,10 +13,14 @@ import { webhookReceiverUrlOf } from "./webhooks/webhookReceiverUrlOf.ts";
  * features (`{customerAuthority}`, `{otherCustomerAuthority}` and the certificate that is
  * no authority, `{customerServerCertificate}`), its own client, and empty tenants,
  * principals, values, exchanges, replicas, paused containers, host pages and
- * real browsers.
+ * real browsers, and whether its tags (`tags`) let it start replicas.
  * Called by the `Before` hook, so no state leaks between scenarios.
  */
-export function initializeWorld(world: PlatformWorld, environment: TestEnvironment): void {
+export function initializeWorld(
+  world: PlatformWorld,
+  environment: TestEnvironment,
+  tags: readonly string[],
+): void {
   world.environment = environment;
   world.scenarioId = randomBytes(4).toString("hex");
   world.tenants = new Map();
@@ -38,6 +43,7 @@ export function initializeWorld(world: PlatformWorld, environment: TestEnvironme
   world.backgroundRequests = [];
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
+  world.startsReplicas = tags.includes(REPLICA_TAG);
   world.replicas = [];
   world.mailServers = [];
   world.operatorsReconfigured = false;

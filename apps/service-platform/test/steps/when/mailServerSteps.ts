@@ -6,7 +6,7 @@ import { findFreePort } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import { startRefusingMailServer } from "../../stubs/startRefusingMailServer.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { startService } from "../../support/service/startService.ts";
+import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 
@@ -18,7 +18,7 @@ Given(
     const mailServer = await startRefusingMailServer();
     this.mailServers.push(mailServer.server);
     const name = `refused-mail-${this.scenarioId}`;
-    const replica = await startService({
+    const replica = await startReplica(this, {
       name,
       port: await findFreePort(),
       configFile: writeTestConfig({
@@ -31,7 +31,6 @@ Given(
       runDirectory: environment.runDirectory,
       v8CoverageDirectory: environment.v8CoverageDirectory,
     });
-    this.replicas.push(replica);
     await waitForReadiness(replica.port);
     this.servicePort = replica.port;
   },

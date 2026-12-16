@@ -3,16 +3,27 @@
  * stubs, service), a fresh world per scenario, and the last exchanges and
  * the service log of a failed scenario printed to stderr (the progress
  * formatter does not show attachments), and whatever a scenario changed in
- * the shared environment undone after it.
+ * the shared environment undone after it. At most one scenario tagged
+ * `@replica` runs at a time: the workers share the memory of one machine,
+ * and replicas that several workers start at once are its highest peaks.
  */
 import { formatExchange } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
-import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
+import {
+  After,
+  AfterAll,
+  Before,
+  BeforeAll,
+  setDefaultTimeout,
+  setParallelCanAssign,
+  Status,
+} from "@cucumber/cucumber";
 import { closeRealBrowser } from "./browser/realBrowser.ts";
 import { cleanUpScenario } from "./cleanUpScenario.ts";
 import { initializeWorld } from "./initializeWorld.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
+import { REPLICA_TAG } from "./replicaTag.ts";
 import { startEnvironment } from "./startEnvironment.ts";
 import { stopEnvironment } from "./stopEnvironment.ts";
 
@@ -27,6 +38,12 @@ const LOG_LINES = 40;
 
 setDefaultTimeout(STEP_TIMEOUT_MS);
 
+/** Whether a scenario starts replicas of its own. */
+const startsReplicas = (pickle: { readonly tags: readonly { readonly name: string }[] }): boolean =>
+  pickle.tags.some((tag) => tag.name === REPLICA_TAG);
+
+setParallelCanAssign((pickle, running) => !startsReplicas(pickle) || !running.some(startsReplicas));
+
 /** The environment of this Cucumber process, set by `BeforeAll`. */
 let environment: TestEnvironment | undefined;
 
@@ -34,12 +51,16 @@ BeforeAll({ timeout: START_TIMEOUT_MS }, async () => {
   environment = await startEnvironment();
 });
 
-Before(function (this: PlatformWorld) {
+Before(function (this: PlatformWorld, { pickle }) {
   if (environment === undefined) throw new Error("The test environment did not start.");
   environment.stubProduct.clear();
   environment.webhookReceiver.clear();
   environment.otlpCollector.clear();
-  initializeWorld(this, environment);
+  initializeWorld(
+    this,
+    environment,
+    pickle.tags.map((tag) => tag.name),
+  );
 });
 
 After(function (this: PlatformWorld, { result }) {

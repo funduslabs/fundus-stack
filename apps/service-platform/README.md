@@ -295,7 +295,11 @@ failed scenario prints its last exchanges and the service log.
 
 **Parallel workers** (`cucumber.mjs`): Cucumber runs one worker per CPU
 core, at most four, and each worker starts its own environment.
-`CUCUMBER_PARALLEL` overrides the number.
+`CUCUMBER_PARALLEL` overrides the number. The workers are threads of one
+process and share the memory of the machine, so a scenario that starts
+service processes of its own (replicas, about 250 MB each) is tagged
+`@replica`, and at most one of those runs at a time; `startReplica` refuses
+to start one for a scenario without the tag.
 
 **Single features**: `FEATURES` (comma-separated paths or globs, relative to
 this folder) runs only these, after a build:

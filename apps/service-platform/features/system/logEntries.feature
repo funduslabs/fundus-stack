@@ -7,6 +7,7 @@ Feature: Log entries of a failed request
   Background:
     Given an organization "acme" with the owner "alice"
 
+  @replica
   Scenario: A mail server that refuses the recipient leaves no trace of the address
     Given the requests of the scenario go to a replica whose mail server refuses every recipient
     And the request body is:

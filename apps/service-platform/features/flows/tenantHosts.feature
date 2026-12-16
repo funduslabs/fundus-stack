@@ -81,6 +81,7 @@ Feature: Tenant hosts
     Then the response status is 409
     And the response is the error "host_taken"
 
+  @replica
   Scenario: The tenant endpoints answer nowhere while no operators are configured
     Given a tenant "acme"
     And the service runs without operators
@@ -100,6 +101,7 @@ Feature: Tenant hosts
     Then the response status is 404
     And the response is the error "not_found"
 
+  @replica
   Scenario: The tenant endpoints answer nowhere while no operator address is configured
     Given a tenant "acme"
     And the service runs without an operator address
@@ -109,6 +111,7 @@ Feature: Tenant hosts
     When I send GET "/api/platform/v1/tenants"
     Then the response status is 404
 
+  @replica
   Scenario: A tenant is still served at its address while no operators are configured
     Given an organization "acme" with the owner "alice"
     And the service runs without operators

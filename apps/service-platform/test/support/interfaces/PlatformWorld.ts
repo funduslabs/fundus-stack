@@ -71,6 +71,8 @@ export interface PlatformWorld extends IWorld {
   operatorsReconfigured: boolean;
   /** Whether such a service ran on the run's database and so erased the harness operator's sessions and authenticator app. */
   harnessOperatorErased: boolean;
+  /** Whether the scenario is tagged `@replica` and so may start service processes of its own. */
+  startsReplicas: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: ServiceProcess[];
   /** Mail servers of the scenario's own, closed after it. */

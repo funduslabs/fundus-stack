@@ -72,6 +72,7 @@ Feature: Deliver platform events to internal subscribers
     Then the response status is 200
     And the internal subscriber "wiki" receives a signed delivery of "platform.user.deactivated" whose "/data/userId" is "{carol.id}"
 
+  @replica
   Scenario: A platform without operators enables every installed product at its start and tells the subscribers
     Given the service runs without operators
     Then the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "wiki"

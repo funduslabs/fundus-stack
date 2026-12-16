@@ -10,6 +10,7 @@ Feature: Start against empty infrastructure
     And the SpiceDB schema defines "tenant, user, service_account, team, product, operator, installation"
     And the SpiceDB schema does not define "ungated/page"
 
+  @replica
   Scenario: Replicas that start together on an empty database migrate it once
     Given an empty database
     When 3 replicas of the service start on that database at the same time
@@ -17,6 +18,7 @@ Feature: Start against empty infrastructure
     And every migration was applied once
     And the schema "platform" has the tables "data_key, outbox_message, tenancy_tenant"
 
+  @replica
   Scenario: A new master key wraps the data keys again at the start
     Given an empty database
     And a tenant "acme"
@@ -27,6 +29,7 @@ Feature: Start against empty infrastructure
     When a replica starts on that database with a new active master key
     Then the data key of tenant "acme" is wrapped with the new master key
 
+  @replica
   Scenario Outline: A configuration with the removed setting <setting> stops the start with a message
     When the service is started with the setting "<setting>" set to "x"
     Then the service did not start
@@ -46,6 +49,7 @@ Feature: Start against empty infrastructure
       | platform.mfa.encryptionKeys      | platform.mfa.encryptionKeys is gone                          |
       | platform.webhooks.encryptionKeys | platform.webhooks.encryptionKeys is gone                     |
 
+  @replica
   Scenario: A platform with operators started on a database that has tenants enables no product by itself
     Given an empty database
     And a tenant "acme"
@@ -57,6 +61,7 @@ Feature: Start against empty infrastructure
     And the tenant "acme" has 0 enabled products
     And the outbox of tenant "acme" holds no "platform.product.enabled" event
 
+  @replica
   Scenario: Replicas without operators that start together enable each product once for a tenant
     Given an empty database
     And a tenant "acme"
@@ -68,6 +73,7 @@ Feature: Start against empty infrastructure
     And the tenant "acme" has 10 enabled products
     And the outbox of tenant "acme" holds exactly one "platform.product.enabled" event about each of the products "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky"
 
+  @replica
   Scenario: A replica removes the relationships of a product that has no row for a tenant
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
@@ -80,6 +86,7 @@ Feature: Start against empty infrastructure
     And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
 
+  @replica
   Scenario: A replica that starts while an operator disables a product does not set its relationships again
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
