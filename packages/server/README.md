@@ -60,14 +60,14 @@ The error handler also answers a thrown `Error` with a registry code, `status` a
 
 ## Nitro middlewares and error handler
 
-| Export                          | Kind                    | Purpose                                                                                                           |
-| ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address; `X-Request-Id` and `traceresponse` on the response     |
-| `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`; names no caller         |
-| `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                    |
-| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors |
-| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `RequestError`                                |
-| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them |
+| Export                          | Kind                    | Purpose                                                                                                               |
+| ------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address and URL; `X-Request-Id` and `traceresponse` on the response |
+| `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`; names no caller             |
+| `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                        |
+| `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors     |
+| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `RequestError`                                    |
+| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them     |
 
 ```ts
 // src/middleware/01.requestId.ts
@@ -102,6 +102,11 @@ result with an undocumented status or a body that does not match its
 in the log.
 
 ## Log entries
+
+Behind a trusted proxy (`server.trustedProxies`), the client address is the last address of `X-Forwarded-For` that is
+not a trusted proxy, and the scheme of `RequestFields.url` is that of `X-Forwarded-Proto` (`http` or `https`): the
+proxy, such as `service-gateway` over mutual TLS, knows the scheme the client used. Both headers of any other peer are
+ignored.
 
 The error handler logs every server error (`5xx` but `501`) once, as `request failed` with `code`, `operationId`
 and `error` (the `name`, `code` and stack trace of the cause); client errors are not logged. A function that throws
