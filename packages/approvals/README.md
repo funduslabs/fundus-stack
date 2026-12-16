@@ -21,7 +21,7 @@ request it is given and returns an `IResult` from `@fundusstack/core`: an `Appro
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
 `decision`), or an `ApprovalFailure` with a stable `code`. Actors are copied
 into the record, so later changes to the caller's objects do not change it.
-`approvalStatusAt(request, now?)` is a query and returns the status directly.
+`approvalStatusAt(request, now?)` is a query and returns the status as an `IResult` too.
 
 ## Policy
 
@@ -55,7 +55,7 @@ Policy values this package does not know (from configuration, or stored by
 a newer version) fail closed with `invalid_request`, both when creating a
 request and when deciding a stored one. Each principal counts once towards
 `requiredApprovals`. A stored `expiresAt` that is not a canonical ISO 8601
-UTC time counts as expired. `approvalStatusAt` throws a `RangeError` for an
+UTC time counts as expired. `approvalStatusAt` fails with `invalid_request` for an
 invalid `now`.
 
 ## Usage

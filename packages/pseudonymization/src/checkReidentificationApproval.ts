@@ -37,7 +37,7 @@ export function checkReidentificationApproval(approval: ApprovalRequest, input: 
       ? "belongs to another tenant"
       : approval.subject.type !== reidentificationSubjectType || approval.subject.id !== input.pseudonym
         ? "is not about this pseudonym"
-        : approvalStatusAt(approval, input.now) !== "approved"
+        : !isApprovedAt(approval, input.now)
           ? "is not approved"
           : approval.policy.separation !== "four_eyes"
             ? "is not a four-eyes approval"
@@ -75,4 +75,10 @@ function isFresh(closedAt: string | undefined, input: ApprovalCheck): boolean {
   if (Number.isNaN(approvedAt)) return false;
   if (input.validFrom !== undefined && approvedAt < input.validFrom.getTime()) return false;
   return input.now.getTime() - approvedAt <= input.maxAgeMs;
+}
+
+/** Whether the approval shows as approved at `now`; an invalid `now` does not. */
+function isApprovedAt(approval: ApprovalRequest, now: Date): boolean {
+  const status = approvalStatusAt(approval, now);
+  return status.isOk && status.value === "approved";
 }
