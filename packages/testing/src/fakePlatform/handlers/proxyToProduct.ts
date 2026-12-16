@@ -6,7 +6,6 @@ import { isNormalizedPath } from "@fundusstack/manifest";
 import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { mintProductJwt } from "../services/mintProductJwt.ts";
-import { routePermissionOf } from "../services/routePermissionOf.ts";
 import { unwrapSpiceDb } from "../services/unwrapSpiceDb.ts";
 
 /** Matches `Authorization: Bearer <token>`. */
@@ -37,8 +36,8 @@ const DROPPED_REQUEST_HEADERS = new Set([
  * not in normalized form as sent (`400`, ADR G-0016 §6.1.7), the
  * caller's proxy token (`401` without a known one), the organisation's
  * product enabled for the organisation (`404`, the answer for a product
- * that does not exist), `<slug>.use` and the
- * permission of the matching `apiRoutes` rule with the longest prefix (`403` `permission_missing`), then
+ * that does not exist) and `<slug>.use` (`403` `permission_missing`; any
+ * finer permission the product checks itself), then
  * the request goes to the product below the slug, over a new connection,
  * with a fresh product JWT as bearer token and its own trace context,
  * request id and forwarding headers, and the answer comes back as it is. A client that goes away
@@ -60,25 +59,19 @@ export async function proxyToProduct(input: ProxyRequest): Promise<void> {
     throw new FundusError("not_found", `No product is called ${state.manifest.slug}.`, { status: 404 });
   }
   const method = input.request.method ?? "GET";
-  const needed = [
-    `${state.manifest.slug}.use`,
-    routePermissionOf({ manifest: state.manifest, method, path: input.path }),
-  ];
-  for (const permission of needed) {
-    if (permission === undefined) continue;
-    const allowed = unwrapSpiceDb(
-      await checkPermission(state, {
-        resource: { type: "tenant", id: principal.tenantId },
-        permission: spiceDbPermissionNameOf(permission),
-        subject: { type: principal.type, id: principal.id },
-        consistency: { kind: "full" },
-      }),
-    );
-    if (!allowed.allowed) {
-      throw new FundusError("permission_missing", `Calling this needs the permission ${permission}.`, {
-        status: 403,
-      });
-    }
+  const permission = `${state.manifest.slug}.use`;
+  const allowed = unwrapSpiceDb(
+    await checkPermission(state, {
+      resource: { type: "tenant", id: principal.tenantId },
+      permission: spiceDbPermissionNameOf(permission),
+      subject: { type: principal.type, id: principal.id },
+      consistency: { kind: "full" },
+    }),
+  );
+  if (!allowed.allowed) {
+    throw new FundusError("permission_missing", `Calling this needs the permission ${permission}.`, {
+      status: 403,
+    });
   }
   if (state.productUrl === undefined) {
     throw new FundusError("product_unavailable", `${state.manifest.slug} has no URL yet.`, { status: 503 });

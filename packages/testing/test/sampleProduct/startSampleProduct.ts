@@ -175,8 +175,19 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       const [, method, id = ""] = notebook;
       return method === "GET" ? readNotebook(claims, id) : deleteNotebook(claims, id);
     }
-    if (route === "GET /admin/stats")
-      return { status: 200, body: { data: { type: "stats", id: claims.tenantId } } };
+    if (route === "GET /admin/stats") {
+      const caller = createPlatformClient({
+        platformUrl: input.platformUrl,
+        transport: credentials.exchange(jwt),
+      });
+      const allowed = await caller.authz.check({
+        resource: `tenant:${claims.tenantId}`,
+        permission: "notes_manage",
+      });
+      return allowed
+        ? { status: 200, body: { data: { type: "stats", id: claims.tenantId } } }
+        : { status: 403, body: { errors: [{ status: "403", code: "permission_missing" }] } };
+    }
     return NOT_FOUND;
   };
 

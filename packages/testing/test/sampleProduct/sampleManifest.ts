@@ -24,10 +24,6 @@ export const sampleManifest: {
     };
   }[];
   schema: string;
-  apiRoutes: {
-    pathPrefix: string;
-    permission: string;
-  }[];
 } = {
   slug: "notes",
   name: { en: "Notes", de: "Notizen" },
@@ -49,5 +45,4 @@ definition notes/notebook {
   permission view = (owner + reader) & tenant->member
 }
 `,
-  apiRoutes: [{ pathPrefix: "/admin", permission: "manage" }],
 } satisfies FundusManifestInput;
