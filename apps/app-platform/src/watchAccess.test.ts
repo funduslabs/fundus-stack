@@ -1,7 +1,7 @@
 import { FundusError } from "@fundusstack/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostProduct, HostSession } from "./bootstrap/interfaces.ts";
-import { watchAccess } from "./bootstrap/watchAccess.ts";
+import type { HostModule, HostSession } from "./bootstrap/interfaces.ts";
+import { watchAccess, type WatchAccessInput } from "./bootstrap/watchAccess.ts";
 
 const session: HostSession = {
   principal: { id: "01900000-0000-7310-8000-000000000000", type: "user", displayName: "Ada" },
@@ -10,43 +10,48 @@ const session: HostSession = {
   language: "en",
 };
 
-const notes: HostProduct = {
-  slug: "notes",
-  version: "1.0.0",
-  name: { en: "Notes", de: "Notizen" },
-  status: "available",
-  module: { remoteName: "fundus_notes", entry: "/_modules/notes/1.0.0/mf-manifest.json" },
-  navigation: [],
-  commands: [],
-  slotFills: [],
-};
+const notes: HostModule = { slug: "notes", name: "Notes", position: 0 };
 
-/** A platform that answers with the given permissions and products, or fails with an error. */
-function platform(state: { permissions: string[]; products: HostProduct[]; error?: FundusError }) {
+/** What the platform answers: the user, the tenant, the permissions and the modules, or an error. */
+interface PlatformState {
+  permissions: string[];
+  modules: HostModule[];
+  userId?: string;
+  error?: FundusError;
+}
+
+/** A platform that answers from `state`. */
+function platform(state: PlatformState) {
   return async (input: string | URL | Request) => {
     if (state.error !== undefined) throw state.error;
     const path = input instanceof Request ? input.url : input.toString();
     if (path.startsWith("/api/platform/v1/auth/me")) {
       return Response.json({
         data: {
-          id: "01900000-0000-7310-8000-000000000000",
+          id: state.userId ?? session.principal.id,
           attributes: { displayName: "Ada", locale: "en" },
           relationships: { effectivePermissions: { data: state.permissions.map((id) => ({ id })) } },
         },
       });
     }
     if (path === "/api/platform/v1/organization") {
-      return Response.json({
-        data: { id: "01900000-0001-7310-8000-000000000000", attributes: { name: "Kestrel Logistics" } },
-      });
+      return Response.json({ data: { id: session.tenant.id, attributes: { name: "Kestrel Logistics" } } });
     }
     return Response.json({
-      data: state.products.map((product) => ({
-        id: product.slug,
-        attributes: { ...product, name: product.name.en, localizedName: product.name },
-      })),
+      data: state.modules.map(({ slug, name, position }) => ({ id: slug, attributes: { name, position } })),
     });
   };
+}
+
+/** Watches with spies for every outcome. */
+function watch(fetch: WatchAccessInput["fetch"], extra: Partial<WatchAccessInput> = {}) {
+  const spies = {
+    onRestart: vi.fn<() => void>(),
+    onPermissions: vi.fn<(permissions: readonly string[]) => void>(),
+    onModules: vi.fn<() => void>(),
+  };
+  const stop = watchAccess({ fetch, session, modules: [notes], ...spies, ...extra });
+  return { ...spies, stop };
 }
 
 /** Lets the check that a `visibilitychange` started finish. */
@@ -58,45 +63,62 @@ async function becomeVisible() {
 afterEach(() => vi.useRealTimers());
 
 describe("watching access", () => {
-  it("starts again when a permission was withdrawn, and only once", async () => {
-    const state = { permissions: ["notes.use"], products: [notes] };
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({ fetch: platform(state), session, products: [notes], onChange });
+  it("hands on changed permissions without starting again, each change once", async () => {
+    const state: PlatformState = { permissions: ["notes.use"], modules: [notes] };
+    const { onRestart, onPermissions, onModules, stop } = watch(platform(state));
     await becomeVisible();
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onPermissions).not.toHaveBeenCalled();
     state.permissions = [];
-    state.products = [];
     await becomeVisible();
     await becomeVisible();
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onPermissions.mock.calls).toEqual([[[]]]);
+    state.permissions = ["notes.use", "mcp-gateway.use"];
+    await becomeVisible();
+    expect(onPermissions.mock.calls.at(-1)).toEqual([["notes.use", "mcp-gateway.use"]]);
+    expect(onRestart).not.toHaveBeenCalled();
+    expect(onModules).not.toHaveBeenCalled();
     stop();
   });
 
-  it("starts again when the session ended, not when the platform is unreachable", async () => {
-    const state: { permissions: string[]; products: HostProduct[]; error?: FundusError } = {
+  it("tells once that the modules changed: registered, changed or removed", async () => {
+    const state: PlatformState = { permissions: ["notes.use"], modules: [notes] };
+    const { onModules, onRestart, stop } = watch(platform(state));
+    await becomeVisible();
+    expect(onModules).not.toHaveBeenCalled();
+    state.modules = [notes, { slug: "x-invoices", name: "Invoices", position: 1 }];
+    await becomeVisible();
+    state.modules = [];
+    await becomeVisible();
+    expect(onModules).toHaveBeenCalledTimes(1);
+    expect(onRestart).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("starts again when the session ended or another user is signed in, not when the platform is unreachable", async () => {
+    const state: PlatformState = {
       permissions: ["notes.use"],
-      products: [notes],
+      modules: [notes],
       error: new FundusError("unavailable", "down", { status: 503 }),
     };
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({ fetch: platform(state), session, products: [notes], onChange });
+    const { onRestart, stop } = watch(platform(state));
     await becomeVisible();
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onRestart).not.toHaveBeenCalled();
     state.error = new FundusError("unauthenticated", "signed out", { status: 401 });
     await becomeVisible();
-    expect(onChange).toHaveBeenCalledTimes(1);
+    await becomeVisible();
+    expect(onRestart).toHaveBeenCalledTimes(1);
     stop();
+    const other = watch(platform({ permissions: ["notes.use"], modules: [notes], userId: "someone-else" }));
+    await becomeVisible();
+    expect(other.onRestart).toHaveBeenCalledTimes(1);
+    expect(other.onPermissions).not.toHaveBeenCalled();
+    other.stop();
   });
 
-  it("checks at once on an access event, and starts again only when this user's access changed", async () => {
-    const state = { permissions: ["notes.use"], products: [notes] };
-    const onChange = vi.fn<() => void>();
+  it("checks at once on an access event", async () => {
+    const state: PlatformState = { permissions: ["notes.use"], modules: [notes] };
     let onEvent: (() => void) | undefined;
-    const stop = watchAccess({
-      fetch: platform(state),
-      session,
-      products: [notes],
-      onChange,
+    const { onPermissions, stop } = watch(platform(state), {
       checkOn: (check) => {
         onEvent = check;
       },
@@ -104,15 +126,15 @@ describe("watching access", () => {
     // An event about a change an admin made to someone else.
     onEvent?.();
     await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve, 10)));
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onPermissions).not.toHaveBeenCalled();
     state.permissions = [];
     onEvent?.();
-    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(onPermissions).toHaveBeenCalledTimes(1));
     stop();
   });
 
   it("checks once more when an event arrives during a check", async () => {
-    const state = { permissions: ["notes.use"], products: [notes] };
+    const state: PlatformState = { permissions: ["notes.use"], modules: [notes] };
     const releasing: { release?: () => void } = {};
     const released = new Promise<void>((resolve) => {
       releasing.release = resolve;
@@ -121,23 +143,16 @@ describe("watching access", () => {
     let first = true;
     const answering = platform(state);
     const fetch = async (input: string | URL | Request) => {
-      if (first) {
-        first = false;
-        reading = true;
-        // The first check reads the session before the change and waits.
-        const answer = await answering(input);
-        await released;
-        return answer;
-      }
-      return answering(input);
+      if (!first) return answering(input);
+      first = false;
+      reading = true;
+      // The first check reads the session before the change and waits.
+      const answer = await answering(input);
+      await released;
+      return answer;
     };
-    const onChange = vi.fn<() => void>();
     let onEvent: (() => void) | undefined;
-    const stop = watchAccess({
-      fetch,
-      session,
-      products: [notes],
-      onChange,
+    const { onPermissions, stop } = watch(fetch, {
       checkOn: (check) => {
         onEvent = check;
       },
@@ -147,69 +162,55 @@ describe("watching access", () => {
     state.permissions = [];
     onEvent?.();
     releasing.release?.();
-    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(onPermissions).toHaveBeenCalledTimes(1));
     stop();
   });
 
   it("checks every minute", async () => {
     vi.useFakeTimers();
-    const state = { permissions: [] as string[], products: [] as HostProduct[] };
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({ fetch: platform(state), session, products: [notes], onChange });
+    const { onPermissions, stop } = watch(platform({ permissions: [], modules: [notes] }));
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onPermissions).toHaveBeenCalledTimes(1);
     stop();
   });
 });
 
 describe("watching access when the platform misbehaves", () => {
-  it("acts on withdrawn permissions even when the products cannot be read", async () => {
-    let products = 0;
-    const base = platform({ permissions: [], products: [notes] });
+  it("hands on withdrawn permissions even when the modules cannot be read", async () => {
+    const base = platform({ permissions: [], modules: [notes] });
     const fetch = async (input: string | URL | Request) => {
-      if ((input instanceof Request ? input.url : input.toString()).includes("/organization/products")) {
-        products += 1;
+      if ((input instanceof Request ? input.url : input.toString()).includes("/organization/modules")) {
         throw new FundusError("unavailable", "down", { status: 503 });
       }
       return base(input);
     };
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({ fetch, session, products: [notes], onChange });
+    const { onPermissions, onModules, onRestart, stop } = watch(fetch);
     await becomeVisible();
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(products).toBe(0);
+    expect(onPermissions).toHaveBeenCalledTimes(1);
+    expect(onModules).not.toHaveBeenCalled();
+    expect(onRestart).not.toHaveBeenCalled();
     stop();
   });
 
   it("starts again when the tenant is gone", async () => {
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({
-      fetch: platform({
-        permissions: [],
-        products: [],
-        error: new FundusError("not_found", "gone", { status: 404 }),
-      }),
-      session,
-      products: [notes],
-      onChange,
-    });
+    const error = new FundusError("not_found", "gone", { status: 404 });
+    const { onRestart, stop } = watch(platform({ permissions: [], modules: [], error }));
     await becomeVisible();
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onRestart).toHaveBeenCalledTimes(1);
     stop();
   });
 
   it("does not let a stalled check block the next one", async () => {
     vi.useFakeTimers();
     let stalled = true;
-    const answering = platform({ permissions: [], products: [] });
+    const answering = platform({ permissions: [], modules: [notes] });
     const fetch = (input: string | URL | Request) =>
       stalled ? new Promise<Response>(() => {}) : answering(input);
-    const onChange = vi.fn<() => void>();
-    const stop = watchAccess({ fetch, session, products: [notes], onChange });
+    const { onPermissions, stop } = watch(fetch);
     await vi.advanceTimersByTimeAsync(60_000);
     stalled = false;
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onPermissions).toHaveBeenCalledTimes(1);
     stop();
   });
 });

@@ -149,9 +149,7 @@ async function renderPage(
   const fetch = createPlatformFetch({ send: platform.send, language: session.language });
   const client = createPlatformClient({ platformUrl: location.origin, transport: moduleFetch(fetch) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { router, loaded, unavailable } = createHostRouter({
-    loaded: [],
-    unavailable: [],
+  const { router } = createHostRouter({
     queryClient,
     history: createMemoryHistory({ initialEntries: [path] }),
   });
@@ -160,8 +158,7 @@ async function renderPage(
       <HostProvider
         value={{
           session,
-          loaded,
-          unavailable,
+          modules: [],
           i18n: createHostI18n(session.language),
           fetch,
           signOut: vi.fn<() => void>(),

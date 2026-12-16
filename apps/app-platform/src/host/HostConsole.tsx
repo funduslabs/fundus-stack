@@ -1,11 +1,13 @@
-import { PlatformRuntimeProvider } from "@fundusstack/module-sdk/host";
+import { PlatformRuntimeProvider, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
 import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
 import type { BootedHost } from "../bootstrap/bootHost.ts";
-import { FederationProvider } from "../slots/FederationContext.tsx";
+import { StartupLoadingPage } from "../pages/StartupLoadingPage.tsx";
 import { HostProvider } from "./HostContext.tsx";
+import { useIsStarting } from "./useIsStarting.ts";
 
 export interface HostConsoleProps {
   readonly host: BootedHost;
@@ -14,31 +16,37 @@ export interface HostConsoleProps {
 }
 
 /**
- * The console of a booted host: its providers, the event bus of the products,
- * the language of the UI kit, which the products share, the router and the toaster.
+ * The console of a booted host: its providers, the plugins and the event
+ * bus of the modules, the language of the UI kit, which the modules share,
+ * the router and the toaster. It shows a loading screen until the modules
+ * have arrived (`useIsStarting`), and renders again when the user's
+ * permissions or the modules change.
  */
 export function HostConsole({ host, signOut }: HostConsoleProps) {
-  const { session, loaded, unavailable, i18n, fetch } = host;
+  const { i18n, fetch } = host;
+  const session = useSyncExternalStore(host.access.subscribe, host.access.session);
+  const modules = useSyncExternalStore(host.modules.subscribe, host.modules.states);
+  const isStarting = useIsStarting(host.openedAt, modules);
   return (
-    <HostProvider value={{ session, loaded, unavailable, i18n, fetch, signOut }}>
-      <FederationProvider runtime={host.federation}>
-        <QueryClientProvider client={host.queryClient}>
-          <PlatformClientProvider
-            client={host.platformClient}
-            tenantId={session.tenant.id}
-            principalId={session.principal.id}
-          >
+    <HostProvider value={{ session, modules, i18n, fetch, signOut }}>
+      <QueryClientProvider client={host.queryClient}>
+        <PlatformClientProvider
+          client={host.platformClient}
+          tenantId={session.tenant.id}
+          principalId={session.principal.id}
+        >
+          <PluginRegistryProvider registry={host.modules.registry}>
             <PlatformRuntimeProvider runtime={host.runtime}>
               <UiTranslationProvider language={i18n.language}>
                 <TooltipProvider>
-                  <RouterProvider router={host.router} />
+                  {isStarting ? <StartupLoadingPage i18n={i18n} /> : <RouterProvider router={host.router} />}
                   <Toaster />
                 </TooltipProvider>
               </UiTranslationProvider>
             </PlatformRuntimeProvider>
-          </PlatformClientProvider>
-        </QueryClientProvider>
-      </FederationProvider>
+          </PluginRegistryProvider>
+        </PlatformClientProvider>
+      </QueryClientProvider>
     </HostProvider>
   );
 }

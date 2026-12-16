@@ -2,7 +2,7 @@
 
 The Module Federation host of the Fundus platform (`fundus_platform`).
 It owns the router, the layout, the navigation, the product switcher and the
-plugin slots; every product's console runs inside it. It is not published as
+extension points of the platform; every module of a tenant runs inside it. It is not published as
 a package. It is a deployable of its own with its own image, and
 `service-platform` still serves its build on every tenant origin from the image
 `fundus-platform`, until `service-gateway` forwards the page.
@@ -28,55 +28,63 @@ Content Security Policy: whoever forwards the page sets it and replaces
 
 1. **Bootstrap after sign-in.** Reads the user, the tenant and the
    effective permissions (`GET /auth/me?include=effectivePermissions`,
-   `GET /organization`) and the products the user may use
-   (`GET /organization/products?filter[usable]=true`: the product is enabled
-   and `<slug>.use` held). The platform hands
-   it, per product, the remote (`fundus_<namespace>`,
-   `/_modules/<slug>/<version>/mf-manifest.json`), the navigation, the
-   commands and the slot fills the user may see; product origins never
-   reach the browser.
-2. **Loading.** Registers the remotes of the `available` products with the
-   Module Federation runtime (`registerRemotes`), loads each `./routes`
-   (`defineRoutes` of `@fundusstack/module-sdk`), builds the product's
-   platform object (`createPlatform`) and its `/<slug>` route
-   (`createModuleRoute`), builds the route tree once and starts the router.
-   A product that is `incompatible` (its `requiredPlatformVersion` does not
-   match), `unreachable`, or whose remote fails to load is shown as
-   unavailable; it never stops the others. Products the user may not use
-   are never loaded and their paths are not found.
-3. **Layout.** `AppShell` of `@fundusstack/ui`: a sidebar for what the top
-   bar has selected (under "All products" the overview and every product's
-   navigation, also on a product's pages reached by a link; for a product
-   chosen in the product switcher only its navigation; below `/organization`
-   a link back to where the user came from and the organization's pages in sections;
-   icons of the `@fundusstack/ui` icon set), and the bar across the top: the
-   organization menu (the tenant, with the organization's pages) and the
-   product switcher (the chosen product or "All products") on the left, the
-   command menu in the middle, the user's avatar with applications and
-   sign-out on the right. English and German (i18next, the user's `locale`,
-   else the browser's). The console and the screens before it render
-   `UiTranslationProvider` of `@fundusstack/ui` with the same language, so the
-   UI kit's own texts, in the host and in every product, are in it too.
-4. **`usePlatform()`.** Each product's routes and slot fills get the
-   platform object of their product: principal, tenant, product,
-   permissions, `fetch` with the session cookie, `useEvents` over
-   `GET /api/platform/v1/events` (one stream per page), toasts in the host's
-   toaster, i18n.
-5. **Plugin slots.** `PluginSlot` renders the fills of a slot
-   (`<slug>.<view>.<place>`) the platform listed for the user, by `order`,
-   each loaded lazily from its remote inside its own error boundary; without
-   fills it renders nothing. The platform's own slots are `PLATFORM_SLOTS`
-   of `@fundusstack/module-sdk` (`platform.home.widgets` on the home page).
-6. **Starting again.** When the access check sees other permissions or
-   products or an ended session, the page loads again, which discards the
-   router, the query cache and every remote's state. The
-   check runs every minute while visible, when the page becomes visible and
-   at once on product and access events (`platform.product.*`, permission, role and
-   team membership changes); admins receive those for their own changes,
-   which reload only when their own access changed. `platform.session.revoked`
-   loads the page again at once. Events alone do not reach every affected
-   user. Module assets are revalidated by the platform on each load, so
-   revoked access is not served from the browser cache.
+   `GET /organization`) and the modules of the tenant
+   (`GET /organization/modules`), in the platform's fixed order: the modules
+   of the installation that are enabled for the tenant, then the customer
+   modules in the order of their registration. The list names no address.
+2. **Loading.** Registers every module's remote (`fundus_<slug>`,
+   `/_modules/<slug>/mf-manifest.json` on the tenant's own origin) with the
+   Module Federation runtime and loads every `./module` in parallel
+   (`src/bootstrap/createModuleHost.ts`). Each configuration is checked in
+   the registry of plugins of `@fundusstack/module-sdk/host`
+   (`createPluginRegistry`, the checks of the vault note _Module
+   federation_) in the order of the list, so the winner of a conflict does
+   not depend on which module loads faster. A module that does not arrive
+   within 10 s or fails to load is `unavailable`, one that fails a check
+   `defective` (completely off); neither stops the host or another module.
+   The states and their reasons (`host.modules.states()`) and the problems
+   of the checks (`host.modules.registry.problems()`) are kept for the
+   administration; nothing is logged or reported.
+3. **Loading screen and later modules.** A full-page loading screen waits
+   until every module has loaded or failed, for at most 3 s
+   (`src/host/useIsStarting.ts`). A page of a module opened directly waits
+   only for that module. A module that arrives later adds its plugins and
+   pages then: the router's tree is replaced (`mountModules`), and every
+   route id of the old tree stays in the new one (each listed module keeps
+   `/<slug>` and `/<slug>/$`, and pages once mounted stay), so the router
+   never meets a match without its route. While a module loads its address
+   shows a loading state; when it is unavailable or defective, a page that
+   says so (with a reload for an unavailable one).
+4. **Plugins.** Everything a module adds is a plugin of an extension point
+   of the host (`PLATFORM_EXTENSION_POINTS`, see
+   [`.docs/host-extension-points-and-events.md`](../../.docs/host-extension-points-and-events.md)):
+   its pages (`platform.routes`, mounted below `/<slug>` with
+   `createModulePagesRoute`), its sidebar entries
+   (`platform.navigation.items`), its commands
+   (`platform.command-menu.commands`) and its cards on the home page
+   (`platform.home.widgets`). The host reads them with `usePlugin`; it reads
+   nothing about navigation, commands or slots from a service manifest. A
+   module with an enabled plugin of `platform.routes` is listed in the
+   product switcher and on the home page. A `component` plugin loads lazily
+   in its own place; one that fails (a file of an old version is gone after
+   an update) shows a message with a button to reload.
+5. **`usePlatform()`.** Each module's pages and plugins get the platform
+   object of their module: principal, tenant, module (slug and name of the
+   registration, version of the configuration), permissions, `fetch` with
+   the session cookie, toasts in the host's toaster. The event bus,
+   language and theme are shared (`createPlatformRuntime`), with the
+   realtime channel over `GET /api/platform/v1/events` (one stream per page).
+6. **Changes while the page is open.** The access check
+   (`src/bootstrap/watchAccess.ts`) runs every minute while visible, when the
+   page becomes visible and at once on product, module and access events
+   (`platform.product.*`, `platform.customer_module.*`, permission, role and
+   team membership changes). Other permissions update the console in place:
+   `isEnabled` of every module and plugin runs again, the navigation, home
+   page and command menu follow, and the pages of a module that is no
+   longer enabled are not found, without loading the page again. A changed
+   list of modules shows a hint to reload, since it takes effect on the next
+   page load. An ended session, another user or tenant,
+   `platform.session.revoked` and signing out load the page again.
 
 7. **Organisation screens**, pages of the host itself:
    - `/organization/users` (`platform.view_directory`): the users with
@@ -194,12 +202,12 @@ opens the command menu (`CommandMenu` of `@fundusstack/ui`, wired in
 types and by the permissions that show each entry:
 
 - **Actions**: the platform's own (`hostActions.ts`: invite user, create
-  team, role, service account, webhook) and the `commands` of the loaded
-  products' manifests. An action opens its page with `?action=<action>`;
+  team, role, service account, webhook) and the plugins of
+  `platform.command-menu.commands` of the modules the user can open. An action opens its page with `?action=<action>`;
   the page answers with `useRequestedAction` of `@fundusstack/module-sdk`
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
-- **Go to**: every page of the console: the host's pages and every product's navigation, whichever the sidebar shows.
+- **Go to**: every page of the console: the host's pages and every module's navigation, whichever the sidebar shows.
 - **Account**: my applications and sign out.
 - **Search results**: from two characters on, users, teams, roles, service
   accounts, applications and webhooks the platform finds
@@ -218,15 +226,15 @@ a route factory below the layout and, optionally, a sidebar entry
 tenant-wide permission that shows it). Pages read the session with
 `useHost()` and the platform API with the hooks of
 `@fundusstack/platform-sdk/react`, add their texts to `src/i18n/locales/{en,de}.json` and are
-built from `@fundusstack/ui` only. A page path must not be a product slug.
+built from `@fundusstack/ui` only. A page path must not be a module slug.
 
 ## Layout
 
 | Path                | Contents                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------ |
-| `src/startHost.tsx` | Bootstrap: session, products, remotes, router, restart on access events                          |
-| `src/host/`         | `HostConsole` (the providers and router of a booted host), host context and helpers              |
-| `src/bootstrap/`    | Reading the platform API and loading the products' remotes                                       |
+| `src/startHost.tsx` | Bootstrap: session, modules, router, the access check and its consequences                       |
+| `src/host/`         | `HostConsole` (the providers, the loading screen and the router), host context and helpers       |
+| `src/bootstrap/`    | Reading the platform API, loading and checking the modules, their routes, the access check       |
 | `src/router/`       | Root and layout routes, the route tree, the host's own pages                                     |
 | `src/layout/`       | Shell, sidebar, organization menu, product switcher, user menu                                   |
 | `src/commands/`     | The command menu: its groups, the platform's actions and searches                                |
@@ -236,15 +244,14 @@ built from `@fundusstack/ui` only. A page path must not be a product slug.
 | `src/components/`   | Compositions of `@fundusstack/ui` the host's pages share                                         |
 | `src/access/`       | Assigning roles and permissions                                                                  |
 | `src/organization/` | Organisation screens: products, applications, teams, roles, permissions                          |
-| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample product, `RouteStory`                  |
-| `src/slots/`        | `PluginSlot` and the Module Federation runtime of the page                                       |
+| `src/testing/`      | Stories' platform API (MSW handlers and fixtures), sample modules, `RouteStory`                  |
 | `src/i18n/`         | The host's English and German texts                                                              |
 
 ## Development
 
 ```bash
 pnpm build                                   # dist/, in both images
-pnpm test                                    # loading rules, layout, i18n, slots, screens, stories, axe
+pnpm test                                    # loading rules, layout, i18n, plugins, screens, stories, axe
 pnpm test:modules                            # (from the root) builds Storybook, runs test/*.spec.ts in Chromium
 pnpm storybook                               # every route as a story on http://localhost:6008
 FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
@@ -252,11 +259,11 @@ FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
 
 `pnpm dev` serves the host on `http://localhost:3100`, proxies `/api/` to a
 running platform (`FUNDUS_PLATFORM_URL`, default `http://localhost:3000`, the
-compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of product remotes (the
+compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of modules (the
 preset of `@fundusstack/build` strips cookies and credentials, as the
 platform does). The end-to-end features in `apps/service-platform`
 (`features/flows/moduleHost.feature`, `organizationScreens.feature`) open the built host in jsdom against
-the real service and a sample remote; `features/flows/signInScreens.feature`
+the real service and the sample module `notes`; `features/flows/signInScreens.feature`
 drives the sign-in, consent and invitation screens in Chromium (Playwright).
 
 ## Storybook
@@ -272,11 +279,16 @@ startup error are stories too.
   `src/testing/platformHandlers.ts`, in memory from
   `src/testing/platformFixtures.ts` (shapes of the OpenAPI document of
   `service-platform`): the owner `ADMIN` or a `MEMBER`, the directory,
-  teams, roles, service accounts, products, applications,
-  webhooks, sign-in and consent. Writes change the lists of their story. A
-  remote is not loaded: the sample product `notes` comes from
-  `src/testing/sampleProduct.tsx`, `legacy` is unavailable, and `reports`
-  is not enabled for the organization (only the products overview shows it).
+  teams, roles, service accounts, products, the modules of the tenant,
+  applications, webhooks, sign-in and consent. Writes change the lists of
+  their story. No remote is loaded: `sampleFederation` of
+  `src/testing/sampleModules.tsx` serves module configurations from
+  memory, the sample module `notes` (pages, navigation, a command, a home
+  widget and an extension point for one banner) and the mock products
+  `mcp-gateway` and `connector`; `legacy` fails to load, and `reports` is
+  a product not enabled for the organization (only the products overview
+  shows it). The stories of module loading add the modules of the module
+  tests to the list (`platformHandlers({ modules })`).
 - **One story per route.** `src/stories.test.tsx` renders each story,
   waits for `parameters.route.heading` and the page's reads, and runs axe;
   it fails for a route of the router without a story (`uncoveredRoutes`). A
@@ -287,6 +299,10 @@ startup error are stories too.
   opens a story with `openStory(page, "routes--sign-in")`, drives the page
   and checks it with `expectAccessible` (axe, colour contrast included).
   The root's `pnpm test:modules` builds Storybook first. `test/signIn.spec.ts`,
-  `test/users.spec.ts` (the signed-in shell's top bar and the users' page)
-  and `test/serviceAccountCredentials.spec.ts` (creating and revoking client
-  credentials) are the first; the tests of `src/*.test.tsx` move there.
+  `test/users.spec.ts` (the signed-in shell's top bar and the users' page),
+  `test/serviceAccountCredentials.spec.ts` (creating and revoking client
+  credentials) and `test/modules.spec.ts` (a module that never answers,
+  one that arrives after 3 s, a defective one, an unavailable one opened by
+  its address, two plugins for an extension point that takes one, and a
+  missing file after an update; in each case the host and the other
+  modules work) are the first; the tests of `src/*.test.tsx` move there.

@@ -5,7 +5,7 @@ import * as routeStories from "./routes.stories.tsx";
 
 afterEach(cleanup);
 
-const { Home, HomeAsMember, OrganizationSettings, UnavailableProduct } = composeStories(routeStories);
+const { Home, HomeAsMember, OrganizationSettings, UnavailableModule } = composeStories(routeStories);
 
 /** The product switcher's name: the selected area's name, then what the button does. */
 const SWITCH_PRODUCT = /, switch product$/u;
@@ -70,13 +70,7 @@ describe("the top bar", () => {
       "Products",
     ]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    expect(itemsOf(openMenu(SWITCH_PRODUCT))).toEqual([
-      "All products",
-      "Connector",
-      "MCP Gateway",
-      "Notes",
-      "LegacyUnavailable",
-    ]);
+    expect(itemsOf(openMenu(SWITCH_PRODUCT))).toEqual(["All products", "Connector", "MCP Gateway", "Notes"]);
   });
 
   it("keeps 'All products' when a link opens a product's page", async () => {
@@ -97,14 +91,13 @@ describe("the top bar", () => {
     );
   });
 
-  it("shows no sidebar on an unavailable product's page, and selects the product in the switcher", async () => {
-    await boot(UnavailableProduct, "Legacy is unavailable");
+  it("shows no sidebar on an unavailable module's page, and names the module in the switcher without listing it", async () => {
+    await boot(UnavailableModule, "Legacy is unavailable");
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
     expect(within(screen.getByRole("banner")).getByRole("button", { name: SWITCH_PRODUCT }).textContent).toBe(
       "Legacy",
     );
-    const legacy = within(openMenu(SWITCH_PRODUCT)).getByRole("menuitem", { name: /^Legacy/u });
-    expect(legacy.getAttribute("aria-current")).toBe("page");
+    expect(itemsOf(openMenu(SWITCH_PRODUCT))).toEqual(["All products", "Connector", "MCP Gateway", "Notes"]);
   });
 
   it("offers a member only the organization's pages they may see", async () => {

@@ -12,16 +12,17 @@ versions of these packages. Overview: [README.md](./README.md).
 
 ## Layout
 
-| Path                                 | Contents                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------- |
-| `apps/app-platform`                  | The Module Federation host that loads the module of every product         |
-| `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document       |
-| `packages/`                          | Shared packages, each with a README that lists its exports                |
-| `tooling/`                           | Development packages used only here: `build`, `storybook`                 |
-| `deploy/`                            | `compose/`: the platform for local development; `charts/`: its Helm chart |
-| `scripts/`                           | Scripts of the root `package.json` and the CI workflows                   |
-| `.agents/skills/`                    | Agent skills; `.claude/skills` is a symbolic link to it                   |
-| `.changeset/`, `.github/`, `.husky/` | Pending changesets, CI workflows, Git hooks                               |
+| Path                                 | Contents                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `apps/app-platform`                  | The Module Federation host that loads the module of every product                   |
+| `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document                 |
+| `packages/`                          | Shared packages, each with a README that lists its exports                          |
+| `tooling/`                           | Development packages used only here: `build`, `storybook`                           |
+| `deploy/`                            | `compose/`: the platform for local development; `charts/`: its Helm chart           |
+| `scripts/`                           | Scripts of the root `package.json` and the CI workflows                             |
+| `.docs/`                             | Documentation for those who build on the platform, e.g. the host's extension points |
+| `.agents/skills/`                    | Agent skills; `.claude/skills` is a symbolic link to it                             |
+| `.changeset/`, `.github/`, `.husky/` | Pending changesets, CI workflows, Git hooks                                         |
 
 ## Commands
 

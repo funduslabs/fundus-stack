@@ -736,6 +736,32 @@ export const products: Schema<"Products">[] = [
   },
 ];
 
+/** A module of the tenant's list, at its position. */
+export function moduleOf(slug: string, name: string, position: number): Schema<"Modules"> {
+  return {
+    type: "modules",
+    id: slug,
+    attributes: {
+      name,
+      description: "",
+      source: slug.startsWith("x-") ? "tenant" : "installation",
+      position,
+    },
+  };
+}
+
+/**
+ * The modules of the tenant (`GET /organization/modules`), served by
+ * `sampleModules.tsx`: the sample module `notes`, the mock products
+ * `mcp-gateway` and `connector`, and `legacy`, which fails to load.
+ */
+export const modules: Schema<"Modules">[] = [
+  moduleOf(NOTES, "Notes", 0),
+  moduleOf("mcp-gateway", "MCP Gateway", 1),
+  moduleOf("connector", "Connector", 2),
+  moduleOf(LEGACY, "Legacy", 3),
+];
+
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",

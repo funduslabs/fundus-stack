@@ -1,0 +1,194 @@
+import {
+  defineExtensionPoint,
+  defineModule,
+  definePlugin,
+  type IModule,
+  platformCommands,
+  platformHomeWidgets,
+  platformNavigationItems,
+  platformRoutes,
+  type,
+  useLanguage,
+  usePlugin,
+  useRequestedAction,
+} from "@fundusstack/module-sdk";
+import { SDK_VERSION } from "@fundusstack/module-sdk/host";
+import { Alert, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
+import { useState } from "react";
+import type { FederationRuntime } from "../bootstrap/interfaces.ts";
+import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
+
+/** The sample module's own texts, in every language. */
+const TEXTS = {
+  en: {
+    recent: "Recent notes",
+    create: "Create notebook",
+    createDescription: "The sample module opened this dialog for its command.",
+    close: "Close",
+  },
+  de: {
+    recent: "Neueste Notizen",
+    create: "Notizbuch anlegen",
+    createDescription: "Das Beispielmodul hat diesen Dialog für seinen Befehl geöffnet.",
+    close: "Schließen",
+  },
+} as const;
+
+/** How long the module `x-late` takes to arrive: longer than the loading screen waits. */
+const LATE_MODULE_MS = 4000;
+
+/** The range of platform versions the build preset would write into every configuration. */
+const PLATFORM = `^${SDK_VERSION.split(".").slice(0, 2).join(".")}`;
+
+/** An extension point of `notes` for exactly one plugin: a banner above the notebooks. */
+const notebooksBanner = defineExtensionPoint({
+  id: "notes.notebooks.banner",
+  version: 1,
+  kind: "component",
+  isMultiple: false,
+  description: "A banner above the notebooks.",
+  props: type<Record<string, never>>(),
+});
+
+/** The notebooks; the command `create` opens its create dialog, the banner of another module shows above. */
+function NotebooksPage() {
+  const text = TEXTS[useLanguage()];
+  const [creating, setCreating] = useState(false);
+  const banner = usePlugin(notebooksBanner);
+  useRequestedAction("create", () => setCreating(true));
+  return (
+    <MockListPage page={notesPages.notebooks}>
+      {banner !== undefined && <banner.Component />}
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent closeLabel={text.close}>
+          <DialogHeader>
+            <DialogTitle>{text.create}</DialogTitle>
+            <DialogDescription>{text.createDescription}</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </MockListPage>
+  );
+}
+
+function RecentNotes() {
+  return <p>{TEXTS[useLanguage()].recent}</p>;
+}
+
+/** A navigation entry of a module, at the path of one of its pages. */
+function entryOf(path: string, label: { en: string; de: string }, icon: string) {
+  return definePlugin(platformNavigationItems, { meta: { label, icon, path } });
+}
+
+/** The sample module `notes`: pages, navigation, a command, a home widget and an extension point. */
+const notes = defineModule({
+  slug: "notes",
+  version: "1.0.0",
+  platform: PLATFORM,
+  isEnabled: ({ permissions }) => permissions.has("notes.use"),
+  extensionPoints: [notebooksBanner],
+  plugins: [
+    definePlugin(platformRoutes, {
+      load: async () => mockRoutes(Object.values(notesPages), { notebooks: NotebooksPage }),
+    }),
+    entryOf("/notebooks", notesPages.notebooks.title, "book"),
+    entryOf("/shared", notesPages.shared.title, "users"),
+    entryOf("/templates", notesPages.templates.title, "files"),
+    definePlugin(platformCommands, {
+      meta: {
+        label: { en: "Create notebook", de: "Notizbuch anlegen" },
+        icon: "book",
+        path: "/notebooks",
+        action: "create",
+        keywords: { en: "add new", de: "neu hinzufügen" },
+      },
+    }),
+    definePlugin(platformHomeWidgets, { load: async () => RecentNotes }),
+  ],
+});
+
+/** A mock product as a module: its pages, one navigation entry each. */
+function mockModule(slug: string, pages: typeof mcpGatewayPages, icons: readonly string[]): IModule {
+  return defineModule({
+    slug,
+    version: "1.0.0",
+    platform: PLATFORM,
+    isEnabled: ({ permissions }) => permissions.has(`${slug}.use`),
+    plugins: [
+      definePlugin(platformRoutes, { load: async () => mockRoutes(pages) }),
+      ...pages.map((page, index) => entryOf(`/${page.path}`, page.title, icons[index] ?? "file")),
+    ],
+  });
+}
+
+/** A module that adds only a banner to the notebooks of `notes`. */
+function bannerModule(slug: string, text: string): IModule {
+  return defineModule({
+    slug,
+    version: "1.0.0",
+    platform: PLATFORM,
+    plugins: [definePlugin(notebooksBanner, { load: async () => () => <Alert tone="info">{text}</Alert> })],
+  });
+}
+
+/** A module that arrives after the loading screen, with one page. */
+const late = defineModule({
+  slug: "x-late",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformRoutes, { load: async () => mockRoutes(mcpGatewayPages.slice(0, 1)) }),
+    entryOf(`/${mcpGatewayPages[0]?.path ?? ""}`, { en: "Late servers", de: "Späte Server" }, "server"),
+  ],
+});
+
+/** A module whose home widget is gone after an update: the file of its old version no longer exists. */
+const stale = defineModule({
+  slug: "x-stale",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformHomeWidgets, {
+      load: () => Promise.reject(new Error("Loading chunk 42 failed: 404 /_modules/x-stale/static/js/42.js")),
+    }),
+  ],
+});
+
+/** What each remote's `./module` answers. */
+const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
+  "fundus_notes/module": async () => ({ default: notes }),
+  "fundus_mcp_gateway/module": async () => ({
+    default: mockModule("mcp-gateway", mcpGatewayPages, ["server", "plug", "shield-check", "scroll-text"]),
+  }),
+  "fundus_connector/module": async () => ({
+    default: mockModule("connector", connectorPages, ["database", "history"]),
+  }),
+  "fundus_x_late/module": () =>
+    new Promise((resolve) => setTimeout(() => resolve({ default: late }), LATE_MODULE_MS)),
+  // Never answers: the host gives up after its time limit.
+  "fundus_x_silent/module": () => new Promise(() => {}),
+  // Not a module configuration of the module SDK: defective.
+  "fundus_x_broken/module": async () => ({ default: { slug: "x-broken", version: "1.0.0" } }),
+  "fundus_x_banner_a/module": async () => ({ default: bannerModule("x-banner-a", "Banner of Banner A") }),
+  "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
+  "fundus_x_stale/module": async () => ({ default: stale }),
+};
+
+/**
+ * A Module Federation runtime that serves the sample modules from memory:
+ * `notes` (pages, navigation, a command, a home widget and the extension
+ * point `notes.notebooks.banner`), the mock products `mcp-gateway` and
+ * `connector`, and for the module tests `x-late` (arrives after 4 s),
+ * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
+ * `x-banner-b` (both want the one banner) and `x-stale` (a file of its old
+ * version is gone). Any other remote fails to load, as an unreachable one
+ * would; a story lists the modules it loads (`platformHandlers`).
+ */
+export const sampleFederation: FederationRuntime = {
+  registerRemotes: () => {},
+  loadRemote: async <T,>(id: string) => {
+    const load = exposed[id];
+    if (load === undefined) throw new Error(`${id} cannot be loaded`);
+    return (await load()) as T;
+  },
+};

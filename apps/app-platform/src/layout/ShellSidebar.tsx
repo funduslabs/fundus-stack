@@ -9,36 +9,46 @@ import {
 } from "@fundusstack/ui";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { type ReactElement, useState } from "react";
-import type { HostNavigationEntry, HostProduct } from "../bootstrap/interfaces.ts";
+import { useState } from "react";
+import type { HostModule } from "../bootstrap/interfaces.ts";
 import { useHost } from "../host/HostContext.tsx";
 import { hostNavigationOf, sectionsOf } from "../router/hostNavigationOf.ts";
 import type { HostPageNavigation } from "../router/hostPages.tsx";
 import { useFocusedProduct } from "./ProductFocus.tsx";
-import { currentPathOf, isActivePath, ORGANIZATION_PATH } from "./useCurrentProduct.ts";
+import {
+  currentPathOf,
+  isActivePath,
+  ORGANIZATION_PATH,
+  useModuleNavigation,
+  useOpenModules,
+} from "./useCurrentModule.ts";
 
 /**
  * The sidebar, for what the top bar has selected: for a product the
- * switcher focused, that product's navigation (only the entries the platform says the user may
- * see), in the organization's area a link back to where the user came from
+ * switcher focused, that module's navigation (its enabled plugins of
+ * `platform.navigation.items`), in the organization's area a link back to where the user came from
  * and the organization's pages by section, elsewhere ("All products") the overview
- * and the navigation of every product, one group each.
+ * and the navigation of every module the user can open, one group each.
  */
 export function ShellSidebar() {
-  const { i18n, session, loaded } = useHost();
+  const { i18n, session } = useHost();
+  const open = useOpenModules();
+  const navigationOf = useModuleNavigation();
   const pathname = useLocation({ select: (location) => location.pathname });
   const current = useFocusedProduct();
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const back = useLastPathOutsideOrganization(pathname, isOrganization);
   // The mobile drawer has a title and a close button instead of the way back.
   const inDrawer = useInAppShellDrawer();
-  const products = current === undefined ? loaded.map(({ product }) => product) : [current];
+  const products = current === undefined ? open : [current];
   // Only the most specific entry is current, even where one entry's path lies below another's.
   const currentPath = currentPathOf(pathname, [
     ...hostNavigationOf(isOrganization ? "organization" : "main", session.permissions).map(
       (entry) => entry.path,
     ),
-    ...(isOrganization ? [] : products.flatMap((product) => pathsOf(product.navigation))),
+    ...(isOrganization
+      ? []
+      : products.flatMap((product) => navigationOf(product.slug).map((entry) => entry.path))),
   ]);
   const itemOf = (entry: HostPageNavigation) => (
     <NavigationItem
@@ -89,12 +99,21 @@ export function ShellSidebar() {
   );
 }
 
-/** A product's navigation under its name. */
-function ProductGroup({ product, currentPath }: { product: HostProduct; currentPath: string | undefined }) {
+/** A module's navigation under its name. */
+function ProductGroup({ product, currentPath }: { product: HostModule; currentPath: string | undefined }) {
   const { i18n } = useHost();
+  const navigation = useModuleNavigation()(product.slug);
   return (
-    <SidebarGroup label={i18n.pick(product.name)} data-product={product.slug}>
-      {product.navigation.flatMap((entry) => navigationItemsOf(entry, currentPath, i18n.pick))}
+    <SidebarGroup label={product.name} data-product={product.slug}>
+      {navigation.map((entry) => (
+        <NavigationItem
+          key={entry.key}
+          path={entry.path}
+          icon={entry.icon}
+          label={i18n.pick(entry.label)}
+          active={entry.path === currentPath}
+        />
+      ))}
     </SidebarGroup>
   );
 }
@@ -113,41 +132,16 @@ function useLastPathOutsideOrganization(pathname: string, isOrganization: boolea
 
 /** "Back to Notes" or "Back to the overview": leaves the organization's area for `path`. */
 function BackItem({ path }: { path: string }) {
-  const { i18n, loaded, unavailable } = useHost();
+  const { i18n, modules } = useHost();
   const slug = path.split("/")[1];
-  const product = [...loaded, ...unavailable].find((entry) => entry.product.slug === slug)?.product;
+  const product = modules.find((state) => state.module.slug === slug)?.module;
   return (
     <SidebarItem asChild icon={<ArrowLeft />}>
       <Link to={path}>
-        {product ? i18n.t("shell.backTo", { name: i18n.pick(product.name) }) : i18n.t("shell.backToOverview")}
+        {product ? i18n.t("shell.backTo", { name: product.name }) : i18n.t("shell.backToOverview")}
       </Link>
     </SidebarItem>
   );
-}
-
-/** The paths of manifest entries and their children. */
-function pathsOf(entries: readonly HostNavigationEntry[]): string[] {
-  return entries.flatMap((entry) => [entry.path, ...pathsOf(entry.children)]);
-}
-
-/** A manifest entry and its children, the children indented below it. */
-function navigationItemsOf(
-  entry: HostNavigationEntry,
-  currentPath: string | undefined,
-  pick: (text: HostNavigationEntry["label"]) => string,
-  nested = false,
-): ReactElement[] {
-  return [
-    <NavigationItem
-      key={entry.path}
-      path={entry.path}
-      icon={entry.icon}
-      label={pick(entry.label)}
-      active={entry.path === currentPath}
-      nested={nested}
-    />,
-    ...entry.children.flatMap((child) => navigationItemsOf(child, currentPath, pick, true)),
-  ];
 }
 
 function NavigationItem({
@@ -155,21 +149,14 @@ function NavigationItem({
   icon,
   label,
   active,
-  nested = false,
 }: {
   path: string;
   icon: string;
   label: string;
   active: boolean;
-  nested?: boolean;
 }) {
   return (
-    <SidebarItem
-      asChild
-      isActive={active}
-      icon={<NavigationIcon name={icon} />}
-      className={nested ? "pl-9" : undefined}
-    >
+    <SidebarItem asChild isActive={active} icon={<NavigationIcon name={icon} />}>
       {/* Current only where the sidebar says so, not wherever the path is an ancestor of the page. */}
       <Link to={path} activeOptions={{ exact: true }}>
         {label}

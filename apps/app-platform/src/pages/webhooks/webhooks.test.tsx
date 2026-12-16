@@ -198,14 +198,13 @@ async function renderWebhooks(input: {
     transport: moduleFetch(input.api.fetch),
   });
   const history = createMemoryHistory({ initialEntries: [input.path] });
-  const { router } = createHostRouter({ loaded: [], unavailable: [], queryClient, history });
+  const { router } = createHostRouter({ queryClient, history });
   await act(async () => {
     render(
       <HostProvider
         value={{
           session,
-          loaded: [],
-          unavailable: [],
+          modules: [],
           i18n: createHostI18n(session.language),
           // The webhook pages use the platform client, never the host's own fetch.
           fetch: () => Promise.reject(new Error("The webhook pages do not use the host's fetch.")),

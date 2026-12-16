@@ -9,12 +9,15 @@ import type { OrganizationProduct } from "./interfaces.ts";
  * product. Read-only: operators enable and disable products.
  */
 export function ProductCard({ product }: { product: OrganizationProduct }) {
-  const { i18n, unavailable } = useHost();
+  const { i18n, modules } = useHost();
   const loadProblem = !product.enabled
     ? undefined
     : product.status !== "available"
       ? product.status
-      : unavailable.some((entry) => entry.product.slug === product.slug)
+      : modules.some(
+            ({ module, status }) =>
+              module.slug === product.slug && (status === "unavailable" || status === "defective"),
+          )
         ? "failed"
         : undefined;
   const name = i18n.pick(product.name);
