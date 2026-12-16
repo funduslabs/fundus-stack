@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
 import { answerAsMcpServer } from "./answerAsMcpServer.ts";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
@@ -29,8 +30,8 @@ const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
 /** `/modules/notes/<path>`: a file of the sample module, at the module address of `notes`. */
 const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
 
-/** How long `/…/slow` takes, longer than the test's `durations.proxyTimeout`. */
-const SLOW_MS = 3000;
+/** How long `/…/slow` takes, longer than the gateway's `durations.forwardTimeout` in the tests. */
+const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
 
 /**
  * Starts the stub product: an HTTP server on 127.0.0.1 that plays every
@@ -39,9 +40,10 @@ const SLOW_MS = 3000;
  * not recorded; `moved`'s as a redirect to the one of `notes`, `garbled`'s
  * as malformed JSON; failing as `failManifest` says) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
- * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
- * with server-sent events, see `answerWithEventStream`, `…/mcp` like an
- * MCP server, see `answerAsMcpServer`,
+ * after the gateway's forward timeout, `…/broken` by closing the
+ * connection, `…/stream/<kind>` with server-sent events, see
+ * `answerWithEventStream`, `…/mcp` like an MCP server, see
+ * `answerAsMcpServer`,
  * a path set to fail with `503` as often as set), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
  * the service's JWKS. It also records the answers the platform closed

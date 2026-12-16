@@ -1,19 +1,21 @@
 import type { SentRequest } from "@fundusstack/testing";
 import type { ServerResponse } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
+import { FORWARD_TIMEOUT_MS } from "../support/service/startGateway.ts";
 
 /** Pause between two events of the answer, shorter than the test's `durations.forwardIdleTimeout`. */
 const EVENT_INTERVAL_MS = 400;
 
 /** Progress notifications before the result: together longer than the test's `durations.forwardTimeout`. */
-const PROGRESS_EVENTS = 5;
+const PROGRESS_EVENTS = Math.ceil(FORWARD_TIMEOUT_MS / EVENT_INTERVAL_MS) + 1;
 
 /**
  * Answers `POST …/mcp` of the stub product like an MCP server over
  * Streamable HTTP: a JSON-RPC request in the body, with `Accept` naming
  * `text/event-stream`, gets an answer of server-sent events in the session
- * of its `Mcp-Session-Id` (echoed back): 5 progress notifications 400 ms
- * apart and then the result with the request's id. Anything else is `400`,
+ * of its `Mcp-Session-Id` (echoed back): progress notifications 400 ms
+ * apart for longer than the gateway's `forwardTimeout` and then the
+ * result with the request's id. Anything else is `400`,
  * so a body or header the gateway lost shows in the status.
  */
 export async function answerAsMcpServer(request: SentRequest, response: ServerResponse): Promise<void> {
