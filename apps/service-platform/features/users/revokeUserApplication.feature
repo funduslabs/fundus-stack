@@ -19,11 +19,14 @@ Feature: Revoke an application's access and its tokens
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={Claude.clientId}&redirect_uri={Claude.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
     Then the response redirects to "http://{acme.host}/consent"
 
+  @operation:revokeUserApplication:403
   Scenario: An admin revokes a member's application; a member cannot
     Given the organization "acme" has the member "bob"
     And "bob" signed in to the application "Claude" with the scope "openid" in "acme"
     When "bob" sends DELETE "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
     When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 204
 

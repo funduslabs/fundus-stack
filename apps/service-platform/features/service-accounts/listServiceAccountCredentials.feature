@@ -1,7 +1,7 @@
 Feature: List a service account's client secrets and public keys
   Admins with `platform.manage_service_accounts` list the credentials of a
   service account that are not revoked, with when they were last used.
-  Secrets are never listed; anyone else gets an empty list.
+  Secrets are never listed; anyone else is refused with `403`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -28,10 +28,19 @@ Feature: List a service account's client secrets and public keys
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
     Then the response lists the resources "{robot.credentialId}" in this order
 
-  Scenario: A member sees no credentials
+  @operation:listServiceAccountCredentials:403
+  Scenario: A member does not see the credentials
     When "bob" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
+  @operation:listServiceAccountCredentials:404
+  Scenario: An unknown service account is not found
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/01900000-0004-7756-8e6b-6e6f776e0000/credentials" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
 
   Scenario: An unknown sort field is refused
     When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/credentials?sort=name" to tenant "acme"

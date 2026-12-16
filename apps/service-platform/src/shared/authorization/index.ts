@@ -1,7 +1,7 @@
 /**
  * @file Authorisation of requests through SpiceDB (ADR G-0011 §7): checks
  * of tenant-wide rights and of permissions on resources, lookups for
- * lists, the `404` of a missing or denied resource, and the permission
+ * lists, the `403` of a failed check, the `404` of a missing resource, and the permission
  * catalogue the SpiceDB schema (`composeSchema` of `@fundusstack/authz`)
  * is composed from.
  */

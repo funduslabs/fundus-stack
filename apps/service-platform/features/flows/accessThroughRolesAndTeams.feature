@@ -83,7 +83,7 @@ Feature: Access follows roles, permissions and teams
     And "alice" sends PATCH "/api/platform/v1/organization/roles/{memberRole}" to tenant "acme"
     And the response status is 200
     When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 200
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"

@@ -16,8 +16,8 @@ import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
  * Schedules the event of a kept delivery again as a new delivery
  * (`redeliveryOf`), due at once, with the same `webhook-id`, so receivers
  * that already handled it can ignore it. A disabled subscription is `409`
- * `subscription_disabled`; a missing delivery, or any without
- * `platform.manage_webhooks`, `404`.
+ * `subscription_disabled`; a missing delivery `404`. Needs
+ * `platform.manage_webhooks` (`403`).
  */
 export async function redeliverWebhook(
   context: RequestContext,

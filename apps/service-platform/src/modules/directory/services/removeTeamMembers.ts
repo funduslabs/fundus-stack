@@ -16,8 +16,8 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
 
 /**
  * Removes members from a team (`team#member` in SpiceDB) and emits one
- * `platform.team.member_removed` per removed member; others are ignored. A missing
- * or denied team is `404`.
+ * `platform.team.member_removed` per removed member; others are ignored. Needs
+ * `platform.manage_teams` (`403`); a missing team is `404`.
  */
 export async function removeTeamMembers(
   context: RequestContext,

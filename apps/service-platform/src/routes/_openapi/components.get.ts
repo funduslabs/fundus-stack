@@ -407,7 +407,8 @@ defineRouteMeta({
             },
           },
           NotFound: {
-            description: "Missing or not permitted; both are 404 (`code`: `not_found`).",
+            description:
+              "Unknown to the caller: it does not exist, or belongs to another organization or user (`code`: `not_found`).",
             content: {
               "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ErrorDocument" } },
             },

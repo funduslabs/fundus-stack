@@ -18,7 +18,7 @@ import { invitationRefusalError } from "./invitationRefusalError.ts";
 /**
  * Revokes an invitation, the only change `PATCH` accepts (`status:
  * revoked`, else `422`), and emits `platform.invitation.revoked`; its link stops
- * working. Needs `platform.manage_users` (else `404`); an accepted or
+ * working. Needs `platform.manage_users` (`403`); an accepted or
  * revoked invitation is `409`.
  */
 export async function revokeInvitation(

@@ -11,7 +11,7 @@ import { readAssigneePage } from "./readAssigneePage.ts";
 /**
  * Lists who holds a role directly: users, teams and service accounts. The
  * built-in `member` lists nobody, since every active user holds it. Needs
- * `platform.view_access`; a missing or denied role is `404`.
+ * `platform.view_access` (`403`); a missing role is `404`.
  */
 export async function listRoleAssignees(
   context: RequestContext,

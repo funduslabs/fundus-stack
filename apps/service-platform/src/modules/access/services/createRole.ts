@@ -21,8 +21,7 @@ import { roleNameTakenError } from "./roleNameTakenError.ts";
 
 /**
  * Creates a custom role with its permissions, writes its SpiceDB
- * relationships and emits `platform.role.created`. Needs `platform.manage_access`
- * (else `404`) and every permission the role contains (`403`
+ * relationships and emits `platform.role.created`. Needs `platform.manage_access` (`403`) and every permission the role contains (`403`
  * `permission_not_held`); an unknown permission is `422`, a taken name
  * `409` `role_name_taken`.
  */

@@ -1,6 +1,7 @@
 Feature: Get a user
-  Members read every user of their organization (`user#view`); a user
-  that does not exist, or that the caller may not view, is `404`.
+  Members read every user of their organization (`user#view`): a user
+  itself always, others with `platform.view_directory` (`403` without
+  it). A user that does not exist, or was deleted, is `404`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -34,6 +35,23 @@ Feature: Get a user
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
+
+  @operation:getUser:403
+  Scenario: A member whose role lost platform.view_directory reads only itself
+    Given I remember the member role of "acme" as "memberRole"
+    And the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "roles", "id": "{memberRole}", "relationships": { "permissions": { "data": [] } } } }
+      """
+    And "alice" sends PATCH "/api/platform/v1/organization/roles/{memberRole}" to tenant "acme"
+    And the response status is 200
+    When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+    When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 200
 
   Scenario: Without a session no user is shown
     When I send GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"

@@ -9,7 +9,7 @@ import { holderFound } from "./holderFound.ts";
 
 /**
  * The roles or permissions given directly to a user, team or service account. Needs
- * `platform.view_access`; a missing or denied subject is `404`.
+ * `platform.view_access` (`403`); a missing subject is `404`.
  */
 export async function readHolderAssignments(
   context: RequestContext,

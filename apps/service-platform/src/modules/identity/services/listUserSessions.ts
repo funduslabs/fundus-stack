@@ -1,6 +1,6 @@
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { readPermittedUser } from "../../directory/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -11,18 +11,15 @@ import { listActiveSessionRows } from "../repositories/listActiveSessionRows.ts"
 
 /**
  * Lists the sessions of a user that have not ended, oldest first by
- * default. Without `user#view_credentials` (the user itself or an admin)
- * the list is empty, like for a user that does not exist.
+ * default. Needs `user#view_credentials`, which the user itself and its
+ * admins have (`403`); an unknown user is `404`.
  */
 export async function listUserSessions(
   context: RequestContext,
   input: ListUserSessionsInput,
 ): Promise<ListPage<Session>> {
   const tenantId = requestTenantOf(context).id;
-  const permitted = await hasResourcePermission(context, {
-    resource: { type: "user", id: input.userId },
-    permission: "view_credentials",
-  });
+  await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>
@@ -31,8 +28,7 @@ export async function listUserSessions(
         sortable: ["createdAt", "lastActiveAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt", "lastActiveAt"],
-        readRows: async (request) =>
-          permitted ? listActiveSessionRows(transaction, { ...request, subjectId: input.userId }) : [],
+        readRows: (request) => listActiveSessionRows(transaction, { ...request, subjectId: input.userId }),
         valueOf: sessionSortValueOf,
       }),
   });

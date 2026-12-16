@@ -13,8 +13,8 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
 
 /**
  * Lists the organization's subscriptions, filtered by status, sorted and
- * paged; by default oldest first. Without `platform.manage_webhooks` the
- * list is empty.
+ * paged; by default oldest first. Needs
+ * `platform.manage_webhooks` (`403`).
  */
 export async function listWebhookSubscriptions(
   context: RequestContext,

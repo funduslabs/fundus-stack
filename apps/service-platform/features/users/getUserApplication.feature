@@ -13,17 +13,19 @@ Feature: Get an application a user has authorised
     And the response value "/data/relationships/user/data/id" is "{alice.id}"
     And the response matches the documented schema
 
-  Scenario Outline: Not found (<case>)
-    Given the organization "acme" has the member "bob"
-    And the application "Cursor" is registered in "acme"
-    When "<principal>" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/<application>" to tenant "acme"
+  Scenario: An application not authorised is not found
+    Given the application "Cursor" is registered in "acme"
+    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/{Cursor.clientId}" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
 
-    Examples:
-      | case                         | principal | application       |
-      | an application not authorised | alice    | {Cursor.clientId} |
-      | another user's               | bob       | {Claude.clientId} |
+  @operation:getUserApplication:403
+  Scenario: A member does not see another user's
+    Given the organization "acme" has the member "bob"
+    When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
 
   Scenario: Without a credential
     When I send GET "/api/platform/v1/organization/users/{alice.id}/applications/{Claude.clientId}" to tenant "acme"

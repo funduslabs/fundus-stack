@@ -41,11 +41,13 @@ Feature: Delete a team
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  @operation:deleteTeam:403
+  Scenario: A member without the permission is refused
     Given the request header "If-Match" is "{etag}"
     When "bob" sends DELETE "/api/platform/v1/organization/teams/{backend.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
 
   Scenario: Without a session nothing is deleted
     Given the request header "If-Match" is "{etag}"

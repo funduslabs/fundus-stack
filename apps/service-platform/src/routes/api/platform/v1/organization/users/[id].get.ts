@@ -15,7 +15,8 @@ defineRouteMeta({
     operationId: "getUser",
     tags: ["users"],
     summary: "Get a user",
-    description: "To get yourself, use `GET /auth/me`, or this operation with your own id.",
+    description:
+      "To get yourself, use `GET /auth/me`, or this operation with your own id. Another user needs `platform.view_directory` (403).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -34,11 +35,12 @@ defineRouteMeta({
         headers: { ETag: { $ref: "#/components/headers/ETag" } },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
-    "x-fundus-permission": "platform.view_directory",
+    "x-fundus-permission": "user#view",
   },
 });
 

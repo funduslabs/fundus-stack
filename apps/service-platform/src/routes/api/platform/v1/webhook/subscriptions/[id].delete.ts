@@ -18,8 +18,7 @@ defineRouteMeta({
     operationId: "deleteWebhookSubscription",
     tags: ["webhooks"],
     summary: "Delete a webhook subscription",
-    description:
-      "Deletes the subscription with its delivery log. Without `platform.manage_webhooks` the answer is 404.",
+    description: "Deletes the subscription with its delivery log. Needs `platform.manage_webhooks` (403).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

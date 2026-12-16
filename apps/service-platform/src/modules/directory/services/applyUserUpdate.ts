@@ -1,6 +1,6 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
-import { hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
 import type { ApplyUserUpdateInput } from "../interfaces/ApplyUserUpdateInput.ts";
@@ -16,8 +16,9 @@ import { lockedFieldOf } from "./lockedFieldOf.ts";
 import { userChangesOf } from "./userChangesOf.ts";
 
 /**
- * The steps of a user change inside its transaction: load and lock the
- * user, check `user#manage` and `If-Match` (`412`), refuse what the rules
+ * The steps of a user change inside its transaction: check
+ * `platform.manage_users` (`403`), load and lock the user (`404`), check
+ * `If-Match` (`412`), refuse what the rules
  * forbid, store the change, emit its events and queue the membership change
  * of a new status.
  */
@@ -26,11 +27,9 @@ export async function applyUserUpdate(
   input: ApplyUserUpdateInput,
 ): Promise<UserUpdate> {
   const { transaction } = input;
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const user = await lockUser(transaction, { userId: input.userId });
-  if (user === undefined) return { kind: "not_found" };
-  const resource = { type: "user", id: user.id };
-  if (!(await hasResourcePermission(context, { resource, permission: "manage" })))
-    return { kind: "not_found" };
+  if (user === undefined || user.deletedAt !== null) return { kind: "not_found" };
   assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });
   const changes = userChangesOf(user, input.document.data.attributes);
   const locked = lockedFieldOf(user, changes);

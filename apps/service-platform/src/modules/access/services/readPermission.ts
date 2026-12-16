@@ -8,8 +8,8 @@ import type { RequestContext } from "../../../shared/interfaces/RequestContext.t
 import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
 
 /**
- * Reads one permission of the catalogue. Members see it; an unknown
- * permission, or a caller who is no member, is `404`.
+ * Reads one permission of the catalogue. Needs
+ * `platform.view_directory` (`403`); an unknown permission is `404`.
  */
 export async function readPermission(
   context: RequestContext,

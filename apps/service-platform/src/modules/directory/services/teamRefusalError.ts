@@ -3,7 +3,7 @@ import { notFoundError } from "../../../shared/authorization/index.ts";
 import type { TeamRefusal } from "../interfaces/TeamRefusal.ts";
 
 /**
- * The error of a refused team change: `404` for a missing or denied team,
+ * The error of a refused team change: `404` for a missing team,
  * `422` for an unknown parent, `409` for the rest.
  */
 export function teamRefusalError(refusal: TeamRefusal): FundusError {

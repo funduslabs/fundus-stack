@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["access"],
     summary: "Create a role",
     description:
-      "A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Without `platform.manage_access` the collection is 404.",
+      "A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Needs `platform.manage_access` (403).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {

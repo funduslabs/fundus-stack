@@ -1,6 +1,7 @@
 import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
-import { hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { findServiceAccountById } from "../../directory/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -11,31 +12,29 @@ import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.t
 
 /**
  * Lists the credentials of a service account that are not revoked, oldest
- * first by default. Without `platform.manage_service_accounts` the list is
- * empty, like for an account that does not exist.
+ * first by default. Needs `platform.manage_service_accounts` (`403`); an
+ * account the organization does not have is `404`.
  */
 export async function listServiceAccountCredentials(
   context: RequestContext,
   input: ListCredentialsInput,
 ): Promise<ListPage<ServiceAccountCredential>> {
-  const tenantId = requestTenantOf(context).id;
-  const permitted = await hasResourcePermission(context, {
-    resource: { type: "service_account", id: input.serviceAccountId },
-    permission: "manage",
-  });
+  await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
   return withTenantTransaction(context, {
-    tenantId,
-    work: (transaction) =>
-      readListPage({
+    tenantId: requestTenantOf(context).id,
+    work: async (transaction) => {
+      const { serviceAccountId } = input;
+      const account = await findServiceAccountById(transaction, { serviceAccountId });
+      if (account === undefined) throw notFoundError("The service account");
+      return readListPage({
         query: input.query,
         sortable: ["createdAt", "lastUsedAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt", "lastUsedAt"],
-        readRows: async (request) =>
-          permitted
-            ? listOpenCredentialRows(transaction, { ...request, subjectId: input.serviceAccountId })
-            : [],
+        readRows: (request) =>
+          listOpenCredentialRows(transaction, { ...request, subjectId: serviceAccountId }),
         valueOf: credentialSortValueOf,
-      }),
+      });
+    },
   });
 }

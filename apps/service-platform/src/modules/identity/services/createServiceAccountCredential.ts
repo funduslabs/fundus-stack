@@ -24,8 +24,8 @@ const SECRET_PREFIX = "fcs_";
  * Creates a client secret or a public key for a service account and emits
  * `platform.service_account_credential.created`. The secret is random
  * (`randomBytes`), stored only as its hash and returned this once. An
- * account the caller may not manage, or that does not exist, is `404`; a
- * taken name, or two open credentials already, `409`. The account is
+ * caller needs `platform.manage_service_accounts` (`403`); an account the
+ * organization does not have is `404`; a taken name, or two open credentials already, `409`. The account is
  * locked while the credentials are counted, so concurrent calls cannot
  * exceed the limit.
  */

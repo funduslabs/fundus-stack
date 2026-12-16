@@ -923,7 +923,7 @@ export interface paths {
     head?: never;
     /**
      * Update your organization's name, locale or settings
-     * @description Without `platform.manage_organization` the answer is 404, like a denied resource. `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).
+     * @description Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).
      */
     patch: operations["updateOrganization"];
     trace?: never;
@@ -961,7 +961,7 @@ export interface paths {
     head?: never;
     /**
      * Block or unblock an application
-     * @description Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.
+     * @description Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Needs `platform.manage_applications` (403). `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.
      */
     patch: operations["updateApplication"];
     trace?: never;
@@ -1082,7 +1082,7 @@ export interface paths {
     put?: never;
     /**
      * Invite someone by email
-     * @description `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.includeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Without `platform.manage_users` the collection is 404.
+     * @description `relationships.roles` and `relationships.teams` are applied when the invitation is accepted, so the user starts with them. They are checked now like the separate assignments: roles need `platform.manage_access` and every permission they confer, teams `platform.manage_teams` (403 `permission_not_held`); unknown ids are 422, and `meta.includeSubteams` on a role is 422. A role or team deleted before acceptance is skipped. An address that already has a user in the organization (409 `already_member`) or a pending invitation (409 `already_invited`) is refused. The invitation mail is sent after the invitation is stored. Needs `platform.manage_users` (403).
      */
     post: operations["createInvitation"];
     delete?: never;
@@ -1255,7 +1255,7 @@ export interface paths {
     put?: never;
     /**
      * Create a role
-     * @description A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Without `platform.manage_access` the collection is 404.
+     * @description A role is a named set of permissions. Every permission it contains must be held by the caller (403 `permission_not_held`). Names are unique in the organization (409 `role_name_taken`). Needs `platform.manage_access` (403).
      */
     post: operations["createRole"];
     delete?: never;
@@ -1324,7 +1324,7 @@ export interface paths {
     put?: never;
     /**
      * Create a service account
-     * @description `relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Without `platform.manage_service_accounts` the collection is 404. A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.
+     * @description `relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Needs `platform.manage_service_accounts` (403). A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.
      */
     post: operations["createServiceAccount"];
     delete?: never;
@@ -1342,7 +1342,7 @@ export interface paths {
     };
     /**
      * Get a service account
-     * @description `status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`.
+     * @description `status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`. Another account needs `platform.view_directory` (403).
      */
     get: operations["getServiceAccount"];
     put?: never;
@@ -1370,13 +1370,13 @@ export interface paths {
     };
     /**
      * List a service account's client secrets and public keys
-     * @description Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked credentials are left out; secrets are never listed.
+     * @description Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.
      */
     get: operations["listServiceAccountCredentials"];
     put?: never;
     /**
      * Create a client secret or register a public key for a service account
-     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). A missing account, or one the caller may not manage, is 404.
+     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.
      */
     post: operations["createServiceAccountCredential"];
     delete?: never;
@@ -1473,7 +1473,7 @@ export interface paths {
     put?: never;
     /**
      * Create a team
-     * @description `relationships.parent` makes it a subteam; an unknown parent is 422. An `externalId` another team has is 409 `external_id_taken`. Without `platform.manage_teams` the collection is 404. Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`.
+     * @description `relationships.parent` makes it a subteam; an unknown parent is 422. An `externalId` another team has is 409 `external_id_taken`. Needs `platform.manage_teams` (403). Roles and permissions of a parent team reach a subteam's members only where their assignment sets `includeSubteams`.
      */
     post: operations["createTeam"];
     delete?: never;
@@ -1600,7 +1600,7 @@ export interface paths {
     put?: never;
     /**
      * Create an active user
-     * @description Needs `platform.manage_users` (404 otherwise, like every denied operation). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`.
+     * @description Needs `platform.manage_users` (403). Creates the user and sends a welcome email; the user signs in with an email code. There are no passwords. Use invitations to let people join themselves. `meta.sendWelcomeEmail: false` creates the user silently, for bulk provisioning (SCIM) where the identity provider announces the account. `relationships.roles` and `relationships.teams` assign roles and team memberships in the same, atomic request: assigning roles needs `platform.manage_access` and every permission they confer (403 `permission_not_held`), adding to teams needs `platform.manage_teams` (403); unknown roles or teams are 422 with `source.pointer`, teams `managedBy` a connector 409 `managed_externally`. An `externalId` that another user of the organization already has is 409 `external_id_taken`, an address that already has a user 409 `already_member`.
      */
     post: operations["createUser"];
     delete?: never;
@@ -1618,7 +1618,7 @@ export interface paths {
     };
     /**
      * Get a user
-     * @description To get yourself, use `GET /auth/me`, or this operation with your own id.
+     * @description To get yourself, use `GET /auth/me`, or this operation with your own id. Another user needs `platform.view_directory` (403).
      */
     get: operations["getUser"];
     put?: never;
@@ -1646,7 +1646,7 @@ export interface paths {
     };
     /**
      * List the applications a user has authorised
-     * @description One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id.
+     * @description One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.
      */
     get: operations["listUserApplications"];
     put?: never;
@@ -1687,7 +1687,7 @@ export interface paths {
     };
     /**
      * List a user's authenticator apps
-     * @description Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`.
+     * @description Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.
      */
     get: operations["listUserMfaFactors"];
     put?: never;
@@ -1783,7 +1783,7 @@ export interface paths {
     };
     /**
      * List a user's active sessions
-     * @description Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`current: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`).
+     * @description Browser sessions that have not expired or been revoked, with device and last activity. Users list their own with their own id (`current: true` marks the caller's); admins list anyone's. Tokens and authorised applications are separate (`tokens`, `applications`). Anyone else is 403, an unknown user 404.
      */
     get: operations["listUserSessions"];
     put?: never;
@@ -1955,7 +1955,7 @@ export interface paths {
     };
     /**
      * List deliveries of the last 30 days
-     * @description The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Without `platform.manage_webhooks` the list is empty. Default order: newest first.
+     * @description The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Needs `platform.manage_webhooks` (403). Default order: newest first.
      */
     get: operations["listWebhookDeliveries"];
     put?: never;
@@ -1994,7 +1994,7 @@ export interface paths {
     put?: never;
     /**
      * Deliver the event again
-     * @description Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Without `platform.manage_webhooks` the answer is 404.
+     * @description Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403).
      */
     post: operations["redeliverWebhook"];
     delete?: never;
@@ -2012,13 +2012,13 @@ export interface paths {
     };
     /**
      * List webhook subscriptions
-     * @description Without `platform.manage_webhooks` the list is empty. Default order: oldest first.
+     * @description Needs `platform.manage_webhooks` (403). Default order: oldest first.
      */
     get: operations["listWebhookSubscriptions"];
     put?: never;
     /**
      * Subscribe an endpoint to events
-     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Without `platform.manage_webhooks` the answer is 404. `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
+     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.allowHttp` is on) and must not name a private, loopback or link-local address unless `platform.webhooks.allowedPrivateAddresses` lists it; host names are checked again when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
      */
     post: operations["createWebhookSubscription"];
     delete?: never;
@@ -2040,14 +2040,14 @@ export interface paths {
     post?: never;
     /**
      * Delete a webhook subscription
-     * @description Deletes the subscription with its delivery log. Without `platform.manage_webhooks` the answer is 404.
+     * @description Deletes the subscription with its delivery log. Needs `platform.manage_webhooks` (403).
      */
     delete: operations["deleteWebhookSubscription"];
     options?: never;
     head?: never;
     /**
      * Update, disable or enable a subscription
-     * @description Without `platform.manage_webhooks` the answer is 404. `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
+     * @description Needs `platform.manage_webhooks` (403). `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
      */
     patch: operations["updateWebhookSubscription"];
     trace?: never;
@@ -2063,7 +2063,7 @@ export interface paths {
     put?: never;
     /**
      * Rotate the signing secret
-     * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Without `platform.manage_webhooks` the answer is 404.
+     * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Needs `platform.manage_webhooks` (403).
      */
     post: operations["rotateWebhookSecret"];
     delete?: never;
@@ -4441,7 +4441,7 @@ export interface components {
       };
       content?: never;
     };
-    /** @description Missing or not permitted; both are 404 (`code`: `not_found`). */
+    /** @description Unknown to the caller: it does not exist, or belongs to another organization or user (`code`: `not_found`). */
     NotFound: {
       headers: {
         [name: string]: unknown;
@@ -7234,6 +7234,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -7254,6 +7255,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       412: components["responses"]["PreconditionFailed"];
       428: components["responses"]["PreconditionRequired"];
@@ -7289,6 +7291,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
@@ -7328,6 +7331,8 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -7365,6 +7370,7 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       429: components["responses"]["TooManyRequests"];
@@ -7384,6 +7390,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -7635,6 +7642,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -7655,6 +7663,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
@@ -7691,6 +7700,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
@@ -7724,6 +7734,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -7768,6 +7779,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -8023,6 +8035,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -8043,6 +8056,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
@@ -8079,6 +8093,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
@@ -8124,6 +8139,8 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8153,6 +8170,7 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -8171,6 +8189,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -8205,6 +8224,7 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8415,6 +8435,8 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8431,6 +8453,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
@@ -8449,6 +8472,7 @@ export interface operations {
     responses: {
       204: components["responses"]["NoContent"];
       401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };

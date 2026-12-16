@@ -118,22 +118,27 @@ Feature: Create a client secret or register a public key for a service account
     Then the response status is 400
     And the response is the error "invalid_request"
 
-  Scenario: A member without the permission gets not found
+  @operation:createServiceAccountCredential:403
+  Scenario: A member without the permission is refused
     Given the request body is:
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "stolen" } } }
       """
     When "bob" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createServiceAccountCredential:403
   Scenario: A service account cannot create credentials for itself
     Given the request body is:
       """
       { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "more" } } }
       """
     When "robot" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/credentials" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
 
   Scenario: Without a credential nothing is created
     Given the request body is:

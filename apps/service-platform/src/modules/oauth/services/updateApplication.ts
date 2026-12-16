@@ -19,8 +19,8 @@ import { endAuthorizations } from "./endAuthorizations.ts";
  * Blocks or unblocks an application for the organization. Blocking ends
  * every user's authorisation of it (consents, grants, tokens) in the same
  * transaction and emits `platform.application.blocked`; unblocking emits
- * `platform.application.unblocked` and restores nothing. Without
- * `platform.manage_applications` or for a missing application `404`; a
+ * `platform.application.unblocked` and restores nothing. Needs
+ * `platform.manage_applications` (`403`); a missing application is `404`, a
  * stale `If-Match` `412`.
  */
 export async function updateApplication(

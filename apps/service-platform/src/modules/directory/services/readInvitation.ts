@@ -8,7 +8,7 @@ import { findInvitationById } from "../repositories/findInvitationById.ts";
 
 /**
  * Reads one invitation of the organization for a principal with
- * `platform.manage_users`; a missing or denied invitation is `404`.
+ * `platform.manage_users` (`403`); a missing invitation is `404`.
  */
 export async function readInvitation(context: RequestContext, input: InvitationIdInput): Promise<Invitation> {
   const tenantId = requestTenantOf(context).id;

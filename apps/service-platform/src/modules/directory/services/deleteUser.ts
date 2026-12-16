@@ -1,6 +1,6 @@
 import { computeEtag } from "@fundusstack/server";
 import { assertIfMatch } from "../../../http/serverReaders.ts";
-import { hasResourcePermission } from "../../../shared/authorization/index.ts";
+import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import {
@@ -29,21 +29,19 @@ import { userDeletionError } from "./userDeletionError.ts";
  * (`platform.team.member_removed`) and SpiceDB relationships, and emits
  * `platform.user.deleted`; the identity module revokes its sessions and tokens and
  * the tenancy module applies `onOwnerDeactivated` to its service accounts
- * on that event. Needs `user#manage` (else `404`) and the current `ETag`
- * in `If-Match` (`412`). A user its connector maintains, and the last
+ * on that event. Needs `platform.manage_users` (`403`) and the current
+ * `ETag` in `If-Match` (`412`). A user its connector maintains, and the last
  * active owner, are `409`.
  */
 export async function deleteUser(context: RequestContext, input: DeleteUserInput): Promise<void> {
   const tenantId = requestTenantOf(context).id;
   const subject = { type: "user" as const, id: input.userId };
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   const deletion = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<UserDeletion> => {
       const user = await lockUser(transaction, input);
-      if (user === undefined) return { kind: "not_found" };
-      if (!(await hasResourcePermission(context, { resource: subject, permission: "manage" }))) {
-        return { kind: "not_found" };
-      }
+      if (user === undefined || user.deletedAt !== null) return { kind: "not_found" };
       assertIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toUserResource(context, user)) });
       if (user.managedBy !== null) return { kind: "managed_externally" };
       if (await isLastActiveOwner(context, { transaction, user })) return { kind: "last_owner" };

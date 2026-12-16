@@ -16,7 +16,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "List a service account's client secrets and public keys",
     description:
-      "Needs `platform.manage_service_accounts`; otherwise, and for an unknown account, the list is empty. Revoked credentials are left out; secrets are never listed.",
+      "Needs `platform.manage_service_accounts` (403); an unknown account is 404. Revoked credentials are left out; secrets are never listed.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },
@@ -42,6 +42,8 @@ defineRouteMeta({
       },
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],

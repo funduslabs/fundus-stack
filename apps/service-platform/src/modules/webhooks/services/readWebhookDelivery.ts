@@ -13,8 +13,8 @@ import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
 
 /**
  * Reads one kept delivery of the organization, with its subscription when
- * `include=subscription`. A missing or purged delivery, or any without
- * `platform.manage_webhooks`, is `404`.
+ * `include=subscription`. Needs
+ * `platform.manage_webhooks` (`403`); a missing or purged delivery is `404`.
  */
 export async function readWebhookDelivery(
   context: RequestContext,

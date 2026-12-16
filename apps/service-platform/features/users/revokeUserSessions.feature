@@ -26,10 +26,11 @@ Feature: Revoke all of a user's sessions
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
 
+  @operation:revokeUserSessions:403
   Scenario: A member cannot sign out another user
     When "bob" sends DELETE "/api/platform/v1/organization/users/{alice.id}/sessions" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200

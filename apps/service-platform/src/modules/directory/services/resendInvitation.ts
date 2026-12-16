@@ -16,7 +16,7 @@ import { mailInvitation } from "./mailInvitation.ts";
 /**
  * Sends a pending or expired invitation again with a new link and a new
  * expiry (`durations.invitation`); the old link stops working. Emits
- * `platform.invitation.resent`. Needs `platform.manage_users` (else `404`); an
+ * `platform.invitation.resent`. Needs `platform.manage_users` (`403`); an
  * accepted or revoked invitation is `409`.
  */
 export async function resendInvitation(

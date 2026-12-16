@@ -21,7 +21,7 @@ import { teamRefusalError } from "./teamRefusalError.ts";
 /**
  * Creates a team, a subteam when the document names a parent, writes its
  * SpiceDB relationships (`team#tenant`, `team#parent`) and emits
- * `platform.team.created`. Needs `platform.manage_teams` (else `404`); an unknown
+ * `platform.team.created`. Needs `platform.manage_teams` (`403`); an unknown
  * parent is `422`, a taken `externalId` `409`.
  */
 export async function createTeam(context: RequestContext, input: CreateTeamInput): Promise<Team> {

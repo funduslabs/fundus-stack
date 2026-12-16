@@ -1,7 +1,7 @@
 Feature: List a user's sessions
   Users see their own browser sessions that have not ended, the caller's
   marked `current`; admins with `platform.manage_users` (owners for now)
-  see anyone's. For other users the list is empty.
+  see anyone's. Anyone else is refused with `403`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -30,10 +30,19 @@ Feature: List a user's sessions
     And the response lists 1 resource
     And the response value "/data/0/attributes/current" is "false"
 
-  Scenario: A member sees no sessions of another user
+  @operation:listUserSessions:403
+  Scenario: A member does not see the sessions of another user
     When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}/sessions" to tenant "acme"
-    Then the response status is 200
-    And the response lists 0 resources
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+
+  @operation:listUserSessions:404
+  Scenario: An unknown user is not found
+    When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/sessions" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
 
   Scenario: An unknown sort field is refused
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions?sort=email" to tenant "acme"

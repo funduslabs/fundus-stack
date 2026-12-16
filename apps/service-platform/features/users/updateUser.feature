@@ -148,7 +148,8 @@ Feature: Update a user, deactivate or reactivate
     And the error source pointer is "/data/id"
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  @operation:updateUser:403
+  Scenario: A member without the permission is refused
     Given "bob" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
     And I remember the response header "ETag" as "aliceEtag"
     And the request header "If-Match" is "{aliceEtag}"
@@ -157,8 +158,8 @@ Feature: Update a user, deactivate or reactivate
       { "data": { "type": "users", "id": "{alice.id}", "attributes": { "status": "deactivated" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: An unknown user is not found

@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["applications"],
     summary: "Block or unblock an application",
     description:
-      "Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Without `platform.manage_applications` the answer is 404. `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.",
+      "Applications register themselves at `/auth/oauth/register` (RFC 7591) without approval (`platform.application.registered`). Blocking revokes every user's authorisation of the application and its tokens at once, and refuses new ones (`platform.application.blocked`); unblocking allows new authorisations but restores nothing (`platform.application.unblocked`). Needs `platform.manage_applications` (403). `data.id` must be the path id (422 with `source.pointer` `/data/id`); `If-Match` is required.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

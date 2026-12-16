@@ -10,8 +10,7 @@ import { listTeamMemberRows } from "../repositories/listTeamMemberRows.ts";
 import { readTeam } from "./readTeam.ts";
 
 /**
- * Lists the direct members of a team the principal may see
- * (`team#view`, else `404`), paged in the order of their kind and id.
+ * Lists the direct members of a team, as `readTeam` finds it, paged in the order of their kind and id.
  */
 export async function listTeamMembers(
   context: RequestContext,

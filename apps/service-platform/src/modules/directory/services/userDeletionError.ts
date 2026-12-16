@@ -3,8 +3,7 @@ import { notFoundError } from "../../../shared/authorization/index.ts";
 import type { UserDeletion } from "../interfaces/UserDeletion.ts";
 
 /**
- * The error of a refused user deletion: `404` for a missing or denied
- * user, `409` for a user its connector maintains or the last active owner.
+ * The error of a refused user deletion: `404` for a missing user, `409` for a user its connector maintains or the last active owner.
  */
 export function userDeletionError(deletion: Exclude<UserDeletion, { kind: "deleted" }>): FundusError {
   if (deletion.kind === "not_found") return notFoundError("The user");

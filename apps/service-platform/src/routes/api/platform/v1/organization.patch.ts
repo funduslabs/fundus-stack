@@ -21,7 +21,7 @@ defineRouteMeta({
     tags: ["organization"],
     summary: "Update your organization's name, locale or settings",
     description:
-      "Without `platform.manage_organization` the answer is 404, like a denied resource. `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).",
+      "Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

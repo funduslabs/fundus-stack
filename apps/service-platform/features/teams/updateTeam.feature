@@ -82,15 +82,16 @@ Feature: Update a team
     Then the response status is 428
     And the response is the error "precondition_required"
 
-  Scenario: A member without the permission gets not found
+  @operation:updateTeam:403
+  Scenario: A member without the permission is refused
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
       { "data": { "type": "teams", "id": "{platform.id}", "attributes": { "name": "Mine" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/organization/teams/{platform.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a session nothing changes

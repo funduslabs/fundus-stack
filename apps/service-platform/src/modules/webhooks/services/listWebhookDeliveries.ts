@@ -17,7 +17,8 @@ import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
  * Lists the kept deliveries of the organization (`durations.webhookRetention`),
  * filtered by subscription, status and event type, sorted and paged; by
  * default newest first; `include=subscription` adds their subscriptions.
- * Without `platform.manage_webhooks` the list is empty.
+ * Needs
+ * `platform.manage_webhooks` (`403`).
  */
 export async function listWebhookDeliveries(
   context: RequestContext,

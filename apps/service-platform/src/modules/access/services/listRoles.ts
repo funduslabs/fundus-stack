@@ -14,7 +14,8 @@ import { loadRoles } from "./loadRoles.ts";
 /**
  * Lists the roles of the organization with their permissions, filtered,
  * sorted and paged; by default oldest first, so the built-in roles lead.
- * Without `platform.view_access` the list is empty.
+ * Needs
+ * `platform.view_access` (`403`).
  */
 export async function listRoles(context: RequestContext, query: ListRolesInput): Promise<ListPage<Role>> {
   const tenantId = requestTenantOf(context).id;

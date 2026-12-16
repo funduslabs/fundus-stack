@@ -1,30 +1,30 @@
 import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
 import { parseInclude, readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
+import { readPermittedUser } from "../../directory/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
 import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";
 import { authorizedApplicationSortValueOf } from "../mappers/authorizedApplicationSortValueOf.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
-import { userAllows } from "./userAllows.ts";
 
 /**
  * Lists the applications a user has authorised, filtered by application
  * and product, sorted and paged; by default in the order of the first
- * consent. The user and admins with `platform.manage_users` see them;
- * anyone else gets an empty list. `include` is validated and not yet
- * answered.
+ * consent. Needs `user#view_credentials`, which the user and admins with
+ * `platform.manage_users` have (`403`); an unknown user is `404`. `include`
+ * is validated and not yet answered.
  */
 export async function listUserApplications(
   context: RequestContext,
   input: ListUserApplicationsInput,
 ): Promise<ListPage<AuthorizedApplication>> {
   parseInclude({ value: input.query.include, allowed: ["application", "products"] });
-  const permitted = await userAllows(context, { userId: input.userId, permission: "view_credentials" });
+  await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
   const filters = parseFilters(input.query);
   const applications = filters["application"] ?? [];
   const products = filters["product"] ?? [];
-  const rows = permitted ? await readAuthorizedApplications(context, { userId: input.userId }) : [];
+  const rows = await readAuthorizedApplications(context, { userId: input.userId });
   const matching = rows.filter(
     (row) =>
       (applications.length === 0 || applications.includes(row.application.id)) &&

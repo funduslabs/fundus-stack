@@ -1,7 +1,7 @@
 Feature: List the applications a user has authorised
   One entry per application with what it may do: sign the user in with
   the agreed claims, and act as the user in products. The user and admins
-  with `platform.manage_users` see them; anyone else an empty list.
+  with `platform.manage_users` see them; anyone else is refused with `403`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -36,11 +36,23 @@ Feature: List the applications a user has authorised
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications?sort=-lastUsedAt" to tenant "acme"
     Then the response lists the resources "{Cursor.clientId},{Claude.clientId}" in this order
 
+  @operation:listUserApplications:403
   Scenario: An admin sees a member's, a member not the owner's
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/users/{alice.id}/applications" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/applications" to tenant "acme"
     Then the response status is 200
     And the response lists 0 resources
+
+  @operation:listUserApplications:404
+  Scenario: An unknown user is not found
+    When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/applications" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
 
   Scenario: An unknown include is a bad request
     When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/applications?include=secrets" to tenant "acme"

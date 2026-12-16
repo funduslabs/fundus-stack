@@ -25,10 +25,11 @@ Feature: Remove members from a team
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response lists 0 resources
 
-  Scenario: A member without the permission gets not found
+  @operation:removeTeamMembers:403
+  Scenario: A member without the permission is refused
     When "bob" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a session nothing is removed

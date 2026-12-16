@@ -16,7 +16,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "List the applications a user has authorised",
     description:
-      "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id.",
+      "One entry per application (OAuth client) the user has authorised, with what it may access: each product the user agreed it may act in, since when and when it was last used. To list yours, pass your own id. Another user's need `platform.manage_users` (403); an unknown user is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -60,6 +60,8 @@ defineRouteMeta({
       },
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],

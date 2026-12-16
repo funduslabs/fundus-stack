@@ -3,8 +3,7 @@ import { notFoundError } from "../../../shared/authorization/index.ts";
 import type { InvitationRefusal } from "../interfaces/InvitationRefusal.ts";
 
 /**
- * The error of a refused invitation change: `404` for a missing or denied
- * invitation, `422` for an unknown team, `409` for the rest.
+ * The error of a refused invitation change: `404` for a missing invitation, `422` for an unknown team, `409` for the rest.
  */
 export function invitationRefusalError(refusal: InvitationRefusal): FundusError {
   if (refusal.kind === "not_found") return notFoundError("The invitation");

@@ -1,8 +1,10 @@
 import { FundusError } from "@fundusstack/core";
 
 /**
- * The `404` of a resource that is missing or that the principal may not
- * use; both look the same, so nothing is revealed (ADR G-0011 §7.4.7).
+ * The `404` of a resource that does not exist, or that belongs to another
+ * organization or user; all look the same, so nothing is revealed. A failed
+ * permission check on a resource of the caller's tenant is `403`
+ * (`permissionMissingError`).
  */
 export function notFoundError(description: string): FundusError {
   return new FundusError("not_found", `${description} does not exist.`, { status: 404 });

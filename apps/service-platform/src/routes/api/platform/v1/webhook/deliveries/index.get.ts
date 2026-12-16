@@ -15,7 +15,7 @@ defineRouteMeta({
     tags: ["webhooks"],
     summary: "List deliveries of the last 30 days",
     description:
-      "The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Without `platform.manage_webhooks` the list is empty. Default order: newest first.",
+      "The delivery log of every subscription, kept for `durations.webhookRetention` (30 days by default). Needs `platform.manage_webhooks` (403). Default order: newest first.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },

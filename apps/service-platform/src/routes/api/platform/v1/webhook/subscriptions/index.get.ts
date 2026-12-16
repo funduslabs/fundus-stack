@@ -14,7 +14,7 @@ defineRouteMeta({
     operationId: "listWebhookSubscriptions",
     tags: ["webhooks"],
     summary: "List webhook subscriptions",
-    description: "Without `platform.manage_webhooks` the list is empty. Default order: oldest first.",
+    description: "Needs `platform.manage_webhooks` (403). Default order: oldest first.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },

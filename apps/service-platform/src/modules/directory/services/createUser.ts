@@ -29,7 +29,7 @@ import { userCreationError } from "./userCreationError.ts";
  * Creates a user of the organization in one atomic step with its direct
  * roles (`platform.role.assigned`) and teams (`platform.team.member_added`), emits
  * `platform.user.created` and, unless `meta.sendWelcomeEmail` is `false`, mails a
- * welcome after the commit. Needs `platform.manage_users` (else `404`);
+ * welcome after the commit. Needs `platform.manage_users` (`403`);
  * roles also need `platform.manage_access` and every permission they
  * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
  * A taken address or `externalId` is `409`; unknown roles or teams are

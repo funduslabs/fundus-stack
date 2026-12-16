@@ -16,7 +16,7 @@ defineRouteMeta({
     tags: ["mfa"],
     summary: "List a user's authenticator apps",
     description:
-      "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`.",
+      "Another user's authenticator apps, so an admin can find the one to reset. Your own are at `GET /auth/mfa-factors`. Needs `platform.manage_users` (403); an unknown user is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -35,6 +35,7 @@ defineRouteMeta({
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
+      "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }],

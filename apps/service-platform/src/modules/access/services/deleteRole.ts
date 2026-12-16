@@ -24,7 +24,7 @@ import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 /**
  * Deletes a custom role with all its assignments (`platform.role.unassigned` for
  * each) and SpiceDB relationships, and emits `platform.role.deleted`. Needs
- * `platform.manage_access` (else `404`), the current `ETag` (`412`) and
+ * `platform.manage_access` (`403`), the current `ETag` (`412`) and
  * every permission of the role (`403` `permission_not_held`); built-in
  * roles are `409` `built_in_role`.
  */

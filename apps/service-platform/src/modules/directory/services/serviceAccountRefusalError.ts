@@ -3,8 +3,7 @@ import { notFoundError } from "../../../shared/authorization/index.ts";
 import type { ServiceAccountRefusal } from "../interfaces/ServiceAccountRefusal.ts";
 
 /**
- * The error of a refused service account change: `404` for a missing or
- * denied account, `409` for a taken name, `422` for an owner that is no
+ * The error of a refused service account change: `404` for a missing account, `409` for a taken name, `422` for an owner that is no
  * active user or an expiry that has passed.
  */
 export function serviceAccountRefusalError(refusal: ServiceAccountRefusal): FundusError {

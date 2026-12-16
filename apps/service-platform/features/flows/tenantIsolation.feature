@@ -52,6 +52,11 @@ Feature: Organizations stay apart
     Examples:
       | path                                                                     |
       | /api/platform/v1/organization/users/{gary.id}                            |
+      | /api/platform/v1/organization/users/{gary.id}/sessions                   |
+      | /api/platform/v1/organization/users/{gary.id}/mfa                        |
+      | /api/platform/v1/organization/users/{gary.id}/applications               |
+      | /api/platform/v1/organization/users/{gary.id}/applications/{garyBot.id}  |
+      | /api/platform/v1/organization/service-accounts/{garyBot.id}/credentials  |
       | /api/platform/v1/organization/teams/{garyTeam.id}                        |
       | /api/platform/v1/organization/teams/{garyTeam.id}/relationships/members  |
       | /api/platform/v1/organization/invitations/{garyInvitation}               |
@@ -104,6 +109,7 @@ Feature: Organizations stay apart
       | DELETE | /api/platform/v1/organization/users/{gary.id}                        |
       | POST   | /api/platform/v1/organization/invitations/{garyInvitation}/resend    |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions               |
+      | DELETE | /api/platform/v1/organization/users/{gary.id}/applications/{garyBot.id} |
       | DELETE | /api/platform/v1/organization/users/{gary.id}/sessions/{garySession} |
       | POST   | /api/platform/v1/organization/users/{gary.id}/mfa/01900000-0012-7756-8e6b-6e6f776e0000/reset  |
       | DELETE | /api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000                         |
@@ -244,10 +250,6 @@ Feature: Organizations stay apart
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/invitations?filter[email]=gina.{scenario}@mail.test" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/sessions" to tenant "acme"
-    Then the response lists nothing of the other organization
-    When "alice" sends GET "/api/platform/v1/organization/users/{gary.id}/mfa" to tenant "acme"
-    Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/organization/roles?filter[builtIn]=none" to tenant "acme"
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/users?filter[role]={garyRole.id}" to tenant "acme"
@@ -266,8 +268,6 @@ Feature: Organizations stay apart
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{garyBot.id}/credentials" to tenant "acme"
-    Then the response lists nothing of the other organization
 
   Scenario: Webhooks get only their own organization's events
     Given "gary" subscribed the webhook receiver of tenant "globex" to "platform.organization.updated"

@@ -1,6 +1,6 @@
 import { createResourceResult, parseFieldsets, type OperationResult } from "@fundusstack/server";
 import { toUserResource } from "../mappers/toUserResource.ts";
-import { readUser } from "../services/readUser.ts";
+import { readPermittedUser } from "../services/readPermittedUser.ts";
 import { requestedIncludes } from "../services/requestedIncludes.ts";
 import { singleUserIncludes } from "../services/singleUserIncludes.ts";
 import { userIncludesOf } from "../services/userIncludesOf.ts";
@@ -15,7 +15,7 @@ export async function getUserHandler(
   context: RequestContext,
   input: GetUserRequest,
 ): Promise<OperationResult> {
-  const user = await readUser(context, { userId: input.path.id });
+  const user = await readPermittedUser(context, { userId: input.path.id, permission: "view" });
   const includes = await userIncludesOf(context, {
     users: [user],
     include: requestedIncludes(input.query.include, singleUserIncludes),

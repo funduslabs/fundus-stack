@@ -58,11 +58,12 @@ Feature: Delete a service account
     Then the response status is 428
     And the response matches the documented schema
 
-  Scenario: A member without the permission gets not found
+  @operation:deleteServiceAccount:403
+  Scenario: A member without the permission is refused
     Given the request header "If-Match" is "{etag}"
     When "bob" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: Without a credential nothing is deleted

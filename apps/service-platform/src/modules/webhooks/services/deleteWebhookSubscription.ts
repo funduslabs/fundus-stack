@@ -14,8 +14,8 @@ import { canManageWebhooks } from "./canManageWebhooks.ts";
 
 /**
  * Deletes a subscription with its delivery log and emits
- * `platform.webhook_subscription.deleted`. Without `platform.manage_webhooks` or
- * for a missing subscription `404`; a stale `If-Match` `412`.
+ * `platform.webhook_subscription.deleted`. Needs
+ * `platform.manage_webhooks` (`403`); a missing subscription is `404`, a stale `If-Match` `412`.
  */
 export async function deleteWebhookSubscription(
   context: RequestContext,

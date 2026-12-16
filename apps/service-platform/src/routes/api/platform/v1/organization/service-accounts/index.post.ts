@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Create a service account",
     description:
-      "`relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Without `platform.manage_service_accounts` the collection is 404. A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.",
+      "`relationships.owner` must be an active user of the organization and `expiresAt` in the future (422 with `source.pointer`). Names are unique in the organization (409 `name_taken`). Needs `platform.manage_service_accounts` (403). A new service account holds no permission until it is given roles or permissions; the `member` role is for users only.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {

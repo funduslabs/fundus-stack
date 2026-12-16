@@ -22,7 +22,7 @@ import { mailInvitation } from "./mailInvitation.ts";
 /**
  * Invites an address to the organization with the roles it is given and
  * the teams it joins on acceptance, emits `platform.user.invited` and mails the
- * link after the commit. Needs `platform.manage_users` (else `404`); roles
+ * link after the commit. Needs `platform.manage_users` (`403`); roles
  * also need `platform.manage_access` and every permission they confer,
  * teams `platform.manage_teams` (`403` `permission_not_held`). An address
  * with a user or a pending invitation is `409`; unknown teams or roles are

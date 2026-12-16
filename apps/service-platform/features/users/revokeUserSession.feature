@@ -38,11 +38,14 @@ Feature: Revoke one session
     When "bob" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200
 
+  @operation:revokeUserSession:403
   Scenario: A member cannot revoke another user's session
     Given "alice" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
     And I remember the response value "/data/id" as "aliceSession"
     When "bob" sends DELETE "/api/platform/v1/organization/users/{alice.id}/sessions/{aliceSession}" to tenant "acme"
-    Then the response status is 404
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
 
   Scenario: Without a session nothing is revoked
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"

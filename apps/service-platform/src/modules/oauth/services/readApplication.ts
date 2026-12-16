@@ -8,8 +8,8 @@ import { findApplication } from "../repositories/findApplication.ts";
 import { canManageApplications } from "./canManageApplications.ts";
 
 /**
- * Reads one application of the organization; a missing one, or any
- * without `platform.manage_applications`, is `404`.
+ * Reads one application of the organization; needs
+ * `platform.manage_applications` (`403`); a missing one is `404`.
  */
 export async function readApplication(
   context: RequestContext,

@@ -21,8 +21,8 @@ import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
  * Changes, disables or enables a subscription. Emits
  * `platform.webhook_subscription.updated` with the changed attributes, and
  * `platform.webhook_subscription.disabled` (reason `manual`) when it is disabled;
- * nothing when nothing changed. Without `platform.manage_webhooks` or for
- * a missing subscription `404`; an unusable URL or event type `422`; a
+ * nothing when nothing changed. Needs
+ * `platform.manage_webhooks` (`403`); a missing subscription is `404`; an unusable URL or event type `422`; a
  * stale `If-Match` `412`.
  */
 export async function updateWebhookSubscription(

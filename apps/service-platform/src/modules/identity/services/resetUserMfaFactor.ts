@@ -1,7 +1,7 @@
 import { checkPermission } from "@fundusstack/authz";
 import { FundusError } from "@fundusstack/core";
 import {
-  hasResourcePermission,
+  assertTenantPermission,
   hasTenantPermission,
   notFoundError,
   permissionNotHeldError,
@@ -23,17 +23,13 @@ import { unwrapSpiceDb } from "../../../shared/authorization/unwrapSpiceDb.ts";
 /**
  * Resets an authenticator app of a user who lost the device: deletes it
  * with its recovery codes, revokes the user's sessions (`platform.session.revoked`,
- * `reason` `mfa_reset`) and emits `platform.user.mfa_reset`. Needs `user#manage`
- * (else `404`); only owners reset an owner's app (`403`
+ * `reason` `mfa_reset`) and emits `platform.user.mfa_reset`. Needs
+ * `platform.manage_users` (`403`); only owners reset an owner's app (`403`
  * `permission_not_held`). One's own app is `409`: removing it goes through
  * `DELETE`, which asks for a recent session. Returns the user as stored.
  */
 export async function resetUserMfaFactor(context: RequestContext, input: UserFactorInput): Promise<User> {
-  const permitted = await hasResourcePermission(context, {
-    resource: { type: "user", id: input.userId },
-    permission: "manage",
-  });
-  if (!permitted) throw notFoundError("The user");
+  await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (context.principal?.id === input.userId) {
     throw new FundusError("conflict", "Remove your own authenticator app with DELETE instead.", {
       status: 409,

@@ -9,7 +9,7 @@ import { loadRoles } from "./loadRoles.ts";
 
 /**
  * Reads one role of the organization with its permissions. Needs
- * `platform.view_access`; a missing or denied role is `404`.
+ * `platform.view_access` (`403`); a missing role is `404`.
  */
 export async function readRole(context: RequestContext, input: RoleIdInput): Promise<Role> {
   const tenantId = requestTenantOf(context).id;

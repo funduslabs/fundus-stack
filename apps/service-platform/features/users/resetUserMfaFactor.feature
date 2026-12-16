@@ -35,12 +35,14 @@ Feature: Reset one of a user's authenticator apps
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @operation:resetUserMfaFactor:403
   Scenario: A member cannot reset another user's app
     Given "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"
     And I remember the response value "/data/0/id" as "aliceFactor"
     When "bob" sends POST "/api/platform/v1/organization/users/{alice.id}/mfa/{aliceFactor}/reset" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
 
   Scenario: An app of another user is not found under this user
     Given "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/mfa" to tenant "acme"

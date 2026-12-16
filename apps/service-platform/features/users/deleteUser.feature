@@ -42,12 +42,13 @@ Feature: Delete a user (GDPR erasure)
     And the response is the error "last_owner"
     And the response matches the documented schema
 
+  @operation:deleteUser:403
   Scenario: A member without manage_users cannot delete users
     Given the organization "acme" has the member "carl"
     And the request header "If-Match" is "{etag}"
     When "carl" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: A stale ETag is refused

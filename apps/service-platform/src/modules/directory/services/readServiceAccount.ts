@@ -1,4 +1,8 @@
-import { hasResourcePermission, notFoundError } from "../../../shared/authorization/index.ts";
+import {
+  hasResourcePermission,
+  notFoundError,
+  permissionMissingError,
+} from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
@@ -7,9 +11,9 @@ import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.
 import { findServiceAccountById } from "../repositories/findServiceAccountById.ts";
 
 /**
- * Reads one service account of the organization: loaded with the tenant
- * filter, then checked (`service_account#view`: the account itself or
- * `platform.view_directory`); a missing or denied account is `404`.
+ * Reads one service account of the organization, loaded with the tenant
+ * filter (`404`), then checked: `service_account#view`, which the account
+ * itself and holders of `platform.view_directory` have (`403`).
  */
 export async function readServiceAccount(
   context: RequestContext,
@@ -20,12 +24,10 @@ export async function readServiceAccount(
     tenantId,
     work: (transaction) => findServiceAccountById(transaction, input),
   });
-  const visible =
-    serviceAccount !== undefined &&
-    (await hasResourcePermission(context, {
-      resource: { type: "service_account", id: serviceAccount.id },
-      permission: "view",
-    }));
-  if (!visible) throw notFoundError("The service account");
+  if (serviceAccount === undefined) throw notFoundError("The service account");
+  const resource = { type: "service_account", id: serviceAccount.id };
+  if (!(await hasResourcePermission(context, { resource, permission: "view" }))) {
+    throw permissionMissingError();
+  }
   return serviceAccount;
 }

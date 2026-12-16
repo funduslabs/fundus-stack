@@ -36,10 +36,11 @@ Feature: Get a service account
     And the response value "/data/relationships/teams/data/0/id" is "{bots.id}"
     And the response has no value "/data/relationships/roles/data"
 
+  @operation:getServiceAccount:403
   Scenario: A service account does not see another one
     When "other" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
-    Then the response status is 404
-    And the response is the error "not_found"
+    Then the response status is 403
+    And the response is the error "permission_missing"
     And the response matches the documented schema
 
   Scenario: An unknown service account is not found

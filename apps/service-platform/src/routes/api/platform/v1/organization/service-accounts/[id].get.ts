@@ -16,7 +16,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Get a service account",
     description:
-      "`status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`.",
+      "`status` is `suspended` once `expiresAt` has passed. `roles`, `permissions` and `effectivePermissions` are included for the account itself and with `platform.view_access`. Another account needs `platform.view_directory` (403).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },
@@ -37,11 +37,12 @@ defineRouteMeta({
         headers: { ETag: { $ref: "#/components/headers/ETag" } },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
+      "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
-    "x-fundus-permission": "platform.view_directory",
+    "x-fundus-permission": "service_account#view",
   },
 });
 

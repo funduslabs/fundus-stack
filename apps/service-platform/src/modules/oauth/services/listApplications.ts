@@ -13,8 +13,8 @@ import { canManageApplications } from "./canManageApplications.ts";
 
 /**
  * Lists the organization's applications, filtered by status and name,
- * sorted and paged; by default in the order they registered. Without
- * `platform.manage_applications` the list is empty.
+ * sorted and paged; by default in the order they registered. Needs
+ * `platform.manage_applications` (`403`).
  */
 export async function listApplications(
   context: RequestContext,

@@ -13,8 +13,8 @@ import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts
  * Lists the catalogue of permissions that can be given, by id: the
  * platform's own and those of the products whose manifests are known.
  * `filter[namespace]` keeps namespaces (`platform` or a product's),
- * `filter[product]` the permissions of products by slug. Members see it;
- * for others the list is empty.
+ * `filter[product]` the permissions of products by slug. Needs
+ * `platform.view_directory` (`403`).
  */
 export async function listPermissions(
   context: RequestContext,

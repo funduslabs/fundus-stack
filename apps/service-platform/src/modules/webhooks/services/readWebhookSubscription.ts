@@ -8,8 +8,8 @@ import { findWebhookSubscription } from "../repositories/findWebhookSubscription
 import { canManageWebhooks } from "./canManageWebhooks.ts";
 
 /**
- * Reads one subscription of the organization; a missing one, or any
- * without `platform.manage_webhooks`, is `404`.
+ * Reads one subscription of the organization; needs
+ * `platform.manage_webhooks` (`403`); a missing one is `404`.
  */
 export async function readWebhookSubscription(
   context: RequestContext,

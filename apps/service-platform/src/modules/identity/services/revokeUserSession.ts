@@ -1,4 +1,4 @@
-import { hasResourcePermission, notFoundError } from "../../../shared/authorization/index.ts";
+import { notFoundError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { emitEvent } from "../../../shared/outbox/index.ts";
@@ -7,27 +7,24 @@ import { requestTenantOf } from "../../../shared/requestTenantOf.ts";
 import type { RevokedSession } from "../interfaces/RevokedSession.ts";
 import type { Session } from "../interfaces/Session.ts";
 import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
+import { readPermittedUser } from "../../directory/index.ts";
 import { findSession } from "../repositories/findSession.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { userRealmOf } from "./userRealmOf.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
- * Revokes one session of a user at once and emits `platform.session.revoked`. A
- * session of someone else, or one that already ended, is `404`, and so is
- * a user without `user#manage_credentials`. Revoking the caller's own
- * session signs it out (`reason` `signed_out`).
+ * Revokes one session of a user at once and emits `platform.session.revoked`.
+ * Needs `user#manage_credentials` (`403`). A session of someone else, or one
+ * that already ended, is `404`. Revoking the caller's own session signs it
+ * out (`reason` `signed_out`).
  */
 export async function revokeUserSession(
   context: RequestContext,
   input: UserSessionInput,
 ): Promise<RevokedSession> {
   const realm = userRealmOf(context);
-  const permitted = await hasResourcePermission(context, {
-    resource: { type: "user", id: input.userId },
-    permission: "manage_credentials",
-  });
-  if (!permitted) throw notFoundError("The session");
+  await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
   const current = sessionIdOf(context) === input.sessionId;
   await withTenantTransaction(context, {
     tenantId: requestTenantOf(context).id,

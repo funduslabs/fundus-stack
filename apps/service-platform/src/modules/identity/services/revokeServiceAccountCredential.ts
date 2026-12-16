@@ -11,8 +11,9 @@ import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts"
 /**
  * Revokes one credential of a service account at once, with the access
  * tokens it got, and emits `platform.service_account_credential.revoked`
- * (reason `revoked`). A credential of another account, one already revoked,
- * and an account the caller may not manage are `404`.
+ * (reason `revoked`). Needs `platform.manage_service_accounts` (`403`). An
+ * unknown account, and a credential of another account or one already
+ * revoked, are `404`.
  */
 export async function revokeServiceAccountCredential(
   context: RequestContext,

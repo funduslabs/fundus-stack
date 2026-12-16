@@ -21,7 +21,7 @@ import { serviceAccountRefusalError } from "./serviceAccountRefusalError.ts";
 /**
  * Creates a service account, writes its SpiceDB relationships (tenant,
  * self, membership) and emits `platform.service_account.created`. Needs
- * `platform.manage_service_accounts` (else `404`); the owner must be an
+ * `platform.manage_service_accounts` (`403`); the owner must be an
  * active user and the expiry in the future (`422`), the name unused
  * (`409` `name_taken`). The account holds no permission until it is given
  * roles or permissions.

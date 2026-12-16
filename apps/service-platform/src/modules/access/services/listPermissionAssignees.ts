@@ -13,7 +13,7 @@ import { readAssigneePage } from "./readAssigneePage.ts";
 
 /**
  * Lists who was given a permission directly, not through roles. Needs
- * `platform.view_access`; an unknown or denied permission is `404`.
+ * `platform.view_access` (`403`); an unknown permission is `404`.
  */
 export async function listPermissionAssignees(
   context: RequestContext,

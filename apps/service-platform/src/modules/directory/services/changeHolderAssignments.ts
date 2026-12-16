@@ -12,7 +12,7 @@ import { holderExists } from "./holderExists.ts";
 /**
  * Gives roles or permissions to a user, team or service account, or takes them away
  * (`relationships/roles`, `relationships/permissions`). Needs
- * `platform.manage_access`; a missing or denied subject is `404`. Taking
+ * `platform.manage_access` (`403`); a missing subject is `404`. Taking
  * away the last owner is `409` `last_owner`, and nothing changes.
  */
 export async function changeHolderAssignments(

@@ -19,6 +19,13 @@ Feature: List the authenticator apps of a user
     Then the response status is 403
     And the response is the error "permission_missing"
 
+  @operation:listUserMfaFactors:404
+  Scenario: An unknown user is not found
+    When "alice" sends GET "/api/platform/v1/organization/users/01900000-0000-7756-8e6b-6e6f776e0000/mfa" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response matches the documented schema
+
   Scenario: An invalid page size is refused
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/mfa?page[size]=0" to tenant "acme"
     Then the response status is 400

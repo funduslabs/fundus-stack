@@ -26,6 +26,8 @@ export { findUserByEmail } from "./repositories/findUserByEmail.ts";
 export { listActiveUserIds } from "./repositories/listActiveUserIds.ts";
 export { listEveryActiveUserId } from "./repositories/listEveryActiveUserId.ts";
 export { findUserById } from "./repositories/findUserById.ts";
+export { readExistingUser } from "./services/readExistingUser.ts";
+export { readPermittedUser } from "./services/readPermittedUser.ts";
 export { recordUserSignIn } from "./repositories/recordUserSignIn.ts";
 export { setUserMfaEnabled } from "./repositories/setUserMfaEnabled.ts";
 export { requestedIncludes } from "./services/requestedIncludes.ts";
