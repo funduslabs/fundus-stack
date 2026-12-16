@@ -833,8 +833,8 @@ export interface paths {
     get: operations["streamEvents"];
     put?: never;
     /**
-     * Deliver an event of the calling product
-     * @description How products hand their events to the platform, from their outbox. Called with the JWT of the service for the event's tenant (client credentials grant, `aud: platform`, `sub` the slug of the service). The tenant and the producing product come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the calling product (422); the body holds no other member than the ones of the envelope. `data.id` is the event id from the outbox, the one exception to server-generated ids, so a retried delivery is recognised: the same id with the same content returns 200 and is not processed again; with other content it is a 409. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
+     * Deliver an event of the calling service
+     * @description How services hand their events to the platform, from their outbox: a service of the installation with the JWT of its service account for the event's tenant (client credentials grant, `aud: platform`), a customer service with the access token of its service account (the one its registration names). The tenant and the producing service come from that token, never from the body. `type` is `<slug>.<resource>.<event>` and must start with the slug of the producing service (422); the body holds no other member than the ones of the envelope, and no `id`: the platform assigns it. The `Idempotency-Key` is the id of the service's outbox entry, per tenant and producing service, and is kept until the tenant is deleted: the same key with the same content returns 200 and is not processed again; with other content it is a 409 `conflict`. Once accepted, the platform forwards the event to tenant webhooks, realtime sessions and notifications.
      */
     post: operations["publishEvent"];
     delete?: never;
@@ -969,7 +969,7 @@ export interface paths {
     put?: never;
     /**
      * Register a customer service
-     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. Needs `platform.manage_services`.
+     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`.
      */
     post: operations["createCustomerService"];
     delete?: never;
@@ -994,14 +994,14 @@ export interface paths {
     post?: never;
     /**
      * Delete a customer service
-     * @description Removes the registration; the gateway no longer reaches the service. Needs `platform.manage_services`.
+     * @description Removes the registration; the gateway no longer reaches the service, and its service account delivers no events any more. Needs `platform.manage_services`.
      */
     delete: operations["deleteCustomerService"];
     options?: never;
     head?: never;
     /**
      * Change, disable or enable a customer service
-     * @description Changes `url`, `certificateAuthority` or `status` (`disabled`: the gateway forwards no call to the service); the slug never changes. `url` and `certificateAuthority` follow the rules of registering a service (422). Needs `platform.manage_services`.
+     * @description Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`.
      */
     patch: operations["updateCustomerService"];
     trace?: never;
@@ -1285,7 +1285,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a service account and revoke its tokens
-     * @description Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`).
+     * @description Deletes the account with its roles, permissions and team memberships; its client secrets, public keys and access tokens stop working at once and are revoked (`platform.service_account_credential.revoked`, reason `service_account_deleted`). A customer service whose events the account delivered has none any more (`platform.customer_service.updated`).
      */
     delete: operations["deleteServiceAccount"];
     options?: never;
@@ -2485,6 +2485,7 @@ export interface components {
       type: "customer-services";
       id: components["schemas"]["Id"];
       attributes: components["schemas"]["CustomerServicesAttributes"];
+      relationships?: components["schemas"]["CustomerServicesRelationships"];
       links?: {
         self?: string;
       };
@@ -2516,6 +2517,7 @@ export interface components {
           /** @enum {string} */
           status?: "active" | "disabled";
         };
+        relationships?: components["schemas"]["CustomerServicesRelationships"];
       };
     };
     CustomerServicesDocument: {
@@ -2528,18 +2530,29 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
+    CustomerServicesRelationships: {
+      /** @description The service account of the organization with whose access token the service delivers its events; `null` when it delivers none. An account belongs to at most one customer service. */
+      serviceAccount?: {
+        data: {
+          /** @constant */
+          type: "service-accounts";
+          id: components["schemas"]["Id"];
+        } | null;
+      };
+    };
     CustomerServicesUpdateDocument: {
       data: {
         /** @constant */
         type: "customer-services";
         id: components["schemas"]["Id"];
-        attributes: {
+        attributes?: {
           /** Format: uri */
           url?: string;
           certificateAuthority?: string;
           /** @enum {string} */
           status?: "active" | "disabled";
         };
+        relationships?: components["schemas"]["CustomerServicesRelationships"];
       };
     };
     Error: {
@@ -2623,7 +2636,7 @@ export interface components {
     Events: {
       /** @constant */
       type: "events";
-      /** @description The event id from the product's outbox. */
+      /** @description The event id, assigned by the platform. */
       id: components["schemas"]["Id"];
       attributes: components["schemas"]["EventsAttributes"];
     };
@@ -2643,8 +2656,6 @@ export interface components {
       data: {
         /** @constant */
         type: "events";
-        /** @description The event id from the product's outbox; retries send the same id. */
-        id: components["schemas"]["Id"];
         attributes: {
           /** @example mcp-gateway.virtual_server.created */
           type: string;
@@ -5785,7 +5796,10 @@ export interface operations {
   publishEvent: {
     parameters: {
       query?: never;
-      header?: never;
+      header: {
+        /** @description The id of the service's outbox entry; its retries send the same. */
+        "Idempotency-Key": string;
+      };
       path?: never;
       cookie?: never;
     };
@@ -5795,7 +5809,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Already accepted earlier (same id and content); not processed again. */
+      /** @description Already accepted earlier (same key and content); not processed again. */
       200: {
         headers: {
           [name: string]: unknown;
@@ -5815,7 +5829,7 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
-      /** @description Not a product credential (`code`: `forbidden`). */
+      /** @description The caller may not deliver events in this organization (`code`: `permission_missing`), or a request with a session cookie names another `Origin` (`forbidden`). */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6302,6 +6316,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];

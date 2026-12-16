@@ -7,29 +7,32 @@ import type { EventsResourceInput } from "../interfaces/EventsResourceInput.ts";
 import type { components } from "../openapi/v1.ts";
 
 /**
- * Event delivery of a platform client (ADR G-0012 §5.3): `POST /events`
- * with the outbox event as a JSON:API document. Every credential used for
- * a delivery, the retry's included, must belong to the event's tenant,
- * since the platform takes the tenant and the producing service from the token. Only
- * `201` (accepted) and `200` (accepted earlier) with the event's id count
- * as delivered. The actor goes with `type`, `id` and
+ * Event delivery of a platform client: `POST /events` with the outbox event
+ * as a JSON:API document and the id of its outbox entry as
+ * `Idempotency-Key`. Every credential used for a delivery, the retry's
+ * included, must belong to the event's tenant, since the platform takes the
+ * tenant and the producing service from the token. Only `201` (accepted) and
+ * `200` (accepted earlier) with the event the platform stored count as
+ * delivered. The actor goes with `type`, `id` and
  * `act` only, since events carry ids, never names.
  */
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {
-    publish: async (event) => {
+    publish: async (event, options) => {
       const { data, error, response } = await answerOf(
         input.api.POST("/api/platform/v1/events", {
+          params: { header: { "Idempotency-Key": options?.idempotencyKey ?? event.id } },
           body: toEventsCreateDocument(event),
           headers: { accept: "application/vnd.api+json", "content-type": "application/vnd.api+json" },
           fetch: createTransportFetch({ ...input.transport, tenantId: event.tenantId }),
         }),
       );
       if (!response.ok) throw toPlatformError(response, error);
-      if ((response.status !== 200 && response.status !== 201) || data?.data.id !== event.id) {
+      const id = data?.data.id;
+      if ((response.status !== 200 && response.status !== 201) || typeof id !== "string") {
         throw malformedAnswer("POST /events");
       }
-      return { status: response.status === 201 ? "created" : "alreadyAccepted" };
+      return { status: response.status === 201 ? "created" : "alreadyAccepted", id };
     },
   };
 }
@@ -43,7 +46,6 @@ function toEventsCreateDocument(event: DeliverableEvent): components["schemas"][
   return {
     data: {
       type: "events",
-      id: event.id,
       attributes: {
         type: event.type,
         actor: actorOf(event.actor),

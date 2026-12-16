@@ -59,6 +59,7 @@ export type { ProductCredentials } from "./interfaces/ProductCredentials.ts";
 export type { ProductCredentialsInput } from "./interfaces/ProductCredentialsInput.ts";
 export type { ReceiverOptions } from "./interfaces/ReceiverOptions.ts";
 export type { PublishedEvent } from "./interfaces/PublishedEvent.ts";
+export type { PublishEventOptions } from "./interfaces/PublishEventOptions.ts";
 export type { Relationship } from "./interfaces/Relationship.ts";
 export type { RelationshipFilter } from "./interfaces/RelationshipFilter.ts";
 export type { RelationshipsWritten } from "./interfaces/RelationshipsWritten.ts";

@@ -935,12 +935,16 @@ describe("events", () => {
       body: { data: { type: "events", id: event.id, attributes: {} } },
     }));
 
-    expect(await productClient().events.publish({ ...event, audience: [{ kind: "tenant" }] })).toEqual({
-      status: "created",
-    });
+    expect(
+      await productClient().events.publish(
+        { ...event, audience: [{ kind: "tenant" }] },
+        { idempotencyKey: "01900000-0000-7000-8000-00000000000a" },
+      ),
+    ).toEqual({ status: "created", id: event.id });
 
     const [request] = requestsTo(EVENTS);
     expect(request?.headers["content-type"]).toBe("application/vnd.api+json");
+    expect(request?.headers["idempotency-key"]).toBe("01900000-0000-7000-8000-00000000000a");
     expect(bearerClaims(request)).toMatchObject({
       tenantId: "01900000-0001-7413-8100-000000000000",
       sub: "mcp-gateway",
@@ -948,7 +952,6 @@ describe("events", () => {
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {
         type: "events",
-        id: event.id,
         attributes: {
           type: "mcp-gateway.virtual_server.created",
           actor: { type: "user", id: "01900000-0000-7310-8000-000000000000" },
@@ -983,7 +986,8 @@ describe("events", () => {
       body: { data: { type: "events", id: event.id, attributes: {} } },
     }));
 
-    expect(await productClient().events.publish(event)).toEqual({ status: "alreadyAccepted" });
+    expect(await productClient().events.publish(event)).toEqual({ status: "alreadyAccepted", id: event.id });
+    expect(requestsTo(EVENTS)[0]?.headers["idempotency-key"]).toBe(event.id);
   });
 
   it("does not count an answer without the event as delivered", async () => {
@@ -1664,6 +1668,7 @@ describe("customer services", () => {
       slug: "x-invoices",
       url: "https://invoices.test",
       status: "active",
+      serviceAccountId: null,
       etag: '"v1"',
     });
     const [sent] = requestsTo(CUSTOMER_SERVICES);
@@ -1705,7 +1710,12 @@ describe("customer services", () => {
     });
     await client.customerServices.delete("01900000-000f-7310-8000-000000000000", { etag: '"v2"' });
 
-    expect(updated).toEqual({ id: "01900000-000f-7310-8000-000000000000", status: "disabled", etag: '"v2"' });
+    expect(updated).toEqual({
+      id: "01900000-000f-7310-8000-000000000000",
+      status: "disabled",
+      serviceAccountId: null,
+      etag: '"v2"',
+    });
     const [patch, remove] = requestsTo(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`);
     expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
     expect(JSON.parse(patch?.body ?? "")).toEqual({
@@ -1716,6 +1726,40 @@ describe("customer services", () => {
       },
     });
     expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+
+  it("names the service account of a customer service and reads it back", async () => {
+    const account = "01900000-0004-7310-8000-000000000000";
+    platform.answer(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`, (request) => ({
+      status: 200,
+      headers: { etag: '"v3"' },
+      body: {
+        data: {
+          type: "customer-services",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: {},
+          relationships: {
+            serviceAccount: { data: JSON.parse(request.body).data.relationships.serviceAccount.data },
+          },
+        },
+      },
+    }));
+    const client = forwardingClient();
+
+    const linked = await client.customerServices.update("01900000-000f-7310-8000-000000000000", {
+      etag: '"v2"',
+      serviceAccountId: account,
+    });
+    const unlinked = await client.customerServices.update("01900000-000f-7310-8000-000000000000", {
+      etag: '"v3"',
+      serviceAccountId: null,
+    });
+
+    expect([linked.serviceAccountId, unlinked.serviceAccountId]).toEqual([account, null]);
+    const [first] = requestsTo(`${CUSTOMER_SERVICES}/01900000-000f-7310-8000-000000000000`);
+    expect(JSON.parse(first?.body ?? "").data.relationships).toEqual({
+      serviceAccount: { data: { type: "service-accounts", id: account } },
+    });
   });
 
   it("refuses an answer without the etag and an id that is no id", async () => {

@@ -5,11 +5,10 @@ import {
   malformedAnswer,
   readResourcePage,
   toPlatformError,
-  toResource,
 } from "../http/platformJsonApi.ts";
 import { readDocument } from "../http/readDocument.ts";
 import { requireId } from "../http/requireId.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import { toCustomerService } from "../http/toCustomerService.ts";
 import type { CustomerServicesResource } from "../interfaces/CustomerServicesResource.ts";
 import type { PlatformApi } from "../interfaces/PlatformApi.ts";
 import type { VersionedCustomerService } from "../interfaces/VersionedCustomerService.ts";
@@ -19,6 +18,16 @@ const TYPE = "customer-services";
 
 /** The headers of a JSON:API write. */
 const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
+
+/** The relationship `serviceAccount` of a write; absent when the input leaves it alone. */
+function serviceAccountOf(serviceAccountId: string | null | undefined) {
+  if (serviceAccountId === undefined) return {};
+  const data =
+    serviceAccountId === null
+      ? null
+      : { type: "service-accounts" as const, id: requireId(serviceAccountId, "service account") };
+  return { relationships: { serviceAccount: { data } } };
+}
 
 /**
  * The customer services of the organisation (`/organization/customer-services`):
@@ -34,7 +43,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
   ): VersionedCustomerService => {
     if (answer.etag === null) throw malformedAnswer(of);
     return {
-      ...toResource<CustomerService>(answer.data, { operation: of, type: TYPE }),
+      ...toCustomerService(answer.data, of),
       etag: answer.etag,
     };
   };
@@ -48,7 +57,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<CustomerService>(value, { operation, type: TYPE }),
+        (value) => toCustomerService(value, operation),
       ),
     ),
     get: async (id, options) => {
@@ -78,6 +87,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
                   certificateAuthority: input.certificateAuthority,
                   ...(input.status === undefined ? {} : { status: input.status }),
                 },
+                ...serviceAccountOf(input.serviceAccountId),
               },
             },
             headers: jsonApiWrite,
@@ -87,13 +97,13 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
       );
       return toVersioned(answer, of);
     },
-    update: async (id, { etag, ...attributes }, options) => {
+    update: async (id, { etag, serviceAccountId, ...attributes }, options) => {
       const of = "PATCH /organization/customer-services/{id}";
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/organization/customer-services/{id}", {
             params: { path: { id: requireId(id, "customer service") }, header: { "If-Match": etag } },
-            body: { data: { type: TYPE, id, attributes } },
+            body: { data: { type: TYPE, id, attributes, ...serviceAccountOf(serviceAccountId) } },
             headers: jsonApiWrite,
             ...signalOption(options?.signal),
           }),

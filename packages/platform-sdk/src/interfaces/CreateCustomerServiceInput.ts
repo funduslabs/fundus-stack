@@ -6,6 +6,8 @@ export interface CreateCustomerServiceInput {
   readonly url: string;
   /** PEM of the certificate authority (or authorities) of the service's server certificate. */
   readonly certificateAuthority: string;
+  /** The service account with whose access token the service delivers its events. */
+  readonly serviceAccountId?: string;
   /** `active` by default; `disabled` registers the service without letting the gateway reach it. */
   readonly status?: "active" | "disabled";
 }
