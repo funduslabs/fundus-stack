@@ -12,7 +12,7 @@ this package owns the statements, the order of the steps and the protocol.
 | `defineOutbox`               | The product's outbox: `emitEvent`, `enqueueEvent`, `enqueueRelationshipWrite`, `enqueueRelationshipDelete`                                                            |
 | `createOutboxDispatcher`     | `dispatchBatch`, `applyQueuedRelationships`, `purgeProcessed`, `start` (the replica's loop)                                                                           |
 | `outboxTableSql`             | The table and indexes the product copies into its migrations                                                                                                          |
-| `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant                                                                                        |
+| `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant, keyed by message                                                                      |
 | `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                             |
 | `dispatchOutboxMessage`      | Works off one claimed message with the service's `process`, `markProcessed`, `markFailed`; never throws                                                               |
 | `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged under `name`                                                     |
@@ -170,8 +170,10 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
   before targets existed) goes to the only target; before adding a second
   target, let such messages drain.
 - **Platform events**: `POST /events` with the product
-  credential of the event's tenant; the event id makes a retry idempotent
-  (`200`), a `409` (same id, other content) fails until the message is dead.
+  credential of the event's tenant; the outbox message id is the
+  `Idempotency-Key`, so a retry is idempotent (`200`), and a `409` (same key,
+  other content) fails until the message is dead. The platform assigns the id
+  of the event it forwards.
 - **Relationships**: updates go to `POST
   /authz/relationship-updates` with the message id as `Idempotency-Key`, deletes to
   `DELETE /authz/relationships`; `onZedToken` gets the ZedToken to store

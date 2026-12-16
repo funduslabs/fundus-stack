@@ -65,10 +65,16 @@ function inTenantTransaction<TResult>(
 
 /** The stored messages, oldest first. */
 async function storedMessages(): Promise<
-  { tenantId: string; status: string; attempts: number; payload: { kind: string; target?: string } }[]
+  {
+    id: string;
+    tenantId: string;
+    status: string;
+    attempts: number;
+    payload: { kind: string; target?: string; event?: { id: string } };
+  }[]
 > {
   return sql.unsafe(
-    `select tenant_id as "tenantId", status, attempts, payload from ${TABLE} order by position`,
+    `select id, tenant_id as "tenantId", status, attempts, payload from ${TABLE} order by position`,
   );
 }
 
@@ -580,14 +586,14 @@ describe("delivery to the platform and to subscribers", () => {
   it("publishes events to the platform with the credential of their tenant, idempotently", async () => {
     const accepted = new Map<string, string>();
     answer = (request) => {
-      const document = JSON.parse(request.body) as { data: { id: string } };
-      const earlier = accepted.get(document.data.id);
+      const key = request.headers["idempotency-key"] ?? "";
+      const earlier = accepted.get(key);
       if (earlier !== undefined && earlier !== request.body)
         return { status: 409, body: { errors: [{ code: "conflict" }] } };
-      accepted.set(document.data.id, request.body);
+      accepted.set(key, request.body);
       return {
         status: earlier === undefined ? 201 : 200,
-        body: { data: { type: "events", id: document.data.id } },
+        body: { data: { type: "events", id: key } },
       };
     };
     const outbox = defineOutbox({ table: TABLE, eventTargets: ["platform"] });
@@ -618,11 +624,15 @@ describe("delivery to the platform and to subscribers", () => {
 
     const posts = requests.filter((request) => request.path === "/api/platform/v1/events");
     expect(posts.map(tenantOf)).toEqual([TENANT_A, TENANT_B, TENANT_A, TENANT_B]);
-    expect(posts.map((post) => (JSON.parse(post.body) as { data: { id: string } }).data.id)).toEqual([
-      events[0]?.id,
-      events[1]?.id,
-      events[0]?.id,
-      events[1]?.id,
+    // The key of every delivery is the id of its outbox message, the same on the retry.
+    const messages = await storedMessages();
+    const keyOf = (index: number): string | undefined =>
+      messages.find((message) => message.payload.event?.id === events[index]?.id)?.id;
+    expect(posts.map((post) => post.headers["idempotency-key"])).toEqual([
+      keyOf(0),
+      keyOf(1),
+      keyOf(0),
+      keyOf(1),
     ]);
     expect((await storedMessages()).every((message) => message.status === "processed")).toBe(true);
   });
