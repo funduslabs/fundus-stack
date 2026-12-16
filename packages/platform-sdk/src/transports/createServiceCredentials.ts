@@ -1,0 +1,127 @@
+import { FundusError } from "@fundusstack/core";
+import createClient from "openapi-fetch";
+import { reachPlatform } from "../http/platformJsonApi.ts";
+import { readTokenClaims } from "../http/readTokenClaims.ts";
+import type { CachedCredential } from "../interfaces/CachedCredential.ts";
+import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
+import type { PlatformCredential } from "../interfaces/PlatformCredential.ts";
+import type { PlatformTransport } from "../interfaces/PlatformTransport.ts";
+import type { ServiceCredentials } from "../interfaces/ServiceCredentials.ts";
+import type { ServiceCredentialsInput } from "../interfaces/ServiceCredentialsInput.ts";
+import type { paths } from "../openapi/v1.ts";
+import { requestServiceCredential } from "./requestServiceCredential.ts";
+
+/** Default of `renewBeforeExpiry`: ten seconds, a sixth of the 60 seconds a JWT lives. */
+const DEFAULT_RENEW_BEFORE_EXPIRY = 10_000;
+
+/** The path of the token endpoint. */
+const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
+
+/** A tenant id as the platform creates it. */
+const TENANT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** The receiver when none is named. */
+const PLATFORM = "platform";
+
+/** The token type of the JWT a service received (RFC 8693 §3). */
+const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
+
+/**
+ * The JWTs of one service (policy § 9.7): `forTenant` for its own work with
+ * the client credentials grant, one JWT per tenant and receiver; `exchange`
+ * for a call while it handles a request with the token exchange grant, one
+ * JWT per received JWT and receiver. Each is cached and renewed
+ * `renewBeforeExpiry` before it expires (at most half its lifetime);
+ * concurrent calls share one token request; a failed request is not cached;
+ * a JWT the receiver answers `401` to is dropped and requested again.
+ */
+export function createServiceCredentials(input: ServiceCredentialsInput): ServiceCredentials {
+  const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: reachPlatform(input.fetch) });
+  const tokenEndpoint = `${new URL(input.platformUrl).origin}${TOKEN_PATH}`;
+  const renewBeforeExpiry = input.renewBeforeExpiry ?? DEFAULT_RENEW_BEFORE_EXPIRY;
+  const cache = new Map<string, CachedCredential>();
+
+  /** The cached credential under `key` while it is fresh, otherwise a new one from `grant`. */
+  const credentialFor = (
+    key: string,
+    request: Pick<CredentialRequestInput, "grant" | "tenantId">,
+  ): Promise<PlatformCredential> => {
+    const cached = cache.get(key);
+    if (cached !== undefined && (cached.renewAt === undefined || Date.now() < cached.renewAt))
+      return cached.promise;
+    const requestedAt = Date.now();
+    const entry: CachedCredential = {
+      promise: requestServiceCredential({
+        api,
+        tokenEndpoint,
+        serviceSlug: input.serviceSlug,
+        authentication: input.authentication,
+        ...request,
+      }).then(
+        ({ credential, lifetime }) => {
+          entry.credential = credential;
+          entry.renewAt = requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2);
+          entry.expiresAt = requestedAt + lifetime;
+          return credential;
+        },
+        (error: unknown) => {
+          if (cache.get(key) === entry) cache.delete(key);
+          throw error;
+        },
+      ),
+    };
+    dropExpired(cache);
+    cache.set(key, entry);
+    return entry.promise;
+  };
+
+  /** The transport of one cache key. */
+  const transportOf = (
+    key: string,
+    request: Pick<CredentialRequestInput, "grant" | "tenantId">,
+  ): PlatformTransport => ({
+    credential: () => credentialFor(key, request),
+    renew: (rejected) => {
+      if (cache.get(key)?.credential?.token === rejected.token) cache.delete(key);
+    },
+  });
+
+  return {
+    forTenant: (tenantId, options) => {
+      const audience = options?.audience ?? PLATFORM;
+      if (!TENANT_ID.test(tenantId)) {
+        return refusedTransport(new FundusError("bad_request", `${tenantId} is not a tenant id.`));
+      }
+      return transportOf(`client_credentials\u0000${audience}\u0000${tenantId}`, {
+        tenantId,
+        grant: { grant_type: "client_credentials", resource: `urn:fundus:tenant:${tenantId}`, audience },
+      });
+    },
+    exchange: (receivedJwt, options) => {
+      const audience = options?.audience ?? PLATFORM;
+      const { tenantId } = readTokenClaims(receivedJwt);
+      return transportOf(`token-exchange\u0000${audience}\u0000${receivedJwt}`, {
+        tenantId,
+        grant: {
+          grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+          subject_token: receivedJwt,
+          subject_token_type: ACCESS_TOKEN_TYPE,
+          audience,
+        },
+      });
+    },
+  };
+}
+
+/** A transport whose every credential fails with `error`, so nothing is sent. */
+function refusedTransport(error: FundusError): PlatformTransport {
+  return { credential: () => Promise.reject(error) };
+}
+
+/** Removes the credentials that have expired, so tenants and requests no longer served do not pile up. */
+function dropExpired(cache: Map<string, CachedCredential>): void {
+  const now = Date.now();
+  for (const [key, cached] of cache) {
+    if (cached.expiresAt !== undefined && cached.expiresAt <= now) cache.delete(key);
+  }
+}

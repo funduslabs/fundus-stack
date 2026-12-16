@@ -4,8 +4,7 @@ import type { AddressInfo } from "node:net";
 import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
 import {
   createPlatformClient,
-  createProductCredentials,
-  forwardedJwt,
+  createServiceCredentials,
   type PlatformClient,
 } from "@fundusstack/platform-sdk";
 import { createPlatformJwtVerifier, type PlatformJwtClaims } from "@fundusstack/server";
@@ -42,8 +41,8 @@ const UNAUTHENTICATED: SampleAnswer = {
  * Starts the sample product `notes` on 127.0.0.1, written the way a
  * product uses the platform: it verifies the product JWT with
  * `createPlatformJwtVerifier` (the platform URL is the issuer of every tenant), calls
- * the platform with `@fundusstack/platform-sdk` on behalf of the caller
- * (`forwardedJwt`) or with its product credential, keeps its notebooks in
+ * the platform with `@fundusstack/platform-sdk` for the caller (the JWT it
+ * received, exchanged for one of the platform) or for itself, keeps its notebooks in
  * PostgreSQL under row-level security as the application role, and writes
  * an event to its outbox with every change. It delivers the event to the
  * platform right away, where a product's outbox dispatcher would, so the
@@ -61,10 +60,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
     platformUrl: input.platformUrl,
     audience: sampleManifest.slug,
   });
-  const credentials = createProductCredentials({
+  const credentials = createServiceCredentials({
     platformUrl: input.platformUrl,
-    productSlug: sampleManifest.slug,
-    clientSecret: input.clientSecret,
+    serviceSlug: sampleManifest.slug,
+    authentication: { clientSecret: input.clientSecret },
   });
 
   /** A platform client with the product credential of a tenant. */
@@ -162,7 +161,10 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       return { status: 201, body: { data: { type: "notebooks", id } } };
     }
     if (route === "GET /notebooks") {
-      const caller = createPlatformClient({ platformUrl: input.platformUrl, transport: forwardedJwt(jwt) });
+      const caller = createPlatformClient({
+        platformUrl: input.platformUrl,
+        transport: credentials.exchange(jwt),
+      });
       const ids: string[] = [];
       for await (const id of caller.authz.listResources({ type: "notes/notebook", permission: "view" }))
         ids.push(id);

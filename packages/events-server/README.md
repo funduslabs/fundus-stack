@@ -111,9 +111,13 @@ import {
   platformEventTarget,
   platformRelationshipTarget,
 } from "@fundusstack/events-server";
-import { createProductCredentials } from "@fundusstack/platform-sdk";
+import { createServiceCredentials } from "@fundusstack/platform-sdk";
 
-const credentials = createProductCredentials({ platformUrl, productSlug: "mcp-gateway", clientSecret });
+const credentials = createServiceCredentials({
+  platformUrl,
+  serviceSlug: "mcp-gateway",
+  authentication: { clientSecret },
+});
 const dispatcher = createOutboxDispatcher({
   outbox,
   // Each statement in a transaction of its own that sees every tenant's messages.
