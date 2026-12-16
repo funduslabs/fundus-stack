@@ -8,32 +8,47 @@ import type { CustomerServer } from "./interfaces/CustomerServer.ts";
 const VALID_FOR_MS = 86_400_000;
 
 /**
- * Starts the server of a customer service on `localhost`: a server
- * certificate of an authority of its own, and a handshake that refuses
- * every client without a certificate of the tenant's authority (`trusted`),
- * as a customer's server does. It answers `200` with what it received.
+ * Starts the server of a customer service: a server certificate of an
+ * authority of its own, and a handshake that refuses every client without a
+ * certificate of the tenant's authority (`trusted`), as a customer's server
+ * does. It answers `200` with what it received and counts the connections
+ * it accepts, also those that never become a request.
+ *
+ * @param input - The authority of the tenant's client certificates, and the
+ *   address to listen on: a private address of this machine, which the
+ *   gateway reaches, or, when absent, every address of it, loopback
+ *   included, which the gateway must not reach.
+ * @returns The server.
  */
-export async function startCustomerServer(trusted: string): Promise<CustomerServer> {
+export async function startCustomerServer(input: {
+  readonly trusted: string;
+  readonly address?: string;
+}): Promise<CustomerServer> {
   const authority = await createCertificateAuthority({
     commonName: "Customer server",
     validForMs: VALID_FOR_MS,
   });
   const issued = await issueCertificate({
     authority,
-    commonName: "localhost",
+    commonName: input.address ?? "localhost",
     usages: ["server"],
-    dnsNames: ["localhost"],
+    ...(input.address === undefined
+      ? { dnsNames: ["localhost"], ipAddresses: ["127.0.0.1", "::1"] }
+      : { ipAddresses: [input.address] }),
     validForMs: VALID_FOR_MS,
   });
   if (!issued.isOk) throw new Error(issued.error.detail);
   const key = revealPrivateKey(issued.value.privateKey);
   if (!key.isOk) throw new Error(key.error.detail);
-  const state: { last?: { readonly clientName: string; readonly path: string; readonly token: string } } = {};
+  const state: {
+    connections: number;
+    last?: { readonly clientName: string; readonly path: string; readonly token: string };
+  } = { connections: 0 };
   const server = createServer(
     {
       cert: issued.value.certificate,
       key: key.value,
-      ca: trusted,
+      ca: input.trusted,
       requestCert: true,
       rejectUnauthorized: true,
     },
@@ -50,12 +65,21 @@ export async function startCustomerServer(trusted: string): Promise<CustomerServ
       response.end(JSON.stringify({ ok: true, path: request.url }));
     },
   );
-  await new Promise<void>((resolve) => server.listen(0, "localhost", resolve));
+  // Counted before the handshake: a connection the handshake refuses was still opened.
+  server.on("connection", () => {
+    state.connections += 1;
+  });
+  // Without an address Node listens on `::` with IPv4 as well, or on `0.0.0.0` without IPv6.
+  await new Promise<void>((resolve) =>
+    input.address === undefined ? server.listen(0, resolve) : server.listen(0, input.address, resolve),
+  );
   const { port } = server.address() as AddressInfo;
   return {
-    url: `https://localhost:${port}`,
+    url: `https://${input.address ?? "localhost"}:${port}`,
+    port,
     authority: authority.certificate,
     lastRequest: () => state.last,
+    connections: () => state.connections,
     close: () =>
       new Promise((resolve) => {
         server.closeAllConnections();
