@@ -1,0 +1,23 @@
+import type { FetchFunction } from "@fundusstack/api-client";
+import type { ServiceClientAuthentication } from "./ServiceClientAuthentication.ts";
+
+/** How a service gets its JWTs (`createServiceCredentials`). */
+export interface ServiceCredentialsInput {
+  /**
+   * The platform's base URL (`https://example.com`), whose token endpoint
+   * takes every tenant. Tenant API calls are only sent to this host or one
+   * of its subdomains.
+   */
+  readonly platformUrl: string;
+  /** The slug of the service, the `client_id` of its service account (`mcp-gateway`). */
+  readonly serviceSlug: string;
+  /** How the service authenticates at the token endpoint. */
+  readonly authentication: ServiceClientAuthentication;
+  /**
+   * Milliseconds before expiry at which a cached JWT is renewed; default
+   * 10 000, at most half of the JWT's lifetime (60 seconds, policy § 9.6 (2)).
+   */
+  readonly renewBeforeExpiry?: number;
+  /** `fetch` to use instead of the global one. */
+  readonly fetch?: FetchFunction;
+}

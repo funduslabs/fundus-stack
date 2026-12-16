@@ -1,6 +1,6 @@
 import type { PlatformCredential } from "./PlatformCredential.ts";
 
-/** A product credential in the cache of `createProductCredentials`, issued or still requested. */
+/** A JWT in the cache of `createServiceCredentials`, issued or still requested. */
 export interface CachedCredential {
   /** Resolves to the credential, or rejects when the request failed. */
   readonly promise: Promise<PlatformCredential>;

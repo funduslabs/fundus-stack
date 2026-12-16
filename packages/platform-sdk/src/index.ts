@@ -1,8 +1,8 @@
 /**
  * @file Public API of `@fundusstack/platform-sdk`: the hand-written client
  * of the platform API (ADR G-0012 §11) on types generated from
- * `service-platform/openapi/v1.json`, with the server transports (forwarded
- * JWT, product credential) and the browser transport of modules, the
+ * `service-platform/openapi/v1.json`, with the server transports (the JWTs of
+ * a service by token exchange and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
  * service accounts and their credentials, its customer services and its webhooks, and the in-app
@@ -57,6 +57,7 @@ export type { PlatformPage } from "./interfaces/PlatformPage.ts";
 export type { PlatformTransport } from "./interfaces/PlatformTransport.ts";
 export type { ProductCredentials } from "./interfaces/ProductCredentials.ts";
 export type { ProductCredentialsInput } from "./interfaces/ProductCredentialsInput.ts";
+export type { ReceiverOptions } from "./interfaces/ReceiverOptions.ts";
 export type { PublishedEvent } from "./interfaces/PublishedEvent.ts";
 export type { Relationship } from "./interfaces/Relationship.ts";
 export type { RelationshipFilter } from "./interfaces/RelationshipFilter.ts";
@@ -73,6 +74,9 @@ export type { ServiceAccountCredential } from "./interfaces/ServiceAccountCreden
 export type { ServiceAccountCredentialReference } from "./interfaces/ServiceAccountCredentialReference.ts";
 export type { ServiceAccountCredentialsResource } from "./interfaces/ServiceAccountCredentialsResource.ts";
 export type { ServiceAccountUpdate } from "./interfaces/ServiceAccountUpdate.ts";
+export type { ServiceClientAuthentication } from "./interfaces/ServiceClientAuthentication.ts";
+export type { ServiceCredentials } from "./interfaces/ServiceCredentials.ts";
+export type { ServiceCredentialsInput } from "./interfaces/ServiceCredentialsInput.ts";
 export type { Team } from "./interfaces/Team.ts";
 export type { TeamFilter } from "./interfaces/TeamFilter.ts";
 export type { TeamMember } from "./interfaces/TeamMember.ts";
@@ -112,4 +116,5 @@ export type { VersionedCustomerModule } from "./interfaces/VersionedCustomerModu
 export type { VersionedLocalModule } from "./interfaces/VersionedLocalModule.ts";
 export type { VersionedNotification } from "./interfaces/VersionedNotification.ts";
 export { createProductCredentials } from "./transports/createProductCredentials.ts";
+export { createServiceCredentials } from "./transports/createServiceCredentials.ts";
 export { forwardedJwt } from "./transports/forwardedJwt.ts";

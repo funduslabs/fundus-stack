@@ -7,6 +7,7 @@ import {
   type DeliverableEvent,
   type PlatformCredential,
   createProductCredentials,
+  createServiceCredentials,
   forwardedJwt,
   moduleFetch,
   type ProductCredentials,
@@ -209,6 +210,7 @@ describe("product credential", () => {
     expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
       grant_type: "client_credentials",
       resource: "urn:fundus:tenant:01900000-0001-7413-8100-000000000000",
+      audience: "platform",
     });
     expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
       tenantId: "01900000-0001-7413-8100-000000000000",
@@ -260,7 +262,7 @@ describe("product credential", () => {
     const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
 
     await client.authz.check(check);
-    vi.advanceTimersByTime(239_000);
+    vi.advanceTimersByTime(289_000);
     await client.authz.check(check);
     vi.advanceTimersByTime(2_000);
     await client.authz.check(check);
@@ -351,6 +353,272 @@ describe("product credential", () => {
     const error = await rejectionOf(client.authz.check({ resource: "a:b", permission: "c" }));
 
     expect(error).toMatchObject({ code: "rate_limited", status: 429, details: { retryAfter: 30 } });
+  });
+});
+
+/** The claims of a JWT. */
+function claimsOf(token: string | undefined): Record<string, unknown> {
+  return JSON.parse(Buffer.from(token?.split(".")[1] ?? "", "base64url").toString("utf8")) as Record<
+    string,
+    unknown
+  >;
+}
+
+/**
+ * The token endpoint of the stub as the platform issues service JWTs: for
+ * `client_credentials` `sub` is the service, for `token-exchange` the `sub`
+ * of the subject token with the service in `act`; `aud` is the requested
+ * receiver, `n` counts the JWTs issued.
+ */
+function issueServiceTokens(expiresIn = 60): void {
+  let issued = 0;
+  platform.answer(TOKEN, (request) => {
+    issued += 1;
+    const form = new URLSearchParams(request.body);
+    const audience = form.get("audience") ?? "platform";
+    const subject = form.has("subject_token") ? claimsOf(form.get("subject_token") ?? "") : undefined;
+    const claims =
+      subject === undefined
+        ? { sub: "mcp-gateway", tenantId: form.get("resource")?.replace("urn:fundus:tenant:", "") }
+        : { sub: subject.sub, tenantId: subject.tenantId, act: { sub: "mcp-gateway" } };
+    return {
+      status: 200,
+      body: {
+        access_token: jwt({ iss: `${platform.url}/`, aud: audience, ...claims, n: issued }),
+        token_type: "Bearer",
+        expires_in: expiresIn,
+      },
+    };
+  });
+}
+
+/** The service credentials of the stub service with its client secret. */
+function serviceCredentials(): ReturnType<typeof createServiceCredentials> {
+  return createServiceCredentials({
+    platformUrl: platform.url,
+    serviceSlug: "mcp-gateway",
+    authentication: { clientSecret: "s3cret ü" },
+  });
+}
+
+/** The JWT the stub service received for a request of alice. */
+const RECEIVED = jwt({
+  iss: "http://127.0.0.1:8420/",
+  aud: "mcp-gateway",
+  sub: "01900000-0002-7413-8100-000000000000",
+  tenantId: "01900000-0001-7413-8100-000000000000",
+});
+
+describe("service credentials", () => {
+  it("gets a JWT of the service for itself, for the platform or another receiver", async () => {
+    issueServiceTokens();
+    allowEverything();
+    const credentials = serviceCredentials();
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: credentials.forTenant("01900000-0001-7413-8100-000000000000"),
+    });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    const forWiki = await credentials
+      .forTenant("01900000-0001-7413-8100-000000000000", { audience: "wiki" })
+      .credential();
+
+    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
+      sub: "mcp-gateway",
+      aud: "platform",
+      tenantId: "01900000-0001-7413-8100-000000000000",
+    });
+    expect(bearerClaims(requestsTo(EVALUATIONS)[0])).not.toHaveProperty("act");
+    expect(claimsOf(forWiki.token)).toMatchObject({ sub: "mcp-gateway", aud: "wiki" });
+    expect(requestsTo(TOKEN).map((request) => new URLSearchParams(request.body).get("audience"))).toEqual([
+      "platform",
+      "wiki",
+    ]);
+  });
+
+  it("exchanges the received JWT for one of the receiver and never sends it on", async () => {
+    issueServiceTokens();
+    allowEverything();
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: serviceCredentials().exchange(RECEIVED),
+    });
+
+    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+
+    const [tokenRequest] = requestsTo(TOKEN);
+    expect(tokenRequest?.headers.authorization).toBe(
+      `Basic ${Buffer.from("mcp-gateway:s3cret+%C3%BC").toString("base64")}`,
+    );
+    expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token: RECEIVED,
+      subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
+      audience: "platform",
+    });
+    const [evaluation] = requestsTo(EVALUATIONS);
+    expect(evaluation?.headers.authorization).not.toBe(`Bearer ${RECEIVED}`);
+    expect(bearerClaims(evaluation)).toMatchObject({
+      sub: "01900000-0002-7413-8100-000000000000",
+      act: { sub: "mcp-gateway" },
+      aud: "platform",
+      tenantId: "01900000-0001-7413-8100-000000000000",
+    });
+  });
+
+  it("caches one exchanged JWT per received JWT and receiver", async () => {
+    issueServiceTokens();
+    const credentials = serviceCredentials();
+    const other = jwt({ ...claimsOf(RECEIVED), sub: "01900000-0002-7423-8200-000000000000" });
+
+    const first = await Promise.all([
+      credentials.exchange(RECEIVED).credential(),
+      credentials.exchange(RECEIVED).credential(),
+    ]);
+    const again = await credentials.exchange(RECEIVED).credential();
+    const forWiki = await credentials.exchange(RECEIVED, { audience: "wiki" }).credential();
+    const forOther = await credentials.exchange(other).credential();
+
+    expect(new Set([...first, again].map((credential) => credential.token)).size).toBe(1);
+    expect(claimsOf(forWiki.token)).toMatchObject({ aud: "wiki", act: { sub: "mcp-gateway" } });
+    expect(claimsOf(forOther.token)).toMatchObject({ sub: "01900000-0002-7423-8200-000000000000" });
+    expect(requestsTo(TOKEN)).toHaveLength(3);
+  });
+
+  it("renews a JWT of 60 seconds ten seconds before it expires", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    issueServiceTokens(60);
+    const transport = serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000");
+
+    const first = await transport.credential();
+    vi.advanceTimersByTime(49_000);
+    const cached = await transport.credential();
+    vi.advanceTimersByTime(2_000);
+    const renewed = await transport.credential();
+
+    expect([first, cached, renewed].map((credential) => claimsOf(credential.token).n)).toEqual([1, 1, 2]);
+  });
+
+  it("exchanges again when the receiver answers 401", async () => {
+    issueServiceTokens();
+    let calls = 0;
+    platform.answer(EVALUATIONS, () => {
+      calls += 1;
+      return calls === 1 ? { status: 401 } : { status: 200, body: evaluations(true) };
+    });
+    const client = createPlatformClient({
+      platformUrl: platform.url,
+      transport: serviceCredentials().exchange(RECEIVED),
+    });
+
+    expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(true);
+    expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2]);
+  });
+
+  it("refuses an exchanged JWT of another tenant", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 200,
+      body: {
+        access_token: jwt({ iss: `${platform.url}/`, tenantId: "01900000-0001-7423-8200-000000000000" }),
+        token_type: "Bearer",
+        expires_in: 60,
+      },
+    }));
+
+    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential());
+
+    expect(error.code).toBe("unauthenticated");
+  });
+
+  it("maps a refused exchange to FundusError", async () => {
+    platform.answer(TOKEN, () => ({
+      status: 400,
+      body: { error: "invalid_grant", error_description: "The subject_token is not valid for this service." },
+    }));
+
+    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential());
+
+    expect(error).toMatchObject({ code: "bad_request", status: 400, details: { error: "invalid_grant" } });
+  });
+
+  it("refuses to exchange a token that is not a platform JWT", () => {
+    expect(() => serviceCredentials().exchange("not-a-jwt")).toThrow(FundusError);
+  });
+
+  /** The parameters of an RSA key of 2048 bits. */
+  const rsa = { modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
+
+  it.each<{
+    readonly name: string;
+    readonly generate: RsaHashedKeyGenParams | EcKeyGenParams;
+    readonly verify: AlgorithmIdentifier | RsaPssParams | EcdsaParams;
+  }>([
+    { name: "RS256", generate: { name: "RSASSA-PKCS1-v1_5", ...rsa }, verify: "RSASSA-PKCS1-v1_5" },
+    { name: "PS256", generate: { name: "RSA-PSS", ...rsa }, verify: { name: "RSA-PSS", saltLength: 32 } },
+    {
+      name: "ES256",
+      generate: { name: "ECDSA", namedCurve: "P-256" },
+      verify: { name: "ECDSA", hash: "SHA-256" },
+    },
+  ])("authenticates with private_key_jwt and an $name assertion", async ({ name, generate, verify }) => {
+    issueServiceTokens();
+    const keys = await crypto.subtle.generateKey(generate, false, ["sign", "verify"]);
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      serviceSlug: "mcp-gateway",
+      authentication: { privateKey: keys.privateKey, keyId: "key-1" },
+    });
+
+    await credentials.exchange(RECEIVED).credential();
+    await credentials.forTenant("01900000-0001-7413-8100-000000000000").credential();
+
+    const forms = requestsTo(TOKEN).map((request) => new URLSearchParams(request.body));
+    expect(requestsTo(TOKEN).map((request) => request.headers.authorization)).toEqual([undefined, undefined]);
+    expect(forms.map((form) => form.get("client_assertion_type"))).toEqual([
+      "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+      "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+    ]);
+    const assertions = forms.map((form) => form.get("client_assertion") ?? "");
+    const [header, payload, signature] = (assertions[0] ?? "").split(".");
+    expect(JSON.parse(Buffer.from(header ?? "", "base64url").toString("utf8"))).toEqual({
+      alg: name,
+      typ: "JWT",
+      kid: "key-1",
+    });
+    const claims = claimsOf(assertions[0]);
+    expect(claims).toMatchObject({
+      iss: "mcp-gateway",
+      sub: "mcp-gateway",
+      aud: `${platform.url}/api/platform/v1/auth/oauth/token`,
+    });
+    expect(Number(claims.exp) - Number(claims.iat)).toBe(60);
+    expect(claimsOf(assertions[1]).jti).not.toBe(claims.jti);
+    expect(
+      await crypto.subtle.verify(
+        verify,
+        keys.publicKey,
+        Buffer.from(signature ?? "", "base64url"),
+        new TextEncoder().encode(`${header}.${payload}`),
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses a key that signs no supported algorithm", async () => {
+    const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-384" }, false, [
+      "sign",
+      "verify",
+    ]);
+    const credentials = createServiceCredentials({
+      platformUrl: platform.url,
+      serviceSlug: "mcp-gateway",
+      authentication: { privateKey: keys.privateKey },
+    });
+
+    const error = await rejectionOf(credentials.exchange(RECEIVED).credential());
+
+    expect(error.code).toBe("bad_request");
+    expect(platform.requests).toHaveLength(0);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { PlatformCredential } from "./PlatformCredential.ts";
 
-/** A product credential as the token endpoint issued it. */
+/** A JWT as the token endpoint issued it. */
 export interface IssuedCredential {
   /** The credential. */
   readonly credential: PlatformCredential;

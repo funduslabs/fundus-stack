@@ -1,6 +1,10 @@
 import type { FetchFunction } from "@fundusstack/api-client";
 
-/** How a product gets its credentials (`createProductCredentials`). */
+/**
+ * How a product gets its credentials (`createProductCredentials`).
+ *
+ * @deprecated Use `ServiceCredentialsInput` with `createServiceCredentials`.
+ */
 export interface ProductCredentialsInput {
   /**
    * The platform's base URL (`https://example.com`), where the token
@@ -17,7 +21,7 @@ export interface ProductCredentialsInput {
   readonly clientSecret: string;
   /**
    * Milliseconds before expiry at which a cached credential is renewed;
-   * default 60 000, at most half of the credential's lifetime.
+   * default 10 000, at most half of the credential's lifetime.
    */
   readonly renewBeforeExpiry?: number;
   /** `fetch` to use instead of the global one. */

@@ -37,7 +37,7 @@ const BASE_DEFINITIONS = ["tenant", "role", "user", "service_account", "team", "
  * §3): an HTTP server on 127.0.0.1 that plays the platform as the product
  * sees it, with one issuer for every tenant, backed by a real SpiceDB with the base
  * schema and the product's fragment. It serves the JWKS, the client
- * credentials grant for the product credential, the authorisation API
+ * credentials and token exchange grants of the product, the authorisation API
  * (`/authz/*`), `POST /events` (recorded for assertions),
  * and the proxy for `/api/<slug>/…`, which answers `404` for an
  * organisation that has not enabled the product, checks permissions and

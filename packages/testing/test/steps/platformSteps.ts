@@ -1,6 +1,12 @@
 import { notStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { interpolate, type FakePlatformWorld } from "@fundusstack/testing";
+import { decodeJwt } from "jose";
+import {
+  interpolate,
+  requireLastExchange,
+  sendHttpRequest,
+  type FakePlatformWorld,
+} from "@fundusstack/testing";
 import { callPlatform } from "../support/callPlatform.ts";
 import { requestProductCredential } from "../support/requestProductCredential.ts";
 import { sampleClientSecret } from "../support/sampleClientSecret.ts";
@@ -168,3 +174,97 @@ Then("exactly one of the last two responses is {int}", function (this: FakePlatf
   const statuses = this.exchanges.slice(-2).map((exchange) => exchange.response.status);
   strictEqual(statuses.filter((value) => value === status).length, 1, `Got ${statuses.join(", ")}.`);
 });
+
+When(
+  "the product exchanges the JWT of {string} for a JWT of {string}",
+  async function (this: FakePlatformWorld, name: string, audience: string) {
+    const principal = this.principals.get(name);
+    if (principal === undefined) throw new Error(`No principal ${name}.`);
+    const subjectToken = await this.fakePlatform.mintProductJwt({ principalId: principal.id });
+    await sendTokenRequest(this, {
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token: subjectToken,
+      subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
+      audience,
+    });
+  },
+);
+
+When(
+  "the product exchanges its own JWT for {string} for a JWT of {string}",
+  async function (this: FakePlatformWorld, organization: string, audience: string) {
+    const subjectToken = await requestProductCredential({
+      fakePlatform: this.fakePlatform,
+      clientSecret: sampleClientSecret,
+      tenantId: interpolate(`{${organization}}`, this.values),
+    });
+    await sendTokenRequest(this, {
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token: subjectToken,
+      subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
+      audience,
+    });
+  },
+);
+
+When(
+  "the product asks for its own JWT for {string} for a JWT of {string}",
+  async function (this: FakePlatformWorld, organization: string, audience: string) {
+    await sendTokenRequest(this, {
+      grant_type: "client_credentials",
+      resource: `urn:fundus:tenant:${interpolate(`{${organization}}`, this.values)}`,
+      audience,
+    });
+  },
+);
+
+Then(
+  "the issued JWT has the claim {string} {string}",
+  function (this: FakePlatformWorld, name: string, expected: string) {
+    const claim = issuedClaimsOf(this)[name];
+    strictEqual(
+      typeof claim === "string" ? claim : JSON.stringify(claim),
+      interpolate(expected, this.values),
+    );
+  },
+);
+
+Then("the issued JWT has no claim {string}", function (this: FakePlatformWorld, name: string) {
+  strictEqual(issuedClaimsOf(this)[name], undefined);
+});
+
+When(
+  "the product calls {word} {string} on the platform with the issued JWT and:",
+  async function (this: FakePlatformWorld, method: string, path: string, body: string) {
+    await callPlatform(this, { method, path, token: issuedTokenOf(this), body });
+  },
+);
+
+/** Sends a form to the fake platform's token endpoint as the sample product and records the exchange. */
+async function sendTokenRequest(world: FakePlatformWorld, form: Record<string, string>): Promise<void> {
+  const request = {
+    method: "POST",
+    host: new URL(world.fakePlatform.url).host,
+    path: "/api/platform/v1/auth/oauth/token",
+    headers: {
+      authorization: `Basic ${btoa(`${world.fakePlatform.productSlug}:${sampleClientSecret}`)}`,
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams(form).toString(),
+  };
+  const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
+  world.exchanges.push({ request, response });
+}
+
+/** The access token of the last response, which must be a token response. */
+function issuedTokenOf(world: FakePlatformWorld): string {
+  const token = (requireLastExchange(world).response.json as { readonly access_token?: unknown } | undefined)
+    ?.access_token;
+  if (typeof token !== "string") throw new Error("The last response issued no token.");
+  return token;
+}
+
+/** The claims of the access token of the last response. */
+function issuedClaimsOf(world: FakePlatformWorld): Readonly<Record<string, unknown>> {
+  return decodeJwt(issuedTokenOf(world));
+}

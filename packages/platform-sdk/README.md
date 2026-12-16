@@ -11,8 +11,9 @@ is [`@fundusstack/api-client`](../api-client/README.md); the types and
 | Export                                | Purpose                                                                                    |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `createPlatformClient`                | `createPlatformClient({ platformUrl, transport, fetch? })` → `{ authz, events, users, … }` |
-| `forwardedJwt`                        | Transport on behalf of the caller: the verified JWT of the current request                 |
-| `createProductCredentials`            | Product credentials for background work; `.forTenant(tenantId)` is the transport           |
+| `createServiceCredentials`            | The JWTs of a service: `.forTenant(tenantId)` for itself, `.exchange(jwt)` for its caller  |
+| `forwardedJwt`                        | Deprecated: sends the received JWT on, which policy § 9.7 (1) forbids; use `.exchange`     |
+| `createProductCredentials`            | Deprecated: `createServiceCredentials(…).forTenant` with a client secret                   |
 | `moduleFetch`                         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`           |
 | `ClientTransport`                     | What `transport` takes: a `PlatformTransport` (server) or a `ModuleFetchTransport`         |
 | `paths`, `components`, `operations`   | The generated OpenAPI types                                                                |
@@ -24,31 +25,59 @@ The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 
 ## Transports
 
-The transport is chosen when the client is created (G-0012 §11.3).
+The transport is chosen when the client is created (G-0012 §11.3). A service
+gets every JWT it sends from the token endpoint, as its own service account
+(policy § 9.7); it never sends on the JWT it received.
 
 ```ts
-import { createPlatformClient, createProductCredentials, forwardedJwt } from "@fundusstack/platform-sdk";
+import { createPlatformClient, createServiceCredentials } from "@fundusstack/platform-sdk";
 
-// On behalf of the caller: the JWT the product received and verified.
-const platform = createPlatformClient({ platformUrl, transport: forwardedJwt(requestJwt) });
+// Once per process: the secret referenced in fundus.config.yaml
+// (secret: "${env:MCP_GATEWAY_PLATFORM_SECRET}"), or a private key for private_key_jwt.
+const credentials = createServiceCredentials({
+  platformUrl,
+  serviceSlug: "mcp-gateway",
+  authentication: { clientSecret },
+});
 
-// Background work: once per process, the secret referenced in fundus.config.yaml
-// (clientSecret: "${env:MCP_GATEWAY_PLATFORM_SECRET}").
-const credentials = createProductCredentials({ platformUrl, productSlug: "mcp-gateway", clientSecret });
+// For the caller of the request being handled: the JWT the service received and verified is exchanged.
+const platform = createPlatformClient({ platformUrl, transport: credentials.exchange(receivedJwt) });
+
+// For the service itself, outside a request, in one tenant.
 const tenantPlatform = createPlatformClient({ platformUrl, transport: credentials.forTenant(tenantId) });
+
+// A JWT for another service of the installation, sent by the service's own HTTP client.
+const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).credential();
 ```
 
-- **Forwarded JWT:** sent as it is; it lives 60 seconds, so such a client
-  belongs to one request.
-- **Service JWT for itself:** client credentials grant at
-  `/api/platform/v1/auth/oauth/token` with `client_secret_basic`
-  (`client_id` = product slug) and `resource=urn:fundus:tenant:<id>`.
-  **One cached token per tenant**, shared by concurrent calls, renewed
-  `renewBeforeExpiry` (default one minute, at most half the lifetime) before
-  it expires. Failed requests are not cached; when the platform answers `401`
-  the token is dropped and the request sent once more with a new one (a
-  token rejected twice is dropped too). A token issued for another tenant
-  than requested is refused.
+- **Token exchange** (§ 9.7 (1)): `exchange(receivedJwt, { audience })`
+  asks for `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`
+  with the received JWT as `subject_token` and the receiver (`platform` by
+  default) as `audience`. The receiver sees the caller in `sub`, the service
+  in `act` and itself in `aud`. **One cached JWT per received JWT and
+  receiver.**
+- **Client credentials** (§ 9.7 (3)): `forTenant(tenantId, { audience })`
+  asks for `grant_type=client_credentials` with
+  `resource=urn:fundus:tenant:<id>` and the receiver as `audience`. The
+  receiver sees the service in `sub`, no `act`. **One cached JWT per tenant
+  and receiver.**
+- **Authentication** (§ 9.7 (4)): `{ clientSecret }` sends
+  `client_secret_basic` (`client_id` = service slug); `{ privateKey, keyId? }`
+  signs a `private_key_jwt` assertion (RFC 7523: `iss` and `sub` the slug,
+  `aud` the token endpoint, a new `jti`, one minute) with an RSA key
+  (`RS256`, `PS256`) or an ECDSA P-256 key (`ES256`) as WebCrypto
+  `CryptoKey`, for example
+  `crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"])`.
+- **Caching:** a JWT lives 60 seconds (§ 9.6 (2)). It is shared by concurrent
+  calls and renewed `renewBeforeExpiry` (default ten seconds, at most half
+  the lifetime) before it expires. Failed requests are not cached; when the
+  receiver answers `401` the JWT is dropped and the request sent once more
+  with a new one (a JWT rejected twice is dropped too). A JWT issued for
+  another tenant than requested is refused.
+- **Deprecated:** `forwardedJwt(jwt)` sends the received JWT on as it is and
+  `createProductCredentials({ platformUrl, productSlug, clientSecret })` is
+  `createServiceCredentials(…).forTenant` with a client secret. Both go away
+  with the platform's acceptance of forwarded JWTs.
 - **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
   requests through the platform's `fetch`, which carries the session; the
   module never sees a token. `platformUrl` must be the origin
@@ -188,7 +217,7 @@ The signed-in user's own notifications, which the platform derives from the even
 notification is `404`; a change in between is `412`.
 
 The operations accept a session only, so only a client with the `moduleFetch` transport can call them; with
-`forwardedJwt` or product credentials the platform answers `401` (`unauthenticated`). There are no React hooks
+the JWT of a service the platform answers `401` (`unauthenticated`). There are no React hooks
 for them yet.
 
 ### Webhooks

@@ -1,10 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
+import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
 import { readBody } from "../services/readBody.ts";
 import { sendJson } from "../services/sendJson.ts";
 
-/** Lifetime of a product credential in seconds (policy § 9.6 (2)). */
+/** Lifetime of a JWT of the product in seconds (policy § 9.6 (2)). */
 const CREDENTIAL_SECONDS = 60;
 
 /** The tenant named in `resource`. */
@@ -16,13 +17,33 @@ const BASIC_PATTERN = /^Basic\s+(\S+)$/iu;
 /** Headers of every token response. */
 const NO_STORE = { "cache-control": "no-store" };
 
+/** The grant type of RFC 8693. */
+const TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange";
+
+/** The token types of RFC 8693 that name a JWT of the platform. */
+const SUBJECT_TOKEN_TYPES = new Set([
+  "urn:ietf:params:oauth:token-type:access_token",
+  "urn:ietf:params:oauth:token-type:jwt",
+]);
+
+/** The only receiver the fake platform knows besides the product: itself. */
+const PLATFORM = "platform";
+
 /**
- * `POST /api/platform/v1/auth/oauth/token` with the client credentials
- * grant only (ADR G-0012 §5.2): `client_secret_basic` with the product
- * slug and secret (`401` `invalid_client` otherwise), the tenant as
- * `resource=urn:fundus:tenant:<id>`, issued only for an organisation that
- * has enabled the product (`400` `invalid_target`).
- * Errors follow RFC 6749 §5.2.
+ * `POST /api/platform/v1/auth/oauth/token` with the two grants of a service
+ * (policy § 9.7), the product authenticating as its own service account
+ * with `client_secret_basic` (`401` `invalid_client` otherwise):
+ *
+ * - `client_credentials`: the product's JWT for itself, the tenant as
+ *   `resource=urn:fundus:tenant:<id>`, issued only for an organisation that
+ *   has enabled the product.
+ * - token exchange (RFC 8693): the JWT the product received (`aud` the
+ *   product, a principal the fake platform knows in its tenant) becomes a JWT
+ *   of the platform that keeps `sub` and `tenantId` and names the product in
+ *   `act` (`400` `invalid_grant` otherwise).
+ *
+ * `audience` may only be `platform`, the one receiver the fake platform
+ * plays (`400` `invalid_target` otherwise). Errors follow RFC 6749 §5.2.
  */
 export async function postToken(input: FakeRequest): Promise<void> {
   const { state, response } = input;
@@ -41,34 +62,31 @@ export async function postToken(input: FakeRequest): Promise<void> {
     });
     return;
   }
-  if (form.get("grant_type") !== "client_credentials") {
-    sendJson(response, {
-      status: 400,
-      contentType: "application/json",
-      headers: NO_STORE,
-      body: { error: "unsupported_grant_type", error_description: "only client_credentials is offered here" },
-    });
+  const grantType = form.get("grant_type");
+  if (grantType !== "client_credentials" && grantType !== TOKEN_EXCHANGE) {
+    refuse(response, "unsupported_grant_type", "only client_credentials and token exchange are offered here");
     return;
   }
-  const tenantId = TENANT_RESOURCE.exec(form.get("resource") ?? "")?.[1];
-  const tenant = tenantId === undefined ? undefined : state.tenants.get(tenantId);
-  if (tenant === undefined || !hasEnabledProduct(tenant)) {
-    sendJson(response, {
-      status: 400,
-      contentType: "application/json",
-      headers: NO_STORE,
-      body: { error: "invalid_target", error_description: "this product is not enabled for the tenant" },
-    });
+  if ((form.get("audience") ?? PLATFORM) !== PLATFORM) {
+    refuse(response, "invalid_target", "the fake platform knows no other receiver than platform");
+    return;
+  }
+  const claims =
+    grantType === "client_credentials"
+      ? clientCredentialsClaims(state, form)
+      : await exchangedClaims(state, form);
+  if (typeof claims === "string") {
+    refuse(
+      response,
+      claims,
+      claims === "invalid_target"
+        ? "this product is not enabled for the tenant"
+        : "The subject_token is not valid for this service.",
+    );
     return;
   }
   const token = await state.signer.sign({
-    claims: {
-      iss: state.issuer,
-      aud: "platform",
-      sub: state.manifest.slug,
-      tenantId: tenant.id,
-      client_id: state.manifest.slug,
-    },
+    claims: { iss: state.issuer, aud: PLATFORM, client_id: state.manifest.slug, ...claims },
     type: "at+jwt",
     lifetimeSeconds: CREDENTIAL_SECONDS,
   });
@@ -76,7 +94,52 @@ export async function postToken(input: FakeRequest): Promise<void> {
     status: 200,
     contentType: "application/json",
     headers: NO_STORE,
-    body: { access_token: token, token_type: "Bearer", expires_in: CREDENTIAL_SECONDS },
+    body: {
+      access_token: token,
+      token_type: "Bearer",
+      expires_in: CREDENTIAL_SECONDS,
+      ...(grantType === TOKEN_EXCHANGE
+        ? { issued_token_type: "urn:ietf:params:oauth:token-type:access_token" }
+        : {}),
+    },
+  });
+}
+
+/** `sub` and `tenantId` of the product's JWT for itself, or the OAuth error. */
+function clientCredentialsClaims(
+  state: FakePlatformState,
+  form: URLSearchParams,
+): Readonly<Record<string, unknown>> | "invalid_target" {
+  const tenantId = TENANT_RESOURCE.exec(form.get("resource") ?? "")?.[1];
+  const tenant = tenantId === undefined ? undefined : state.tenants.get(tenantId);
+  if (tenant === undefined || !hasEnabledProduct(tenant)) return "invalid_target";
+  return { sub: state.manifest.slug, tenantId: tenant.id };
+}
+
+/** `sub`, `tenantId` and `act` of an exchanged JWT, or the OAuth error. */
+async function exchangedClaims(
+  state: FakePlatformState,
+  form: URLSearchParams,
+): Promise<Readonly<Record<string, unknown>> | "invalid_grant" | "invalid_target"> {
+  const subjectToken = form.get("subject_token");
+  if (subjectToken === null || !SUBJECT_TOKEN_TYPES.has(form.get("subject_token_type") ?? "")) {
+    return "invalid_grant";
+  }
+  const subject = await state.signer.verify(subjectToken, state.manifest.slug);
+  const principal = subject?.sub === undefined ? undefined : state.principals.get(subject.sub);
+  if (principal === undefined || subject?.["tenantId"] !== principal.tenantId) return "invalid_grant";
+  const tenant = state.tenants.get(principal.tenantId);
+  if (tenant === undefined || !hasEnabledProduct(tenant)) return "invalid_target";
+  return { sub: principal.id, tenantId: principal.tenantId, act: { sub: state.manifest.slug } };
+}
+
+/** Answers `400` with an OAuth error. */
+function refuse(response: FakeRequest["response"], error: string, description: string): void {
+  sendJson(response, {
+    status: 400,
+    contentType: "application/json",
+    headers: NO_STORE,
+    body: { error, error_description: description },
   });
 }
 
