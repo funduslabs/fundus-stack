@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.11.0
+
+### Patch Changes
+
+- Updated dependencies [2c4b0a6]
+  - @fundusstack/events-server@0.6.0
+
 ## 0.10.1
 
 ### Patch Changes
