@@ -1,17 +1,17 @@
-import { inspect } from "node:util";
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
 import type { Actor, IdentifiedActor } from "@fundusstack/core";
-import { createSecretResolver, generateDataKey, type SecretProvider } from "@fundusstack/secrets";
 import { describe, expect, it } from "vitest";
 import {
   createPseudonym,
   createPseudonymizer,
-  createSecretPseudonymKeys,
+  createSqlPseudonymKeys,
   type ErasureJournal,
   erasureJournalMigrationSql,
   isPseudonym,
+  type PseudonymKeys,
   type PseudonymSql,
   pseudonymMigrationSql,
+  pseudonymTenantKeyMigrationSql,
   pseudonymousActor,
   reidentificationSubjectType,
 } from "@fundusstack/pseudonymization";
@@ -33,9 +33,16 @@ const unusedJournal: ErasureJournal = {
   purge: () => Promise.reject(new Error("unused")),
 };
 
+const unusedKeys: PseudonymKeys = {
+  keyOf: () => Promise.reject(new Error("unused")),
+  createKey: () => Promise.reject(new Error("unused")),
+  versionsOf: () => Promise.reject(new Error("unused")),
+  destroy: () => Promise.reject(new Error("unused")),
+};
+
 const pseudonymizer = createPseudonymizer({
   tables: { schema: "mcp_gateway", prefix: "audit_pseudonym" },
-  keys: { keyOf: () => Promise.reject(new Error("unused")) },
+  keys: unusedKeys,
   journal: unusedJournal,
   slug: "mcp-gateway",
 });
@@ -96,65 +103,27 @@ describe("pseudonymousActor", () => {
   });
 });
 
-/** A resolver over a fake Vault with the given values, and the calls it got. */
-function storeWith(values: Record<string, string>, expiresAt?: Date) {
-  const calls: { path: string; tenantId: string }[] = [];
-  const vault: SecretProvider<"vault"> = {
-    scheme: "vault",
-    resolve: (reference, context) => {
-      calls.push({ path: `${reference.path}#${reference.field}`, tenantId: context.tenantId });
-      const value = values[`${reference.path}#${reference.field}`];
-      if (value === undefined) return Promise.reject(new Error("missing"));
-      return Promise.resolve(expiresAt === undefined ? { value } : { value, expiresAt });
-    },
-  };
-  return { resolver: createSecretResolver([vault]), calls };
-}
-
-describe("createSecretPseudonymKeys", () => {
-  const KEY_1 = generateDataKey();
-  const KEY_2 = generateDataKey();
-
-  it("resolves each version by its reference with the tenant's context and caches it", async () => {
-    const { resolver, calls } = storeWith({ "keys/ten_a#v1": KEY_1, "keys/ten_a#v2": KEY_2 });
-    const keys = createSecretPseudonymKeys({
-      resolver,
-      referenceOf: ({ tenantId, version }) => `vault://secret/keys/${tenantId}#v${version}`,
-    });
-    const first = await keys.keyOf({ tenantId: TENANT, version: 1 });
-    expect(Buffer.from(first).toString("base64")).toBe(KEY_1);
-    await keys.keyOf({ tenantId: TENANT, version: 1 });
-    expect(Buffer.from(await keys.keyOf({ tenantId: TENANT, version: 2 })).toString("base64")).toBe(KEY_2);
-    expect(calls).toEqual([
-      { path: "keys/ten_a#v1", tenantId: TENANT },
-      { path: "keys/ten_a#v2", tenantId: TENANT },
-    ]);
-    expect(inspect(keys, { showHidden: true, depth: 5 })).not.toContain(KEY_1);
-    first.fill(0);
-    const again = await keys.keyOf({ tenantId: TENANT, version: 1 });
-    expect(Buffer.from(again).toString("base64")).toBe(KEY_1);
-    again.fill(0);
-    expect(Buffer.from(await keys.keyOf({ tenantId: TENANT, version: 1 })).toString("base64")).toBe(KEY_1);
+describe("createSqlPseudonymKeys", () => {
+  const keys = createSqlPseudonymKeys({
+    tables: { schema: "mcp_gateway" },
+    dataKeys: { keyRingOf: () => Promise.reject(new Error("unused")) },
   });
 
-  it("resolves again once the secret expired", async () => {
-    const { resolver, calls } = storeWith({ "keys/ten_a#v1": KEY_1 }, new Date(Date.now() - 1));
-    const keys = createSecretPseudonymKeys({ resolver, referenceOf: () => "vault://secret/keys/ten_a#v1" });
-    await keys.keyOf({ tenantId: TENANT, version: 1 });
-    await keys.keyOf({ tenantId: TENANT, version: 1 });
-    expect(calls).toHaveLength(2);
+  it("refuses a bad version or a key that is not 32 bytes, before touching the database", async () => {
+    const input = { sql: unreachableSql, tenantId: TENANT };
+    await expect(keys.createKey({ ...input, version: 0 })).rejects.toMatchObject({ code: "bad_request" });
+    await expect(keys.importKey({ ...input, version: 0, key: new Uint8Array(32) })).rejects.toMatchObject({
+      code: "bad_request",
+    });
+    await expect(keys.importKey({ ...input, version: 1, key: new Uint8Array(16) })).rejects.toMatchObject({
+      code: "bad_request",
+    });
   });
 
-  it("refuses a value that is not 32 bytes, without repeating it, and a bad version", async () => {
-    const short = Buffer.alloc(16, 7).toString("base64");
-    const { resolver } = storeWith({ "keys/ten_a#v1": short });
-    const keys = createSecretPseudonymKeys({ resolver, referenceOf: () => "vault://secret/keys/ten_a#v1" });
-    const error = await keys.keyOf({ tenantId: TENANT, version: 1 }).catch((caught: unknown) => caught);
-    expect(error).toMatchObject({ code: "invalid_config" });
-    expect(JSON.stringify(error) + String(error)).not.toContain(short);
-    await expect(keys.keyOf({ tenantId: TENANT, version: 0 })).rejects.toMatchObject({
-      code: "invalid_config",
-    });
+  it("refuses names that are not plain identifiers", () => {
+    expect(() =>
+      createSqlPseudonymKeys({ tables: { schema: "1x" }, dataKeys: { keyRingOf: () => Promise.reject() } }),
+    ).toThrow(/schema/u);
   });
 });
 
@@ -174,6 +143,10 @@ describe("pseudonymMigrationSql and erasureJournalMigrationSql", () => {
     expect(journal).toContain('create table "journal"."pseudonym_erasure"');
     expect(journal).toContain("force row level security");
     expect(journal).not.toMatch(/grant[^;]*update/u);
+    const keys = pseudonymTenantKeyMigrationSql({ schema: "mcp_gateway", applicationRole: "app" });
+    expect(keys).toContain('create table "mcp_gateway"."pseudonym_tenant_key"');
+    expect(keys).toContain('alter table "mcp_gateway"."pseudonym_tenant_key" force row level security;');
+    expect(keys).toContain("primary key (tenant_id, version)");
   });
 
   it("refuses names that are not plain identifiers", () => {
@@ -191,7 +164,7 @@ describe("createPseudonymizer", () => {
   it("refuses bad configuration", () => {
     const base = {
       tables: { schema: "mcp_gateway" },
-      keys: { keyOf: () => Promise.reject(new Error("unused")) },
+      keys: unusedKeys,
       journal: unusedJournal,
       slug: "mcp-gateway",
     };
@@ -320,7 +293,7 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
     expect(late).toMatchObject({ code: "reidentification_not_approved" });
     const restored = createPseudonymizer({
       tables: { schema: "mcp_gateway" },
-      keys: { keyOf: () => Promise.reject(new Error("unused")) },
+      keys: unusedKeys,
       journal: unusedJournal,
       slug: "mcp-gateway",
       approvalsValidFrom: new Date(Date.now() + 60_000),

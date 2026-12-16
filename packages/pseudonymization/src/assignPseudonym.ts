@@ -4,9 +4,10 @@ import { checkSubject } from "./checkSubject.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { createPseudonym } from "./createPseudonym.ts";
 import type { SubjectInput } from "./interfaces/SubjectInput.ts";
+import { isErased } from "./isErased.ts";
 import { lockSubject } from "./lockSubject.ts";
-import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { storedKeyOf } from "./storedKeyOf.ts";
 import { encryptSubject } from "./subjectCipher.ts";
 import { subjectLookups } from "./subjectLookups.ts";
 
@@ -20,13 +21,9 @@ export async function assignPseudonym(context: PseudonymizerContext, input: Subj
   checkSubject(tenantId, userId);
   await checkTenantTransaction(sql, tenantId);
   const versions = await activeKeyVersions(context, sql, tenantId);
-  const lookups = await subjectLookups(context, versions, tenantId, userId);
+  const lookups = await subjectLookups(context, versions, input);
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
-  const erased = await context.journal.contains({
-    tenantId,
-    lookupOf: async (version) => lookupOf(await context.keys.keyOf({ tenantId, version }), tenantId, userId),
-  });
-  if (erased) {
+  if (await isErased(context, input)) {
     throw new FundusError("pseudonym_subject_erased", "The user was deleted; no pseudonym is assigned.", {
       status: 403,
     });
@@ -38,7 +35,7 @@ export async function assignPseudonym(context: PseudonymizerContext, input: Subj
   );
   if (existing !== undefined) return String(existing["pseudonym"]);
   const pseudonym = createPseudonym();
-  const key = await context.keys.keyOf({ tenantId, version: versions.current });
+  const key = await storedKeyOf(context, { sql, tenantId, version: versions.current });
   const subject = encryptSubject(key, { tenantId, pseudonym, keyVersion: versions.current }, userId);
   await sql.query(
     `insert into ${context.names.mapping} (tenant_id, pseudonym, subject, lookup, key_version) values ($1, $2, $3, $4, $5)`,

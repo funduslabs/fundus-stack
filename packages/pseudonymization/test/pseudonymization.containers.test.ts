@@ -1,6 +1,18 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { type ApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
 import type { IdentifiedActor } from "@fundusstack/core";
-import { createSecretResolver, generateDataKey, type SecretProvider } from "@fundusstack/secrets";
+import {
+  createDataKeys,
+  createFileKeyManagement,
+  type DataKeys,
+  type DataKeysInput,
+  type DataKeyStore,
+  generateDataKey,
+  type StoredDataKey,
+} from "@fundusstack/secrets";
 import {
   createServiceDatabase,
   type PostgresEndpoint,
@@ -13,15 +25,17 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createPseudonymizer,
-  createSecretPseudonymKeys,
   createSqlErasureJournal,
+  createSqlPseudonymKeys,
   type ErasureJournal,
   erasureJournalMigrationSql,
   isPseudonym,
   type Pseudonymizer,
   type PseudonymSql,
   pseudonymMigrationSql,
+  pseudonymTenantKeyMigrationSql,
   reidentificationSubjectType,
+  type SqlPseudonymKeys,
 } from "@fundusstack/pseudonymization";
 
 /** Starting a container can take a while on a cold Docker. */
@@ -33,8 +47,31 @@ const MAPPING = `"${SCHEMA}"."audit_pseudonym_mapping"`;
 const REQUESTER: IdentifiedActor = { type: "user", id: "usr_requester" };
 const APPROVER: IdentifiedActor = { type: "user", id: "usr_approver" };
 
-/** Key material in the fake key store, by `<tenant>#v<version>`. */
-const keyStore = new Map<string, string>();
+/** The data keys of the service, in memory. */
+function createMemoryDataKeyStore(): DataKeyStore & { readonly rows: StoredDataKey[] } {
+  const rows: StoredDataKey[] = [];
+  return {
+    rows,
+    list: (owner) => Promise.resolve(rows.filter((row) => row.owner === owner)),
+    insert: (dataKey) => {
+      if (!rows.some((row) => row.owner === dataKey.owner && row.version === dataKey.version)) {
+        rows.push(dataKey);
+      }
+      return Promise.resolve();
+    },
+    replace: () => Promise.reject(new Error("unused")),
+    remove: (owner) => {
+      rows.splice(0, rows.length, ...rows.filter((row) => row.owner !== owner));
+      return Promise.resolve();
+    },
+  };
+}
+
+const dataKeyStore = createMemoryDataKeyStore();
+let dataKeysInput: DataKeysInput;
+let dataKeys: DataKeys;
+let keys: SqlPseudonymKeys;
+let keyDirectory: string;
 
 let postgresContainer: StartedContainer<PostgresEndpoint>;
 let product: Sql;
@@ -104,8 +141,31 @@ function reidentify(tenantId: string, pseudonym: string, approval = approvalFor(
   );
 }
 
-function addKey(tenantId: string, version: number): void {
-  keyStore.set(`${tenantId}#v${version}`, generateDataKey());
+/** Every stored tenant key of a tenant, read past row-level security. */
+function keyRows(tenantId: string) {
+  return superuser<{ version: number; ciphertext: string; created_at: Date }[]>`
+    select version, ciphertext, created_at from ${superuser(SCHEMA)}.audit_pseudonym_tenant_key
+    where tenant_id = ${tenantId} order by version`;
+}
+
+function keyOf(tenantId: string, version: number) {
+  return inProduct(tenantId, (sql) => keys.keyOf({ sql, tenantId, version }));
+}
+
+function importKey(tenantId: string, key: Uint8Array) {
+  return inProduct(tenantId, (sql) => keys.importKey({ sql, tenantId, version: 1, key }));
+}
+
+function startRotation(tenantId: string, version: number) {
+  return inProduct(tenantId, (sql) => pseudonymizer.startKeyRotation({ sql, tenantId, version }));
+}
+
+function purge(tenantId: string) {
+  return inProduct(tenantId, (sql) => pseudonymizer.purgeTenant({ sql, tenantId }));
+}
+
+function finishPurge(tenantId: string) {
+  return inProduct(tenantId, (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId }));
 }
 
 beforeAll(async () => {
@@ -115,7 +175,8 @@ beforeAll(async () => {
   const journalEndpoint = { ...endpoint, database: journalRoles.database };
   await useDatabase(postgresUrl({ endpoint, role: endpoint.owner }), (sql) =>
     sql.unsafe(`create schema ${SCHEMA};
-${pseudonymMigrationSql({ ...TABLES, applicationRole: endpoint.application.user })}`),
+${pseudonymMigrationSql({ ...TABLES, applicationRole: endpoint.application.user })}
+${pseudonymTenantKeyMigrationSql({ ...TABLES, applicationRole: endpoint.application.user })}`),
   );
   await useDatabase(postgresUrl({ endpoint: journalEndpoint, role: journalRoles.owner }), (sql) =>
     sql.unsafe(`create schema erasure;
@@ -127,24 +188,22 @@ ${erasureJournalMigrationSql({ schema: "erasure", applicationRole: journalRoles.
     onnotice: () => {},
   });
   superuser = postgres(endpoint.url, { max: 2, onnotice: () => {} });
-  const vault: SecretProvider<"vault"> = {
-    scheme: "vault",
-    resolve: (reference, context) => {
-      const value = keyStore.get(`${context.tenantId}#${reference.field}`);
-      return value === undefined ? Promise.reject(new Error("no such key")) : Promise.resolve({ value });
-    },
+  keyDirectory = await mkdtemp(join(tmpdir(), "pseudonym-master-key-"));
+  await writeFile(join(keyDirectory, "k1"), generateDataKey());
+  dataKeysInput = {
+    keyManagement: createFileKeyManagement({ active: "k1", keys: { k1: join(keyDirectory, "k1") } }),
+    store: dataKeyStore,
+    cacheTtlMs: 60_000,
   };
+  dataKeys = createDataKeys(dataKeysInput);
+  keys = createSqlPseudonymKeys({ tables: TABLES, dataKeys });
   journal = createSqlErasureJournal({
     tables: { schema: "erasure" },
     inTenantTransaction: (tenantId, work) => inTenantTransaction(journalDatabase, tenantId, work),
   });
   pseudonymizer = createPseudonymizer({
     tables: TABLES,
-    keys: createSecretPseudonymKeys({
-      resolver: createSecretResolver([vault]),
-      referenceOf: ({ tenantId, version }) => `vault://secret/pseudonym-keys/${tenantId}#v${version}`,
-      cacheMs: 0,
-    }),
+    keys,
     journal,
     slug: "mcp-gateway",
   });
@@ -153,12 +212,11 @@ ${erasureJournalMigrationSql({ schema: "erasure", applicationRole: journalRoles.
 afterAll(async () => {
   await Promise.all([product?.end(), journalDatabase?.end(), superuser?.end()]);
   await postgresContainer?.container.stop();
+  if (keyDirectory !== undefined) await rm(keyDirectory, { recursive: true, force: true });
 });
 
 describe("assign", () => {
   it("keeps one random pseudonym per subject and tenant, stored only encrypted", async () => {
-    addKey("ten_a", 1);
-    addKey("ten_b", 1);
     const first = await assign("ten_a", "usr_alice");
     expect(isPseudonym(first)).toBe(true);
     expect(await assign("ten_a", "usr_alice")).toBe(first);
@@ -191,7 +249,6 @@ describe("assign", () => {
   });
 
   it("refuses work for one tenant in another tenant's transaction, before touching the journal", async () => {
-    addKey("ten_m", 1);
     await forget("ten_m", "usr_m1");
     const error = await inProduct("ten_a", (sql) =>
       pseudonymizer.purgeTenant({ sql, tenantId: "ten_m" }),
@@ -202,8 +259,6 @@ describe("assign", () => {
 
   it("starts a rotation of a new tenant while its first use runs", async () => {
     for (const tenantId of ["ten_n1", "ten_n2", "ten_n3"]) {
-      addKey(tenantId, 1);
-      addKey(tenantId, 2);
       const [, started] = await Promise.all([
         assign(tenantId, "usr_n"),
         inProduct(tenantId, (sql) => pseudonymizer.startKeyRotation({ sql, tenantId, version: 2 })),
@@ -212,6 +267,90 @@ describe("assign", () => {
       await rotateToEnd(tenantId);
       expect(await assign(tenantId, "usr_n")).toMatch(/^psn_/u);
     }
+  });
+});
+
+describe("createSqlPseudonymKeys", () => {
+  it("assigns a pseudonym for a tenant that no configuration mentions, with one new stored key", async () => {
+    const tenantId = `ten_${randomUUID()}`;
+    expect(await keyRows(tenantId)).toHaveLength(0);
+    const pseudonyms = await Promise.all(Array.from({ length: 6 }, () => assign(tenantId, "usr_first")));
+    expect(isPseudonym(pseudonyms[0])).toBe(true);
+    expect(new Set(pseudonyms).size).toBe(1);
+    const rows = await keyRows(tenantId);
+    expect(rows.map((row) => row.version)).toEqual([1]);
+    expect(rows[0]?.ciphertext).toMatch(/^v1\.1\./u);
+    const key = Buffer.from((await keyOf(tenantId, 1)) ?? []);
+    expect(key).toHaveLength(32);
+    expect(rows[0]?.ciphertext).not.toContain(key.toString("base64url"));
+    const again = await inProduct(tenantId, (sql) => keys.createKey({ sql, tenantId, version: 1 }));
+    expect(Buffer.from(again)).toEqual(key);
+    expect((await reidentify(tenantId, pseudonyms[0] ?? "")).userId).toBe("usr_first");
+  });
+
+  it("keeps a tenant's keys to itself: hidden from others and useless when copied", async () => {
+    await assign("ten_k1", "usr_1");
+    const seen = await inProduct("ten_k2", (sql) => keys.keyOf({ sql, tenantId: "ten_k1", version: 1 }));
+    expect(seen).toBeUndefined();
+    await superuser`insert into ${superuser(SCHEMA)}.audit_pseudonym_tenant_key (tenant_id, version, ciphertext)
+      select 'ten_k2', version, ciphertext from ${superuser(SCHEMA)}.audit_pseudonym_tenant_key
+      where tenant_id = 'ten_k1'`;
+    await dataKeys.keyRingOf("ten_k2");
+    await expect(assign("ten_k2", "usr_1")).rejects.toMatchObject({ code: "secret_decryption_failed" });
+    const misrouted = { code: "internal" };
+    await expect(
+      inProduct("ten_k2", (sql) => keys.destroy({ sql, tenantId: "ten_k1" })),
+    ).rejects.toMatchObject(misrouted);
+    await expect(
+      inProduct("ten_k2", (sql) => keys.reEncryptKeys({ sql, tenantId: "ten_k1" })),
+    ).rejects.toMatchObject(misrouted);
+    expect(await keyRows("ten_k1")).toHaveLength(1);
+  });
+
+  it("never replaces a missing key of a tenant that has mappings, and takes it back with importKey", async () => {
+    const pseudonym = await assign("ten_i", "usr_i1");
+    const key = (await keyOf("ten_i", 1)) ?? new Uint8Array();
+    await superuser`delete from ${superuser(SCHEMA)}.audit_pseudonym_tenant_key where tenant_id = 'ten_i'`;
+    await expect(assign("ten_i", "usr_i2")).rejects.toMatchObject({ code: "pseudonym_key_missing" });
+    await expect(reidentify("ten_i", pseudonym)).rejects.toMatchObject({ code: "pseudonym_key_missing" });
+    expect(await keyRows("ten_i")).toHaveLength(0);
+
+    await importKey("ten_i", key);
+    await importKey("ten_i", key);
+    await expect(importKey("ten_i", randomBytes(32))).rejects.toMatchObject({
+      code: "conflict",
+      status: 409,
+    });
+    expect(await assign("ten_i", "usr_i1")).toBe(pseudonym);
+    expect(await keyRows("ten_i")).toHaveLength(1);
+  });
+
+  it("moves the stored keys to a new data key without changing a pseudonym", async () => {
+    const pseudonym = await assign("ten_d", "usr_d");
+    const before = await keyOf("ten_d", 1);
+    const immediate = createDataKeys({ ...dataKeysInput, cacheTtlMs: 0 });
+    const rotating = createSqlPseudonymKeys({ tables: TABLES, dataKeys: immediate });
+    const reEncrypt = () => inProduct("ten_d", (sql) => rotating.reEncryptKeys({ sql, tenantId: "ten_d" }));
+    expect(await reEncrypt()).toBe(0);
+    await immediate.rotate("ten_d");
+    expect(await reEncrypt()).toBe(1);
+    expect(await reEncrypt()).toBe(0);
+    expect((await keyRows("ten_d"))[0]?.ciphertext).toMatch(/^v1\.2\./u);
+    const read = await inProduct("ten_d", (sql) => rotating.keyOf({ sql, tenantId: "ten_d", version: 1 }));
+    expect(read).toEqual(before);
+    // A service that starts afterwards reads the key with the new data key.
+    const later = createSqlPseudonymKeys({ tables: TABLES, dataKeys: createDataKeys(dataKeysInput) });
+    const laterPseudonymizer = createPseudonymizer({
+      tables: TABLES,
+      keys: later,
+      journal,
+      slug: "mcp-gateway",
+    });
+    expect(
+      await inProduct("ten_d", (sql) =>
+        laterPseudonymizer.assign({ sql, tenantId: "ten_d", userId: "usr_d" }),
+      ),
+    ).toBe(pseudonym);
   });
 });
 
@@ -304,18 +443,14 @@ describe("forget", () => {
 
 describe("key rotation", () => {
   it("re-encrypts every row under the new version while writers of both versions run", async () => {
-    addKey("ten_r", 1);
     const users = Array.from({ length: 9 }, (_, index) => `usr_r${index}`);
     const before = await Promise.all(users.map((user) => assign("ten_r", user)));
-    addKey("ten_r", 2);
     const started = await inProduct("ten_r", (sql) =>
       pseudonymizer.startKeyRotation({ sql, tenantId: "ten_r", version: 2 }),
     );
     expect(started).toEqual({ current: 2, previous: 1 });
-    addKey("ten_r", 3);
-    await expect(
-      inProduct("ten_r", (sql) => pseudonymizer.startKeyRotation({ sql, tenantId: "ten_r", version: 3 })),
-    ).rejects.toMatchObject({ code: "rotation_running" });
+    await expect(startRotation("ten_r", 3)).rejects.toMatchObject({ code: "rotation_running" });
+    expect((await keyRows("ten_r")).map((row) => row.version)).toEqual([1, 2]);
     const [, during, fresh] = await Promise.all([
       rotateToEnd("ten_r"),
       Promise.all(users.map((user) => assign("ten_r", user))),
@@ -336,10 +471,8 @@ describe("key rotation", () => {
   });
 
   it("erases a subject in the middle of a rotation", async () => {
-    addKey("ten_s", 1);
     const users = Array.from({ length: 6 }, (_, index) => `usr_s${index}`);
     const pseudonyms = await Promise.all(users.map((user) => assign("ten_s", user)));
-    addKey("ten_s", 2);
     await inProduct("ten_s", (sql) => pseudonymizer.startKeyRotation({ sql, tenantId: "ten_s", version: 2 }));
     await inProduct("ten_s", (sql) => pseudonymizer.rotateKeys({ sql, tenantId: "ten_s", batchSize: 2 }));
     const erased = await Promise.all([
@@ -358,13 +491,11 @@ describe("key rotation", () => {
 
 describe("replayErasureJournal", () => {
   it("deletes restored rows of subjects erased after the backup, under any key version", async () => {
-    addKey("ten_t", 1);
     const [kept, erasedEarly, erasedLate] = await Promise.all(
       ["usr_kept", "usr_early", "usr_late"].map((user) => assign("ten_t", user)),
     );
     const backup = await mappingRows("ten_t");
     await inProduct("ten_t", (sql) => pseudonymizer.forget({ sql, tenantId: "ten_t", userId: "usr_early" }));
-    addKey("ten_t", 2);
     await inProduct("ten_t", (sql) => pseudonymizer.startKeyRotation({ sql, tenantId: "ten_t", version: 2 }));
     await rotateToEnd("ten_t");
     await inProduct("ten_t", (sql) => pseudonymizer.forget({ sql, tenantId: "ten_t", userId: "usr_late" }));
@@ -383,37 +514,82 @@ describe("replayErasureJournal", () => {
     expect([erasedEarly, erasedLate]).not.toContain(kept);
     await expect(assign("ten_t", "usr_late")).rejects.toMatchObject({ code: "pseudonym_subject_erased" });
   });
+
+  it("still knows the subject when the restore also takes away a newer key version", async () => {
+    const kept = await assign("ten_u", "usr_kept");
+    await assign("ten_u", "usr_gone");
+    const backup = await mappingRows("ten_u");
+    const backupKeys = await keyRows("ten_u");
+    await startRotation("ten_u", 2);
+    await rotateToEnd("ten_u");
+    await forget("ten_u", "usr_gone");
+    // The restore brings back the whole product database: rows, keys and key versions.
+    await superuser`delete from ${superuser(SCHEMA)}.audit_pseudonym_mapping where tenant_id = 'ten_u'`;
+    for (const row of backup) {
+      await superuser`insert into ${superuser(SCHEMA)}.audit_pseudonym_mapping
+        (tenant_id, pseudonym, subject, lookup, key_version)
+        values ('ten_u', ${row.pseudonym}, ${row.subject}, ${row.lookup}, ${row.key_version})`;
+    }
+    await superuser`delete from ${superuser(SCHEMA)}.audit_pseudonym_tenant_key where tenant_id = 'ten_u'`;
+    for (const row of backupKeys) {
+      await superuser`insert into ${superuser(SCHEMA)}.audit_pseudonym_tenant_key
+        (tenant_id, version, ciphertext, created_at)
+        values ('ten_u', ${row.version}, ${row.ciphertext}, ${row.created_at})`;
+    }
+    await superuser`update ${superuser(SCHEMA)}.audit_pseudonym_key
+      set current_version = 1, previous_version = null where tenant_id = 'ten_u'`;
+
+    const replay = await inProduct("ten_u", (sql) =>
+      pseudonymizer.replayErasureJournal({ sql, tenantId: "ten_u" }),
+    );
+    expect(replay).toEqual({ deleted: 1 });
+    expect((await mappingRows("ten_u")).map((row) => row.pseudonym)).toEqual([kept]);
+    await expect(assign("ten_u", "usr_gone")).rejects.toMatchObject({ code: "pseudonym_subject_erased" });
+    expect(await assign("ten_u", "usr_kept")).toBe(kept);
+  });
 });
 
 describe("purgeTenant", () => {
-  function purge(tenantId: string) {
-    return inProduct(tenantId, (sql) => pseudonymizer.purgeTenant({ sql, tenantId }));
-  }
-
-  it("fences the tenant, deletes its mapping and names every key version to destroy, also on a retry", async () => {
-    addKey("ten_p", 3);
-    await inProduct("ten_p", (sql) => pseudonymizer.startKeyRotation({ sql, tenantId: "ten_p", version: 3 }));
+  it("destroys the tenant's keys and mapping, fences it and can be repeated", async () => {
     await assign("ten_p", "usr_p1");
     await forget("ten_p", "usr_p2");
-    const before = await mappingRows("ten_a");
-    expect(await purge("ten_p")).toEqual({ keyVersions: [1, 2, 3] });
-    expect(await purge("ten_p")).toEqual({ keyVersions: [1, 2, 3] });
+    await startRotation("ten_p", 2);
+    await rotateToEnd("ten_p");
+    await startRotation("ten_p", 3);
+    expect((await keyRows("ten_p")).map((row) => row.version)).toEqual([1, 2, 3]);
+    const oldKey = await keyOf("ten_p", 1);
+    const [others, otherKeys] = [await mappingRows("ten_a"), await keyRows("ten_a")];
+
+    await purge("ten_p");
+    await purge("ten_p");
+    expect(await keyRows("ten_p")).toHaveLength(0);
     expect(await mappingRows("ten_p")).toHaveLength(0);
-    expect(await mappingRows("ten_a")).toEqual(before);
+    expect(await mappingRows("ten_a")).toEqual(others);
+    expect(await keyRows("ten_a")).toEqual(otherKeys);
     await expect(assign("ten_p", "usr_p3")).rejects.toMatchObject({ code: "tenant_purged" });
+    await expect(startRotation("ten_p", 4)).rejects.toMatchObject({ code: "tenant_purged" });
+    await expect(importKey("ten_p", randomBytes(32))).rejects.toMatchObject({ code: "tenant_purged" });
     expect(await forget("ten_p", "usr_p3")).toEqual({ deleted: false });
-    expect(await journal.entries({ tenantId: "ten_p" })).toHaveLength(1);
-    await inProduct("ten_p", (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId: "ten_p" }));
+    await inProduct("ten_p", (sql) => pseudonymizer.replayErasureJournal({ sql, tenantId: "ten_p" }));
+    expect(await keyRows("ten_p")).toHaveLength(0);
+    expect(await journal.entries({ tenantId: "ten_p" })).not.toHaveLength(0);
+
+    await finishPurge("ten_p");
     expect(await journal.entries({ tenantId: "ten_p" })).toHaveLength(0);
-    await expect(
-      inProduct("ten_p", (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId: "ten_p" })),
-    ).rejects.toMatchObject({ code: "bad_request" });
-    addKey("ten_p", 1);
+    await expect(finishPurge("ten_p")).rejects.toMatchObject({ code: "bad_request" });
+    // A redelivered event runs the whole purge again, also after the service removed the data keys.
+    await dataKeys.remove("ten_p");
+    await purge("ten_p");
+    await finishPurge("ten_p");
+    expect(await keyRows("ten_p")).toHaveLength(0);
+    expect(dataKeyStore.rows.filter((row) => row.owner === "ten_p")).toHaveLength(0);
+
+    // A tenant that returns starts with a new key.
     expect(await assign("ten_p", "usr_p2")).toMatch(/^psn_/u);
+    expect(await keyOf("ten_p", 1)).not.toEqual(oldKey);
   });
 
   it("waits for a first use in flight and deletes what it wrote", async () => {
-    addKey("ten_q", 1);
     let release = (): void => undefined;
     const held = new Promise<void>((resolve) => {
       release = resolve;
@@ -428,8 +604,9 @@ describe("purgeTenant", () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     release();
     await firstUse;
-    expect(await purged).toEqual({ keyVersions: [1] });
+    await purged;
     expect(await mappingRows("ten_q")).toHaveLength(0);
+    expect(await keyRows("ten_q")).toHaveLength(0);
   });
 });
 

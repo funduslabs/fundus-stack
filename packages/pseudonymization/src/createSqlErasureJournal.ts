@@ -34,9 +34,11 @@ export function createSqlErasureJournal(input: SqlErasureJournalInput): ErasureJ
           [tenantId],
         );
         for (const { key_version: version } of versions) {
+          const value = await lookup.lookupOf(Number(version));
+          if (value === undefined) continue;
           const rows = await sql.query(
             `select 1 from ${erasure} where tenant_id = $1 and key_version = $2 and lookup = $3`,
-            [tenantId, Number(version), await lookup.lookupOf(Number(version))],
+            [tenantId, Number(version), value],
           );
           if (rows.length > 0) return true;
         }

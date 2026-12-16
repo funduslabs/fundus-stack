@@ -1,0 +1,22 @@
+import type { PseudonymKeyInput } from "./interfaces/PseudonymKeyInput.ts";
+import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { storedKeyOf } from "./storedKeyOf.ts";
+
+/**
+ * The key of the tenant's current version, generated on first use. Only a
+ * tenant without any mapping row gets a new key: rows without their key mean
+ * it was never imported or got lost, and a new one would not fit them.
+ */
+export async function currentKeyOf(
+  context: PseudonymizerContext,
+  input: PseudonymKeyInput,
+): Promise<Uint8Array> {
+  const key = await context.keys.keyOf(input);
+  if (key !== undefined) return key;
+  const [row] = await input.sql.query(`select 1 from ${context.names.mapping} where tenant_id = $1 limit 1`, [
+    input.tenantId,
+  ]);
+  if (row === undefined) return context.keys.createKey(input);
+  // A first use may have committed meanwhile: its key is committed with its rows.
+  return storedKeyOf(context, input);
+}

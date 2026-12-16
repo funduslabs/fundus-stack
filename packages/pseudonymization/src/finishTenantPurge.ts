@@ -4,9 +4,8 @@ import type { TenantWorkInput } from "./interfaces/TenantWorkInput.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
 
 /**
- * Last step of a tenant purge, once `purgeTenant` committed and the key
- * versions it named are destroyed: purges the erasure journal, then removes
- * the purge mark, so the tenant starts afresh if it returns. Without a
+ * Last step of a tenant purge, once `purgeTenant` committed: purges the
+ * erasure journal, then removes the purge mark, so the tenant starts afresh if it returns. Without a
  * purge mark it is `bad_request`. A rollback after the journal purge keeps
  * the mark, which still fences the tenant; run it again.
  */

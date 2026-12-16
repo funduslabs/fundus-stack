@@ -1,7 +1,7 @@
 /**
  * Where the tables of the pseudonymization live: `<schema>.<prefix>_mapping`,
- * `<prefix>_key`, `<prefix>_reidentification` and the erasure journal
- * `<prefix>_erasure`. Both are lowercase letters, digits and `_`.
+ * `<prefix>_key`, `<prefix>_tenant_key`, `<prefix>_reidentification` and the
+ * erasure journal `<prefix>_erasure`. Both are lowercase letters, digits and `_`.
  */
 export interface PseudonymTables {
   /** The product's PostgreSQL schema, e.g. `mcp_gateway`. */

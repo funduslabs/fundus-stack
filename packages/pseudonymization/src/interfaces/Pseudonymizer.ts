@@ -7,7 +7,6 @@ import type { ReidentifyInput } from "./ReidentifyInput.ts";
 import type { RotateKeysInput } from "./RotateKeysInput.ts";
 import type { StartKeyRotationInput } from "./StartKeyRotationInput.ts";
 import type { SubjectInput } from "./SubjectInput.ts";
-import type { TenantPurge } from "./TenantPurge.ts";
 import type { TenantWorkInput } from "./TenantWorkInput.ts";
 
 /**
@@ -24,17 +23,17 @@ export interface Pseudonymizer {
   forget(input: SubjectInput): Promise<Erasure>;
   /** The tenant's active key versions. */
   keyVersions(input: TenantWorkInput): Promise<KeyVersions>;
-  /** Makes a new key version current; the rotation job then re-encrypts the rows. */
+  /** Generates a new key version and makes it current; the rotation job then re-encrypts the rows. */
   startKeyRotation(input: StartKeyRotationInput): Promise<KeyVersions>;
   /** One step of the rotation job; call it, each in its own transaction, until `done`. */
   rotateKeys(input: RotateKeysInput): Promise<KeyRotationProgress>;
   /** After a restore, before serving: deletes restored rows of subjects the journal lists. */
   replayErasureJournal(input: TenantWorkInput): Promise<JournalReplay>;
   /**
-   * When the product deletes the data of a tenant for good: fences the tenant, deletes the mapping and
-   * names the key versions to destroy; the journal stays.
+   * When the product deletes the data of a tenant for good: fences the tenant and deletes its mapping
+   * and keys; the journal stays. Repeating it changes nothing.
    */
-  purgeTenant(input: TenantWorkInput): Promise<TenantPurge>;
-  /** After the purge committed and the keys are destroyed: purges the journal and lifts the fence. */
+  purgeTenant(input: TenantWorkInput): Promise<void>;
+  /** After the purge committed: purges the journal and lifts the fence. */
   finishTenantPurge(input: TenantWorkInput): Promise<void>;
 }

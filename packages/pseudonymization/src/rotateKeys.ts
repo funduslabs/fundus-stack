@@ -6,6 +6,7 @@ import type { RotateKeysInput } from "./interfaces/RotateKeysInput.ts";
 import { lockSubject } from "./lockSubject.ts";
 import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { storedKeyOf } from "./storedKeyOf.ts";
 import { decryptSubject, encryptSubject } from "./subjectCipher.ts";
 
 /** Default rows per step. */
@@ -51,8 +52,8 @@ export async function rotateKeys(
   const versions = await activeKeyVersions(context, sql, tenantId);
   if (versions.previous === undefined) return { rotated: 0, done: true };
   const previous = versions.previous;
-  const previousKey = await context.keys.keyOf({ tenantId, version: previous });
-  const currentKey = await context.keys.keyOf({ tenantId, version: versions.current });
+  const previousKey = await storedKeyOf(context, { sql, tenantId, version: previous });
+  const currentKey = await storedKeyOf(context, { sql, tenantId, version: versions.current });
   const rows = await sql.query(
     `select pseudonym, subject from ${names.mapping} where tenant_id = $1 and key_version = $2
      order by pseudonym limit $3`,

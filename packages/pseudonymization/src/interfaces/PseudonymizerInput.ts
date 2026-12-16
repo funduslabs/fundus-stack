@@ -6,7 +6,7 @@ import type { PseudonymTables } from "./PseudonymTables.ts";
 export interface PseudonymizerInput {
   /** Schema and prefix of the mapping tables in the product database. */
   readonly tables: PseudonymTables;
-  /** The tenant keys (`createSecretPseudonymKeys`). */
+  /** The tenant keys (`createSqlPseudonymKeys`). */
   readonly keys: PseudonymKeys;
   /** The erasure journal (`createSqlErasureJournal`), outside the product database's backups. */
   readonly journal: ErasureJournal;

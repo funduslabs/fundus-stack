@@ -1,10 +1,20 @@
 import type { PseudonymKeyInput } from "./PseudonymKeyInput.ts";
+import type { TenantWorkInput } from "./TenantWorkInput.ts";
 
 /**
  * The key store of the pseudonymization: one key per tenant and version,
- * 32 random bytes. Made by `createSecretPseudonymKeys`; a missing key throws.
+ * 32 random bytes, made by the store itself. Made by
+ * `createSqlPseudonymKeys`. Every call runs in the product's tenant
+ * transaction passed as `sql`, so a key is committed together with what is
+ * written under it. Never log or store the bytes it returns.
  */
 export interface PseudonymKeys {
-  /** The bytes of one key version. Never log or store them. */
-  keyOf(input: PseudonymKeyInput): Promise<Uint8Array>;
+  /** The bytes of a stored version, `undefined` when the tenant has no such version. Never creates one. */
+  keyOf(input: PseudonymKeyInput): Promise<Uint8Array | undefined>;
+  /** The bytes of a version, generating and storing a key first when there is none. */
+  createKey(input: PseudonymKeyInput): Promise<Uint8Array>;
+  /** The stored versions of a tenant, ascending. */
+  versionsOf(input: TenantWorkInput): Promise<readonly number[]>;
+  /** Deletes every key of a tenant; repeating it changes nothing. */
+  destroy(input: TenantWorkInput): Promise<void>;
 }

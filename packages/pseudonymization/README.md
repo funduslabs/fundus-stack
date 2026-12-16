@@ -10,18 +10,19 @@ The product keeps the mapping in its own database; this package gives it
 the tables, the scheme and every operation on them, so products do not
 build it.
 
-| Export                        | Purpose                                                                                                                                       |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPseudonymizer`         | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge` |
-| `pseudonymMigrationSql`       | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                    |
-| `erasureJournalMigrationSql`  | SQL of the erasure journal, for a database outside the product database's backups                                                             |
-| `createSqlErasureJournal`     | The `ErasureJournal` in that database                                                                                                         |
-| `createSecretPseudonymKeys`   | Tenant keys from Vault or Azure Key Vault through a `SecretResolver` of `@fundusstack/secrets`                                                |
-| `createPseudonym`             | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                     |
-| `isPseudonym`                 | Whether a value has the form of a pseudonym                                                                                                   |
-| `pseudonymousActor`           | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                  |
-| `reidentificationSubjectType` | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                     |
-| Types                         | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `ErasureJournal`, inputs and results                                                        |
+| Export                           | Purpose                                                                                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPseudonymizer`            | `assign`, `reidentify`, `forget`, `keyVersions`, `startKeyRotation`, `rotateKeys`, `replayErasureJournal`, `purgeTenant`, `finishTenantPurge`             |
+| `createSqlPseudonymKeys`         | The `PseudonymKeys` in the product database: a key per tenant, generated on first use, encrypted with the tenant's data key; `importKey`, `reEncryptKeys` |
+| `pseudonymMigrationSql`          | SQL of the mapping, key versions and used approvals tables, with forced row-level security                                                                |
+| `pseudonymTenantKeyMigrationSql` | SQL of the table of the encrypted tenant keys, with forced row-level security                                                                             |
+| `erasureJournalMigrationSql`     | SQL of the erasure journal, for a database outside the product database's backups                                                                         |
+| `createSqlErasureJournal`        | The `ErasureJournal` in that database                                                                                                                     |
+| `createPseudonym`                | A new random `psn_…` (26 lowercase Crockford base32 characters, 130 bits)                                                                                 |
+| `isPseudonym`                    | Whether a value has the form of a pseudonym                                                                                                               |
+| `pseudonymousActor`              | `{ type: "user", id: "psn_…" }` for a pseudonymised event; refuses a user id                                                                              |
+| `reidentificationSubjectType`    | `"pseudonym"`: the `subject.type` of a re-identification approval request                                                                                 |
+| Types                            | `Pseudonymizer`, `PseudonymSql`, `PseudonymKeys`, `SqlPseudonymKeys`, `ErasureJournal`, inputs and results                                                |
 
 ## Scheme
 
@@ -43,21 +44,24 @@ build it.
 ## Setting up
 
 ```ts
-import { createSecretResolver } from "@fundusstack/secrets";
+import { createDataKeys, createKeyManagement } from "@fundusstack/secrets";
 import {
   createPseudonymizer,
-  createSecretPseudonymKeys,
   createSqlErasureJournal,
+  createSqlPseudonymKeys,
 } from "@fundusstack/pseudonymization";
 
+const tables = { schema: "mcp_gateway", prefix: "audit_pseudonym" };
+// The data keys the service encrypts its other secrets of a tenant with.
+const dataKeys = createDataKeys({
+  keyManagement: createKeyManagement(config.keyManagement),
+  store: dataKeyStore, // a DataKeyStore over a table of the service's own schema
+  cacheTtlMs: 60_000,
+});
+
 const pseudonymizer = createPseudonymizer({
-  tables: { schema: "mcp_gateway", prefix: "audit_pseudonym" },
-  keys: createSecretPseudonymKeys({
-    resolver: createSecretResolver([vaultProvider]),
-    // From fundus.config.yaml; the configuration holds references, never keys.
-    referenceOf: ({ tenantId, version }) =>
-      `vault://secret/mcp-gateway/pseudonym-keys/${tenantId}#v${version}`,
-  }),
+  tables,
+  keys: createSqlPseudonymKeys({ tables, dataKeys }),
   journal: createSqlErasureJournal({
     tables: { schema: "mcp_gateway_journal" },
     inTenantTransaction: (tenantId, work) => withJournalTenantTransaction(tenantId, work),
@@ -67,15 +71,12 @@ const pseudonymizer = createPseudonymizer({
 ```
 
 - **Tables.** Put `pseudonymMigrationSql({ schema, prefix, applicationRole })`
-  into a custom migration of the product database (`drizzle-kit generate --custom`)
-  and `erasureJournalMigrationSql` into one of the journal's database.
+  and `pseudonymTenantKeyMigrationSql` with the same values into custom
+  migrations of the product database (`drizzle-kit generate --custom`), and
+  `erasureJournalMigrationSql` into one of the journal's database.
 - **The journal lives outside the product database's backups** (its own
   database, given by reference in the product configuration), kept as long
   as the longest backup retention plus a margin (`prune`).
-- **Keys.** One key per tenant and version: base64 of 32 random bytes
-  (`generateDataKey` of `@fundusstack/secrets`). Version 1 is used when a
-  tenant has none recorded (`initialKeyVersion`). Losing a key makes every
-  pseudonym of the tenant unlinkable; backing keys up is the key store's job.
 - **`sql`** is the product's tenant transaction: READ COMMITTED (the
   default), `app.tenant_id` set to the tenant, adapted to `PseudonymSql`,
   e.g. for postgres.js `{ query: (text, parameters) => transaction.unsafe(text, [...parameters]) }`.
@@ -84,6 +85,27 @@ const pseudonymizer = createPseudonymizer({
 - **One subject per transaction.** `assign`, `forget` and `reidentify` hold
   the subject lock until commit; two transactions that each lock two
   subjects in opposite order deadlock. Assign once per request.
+
+## Tenant keys
+
+- **One key per tenant and version**, 32 random bytes that
+  `createSqlPseudonymKeys` generates when the tenant is first used and on
+  every rotation. No configuration names a tenant or a key.
+- **Envelope encrypted.** `<prefix>_tenant_key` holds each key encrypted with
+  the data key of the tenant (`@fundusstack/secrets`), bound to the tenant and
+  the version; the master key of the key management protects the data keys. A
+  key is written in the product's transaction, together with what it protects,
+  and backed up and restored with it.
+- **Connections.** `dataKeys.keyRingOf` is called inside the product's
+  transaction, so the `DataKeyStore` needs a connection of its own: with the
+  same pool, busy transactions can wait for each other.
+- **A missing key is never replaced** for a tenant that has mappings: the call
+  fails with `pseudonym_key_missing`, because a new key would not fit them.
+  Losing the keys or the data keys makes every pseudonym of the tenant
+  unlinkable.
+- **Data key rotation.** After `dataKeys.rotate(tenantId)`, once the new data
+  key is active (twice `cacheTtlMs`), run
+  `keys.reEncryptKeys({ sql, tenantId })`; the keys and pseudonyms stay.
 
 ## Recording usage
 
@@ -144,23 +166,32 @@ reason, so it cannot pair a person with a pseudonym.
 // On platform.user.deleted (signature verified, tenant from the event):
 await pseudonymizer.forget({ sql, tenantId: event.tenantId, userId: event.data.userId });
 
-// When this product deletes the data of a tenant for good:
-const { keyVersions } = await pseudonymizer.purgeTenant({ sql, tenantId }); // commit this transaction
-await destroyKeys(tenantId, keyVersions); // each version the key store holds
-await pseudonymizer.finishTenantPurge({ sql, tenantId }); // in a new transaction: purges the journal
+// On platform.tenant.purge_due, and on platform.product.purge_due for this product:
+await inTenantTransaction(tenantId, (sql) => pseudonymizer.purgeTenant({ sql, tenantId })); // committed
+await inTenantTransaction(tenantId, (sql) => pseudonymizer.finishTenantPurge({ sql, tenantId }));
+await dataKeys.remove(tenantId); // last, once no secret of the tenant is left in this service
+// Then confirm the deletion to the platform.
 ```
 
-`purgeTenant` marks the tenant purged in the same transaction: from then
-on its operations fail with `tenant_purged` (409) and `forget` answers
-`deleted: false`, even for a first use that was in flight. It names every
-key version from 1 to the highest the tenant used, since retired versions
-may still decrypt backups, and a retry names the same versions, so a crash
-before the keys are destroyed loses nothing: run `purgeTenant` again and
-continue. `finishTenantPurge` purges the journal last and lifts the mark.
+Both events mean the same for the pseudonymization: the product deletes
+everything it holds of the tenant, for `platform.tenant.purge_due` because the
+tenant is deleted, for `platform.product.purge_due` because the product was
+disabled for the tenant.
 
-`forget` journals the subject first and then deletes its mapping row, under
-the subject lock; it is idempotent and fences the user from getting a new
-pseudonym, even one never seen before. Recorded usage keeps the pseudonym.
+`purgeTenant` marks the tenant purged and deletes its mapping, its used
+approvals and its tenant keys in one transaction: from then on its operations
+fail with `tenant_purged` (409) and `forget` answers `deleted: false`, even
+for a first use that was in flight. `finishTenantPurge`, in a new
+transaction, purges the journal last and lifts the mark; it is `bad_request`
+without a mark. The whole sequence can be repeated, so a redelivered event or
+a crash in between loses nothing. If the product is enabled again later, the
+tenant starts with a new key. Backups of the product database still hold the
+rows, the encrypted keys and the data keys until they age out.
+
+`forget` journals the subject first, under every stored key version, and then
+deletes its mapping row, under the subject lock; it is idempotent and fences
+the user from getting a new pseudonym, even one never seen before. Recorded
+usage keeps the pseudonym.
 A backup taken before still holds the row until it ages out.
 `reidentify` also takes the subject lock and checks the journal, so even a
 row left by an erasure whose transaction rolled back is not disclosed.
@@ -168,17 +199,43 @@ row left by an erasure whose transaction rolled back is not disclosed.
 **After a restore**, before serving any request: set
 `approvalsValidFrom` to the time of the restore (the record that an approval
 was used may not be in the backup, and approved requests cannot be
-withdrawn), and call `replayErasureJournal` for every tenant.
+withdrawn), and call `replayErasureJournal` for every tenant. A restore may
+bring back older keys than the journal names; the replay recognises each
+subject under the versions the backup holds.
 
 ## Rotating a tenant key
 
-1. Store the new version in the key store (`…#v2`).
-2. `startKeyRotation({ sql, tenantId, version: 2 })`: new rows use it;
-   `rotation_running` (409) while a rotation is not finished.
-3. Run `rotateKeys({ sql, tenantId })` in a job, one transaction per call,
+1. `startKeyRotation({ sql, tenantId, version: 2 })` generates the new key and
+   new rows use it; `rotation_running` (409) while a rotation is not finished.
+2. Run `rotateKeys({ sql, tenantId })` in a job, one transaction per call,
    until it returns `done: true`. Pseudonyms do not change.
-4. Keep the old version in the key store until no backup within retention
-   and no journal entry (`journal.entries`) needs it; then destroy it.
+
+Old versions stay stored until the tenant purge: restored backups and journal
+entries may need them.
+
+## Moving existing keys
+
+A service that held the tenant keys itself, such as the MCP gateway with
+`audit.pseudonymKeys`, moves them with `importKey`. Pseudonyms, mapping rows
+and journal entries stay as they are.
+
+1. Add the table of `pseudonymTenantKeyMigrationSql` in a migration, and set up
+   the data keys and the key management.
+2. Before the service serves, for every tenant that has a row in
+   `<prefix>_key` or journal entries, import every version up to the current
+   one that was held, in that tenant's transaction:
+   `keys.importKey({ sql, tenantId, version, key })`. A key that several tenants
+   shared is imported once for each. Importing again changes nothing; another
+   key for a stored version is `conflict`.
+3. A service that cannot list its tenants, and never rotated a key, imports on
+   demand instead: wrap `keyOf` so that a version that is not stored is
+   imported from the old place.
+4. Keep the old keys until no backup from before the move is in retention: a
+   restored one holds no stored keys, so import them again. Then delete them
+   from the old place.
+
+A tenant with mappings whose key was not imported fails with
+`pseudonym_key_missing`; it never gets a new key instead.
 
 ## Decisions
 

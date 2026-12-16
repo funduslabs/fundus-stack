@@ -4,10 +4,11 @@ import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";
 import type { Reidentification } from "./interfaces/Reidentification.ts";
 import type { ReidentifyInput } from "./interfaces/ReidentifyInput.ts";
+import { isErased } from "./isErased.ts";
 import { isPseudonym } from "./isPseudonym.ts";
 import { lockSubject } from "./lockSubject.ts";
-import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { storedKeyOf } from "./storedKeyOf.ts";
 import { decryptSubject } from "./subjectCipher.ts";
 import { subjectLookups } from "./subjectLookups.ts";
 
@@ -41,21 +42,19 @@ export async function reidentifyPseudonym(
   );
   if (row === undefined) throw notFound();
   const keyVersion = Number(row["key_version"]);
-  const key = await context.keys.keyOf({ tenantId, version: keyVersion });
+  const key = await storedKeyOf(context, { sql, tenantId, version: keyVersion });
   const userId = decryptSubject(key, { tenantId, pseudonym, keyVersion }, String(row["subject"]));
   // Serialised with erasure: an erasure that journalled the subject, even one
   // whose product transaction rolled back, ends the link.
   const versions = await activeKeyVersions(context, sql, tenantId);
-  const lookups = await subjectLookups(context, versions, tenantId, userId);
+  const subject = { sql, tenantId, userId };
+  const lookups = await subjectLookups(context, versions, subject);
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
   const [still] = await sql.query(
     `select 1 from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2`,
     [tenantId, pseudonym],
   );
-  const erased = await context.journal.contains({
-    tenantId,
-    lookupOf: async (version) => lookupOf(await context.keys.keyOf({ tenantId, version }), tenantId, userId),
-  });
+  const erased = await isErased(context, subject);
   if (still === undefined || erased) throw notFound();
   // Claimed last, after the locks, so it cannot wait on a lock held by its own claimer.
   const used = await sql.query(

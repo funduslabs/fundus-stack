@@ -10,6 +10,7 @@ export interface TableNames {
   readonly key: string;
   readonly reidentification: string;
   readonly erasure: string;
+  readonly tenantKey: string;
   /** `<schema>.<prefix>`, unquoted: separates the subject locks of two mappings in one database. */
   readonly lockScope: string;
 }
@@ -25,6 +26,7 @@ export function tableNamesOf(tables: PseudonymTables): TableNames {
     key: nameOf("key"),
     reidentification: nameOf("reidentification"),
     erasure: nameOf("erasure"),
+    tenantKey: nameOf("tenant_key"),
     lockScope: `${tables.schema}.${prefix}`,
   };
 }

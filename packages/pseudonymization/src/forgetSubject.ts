@@ -5,8 +5,24 @@ import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { Erasure } from "./interfaces/Erasure.ts";
 import type { SubjectInput } from "./interfaces/SubjectInput.ts";
 import { lockSubject } from "./lockSubject.ts";
+import { lookupOf } from "./lookupOf.ts";
 import type { PseudonymizerContext } from "./PseudonymizerContext.ts";
+import { storedKeyOf } from "./storedKeyOf.ts";
 import { subjectLookups } from "./subjectLookups.ts";
+
+/**
+ * Journals the subject under every stored key version, not only the current
+ * one: a restore brings back the keys of the backup, and the replay must
+ * still recognise the subject under them.
+ */
+async function journalSubject(context: PseudonymizerContext, input: SubjectInput): Promise<void> {
+  const { sql, tenantId, userId } = input;
+  const erasedAt = new Date().toISOString();
+  for (const keyVersion of await context.keys.versionsOf({ sql, tenantId })) {
+    const key = await storedKeyOf(context, { sql, tenantId, version: keyVersion });
+    await context.journal.append({ tenantId, keyVersion, lookup: lookupOf(key, tenantId, userId), erasedAt });
+  }
+}
 
 /**
  * Erasure (ADR 0013 §5.2): under the subject lock, the subject goes into
@@ -24,14 +40,9 @@ export async function forgetSubject(context: PseudonymizerContext, input: Subjec
     throw error;
   });
   if (versions === undefined) return { deleted: false };
-  const lookups = await subjectLookups(context, versions, tenantId, userId);
+  const lookups = await subjectLookups(context, versions, input);
   await lockSubject(sql, context.names.lockScope, tenantId, lookups.current);
-  await context.journal.append({
-    tenantId,
-    keyVersion: versions.current,
-    lookup: lookups.current,
-    erasedAt: new Date().toISOString(),
-  });
+  await journalSubject(context, input);
   const placeholders = lookups.all.map((_, index) => `$${index + 2}`).join(", ");
   const deleted = await sql.query(
     `delete from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders}) returning pseudonym`,
