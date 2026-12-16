@@ -1,0 +1,143 @@
+// The oxlint rules of 07 Code style that oxlint does not ship (§ 7.16), as a JS plugin.
+//
+// fundus/no-throw: a `throw` only in the places of § 7.10 (2).
+// fundus/catch-returns-err: every `catch` block and `.catch` callback returns `err(…)`, or, in a place of
+// § 7.10 (2), throws (§ 7.10 (3)).
+
+type Node = { type: string; parent?: Node; [key: string]: unknown };
+type Context = {
+  filename: string;
+  report: (problem: { node: Node; message: string }) => void;
+};
+
+/** Functions that TanStack Query runs and that fail by throwing. */
+const QUERY_FUNCTIONS = new Set(["queryFn", "mutationFn"]);
+/** Cucumber functions whose step definitions and hooks fail their scenario by throwing. */
+const CUCUMBER_FUNCTIONS = new Set([
+  "Given",
+  "When",
+  "Then",
+  "Before",
+  "After",
+  "BeforeAll",
+  "AfterAll",
+  "BeforeStep",
+  "AfterStep",
+]);
+/** Files of § 7.4, whose default export may throw. */
+const SERVICE_FILE =
+  /\/src\/(?:routes\/.+\.(?:get|post|patch|delete)\.ts|middleware\/\d\d\.[a-zA-Z0-9]+\.ts|plugins\/[a-zA-Z0-9]+\.ts|errorHandler\.ts)$/;
+
+const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
+
+/** The nearest function that contains a node. */
+function enclosingFunction(node: Node): Node | undefined {
+  let current = node.parent;
+  while (current !== undefined && !FUNCTIONS.has(current.type)) current = current.parent;
+  return current;
+}
+
+/** Whether a value is a node of the syntax tree. */
+function isNode(value: unknown): value is Node {
+  return typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
+}
+
+/** The child node under a key. */
+function childOf(node: Node, key: string): Node | undefined {
+  const value = node[key];
+  return isNode(value) ? value : undefined;
+}
+
+/** The child nodes under a key. */
+function childrenOf(node: Node, key: string): Node[] {
+  const value = node[key];
+  return Array.isArray(value) ? value.filter(isNode) : [];
+}
+
+/** The name of a property key or of a called function, if it is a plain identifier. */
+function nameOf(node: Node | undefined): string | undefined {
+  const name = node?.type === "Identifier" ? node["name"] : undefined;
+  return typeof name === "string" ? name : undefined;
+}
+
+/** Whether a function is one of the places of § 7.10 (2). */
+function isThrowingPlace(fn: Node, filename: string): boolean {
+  const parent = fn.parent;
+  if (parent === undefined) return false;
+  if (parent.type === "MethodDefinition") return true;
+  if (parent.type === "Property" && QUERY_FUNCTIONS.has(nameOf(childOf(parent, "key")) ?? "")) return true;
+  if (parent.type === "CallExpression" && childrenOf(parent, "arguments").includes(fn)) {
+    return CUCUMBER_FUNCTIONS.has(nameOf(childOf(parent, "callee")) ?? "");
+  }
+  if (!SERVICE_FILE.test(filename.replaceAll("\\", "/"))) return false;
+  if (parent.type === "ExportDefaultDeclaration") return true;
+  // export default defineEventHandler(async (event) => { … })
+  return parent.type === "CallExpression" && parent.parent?.type === "ExportDefaultDeclaration";
+}
+
+/** Whether a node is the call `err(…)`. */
+function isErrCall(node: Node | undefined): boolean {
+  return node?.type === "CallExpression" && nameOf(childOf(node, "callee")) === "err";
+}
+
+/** Whether a block returns `err(…)` or, where that is allowed, throws, as one of its own statements. */
+function endsAllowed(block: Node, mayThrow: boolean): boolean {
+  return childrenOf(block, "body").some(
+    (statement) =>
+      (statement.type === "ReturnStatement" && isErrCall(childOf(statement, "argument"))) ||
+      (mayThrow && statement.type === "ThrowStatement"),
+  );
+}
+
+/** Whether the function of a node is a place of § 7.10 (2). */
+function mayThrowAt(node: Node, filename: string): boolean {
+  const fn = enclosingFunction(node);
+  return fn !== undefined && isThrowingPlace(fn, filename);
+}
+
+const noThrow = {
+  create(context: Context) {
+    return {
+      ThrowStatement(node: Node) {
+        if (mayThrowAt(node, context.filename)) return;
+        context.report({
+          node,
+          message: "Return err(…) instead of throwing (07 Code style § 7.10).",
+        });
+      },
+    };
+  },
+};
+
+const catchReturnsErr = {
+  create(context: Context) {
+    const message = "A catch must return err(…) (07 Code style § 7.10 (3)).";
+    return {
+      CatchClause(node: Node) {
+        const body = childOf(node, "body");
+        if (body === undefined || !endsAllowed(body, mayThrowAt(node, context.filename))) {
+          context.report({ node, message });
+        }
+      },
+      CallExpression(node: Node) {
+        const callee = childOf(node, "callee");
+        if (callee?.type !== "MemberExpression" || nameOf(childOf(callee, "property")) !== "catch") return;
+        const callback = childrenOf(node, "arguments")[0];
+        if (callback === undefined) return;
+        if (nameOf(callback) === "err") return;
+        if (!FUNCTIONS.has(callback.type)) return context.report({ node, message });
+        const body = childOf(callback, "body");
+        const allowed =
+          body?.type === "BlockStatement"
+            ? endsAllowed(body, mayThrowAt(node, context.filename))
+            : isErrCall(body);
+        if (!allowed) context.report({ node, message });
+      },
+    };
+  },
+};
+
+export default {
+  meta: { name: "fundus" },
+  rules: { "no-throw": noThrow, "catch-returns-err": catchReturnsErr },
+};
