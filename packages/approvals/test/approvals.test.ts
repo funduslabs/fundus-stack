@@ -296,7 +296,7 @@ describe("stored requests", () => {
         isOk: false,
         error: { code: "request_expired" },
       });
-      expect(approvalStatusAt(request)).toBe("expired");
+      expect(approvalStatusAt(request)).toEqual({ isOk: true, value: "expired" });
     },
   );
 
@@ -522,13 +522,16 @@ describe("expireApprovalRequest", () => {
 describe("approvalStatusAt", () => {
   it("shows a pending request past its expiry as expired", () => {
     const request = pending(fourEyes, later);
-    expect(approvalStatusAt(request, created)).toBe("pending");
-    expect(approvalStatusAt(request, later)).toBe("expired");
-    expect(approvalStatusAt(pending())).toBe("pending");
+    expect(approvalStatusAt(request, created)).toEqual({ isOk: true, value: "pending" });
+    expect(approvalStatusAt(request, later)).toEqual({ isOk: true, value: "expired" });
+    expect(approvalStatusAt(pending())).toEqual({ isOk: true, value: "pending" });
   });
 
-  it("throws for an invalid now", () => {
-    expect(() => approvalStatusAt(pending(), new Date("not a date"))).toThrow(RangeError);
+  it("fails for an invalid now", () => {
+    expect(approvalStatusAt(pending(), new Date("not a date"))).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request" },
+    });
   });
 
   it("keeps final statuses", () => {
@@ -540,6 +543,6 @@ describe("approvalStatusAt", () => {
         now: created,
       }),
     ).request;
-    expect(approvalStatusAt(approved, later)).toBe("approved");
+    expect(approvalStatusAt(approved, later)).toEqual({ isOk: true, value: "approved" });
   });
 });
