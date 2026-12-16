@@ -1,4 +1,5 @@
-import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import {
   answerOf,
   listOperations,
@@ -30,26 +31,26 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): VersionedLocalModule => {
-    if (answer.etag === null) throw malformedAnswer(of);
-    return {
-      ...toResource<LocalModule>(answer.data, { operation: of, type: TYPE }),
-      etag: answer.etag,
-    };
+  ): IResult<VersionedLocalModule, ApiError> => {
+    if (answer.etag === null) return err(malformedAnswer(of));
+    const resource = toResource<LocalModule>(answer.data, { operation: of, type: TYPE });
+    return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
   };
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/auth/local-modules", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<LocalModule>(value, { operation, type: TYPE }),
-      ),
-    ),
+      );
+    }),
     create: async (input, options) => {
       const of = "POST /auth/local-modules";
       const answer = await readDocument(
@@ -70,31 +71,37 @@ export function createLocalModulesResource(api: PlatformApi): LocalModulesResour
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     update: async (id, { etag, ...attributes }, options) => {
+      const checkedId = requireId(id, "local module");
+      if (!checkedId.isOk) return checkedId;
       const of = "PATCH /auth/local-modules/{id}";
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/auth/local-modules/{id}", {
-            params: { path: { id: requireId(id, "local module") }, header: { "If-Match": etag } },
+            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes } },
             headers: jsonApiWrite,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     delete: async (id, { etag }, options) => {
-      const { error, response } = await answerOf(
+      const checkedId = requireId(id, "local module");
+      if (!checkedId.isOk) return checkedId;
+      const answered = await answerOf(
         api.DELETE("/api/platform/v1/auth/local-modules/{id}", {
-          params: { path: { id: requireId(id, "local module") }, header: { "If-Match": etag } },
+          params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
           headers: jsonApiAccept,
           ...signalOption(options?.signal),
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      return response.ok ? ok(undefined) : err(toPlatformError(response, error));
     },
   };
 }

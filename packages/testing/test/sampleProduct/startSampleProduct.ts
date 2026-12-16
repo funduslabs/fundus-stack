@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createUuidV7, type EventEnvelope } from "@fundusstack/core";
+import { createUuidV7, type EventEnvelope, type IResult } from "@fundusstack/core";
 import {
+  type ApiError,
   createPlatformClient,
   createServiceCredentials,
   type PlatformClient,
@@ -137,27 +138,29 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
         });
       });
       const platform = asProduct(claims.tenantId);
-      await platform.authz.updateRelationships({
-        updates: [
-          {
-            operation: "create",
-            relationship: {
-              resource: `notes/notebook:${id}`,
-              relation: "tenant",
-              subject: `tenant:${claims.tenantId}`,
+      valueOf(
+        await platform.authz.updateRelationships({
+          updates: [
+            {
+              operation: "create",
+              relationship: {
+                resource: `notes/notebook:${id}`,
+                relation: "tenant",
+                subject: `tenant:${claims.tenantId}`,
+              },
             },
-          },
-          {
-            operation: "create",
-            relationship: {
-              resource: `notes/notebook:${id}`,
-              relation: "owner",
-              subject: `${actor.type}:${actor.id}`,
+            {
+              operation: "create",
+              relationship: {
+                resource: `notes/notebook:${id}`,
+                relation: "owner",
+                subject: `${actor.type}:${actor.id}`,
+              },
             },
-          },
-        ],
-      });
-      await platform.events.publish({ ...event, actor });
+          ],
+        }),
+      );
+      valueOf(await platform.events.publish({ ...event, actor }));
       return { status: 201, body: { data: { type: "notebooks", id } } };
     }
     if (route === "GET /notebooks") {
@@ -167,7 +170,7 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
       });
       const ids: string[] = [];
       for await (const id of caller.authz.listResources({ type: "notes/notebook", permission: "view" }))
-        ids.push(id);
+        ids.push(valueOf(id));
       return { status: 200, body: { data: ids.map((id) => ({ type: "notebooks", id })) } };
     }
     const notebook = NOTEBOOK_PATTERN.exec(route);
@@ -180,10 +183,12 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
         platformUrl: input.platformUrl,
         transport: credentials.exchange(jwt),
       });
-      const allowed = await caller.authz.check({
-        resource: `tenant:${claims.tenantId}`,
-        permission: "notes_manage",
-      });
+      const allowed = valueOf(
+        await caller.authz.check({
+          resource: `tenant:${claims.tenantId}`,
+          permission: "notes_manage",
+        }),
+      );
       return allowed
         ? { status: 200, body: { data: { type: "stats", id: claims.tenantId } } }
         : { status: 403, body: { errors: [{ status: "403", code: "permission_missing" }] } };
@@ -312,4 +317,10 @@ function send(response: ServerResponse, answer: SampleAnswer): void {
         ? "application/health+json"
         : "application/json";
   response.writeHead(answer.status, { "content-type": contentType }).end(JSON.stringify(answer.body));
+}
+
+/** The value of a call of the platform SDK; its error fails the request, as a thrown error did before. */
+function valueOf<TValue>(result: IResult<TValue, ApiError>): TValue {
+  if (!result.isOk) throw new Error(result.error.detail);
+  return result.value;
 }

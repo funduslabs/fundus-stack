@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { CreateCustomerModuleInput } from "./CreateCustomerModuleInput.ts";
 import type { CustomerModule } from "./CustomerModule.ts";
 import type { CustomerModuleFilter } from "./CustomerModuleFilter.ts";
@@ -16,7 +18,7 @@ export interface CustomerModulesResource extends ListOperations<
   CustomerModule
 > {
   /** `GET /organization/customer-modules/{id}`, with its `etag`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<VersionedCustomerModule>;
+  readonly get: (id: string, options?: RequestOptions) => Promise<IResult<VersionedCustomerModule, ApiError>>;
   /**
    * `POST /organization/customer-modules`: registers a module. A slug the
    * organisation has is a `409` `customer_module_slug_taken`, a URL that
@@ -25,13 +27,17 @@ export interface CustomerModulesResource extends ListOperations<
   readonly create: (
     input: CreateCustomerModuleInput,
     options?: RequestOptions,
-  ) => Promise<VersionedCustomerModule>;
+  ) => Promise<IResult<VersionedCustomerModule, ApiError>>;
   /** `PATCH /organization/customer-modules/{id}` with `If-Match`: changes, switches off or switches on a module. */
   readonly update: (
     id: string,
     input: UpdateCustomerModuleInput,
     options?: RequestOptions,
-  ) => Promise<VersionedCustomerModule>;
+  ) => Promise<IResult<VersionedCustomerModule, ApiError>>;
   /** `DELETE /organization/customer-modules/{id}` with `If-Match`. */
-  readonly delete: (id: string, input: { readonly etag: string }, options?: RequestOptions) => Promise<void>;
+  readonly delete: (
+    id: string,
+    input: { readonly etag: string },
+    options?: RequestOptions,
+  ) => Promise<IResult<void, ApiError>>;
 }

@@ -1,4 +1,5 @@
-import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import {
   answerOf,
   listOperations,
@@ -32,49 +33,52 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): VersionedWebhookSubscription => {
-    if (answer.etag === null) throw malformedAnswer(of);
-    return {
-      ...toResource<WebhookSubscription>(answer.data, { operation: of, type: TYPE }),
-      etag: answer.etag,
-    };
+  ): IResult<VersionedWebhookSubscription, ApiError> => {
+    if (answer.etag === null) return err(malformedAnswer(of));
+    const subscription = toResource<WebhookSubscription>(answer.data, { operation: of, type: TYPE });
+    return subscription.isOk ? ok({ ...subscription.value, etag: answer.etag }) : subscription;
   };
   /** The subscription and the secret of an answer that shows it once. */
   const toSecret = (
     answer: { readonly data: unknown; readonly meta: unknown; readonly etag: string | null },
     of: string,
-  ): WebhookSecret => {
+  ): IResult<WebhookSecret, ApiError> => {
     const { meta } = answer;
     if (typeof meta !== "object" || meta === null || !("secret" in meta) || typeof meta.secret !== "string") {
-      throw malformedAnswer(of);
+      return err(malformedAnswer(of));
     }
-    return { subscription: toVersioned(answer, of), secret: meta.secret };
+    const subscription = toVersioned(answer, of);
+    return subscription.isOk ? ok({ subscription: subscription.value, secret: meta.secret }) : subscription;
   };
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/webhook/subscriptions", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<WebhookSubscription>(value, { operation, type: TYPE }),
-      ),
-    ),
+      );
+    }),
     get: async (id, options) => {
+      const checkedId = requireId(id, "webhook subscription");
+      if (!checkedId.isOk) return checkedId;
       const of = "GET /webhook/subscriptions/{id}";
       const answer = await readDocument(
         () =>
           api.GET("/api/platform/v1/webhook/subscriptions/{id}", {
-            params: { path: { id: requireId(id, "webhook subscription") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     create: async (input, options) => {
       const of = "POST /webhook/subscriptions";
@@ -97,14 +101,16 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
           }),
         of,
       );
-      return toSecret(answer, of);
+      return answer.isOk ? toSecret(answer.value, of) : answer;
     },
     update: async (id, { etag, eventTypes, ...attributes }, options) => {
+      const checkedId = requireId(id, "webhook subscription");
+      if (!checkedId.isOk) return checkedId;
       const of = "PATCH /webhook/subscriptions/{id}";
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/webhook/subscriptions/{id}", {
-            params: { path: { id: requireId(id, "webhook subscription") }, header: { "If-Match": etag } },
+            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: {
               data: {
                 type: TYPE,
@@ -120,30 +126,36 @@ export function createWebhookSubscriptionsResource(api: PlatformApi): WebhookSub
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     rotateSecret: async (id, options) => {
+      const checkedId = requireId(id, "webhook subscription");
+      if (!checkedId.isOk) return checkedId;
       const of = "POST /webhook/subscriptions/{id}/rotate-secret";
       const answer = await readDocument(
         () =>
           api.POST("/api/platform/v1/webhook/subscriptions/{id}/rotate-secret", {
-            params: { path: { id: requireId(id, "webhook subscription") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toSecret(answer, of);
+      return answer.isOk ? toSecret(answer.value, of) : answer;
     },
     delete: async (id, { etag }, options) => {
-      const { error, response } = await answerOf(
+      const checkedId = requireId(id, "webhook subscription");
+      if (!checkedId.isOk) return checkedId;
+      const answered = await answerOf(
         api.DELETE("/api/platform/v1/webhook/subscriptions/{id}", {
-          params: { path: { id: requireId(id, "webhook subscription") }, header: { "If-Match": etag } },
+          params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
           headers: jsonApiAccept,
           ...signalOption(options?.signal),
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      return response.ok ? ok(undefined) : err(toPlatformError(response, error));
     },
   };
 }

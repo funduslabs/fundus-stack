@@ -1,15 +1,17 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "./platformError.ts";
 
 /**
  * The origin a module's requests go to: the origin of `platformUrl`, which
  * in a browser must be the origin of the page itself, so the session's
  * `fetch` is never handed a request for another site.
  */
-export function moduleOrigin(platformUrl: string): string {
+export function moduleOrigin(platformUrl: string): IResult<string, ApiError> {
   const origin = new URL(platformUrl, globalThis.location?.href).origin;
   const page = globalThis.location?.origin;
   if (page !== undefined && origin !== page) {
-    throw new FundusError("forbidden", `A module on ${page} reaches only its own origin, not ${origin}.`);
+    return err(platformError("forbidden", `A module on ${page} reaches only its own origin, not ${origin}.`));
   }
-  return origin;
+  return ok(origin);
 }

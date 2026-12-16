@@ -1,5 +1,5 @@
 import type { PlatformClient } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { useQuery } from "@tanstack/react-query";
 
 /** A user, team or service account by its resource type and id. */
@@ -37,16 +37,25 @@ async function readNames(
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   for (const ids of chunks(wanted.users)) {
-    const page = await client.users.page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST });
+    const page = await client.users
+      .page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST })
+      .then(valueOrThrow);
     for (const user of page.items) names.set(user.id, user.displayName ?? user.email ?? user.id);
   }
   for (const ids of chunks(wanted.teams)) {
-    const page = await client.teams.page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST });
+    const page = await client.teams
+      .page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST })
+      .then(valueOrThrow);
     for (const team of page.items) names.set(team.id, team.name ?? team.id);
   }
   // Service accounts have no `filter[id]`; one request each, and one that is gone keeps its id.
   const accounts = await Promise.all(
-    wanted.serviceAccounts.map((id) => client.serviceAccounts.get(id).catch(() => undefined)),
+    wanted.serviceAccounts.map((id) =>
+      client.serviceAccounts
+        .get(id)
+        .then(valueOrThrow)
+        .catch(() => undefined),
+    ),
   );
   for (const account of accounts) {
     if (account !== undefined) names.set(account.id, account.name ?? account.id);

@@ -1,5 +1,6 @@
-import type { Permission, Role } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import type { IResult } from "@fundusstack/core";
+import type { ApiError, Permission, Role } from "@fundusstack/platform-sdk";
+import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 /** The largest page the platform hands out. */
@@ -8,10 +9,10 @@ const PAGE_SIZE = 200;
 /** The built-in roles, most powerful first. */
 const BUILT_IN_ORDER: readonly string[] = ["owner", "admin", "member"];
 
-/** Every item of an async iterable over the pages of a list. */
-async function collect<T>(items: AsyncIterable<T>): Promise<T[]> {
+/** Every item of an async iterable over the pages of a list; a failed page is thrown for the query. */
+async function collect<T>(items: AsyncIterable<IResult<T, ApiError>>): Promise<T[]> {
   const all: T[] = [];
-  for await (const item of items) all.push(item);
+  for await (const item of items) all.push(valueOrThrow(item));
   return all;
 }
 

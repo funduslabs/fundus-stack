@@ -10,6 +10,7 @@ import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import { nextPageParam } from "./nextPageParam.ts";
 import { platformQueryKey } from "./platformQueryKey.ts";
 import { usePlatformClient } from "./usePlatformClient.ts";
+import { valueOrThrow } from "./valueOrThrow.ts";
 
 /** The direct members of a team, page by page (`GET /organization/teams/{id}/relationships/members`); waits while the id is `undefined`. */
 export function useTeamMembers(
@@ -22,12 +23,14 @@ export function useTeamMembers(
     queryFn:
       id === undefined
         ? skipToken
-        : ({ pageParam, signal }) =>
-            client.teams.membersPage(id, {
-              ...input,
-              ...(pageParam === undefined ? {} : { after: pageParam }),
-              signal,
-            }),
+        : async ({ pageParam, signal }) =>
+            valueOrThrow(
+              await client.teams.membersPage(id, {
+                ...input,
+                ...(pageParam === undefined ? {} : { after: pageParam }),
+                signal,
+              }),
+            ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextPageParam,
     // Never the data of another key, which may belong to another principal.

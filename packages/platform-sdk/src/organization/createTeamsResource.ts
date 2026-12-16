@@ -1,4 +1,11 @@
-import { jsonApiAccept, listQuery, type RequestOptions, signalOption } from "@fundusstack/api-client";
+import { type IResult } from "@fundusstack/core";
+import {
+  type ApiError,
+  jsonApiAccept,
+  listQuery,
+  type RequestOptions,
+  signalOption,
+} from "@fundusstack/api-client";
 import {
   listOperations,
   readPages,
@@ -19,44 +26,54 @@ import type { TeamsResource } from "../interfaces/TeamsResource.ts";
 export function createTeamsResource(api: PlatformApi): TeamsResource {
   const operation = "GET /organization/teams";
   /** One page of the direct members of a team. */
-  const membersPage = (
+  const membersPage = async (
     id: string,
     input: (PageSizeInput & RequestOptions) | undefined,
     after: string | undefined,
-  ): Promise<PlatformPage<TeamMember>> =>
-    readResourcePage(
+  ): Promise<IResult<PlatformPage<TeamMember>, ApiError>> => {
+    const checkedId = requireId(id, "team");
+    if (!checkedId.isOk) return checkedId;
+    const query = listQuery(input, after);
+    if (!query.isOk) return query;
+    return readResourcePage(
       () =>
         api.GET("/api/platform/v1/organization/teams/{id}/relationships/members", {
-          params: { path: { id: requireId(id, "team") }, query: listQuery(input, after) },
+          params: { path: { id: checkedId.value }, query: query.value },
           headers: jsonApiAccept,
           ...signalOption(input?.signal),
         }),
       "GET /organization/teams/{id}/relationships/members",
       toTeamMember,
     );
+  };
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/teams", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<Team>(value, { operation, type: "teams" }),
-      ),
-    ),
-    get: (id, options) =>
-      readResource<Team>(
+      );
+    }),
+    get: async (id, options) => {
+      const checkedId = requireId(id, "team");
+      if (!checkedId.isOk) return checkedId;
+      return readResource<Team>(
         () =>
           api.GET("/api/platform/v1/organization/teams/{id}", {
-            params: { path: { id: requireId(id, "team") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         { operation: "GET /organization/teams/{id}", type: "teams" },
-      ),
+      );
+    },
     members: (id, input) => readPages((after) => membersPage(id, input, after)),
     membersPage: (id, input) => membersPage(id, input, input?.after),
   };

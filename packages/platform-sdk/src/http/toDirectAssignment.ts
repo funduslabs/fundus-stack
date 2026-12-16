@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { DirectAssignment } from "../interfaces/DirectAssignment.ts";
 import { malformedAnswer } from "./platformJsonApi.ts";
 
@@ -5,7 +7,7 @@ import { malformedAnswer } from "./platformJsonApi.ts";
 export function toDirectAssignment(
   value: unknown,
   reading: { readonly operation: string; readonly type: "roles" | "permissions" },
-): DirectAssignment {
+): IResult<DirectAssignment, ApiError> {
   if (
     typeof value !== "object" ||
     value === null ||
@@ -15,10 +17,10 @@ export function toDirectAssignment(
     typeof value.id !== "string" ||
     value.id === ""
   ) {
-    throw malformedAnswer(reading.operation);
+    return err(malformedAnswer(reading.operation));
   }
   const meta = "meta" in value && typeof value.meta === "object" && value.meta !== null ? value.meta : {};
   const assignedAt =
     "assignedAt" in meta && typeof meta.assignedAt === "string" ? meta.assignedAt : undefined;
-  return { id: value.id, ...(assignedAt === undefined ? {} : { assignedAt }) };
+  return ok({ id: value.id, ...(assignedAt === undefined ? {} : { assignedAt }) });
 }

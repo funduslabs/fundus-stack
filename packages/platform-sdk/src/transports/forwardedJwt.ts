@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { PlatformTransport } from "../interfaces/PlatformTransport.ts";
 
@@ -13,6 +14,8 @@ import type { PlatformTransport } from "../interfaces/PlatformTransport.ts";
  */
 export function forwardedJwt(jwt: string): PlatformTransport {
   const claims = readTokenClaims(jwt);
-  const credential = { token: jwt, issuer: claims.iss, tenantId: claims.tenantId };
+  const credential = claims.isOk
+    ? ok({ token: jwt, issuer: claims.value.iss, tenantId: claims.value.tenantId })
+    : claims;
   return { credential: async () => credential };
 }

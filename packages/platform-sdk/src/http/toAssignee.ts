@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "./platformJsonApi.ts";
 import type { Assignee } from "../interfaces/Assignee.ts";
 
@@ -5,7 +7,7 @@ import type { Assignee } from "../interfaces/Assignee.ts";
 const ASSIGNEE_TYPES: ReadonlySet<unknown> = new Set(["users", "teams", "service-accounts"]);
 
 /** A resource identifier of a `relationships/assignees` answer as an `Assignee`. */
-export function toAssignee(value: unknown, operation: string): Assignee {
+export function toAssignee(value: unknown, operation: string): IResult<Assignee, ApiError> {
   if (
     typeof value !== "object" ||
     value === null ||
@@ -15,15 +17,15 @@ export function toAssignee(value: unknown, operation: string): Assignee {
     typeof value.id !== "string" ||
     value.id === ""
   ) {
-    throw malformedAnswer(operation);
+    return err(malformedAnswer(operation));
   }
   const meta = "meta" in value && typeof value.meta === "object" && value.meta !== null ? value.meta : {};
   const assignedAt =
     "assignedAt" in meta && typeof meta.assignedAt === "string" ? meta.assignedAt : undefined;
-  return {
+  return ok({
     type: value.type as Assignee["type"],
     id: value.id,
     includeSubteams: "includeSubteams" in meta && meta.includeSubteams === true,
     ...(assignedAt === undefined ? {} : { assignedAt }),
-  };
+  });
 }

@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { CreatedServiceAccountCredential } from "./CreatedServiceAccountCredential.ts";
 import type { NewServiceAccountCredential } from "./NewServiceAccountCredential.ts";
 import type { PageCursor } from "@fundusstack/api-client";
@@ -10,14 +12,19 @@ import type { ServiceAccountCredentialReference } from "./ServiceAccountCredenti
 /** The client secrets and public keys of service accounts, `/organization/service-accounts/{id}/credentials`. */
 export interface ServiceAccountCredentialsResource {
   /** `GET …/credentials`: the credentials that are not revoked, over every page; never their secrets. */
-  readonly list: (serviceAccountId: string, input?: PageSizeInput) => AsyncIterable<ServiceAccountCredential>;
+  readonly list: (
+    serviceAccountId: string,
+    input?: PageSizeInput,
+  ) => AsyncIterable<IResult<ServiceAccountCredential, ApiError>>;
   /** One page of the credentials. */
   readonly page: (
     serviceAccountId: string,
     input?: PageSizeInput & PageCursor & RequestOptions,
-  ) => Promise<PlatformPage<ServiceAccountCredential>>;
+  ) => Promise<IResult<PlatformPage<ServiceAccountCredential>, ApiError>>;
   /** `POST …/credentials`: a new credential; a client secret is shown this once. At most 2 are open at a time. */
-  readonly create: (input: NewServiceAccountCredential) => Promise<CreatedServiceAccountCredential>;
+  readonly create: (
+    input: NewServiceAccountCredential,
+  ) => Promise<IResult<CreatedServiceAccountCredential, ApiError>>;
   /** `DELETE …/credentials/{credentialId}`: revokes the credential and the access tokens it issued at once. */
-  readonly revoke: (input: ServiceAccountCredentialReference) => Promise<void>;
+  readonly revoke: (input: ServiceAccountCredentialReference) => Promise<IResult<void, ApiError>>;
 }

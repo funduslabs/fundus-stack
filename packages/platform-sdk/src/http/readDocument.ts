@@ -1,5 +1,6 @@
 import { answerOf, malformedAnswer, toPlatformError } from "./platformJsonApi.ts";
-import type { JsonApiAnswer } from "@fundusstack/api-client";
+import type { ApiError, JsonApiAnswer } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 
 /** A JSON:API document with one resource, as answered. */
 interface DocumentAnswer {
@@ -19,10 +20,16 @@ interface DocumentAnswer {
 export async function readDocument(
   request: () => Promise<JsonApiAnswer>,
   operation: string,
-): Promise<DocumentAnswer> {
-  const { data, error, response } = await answerOf(request());
-  if (!response.ok) throw toPlatformError(response, error);
-  if (typeof data !== "object" || data === null || !("data" in data)) throw malformedAnswer(operation);
+): Promise<IResult<DocumentAnswer, ApiError>> {
+  const answer = await answerOf(request());
+  if (!answer.isOk) return answer;
+  const { data, error, response } = answer.value;
+  if (!response.ok) return err(toPlatformError(response, error));
+  if (typeof data !== "object" || data === null || !("data" in data)) return err(malformedAnswer(operation));
   const etag = response.headers.get("etag");
-  return { data: data.data, meta: "meta" in data ? data.meta : undefined, etag: etag === "" ? null : etag };
+  return ok({
+    data: data.data,
+    meta: "meta" in data ? data.meta : undefined,
+    etag: etag === "" ? null : etag,
+  });
 }

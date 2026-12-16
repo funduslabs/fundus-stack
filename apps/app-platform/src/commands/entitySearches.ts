@@ -1,3 +1,4 @@
+import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import type { PlatformClient } from "@fundusstack/platform-sdk";
 import type { HostI18n } from "../i18n/createHostI18n.ts";
 import { MANAGE_APPLICATIONS } from "../organization/ApplicationsPage.tsx";
@@ -52,7 +53,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "user",
     permission: PLATFORM_PERMISSIONS.viewDirectory,
     find: async (client, text, signal) => {
-      const page = await client.users.page({ filter: { search: text }, pageSize: HITS, signal });
+      const page = await client.users
+        .page({ filter: { search: text }, pageSize: HITS, signal })
+        .then(valueOrThrow);
       return page.items.map((user) => ({
         id: user.id,
         label: user.displayName ?? user.email ?? user.id,
@@ -67,7 +70,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "users",
     permission: PLATFORM_PERMISSIONS.viewDirectory,
     find: async (client, text, signal) => {
-      const page = await client.teams.page({ filter: { search: text }, pageSize: HITS, signal });
+      const page = await client.teams
+        .page({ filter: { search: text }, pageSize: HITS, signal })
+        .then(valueOrThrow);
       return page.items.map((team) => ({
         id: team.id,
         label: team.name ?? team.id,
@@ -82,7 +87,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "shield",
     permission: PLATFORM_PERMISSIONS.viewAccess,
     find: async (client, text, signal) => {
-      const page = await client.roles.page({ filter: { search: text }, pageSize: HITS, signal });
+      const page = await client.roles
+        .page({ filter: { search: text }, pageSize: HITS, signal })
+        .then(valueOrThrow);
       return page.items.map((role) => ({
         id: role.id,
         label: role.name ?? role.id,
@@ -97,7 +104,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "bot",
     permission: "platform.manage_service_accounts",
     find: async (client, text, signal) => {
-      const page = await client.serviceAccounts.page({ filter: { search: text }, pageSize: HITS, signal });
+      const page = await client.serviceAccounts
+        .page({ filter: { search: text }, pageSize: HITS, signal })
+        .then(valueOrThrow);
       return page.items.map((account) => ({
         id: account.id,
         label: account.name ?? account.id,
@@ -112,7 +121,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "app-window",
     permission: MANAGE_APPLICATIONS,
     find: async (client, text, signal) => {
-      const page = await client.applications.page({ filter: { search: text }, pageSize: HITS, signal });
+      const page = await client.applications
+        .page({ filter: { search: text }, pageSize: HITS, signal })
+        .then(valueOrThrow);
       return page.items.map((application) => ({
         id: application.id,
         label: application.clientName ?? application.id,
@@ -128,7 +139,9 @@ export const entitySearches: readonly EntitySearch[] = [
     icon: "webhook",
     permission: MANAGE_WEBHOOKS,
     find: async (client, text, signal) => {
-      const page = await client.webhookSubscriptions.page({ pageSize: WEBHOOKS_READ, signal });
+      const page = await client.webhookSubscriptions
+        .page({ pageSize: WEBHOOKS_READ, signal })
+        .then(valueOrThrow);
       const words = text.toLowerCase();
       return page.items
         .filter((webhook) => `${webhook.url} ${webhook.description ?? ""}`.toLowerCase().includes(words))

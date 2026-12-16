@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { DeliverableEvent } from "./DeliverableEvent.ts";
 import type { PublishedEvent } from "./PublishedEvent.ts";
 import type { PublishEventOptions } from "./PublishEventOptions.ts";
@@ -12,5 +14,8 @@ export interface EventsResource {
    * the `id` of `event` is not sent, it is only the default of the
    * `Idempotency-Key`.
    */
-  readonly publish: (event: DeliverableEvent, options?: PublishEventOptions) => Promise<PublishedEvent>;
+  readonly publish: (
+    event: DeliverableEvent,
+    options?: PublishEventOptions,
+  ) => Promise<IResult<PublishedEvent, ApiError>>;
 }

@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { ListOperations, RequestOptions, SortedListInput } from "@fundusstack/api-client";
 import type { CreateLocalModuleInput } from "./CreateLocalModuleInput.ts";
 import type { LocalModule } from "./LocalModule.ts";
@@ -15,13 +17,20 @@ export interface LocalModulesResource extends ListOperations<SortedListInput<obj
    * `409` `local_module_slug_taken`, an address that is not `localhost` or
    * `127.0.0.1` with a port a `422`.
    */
-  readonly create: (input: CreateLocalModuleInput, options?: RequestOptions) => Promise<VersionedLocalModule>;
+  readonly create: (
+    input: CreateLocalModuleInput,
+    options?: RequestOptions,
+  ) => Promise<IResult<VersionedLocalModule, ApiError>>;
   /** `PATCH /auth/local-modules/{id}` with `If-Match`: changes the address or switches the module on or off. */
   readonly update: (
     id: string,
     input: UpdateLocalModuleInput,
     options?: RequestOptions,
-  ) => Promise<VersionedLocalModule>;
+  ) => Promise<IResult<VersionedLocalModule, ApiError>>;
   /** `DELETE /auth/local-modules/{id}` with `If-Match`. */
-  readonly delete: (id: string, input: { readonly etag: string }, options?: RequestOptions) => Promise<void>;
+  readonly delete: (
+    id: string,
+    input: { readonly etag: string },
+    options?: RequestOptions,
+  ) => Promise<IResult<void, ApiError>>;
 }

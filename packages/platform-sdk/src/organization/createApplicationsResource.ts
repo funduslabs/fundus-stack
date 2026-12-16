@@ -9,27 +9,32 @@ import type { ApplicationsResource } from "../interfaces/ApplicationsResource.ts
 export function createApplicationsResource(api: PlatformApi): ApplicationsResource {
   const operation = "GET /organization/applications";
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/applications", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<Application>(value, { operation, type: "applications" }),
-      ),
-    ),
-    get: (id, options) =>
-      readResource<Application>(
+      );
+    }),
+    get: async (id, options) => {
+      const checkedId = requireId(id, "application");
+      if (!checkedId.isOk) return checkedId;
+      return readResource<Application>(
         () =>
           api.GET("/api/platform/v1/organization/applications/{id}", {
-            params: { path: { id: requireId(id, "application") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         { operation: "GET /organization/applications/{id}", type: "applications" },
-      ),
+      );
+    },
   };
 }

@@ -1,6 +1,11 @@
 import { FundusError } from "@fundusstack/core";
 import type { WebhookDelivery } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient, useWebhookDeliveries } from "@fundusstack/platform-sdk/react";
+import {
+  platformQueryKey,
+  usePlatformClient,
+  useWebhookDeliveries,
+  valueOrThrow,
+} from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Badge,
@@ -63,7 +68,9 @@ export function DeliveryLog({ subscriptionId, active }: { subscriptionId: string
     if (redelivering.has(deliveryId)) return;
     setRedelivering((ids) => new Set(ids).add(deliveryId));
     try {
-      await client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() });
+      await client.webhookDeliveries
+        .redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() })
+        .then(valueOrThrow);
       toast.success(i18n.t("webhooks.deliveries.redelivered"));
       // Without cancelling a page that "Load more" is reading.
       void queryClient.invalidateQueries(

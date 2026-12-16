@@ -5,6 +5,7 @@ import {
   platformQueryKey,
   usePlatformClient,
   useServiceAccountCredentials,
+  valueOrThrow,
 } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
@@ -56,10 +57,12 @@ export function ServiceAccountCredentials({
   const [revoking, setRevoking] = useState<ServiceAccountCredential | null>(null);
   const revoke = useMutation({
     mutationFn: (credential: ServiceAccountCredential) =>
-      client.serviceAccounts.credentials.revoke({
-        serviceAccountId: serviceAccount.id,
-        credentialId: credential.id,
-      }),
+      client.serviceAccounts.credentials
+        .revoke({
+          serviceAccountId: serviceAccount.id,
+          credentialId: credential.id,
+        })
+        .then(valueOrThrow),
     onSuccess: async (_result, credential) => {
       await queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", serviceAccount.id),

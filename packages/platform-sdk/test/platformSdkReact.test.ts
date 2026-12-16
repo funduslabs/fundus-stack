@@ -519,13 +519,15 @@ describe("@fundusstack/platform-sdk/react", () => {
     );
   });
 
-  it("refuses a platform URL of another origin than the page", () => {
-    expect(() =>
-      createPlatformClient({
-        platformUrl: "https://elsewhere.example.test",
-        transport: moduleFetch(async () => new Response()),
-      }),
-    ).toThrow("reaches only its own origin");
+  it("refuses a platform URL of another origin than the page", async () => {
+    const client = createPlatformClient({
+      platformUrl: "https://elsewhere.example.test",
+      transport: moduleFetch(async () => new Response()),
+    });
+    await expect(client.users.get("01900000-0000-7310-8000-000000000000")).resolves.toMatchObject({
+      isOk: false,
+      error: { code: "forbidden", detail: expect.stringContaining("reaches only its own origin") },
+    });
   });
 
   it("needs a PlatformClientProvider", () => {

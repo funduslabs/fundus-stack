@@ -1,11 +1,14 @@
+import type { ApiError } from "@fundusstack/api-client";
+import { type IResult, ok } from "@fundusstack/core";
 import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
 import { toResource } from "./platformJsonApi.ts";
 
 /** A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked. */
-export function toServiceAccount(value: unknown, operation: string): ServiceAccount {
+export function toServiceAccount(value: unknown, operation: string): IResult<ServiceAccount, ApiError> {
   const serviceAccount = toResource<ServiceAccount>(value, { operation, type: "service-accounts" });
+  if (!serviceAccount.isOk) return serviceAccount;
   const ownerId = ownerIdOf(value);
-  return ownerId === undefined ? serviceAccount : { ...serviceAccount, ownerId };
+  return ok(ownerId === undefined ? serviceAccount.value : { ...serviceAccount.value, ownerId });
 }
 
 /** The id of `relationships.owner.data`, if it links a user. */

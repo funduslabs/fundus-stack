@@ -1,12 +1,14 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "./platformError.ts";
 
 /** `<slug>.<name>` (`mcp-gateway.use`), the `PermissionId` of the platform API. */
 const PERMISSION_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$/u;
 
 /** Refuses a permission id that is none before it becomes a path segment. */
-export function requirePermissionId(id: string): string {
+export function requirePermissionId(id: string): IResult<string, ApiError> {
   if (!PERMISSION_ID.test(id)) {
-    throw new FundusError("bad_request", `${JSON.stringify(id)} is not the id of a permission.`);
+    return err(platformError("bad_request", `${JSON.stringify(id)} is not the id of a permission.`));
   }
-  return id;
+  return ok(id);
 }

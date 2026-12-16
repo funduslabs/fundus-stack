@@ -1,4 +1,11 @@
-import { jsonApiAccept, listQuery, signalOption, type SortedListInput } from "@fundusstack/api-client";
+import {
+  type ApiError,
+  jsonApiAccept,
+  listQuery,
+  signalOption,
+  type SortedListInput,
+} from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { listOperations, malformedAnswer, readResourcePage, toResource } from "../http/platformJsonApi.ts";
 import { readDocument } from "../http/readDocument.ts";
 import { requireId } from "../http/requireId.ts";
@@ -18,7 +25,7 @@ const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+js
 function notificationListQuery(
   input: SortedListInput<NotificationFilter> | undefined,
   after: string | undefined,
-): Record<string, string | number> {
+): IResult<Record<string, string | number>, ApiError> {
   const read = input?.filter?.read;
   const filter = { ...input?.filter, read: read === undefined ? undefined : String(read) };
   return listQuery({ ...input, filter }, after);
@@ -28,9 +35,10 @@ function notificationListQuery(
 function toVersioned(
   answer: { readonly data: unknown; readonly etag: string | null },
   operation: string,
-): VersionedNotification {
-  if (answer.etag === null) throw malformedAnswer(operation);
-  return { ...toResource<Notification>(answer.data, { operation, type: TYPE }), etag: answer.etag };
+): IResult<VersionedNotification, ApiError> {
+  if (answer.etag === null) return err(malformedAnswer(operation));
+  const notification = toResource<Notification>(answer.data, { operation, type: TYPE });
+  return notification.isOk ? ok({ ...notification.value, etag: answer.etag }) : notification;
 }
 
 /**
@@ -41,44 +49,50 @@ function toVersioned(
 export function createNotificationsResource(api: PlatformApi): NotificationsResource {
   const operation = "GET /auth/notifications";
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = notificationListQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/auth/notifications", {
-            params: { query: notificationListQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<Notification>(value, { operation, type: TYPE }),
-      ),
-    ),
+      );
+    }),
     get: async (id, options) => {
+      const checkedId = requireId(id, "notification");
+      if (!checkedId.isOk) return checkedId;
       const of = "GET /auth/notifications/{id}";
       const answer = await readDocument(
         () =>
           api.GET("/api/platform/v1/auth/notifications/{id}", {
-            params: { path: { id: requireId(id, "notification") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     update: async (id, { etag, read }, options) => {
+      const checkedId = requireId(id, "notification");
+      if (!checkedId.isOk) return checkedId;
       const of = "PATCH /auth/notifications/{id}";
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/auth/notifications/{id}", {
-            params: { path: { id: requireId(id, "notification") }, header: { "If-Match": etag } },
+            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes: { read } } },
             headers: jsonApiWrite,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
   };
 }

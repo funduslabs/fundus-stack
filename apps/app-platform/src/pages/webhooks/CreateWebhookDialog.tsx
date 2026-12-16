@@ -1,5 +1,5 @@
 import type { WebhookSecret } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -97,11 +97,13 @@ export function CreateWebhookDialog({
   const create = async (input: { url: string; description: string; eventTypes: string[] }) => {
     setPending(true);
     try {
-      const created = await client.webhookSubscriptions.create({
-        url: input.url,
-        eventTypes: input.eventTypes,
-        ...(input.description === "" ? {} : { description: input.description }),
-      });
+      const created = await client.webhookSubscriptions
+        .create({
+          url: input.url,
+          eventTypes: input.eventTypes,
+          ...(input.description === "" ? {} : { description: input.description }),
+        })
+        .then(valueOrThrow);
       void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions") });
       reset();
       onCreated(created);

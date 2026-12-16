@@ -1,4 +1,5 @@
-import type { RequestOptions } from "@fundusstack/api-client";
+import type { ApiError, RequestOptions } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { PlatformClient } from "../../interfaces/PlatformClient.ts";
 
 /** What `usePlatformItem` reads. */
@@ -8,5 +9,9 @@ export interface PlatformItemQuery<TItem> {
   /** The id to read; the query waits while it is `undefined`. */
   readonly id: string | undefined;
   /** Reads the item. */
-  readonly read: (client: PlatformClient, id: string, options: RequestOptions) => Promise<TItem>;
+  readonly read: (
+    client: PlatformClient,
+    id: string,
+    options: RequestOptions,
+  ) => Promise<IResult<TItem, ApiError>>;
 }

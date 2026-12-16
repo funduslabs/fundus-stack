@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { ListOperations, RequestOptions, SortedListInput } from "@fundusstack/api-client";
 import type { Application } from "./Application.ts";
 import type { ApplicationFilter } from "./ApplicationFilter.ts";
@@ -12,5 +14,5 @@ export interface ApplicationsResource extends ListOperations<
   Application
 > {
   /** `GET /organization/applications/{id}`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<Application>;
+  readonly get: (id: string, options?: RequestOptions) => Promise<IResult<Application, ApiError>>;
 }

@@ -1,5 +1,6 @@
-import { jsonApiAccept } from "@fundusstack/api-client";
-import { FundusError } from "@fundusstack/core";
+import { type ApiError, jsonApiAccept } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "../http/platformError.ts";
 import { consistencyHeader } from "../http/consistencyHeader.ts";
 import {
   answerOf,
@@ -39,9 +40,8 @@ type Evaluation = components["schemas"]["EvaluationsDocument"]["data"]["attribut
 export function createAuthzResource(api: PlatformApi): AuthzResource {
   const evaluate: AuthzResource["evaluate"] = async ({ checks, consistency }) => {
     if (checks.length < 1 || checks.length > MAX_CHECKS) {
-      throw new FundusError(
-        "bad_request",
-        `An evaluation takes 1 to ${MAX_CHECKS} checks, not ${checks.length}.`,
+      return err(
+        platformError("bad_request", `An evaluation takes 1 to ${MAX_CHECKS} checks, not ${checks.length}.`),
       );
     }
     const aboutSubjects = checks.some((check) => check.subject !== undefined);
@@ -67,26 +67,33 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
               body: { data: { type: "evaluations", attributes: { checks: asked } } },
             }),
       operation,
-      (value) => toResource<Evaluation>(value, { operation, type }).results,
+      (value) => {
+        const evaluation = toResource<Evaluation>(value, { operation, type });
+        return evaluation.isOk ? ok(evaluation.value.results) : evaluation;
+      },
     );
-    if (!Array.isArray(results)) throw malformedAnswer(operation);
-    if (results.length !== checks.length) {
-      throw new FundusError(
-        "internal",
-        `The platform answered ${results.length} results to ${checks.length} checks.`,
-      );
+    if (!results.isOk) return results;
+    if (!Array.isArray(results.value)) return err(malformedAnswer(operation));
+    if (results.value.length !== checks.length) {
+      return err({
+        ...platformError(
+          "internal",
+          `The platform answered ${results.value.length} results to ${checks.length} checks.`,
+        ),
+        status: 502,
+      });
     }
-    return results.map((result) => result.allowed);
+    return ok(results.value.map((result) => result.allowed));
   };
 
   return {
     evaluate,
     check: async ({ consistency, ...check }) => {
-      const [allowed] = await evaluate({
+      const allowed = await evaluate({
         checks: [check],
         ...(consistency === undefined ? {} : { consistency }),
       });
-      return allowed === true;
+      return allowed.isOk ? ok(allowed.value[0] === true) : allowed;
     },
     listResources: (input) => {
       const { subject } = input;
@@ -111,7 +118,10 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
                   headers: jsonApiAccept,
                 }),
           operation,
-          (value) => toResource<{ id: string }>(value, { operation, type }).id,
+          (value) => {
+            const resource = toResource<{ id: string }>(value, { operation, type });
+            return resource.isOk ? ok(resource.value.id) : resource;
+          },
         );
       });
     },
@@ -135,18 +145,20 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
         ),
       ),
     updateRelationships: async ({ updates, idempotencyKey }) => {
-      const { error, response } = await answerOf(
+      const answered = await answerOf(
         api.POST("/api/platform/v1/authz/relationship-updates", {
           params: { header: idempotencyKey === undefined ? {} : { "Idempotency-Key": idempotencyKey } },
           headers: jsonApiContent,
           body: { data: { type: "relationship-updates", attributes: { updates: [...updates] } } },
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      if (!response.ok) return err(toPlatformError(response, error));
       return readZedToken(response);
     },
     deleteRelationships: async (input) => {
-      const { error, response } = await answerOf(
+      const answered = await answerOf(
         api.DELETE("/api/platform/v1/authz/relationships", {
           params: {
             query: { ...relationshipFilterQuery(input), "filter[resourceType]": input.resourceType },
@@ -154,19 +166,23 @@ export function createAuthzResource(api: PlatformApi): AuthzResource {
           headers: jsonApiAccept,
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      if (!response.ok) return err(toPlatformError(response, error));
       return readZedToken(response);
     },
   };
 }
 
 /** A `relationships` resource as the relationship it describes; its id repeats its attributes. */
-function toRelationship(value: unknown): Relationship {
-  const { id: _id, ...relationship } = toResource<Relationship & { id: string }>(value, {
+function toRelationship(value: unknown): IResult<Relationship, ApiError> {
+  const resource = toResource<Relationship & { id: string }>(value, {
     operation: LIST_RELATIONSHIPS,
     type: "relationships",
   });
-  return relationship;
+  if (!resource.isOk) return resource;
+  const { id: _id, ...relationship } = resource.value;
+  return ok(relationship);
 }
 
 /** The `filter[…]` query parameters of a relationship filter. */

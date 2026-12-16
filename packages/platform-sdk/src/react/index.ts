@@ -22,6 +22,7 @@ export { usePermission } from "./usePermission.ts";
 export { usePermissionAssignees } from "./usePermissionAssignees.ts";
 export { usePermissions } from "./usePermissions.ts";
 export { usePlatformClient } from "./usePlatformClient.ts";
+export { valueOrThrow } from "./valueOrThrow.ts";
 export { useRole } from "./useRole.ts";
 export { useRoleAssignees } from "./useRoleAssignees.ts";
 export { useRoles } from "./useRoles.ts";

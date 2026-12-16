@@ -1,4 +1,5 @@
-import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import {
   answerOf,
   listOperations,
@@ -20,13 +21,17 @@ const TYPE = "customer-services";
 const jsonApiWrite = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /** The relationship `serviceAccount` of a write; absent when the input leaves it alone. */
-function serviceAccountOf(serviceAccountId: string | null | undefined) {
-  if (serviceAccountId === undefined) return {};
-  const data =
-    serviceAccountId === null
-      ? null
-      : { type: "service-accounts" as const, id: requireId(serviceAccountId, "service account") };
-  return { relationships: { serviceAccount: { data } } };
+function serviceAccountOf(
+  serviceAccountId: string | null | undefined,
+): IResult<
+  { relationships?: { serviceAccount: { data: { type: "service-accounts"; id: string } | null } } },
+  ApiError
+> {
+  if (serviceAccountId === undefined) return ok({});
+  if (serviceAccountId === null) return ok({ relationships: { serviceAccount: { data: null } } });
+  const id = requireId(serviceAccountId, "service account");
+  if (!id.isOk) return id;
+  return ok({ relationships: { serviceAccount: { data: { type: "service-accounts", id: id.value } } } });
 }
 
 /**
@@ -40,41 +45,45 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): VersionedCustomerService => {
-    if (answer.etag === null) throw malformedAnswer(of);
-    return {
-      ...toCustomerService(answer.data, of),
-      etag: answer.etag,
-    };
+  ): IResult<VersionedCustomerService, ApiError> => {
+    if (answer.etag === null) return err(malformedAnswer(of));
+    const customerService = toCustomerService(answer.data, of);
+    return customerService.isOk ? ok({ ...customerService.value, etag: answer.etag }) : customerService;
   };
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/customer-services", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toCustomerService(value, operation),
-      ),
-    ),
+      );
+    }),
     get: async (id, options) => {
+      const checkedId = requireId(id, "customer service");
+      if (!checkedId.isOk) return checkedId;
       const of = "GET /organization/customer-services/{id}";
       const answer = await readDocument(
         () =>
           api.GET("/api/platform/v1/organization/customer-services/{id}", {
-            params: { path: { id: requireId(id, "customer service") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     create: async (input, options) => {
       const of = "POST /organization/customer-services";
+      const serviceAccount = serviceAccountOf(input.serviceAccountId);
+      if (!serviceAccount.isOk) return serviceAccount;
       const answer = await readDocument(
         () =>
           api.POST("/api/platform/v1/organization/customer-services", {
@@ -87,7 +96,7 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
                   certificateAuthority: input.certificateAuthority,
                   ...(input.status === undefined ? {} : { status: input.status }),
                 },
-                ...serviceAccountOf(input.serviceAccountId),
+                ...serviceAccount.value,
               },
             },
             headers: jsonApiWrite,
@@ -95,31 +104,39 @@ export function createCustomerServicesResource(api: PlatformApi): CustomerServic
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     update: async (id, { etag, serviceAccountId, ...attributes }, options) => {
+      const checkedId = requireId(id, "customer service");
+      if (!checkedId.isOk) return checkedId;
       const of = "PATCH /organization/customer-services/{id}";
+      const serviceAccount = serviceAccountOf(serviceAccountId);
+      if (!serviceAccount.isOk) return serviceAccount;
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/organization/customer-services/{id}", {
-            params: { path: { id: requireId(id, "customer service") }, header: { "If-Match": etag } },
-            body: { data: { type: TYPE, id, attributes, ...serviceAccountOf(serviceAccountId) } },
+            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
+            body: { data: { type: TYPE, id, attributes, ...serviceAccount.value } },
             headers: jsonApiWrite,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     delete: async (id, { etag }, options) => {
-      const { error, response } = await answerOf(
+      const checkedId = requireId(id, "customer service");
+      if (!checkedId.isOk) return checkedId;
+      const answered = await answerOf(
         api.DELETE("/api/platform/v1/organization/customer-services/{id}", {
-          params: { path: { id: requireId(id, "customer service") }, header: { "If-Match": etag } },
+          params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
           headers: jsonApiAccept,
           ...signalOption(options?.signal),
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      return response.ok ? ok(undefined) : err(toPlatformError(response, error));
     },
   };
 }

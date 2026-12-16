@@ -1,4 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "./platformError.ts";
 
 /**
  * The origin that serves the API of a credential's tenant: the origin of
@@ -8,7 +10,7 @@ import { FundusError } from "@fundusstack/core";
  * addresses of tenants. Anything else is refused, so a token never leaves the
  * platform.
  */
-export function tenantOrigin(platformUrl: string, issuer: string): string {
+export function tenantOrigin(platformUrl: string, issuer: string): IResult<string, ApiError> {
   const platform = new URL(platformUrl);
   const tenant = URL.canParse(issuer) ? new URL(issuer) : undefined;
   const label = tenant?.host.endsWith(`.${platform.host}`)
@@ -17,10 +19,12 @@ export function tenantOrigin(platformUrl: string, issuer: string): string {
   const isPlatformHost =
     tenant?.host === platform.host || (label !== undefined && label !== "" && !label.includes("."));
   if (tenant === undefined || tenant.protocol !== platform.protocol || !isPlatformHost) {
-    throw new FundusError(
-      "unauthenticated",
-      `The credential's issuer ${issuer} is not a tenant of ${platform.origin}.`,
+    return err(
+      platformError(
+        "unauthenticated",
+        `The credential's issuer ${issuer} is not a tenant of ${platform.origin}.`,
+      ),
     );
   }
-  return tenant.origin;
+  return ok(tenant.origin);
 }

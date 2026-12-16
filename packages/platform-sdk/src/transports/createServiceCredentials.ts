@@ -1,4 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "../http/platformError.ts";
 import createClient from "openapi-fetch";
 import { reachPlatform } from "../http/platformJsonApi.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
@@ -45,7 +47,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
   const credentialFor = (
     key: string,
     request: Pick<CredentialRequestInput, "grant" | "tenantId">,
-  ): Promise<PlatformCredential> => {
+  ): Promise<IResult<PlatformCredential, ApiError>> => {
     const cached = cache.get(key);
     if (cached !== undefined && (cached.renewAt === undefined || Date.now() < cached.renewAt))
       return cached.promise;
@@ -57,18 +59,18 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
         serviceSlug: input.serviceSlug,
         authentication: input.authentication,
         ...request,
-      }).then(
-        ({ credential, lifetime }) => {
-          entry.credential = credential;
-          entry.renewAt = requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2);
-          entry.expiresAt = requestedAt + lifetime;
-          return credential;
-        },
-        (error: unknown) => {
+      }).then((issued) => {
+        if (!issued.isOk) {
+          // A failed request is not cached, so the next call asks again.
           if (cache.get(key) === entry) cache.delete(key);
-          throw error;
-        },
-      ),
+          return issued;
+        }
+        const { credential, lifetime } = issued.value;
+        entry.credential = credential;
+        entry.renewAt = requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2);
+        entry.expiresAt = requestedAt + lifetime;
+        return ok(credential);
+      }),
     };
     dropExpired(cache);
     cache.set(key, entry);
@@ -90,7 +92,7 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
     forTenant: (tenantId, options) => {
       const audience = options?.audience ?? PLATFORM;
       if (!TENANT_ID.test(tenantId)) {
-        return refusedTransport(new FundusError("bad_request", `${tenantId} is not a tenant id.`));
+        return refusedTransport(platformError("bad_request", `${tenantId} is not a tenant id.`));
       }
       return transportOf(`client_credentials\u0000${audience}\u0000${tenantId}`, {
         tenantId,
@@ -99,7 +101,9 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
     },
     exchange: (receivedJwt, options) => {
       const audience = options?.audience ?? PLATFORM;
-      const { tenantId } = readTokenClaims(receivedJwt);
+      const claims = readTokenClaims(receivedJwt);
+      if (!claims.isOk) return refusedTransport(claims.error);
+      const { tenantId } = claims.value;
       return transportOf(`token-exchange\u0000${audience}\u0000${receivedJwt}`, {
         tenantId,
         grant: {
@@ -114,8 +118,8 @@ export function createServiceCredentials(input: ServiceCredentialsInput): Servic
 }
 
 /** A transport whose every credential fails with `error`, so nothing is sent. */
-function refusedTransport(error: FundusError): PlatformTransport {
-  return { credential: () => Promise.reject(error) };
+function refusedTransport(error: ApiError): PlatformTransport {
+  return { credential: async () => err(error) };
 }
 
 /** Removes the credentials that have expired, so tenants and requests no longer served do not pile up. */
