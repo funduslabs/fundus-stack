@@ -35,7 +35,7 @@ FROM ${CADDY_BUILDER_IMAGE} AS caddy
 # Without the file capability the builder image sets by default.
 ENV XCADDY_SETCAP=0
 RUN xcaddy build v2.11.9 --output /usr/bin/caddy \
-      --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
+      --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
       --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 # Set up like the caddy image, on the current Alpine release.
