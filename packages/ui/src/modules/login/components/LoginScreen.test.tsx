@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import type { IAuthMethod } from "../interfaces/IAuthMethod.ts";
 import type { ISsoMethod } from "../interfaces/ISsoMethod.ts";
 import { UiTranslationProvider } from "../../../providers/UiTranslationProvider.tsx";
@@ -146,7 +146,9 @@ describe("LoginScreen: email code", () => {
     );
     const input = screen.getByLabelText("Code from the email");
     fireEvent.change(input, { target: { value: "123456" } });
-    fireEvent.submit(input.closest("form")!);
+    const form = input.closest("form");
+    assert.exists(form);
+    fireEvent.submit(form);
     expect(onEmailCodeSubmit).not.toHaveBeenCalled();
   });
 
