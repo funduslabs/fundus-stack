@@ -11,14 +11,14 @@ import { hostTenantOf } from "./hostTenantOf.ts";
 /** The prefix of module assets. */
 const MODULES_PREFIX = "/_modules/";
 
-/** `/_modules/<slug>/<version>/<path>`. */
-const MODULE_ASSET_PATH = /^\/_modules\/([a-z][a-z0-9-]*)\/(\d+\.\d+\.\d+)\/(.+)$/u;
+/** `/_modules/<slug>/<path>`. */
+const MODULE_ASSET_PATH = /^\/_modules\/([a-z][a-z0-9-]*)\/(.+)$/u;
 
 /** Module assets go only to a browser session (ADR G-0016 §3.3). */
 const SESSION_SCHEME: ReadonlySet<string> = new Set(["sessionCookie"]);
 
 /**
- * Module assets (ADR G-0016 §3.3): answers every request below
+ * Module files: answers every request below
  * `/_modules/` and passes all others on. It refuses a path that is not in
  * normalized form (`400`), other methods than `GET` and `HEAD` (`405`), a
  * host without an active tenant (`404`) and a request without the user's
@@ -48,6 +48,6 @@ export const moduleAssetsMiddleware: Middleware = async (event, next) => {
   }
   return serveModuleAsset(
     { ...tenanted, principal },
-    { product: match[1] ?? "", version: match[2] ?? "", path: match[3] ?? "", method },
+    { module: match[1] ?? "", path: match[2] ?? "", method },
   );
 };

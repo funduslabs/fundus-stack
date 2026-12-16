@@ -26,8 +26,8 @@ const EARLIER_PRODUCT = "wiki";
 /** `/…/stream/<kind>`: an answer of server-sent events. */
 const STREAM_PATTERN = /\/stream\/(long|idle|silent|endless)$/;
 
-/** `/notes/module/1.4.0/<path>`: a file of the sample remote. */
-const MODULE_FILE_PATTERN = /^\/notes\/module\/1\.4\.0\/([^?]+)/;
+/** `/modules/notes/<path>`: a file of the sample module, at the module address of `notes`. */
+const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
 
 /** How long `/…/slow` takes, longer than the test's `durations.proxyTimeout`. */
 const SLOW_MS = 3000;
@@ -45,8 +45,8 @@ const SLOW_MS = 3000;
  * a path set to fail with `503` as often as set), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
  * the service's JWKS. It also records the answers the platform closed
- * before they ended. Below `/notes/module/1.4.0/` it serves the build of
- * the sample remote (`moduleDirectory`), recorded too, as `text/html` so
+ * before they ended. Below `/modules/notes/` it serves the build of
+ * the sample module (`moduleDirectory`), recorded too, as `text/html` so
  * the platform must set the media type itself; `redirect.js` there
  * answers with a redirect and a missing file with `404`.
  */
@@ -177,14 +177,14 @@ function answerWithManifest(
   response.writeHead(200, json).end(JSON.stringify(manifest));
 }
 
-/** Answers with a file of the sample remote, `302` for `redirect.js`, `404` when there is none. */
+/** Answers with a file of the sample module, `302` for `redirect.js`, `404` when there is none. */
 async function answerWithModuleFile(
   response: ServerResponse,
   directory: string,
   file: string,
 ): Promise<void> {
   if (file === "redirect.js") {
-    response.writeHead(302, { location: "/notes/module/1.4.0/mf-manifest.json" }).end();
+    response.writeHead(302, { location: "/modules/notes/mf-manifest.json" }).end();
     return;
   }
   const body = await readFile(join(directory, normalize(file))).catch(() => undefined);

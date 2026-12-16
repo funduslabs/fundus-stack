@@ -1,11 +1,12 @@
-import { defineRoutes } from "@fundusstack/module-sdk";
+import type { ICreateModuleRoutes } from "@fundusstack/module-sdk";
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 /**
- * The `./routes` of the sample product `notes`: its start page and its
- * notebooks, loaded lazily. The pages bring their own texts (`useLanguage`).
+ * The pages of the sample module `notes`, the value of its plugin of
+ * `platform.routes`: its start page and its notebooks, loaded lazily. The
+ * pages bring their own texts (`useLanguage`).
  */
-export default defineRoutes((parentRoute) => [
+export const routes: ICreateModuleRoutes = (parentRoute) => [
   createRoute({
     getParentRoute: () => parentRoute,
     path: "/",
@@ -16,4 +17,4 @@ export default defineRoutes((parentRoute) => [
     path: "notebooks",
     component: lazyRouteComponent(() => import("./NotebooksPage.ts")),
   }),
-]);
+];

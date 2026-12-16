@@ -1,4 +1,6 @@
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
@@ -6,9 +8,6 @@ import { createRsbuild } from "@rsbuild/core";
 
 /** The sources of the sample remote. */
 const SAMPLE_REMOTE_ROOT = fileURLToPath(new URL("../../fixtures/sample-remote/", import.meta.url));
-
-/** The release of `notes` its stub manifest declares; the remote is built for it. */
-const SAMPLE_REMOTE_VERSION = "1.4.0";
 
 /** Every singleton of the module contract, only from the host. */
 const SHARED = Object.fromEntries(
@@ -18,29 +17,31 @@ const SHARED = Object.fromEntries(
 );
 
 /**
- * Builds the sample remote of the product `notes` (`fundus_notes`, public
- * path `/_modules/notes/1.4.0/`) into the run directory, where the stub
- * product serves it below `/notes/module/1.4.0/`. Exposes `./routes` and
- * `./RecentNotes`, the fill of `platform.home.widgets` in its manifest: the
- * remote of a product as the host loads it until it loads modules by their
- * module configuration (FUN-210), which the module preset
- * `@fundusstack/module-sdk/build` no longer builds.
+ * Builds the sample module `notes` (`fundus_notes`) into the run directory,
+ * where the stub product serves it below `/modules/notes/`, the address of
+ * `notes` in the configuration of the installation. It exposes only
+ * `./module`, its module configuration, with the range of platform versions
+ * the build preset of `@fundusstack/module-sdk/build` would set; its files
+ * are named relative to the entry, so the host loads it from the module
+ * files of the tenant's origin (`/_modules/notes/`).
  */
 export async function buildSampleRemote(runDirectory: string): Promise<string> {
   const distPath = join(runDirectory, "sample-remote");
-  const publicPath = `/_modules/notes/${SAMPLE_REMOTE_VERSION}/`;
   const rsbuild = await createRsbuild({
     cwd: SAMPLE_REMOTE_ROOT,
     rsbuildConfig: {
       root: SAMPLE_REMOTE_ROOT,
       mode: "production",
       logLevel: "warn",
-      source: { entry: { index: { import: [], html: false } } },
-      output: { target: "web", assetPrefix: publicPath, distPath: { root: distPath }, cleanDistPath: true },
+      source: {
+        entry: { index: { import: [], html: false } },
+        define: { FUNDUS_PLATFORM_RANGE: JSON.stringify(await platformRange()) },
+      },
+      output: { target: "web", assetPrefix: "auto", distPath: { root: distPath }, cleanDistPath: true },
       plugins: [
         pluginModuleFederation({
           name: "fundus_notes",
-          exposes: { "./routes": "./src/routes.ts", "./RecentNotes": "./src/RecentNotes.ts" },
+          exposes: { "./module": "./src/module.ts" },
           shared: SHARED,
           manifest: { fileName: "mf-manifest.json" },
           dts: false,
@@ -50,4 +51,14 @@ export async function buildSampleRemote(runDirectory: string): Promise<string> {
   });
   await rsbuild.build();
   return distPath;
+}
+
+/** `^<major>.<minor>` of the installed module SDK, as the build preset writes it into `platform`. */
+async function platformRange(): Promise<string> {
+  const entry = createRequire(import.meta.url).resolve("@fundusstack/module-sdk");
+  const packageJson = JSON.parse(await readFile(join(dirname(entry), "../package.json"), "utf8")) as {
+    version: string;
+  };
+  const [major, minor] = packageJson.version.split(".");
+  return `^${major}.${minor}`;
 }
