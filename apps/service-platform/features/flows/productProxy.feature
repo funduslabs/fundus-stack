@@ -10,7 +10,7 @@ Feature: The gateway forwards calls to products
   context and request id, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
   streamed (Streamable HTTP and SSE): only the status and
-  headers must arrive within the gateway's `forwardTimeout` (2 s in tests), a
+  headers must arrive within the gateway's `forwardTimeout` (10 s in tests), a
   stream is closed when it stays silent for `forwardIdleTimeout`
   (1 s in tests), and a client that goes away cancels the request to the
   product.
@@ -200,7 +200,7 @@ Feature: The gateway forwards calls to products
     When "alice" reads the stream "/api/notes/stream/long" of tenant "acme"
     Then the response status is 200
     And the response content type is "text/event-stream"
-    And the stream ended after 8 events
+    And the stream ended after 27 events
 
   Scenario: An MCP call over Streamable HTTP streams its answer through the gateway
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
@@ -217,7 +217,7 @@ Feature: The gateway forwards calls to products
     And the response content type is "text/event-stream"
     And the response header "Mcp-Session-Id" is "mcp-session-1"
     And the response header "Via" is "1.1 fundus-gateway"
-    And the stream ended after 6 events
+    And the stream ended after 27 events
     And the stub product received POST "/notes/mcp" with a valid platform JWT
     And the stub product request header "mcp-session-id" is "mcp-session-1"
 

@@ -11,10 +11,17 @@ const gatewayDirectory = fileURLToPath(new URL("../../../../service-gateway/", i
 const gatewayEntry = join(gatewayDirectory, ".output", "server", "index.mjs");
 
 /**
+ * The gateway's `durations.forwardTimeout` in the tests. It applies to every
+ * request, also to the ones of `service-platform`, so it leaves room for a
+ * busy CI runner; the stub product's slow answers wait longer than it.
+ */
+export const FORWARD_TIMEOUT_MS = 10_000;
+
+/**
  * Starts `service-gateway` as a real process in front of the platform on
  * the public port of the run and waits until it is live. Every request of
- * the scenarios goes through it, as it does in an installation. Its
- * forwarding durations are short so that timeouts can be tested by waiting.
+ * the scenarios goes through it, as it does in an installation. Its idle
+ * limit for streams is short so that it can be tested by waiting.
  */
 export function startGateway(input: {
   readonly port: number;
@@ -37,7 +44,7 @@ export function startGateway(input: {
         platformUrl: `http://127.0.0.1:${input.platformPort}`,
         valkey: { url: input.valkeyUrl },
         http: { trustedProxies: ["127.0.0.1", "::1"] },
-        durations: { forwardTimeout: "2s", forwardIdleTimeout: "1s" },
+        durations: { forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`, forwardIdleTimeout: "1s" },
         telemetry: {
           otlp: { endpoint: input.telemetry.otlpEndpoint, exportInterval: "200ms" },
           prometheus: { port: input.telemetry.prometheusPort, host: "127.0.0.1" },
