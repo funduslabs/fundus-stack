@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { defineModuleTestConfig, MODULE_TESTS } from "@fundusstack/storybook/playwright";
 import { describe, expect, it } from "vitest";
 
