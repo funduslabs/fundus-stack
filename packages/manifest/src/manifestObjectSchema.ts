@@ -1,7 +1,4 @@
 import { z } from "zod";
-import { apiRouteSchema } from "./schemas/apiRouteSchema.ts";
-import { commandSchema } from "./schemas/commandSchema.ts";
-import { eventPrefixSchema } from "./schemas/eventPrefixSchema.ts";
 import { eventTypeSchema } from "./schemas/eventTypeSchema.ts";
 import { localizedTextSchema } from "./schemas/localizedTextSchema.ts";
 import { navigationEntrySchema } from "./schemas/navigationEntrySchema.ts";
@@ -17,7 +14,8 @@ import { versionRangeSchema } from "./schemas/versionRangeSchema.ts";
  * The members of a manifest, each checked on its own; unknown members are
  * rejected at every depth. The rules across members are added by
  * {@link manifestSchema}. The members marked deprecated belong to the
- * earlier format and are read until every product has moved.
+ * earlier format and are read until the module configuration (FUN-180) and
+ * the event types `<slug>.<resource>.<event>` (FUN-229) replace them.
  */
 export const manifestObjectSchema: z.ZodObject<
   {
@@ -83,17 +81,13 @@ export const manifestObjectSchema: z.ZodObject<
               },
               z.core.$catchall<z.ZodString>
             >;
-            fields: z.ZodOptional<z.ZodArray<z.ZodString>>;
-            link: z.ZodOptional<z.ZodString>;
           },
           z.core.$strict
         >
       >
     >;
     oauthResources: z.ZodDefault<z.ZodArray<z.ZodString>>;
-    manifestVersion: z.ZodOptional<z.ZodLiteral<1>>;
     version: z.ZodOptional<z.ZodString>;
-    eventPrefix: z.ZodOptional<z.ZodString>;
     module: z.ZodOptional<
       z.ZodObject<
         {
@@ -142,61 +136,7 @@ export const manifestObjectSchema: z.ZodObject<
         >
       >
     >;
-    commands: z.ZodDefault<
-      z.ZodArray<
-        z.ZodObject<
-          {
-            id: z.ZodString;
-            label: z.ZodObject<
-              {
-                en: z.ZodString;
-                de: z.ZodString;
-              },
-              z.core.$catchall<z.ZodString>
-            >;
-            path: z.ZodString;
-            action: z.ZodOptional<z.ZodString>;
-            icon: z.ZodString;
-            keywords: z.ZodOptional<
-              z.ZodObject<
-                {
-                  en: z.ZodString;
-                  de: z.ZodString;
-                },
-                z.core.$catchall<z.ZodString>
-              >
-            >;
-            permission: z.ZodOptional<z.ZodString>;
-          },
-          z.core.$strict
-        >
-      >
-    >;
     events: z.ZodDefault<z.ZodArray<z.ZodString>>;
-    apiRoutes: z.ZodDefault<
-      z.ZodArray<
-        z.ZodObject<
-          {
-            pathPrefix: z.ZodString;
-            methods: z.ZodOptional<
-              z.ZodArray<
-                z.ZodEnum<{
-                  GET: "GET";
-                  HEAD: "HEAD";
-                  POST: "POST";
-                  PUT: "PUT";
-                  PATCH: "PATCH";
-                  DELETE: "DELETE";
-                  OPTIONS: "OPTIONS";
-                }>
-              >
-            >;
-            permission: z.ZodString;
-          },
-          z.core.$strict
-        >
-      >
-    >;
     slots: z.ZodDefault<
       z.ZodObject<
         {
@@ -263,29 +203,21 @@ export const manifestObjectSchema: z.ZodObject<
   notifications: z.array(notificationSchema).default([]),
   /** Paths below `/api/<slug>` served as OAuth protected resources (ADR G-0012 §7.3). */
   oauthResources: z.array(oauthResourceSchema).default([]),
-  /** @deprecated `1`, of the earlier format. */
-  manifestVersion: z.literal(1).optional(),
-  /** @deprecated Version of the product release, without prerelease; part of the module's address. */
+  /** @deprecated Version of the product release, without prerelease; accepted, not read, until FUN-180. */
   version: z
     .string()
     .regex(/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u, "must be <major>.<minor>.<patch>.")
     .optional(),
-  /** @deprecated Prefix of the product's event types (ADR G-0014); unique across products. */
-  eventPrefix: eventPrefixSchema.optional(),
-  /** @deprecated The remote: `entry` is the path of `mf-manifest.json` below `/module/<version>/`. */
+  /** @deprecated The remote (`entry`: the path of `mf-manifest.json`); accepted, not read, until FUN-180. */
   module: z
     .strictObject({
       entry: pathSchema.refine((path) => path.endsWith("/mf-manifest.json"), "must name mf-manifest.json."),
     })
     .optional(),
-  /** @deprecated Sidebar entries, rendered before the remote loads. */
+  /** @deprecated Sidebar entries; accepted, not read, until FUN-180. */
   navigation: z.array(navigationEntrySchema).default([]),
-  /** @deprecated Entries of the host's command menu. */
-  commands: z.array(commandSchema).default([]),
-  /** @deprecated Event types the product emits. */
+  /** @deprecated Event types the product emits, which its notifications may name, until FUN-229. */
   events: z.array(eventTypeSchema).default([]),
-  /** @deprecated Coarse permissions the proxy checks per path prefix below `/api/<slug>`. */
-  apiRoutes: z.array(apiRouteSchema).default([]),
-  /** @deprecated Plugin slots the product offers and fills (ADR G-0016 §7). */
+  /** @deprecated Plugin slots the product offers and fills; accepted, not read, until FUN-180. */
   slots: slotsSchema.default({ offers: [], fills: [] }),
 });

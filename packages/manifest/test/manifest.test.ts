@@ -19,18 +19,16 @@ function text(words: string): LocalizedText {
 }
 
 const minimal = {
-  manifestVersion: 1,
   slug: "notes",
   name: { en: "Notes", de: "Notizen" },
-  version: "1.2.0",
   requiredPlatformVersion: "1.x",
-  eventPrefix: "note",
-  module: { entry: "/mf-manifest.json" },
 } as const;
 
 const full = {
   ...minimal,
   description: { en: "Shared notes", de: "Geteilte Notizen", fr: "Notes partagées" },
+  version: "1.2.0",
+  module: { entry: "/mf-manifest.json" },
   navigation: [
     { id: "notebooks", label: text("Notebooks"), path: "/notebooks", icon: "book" },
     {
@@ -42,18 +40,6 @@ const full = {
       children: [{ id: "general", label: text("General"), path: "/settings/general", icon: "cog" }],
     },
   ],
-  commands: [
-    {
-      id: "create-notebook",
-      label: { en: "Create notebook", de: "Notizbuch anlegen" },
-      path: "/notebooks",
-      action: "create",
-      icon: "book",
-      keywords: { en: "add new", de: "neu hinzufügen" },
-      permission: "manage_notes",
-    },
-    { id: "archive", label: text("Archive"), path: "/archive", icon: "archive" },
-  ],
   permissions: [
     { name: "manage_notes", title: text("Manage notes"), description: text("Create and delete notes") },
   ],
@@ -62,15 +48,9 @@ const full = {
   notifications: [
     {
       event: "note.note_shared",
-      fields: ["noteId", "count"],
       title: { en: "A note was shared", de: "Eine Notiz wurde geteilt" },
       body: { en: "Note {noteId} now has {count} readers.", de: "Notiz {noteId} hat {count} Leser." },
-      link: "/notebooks/{noteId}",
     },
-  ],
-  apiRoutes: [
-    { pathPrefix: "/admin", methods: ["POST"], permission: "manage_notes" },
-    { pathPrefix: "/admin", methods: ["DELETE"], permission: "manage_notes" },
   ],
   oauthResources: ["/mcp", "/mcp/{virtualServer}"],
   slots: {
@@ -105,12 +85,10 @@ describe("manifestSchema", () => {
     expect(manifestSchema.parse(minimal)).toEqual({
       ...minimal,
       navigation: [],
-      commands: [],
       permissions: [],
       schema: "",
       events: [],
       notifications: [],
-      apiRoutes: [],
       oauthResources: [],
       slots: { offers: [], fills: [] },
     });
@@ -122,7 +100,7 @@ describe("manifestSchema", () => {
 
   it("rejects unknown members at every depth", () => {
     expect(problemsOf({ ...minimal, apiRoute: [] })).toEqual(["Unrecognized key"]);
-    expect(problemsOf({ ...minimal, module: { entry: "/mf-manifest.json", name: "x" } })).toEqual(["module"]);
+    expect(problemsOf({ ...full, module: { entry: "/mf-manifest.json", name: "x" } })).toEqual(["module"]);
     expect(
       problemsOf({
         ...full,
@@ -139,15 +117,12 @@ describe("validateManifest", () => {
 
   it("lists every problem of the members with its location", () => {
     const failing = {
-      manifestVersion: 2,
       slug: "Notes",
       name: { en: "Notes" },
       version: "1.2.0-beta.1",
       requiredPlatformVersion: "0.x",
-      eventPrefix: "platform",
       module: { entry: "/remoteEntry.js" },
       permissions: [{ name: "use", title: text("Use"), description: text("Use") }],
-      apiRoutes: [{ pathPrefix: "admin", methods: ["post"], permission: "Manage" }],
       oauthResources: ["mcp"],
     };
     const result = validateManifest(failing);
@@ -161,13 +136,8 @@ describe("validateManifest", () => {
       "requiredPlatformVersion",
       "permissions.0.name",
       "oauthResources.0",
-      "manifestVersion",
       "version",
-      "eventPrefix",
       "module.entry",
-      "apiRoutes.0.pathPrefix",
-      "apiRoutes.0.methods.0",
-      "apiRoutes.0.permission",
     ]);
     expect(result.error.message).toContain("permissions.0.name: use is implicit.");
   });
@@ -181,25 +151,17 @@ describe("validateManifest", () => {
           { id: "a", label: text("A"), path: "/a", icon: "a", permission: "edit" },
           { id: "a", label: text("A"), path: "/b", icon: "b" },
         ],
-        apiRoutes: [
-          { pathPrefix: "/admin", permission: "manage_notes" },
-          { pathPrefix: "/admin", methods: ["GET"], permission: "use" },
-        ],
         slots: {
           offers: [{ id: "wiki.page_detail.tabs", description: text("Tabs") }],
           fills: [{ slot: "platform.dashboard.cards", expose: "./Card", permission: "admin" }],
         },
-        notifications: [
-          { event: "note.note_deleted", fields: [], title: text("Deleted"), body: text("Deleted") },
-        ],
+        notifications: [{ event: "note.note_deleted", title: text("Deleted"), body: text("Deleted") }],
       }),
     ).toEqual([
-      "events.1",
       "events.2",
       "navigation.0.permission",
       "slots.fills.0.permission",
       "navigation.1.id",
-      "apiRoutes.1",
       "slots.offers.0.id",
       "slots.fills.0.targetVersion",
       "notifications.0.event",
@@ -216,55 +178,23 @@ describe("validateManifest", () => {
     expect(problemsOf({ ...minimal, navigation: nested })).toEqual(["navigation.0.children.0"]);
   });
 
-  it("checks commands: their format, declared permissions, unique ids and at most 20", () => {
-    const command = { id: "c", label: text("C"), path: "/c", icon: "box" };
-    expect(
-      problemsOf({
-        ...minimal,
-        commands: [
-          { ...command, action: "Create" },
-          { ...command, path: "/c?action=create" },
-        ],
-      }),
-    ).toEqual(["commands.0.action", "commands.1.path"]);
-    expect(problemsOf({ ...minimal, commands: [{ ...command, permission: "edit" }, command] })).toEqual([
-      "commands.0.permission",
-      "commands.1.id",
-    ]);
-    const many = Array.from({ length: 21 }, (_value, index) => ({ ...command, id: `c${index}` }));
-    expect(validateManifest({ ...minimal, commands: many.slice(1) }).isOk).toBe(true);
-    expect(problemsOf({ ...minimal, commands: many })).toEqual(["commands"]);
-  });
-
   it("checks the placeholders of notification templates", () => {
     const notification = full.notifications[0];
     const withTemplate = (template: Record<string, unknown>) => ({
       ...full,
       notifications: [{ ...notification, ...template }],
     });
-    expect(problemsOf(withTemplate({ title: text("Shared by {userId}") }))).toEqual([
+    expect(problemsOf(withTemplate({ title: text("Shared by {user id}") }))).toEqual([
       "notifications.0.title.en",
       "notifications.0.title.de",
     ]);
     expect(problemsOf(withTemplate({ body: { en: "{noteId", de: "Notiz {noteId}" } }))).toEqual([
       "notifications.0.body.en",
     ]);
-    expect(problemsOf(withTemplate({ fields: ["noteId", "count", "noteId"] }))).toEqual([
-      "notifications.0.fields.2",
-    ]);
-    for (const link of [
-      "/notebooks/x{noteId}",
-      "/notebooks/{other}",
-      "notebooks",
-      "/notebooks/../x",
-      "/a?b",
-    ]) {
-      expect(problemsOf(withTemplate({ link }))).toEqual(["notifications.0.link"]);
-    }
   });
 
   it("limits permission descriptions to 200 characters", () => {
-    const permission = { name: "edit", label: text("Edit"), description: text("x".repeat(201)) };
+    const permission = { name: "edit", title: text("Edit"), description: text("x".repeat(201)) };
     expect(problemsOf({ ...minimal, permissions: [permission] })).toEqual([
       "permissions.0.description.en",
       "permissions.0.description.de",
@@ -294,14 +224,11 @@ describe("validateManifest", () => {
       "/admin%3Asettings",
       "/a b",
     ]) {
-      expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: path, permission: "use" }] })).toEqual([
-        "apiRoutes.0.pathPrefix",
+      expect(problemsOf({ ...minimal, navigation: [{ ...entries(1, "a")[0], path }] })).toEqual([
+        "navigation.0.path",
       ]);
     }
-    expect(problemsOf({ ...minimal, apiRoutes: [{ pathPrefix: "/admin/", permission: "use" }] })).toEqual([
-      "apiRoutes.0.pathPrefix",
-    ]);
-    expect(validateManifest({ ...minimal, apiRoutes: [{ pathPrefix: "/", permission: "use" }] }).isOk).toBe(
+    expect(validateManifest({ ...minimal, navigation: [{ ...entries(1, "a")[0], path: "/" }] }).isOk).toBe(
       true,
     );
   });
@@ -380,21 +307,24 @@ describe("the current format", () => {
     ]);
   });
 
-  it("reads the member names of the earlier format", () => {
-    const { slug, permissions, ...rest } = current;
-    const earlier = {
-      ...rest,
-      id: slug,
-      permissions: permissions.map(({ title, ...permission }) => ({ ...permission, label: title })),
-    };
-    const result = validateManifest(earlier);
-    expect(result.isOk && result.value).toMatchObject({ slug, permissions });
+  it.each([
+    ["manifestVersion", 1],
+    ["id", "mcp-gateway"],
+    ["eventPrefix", "mcp_gateway"],
+    ["commands", []],
+    ["apiRoutes", []],
+  ])("refuses the dropped member %s", (member, value) => {
+    expect(problemsOf({ ...current, [member]: value })).toEqual(["Unrecognized key"]);
   });
 
-  it("refuses a member that is named both ways", () => {
-    expect(validateManifest({ ...current, id: "mcp-gateway" }).isOk).toBe(false);
-    const permission = { ...current.permissions[0], label: text("Approve") };
-    expect(validateManifest({ ...current, permissions: [permission] }).isOk).toBe(false);
+  it("refuses the earlier names of a permission and the dropped members of a notification", () => {
+    const { title, ...permission } = current.permissions[0] ?? { title: text("") };
+    expect(problemsOf({ ...current, permissions: [{ ...permission, label: title }] })).toEqual([
+      "permissions.0.title",
+      "permissions.0",
+    ]);
+    const notification = { ...current.notifications[0], fields: ["name"], link: "/servers" };
+    expect(problemsOf({ ...current, notifications: [notification] })).toEqual(["notifications.0"]);
   });
 });
 
@@ -446,12 +376,12 @@ describe("defineManifest", () => {
   });
 
   it("rejects members the schema does not know, at every depth", () => {
-    // @ts-expect-error `routes` is not a member of the manifest
-    defineManifest({ ...minimal, routes: [{ pathPrefix: "/admin", permission: "manage" }] });
+    // @ts-expect-error `apiRoutes` is no longer a member of the manifest
+    defineManifest({ ...minimal, apiRoutes: [{ pathPrefix: "/admin", permission: "manage" }] });
     defineManifest({
       ...minimal,
       // @ts-expect-error `lable` is not a member of a permission
-      permissions: [{ name: "edit", lable: text("Edit"), label: text("Edit"), description: text("Edit") }],
+      permissions: [{ name: "edit", lable: text("Edit"), title: text("Edit"), description: text("Edit") }],
     });
     // @ts-expect-error a member that the schema knows must have its type
     const mistyped = defineManifest({ ...minimal, name: "Notes" });
