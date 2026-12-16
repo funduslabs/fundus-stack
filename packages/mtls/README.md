@@ -19,6 +19,10 @@ serialising one shows no key.
 | `isAuthorizedPeer`           | Whether the socket of a request presented a client certificate of a trusted authority                           |
 | `createMtlsAgent`            | `node:https` agents that present the certificate and trust only the authority; a new agent after a renewal      |
 | `createMtlsFetch`            | A `fetch` over mutual TLS (undici) that refuses every `http:` URL                                               |
+| `createCertificateRequest`   | A new ECDSA P-256 key and a signed PKCS #10 request for it; the key stays with its maker                        |
+| `signCertificateRequest`     | Signs a request with an authority, under the subject, names and usages the authority chooses                    |
+| `createRenewingCertificate`  | A client certificate whose key never leaves the process, renewed by request after two thirds of its life        |
+| `createClientAgent`          | A `node:https` agent with such a certificate that trusts the given authorities, or the public ones              |
 | Types                        | `ICertificateAuthority`, `IIssuedCertificate`, `IPrivateKey`, `ITlsFiles`, `ITlsIdentity`, `IMtlsAgent`, …      |
 
 ## Files
@@ -93,9 +97,37 @@ const stored = encryptSecret({
 `@peculiar/x509` builds the certificates; the package loads the Reflect
 polyfill it needs (`reflect-metadata`) itself.
 
+## Certificates whose key stays where it is used
+
+```ts
+// At the gateway: one renewing certificate per tenant, signed by the tenant's authority in service-platform.
+const certificate = createRenewingCertificate({
+  commonName: `tenant ${tenantId}`,
+  requestCertificate: (request) => askThePlatformToSign(tenantId, request), // IResult of the PEM
+  onRenewalFailure: (error) => logger.warn("client certificate not renewed", { code: error.code }),
+});
+const current = await certificate.current(); // at once while valid; renewal runs in the background
+const agent = createClientAgent({ certificate: current.value, authorities: [uploadedAuthority] });
+
+// At the authority: the subject and usages are the authority's choice, never the request's.
+const signed = await signCertificateRequest({
+  authority,
+  request,
+  commonName,
+  usages: ["client"],
+  validForMs,
+});
+```
+
+A renewal creates a new key. Until it is signed, the old certificate is used, so no request waits; only without a
+valid certificate does a request wait for the authority. Keep one agent per peer and certificate `version`, so that a
+connection never carries the certificate of another tenant.
+
 ## Tests
 
 `pnpm test` runs the tests in `test/`: a server that trusts only one authority
 refuses the client of another and a client without a certificate, a client
 refuses a server of another authority, and certificates of server and client
-rotate during running traffic without a lost request.
+rotate during running traffic without a lost request. With certificate requests: a server that trusts only tenant A
+refuses the client certificate of tenant B, and a client certificate renews during running traffic without a lost
+request.
