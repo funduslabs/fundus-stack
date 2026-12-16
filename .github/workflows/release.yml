@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # The image fundus-platform (ADR 0017): published once per version of
+  # The image fundus-platform: published once per version of
   # service-platform, like the packages after their version PR is merged.
   platform-image:
     needs: check
@@ -149,7 +149,7 @@ jobs:
             --tag "$IMAGE:latest" \
             "$IMAGE:${{ steps.version.outputs.version }}"
 
-  # The chart fundus-platform (ADR 0019): published with the image of the
+  # The chart fundus-platform: published with the image of the
   # same version, as an OCI artifact next to it, private like the image.
   platform-chart:
     needs: platform-image
