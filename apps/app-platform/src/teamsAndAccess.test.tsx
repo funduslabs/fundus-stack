@@ -89,13 +89,13 @@ function fakePlatform(held: readonly string[]) {
     ["01900000-0003-7776-8562-000000000000", []],
   ]);
   const access = new Map<string, { type: string; id: string; meta: { includeSubteams: boolean } }[]>();
-  const roleIdOf: Record<string, string> = {
+  const roleIdOf = {
     owner: "01900000-0002-76f7-876e-657200000000",
     admin: "01900000-0002-7616-846d-696e00000000",
     member: "01900000-0002-76d6-856d-626572000000",
-  };
-  const roles = ["owner", "admin", "member"].map((builtIn) => ({
-    id: roleIdOf[builtIn]!,
+  } as const;
+  const roles = (["owner", "admin", "member"] as const).map((builtIn) => ({
+    id: roleIdOf[builtIn],
     name: builtIn[0]?.toUpperCase() + builtIn.slice(1),
     builtIn,
     permissionIds: builtIn === "admin" ? ["platform.view_directory"] : [],
