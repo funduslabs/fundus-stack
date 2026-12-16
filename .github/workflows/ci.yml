@@ -39,16 +39,16 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: pnpm check:commits "$BASE" "$HEAD"
+      # The sign-in screens, the stories of the module tests and the
+      # development host of module-sdk are tested in a real browser
+      # (Playwright), the last one by the package tests of check:push.
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
       # The version PR only changes what a release commit may change, and the
       # push to main after its merge runs every check (§ 4.3 (3)).
       - name: Push checks
         if: github.head_ref == 'changeset-release/main' || github.ref_name == 'changeset-release/main'
         run: pnpm check:push
-      # The sign-in screens and the stories of the module tests are tested in
-      # a real browser (Playwright).
-      - name: Install Chromium for the features and module tests
-        if: github.head_ref != 'changeset-release/main' && github.ref_name != 'changeset-release/main'
-        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
       - name: Full checks
         if: github.head_ref != 'changeset-release/main' && github.ref_name != 'changeset-release/main'
         run: pnpm check
