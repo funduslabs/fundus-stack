@@ -5,11 +5,12 @@ import type { ProxiedStreamRequest } from "../interfaces/ProxiedStreamRequest.ts
 import { countStreamedEvents } from "./countStreamedEvents.ts";
 
 /**
- * Sends a request and reads its streamed answer until the stream ends, the
- * connection breaks off, or the client closes it (after `closeAfterEvents`
- * events or `closeAfterMs`). Unlike `sendHttpRequest`, a broken-off stream
- * is an answer (`complete: false`), not an error; a connection that fails
- * before any answer without the client closing it is.
+ * Sends a request, with its body if it has one, and reads its streamed
+ * answer until the stream ends, the connection breaks off, or the client
+ * closes it (after `closeAfterEvents` events or `closeAfterMs`). Unlike
+ * `sendHttpRequest`, a broken-off stream is an answer (`complete: false`),
+ * not an error; a connection that fails before any answer without the
+ * client closing it is.
  */
 export function readProxiedStream(input: ProxiedStreamRequest): Promise<ProxiedStream> {
   return new Promise((resolve, reject) => {
@@ -48,6 +49,6 @@ export function readProxiedStream(input: ProxiedStreamRequest): Promise<ProxiedS
       else reject(error);
     });
     if (input.closeAfterMs !== undefined) timer = setTimeout(closeConnection, input.closeAfterMs);
-    outgoing.end();
+    outgoing.end(input.request.body);
   });
 }

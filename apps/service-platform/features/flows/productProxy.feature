@@ -202,6 +202,25 @@ Feature: The gateway forwards calls to products
     And the response content type is "text/event-stream"
     And the stream ended after 8 events
 
+  Scenario: An MCP call over Streamable HTTP streams its answer through the gateway
+    Given the organization "acme" has the service account "robot" with the permissions "notes.use"
+    And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
+    And the request header "Accept" is "application/json, text/event-stream"
+    And the request header "Content-Type" is "application/json"
+    And the request header "Mcp-Session-Id" is "mcp-session-1"
+    And the request body is:
+      """
+      { "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": "search" } }
+      """
+    When "robotNotes" posts to the stream "/api/notes/mcp" of tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/event-stream"
+    And the response header "Mcp-Session-Id" is "mcp-session-1"
+    And the response header "Via" is "1.1 fundus-gateway"
+    And the stream ended after 6 events
+    And the stub product received POST "/notes/mcp" with a valid platform JWT
+    And the stub product request header "mcp-session-id" is "mcp-session-1"
+
   Scenario: A streamed answer that stays silent is closed after the idle timeout
     When "alice" reads the stream "/api/notes/stream/idle" of tenant "acme"
     Then the response status is 200

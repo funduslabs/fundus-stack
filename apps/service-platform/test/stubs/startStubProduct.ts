@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { answerAsMcpServer } from "./answerAsMcpServer.ts";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { closeServer } from "./closeServer.ts";
 import type { ManifestFailure } from "./interfaces/ManifestFailure.ts";
@@ -39,7 +40,8 @@ const SLOW_MS = 3000;
  * as malformed JSON; failing as `failManifest` says) and answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after 3 s, `…/broken` by closing the connection, `…/stream/<kind>`
- * with server-sent events, see `answerWithEventStream`,
+ * with server-sent events, see `answerWithEventStream`, `…/mcp` like an
+ * MCP server, see `answerAsMcpServer`,
  * a path set to fail with `503` as often as set), records it and,
  * when it carries a bearer token, verifies it as a platform JWT against
  * the service's JWKS. It also records the answers the platform closed
@@ -106,6 +108,10 @@ export async function startStubProduct(input: StubProductInput): Promise<StubPro
     const stream = STREAM_PATTERN.exec(path)?.[1];
     if (stream !== undefined) {
       await answerWithEventStream(stream, response);
+      return;
+    }
+    if (path.endsWith("/mcp")) {
+      await answerAsMcpServer(received, response);
       return;
     }
     if (path.endsWith("/slow")) await sleep(SLOW_MS);
