@@ -162,8 +162,8 @@ describe("createLogger", () => {
   });
 
   it("writes every level as one JSON line on stdout", () => {
-    const stdout = vi.spyOn(console, "log").mockImplementation(() => {});
-    const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
+    const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const logger = createLogger({ service, level: "debug" });
     logger.debug("one");
     logger.info("two");
@@ -172,7 +172,7 @@ describe("createLogger", () => {
     const lines = stdout.mock.calls.map(([line]) => String(line));
     expect(stderr).not.toHaveBeenCalled();
     vi.restoreAllMocks();
-    expect(lines.every((line) => !line.includes("\n"))).toBe(true);
+    expect(lines.every((line) => line.indexOf("\n") === line.length - 1)).toBe(true);
     expect(lines.map((line) => (JSON.parse(line) as LogEntry).level)).toEqual([
       "debug",
       "info",
