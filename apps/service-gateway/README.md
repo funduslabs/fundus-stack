@@ -89,7 +89,8 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 
 The Cucumber features of `service-platform` run through the gateway: the test environment starts the platform on a
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
-(`apps/service-platform/features/flows/productProxy.feature` covers product calls, streams and timeouts).
+(`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
+Streamable HTTP and timeouts).
 
 ## Commands
 
