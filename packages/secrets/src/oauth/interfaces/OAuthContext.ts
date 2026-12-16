@@ -1,5 +1,6 @@
 import type { KeyRing } from "../../interfaces/KeyRing.ts";
 import type { SecretResolver } from "../../interfaces/SecretResolver.ts";
+import type { OAuthWayOut } from "./OAuthWayOut.ts";
 
 /**
  * The configuration of an OAuth connection client with defaults filled in,
@@ -18,6 +19,8 @@ export interface OAuthContext {
   readonly authorizationTtl: number;
   /** The product's extra URL check. */
   readonly isAllowedUrl: (url: URL) => boolean;
+  /** Calls targets through the way out of the gateway; without it they are called directly. */
+  readonly wayOut?: OAuthWayOut;
   /** Whether loopback hosts may be called. */
   readonly allowLoopback: boolean;
 }

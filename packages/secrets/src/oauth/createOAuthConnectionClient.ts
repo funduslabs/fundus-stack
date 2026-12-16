@@ -47,6 +47,7 @@ export function createOAuthConnectionClient(
     keyRing: config.keyRing,
     previousKeyRings: config.previousKeyRings ?? [],
     ...(config.secretResolver === undefined ? {} : { secretResolver: config.secretResolver }),
+    ...(config.wayOut === undefined ? {} : { wayOut: config.wayOut }),
     timeout,
     authorizationTtl,
     isAllowedUrl: config.isAllowedUrl,

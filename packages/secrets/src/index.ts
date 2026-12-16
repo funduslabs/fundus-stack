@@ -51,6 +51,7 @@ export type { OAuthClientAuthMethod } from "./oauth/interfaces/OAuthClientAuthMe
 export type { OAuthClientCredentials } from "./oauth/interfaces/OAuthClientCredentials.ts";
 export type { OAuthConnectionClient } from "./oauth/interfaces/OAuthConnectionClient.ts";
 export type { OAuthConnectionClientConfig } from "./oauth/interfaces/OAuthConnectionClientConfig.ts";
+export type { OAuthWayOut } from "./oauth/interfaces/OAuthWayOut.ts";
 export type { OAuthGrant } from "./oauth/interfaces/OAuthGrant.ts";
 export type { OAuthGrantOwner } from "./oauth/interfaces/OAuthGrantOwner.ts";
 export type { OAuthTarget } from "./oauth/interfaces/OAuthTarget.ts";

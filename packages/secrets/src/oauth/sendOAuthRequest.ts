@@ -1,5 +1,6 @@
 import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { checkResolvedHost } from "./checkResolvedHost.ts";
+import { fetchFromTarget } from "./fetchFromTarget.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthRequestInput } from "./interfaces/OAuthRequestInput.ts";
 import type { OAuthResponse } from "./interfaces/OAuthResponse.ts";
@@ -9,10 +10,10 @@ import { safeUrlOf } from "./safeUrlOf.ts";
 const MAX_BODY_BYTES = 1024 * 1024;
 
 /**
- * Sends one request to a target with the configured timeout, after
- * checking the host's resolved addresses. Redirects are refused, so
- * credentials never follow to another host, and bodies over 1 MiB are
- * refused. A network failure, timeout, oversized or broken body is
+ * Sends one request to a target with the configured timeout, through the
+ * way out of the gateway, or directly after checking the host's resolved
+ * addresses. Redirects are refused, so credentials never follow to another host, and bodies over
+ * 1 MiB are refused. A network failure, timeout, oversized or broken body is
  * `oauth_target_unavailable` without the transport error; a caller's
  * abort is passed on as it is.
  */
@@ -20,8 +21,11 @@ export async function sendOAuthRequest(
   context: OAuthContext,
   input: OAuthRequestInput,
 ): Promise<IResult<OAuthResponse, IError>> {
-  const checked = await checkResolvedHost(context, input.url);
-  if (!checked.isOk) return checked;
+  // The gateway resolves the name itself and checks the address it connects to.
+  if (context.wayOut === undefined) {
+    const checked = await checkResolvedHost(context, input.url);
+    if (!checked.isOk) return checked;
+  }
   const headers: Record<string, string> = { Accept: "application/json", ...input.headers };
   let body: string | undefined;
   if (input.form !== undefined) {
@@ -33,17 +37,19 @@ export async function sendOAuthRequest(
   }
   const timeout = AbortSignal.timeout(context.timeout);
   const answered = await attempt(async () => {
-    const response = await fetch(input.url, {
+    const response = await fetchFromTarget(context, input.url, {
       method: input.method,
       headers,
       ...(body === undefined ? {} : { body }),
       redirect: "error",
       signal: input.signal === undefined ? timeout : AbortSignal.any([input.signal, timeout]),
     });
-    return { status: response.status, text: await limitedTextOf(response) };
+    if (!response.isOk) return response;
+    return ok({ status: response.value.status, text: await limitedTextOf(response.value) });
   });
-  if (answered.isOk && answered.value.text.isOk) {
-    const { status, text } = answered.value;
+  const answer = answered.isOk ? answered.value : undefined;
+  if (answer?.isOk === true && answer.value.text.isOk) {
+    const { status, text } = answer.value;
     return ok({ status, body: text.value === "" ? undefined : parseJson(text.value) });
   }
   if (input.signal?.aborted === true) {
@@ -53,6 +59,7 @@ export async function sendOAuthRequest(
       cause: input.signal.reason,
     });
   }
+  if (answer?.isOk === false && answer.error.code === "oauth_url_forbidden") return answer;
   return err({
     code: "oauth_target_unavailable",
     detail: "The target could not be reached.",

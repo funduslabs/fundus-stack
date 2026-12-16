@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createKeyRing as createKeyRingResult,
@@ -11,6 +11,7 @@ import {
   type OAuthConnectionClientConfig,
   type OAuthGrant,
   type OAuthTarget,
+  type OAuthWayOut,
   type SecretProvider,
 } from "@fundusstack/secrets";
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
@@ -491,6 +492,48 @@ describe("discoverOAuthTarget", () => {
     expect(await discover(`${stub.base}/mcp`, forbidding)).toMatchObject({
       message: "The resource is not allowed.",
     });
+  });
+
+  it("sends every call through the way out when there is one", async () => {
+    const stub = stubAuthorizationServer();
+    const redirects: string[] = [];
+    const wayOut: OAuthWayOut = async (url, init) => {
+      redirects.push(init.redirect);
+      return ok(await fetch(url, init));
+    };
+    const oauth = oauthClient({ wayOut });
+    const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
+    await oauth.registerClient({
+      target,
+      tenantId: OWNER.tenantId,
+      redirectUris: [REDIRECT_URI],
+      clientName: "Fundus MCP Gateway",
+    });
+    expect(redirects).toHaveLength(stub.received.length);
+    expect(new Set(redirects)).toEqual(new Set(["error"]));
+  });
+
+  it("leaves it to the way out which private addresses are reached", async () => {
+    const discover = (resource: string, client: ReturnType<typeof oauthClient>) =>
+      errorOf(() => client.discoverOAuthTarget({ resource }));
+    const asked: string[] = [];
+    const answering = (code: "bad_gateway" | "outbound_address_forbidden") => {
+      const wayOut: OAuthWayOut = async (url) => {
+        asked.push(url.host);
+        return err({ code, detail: "No answer." });
+      };
+      return createOAuthConnectionClient({ keyRing, isAllowedUrl: () => true, wayOut });
+    };
+    // Without a way out the client refuses this address itself (the test above).
+    expect(await discover("https://10.0.0.5/mcp", answering("bad_gateway"))).toMatchObject({
+      code: "oauth_target_unavailable",
+    });
+    // A name that resolves nowhere here: the gateway resolves it, not this service.
+    expect(await discover("https://mcp.invalid/mcp", answering("outbound_address_forbidden"))).toMatchObject({
+      code: "oauth_url_forbidden",
+    });
+    expect(asked).toContain("10.0.0.5");
+    expect(asked).toContain("mcp.invalid");
   });
 
   it("keeps credentials in URLs out of errors", async () => {

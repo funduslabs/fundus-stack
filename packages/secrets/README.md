@@ -276,6 +276,20 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   product's egress policy, e.g. an allowlist of target hosts. As the
   request resolves the name again, DNS rebinding is only fully stopped by
   an allowlist or an egress proxy.
+- **Way out.** With `wayOut` every request leaves through
+  `service-gateway` (policy § 9.5 (6)) and the service connects to no URL a
+  tenant entered. The gateway checks the address it connects to, so private
+  addresses are accepted unless it blocks them, and DNS rebinding cannot
+  slip through. Make one client per tenant with that tenant's JWT:
+
+  ```ts
+  createOAuthConnectionClient({
+    keyRing,
+    isAllowedUrl,
+    wayOut: createWayOutFetch({ wayOutUrl, token: () => gatewayTokenOf(tenantId) }), // @fundusstack/server
+  });
+  ```
+
 - **Clients.** A client carries the `issuer` it is registered at and is
   never used with another, so a target whose metadata changes does not
   receive the client secret.

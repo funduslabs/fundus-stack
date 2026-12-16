@@ -1,5 +1,6 @@
 import type { KeyRing } from "../../interfaces/KeyRing.ts";
 import type { SecretResolver } from "../../interfaces/SecretResolver.ts";
+import type { OAuthWayOut } from "./OAuthWayOut.ts";
 
 /**
  * Configuration of `createOAuthConnectionClient`.
@@ -24,6 +25,15 @@ export interface OAuthConnectionClientConfig {
   readonly timeout?: number;
   /** How long a person may take to authorize, in milliseconds. Default 600 000 (10 minutes). */
   readonly authorizationTtl?: number;
+  /**
+   * Calls every target through the way out of `service-gateway` (policy
+   * § 9.5 (6)), e.g. what `createWayOutFetch` of `@fundusstack/server`
+   * returns for the client's tenant: the service connects to no URL a tenant
+   * entered. The gateway then refuses blocked, loopback, metadata and cluster
+   * addresses, so private addresses are accepted here. Without it the client
+   * connects itself and refuses internal addresses.
+   */
+  readonly wayOut?: OAuthWayOut;
   /**
    * The product's egress policy: whether a URL may be called, e.g. an
    * allowlist of target hosts, or `() => true` behind an egress proxy that

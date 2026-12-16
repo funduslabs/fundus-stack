@@ -7,7 +7,8 @@ import { safeUrlOf } from "./safeUrlOf.ts";
 /**
  * The URL a target named, after checking it may be called: HTTPS, no user
  * info, no fragment, not an internal address (loopback only with
- * `allowLoopback`, plain HTTP included), and accepted by the product's
+ * `allowLoopback`, plain HTTP included; with `wayOut`, the gateway checks
+ * every other address when it connects), and accepted by the product's
  * `isAllowedUrl`. Anything else is `oauth_url_forbidden`; `what` names
  * the URL in the message, the details hold only its origin. Host names
  * are checked again after resolution, in `sendOAuthRequest`.
@@ -20,7 +21,11 @@ export function checkOAuthUrl(
   const url = URL.parse(text);
   if (url === null) return forbidden(`The ${what} is not a URL.`, text);
   const loopback = isLoopbackHost(url.hostname);
-  if (loopback ? !context.allowLoopback : isInternalHost(url.hostname)) {
+  // With a way out, the gateway decides which addresses are reached, private ones included.
+  const isRefused = loopback
+    ? !context.allowLoopback
+    : context.wayOut === undefined && isInternalHost(url.hostname);
+  if (isRefused) {
     return forbidden(`The ${what} must not be an internal address.`, text);
   }
   if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) {
