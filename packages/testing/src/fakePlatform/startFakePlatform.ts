@@ -10,7 +10,7 @@ import {
   writeSchema,
   type Relationship,
 } from "@fundusstack/authz";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7, type IResult } from "@fundusstack/core";
 import { namespaceOf, validateManifest } from "@fundusstack/manifest";
 import { startSpiceDb } from "../containers/startSpiceDb.ts";
 import type { FakePlatform } from "./interfaces/FakePlatform.ts";
@@ -25,7 +25,6 @@ import { fakeTenantRelationships } from "./services/fakeTenantRelationships.ts";
 import { mintProductJwt } from "./services/mintProductJwt.ts";
 import { platformPermissions } from "./services/platformPermissions.ts";
 import { routeFakeRequest } from "./services/routeFakeRequest.ts";
-import { unwrapSpiceDb } from "./services/unwrapSpiceDb.ts";
 
 /** Most updates of one SpiceDB write. */
 const WRITE_BATCH_SIZE = 1000;
@@ -71,7 +70,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     writeQueue: { tail: Promise.resolve() },
     events: [],
   };
-  unwrapSpiceDb(
+  valueOf(
     await writeSchema(
       state,
       composeSchema({
@@ -109,7 +108,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
   /** Writes relationships with `touch`, in batches of SpiceDB's 1000. */
   const touch = async (relationships: readonly Relationship[]): Promise<void> => {
     for (let start = 0; start < relationships.length; start += WRITE_BATCH_SIZE) {
-      unwrapSpiceDb(
+      valueOf(
         await writeRelationships(state, {
           updates: relationships
             .slice(start, start + WRITE_BATCH_SIZE)
@@ -135,7 +134,7 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
     tenant.enabled = enabled;
     const member = { resource: { type: "tenant", id: tenantId }, relation: "member", subject: service };
-    unwrapSpiceDb(
+    valueOf(
       await writeRelationships(state, {
         updates: [enabledRelationship(tenantId), member].map((relationship) => ({
           operation: enabled ? "touch" : "delete",
@@ -207,11 +206,11 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
     },
     productPathOf: (path) =>
       `${state.productUrl === undefined ? "" : new URL(state.productUrl).pathname.replace(/\/+$/u, "")}${path}`,
-    mintProductJwt: (jwt) => mintProductJwt(state, jwt),
+    mintProductJwt: async (jwt) => valueOf(await mintProductJwt(state, jwt)),
     receivedEvents: () => [...state.events],
     reset: async () => {
       for (const resourceType of [...BASE_DEFINITIONS, ...definitionsOf(manifest.schema, namespace)]) {
-        unwrapSpiceDb(await deleteRelationships(state, { filter: { resourceType } }));
+        valueOf(await deleteRelationships(state, { filter: { resourceType } }));
       }
       await touch(productPrincipals);
       state.tenants.clear();
@@ -228,4 +227,12 @@ export async function startFakePlatform(input: FakePlatformInput): Promise<FakeP
       await ownSpiceDb?.container.stop();
     },
   };
+}
+
+/** The value of a result; its error is thrown, as a fixture fails its test. */
+function valueOf<TValue>(
+  result: IResult<TValue, { readonly detail: string; readonly cause?: unknown }>,
+): TValue {
+  if (!result.isOk) throw new Error(result.error.detail, { cause: result.error.cause });
+  return result.value;
 }

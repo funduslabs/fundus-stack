@@ -1,10 +1,15 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
+
 /**
- * The value of an option of `defineContractSteps` a feature needs; fails
- * with a message naming the option when the service did not set it.
+ * The value of an option of `defineContractSteps` a feature needs;
+ * `invalid_config` naming the option when the service did not set it.
  */
-export function requireOption<T>(value: T | undefined, name: string): T {
+export function requireOption<T>(value: T | undefined, name: string): IResult<T, IError<"invalid_config">> {
   if (value === undefined) {
-    throw new Error(`This contract feature needs the option ${name} of defineContractSteps.`);
+    return err({
+      code: "invalid_config",
+      detail: `This contract feature needs the option ${name} of defineContractSteps.`,
+    });
   }
-  return value;
+  return ok(value);
 }

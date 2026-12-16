@@ -1,6 +1,8 @@
 import type { Relationship, SubjectReference } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
+import type { FakeError } from "../interfaces/FakeError.ts";
 
 /** `<type>:<id>#<relation>@<subject>`. */
 const RELATIONSHIP_PATTERN = /^([^#@]+)#([a-z0-9_]+)@(.+)$/u;
@@ -15,21 +17,21 @@ const WILDCARD_PATTERN = /^([a-z0-9_/]+):\*$/u;
  * subject may be a wildcard (`user:*`), as the platform writes for its own
  * relations; a product's API calls cannot send one.
  */
-export function parseRelationship(text: string): Relationship {
+export function parseRelationship(text: string): IResult<Relationship, FakeError> {
   const match = RELATIONSHIP_PATTERN.exec(text);
   if (match?.[1] === undefined || match[2] === undefined || match[3] === undefined) {
-    throw new Error(`${text} is not <resource>#<relation>@<subject>.`);
+    return err({ code: "invalid_request", detail: `${text} is not <resource>#<relation>@<subject>.` });
   }
-  return {
-    resource: parseObjectReference(match[1], { pointer: "/relationship" }),
-    relation: match[2],
-    subject: parseStepSubject(match[3]),
-  };
+  const resource = parseObjectReference(match[1], { pointer: "/relationship" });
+  if (!resource.isOk) return resource;
+  const subject = parseStepSubject(match[3]);
+  if (!subject.isOk) return subject;
+  return ok({ resource: resource.value, relation: match[2], subject: subject.value });
 }
 
 /** A subject reference, or a wildcard. */
-function parseStepSubject(text: string): SubjectReference {
+function parseStepSubject(text: string): IResult<SubjectReference, FakeError> {
   const wildcard = WILDCARD_PATTERN.exec(text);
-  if (wildcard?.[1] !== undefined) return { type: wildcard[1], id: "*" };
+  if (wildcard?.[1] !== undefined) return ok({ type: wildcard[1], id: "*" });
   return parseSubjectReference(text, { pointer: "/relationship" });
 }

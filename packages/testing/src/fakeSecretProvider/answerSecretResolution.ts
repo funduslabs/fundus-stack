@@ -1,3 +1,4 @@
+import { attemptSync } from "@fundusstack/core";
 import { decodeJwt } from "jose";
 import type { FakeSecretResolution } from "./interfaces/FakeSecretResolution.ts";
 
@@ -37,21 +38,17 @@ function errorOf(status: number, code: string, detail: string): Answer {
 
 function tenantOf(authorization: string | undefined): string | undefined {
   if (authorization?.startsWith("Bearer ") !== true) return undefined;
-  try {
-    const { tenantId } = decodeJwt(authorization.slice("Bearer ".length));
-    return typeof tenantId === "string" && tenantId !== "" ? tenantId : undefined;
-  } catch {
-    return undefined;
-  }
+  const claims = attemptSync(() => decodeJwt(authorization.slice("Bearer ".length)));
+  const tenantId = claims.isOk ? claims.value["tenantId"] : undefined;
+  return typeof tenantId === "string" && tenantId !== "" ? tenantId : undefined;
 }
 
 function referenceOf(text: string): string | undefined {
-  try {
-    const { data } = JSON.parse(text) as { data?: { type?: unknown; attributes?: { reference?: unknown } } };
-    const reference = data?.attributes?.reference;
-    if (data?.type !== "secret-resolutions" || typeof reference !== "string") return undefined;
-    return reference.startsWith("vault://") ? reference : undefined;
-  } catch {
-    return undefined;
-  }
+  const parsed = attemptSync(
+    () => JSON.parse(text) as { data?: { type?: unknown; attributes?: { reference?: unknown } } } | null,
+  );
+  const data = parsed.isOk ? parsed.value?.data : undefined;
+  const reference = data?.attributes?.reference;
+  if (data?.type !== "secret-resolutions" || typeof reference !== "string") return undefined;
+  return reference.startsWith("vault://") ? reference : undefined;
 }

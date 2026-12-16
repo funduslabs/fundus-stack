@@ -1,4 +1,4 @@
-import { ok } from "node:assert/strict";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
 import type { ContractStepsInput } from "./interfaces/ContractStepsInput.ts";
@@ -7,27 +7,36 @@ import { sendContractRequest } from "./sendContractRequest.ts";
 /**
  * The manifest the product serves, read once per scenario: from the
  * `manifest` option, or else from `GET /.well-known/fundus-manifest`, which must
- * answer `200` with JSON.
+ * answer `200` with JSON (`bad_gateway` otherwise).
  */
 export async function readServedManifest(
   world: ExchangeWorld,
   options: ContractStepsInput,
-): Promise<unknown> {
+): Promise<IResult<unknown, IError<"bad_gateway" | "invalid_config" | "not_found">>> {
   const state = contractStateOf(world);
-  if (state.manifest !== undefined) return state.manifest;
+  if (state.manifest !== undefined) return ok(state.manifest);
   if (options.manifest !== undefined) {
     state.manifest = await options.manifest(world);
-    return state.manifest;
+    return ok(state.manifest);
   }
-  const { response } = await sendContractRequest({
+  const sent = await sendContractRequest({
     world,
     options,
     method: "GET",
     host: options.service(world).host,
     path: "/.well-known/fundus-manifest",
   });
-  ok(response.status === 200, `GET /.well-known/fundus-manifest answered ${response.status}.`);
-  ok(response.json !== undefined, "GET /.well-known/fundus-manifest did not answer JSON.");
+  if (!sent.isOk) return sent;
+  const { response } = sent.value;
+  if (response.status !== 200) {
+    return err({
+      code: "bad_gateway",
+      detail: `GET /.well-known/fundus-manifest answered ${response.status}.`,
+    });
+  }
+  if (response.json === undefined) {
+    return err({ code: "bad_gateway", detail: "GET /.well-known/fundus-manifest did not answer JSON." });
+  }
   state.manifest = response.json;
-  return state.manifest;
+  return ok(state.manifest);
 }

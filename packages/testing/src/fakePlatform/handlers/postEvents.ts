@@ -1,9 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { createUuidV7, FundusError } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
 import { eventsCreateDocumentSchema } from "../schemas/eventsCreateDocumentSchema.ts";
-import { assertCallerPermission } from "../services/assertCallerPermission.ts";
+import { checkCallerPermission } from "../services/checkCallerPermission.ts";
 import { authenticateCaller } from "../services/authenticateCaller.ts";
 import { readJsonBody } from "../services/readJsonBody.ts";
 import { sendJson } from "../services/sendJson.ts";
@@ -17,41 +18,40 @@ import { sendJson } from "../services/sendJson.ts";
  * key is recorded (`201`); the same key with the same content again is `200`,
  * with other content `409`.
  */
-export async function postEvents(input: FakeRequest): Promise<void> {
-  const caller = await authenticateCaller(input);
-  await assertCallerPermission({ state: input.state, caller, permission: "platform_publish_events" });
+export async function postEvents(input: FakeRequest): Promise<IResult<void, FakeError>> {
+  const authenticated = await authenticateCaller(input);
+  if (!authenticated.isOk) return authenticated;
+  const caller = authenticated.value;
+  const { state } = input;
+  const permitted = await checkCallerPermission({ state, caller, permission: "platform_publish_events" });
+  if (!permitted.isOk) return permitted;
   const idempotencyKey = input.request.headers["idempotency-key"];
   if (typeof idempotencyKey !== "string" || idempotencyKey === "" || idempotencyKey.length > 255) {
-    throw new FundusError("invalid_request", "Idempotency-Key is required.", {
-      status: 400,
-      details: { source: { header: "Idempotency-Key" } },
+    return err({
+      code: "invalid_request",
+      detail: "Idempotency-Key is required.",
+      source: { header: "Idempotency-Key" },
     });
   }
-  const { state } = input;
-  await assertCallerPermission({ state, caller, permission: "platform_publish_events" });
-  const parsed = eventsCreateDocumentSchema.safeParse(await readJsonBody(input.request));
+  const body = await readJsonBody(input.request);
+  if (!body.isOk) return body;
+  const parsed = eventsCreateDocumentSchema.safeParse(body.value);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new FundusError(
-      "invalid_request",
-      `The body is not an EventsCreateDocument: ${issue?.message ?? ""}`,
-      {
-        status: 400,
-        details: { source: { pointer: `/${issue?.path.join("/") ?? ""}` } },
-      },
-    );
+    return err({
+      code: "invalid_request",
+      detail: `The body is not an EventsCreateDocument: ${issue?.message ?? ""}`,
+      source: { pointer: `/${issue?.path.join("/") ?? ""}` },
+    });
   }
   const { attributes } = parsed.data.data;
   const { type, occurredAt, audience } = attributes;
   if (!type.startsWith(`${state.manifest.slug}.`)) {
-    throw new FundusError(
-      "validation_failed",
-      `An event type of ${state.manifest.slug} starts with its slug.`,
-      {
-        status: 422,
-        details: { source: { pointer: "/data/attributes/type" } },
-      },
-    );
+    return err({
+      code: "validation_failed",
+      detail: `An event type of ${state.manifest.slug} starts with its slug.`,
+      source: { pointer: "/data/attributes/type" },
+    });
   }
   const event: ReceivedPlatformEvent = {
     id: createUuidV7(),
@@ -68,9 +68,7 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     (received) => received.tenantId === caller.tenantId && received.idempotencyKey === idempotencyKey,
   );
   if (earlier !== undefined && !sameContent(earlier, event)) {
-    throw new FundusError("conflict", "Another event was delivered with this Idempotency-Key.", {
-      status: 409,
-    });
+    return err({ code: "conflict", detail: "Another event was delivered with this Idempotency-Key." });
   }
   if (earlier === undefined) state.events.push(event);
   const { id, idempotencyKey: _key, ...shown } = earlier ?? event;
@@ -78,6 +76,7 @@ export async function postEvents(input: FakeRequest): Promise<void> {
     status: earlier === undefined ? 201 : 200,
     body: { data: { type: "events", id, attributes: shown } },
   });
+  return ok(undefined);
 }
 
 /** Whether two deliveries carry the same event. */

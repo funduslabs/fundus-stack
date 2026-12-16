@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { apiCallsDirectoryOf } from "../apiCoverage/apiCallsDirectoryOf.ts";
-import type { ApiOperation } from "../apiCoverage/interfaces/ApiOperation.ts";
 import { readApiCalls } from "../apiCoverage/readApiCalls.ts";
 import { readApiOperations } from "../apiCoverage/readApiOperations.ts";
 import { computeContractCoverage } from "./computeContractCoverage.ts";
@@ -20,15 +19,13 @@ import { readContractRecords } from "./readContractRecords.ts";
  * coverage folder and returns `true` when both hold.
  */
 export function checkContractCoverage(input: ContractCoverageInput): boolean {
-  let operations: readonly ApiOperation[];
-  try {
-    operations = readApiOperations(input.coverageDirectory);
-  } catch (error) {
-    console.error(`Contract coverage: FAILED. ${error instanceof Error ? error.message : String(error)}`);
+  const operations = readApiOperations(input.coverageDirectory);
+  if (!operations.isOk) {
+    console.error(`Contract coverage: FAILED. ${operations.error.detail}`);
     return false;
   }
   const coverage = computeContractCoverage(input, {
-    operations,
+    operations: operations.value,
     calls: readApiCalls(apiCallsDirectoryOf(input.coverageDirectory)),
     probes: readContractRecords<IsolationProbe>(input.coverageDirectory, "probes"),
     events: readContractRecords<OutboxEventCheck>(input.coverageDirectory, "events"),

@@ -15,12 +15,16 @@ import { readServedManifest } from "../readServedManifest.ts";
  */
 export function defineManifestSteps(options: ContractStepsInput): void {
   Then("the manifest the service serves is valid", async function (this: ExchangeWorld) {
-    const result = validateManifest(await readServedManifest(this, options));
+    const manifest = await readServedManifest(this, options);
+    if (!manifest.isOk) throw new Error(manifest.error.detail);
+    const result = validateManifest(manifest.value);
     ok(result.isOk, result.isOk ? "" : result.error.message);
   });
 
   Then("the manifest requires a platform version", async function (this: ExchangeWorld) {
-    const result = validateManifest(await readServedManifest(this, options));
+    const manifest = await readServedManifest(this, options);
+    if (!manifest.isOk) throw new Error(manifest.error.detail);
+    const result = validateManifest(manifest.value);
     ok(result.isOk, "The manifest is not valid.");
     const range = result.value.requiredPlatformVersion;
     ok(typeof range === "string" && range.trim() !== "", "The manifest has no requiredPlatformVersion.");
@@ -29,7 +33,9 @@ export function defineManifestSteps(options: ContractStepsInput): void {
   Then(
     "every definition of the manifest's schema fragment belongs to a tenant",
     async function (this: ExchangeWorld) {
-      const result = validateManifest(await readServedManifest(this, options));
+      const manifest = await readServedManifest(this, options);
+      if (!manifest.isOk) throw new Error(manifest.error.detail);
+      const result = validateManifest(manifest.value);
       ok(result.isOk, "The manifest is not valid.");
       const problem = schemaFragmentProblemOf({
         namespace: namespaceOf(result.value.slug),

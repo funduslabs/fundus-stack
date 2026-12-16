@@ -17,9 +17,12 @@ export function defineModuleSteps(options: ContractStepsInput): void {
     "no internal module reaches into the files or tables of another",
     async function (this: ExchangeWorld) {
       const modules = requireOption(options.modules, "modules");
-      const database = requireOption(options.database, "database")(this);
+      if (!modules.isOk) throw new Error(modules.error.detail);
+      const databaseOption = requireOption(options.database, "database");
+      if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
+      const database = databaseOption.value(this);
       const tables = (await readTableSecurity(database.url, database.schema)).map((table) => table.name);
-      const problems = moduleBoundaryProblemsOf({ directory: modules.directory, tables });
+      const problems = moduleBoundaryProblemsOf({ directory: modules.value.directory, tables });
       ok(problems.length === 0, `Modules reach into each other:\n  ${problems.join("\n  ")}`);
     },
   );

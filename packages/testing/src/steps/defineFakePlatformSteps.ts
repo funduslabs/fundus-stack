@@ -2,8 +2,8 @@ import { ok, partialDeepStrictEqual, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { readRelationships, type Relationship } from "@fundusstack/authz";
-import { createUuidV7 } from "@fundusstack/core";
+import { readRelationships, type Relationship, type SpiceDbError } from "@fundusstack/authz";
+import { attemptSync, createUuidV7, type IResult, ok as okResult } from "@fundusstack/core";
 import type { FakePrincipal } from "../fakePlatform/interfaces/FakePrincipal.ts";
 import type { ReceivedPlatformEvent } from "../fakePlatform/interfaces/ReceivedPlatformEvent.ts";
 import { fakePlatformErrorHeader } from "../fakePlatform/services/fakePlatformErrorHeader.ts";
@@ -17,7 +17,6 @@ import type { OrganizationStepInput } from "../interfaces/OrganizationStepInput.
 import type { PrincipalStepInput } from "../interfaces/PrincipalStepInput.ts";
 import type { ProductCallStepInput } from "../interfaces/ProductCallStepInput.ts";
 import { waitUntil } from "../waitUntil.ts";
-import { unwrapSpiceDb } from "../fakePlatform/services/unwrapSpiceDb.ts";
 
 /** Default of `eventTimeoutMs`. */
 const DEFAULT_EVENT_TIMEOUT_MS = 10_000;
@@ -89,7 +88,8 @@ export function defineFakePlatformSteps(input: FakePlatformStepsInput = {}): voi
 
   Given("the relationship {string} exists", async function (this: FakePlatformWorld, text: string) {
     const relationship = parseRelationship(interpolate(text, this.values));
-    await this.fakePlatform.writeRelationships([relationship]);
+    if (!relationship.isOk) throw new Error(relationship.error.detail);
+    await this.fakePlatform.writeRelationships([relationship.value]);
   });
 
   When(
@@ -152,12 +152,18 @@ export function defineFakePlatformSteps(input: FakePlatformStepsInput = {}): voi
 
   Then("SpiceDB has the relationship {string}", async function (this: FakePlatformWorld, text: string) {
     const relationship = parseRelationship(interpolate(text, this.values));
-    ok(await relationshipExists(this, relationship), `SpiceDB has no relationship ${text}.`);
+    if (!relationship.isOk) throw new Error(relationship.error.detail);
+    const exists = await relationshipExists(this, relationship.value);
+    if (!exists.isOk) throw new Error(exists.error.detail);
+    ok(exists.value, `SpiceDB has no relationship ${text}.`);
   });
 
   Then("SpiceDB has no relationship {string}", async function (this: FakePlatformWorld, text: string) {
     const relationship = parseRelationship(interpolate(text, this.values));
-    ok(!(await relationshipExists(this, relationship)), `SpiceDB has the relationship ${text}.`);
+    if (!relationship.isOk) throw new Error(relationship.error.detail);
+    const exists = await relationshipExists(this, relationship.value);
+    if (!exists.isOk) throw new Error(exists.error.detail);
+    ok(!exists.value, `SpiceDB has the relationship ${text}.`);
   });
 }
 
@@ -244,31 +250,28 @@ async function waitForEvent(world: FakePlatformWorld, input: EventWaitInput): Pr
 
 /** Whether a value contains a shape (`partialDeepStrictEqual`). */
 function contains(value: unknown, shape: unknown): boolean {
-  try {
-    partialDeepStrictEqual(value, shape);
-    return true;
-  } catch {
-    return false;
-  }
+  return attemptSync(() => partialDeepStrictEqual(value, shape)).isOk;
 }
 
 /** Whether SpiceDB holds exactly this relationship. */
-async function relationshipExists(world: FakePlatformWorld, relationship: Relationship): Promise<boolean> {
-  const found = unwrapSpiceDb(
-    await readRelationships(
-      { spiceDb: world.fakePlatform.spiceDb },
-      {
-        filter: {
-          resourceType: relationship.resource.type,
-          resourceId: relationship.resource.id,
-          relation: relationship.relation,
-          subject: relationship.subject,
-        },
-        consistency: { kind: "full" },
+async function relationshipExists(
+  world: FakePlatformWorld,
+  relationship: Relationship,
+): Promise<IResult<boolean, SpiceDbError>> {
+  const found = await readRelationships(
+    { spiceDb: world.fakePlatform.spiceDb },
+    {
+      filter: {
+        resourceType: relationship.resource.type,
+        resourceId: relationship.resource.id,
+        relation: relationship.relation,
+        subject: relationship.subject,
       },
-    ),
+      consistency: { kind: "full" },
+    },
   );
-  return found.some((stored) => isDeepStrictEqual(stored.subject, relationship.subject));
+  if (!found.isOk) return found;
+  return okResult(found.value.some((stored) => isDeepStrictEqual(stored.subject, relationship.subject)));
 }
 
 /** Fails unless a step names the product under test. */

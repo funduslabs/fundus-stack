@@ -27,7 +27,9 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
     async function (this: ExchangeWorld, wording: string) {
       const signature = SIGNATURES[wording];
       ok(signature, `Unknown signature "${wording}"; use one of: ${Object.keys(SIGNATURES).join(", ")}`);
-      const event = requireOption(options.webhookEndpoint, "webhookEndpoint")(this).event();
+      const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
+      if (!endpoint.isOk) throw new Error(endpoint.error.detail);
+      const event = endpoint.value(this).event();
       const exchange = await postWebhookDelivery({
         world: this,
         options,
@@ -35,12 +37,15 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
         body: JSON.stringify(event),
         signature,
       });
-      contractStateOf(this).sweep = [exchange];
+      if (!exchange.isOk) throw new Error(exchange.error.detail);
+      contractStateOf(this).sweep = [exchange.value];
     },
   );
 
   When("a signed webhook delivery is posted to the service twice", async function (this: ExchangeWorld) {
-    const event = requireOption(options.webhookEndpoint, "webhookEndpoint")(this).event();
+    const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
+    if (!endpoint.isOk) throw new Error(endpoint.error.detail);
+    const event = endpoint.value(this).event();
     const delivery = {
       world: this,
       options,
@@ -50,10 +55,11 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
     } as const;
     const now = Math.floor(Date.now() / 1000);
     // The retry is signed anew, as a sender signs every attempt: only webhook-id stays the same.
-    contractStateOf(this).sweep = [
-      await postWebhookDelivery({ ...delivery, timestamp: now - 1 }),
-      await postWebhookDelivery({ ...delivery, timestamp: now }),
-    ];
+    const first = await postWebhookDelivery({ ...delivery, timestamp: now - 1 });
+    if (!first.isOk) throw new Error(first.error.detail);
+    const retry = await postWebhookDelivery({ ...delivery, timestamp: now });
+    if (!retry.isOk) throw new Error(retry.error.detail);
+    contractStateOf(this).sweep = [first.value, retry.value];
   });
 
   Then("the service accepted every delivery", function (this: ExchangeWorld) {
@@ -70,7 +76,9 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
       const [first] = contractStateOf(this).sweep;
       ok(first, "No delivery was posted; a When step must come first.");
       const id = first.request.headers["webhook-id"] ?? "";
-      const count = await requireOption(options.webhookEndpoint, "webhookEndpoint")(this).processedCount(id);
+      const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
+      if (!endpoint.isOk) throw new Error(endpoint.error.detail);
+      const count = await endpoint.value(this).processedCount(id);
       strictEqual(count, expected, `The delivery ${id} was processed ${count} times.`);
     },
   );

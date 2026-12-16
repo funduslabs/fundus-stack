@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 
 /**
  * Reads the query of an authorisation API operation as the platform does
@@ -6,12 +7,13 @@ import { FundusError } from "@fundusstack/core";
  * `400` `invalid_request` with `source.parameter`, and a repeated parameter
  * counts with its last value. Returns the URL with one value per parameter.
  */
-export function readAuthzQuery(url: URL, declared: readonly string[]): URL {
+export function readAuthzQuery(url: URL, declared: readonly string[]): IResult<URL, FakeError> {
   const undeclared = [...url.searchParams.keys()].find((name) => !declared.includes(name));
   if (undeclared !== undefined) {
-    throw new FundusError("invalid_request", `The query parameter ${undeclared} is not supported.`, {
-      status: 400,
-      details: { source: { parameter: undeclared } },
+    return err({
+      code: "invalid_request",
+      detail: `The query parameter ${undeclared} is not supported.`,
+      source: { parameter: undeclared },
     });
   }
   const read = new URL(url);
@@ -19,5 +21,5 @@ export function readAuthzQuery(url: URL, declared: readonly string[]): URL {
   for (const name of new Set(url.searchParams.keys())) {
     read.searchParams.set(name, url.searchParams.getAll(name).at(-1) ?? "");
   }
-  return read;
+  return ok(read);
 }

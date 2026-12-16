@@ -1,0 +1,21 @@
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
+
+/**
+ * `400` `invalid_request` with `source.parameter` when a query parameter
+ * is missing though required, or does not match its pattern of the
+ * platform's API document.
+ */
+export function checkQueryPattern(
+  query: URLSearchParams,
+  input: { readonly name: string; readonly pattern: RegExp; readonly required: boolean },
+): IResult<void, FakeError> {
+  const value = query.get(input.name);
+  if (value === null ? !input.required : input.pattern.test(value)) return ok(undefined);
+  return err({
+    code: "invalid_request",
+    detail:
+      value === null ? `${input.name} is required.` : `${input.name} must match ${String(input.pattern)}.`,
+    source: { parameter: input.name },
+  });
+}

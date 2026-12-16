@@ -1,3 +1,4 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { OpenApiDocument } from "./interfaces/OpenApiDocument.ts";
 import { toValidationSchema } from "./toValidationSchema.ts";
 
@@ -8,9 +9,12 @@ const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
  * The `$defs` for the response schemas of a document: its shared schemas
  * converted with `toValidationSchema`, plus one definition for every
  * reference into a shared schema (`EventEnvelope/properties/actor`), which
- * `z.fromJSONSchema` cannot follow by itself.
+ * `z.fromJSONSchema` cannot follow by itself. `invalid_config` for such a
+ * reference that points nowhere.
  */
-export function definitionsOf(document: OpenApiDocument): Readonly<Record<string, unknown>> {
+export function definitionsOf(
+  document: OpenApiDocument,
+): IResult<Readonly<Record<string, unknown>>, IError<"invalid_config">> {
   const definitions = toValidationSchema(document.components?.schemas ?? {}) as Record<string, unknown>;
   const text = JSON.stringify([definitions, document.paths]);
   for (const [, encoded = ""] of text.matchAll(NESTED_REFERENCE)) {
@@ -20,9 +24,13 @@ export function definitionsOf(document: OpenApiDocument): Readonly<Record<string
         (current as Record<string, unknown> | undefined)?.[segment === "oneOf" ? "anyOf" : segment],
       definitions,
     );
-    if (target === undefined)
-      throw new Error(`The OpenAPI document cannot resolve #/components/schemas/${pointer.join("/")}.`);
+    if (target === undefined) {
+      return err({
+        code: "invalid_config",
+        detail: `The OpenAPI document cannot resolve #/components/schemas/${pointer.join("/")}.`,
+      });
+    }
     definitions[pointer.join("/")] = target;
   }
-  return definitions;
+  return ok(definitions);
 }

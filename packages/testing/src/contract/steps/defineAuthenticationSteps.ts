@@ -15,14 +15,20 @@ export function defineAuthenticationSteps(options: ContractStepsInput): void {
   When(
     "every operation that requires credentials is called without credentials",
     async function (this: ExchangeWorld) {
-      await sweepCredentialOperations({ world: this, options });
+      const swept = await sweepCredentialOperations({ world: this, options });
+      if (!swept.isOk) throw new Error(swept.error.detail);
     },
   );
 
   When(
     "every operation that requires credentials is called with the bearer token {string}",
     async function (this: ExchangeWorld, token: string) {
-      await sweepCredentialOperations({ world: this, options, authorization: `Bearer ${token}` });
+      const swept = await sweepCredentialOperations({
+        world: this,
+        options,
+        authorization: `Bearer ${token}`,
+      });
+      if (!swept.isOk) throw new Error(swept.error.detail);
     },
   );
 
@@ -30,7 +36,12 @@ export function defineAuthenticationSteps(options: ContractStepsInput): void {
     "every operation that requires credentials is called with a JWT signed by an unknown key",
     async function (this: ExchangeWorld) {
       const token = await forgeToken(options.service(this));
-      await sweepCredentialOperations({ world: this, options, authorization: `Bearer ${token}` });
+      const swept = await sweepCredentialOperations({
+        world: this,
+        options,
+        authorization: `Bearer ${token}`,
+      });
+      if (!swept.isOk) throw new Error(swept.error.detail);
     },
   );
 

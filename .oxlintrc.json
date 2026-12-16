@@ -79,11 +79,34 @@
         "packages/pseudonymization/src/**/*.ts",
         "packages/secrets/src/**/*.ts",
         "packages/server/src/**/*.ts",
+        "packages/testing/src/**/*.ts",
         "tooling/build/src/**/*.ts"
       ],
       "rules": {
         "fundus/no-throw": "error",
         "fundus/catch-returns-err": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/testing/src/apiCoverage/checkApiCoverage.ts",
+        "packages/testing/src/apiCoverage/createApiCallRecorder.ts",
+        "packages/testing/src/apiCoverage/saveOpenApiDocument.ts",
+        "packages/testing/src/containers/startPostgres.ts",
+        "packages/testing/src/contract/checkContractCoverage.ts",
+        "packages/testing/src/fakePlatform/startFakePlatform.ts",
+        "packages/testing/src/http/interpolate.ts",
+        "packages/testing/src/mailpit/deleteMail.ts",
+        "packages/testing/src/mailpit/readMail.ts",
+        "packages/testing/src/mailpit/searchMails.ts",
+        "packages/testing/src/postgres/createServiceDatabase.ts",
+        "packages/testing/src/requireLastExchange.ts",
+        "packages/testing/src/service/startServiceProcess.ts",
+        "packages/testing/src/waitUntil.ts"
+      ],
+      "rules": {
+        "fundus/no-throw": "off",
+        "fundus/catch-returns-err": "off"
       }
     },
     {

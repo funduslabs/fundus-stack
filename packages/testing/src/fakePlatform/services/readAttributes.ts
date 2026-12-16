@@ -1,5 +1,6 @@
 import type { IncomingMessage } from "node:http";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import { parseJsonObject } from "./parseJsonObject.ts";
 import { readBody } from "./readBody.ts";
 
@@ -16,30 +17,39 @@ const JSON_API = "application/vnd.api+json";
 export async function readAttributes(
   request: IncomingMessage,
   type: string,
-): Promise<{ readonly text: string; readonly attributes: Record<string, unknown> }> {
+): Promise<IResult<{ readonly text: string; readonly attributes: Record<string, unknown> }, FakeError>> {
   const text = await readBody(request);
   const essence = (request.headers["content-type"] ?? "").split(";")[0]?.trim().toLowerCase();
   if (text !== "" && essence !== JSON_API) {
-    throw new FundusError("unsupported_media_type", `The request body must be ${JSON_API}.`, {
-      status: 415,
-      details: { source: { header: "Content-Type" } },
+    return err({
+      code: "unsupported_media_type",
+      detail: `The request body must be ${JSON_API}.`,
+      source: { header: "Content-Type" },
     });
   }
-  const data = member(parseJsonObject(text), "data", "/data");
-  if (data["type"] !== type) throw invalid("/data/type", `data.type must be ${type}.`);
-  return { text, attributes: member(data, "attributes", "/data/attributes") };
+  const document = parseJsonObject(text);
+  if (!document.isOk) return document;
+  const data = member(document.value, "data", "/data");
+  if (!data.isOk) return data;
+  if (data.value["type"] !== type) return err(invalid("/data/type", `data.type must be ${type}.`));
+  const attributes = member(data.value, "attributes", "/data/attributes");
+  return attributes.isOk ? ok({ text, attributes: attributes.value }) : attributes;
 }
 
 /** An object member of a document; `400` at `pointer` when it is none. */
-function member(of: Record<string, unknown>, name: string, pointer: string): Record<string, unknown> {
+function member(
+  of: Record<string, unknown>,
+  name: string,
+  pointer: string,
+): IResult<Record<string, unknown>, FakeError> {
   const value = of[name];
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw invalid(pointer, `${name} must be an object.`);
+    return err(invalid(pointer, `${name} must be an object.`));
   }
-  return value as Record<string, unknown>;
+  return ok(value as Record<string, unknown>);
 }
 
 /** `400` `invalid_request` at a pointer. */
-function invalid(pointer: string, detail: string): FundusError {
-  return new FundusError("invalid_request", detail, { status: 400, details: { source: { pointer } } });
+function invalid(pointer: string, detail: string): FakeError {
+  return { code: "invalid_request", detail, source: { pointer } };
 }

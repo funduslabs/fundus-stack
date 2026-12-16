@@ -1,3 +1,4 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { readApiOperations } from "../apiCoverage/readApiOperations.ts";
 import { concretePathOf } from "./concretePathOf.ts";
 import { contractStateOf } from "./contractStateOf.ts";
@@ -9,28 +10,34 @@ import { sendContractRequest } from "./sendContractRequest.ts";
  * credentials once, with the given `Authorization` (or none), without a
  * body, on the host the service names for it, and keeps the exchanges as
  * the scenario's sweep. Path parameters are ids no tenant has, so a
- * request that got past authentication could not find anything.
+ * request that got past authentication could not find anything. `not_found`
+ * when no operation requires credentials.
  */
-export async function sweepCredentialOperations(input: SweepInput): Promise<void> {
+export async function sweepCredentialOperations(
+  input: SweepInput,
+): Promise<IResult<void, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
   const service = options.service(world);
-  const operations = readApiOperations(options.coverageDirectory).filter(
-    (operation) => operation.security.length > 0,
-  );
-  if (operations.length === 0) throw new Error("No operation of the service requires credentials.");
+  const read = readApiOperations(options.coverageDirectory);
+  if (!read.isOk) return read;
+  const operations = read.value.filter((operation) => operation.security.length > 0);
+  if (operations.length === 0) {
+    return err({ code: "not_found", detail: "No operation of the service requires credentials." });
+  }
   const sweep = [];
   for (const operation of operations) {
-    sweep.push(
-      await sendContractRequest({
-        world,
-        options,
-        method: operation.method,
-        host: service.hostOf?.(operation) ?? service.host,
-        path: concretePathOf(operation.path),
-        operation,
-        ...(input.authorization === undefined ? {} : { headers: { authorization: input.authorization } }),
-      }),
-    );
+    const exchange = await sendContractRequest({
+      world,
+      options,
+      method: operation.method,
+      host: service.hostOf?.(operation) ?? service.host,
+      path: concretePathOf(operation.path),
+      operation,
+      ...(input.authorization === undefined ? {} : { headers: { authorization: input.authorization } }),
+    });
+    if (!exchange.isOk) return exchange;
+    sweep.push(exchange.value);
   }
   contractStateOf(world).sweep = sweep;
+  return ok(undefined);
 }

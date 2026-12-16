@@ -24,7 +24,14 @@ export function defineSystemSteps(options: ContractStepsInput): void {
   When(
     "the contract tests send {word} {string}",
     async function (this: ExchangeWorld, method: string, path: string) {
-      await sendContractRequest({ world: this, options, method, host: options.service(this).host, path });
+      const sent = await sendContractRequest({
+        world: this,
+        options,
+        method,
+        host: options.service(this).host,
+        path,
+      });
+      if (!sent.isOk) throw new Error(sent.error.detail);
     },
   );
 
@@ -32,7 +39,7 @@ export function defineSystemSteps(options: ContractStepsInput): void {
     "the contract tests send {word} {string} with a trace context",
     async function (this: ExchangeWorld, method: string, path: string) {
       const traceparent = `00-${randomBytes(16).toString("hex")}-${randomBytes(8).toString("hex")}-01`;
-      await sendContractRequest({
+      const sent = await sendContractRequest({
         world: this,
         options,
         method,
@@ -40,6 +47,7 @@ export function defineSystemSteps(options: ContractStepsInput): void {
         path,
         headers: { traceparent },
       });
+      if (!sent.isOk) throw new Error(sent.error.detail);
     },
   );
 

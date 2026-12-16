@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { attempt, createUuidV7 } from "@fundusstack/core";
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify, SignJWT } from "jose";
 import type { FakeSigner } from "../interfaces/FakeSigner.ts";
 
@@ -27,17 +27,10 @@ export async function createFakeSigner(issuer: () => string): Promise<FakeSigner
         .sign(pair.privateKey);
     },
     verify: async (token, audience) => {
-      try {
-        const { payload } = await jwtVerify(token, keySet, {
-          algorithms: ["RS256"],
-          typ: "at+jwt",
-          issuer: issuer(),
-          audience,
-        });
-        return payload;
-      } catch {
-        return undefined;
-      }
+      const verified = await attempt(() =>
+        jwtVerify(token, keySet, { algorithms: ["RS256"], typ: "at+jwt", issuer: issuer(), audience }),
+      );
+      return verified.isOk ? verified.value.payload : undefined;
     },
   };
 }
