@@ -22,6 +22,7 @@ export { updateApplicationHandler } from "./handlers/updateApplicationHandler.ts
 export { authenticateOAuthAccessToken } from "./services/authenticateOAuthAccessToken.ts";
 export { endAuthorizationsOfRemovedUser } from "./services/endAuthorizationsOfRemovedUser.ts";
 export { endAuthorizationsOfSuspendedTenant } from "./services/endAuthorizationsOfSuspendedTenant.ts";
+export { revokeGrantsOfMovedTenant } from "./services/revokeGrantsOfMovedTenant.ts";
 export { invalidTokenError } from "./services/invalidTokenError.ts";
 export { isOAuthAccessTokenOpen } from "./services/isOAuthAccessTokenOpen.ts";
 export { resourceMetadataChallengeOf } from "./services/resourceMetadataChallengeOf.ts";

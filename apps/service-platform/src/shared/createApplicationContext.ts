@@ -31,7 +31,7 @@ import { createValkeyReadinessCheck } from "./startup/createValkeyReadinessCheck
  * background.
  */
 export function createApplicationContext(input: ApplicationContextInput): ApplicationContext {
-  const config = loadPlatformConfig();
+  const config = input.config ?? loadPlatformConfig();
   const dependencies = {
     config,
     database: createDatabase(config),

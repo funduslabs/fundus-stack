@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hostAddressSchema } from "../shared/schemas/hostAddressSchema.ts";
 import { internalSubscriberConfigSchema } from "./internalSubscriberConfigSchema.ts";
 import { productConfigSchema } from "./productConfigSchema.ts";
+import { setupConfigSchema } from "./setupConfigSchema.ts";
 
 /**
  * A proxy duration in milliseconds: at least 1 ms and at most 4 minutes,
@@ -16,13 +17,13 @@ import { productConfigSchema } from "./productConfigSchema.ts";
 const proxyDurationSchema = z.number().min(1, "Must be at least 1ms.").max(240_000, "Must be at most 4m.");
 
 /**
- * zod schema of the `platform` section of `fundus.config.yaml`. Every key
+ * The keys of the `platform` section of `fundus.config.yaml`. Every key
  * except the connections to PostgreSQL and SpiceDB has a default. Durations
  * are written like `10m` and parsed to milliseconds. Secrets (passwords in
  * the database URLs, the SpiceDB key) are references such as
  * `${env:NAME}`, never literal values.
  */
-export const platformConfigSchema = z.object({
+const platformSettingsSchema = z.object({
   /** Minimum level of the JSON log lines. */
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Removed: there is no tenancy mode. A leftover key stops the start instead of being ignored. */
@@ -165,6 +166,11 @@ export const platformConfigSchema = z.object({
       (subscribers) => new Set(subscribers.map((subscriber) => subscriber.name)).size === subscribers.length,
       "Every internal subscriber name may appear once.",
     ),
+  /**
+   * The one tenant of a self-hosted installation, created at the first
+   * start. Without it the start creates no tenant: operators create them.
+   */
+  setup: setupConfigSchema.optional(),
   /**
    * The products of the installation (ADR G-0011 §3.4): where each is
    * reached and its credential secret. Every product listed is installed;
@@ -321,4 +327,23 @@ export const platformConfigSchema = z.object({
       proxyIdleTimeout: durationSchema.pipe(proxyDurationSchema).prefault("1m"),
     })
     .prefault({}),
+});
+
+/**
+ * zod schema of the `platform` section of `fundus.config.yaml`
+ * (`platformSettingsSchema`), with the rules that span several keys.
+ */
+export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
+  const { setup, operatorAddress } = config;
+  // Cookies do not stop at a port: no tenant may share the host name of the operators.
+  if (setup !== undefined && operatorAddress !== undefined) {
+    if (setup.address.split(":")[0] === operatorAddress.split(":")[0]) {
+      context.addIssue({
+        code: "custom",
+        path: ["setup", "address"],
+        message:
+          "platform.setup.address may not have the host name of platform.operatorAddress: the operator address belongs to no tenant.",
+      });
+    }
+  }
 });

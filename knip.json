@@ -8,6 +8,8 @@
     "apps/service-platform": {
       "entry": [
         "src/plugin.ts",
+        "src/commands/index.ts",
+        "rolldown.commands.config.ts",
         "src/errorHandler.ts",
         "src/middleware/*.ts",
         "src/routes/**/*.ts",

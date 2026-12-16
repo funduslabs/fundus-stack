@@ -18,4 +18,6 @@ export interface NewTenant {
   readonly defaultLocale: "en" | "de";
   /** Settings, defaults applied. */
   readonly settings: TenantSettings;
+  /** Whether `platform.setup` creates it; `false` when absent. */
+  readonly fromSetup?: boolean;
 }

@@ -1,18 +1,15 @@
 import { createUuidV7, FundusError } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
-import { emitEvent } from "../../../shared/outbox/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { principalActorOf } from "../../../shared/principalActorOf.ts";
-import { createBuiltInRoles } from "../../access/index.ts";
-import { inviteUser, sendInvitationMail } from "../../directory/index.ts";
 import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
-import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
 import type { Tenant } from "../interfaces/Tenant.ts";
 import type { TenantCreation } from "../interfaces/TenantCreation.ts";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
-import { insertTenant } from "../repositories/insertTenant.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
+import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
+import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 
 /**
@@ -31,30 +28,21 @@ export async function createTenant(context: RequestContext, input: CreateTenantI
   const creation = await withTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<TenantCreation> => {
-      const tenant = await insertTenant(transaction, {
-        id: tenantId,
-        slug: input.slug,
-        host,
-        name: input.name,
-        status: input.status === "suspended" ? "suspended" : "setting_up",
-        defaultLocale: input.defaultLocale ?? "en",
-        settings: settingsWithDefaults(input.settings),
-      });
-      if (tenant === undefined) return { kind: "taken" };
-      const roles = await createBuiltInRoles(context, { transaction });
-      const invited = await inviteUser(context, {
+      const created = await insertTenantWithOwner(context, {
         transaction,
-        email: input.ownerEmail,
-        roles: [roles.owner],
-        teams: [],
-        invitedBy: null,
-      });
-      await emitEvent(transaction, {
-        type: "platform.tenant.created",
         actor: principalActorOf(context),
-        data: { tenantId, invitationId: invited.invitation.id },
+        ownerEmail: input.ownerEmail,
+        tenant: {
+          id: tenantId,
+          slug: input.slug,
+          host,
+          name: input.name,
+          status: input.status === "suspended" ? "suspended" : "setting_up",
+          defaultLocale: input.defaultLocale ?? "en",
+          settings: settingsWithDefaults(input.settings),
+        },
       });
-      return { kind: "created", tenant, invitationToken: invited.token };
+      return created === undefined ? { kind: "taken" } : { kind: "created", ...created };
     },
   });
   if (creation.kind === "taken") {
@@ -104,20 +92,5 @@ function hostTaken(host: string): FundusError {
   return new FundusError("host_taken", `The address ${host} is taken.`, {
     status: 409,
     details: { source: { pointer: "/data/attributes/host" } },
-  });
-}
-
-/** Mails the owner invitation; a failure is logged, the invitation can be sent again. */
-async function mailOwnerInvitation(context: RequestContext, input: OwnerInvitationMailInput): Promise<void> {
-  await sendInvitationMail(context, {
-    to: input.ownerEmail,
-    organizationName: input.tenant.name,
-    host: input.tenant.host,
-    token: input.invitationToken,
-  }).catch((error: unknown) => {
-    context.logger.error("owner invitation mail failed", {
-      tenantId: input.tenant.id,
-      error,
-    });
   });
 }

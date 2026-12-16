@@ -13,6 +13,8 @@ export { readTenant } from "./services/readTenant.ts";
 export type { Tenant } from "./interfaces/Tenant.ts";
 export { findTenantByHost } from "./repositories/findTenantByHost.ts";
 export { completeSetupOfCreatedTenant } from "./services/completeSetupOfCreatedTenant.ts";
+export { applySetup } from "./services/applySetup.ts";
+export { findSetupTenant } from "./repositories/findSetupTenant.ts";
 export { suspendServiceAccountsOfDeactivatedOwner } from "./services/suspendServiceAccountsOfDeactivatedOwner.ts";
 export { activeTenantCondition } from "./repositories/activeTenantCondition.ts";
 export { findTenantById } from "./repositories/findTenantById.ts";

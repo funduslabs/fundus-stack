@@ -4,6 +4,7 @@
  * of a tenant owner's access, and the products of a tenant). Tenants
  * themselves belong to the tenancy module.
  */
+export { reissueOwnerInvitationOfTenant } from "./services/reissueOwnerInvitationOfTenant.ts";
 export { getTenantProductHandler } from "./handlers/getTenantProductHandler.ts";
 export { listTenantProductsHandler } from "./handlers/listTenantProductsHandler.ts";
 export { updateTenantProductHandler } from "./handlers/updateTenantProductHandler.ts";

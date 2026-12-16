@@ -1,4 +1,5 @@
-import { jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidColumn } from "../../../shared/database/index.ts";
 import { platformSchema } from "../../../shared/database/tables/platformSchema.ts";
 import type { TenantSettings } from "../interfaces/TenantSettings.ts";
@@ -39,6 +40,11 @@ export const tenancyTenant = platformSchema.table(
       .$type<TenantSettings>()
       .notNull()
       .default({ serviceAccounts: { onOwnerDeactivated: "suspend" }, security: { mfaRequired: false } }),
+    /**
+     * Whether `platform.setup` created the tenant: the only one later starts
+     * change (its address). At most one tenant of the installation.
+     */
+    fromSetup: boolean("from_setup").notNull().default(false),
     /** When the tenant was created. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */
@@ -47,5 +53,8 @@ export const tenancyTenant = platformSchema.table(
   (table) => [
     uniqueIndex("tenancy_tenant_slug").on(table.slug),
     uniqueIndex("tenancy_tenant_host").on(table.host),
+    uniqueIndex("tenancy_tenant_from_setup")
+      .on(table.fromSetup)
+      .where(sql`${table.fromSetup}`),
   ],
 );

@@ -190,6 +190,13 @@
       "when": 1797374747065,
       "tag": "0026_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797407743004,
+      "tag": "0027_tenant_from_setup",
+      "breakpoints": true
     }
   ]
 }

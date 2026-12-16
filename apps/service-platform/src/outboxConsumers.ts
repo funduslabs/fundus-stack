@@ -2,14 +2,19 @@ import {
   revokeCredentialsOfServiceAccount,
   revokeCredentialsOfSuspendedTenant,
   revokeSessionsOfDeactivatedUser,
-  revokeSessionsOfSuspendedTenant,
+  revokeSessionsOfTenant,
+  revokeServiceAccountTokensOfMovedTenant,
 } from "./modules/identity/index.ts";
 import {
   completeSetupOfCreatedTenant,
   suspendServiceAccountsOfDeactivatedOwner,
 } from "./modules/tenancy/index.ts";
 import { publishRealtimeEvent } from "./modules/events/index.ts";
-import { endAuthorizationsOfRemovedUser, endAuthorizationsOfSuspendedTenant } from "./modules/oauth/index.ts";
+import {
+  endAuthorizationsOfRemovedUser,
+  endAuthorizationsOfSuspendedTenant,
+  revokeGrantsOfMovedTenant,
+} from "./modules/oauth/index.ts";
 import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import { createNotifications, removeNotificationsOfDeletedUser } from "./modules/notifications/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
@@ -29,11 +34,13 @@ export const outboxConsumers: OutboxConsumers = {
   events: [
     completeSetupOfCreatedTenant,
     revokeSessionsOfDeactivatedUser,
-    revokeSessionsOfSuspendedTenant,
+    revokeSessionsOfTenant,
     revokeCredentialsOfServiceAccount,
     revokeCredentialsOfSuspendedTenant,
+    revokeServiceAccountTokensOfMovedTenant,
     endAuthorizationsOfRemovedUser,
     endAuthorizationsOfSuspendedTenant,
+    revokeGrantsOfMovedTenant,
     suspendServiceAccountsOfDeactivatedOwner,
     removeNotificationsOfDeletedUser,
     scheduleWebhookDeliveries,

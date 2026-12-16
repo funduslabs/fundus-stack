@@ -6,6 +6,7 @@ import type { StartedTestContainer } from "testcontainers";
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { WebhookDelivery } from "../../stubs/interfaces/WebhookDelivery.ts";
 import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
+import type { CommandResult } from "./CommandResult.ts";
 import type { EventStream } from "./EventStream.ts";
 import type { HostPage } from "./HostPage.ts";
 import type { JwksServer } from "./JwksServer.ts";
@@ -77,6 +78,10 @@ export interface PlatformWorld extends IWorld {
   replicas: ServiceProcess[];
   /** Mail servers of the scenario's own, closed after it. */
   mailServers: Server[];
+  /** The config file of the self-hosted installation the scenario started. */
+  installationConfigFile?: string;
+  /** How the last server command ended. */
+  lastCommand?: CommandResult;
   /** Why the service the scenario tried to start did not start: its error with the log. */
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */

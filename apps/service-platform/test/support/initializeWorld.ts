@@ -50,6 +50,8 @@ export function initializeWorld(
   world.harnessOperatorErased = false;
   delete world.servicePort;
   delete world.startFailure;
+  delete world.installationConfigFile;
+  delete world.lastCommand;
   world.pausedContainers = [];
   world.eventStreams = new Map();
   world.hostPages = [];

@@ -1,0 +1,2 @@
+ALTER TABLE "platform"."tenancy_tenant" ADD COLUMN "from_setup" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "tenancy_tenant_from_setup" ON "platform"."tenancy_tenant" USING btree ("from_setup") WHERE "platform"."tenancy_tenant"."from_setup";

@@ -1,5 +1,5 @@
 import { createOpaqueToken, hashToken } from "../../../shared/crypto/index.ts";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { InvitedUser } from "../interfaces/InvitedUser.ts";
 import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
 import { findOwnerInvitation } from "../repositories/findOwnerInvitation.ts";
@@ -13,7 +13,7 @@ import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
  * the owner accepted it already.
  */
 export async function reissueOwnerInvitation(
-  context: RequestContext,
+  context: ApplicationContext,
   input: ReissueOwnerInvitationInput,
 ): Promise<InvitedUser | undefined> {
   const invitation = await findOwnerInvitation(input.transaction, { ownerRoleId: input.ownerRoleId });

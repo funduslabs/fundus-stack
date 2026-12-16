@@ -3,7 +3,7 @@ import { createApplicationContext } from "./shared/createApplicationContext.ts";
 import { startApplication } from "./shared/startup/startApplication.ts";
 import { refreshProducts, syncEnabledProducts } from "./modules/registry/index.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
-import { listTenantIds } from "./modules/tenancy/index.ts";
+import { applySetup, listTenantIds } from "./modules/tenancy/index.ts";
 import { startSessionPurgeWorker, syncOperators } from "./modules/identity/index.ts";
 import { startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
 import { startNotificationPurgeWorker } from "./modules/notifications/index.ts";
@@ -13,14 +13,16 @@ import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
 /**
  * The one Nitro plugin of the service: creates the application context at
  * start with the modules' outbox consumers, starts migrations, the outbox
- * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions, sign-ins and notifications, the product registry, the SpiceDB schema and the enabled
- * products in the background, attaches the context to every request event and stops
+ * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
+ * sign-ins and notifications, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
+ * enabled products in the background, attaches the context to every request event and stops
  * everything on shutdown, flushing traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
   const application = createApplicationContext({ outboxConsumers });
   const running = startApplication(application, {
     refreshProducts,
+    applySetup,
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, { tenantIds: await listTenantIds(context) }),
     syncOperators,

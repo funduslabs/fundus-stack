@@ -1,0 +1,31 @@
+import { sendInvitationMail } from "../modules/directory/index.ts";
+import { reissueOwnerInvitationOfTenant } from "../modules/operator/index.ts";
+import { findSetupTenant } from "../modules/tenancy/index.ts";
+import type { ApplicationContext } from "../shared/interfaces/ApplicationContext.ts";
+
+/**
+ * The command `send-owner-invitation`: sends the invitation of the owner of
+ * the tenant of `platform.setup` again, with a new link to the address the
+ * tenant has now. Returns what it did; throws with the reason when it cannot:
+ * no such tenant, the owner accepted the invitation, or the mail failed.
+ */
+export async function sendOwnerInvitation(context: ApplicationContext): Promise<string> {
+  const tenant = await findSetupTenant(context);
+  if (tenant === undefined) {
+    throw new Error("platform.setup has created no tenant. Operators send an invitation again with the API.");
+  }
+  const invited = await reissueOwnerInvitationOfTenant(context, {
+    tenantId: tenant.id,
+    actor: { type: "system" },
+  });
+  if (invited === undefined) {
+    throw new Error(`${tenant.name} has no open owner invitation: its owner accepted it.`);
+  }
+  await sendInvitationMail(context, {
+    to: invited.invitation.email,
+    organizationName: tenant.name,
+    host: tenant.host,
+    token: invited.token,
+  });
+  return `Sent the owner invitation of ${tenant.name} to ${invited.invitation.email}.`;
+}

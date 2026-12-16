@@ -1,9 +1,8 @@
 import { createUuidV7 } from "@fundusstack/core";
-import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
+import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import { emitEvent, enqueueRelationshipWrite } from "../../../shared/outbox/index.ts";
-import { principalActorOf } from "../../../shared/principalActorOf.ts";
 import type { BuiltInRoles } from "../interfaces/BuiltInRoles.ts";
-import type { TransactionInput } from "../interfaces/TransactionInput.ts";
+import type { CreateBuiltInRolesInput } from "../interfaces/CreateBuiltInRolesInput.ts";
 import { toNewRoleUpdates } from "../mappers/toNewRoleUpdates.ts";
 import { toRole } from "../mappers/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
@@ -16,8 +15,8 @@ import { builtInRoleDefinitions } from "./builtInRoleDefinitions.ts";
  * relationships through the outbox and emits `platform.role.created` for each.
  */
 export async function createBuiltInRoles(
-  context: RequestContext,
-  input: TransactionInput,
+  context: ApplicationContext,
+  input: CreateBuiltInRolesInput,
 ): Promise<BuiltInRoles> {
   const ids: Record<string, string> = {};
   const createdAt = Date.now();
@@ -39,7 +38,7 @@ export async function createBuiltInRoles(
     });
     await emitEvent(input.transaction, {
       type: "platform.role.created",
-      actor: principalActorOf(context),
+      actor: input.actor,
       data: { roleId: row.id },
     });
     ids[definition.builtIn] = row.id;

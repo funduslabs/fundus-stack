@@ -105,6 +105,36 @@ PostgreSQL, SpiceDB, Valkey and Mailpit.
 docker build -f apps/service-platform/Dockerfile -t fundus-platform .
 ```
 
+### The tenant of a self-hosted installation
+
+With `platform.setup` (`address`, `organisation`, `ownerEmail`) the start
+creates the one tenant of the installation, after the migrations and the
+SpiceDB schema and before the products are enabled for it (`applySetup`, under
+an advisory lock, so replicas that start together create one). The tenant gets
+its built-in roles and an owner invitation by mail; a failed mail is logged and
+does not stop the start. `tenancy_tenant.from_setup` marks it (at most one),
+and the section changes only this tenant: an installation that already has
+other tenants gets none. `organisation` and `ownerEmail` are used only at the
+first start. `address` is applied at every start; a new one is
+`platform.tenant.updated` with `changed: ["host"]`, whose outbox consumers
+revoke the tenant's sessions (`platform.session.revoked`, reason
+`tenant_address_changed`), the access tokens of its service accounts and its
+OAuth grants with their tokens. Credentials and consents stay. The address may
+not have the host name of `platform.operatorAddress`.
+
+### Server commands
+
+The image runs commands with the configuration of the installation
+(`src/commands/`, built to `.output/commands/` with rolldown):
+
+```bash
+node .output/commands/index.mjs <command>   # in the container, e.g. docker compose exec platform node …
+```
+
+| Command                 | What it does                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `send-owner-invitation` | Sends the owner invitation of the tenant of `setup` again, with a new link (the old one stops working). Fails once the owner accepted it, or without `setup` |
+
 | Endpoint                                      | Answer                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | `GET /health/live`                            | `200 {"status":"pass"}` while the process runs (`getLiveness`)            |
