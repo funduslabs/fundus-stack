@@ -22,12 +22,13 @@ or a `z.toJSONSchema()` call becomes `undefined`. The OpenAPI schemas are
 therefore written by hand next to the zod schemas of the module; keep both
 in step.
 
-| Check               | What it catches                                                                                           |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Response validation | On in the test configuration: every successful response is validated against the operation's zod schema   |
-| OpenAPI snapshot    | `pnpm openapi:check` (CI) exports `/_openapi.json` to `openapi/v1.json` and fails on a diff               |
-| Route metadata      | The export fails on a missing `operationId`, tag or `x-fundus-protocol` and on a duplicate `operationId`  |
-| API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario |
+| Check               | What it catches                                                                                                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Response validation | On in the test configuration: every successful response is validated against the operation's zod schema                                                                                                                          |
+| OpenAPI snapshot    | `pnpm openapi:check` (CI) exports `/_openapi.json` to `openapi/v1.json` and fails on a diff                                                                                                                                      |
+| Route metadata      | The export fails on a missing `operationId`, tag or `x-fundus-protocol` and on a duplicate `operationId`                                                                                                                         |
+| Event declarations  | The export fails when the root `x-fundus-events` (in `_openapi/events.get.ts`) lacks a type an operation publishes, or `x-fundus-consumes` or `x-fundus-mcp-tools` is missing on the operation of its protocol or set on another |
+| API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario                                                                                                                        |
 
 The document is served at `/_openapi.json` (`experimental.openAPI`,
 `openAPI.production: "runtime"`); statuses every operation can answer are
@@ -450,6 +451,9 @@ The template for a new operation is
    module's handler function (`(context, input: <Operation>Request)`, the
    input type in the module's `interfaces/`) and return its
    `OperationResult`.
+
+A new event type, published by an operation or without a request, also goes
+into the root `x-fundus-events` of `_openapi/events.get.ts`.
 
 Then write the operation's feature (`features/<tag>/<operationId>.feature`)
 with a scenario for every documented status, run the whole suite, and
