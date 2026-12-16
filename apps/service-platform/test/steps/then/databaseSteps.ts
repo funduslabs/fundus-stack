@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { countMigrations } from "../../support/database/countMigrations.ts";
+import { readMigrationDates } from "../../support/database/readMigrationDates.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
@@ -36,6 +37,13 @@ Then("every migration was applied once", async function (this: PlatformWorld) {
   );
   equal(rows.length, countMigrations(), "Not every migration was recorded exactly once.");
   equal(new Set(rows.map((row) => row.hash)).size, rows.length, "A migration was applied twice.");
+});
+
+Then("every migration is dated after the one before it", function (this: PlatformWorld) {
+  const late = readMigrationDates().filter(
+    (date, index, dates) => index > 0 && date <= (dates[index - 1] ?? 0),
+  );
+  equal(late.length, 0, "An upgraded database skips a migration dated before the one it follows.");
 });
 
 Then(
