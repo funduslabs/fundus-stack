@@ -21,7 +21,6 @@ Feature: List the products of the installation
     And the response lists the resources "bulky,copycat,garbled,legacy,moved,notes,offline,ungated,wiki,wonky" in this order
     And the response value "/data/5/attributes/name" is "Notes"
     And the response value "/data/5/attributes/description" is "Shared notebooks."
-    And the response value "/data/5/attributes/version" is "1.4.0"
     And the response value "/data/5/attributes/status" is "available"
     And the response value "/data/5/attributes/oauthResource" is "true"
     And the response value "/data/5/attributes/enabled" is "false"

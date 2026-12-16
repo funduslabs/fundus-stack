@@ -15,7 +15,6 @@ defineRouteMeta({
             properties: {
               name: { type: "string", readOnly: true },
               description: { type: "string", readOnly: true },
-              version: { type: "string", readOnly: true },
               status: { type: "string", enum: ["available", "incompatible", "unreachable"], readOnly: true },
               statusReason: {
                 type: "string",
@@ -70,7 +69,6 @@ defineRouteMeta({
             properties: {
               name: { type: "string", readOnly: true },
               description: { type: "string", readOnly: true },
-              version: { type: "string", readOnly: true },
               status: {
                 type: "string",
                 enum: ["available", "incompatible", "unreachable"],

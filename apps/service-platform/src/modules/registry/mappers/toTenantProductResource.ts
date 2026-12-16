@@ -16,7 +16,6 @@ export function toTenantProductResource(tenantId: string, view: TenantProductVie
     attributes: {
       name: manifest?.name.en ?? product.slug,
       description: manifest?.description?.en ?? "",
-      version: manifest?.version ?? "",
       status: product.status,
       enabled: view.enabledAt !== undefined,
       enabledAt: view.enabledAt?.toISOString() ?? null,

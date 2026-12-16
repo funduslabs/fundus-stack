@@ -20,7 +20,6 @@ export function toProductResource(
     attributes: {
       name: manifest?.name.en ?? product.slug,
       description: manifest?.description?.en ?? "",
-      version: manifest?.version ?? "",
       status: product.status,
       ...(administrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
       enabled,
