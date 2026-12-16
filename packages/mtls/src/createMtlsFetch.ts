@@ -53,6 +53,7 @@ function undiciInitOf(init: IMtlsRequestInit | undefined): Parameters<typeof und
     method: init?.method ?? "GET",
     headers,
     ...(init?.body === undefined ? {} : { body: init.body }),
+    ...(init?.duplex === undefined ? {} : { duplex: init.duplex }),
     ...(init?.signal === undefined ? {} : { signal: init.signal }),
     ...(init?.redirect === undefined ? {} : { redirect: init.redirect }),
   };

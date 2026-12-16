@@ -303,6 +303,9 @@ describe("fetch over mutual TLS", () => {
     );
     const response = await client?.fetch(url, { headers: { accept: "text/plain" } });
     expect(await response?.text()).toBe("fetcher");
+    const body = new Blob(["streamed"]).stream();
+    const streamed = await client?.fetch(url, { method: "POST", body, duplex: "half" });
+    expect(await streamed?.text()).toBe("fetcher");
     await expect(client?.fetch("http://localhost:1/")).rejects.toThrow(TypeError);
     await client?.close();
   });

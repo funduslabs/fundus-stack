@@ -19,7 +19,7 @@ serialising one shows no key.
 | `isAuthorizedPeer`           | Whether the socket of a request presented a client certificate of a trusted authority                           |
 | `peerCommonNameOf`           | The common name of an authorized peer's client certificate, e.g. `service-gateway`                              |
 | `createMtlsAgent`            | `node:https` agents that present the certificate and trust only the authority; a new agent after a renewal      |
-| `createMtlsFetch`            | A `fetch` over mutual TLS (undici) that refuses every `http:` URL                                               |
+| `createMtlsFetch`            | A `fetch` over mutual TLS (undici) that refuses every `http:` URL; a body may be a stream (`duplex: "half"`)    |
 | `createCertificateRequest`   | A new ECDSA P-256 key and a signed PKCS #10 request for it; the key stays with its maker                        |
 | `signCertificateRequest`     | Signs a request with an authority, under the subject, names and usages the authority chooses                    |
 | `createRenewingCertificate`  | A client certificate whose key never leaves the process, renewed by request after two thirds of its life        |
