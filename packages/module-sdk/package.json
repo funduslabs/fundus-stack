@@ -45,7 +45,10 @@
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "publint": "publint --pack pnpm --strict"
+    "publint": "publint --pack pnpm --strict",
+    "test:modules": "playwright test",
+    "storybook": "storybook dev --port 6007",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fundusstack/core": "workspace:^",
@@ -55,22 +58,27 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@fundusstack/storybook": "workspace:*",
     "@fundusstack/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
+    "@storybook/addon-a11y": "catalog:",
+    "@storybook/react-vite": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
-    "@testing-library/react": "catalog:",
-    "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "axe-core": "catalog:",
     "jsdom": "catalog:",
     "msw": "catalog:",
+    "playwright": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "storybook": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

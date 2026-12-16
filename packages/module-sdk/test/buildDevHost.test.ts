@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { rm } from "node:fs/promises";
 import { createServer } from "node:net";
-import { JSDOM, VirtualConsole } from "jsdom";
+import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createModuleRsbuild, sampleModule, scratchOf } from "./buildHelpers.ts";
 
@@ -59,6 +59,7 @@ const FILES = {
 
 let closers: (() => Promise<void>)[] = [];
 let devHostOrigin: string;
+let browser: Browser;
 
 /** A port no server listens on now. */
 async function freePort(): Promise<number> {
@@ -70,41 +71,17 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-/** Opens `path` of the development host in JSDOM, with the developer's settings in its storage. */
-async function open(path: string, settings?: object): Promise<{ dom: JSDOM; errors: string[] }> {
-  const errors: string[] = [];
-  const virtualConsole = new VirtualConsole();
-  virtualConsole.on("jsdomError", (error) => errors.push(error.message));
-  virtualConsole.on("error", (...args: unknown[]) => errors.push(args.map(String).join(" ")));
-  const dom = await JSDOM.fromURL(`${devHostOrigin}${path}`, {
-    runScripts: "dangerously",
-    resources: "usable",
-    pretendToBeVisual: true,
-    virtualConsole,
-    // jsdom has no fetch; the Module Federation runtime fetches mf-manifest.json with it.
-    beforeParse(window) {
-      window.fetch = (input, init) =>
-        fetch(new URL(input instanceof Request ? input.url : input.toString(), window.location.href), init);
-      Object.assign(window, { Response, Request, Headers, scrollTo: () => {} });
-      if (settings !== undefined)
-        window.localStorage.setItem("fundus-dev-host:x-invoices", JSON.stringify(settings));
-    },
-  });
-  closers.push(async () => dom.window.close());
-  return { dom, errors };
-}
-
-/** Waits until `find` returns something, or fails with the page's text and errors. */
-async function waitFor<T>(dom: JSDOM, errors: string[], find: () => T | null | undefined): Promise<T> {
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    const found = find();
-    if (found) return found;
-    if (Date.now() > deadline) {
-      throw new Error(`Timed out: ${dom.window.document.body.textContent} ${errors.join("; ")}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+/** Opens `path` of the development host in Chromium, with the developer's settings in its storage. */
+async function open(path: string, settings: object): Promise<Page> {
+  const context = await browser.newContext();
+  closers.push(() => context.close());
+  await context.addInitScript(
+    (stored) => localStorage.setItem("fundus-dev-host:x-invoices", stored),
+    JSON.stringify(settings),
+  );
+  const page = await context.newPage();
+  await page.goto(`${devHostOrigin}${path}`);
+  return page;
 }
 
 beforeAll(async () => {
@@ -118,49 +95,38 @@ beforeAll(async () => {
   const devServer = await dev.startDevServer();
   closers.push(() => devServer.server.close());
   devHostOrigin = `http://127.0.0.1:${port}`;
+  browser = await chromium.launch();
+  closers.push(() => browser.close());
 }, 60_000);
 
 afterAll(async () => {
   for (const close of closers.toReversed()) await close();
   closers = [];
   await rm(SCRATCH, { recursive: true, force: true });
-});
+}, 30_000);
 
 describe("the development host of pnpm dev", () => {
   it("loads the module through Module Federation and shows its page, navigation and plugins", async () => {
-    const { dom, errors } = await open("/x-invoices/invoices", {
+    const page = await open("/x-invoices/invoices", {
       permissions: ["x-invoices.use"],
       language: "en",
       theme: "dark",
     });
-    const { document } = dom.window;
-    const heading = await waitFor(dom, errors, () => document.querySelector("main h2"));
-    expect(heading.textContent).toBe("Invoices of Test User");
-    expect(document.querySelector("h1")?.textContent).toBe("Development host: x-invoices 1.2.0");
-    expect([...document.querySelectorAll("nav a")].map((link) => link.textContent)).toEqual([
-      "Home",
-      "Invoices",
-    ]);
-    const tab = await waitFor(dom, errors, () =>
-      [...document.querySelectorAll("p")].find(
-        (paragraph) => paragraph.textContent === "Invoices of the server",
-      ),
-    );
-    expect(tab.closest("section")?.getAttribute("aria-label")).toBe("mcp-gateway.server.tabs");
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.querySelectorAll('[role="alert"]')).toHaveLength(0);
+    await page.locator("main h2").waitFor({ timeout: 20_000 });
+    expect(await page.locator("main h2").textContent()).toBe("Invoices of Test User");
+    expect(await page.locator("h1").textContent()).toBe("Development host: x-invoices 1.2.0");
+    expect(await page.locator("nav a").allTextContents()).toEqual(["Home", "Invoices"]);
+    const tabs = page.getByRole("region", { name: "mcp-gateway.server.tabs" });
+    await tabs.getByText("Invoices of the server", { exact: true }).waitFor({ timeout: 20_000 });
+    expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
+    expect(await page.getByRole("alert").count()).toBe(0);
   }, 30_000);
 
   it("runs the checks of the host: without its permission the module is off", async () => {
-    const { dom, errors } = await open("/x-invoices/invoices", {
-      permissions: [],
-      language: "de",
-      theme: "light",
-    });
-    const { document } = dom.window;
-    await waitFor(dom, errors, () => document.querySelector("nav"));
-    expect([...document.querySelectorAll("nav a")].map((link) => link.textContent)).toEqual(["Home"]);
-    expect(document.querySelector("main h2")).toBeNull();
-    expect(document.documentElement.lang).toBe("de");
+    const page = await open("/x-invoices/invoices", { permissions: [], language: "de", theme: "light" });
+    await page.locator("nav").waitFor({ timeout: 20_000 });
+    expect(await page.locator("nav a").allTextContents()).toEqual(["Home"]);
+    expect(await page.locator("main h2").count()).toBe(0);
+    expect(await page.locator("html").getAttribute("lang")).toBe("de");
   }, 30_000);
 });

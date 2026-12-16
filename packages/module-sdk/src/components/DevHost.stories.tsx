@@ -1,0 +1,29 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import mcpGateway from "../../test/fixtures/mcpGateway/module.ts";
+import { defineModule } from "../services/defineModule.ts";
+import { DevHost } from "./DevHost.tsx";
+
+/** The example configuration as its source declares it, without the range the build preset sets. */
+const { platform: _range, ...fromSource } = mcpGateway;
+
+const meta: Meta<typeof DevHost> = {
+  title: "Testing/DevHost",
+  component: DevHost,
+  args: { slug: "mcp-gateway", load: () => Promise.resolve({ default: defineModule(fromSource) }) },
+};
+
+export default meta;
+type IStory = StoryObj<typeof meta>;
+
+/** The development host of mcp-gateway, as `pnpm dev` of the module opens it. */
+export const Default: IStory = {};
+
+/** A module for another platform version: the host's check refuses it. */
+export const DefectiveModule: IStory = {
+  args: { load: () => Promise.resolve({ default: defineModule({ ...fromSource, platform: "^0.1" }) }) },
+};
+
+/** A module whose `./module` could not be loaded. */
+export const UnavailableModule: IStory = {
+  args: { load: () => Promise.reject(new Error("the remote does not answer")) },
+};

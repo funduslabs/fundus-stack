@@ -7,26 +7,16 @@ import {
   type platformHomeWidgets,
   platformNavigationItems,
   platformRoutes,
-  usePlugin,
 } from "@fundusstack/module-sdk";
-import { createPluginRegistry, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
+import { createPluginRegistry } from "@fundusstack/module-sdk/host";
 import { createTestPlatform } from "@fundusstack/module-sdk/testing";
-import { render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import costs from "./fixtures/costs/module.ts";
 import { serverTabs } from "./fixtures/mcpGateway/extensionPoints/serverTabs.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";
 
-/** The page of the vault note "Module SDK" that renders the tabs of other modules. */
-function ServerPage({ serverId }: { readonly serverId: string }) {
-  const tabs = usePlugin(serverTabs);
-  return tabs.map(({ key, meta, Component }) => (
-    <section key={key} aria-label={meta.label.en}>
-      <Component serverId={serverId} />
-    </section>
-  ));
-}
+// How the plugins render on the page of mcp-gateway is tested by the module tests of PluginRegistryProvider.
 
 const user = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
@@ -76,7 +66,7 @@ describe("the example configuration of the vault note Module SDK", () => {
     expect(refused).toHaveLength(5);
   });
 
-  it("is registered by the host and renders the plugins of other modules", async () => {
+  it("is registered by the host, which resolves the plugins of other modules", async () => {
     const registry = createPluginRegistry({
       platformVersion: "0.5.0",
       context: { ...user, permissions: ["mcp-gateway.use", "x-costs.view"] },
@@ -95,12 +85,8 @@ describe("the example configuration of the vault note Module SDK", () => {
     // The navigation item needs a permission the user does not have.
     expect(registry.resolve(platformNavigationItems)).toEqual([]);
     expect(registry.resolve(platformRoutes).map(({ module }) => module.slug)).toEqual(["mcp-gateway"]);
-    render(
-      <PluginRegistryProvider registry={registry}>
-        <ServerPage serverId="srv_1" />
-      </PluginRegistryProvider>,
-    );
-    expect(await screen.findByText("Costs of srv_1 by x-costs")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Costs" }).textContent).toBe("Costs of srv_1 by x-costs");
+    const [tab] = registry.resolve(serverTabs);
+    expect(tab).toMatchObject({ key: "x-costs:0", meta: { label: { en: "Costs", de: "Kosten" } } });
+    expect(tab?.Component).toBeTypeOf("function");
   });
 });

@@ -8,17 +8,12 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  RouterProvider,
 } from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";
 import { register, testRegistry } from "./registryHelpers.ts";
 
-// TanStack Router restores the scroll position, which jsdom does not implement.
-beforeAll(() => {
-  window.scrollTo = () => {};
-});
+// How a mounted page renders is tested by the module test of ModuleRouteStory, which mounts it with createModulePagesRoute.
 
 const { platform } = createTestPlatform({ module: { slug: "mcp-gateway" } });
 
@@ -35,8 +30,7 @@ describe("createModulePagesRoute", () => {
       history: createMemoryHistory({ initialEntries: ["/mcp-gateway/approvals"] }),
       context: { queryClient: new QueryClient() },
     });
-    render(<RouterProvider router={router} />);
-    expect((await screen.findByRole("heading")).textContent).toBe("Approvals");
+    expect(Object.keys(router.routesByPath)).toContain("/mcp-gateway/approvals");
   });
 
   it("refuses pages outside /<slug>, pages that are not a function and pages that throw, without throwing", () => {
