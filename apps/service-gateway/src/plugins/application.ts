@@ -1,12 +1,14 @@
 import { createLogger } from "@fundusstack/core";
 import { createMemoryIdempotencyStore, createTelemetry } from "@fundusstack/server";
 import { definePlugin, type H3Event } from "nitro";
+import { createError } from "nitro/h3";
 import packageJson from "../../package.json" with { type: "json" };
 import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
 import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
+import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
 import type { ApplicationContext } from "../interfaces/ApplicationContext.ts";
 import { createInternalTransport } from "../transport/createInternalTransport.ts";
 import { createTenantTransport } from "../transport/createTenantTransport.ts";
@@ -14,7 +16,7 @@ import { createTenantTransport } from "../transport/createTenantTransport.ts";
 /**
  * The one Nitro plugin of the gateway: creates the application context at
  * start (configuration, logger, telemetry, the transport to the services
- * of the installation, the readiness check of `service-platform`), attaches it to every request event and flushes
+ * of the installation, the readiness check of `service-platform`), starts the way out, attaches it to every request event and flushes
  * traces and metrics on shutdown.
  */
 export default definePlugin((nitroApp) => {
@@ -36,6 +38,8 @@ export default definePlugin((nitroApp) => {
     tenantTransport: createTenantTransport({ config, transport, logger }),
     server: { validateResponses: false, trustedProxies: config.http.trustedProxies },
   };
+  const wayOut = startWayOut(application);
+  if (!wayOut.isOk) throw createError({ status: 500, message: `gateway.wayOut: ${wayOut.error.detail}` });
   logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
     // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
@@ -43,6 +47,7 @@ export default definePlugin((nitroApp) => {
   });
   nitroApp.hooks.hook("close", async () => {
     logger.info("service stopping");
+    wayOut.value.close();
     application.exchangeCache.close();
     await application.telemetry?.shutdown();
   });

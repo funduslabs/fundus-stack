@@ -8,8 +8,10 @@ import type { Agent } from "node:https";
 export interface TenantTransport {
   /**
    * The agent for a server of the tenant whose certificate the authority
-   * (PEM) issued. Resolves at once while the tenant's certificate is valid;
-   * fails with `502` when there is none and none can be had.
+   * (PEM) issued, or, without one, a public authority, for the way out,
+   * whose connections are apart from those of the customer services.
+   * Resolves at once while the tenant's certificate is valid; fails with
+   * `502` when there is none and none can be had.
    */
-  readonly agentFor: (input: { readonly tenantId: string; readonly authority: string }) => Promise<Agent>;
+  readonly agentFor: (input: { readonly tenantId: string; readonly authority?: string }) => Promise<Agent>;
 }

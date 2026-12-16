@@ -46,7 +46,8 @@ export function createTenantTransport(input: {
       }
       const current = await certificateOf(tenantId).current();
       if (!current.isOk) throw new FundusError("bad_gateway", current.error.detail, { status: 502 });
-      const key = `${tenantId}|${createHash("sha256").update(authority).digest("hex")}`;
+      // The way out has no authority of a registration: its servers need one of the public ones.
+      const key = `${tenantId}|${authority === undefined ? "way-out" : createHash("sha256").update(authority).digest("hex")}`;
       const pooled = pools.get(key);
       for (const agent of retired) {
         if (isBusy(agent)) continue;
@@ -55,7 +56,10 @@ export function createTenantTransport(input: {
       }
       if (pooled?.version === current.value.version) return pooled.agent;
       if (pooled !== undefined) retired.add(pooled.agent);
-      const agent = createClientAgent({ certificate: current.value, authorities: [authority] });
+      const agent = createClientAgent({
+        certificate: current.value,
+        authorities: authority === undefined ? [] : [authority],
+      });
       if (agent === undefined)
         throw new FundusError("internal", "No agent for the client certificate.", { status: 500 });
       pools.set(key, { version: current.value.version, agent });

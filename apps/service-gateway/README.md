@@ -71,8 +71,8 @@ encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS
 
 Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
 operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the access log with path templates
-(FUN-160), the module proxy and the CSP (FUN-157), the client certificates of tenants and the customer services
-(FUN-154, part B) and the way out for calls to customer URLs (FUN-191).
+(FUN-160), the module proxy and the CSP (FUN-157), and the client certificates of tenants and the customer services
+(FUN-154, part B).
 
 ## Customer services
 
@@ -91,6 +91,35 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
 - **The server.** Trusted only with the authority the registration names; the JWT's `aud` is the slug.
 
 It needs `tls`: without it a call to a customer service is `502`.
+
+## Way out
+
+With `wayOut`, the services of the installation call URLs that tenants entered through the gateway (policy § 9.5 (6)),
+on a port of its own. Nothing outside reaches it: no Ingress or published port points to that port, and the public port
+has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](../../packages/server/README.md).
+
+- **The request.** Any method, headers and body; `X-Fundus-Url` names the `http:` or `https:` URL to call, and
+  `Proxy-Authorization: Bearer <JWT>` authenticates the service for one tenant (`aud` `gateway`, from
+  `client_credentials` or token exchange with `audience=gateway`). The gateway asks `service-platform`, which signed it,
+  to verify it (`X-Fundus-Lookup: way-out`); anything else is `401`. With `tls` the port serves mutual TLS only, so a
+  caller also needs a certificate of the internal authority.
+- **What is refused** (`502` `outbound_address_forbidden`): loopback, link-local and cloud metadata addresses,
+  `wayOut.clusterNetworks`, `wayOut.blockedNetworks`, the addresses of `service-platform` and Valkey, multicast and
+  reserved ranges, and the 6to4, Teredo and local-use NAT64 ranges; with `wayOut.blockPrivateNetworks` also all private
+  networks. Other private addresses are reached. The address is checked on the exact address dialled, so a name that
+  resolves differently a moment later does not get through.
+- **What goes through.** Headers and credentials unchanged, request and answer streamed in both directions. Held back:
+  the headers of the connection and of the way out, `traceparent`/`tracestate` and `x-request-id`. No redirect is followed: it is the
+  answer, and a service that follows it makes a new call.
+- **Client certificate.** An `https:` server that asks for one gets the certificate of the tenant's own authority (as a
+  [customer service](#customer-services) does, from pools of its own); this needs `tls`. Such a server must have a
+  certificate of a public authority.
+- **Marking.** A refusal of the gateway itself carries `X-Fundus-Way-Out-Error: <code>`; an answer of the target never
+  does.
+- **Access log.** One entry per call with method, host, status, duration and tenant, and never the path or the query.
+
+`durations.forwardTimeout` limits how long a call may stand still before the answer begins (an upload that moves does
+not), `durations.forwardIdleTimeout` the silence of a streamed answer.
 
 ## Latency
 
@@ -114,13 +143,20 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 | `durations.readinessTimeout`   | `2s`    | Time `service-platform` has to answer the readiness check          |
 | `telemetry`                    | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
 | `tls`                          | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
+| `wayOut.port`                  | —       | Port of the [way out](#way-out); without `wayOut` there is none    |
+| `wayOut.host`                  | all     | Address it listens on                                              |
+| `wayOut.clusterNetworks`       | —       | Networks of the installation's cluster, never reached; required    |
+| `wayOut.blockedNetworks`       | `[]`    | Further addresses and networks never reached                       |
+| `wayOut.blockPrivateNetworks`  | `false` | Whether all private networks are blocked too                       |
+| `wayOut.nat64Prefixes`         | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4          |
 
 ## Tests
 
 The Cucumber features of `service-platform` run through the gateway: the test environment starts the platform on a
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
-Streamable HTTP and timeouts; `internalMtls.feature` a gateway and a platform with mutual TLS).
+Streamable HTTP and timeouts; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
+out).
 
 ## Commands
 
