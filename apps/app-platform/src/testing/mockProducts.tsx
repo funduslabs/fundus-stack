@@ -13,7 +13,10 @@ import {
 import { createRoute, redirect } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-type Text = { en: string; de: string };
+interface Text {
+  readonly en: string;
+  readonly de: string;
+}
 type Row = Record<string, string>;
 type Tone = NonNullable<IBadgeProps["tone"]>;
 

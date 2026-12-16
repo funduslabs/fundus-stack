@@ -181,7 +181,7 @@ export const users: Schema<"Users">[] = [
 
 /** The id of the `n`-th directory user, for memberships and owners. */
 function member(n: number): string {
-  return directoryUsers[n % directoryUsers.length]!.id;
+  return directoryUsers[n % directoryUsers.length]?.id ?? "";
 }
 
 export const invitations: Schema<"Invitations">[] = [
@@ -883,7 +883,7 @@ export const webhookDeliveries: Schema<"WebhookDeliveries">[] = [
       id: testId(0x0e, n + 3),
       attributes: {
         eventId: testId(0x0c, n + 3),
-        eventType: eventTypes[n % eventTypes.length]!,
+        eventType: eventTypes[n % eventTypes.length] ?? "notes.notebook.created",
         status,
         attempts:
           status === "succeeded"

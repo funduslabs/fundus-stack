@@ -24,7 +24,11 @@ interface Received {
   readonly body: unknown;
 }
 
-type Answer = { status: number; body?: unknown; etag?: string };
+interface Answer {
+  readonly status: number;
+  readonly body?: unknown;
+  readonly etag?: string;
+}
 
 /** A platform API that answers from a table of `METHOD /path` (without query) and records requests. */
 function fakePlatform(answers: Record<string, Answer | ((request: Received) => Answer)>) {
@@ -423,7 +427,7 @@ describe("pages of a collection", () => {
           {
             ...invitationsList.data[0],
             id,
-            attributes: { ...invitationsList.data[0]!.attributes, email: `${id}@kestrel.test` },
+            attributes: { ...invitationsList.data[0]?.attributes, email: `${id}@kestrel.test` },
           },
         ],
         links: { next },
