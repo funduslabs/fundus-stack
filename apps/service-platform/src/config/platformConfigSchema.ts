@@ -334,6 +334,11 @@ const platformSettingsSchema = z.object({
       webhookRetention: durationSchema.prefault("30d"),
       /** Interval of the keep-alive comment on open event streams. */
       eventStreamHeartbeat: durationSchema.prefault("25s"),
+      /**
+       * How long a client certificate of a tenant is valid that the platform
+       * signs for the gateway; the gateway renews it after two thirds.
+       */
+      tenantClientCertificate: durationSchema.prefault("1d"),
       /** How long a signing key signs before the next one takes over. */
       signingKeyRotation: durationSchema.prefault("30d"),
       /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */

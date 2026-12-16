@@ -7,6 +7,7 @@ import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../shared/products/index.ts";
 import { enforceRateLimit } from "../../shared/rateLimits/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
+import { admitCustomerService } from "./admitCustomerService.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
 
@@ -43,6 +44,10 @@ const PRODUCT_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerTo
  * (`src/middleware/05.admission.ts`), after request id, access log and
  * error hand-over.
  *
+ * A customer service (`x-<name>`) of the tenant is admitted the same way
+ * (`admitCustomerService`), without the rate limits of a product; the
+ * answer also names its tenant and the authority of its server certificate.
+ *
  * Only `service-gateway` may reach this service. The header is no secret:
  * whoever sends it gets what the call would have been allowed anyway.
  */
@@ -64,6 +69,9 @@ export const admissionMiddleware: Middleware = async (event, next) => {
     });
   }
   const caller: RequestContext = { ...tenanted, principal };
+  if (slug.startsWith("x-")) {
+    return admitCustomerService(caller, { slug, path: `${match?.[2] ?? "/"}${context.url.search}` });
+  }
   const product = findRegisteredProduct(caller, slug);
   // A product that is not enabled for the tenant answers exactly like one that does not exist.
   if (product === undefined || !(await isProductEnabled(caller, { tenantId: tenant.id, product: slug }))) {

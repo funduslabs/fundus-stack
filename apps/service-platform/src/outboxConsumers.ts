@@ -18,6 +18,7 @@ import {
 } from "./modules/oauth/index.ts";
 import { scheduleInternalDeliveries, scheduleWebhookDeliveries } from "./modules/webhooks/index.ts";
 import { createNotifications, removeNotificationsOfDeletedUser } from "./modules/notifications/index.ts";
+import { createAuthorityOfCreatedTenant } from "./modules/trust/index.ts";
 import type { OutboxConsumers } from "./shared/outbox/index.ts";
 
 /**
@@ -34,6 +35,7 @@ import type { OutboxConsumers } from "./shared/outbox/index.ts";
 export const outboxConsumers: OutboxConsumers = {
   events: [
     completeSetupOfCreatedTenant,
+    createAuthorityOfCreatedTenant,
     revokeSessionsOfDeactivatedUser,
     revokeSessionsOfTenant,
     revokeCredentialsOfServiceAccount,
