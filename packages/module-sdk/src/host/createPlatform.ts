@@ -3,6 +3,7 @@ import type {
   Platform,
   PlatformFetch,
   PlatformModule,
+  PlatformPermissions,
   PlatformPrincipal,
   PlatformTenant,
   PlatformToast,
@@ -14,8 +15,12 @@ export interface CreatePlatformInput {
   readonly tenant: PlatformTenant;
   /** The module: the slug and name of its registration and its version; `platform` for the host's own pages. */
   readonly module: PlatformModule;
-  /** The tenant-wide permissions the principal holds (`mcp-gateway.use`, …). */
-  readonly permissions: Iterable<string>;
+  /**
+   * The tenant-wide permissions the principal holds (`mcp-gateway.use`, …), copied;
+   * or a `PlatformPermissions` that `permissions.has` asks every time, so the
+   * platform object follows a change of the user's permissions.
+   */
+  readonly permissions: Iterable<string> | PlatformPermissions;
   /** Shows a toast in the host's toaster. */
   readonly toast: (toast: PlatformToast) => void;
   /** The language of the messages of the default `fetch`; `en` by default. */

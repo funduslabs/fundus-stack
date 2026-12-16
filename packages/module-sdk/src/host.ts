@@ -5,6 +5,7 @@ export {
 } from "./providers/PluginRegistryProvider.tsx";
 export { createModulePagesRoute } from "./services/createModulePagesRoute.tsx";
 export { PLATFORM_EXTENSION_POINTS } from "./constants/PLATFORM_EXTENSION_POINTS.ts";
+export { SDK_VERSION } from "./constants/SDK_VERSION.ts";
 export type { ICreatePluginRegistryArgs } from "./interfaces/ICreatePluginRegistryArgs.ts";
 export type { ICreateModulePagesRouteArgs } from "./interfaces/ICreateModulePagesRouteArgs.ts";
 export type { IPluginRegistry } from "./interfaces/IPluginRegistry.ts";
