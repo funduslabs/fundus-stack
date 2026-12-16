@@ -286,7 +286,7 @@ images, later runs start in a few seconds.
 | `test/support/`                 | `hooks.ts`, `startEnvironment.ts`, PostgreSQL, the platform's fixtures and API helpers, `recordApiCall.ts` (the recorder of every response) |
 | `test/steps/{given,when,then}/` | The platform's steps; `then/responseSteps.ts` registers the generic ones of the package                                                     |
 | `test/stubs/`                   | Stub product (verifies platform JWTs against the JWKS), webhook receiver, OTLP collector                                                    |
-| `test/fixtures/sample-remote/`  | The `./routes` remote of `notes`, built with Module Federation when the run starts                                                          |
+| `test/fixtures/sample-remote/`  | The `./module` remote of `notes`, built with Module Federation when the run starts                                                          |
 | `test/support/browser/`         | Opens the host `app-platform` in jsdom on a tenant origin, with a principal's session                                                       |
 | `test/support/contract/`        | The options of the contract test suite (`platformContractOptions.ts`)                                                                       |
 | `scripts/`                      | `resetCoverage.ts` before Cucumber; the API coverage gate and contract coverage after it                                                    |
