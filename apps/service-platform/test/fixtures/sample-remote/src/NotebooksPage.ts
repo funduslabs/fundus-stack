@@ -1,5 +1,5 @@
 import { useLanguage, usePlatform } from "@fundusstack/module-sdk";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 
 /** The sample product's own greeting, in every language. */
 const GREETINGS = {
@@ -8,7 +8,7 @@ const GREETINGS = {
 } as const;
 
 /** The page of the sample product: who sees it, through the host's platform object. */
-export default function NotebooksPage() {
+export function NotebooksPage(): ReactElement {
   const { principal, module } = usePlatform();
   const greet = GREETINGS[useLanguage()];
   return createElement("h1", { "data-testid": "notes-page" }, greet(principal.displayName, module.slug));

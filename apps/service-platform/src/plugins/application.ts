@@ -1,20 +1,20 @@
 import { definePlugin, type H3Event } from "nitro";
-import { createApplicationContext } from "./shared/createApplicationContext.ts";
-import { startApplication } from "./shared/startup/startApplication.ts";
-import { refreshProducts, syncEnabledProducts } from "./modules/registry/index.ts";
+import { createApplicationContext } from "../shared/createApplicationContext.ts";
+import { startApplication } from "../shared/startup/startApplication.ts";
+import { refreshProducts, syncEnabledProducts } from "../modules/registry/index.ts";
 import { installationKeyOwner } from "@fundusstack/secrets";
 import {
   applySetup,
   isTenantChangeable,
   listTenantIds,
   startTenantDeletionWorker,
-} from "./modules/tenancy/index.ts";
-import { startSessionPurgeWorker, syncOperators } from "./modules/identity/index.ts";
-import { startWebhookDeliveryWorker } from "./modules/webhooks/index.ts";
-import { startNotificationPurgeWorker } from "./modules/notifications/index.ts";
-import { outboxConsumers } from "./outboxConsumers.ts";
-import { tenantDataTables } from "./tenantDataTables.ts";
-import { APPLICATION_CONTEXT_KEY } from "./applicationContextKey.ts";
+} from "../modules/tenancy/index.ts";
+import { startSessionPurgeWorker, syncOperators } from "../modules/identity/index.ts";
+import { startWebhookDeliveryWorker } from "../modules/webhooks/index.ts";
+import { startNotificationPurgeWorker } from "../modules/notifications/index.ts";
+import { outboxConsumers } from "../outboxConsumers.ts";
+import { tenantDataTables } from "../tenantDataTables.ts";
+import { APPLICATION_CONTEXT_KEY } from "../applicationContextKey.ts";
 
 /**
  * The one Nitro plugin of the service: creates the application context at

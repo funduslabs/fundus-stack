@@ -29,7 +29,7 @@ export default defineModule({
       meta: { label: { en: "Settings", de: "Einstellungen" }, icon: "settings", path: "/settings" },
     }),
     definePlugin(platformHomeWidgets, {
-      load: () => import("./RecentNotes.ts").then((file) => file.default),
+      load: () => import("./RecentNotes.ts").then((file) => file.RecentNotes),
     }),
   ],
 });

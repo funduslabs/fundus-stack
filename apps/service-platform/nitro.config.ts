@@ -12,7 +12,7 @@ export default defineConfig({
   serverEntry: false,
   noPublicDir: true,
   sourcemap: true,
-  plugins: ["./src/plugin.ts"],
+  plugins: ["./src/plugins/application.ts"],
   // Errors of file routes and middleware as JSON:API error documents.
   errorHandler: "./src/errorHandler.ts",
   experimental: { openAPI: true },
