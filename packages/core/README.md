@@ -5,6 +5,8 @@ runs in Node and the browser.
 
 - `IResult<TValue, TError>`, `ok(value)`, `err(error)`: how a function reports
   a failure; `{ isOk: true, value }` or `{ isOk: false, error }`
+- `attempt(work)`, `attemptSync(work)`: run work that may throw or reject (a library call,
+  `JSON.parse`) and return its value or what it threw as an `IResult`
 - `ERROR_CODES`, `IErrorCode`, `isErrorCode(value)`: the error code registry,
   every `code` of an API error with its HTTP status and title
 - `IError`, `IErrorSource`: an error value (`code`, `detail`, `source`,

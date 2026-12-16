@@ -21,6 +21,8 @@ export type { LogLevel } from "./interfaces/LogLevel.ts";
 export type { SystemActor } from "./interfaces/SystemActor.ts";
 export { actorSchema } from "./schemas/actorSchema.ts";
 export { eventEnvelopeSchema } from "./schemas/eventEnvelopeSchema.ts";
+export { attempt } from "./services/attempt.ts";
+export { attemptSync } from "./services/attemptSync.ts";
 export { createUuidV7 } from "./services/createUuidV7.ts";
 export { createLogger } from "./services/createLogger.ts";
 export { err } from "./services/err.ts";
