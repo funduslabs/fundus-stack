@@ -1,11 +1,10 @@
-import { readBearerToken, readCookie } from "@fundusstack/server";
+import { readBearerToken, readCookie, sessionCookieNames } from "@fundusstack/server";
 import {
   authenticateProductJwt,
   authenticateServiceAccountToken,
   authenticateSession,
   type Principal,
   servesOperators,
-  sessionCookieNames,
 } from "../../modules/identity/index.ts";
 import { authenticateOAuthAccessToken } from "../../modules/oauth/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";

@@ -3281,6 +3281,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "self",
         "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
       },
@@ -9181,6 +9182,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#manage_credentials",
         "x-fundus-events": ["platform.session.revoked"]
       },
@@ -9260,6 +9262,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#view_credentials"
       }
     },
@@ -9317,6 +9320,7 @@
             "productJwt": []
           }
         ],
+        "x-fundus-credential": "forwarded",
         "x-fundus-permission": "user#manage_credentials",
         "x-fundus-events": ["platform.session.revoked"]
       }

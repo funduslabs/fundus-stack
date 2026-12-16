@@ -1,3 +1,4 @@
+import type { ExchangedJwtCredential } from "./ExchangedJwtCredential.ts";
 import type { ProductJwtCredential } from "./ProductJwtCredential.ts";
 
 /**
@@ -9,5 +10,5 @@ export interface ActivePrincipalInput {
   /** Id of the user or service account. */
   readonly subjectId: string;
   /** The credential it authenticated with. */
-  readonly credential: ProductJwtCredential;
+  readonly credential: ProductJwtCredential | ExchangedJwtCredential;
 }

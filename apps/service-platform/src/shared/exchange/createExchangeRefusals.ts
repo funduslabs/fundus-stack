@@ -1,0 +1,32 @@
+import type { Logger } from "@fundusstack/core";
+import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server";
+import type { Valkey } from "iovalkey";
+
+/**
+ * Creates the call that deletes what `service-gateway` cached for revoked
+ * credentials and refuses anything it caches for them from now on, so that
+ * the next request is authenticated here again (note "Authentication",
+ * Deactivation). The keys are written inside the revoking transaction, before
+ * it commits: an entry written meanwhile is refused too. A Valkey that does
+ * not answer does not stop the revocation; the gateway then drops the
+ * credential when its cached JWT ends.
+ */
+export function createExchangeRefusals(input: {
+  readonly valkey: Valkey;
+  readonly logger: Logger;
+}): (credentialHashes: readonly string[]) => Promise<void> {
+  return async (credentialHashes) => {
+    const pipeline = input.valkey.pipeline();
+    for (const credentialHash of credentialHashes) {
+      const keys = exchangeKeysOf(credentialHash);
+      pipeline.set(keys.revoked, "1", "PX", EXCHANGE_REVOCATION_MS).del(keys.cache);
+    }
+    try {
+      const results = await pipeline.exec();
+      const failed = results?.find(([error]) => error !== null)?.[0];
+      if (failed !== undefined && failed !== null) throw failed;
+    } catch (error) {
+      input.logger.warn("cached exchanges of revoked credentials could not be deleted", { error });
+    }
+  };
+}

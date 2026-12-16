@@ -11,7 +11,7 @@ export async function revokeServiceAccountTokens(
   input: CredentialIdsInput,
 ): Promise<void> {
   if (input.credentialIds.length === 0) return;
-  await transaction.database
+  const revoked = await transaction.database
     .update(identityServiceAccountToken)
     .set({ revokedAt: new Date() })
     .where(
@@ -20,5 +20,7 @@ export async function revokeServiceAccountTokens(
         inArray(identityServiceAccountToken.credentialId, [...input.credentialIds]),
         isNull(identityServiceAccountToken.revokedAt),
       ),
-    );
+    )
+    .returning({ tokenHash: identityServiceAccountToken.tokenHash });
+  transaction.revokedCredentialHashes.push(...revoked.map((token) => token.tokenHash));
 }

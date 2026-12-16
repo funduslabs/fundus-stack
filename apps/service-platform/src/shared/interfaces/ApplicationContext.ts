@@ -30,6 +30,8 @@ export interface ApplicationContext
   readonly database: PlatformDatabase;
   /** The data keys that encrypt stored secrets, one per tenant and one of the installation. */
   readonly dataKeys: DataKeys;
+  /** Deletes what the gateway cached for revoked sessions and tokens. */
+  readonly refuseExchanges: (credentialHashes: readonly string[]) => Promise<void>;
   /** Where SpiceDB is; used through `@fundusstack/authz`. */
   readonly spiceDb: SpiceDbConnection;
   /** The SMTP transport for sign-in codes and invitations. */

@@ -83,6 +83,13 @@ const platformSettingsSchema = z.object({
       validateResponses: z.boolean().default(false),
       /** Addresses of reverse proxies whose `X-Forwarded-For` is trusted for the client address. */
       trustedProxies: z.array(z.string().min(1)).default([]),
+      /**
+       * `service-gateway` is the only way to reach this service. Only then
+       * does it give the gateway a platform JWT for a session cookie or
+       * token (the lookup `exchange`): without a gateway to withhold the
+       * headers of that lookup, a client could ask for the JWT itself.
+       */
+      behindGateway: z.boolean().default(false),
     })
     .prefault({}),
   /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */

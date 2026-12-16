@@ -11,7 +11,7 @@ export async function revokeServiceAccountTokensOfTenant(
   transaction: TenantTransaction,
   input: OpenOfTenantInput,
 ): Promise<void> {
-  await transaction.database
+  const revoked = await transaction.database
     .update(identityServiceAccountToken)
     .set({ revokedAt: new Date() })
     .where(
@@ -20,5 +20,7 @@ export async function revokeServiceAccountTokensOfTenant(
         isNull(identityServiceAccountToken.revokedAt),
         lte(identityServiceAccountToken.createdAt, input.createdUntil),
       ),
-    );
+    )
+    .returning({ tokenHash: identityServiceAccountToken.tokenHash });
+  transaction.revokedCredentialHashes.push(...revoked.map((token) => token.tokenHash));
 }

@@ -1,8 +1,6 @@
 import { FundusError } from "@fundusstack/core";
-import { readCookie } from "@fundusstack/server";
+import { isOriginOfHost, readCookie, sessionCookieNames } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { sessionCookieNames } from "../../modules/identity/index.ts";
-import { isOriginOfHost } from "../isOriginOfHost.ts";
 
 /** Methods that change nothing and need no `Origin`. */
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -12,8 +10,9 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  * with another method than `GET`, `HEAD` and `OPTIONS` that carries a
  * session cookie, valid or not, is `403` `forbidden` unless its `Origin` is
  * the origin of the requested host. A request without a session cookie goes
- * on. It covers platform operations, product calls and the operator address,
- * and moves to `service-gateway` with the proxy (FUN-127).
+ * on. It covers platform operations, product calls and the operator address.
+ * `service-gateway` checks the same first, because it replaces the cookie of
+ * most requests before they reach the platform.
  */
 export const originMiddleware: Middleware = async (event, next) => {
   const request = event.req;

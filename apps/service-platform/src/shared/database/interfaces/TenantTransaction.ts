@@ -11,4 +11,9 @@ export interface TenantTransaction {
   readonly tenantId: string;
   /** The open transaction. */
   readonly database: PlatformTransaction;
+  /**
+   * Hashes of the sessions and opaque tokens this transaction revokes; what
+   * the gateway cached for them is deleted before it commits.
+   */
+  readonly revokedCredentialHashes: string[];
 }

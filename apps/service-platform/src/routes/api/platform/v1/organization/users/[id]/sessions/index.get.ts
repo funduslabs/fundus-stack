@@ -42,6 +42,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "user#view_credentials",
   },
 });

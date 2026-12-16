@@ -7,6 +7,7 @@ import { createClientKeysCache } from "./clientKeys/index.ts";
 import { createMailTransport } from "./clients/mailer/index.ts";
 import { createValkeyConnection } from "./clients/valkey/index.ts";
 import { createDataKeyStore } from "./dataKeys/index.ts";
+import { createExchangeRefusals } from "./exchange/createExchangeRefusals.ts";
 import { createDatabase } from "./database/createDatabase.ts";
 import { createProductRegistry } from "./products/index.ts";
 import { createRealtimeHub } from "./realtime/index.ts";
@@ -69,6 +70,7 @@ export function createApplicationContext(input: ApplicationContextInput): Applic
     },
     mailer: createMailTransport(config),
     valkey,
+    refuseExchanges: createExchangeRefusals({ valkey, logger }),
     rateLimitStore: createValkeyRateLimitStore(valkey),
     outboxConsumers: input.outboxConsumers,
     registry: createProductRegistry(config),

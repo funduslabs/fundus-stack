@@ -1,3 +1,4 @@
+import type { ExchangedJwtCredential } from "./ExchangedJwtCredential.ts";
 import type { OAuthAccessTokenCredential } from "./OAuthAccessTokenCredential.ts";
 import type { ProductJwtCredential } from "./ProductJwtCredential.ts";
 import type { SessionCredential } from "./SessionCredential.ts";
@@ -14,6 +15,13 @@ export interface UserPrincipal {
   readonly tenantId: string;
   /** The user's mail address. */
   readonly email: string;
-  /** How the request was authenticated: a browser session, a forwarded product JWT or an OAuth access token. */
-  readonly credential: SessionCredential | ProductJwtCredential | OAuthAccessTokenCredential;
+  /**
+   * How the request was authenticated: a browser session, a forwarded
+   * product JWT, the JWT of the gateway or an OAuth access token.
+   */
+  readonly credential:
+    | SessionCredential
+    | ProductJwtCredential
+    | ExchangedJwtCredential
+    | OAuthAccessTokenCredential;
 }

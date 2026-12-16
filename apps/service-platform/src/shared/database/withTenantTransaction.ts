@@ -8,7 +8,8 @@ import { tenantIdSetting } from "./tenantIdSetting.ts";
  * sets `app.tenant_id` for this transaction only (`SET LOCAL`), so
  * row-level security admits only that tenant's rows, and commits the data
  * change and its outbox messages (`emitEvent`, `enqueueRelationshipWrite`)
- * together. Services own this call; repositories get the transaction.
+ * together. Services own this call; repositories get the transaction, and
+ * record in it the credentials they revoke, which the gateway forgets.
  */
 export function withTenantTransaction<TResult>(
   context: DatabaseContext,
@@ -16,6 +17,9 @@ export function withTenantTransaction<TResult>(
 ): Promise<TResult> {
   return context.database.transaction(async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);
-    return input.work({ tenantId: input.tenantId, database });
+    const revokedCredentialHashes: string[] = [];
+    const result = await input.work({ tenantId: input.tenantId, database, revokedCredentialHashes });
+    if (revokedCredentialHashes.length > 0) await context.refuseExchanges?.(revokedCredentialHashes);
+    return result;
   });
 }

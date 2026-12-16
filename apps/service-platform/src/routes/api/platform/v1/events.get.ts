@@ -39,6 +39,7 @@ defineRouteMeta({
       "429": { $ref: "#/components/responses/TooManyRequests" },
     },
     security: [{ sessionCookie: [] }, { bearerToken: [] }, { productJwt: [] }],
+    "x-fundus-credential": "forwarded",
     "x-fundus-permission": "self",
     "x-fundus-protocol": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
   },

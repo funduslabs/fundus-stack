@@ -1,3 +1,4 @@
+import type { ExchangedJwtCredential } from "./ExchangedJwtCredential.ts";
 import type { ProductJwtCredential } from "./ProductJwtCredential.ts";
 import type { ServiceCredential } from "./ServiceCredential.ts";
 import type { ServiceAccountTokenCredential } from "./ServiceAccountTokenCredential.ts";
@@ -17,5 +18,9 @@ export interface ServiceAccountPrincipal {
   /** The account's tenant, always the tenant of the host. */
   readonly tenantId: string;
   /** How the request was authenticated. */
-  readonly credential: ServiceAccountTokenCredential | ProductJwtCredential | ServiceCredential;
+  readonly credential:
+    | ServiceAccountTokenCredential
+    | ProductJwtCredential
+    | ExchangedJwtCredential
+    | ServiceCredential;
 }

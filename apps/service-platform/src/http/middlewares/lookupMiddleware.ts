@@ -1,13 +1,21 @@
 import { FundusError } from "@fundusstack/core";
 import type { Middleware } from "nitro/h3";
-import { lookupCustomerServices, lookupModules } from "../../modules/registry/index.ts";
+import { lookupCustomerServices, lookupModules, mintProductJwt } from "../../modules/registry/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
+import { platformSlug } from "../../shared/outbox/index.ts";
+import { SERVICE_JWT_SECONDS } from "../../shared/signing/index.ts";
 import { readRequestContext } from "../readRequestContext.ts";
 import { authenticateCredential } from "./authenticateCredential.ts";
 import { hostTenantOf } from "./hostTenantOf.ts";
 
 /** The header with which `service-gateway` asks for data it needs to route a request. */
 const LOOKUP_HEADER = "x-fundus-lookup";
+
+/** With it, a request is the gateway's own: the gateway removes it, like the lookup header, from every client request. */
+const ADMISSION_HEADER = "x-fundus-admission";
+
+/** Credentials the gateway exchanges for a platform JWT: those the platform's own operations accept. */
+const EXCHANGE_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken"]);
 
 /** Credentials a lookup may carry: those of the call the gateway routes. */
 const LOOKUP_SCHEMES: ReadonlySet<string> = new Set(["sessionCookie", "bearerToken", "oauthAccessToken"]);
@@ -23,6 +31,16 @@ const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<obje
 };
 
 /**
+ * The exchange of a session cookie or an opaque token for the JWT the gateway
+ * sends to the platform instead (policy § 9.5 (2)): the JWT and the seconds
+ * it is valid.
+ */
+async function exchangeCredential(context: RequestContext): Promise<object> {
+  const token = await mintProductJwt(context, { product: platformSlug });
+  return { token, expiresIn: SERVICE_JWT_SECONDS };
+}
+
+/**
  * The lookups of `service-gateway`. The gateway sends the request it
  * received, without the body, with `X-Fundus-Lookup: <kind>` and gets what
  * it needs to route that request:
@@ -36,11 +54,18 @@ const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<obje
  *   local modules of the caller, if they hold `platform.develop_modules` (for
  *   the Content Security Policy of the host page).
  *
+ * - `exchange`: `{ token, expiresIn }`, the platform JWT (`aud` `platform`)
+ *   the gateway sends instead of the session cookie or the service account's
+ *   access token of the request. Its answer is a JWT, so it is only given with
+ *   `X-Fundus-Admission: 1` and by a platform configured to be reached through
+ *   the gateway alone (`platform.http.behindGateway`).
+ *
  * The tenant comes from the host (`404` on any other), and the credential of
- * the call must be valid (`401`), because the header is no secret: a client
- * can send it through the gateway too, and must learn nothing it has no
- * sign-in for. It answers only `GET` (`405`) and only a lookup of the list
- * above (`400`). It runs as a Nitro middleware
+ * the call must be valid (`401`): the headers are no secret, and whoever
+ * reaches this service must learn nothing they have no sign-in for. The
+ * gateway removes both from every request of a client. It answers only `GET`
+ * (`405`) and only a lookup of the list above (`400`). It runs as a Nitro
+ * middleware
  * (`src/middleware/06.lookup.ts`); every request without the header goes on
  * to the routes.
  */
@@ -53,13 +78,18 @@ export const lookupMiddleware: Middleware = async (event, next) => {
       details: { headers: { allow: "GET" } },
     });
   }
-  const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
+  const context = readRequestContext(event);
+  const exchange =
+    kind === "exchange" &&
+    context.config.http.behindGateway &&
+    event.req.headers.get(ADMISSION_HEADER) === "1";
+  const lookup = exchange ? exchangeCredential : Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
   if (lookup === undefined) {
     throw new FundusError("invalid_request", `${kind} is not a lookup.`, { status: 400 });
   }
-  const context = readRequestContext(event);
   const tenanted: RequestContext = { ...context, tenant: await hostTenantOf(context) };
-  const principal = await authenticateCredential(tenanted, LOOKUP_SCHEMES);
+  const schemes = exchange ? EXCHANGE_SCHEMES : LOOKUP_SCHEMES;
+  const principal = await authenticateCredential(tenanted, schemes);
   if (principal === undefined) {
     throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
   }

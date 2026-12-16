@@ -1,7 +1,6 @@
-import { serializeCookie } from "@fundusstack/server";
+import { serializeCookie, sessionCookieNames } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import type { SessionCookieInput } from "../interfaces/SessionCookieInput.ts";
-import { sessionCookieNames } from "./sessionCookieNames.ts";
 
 /**
  * The `Set-Cookie` of a session: `__Host-fundus_session` on a tenant origin,
