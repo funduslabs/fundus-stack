@@ -25,6 +25,7 @@ the module tests stay here.
 | `setupMockApi()` (`./vitest`)                            | Vitest setup: MSW's server for `mockApiLoader`; an unanswered `/api/` request fails   |
 | `defineModuleTestConfig` (`./playwright`)                | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook        |
 | `test`, `openStory`, `expectAccessible` (`./playwright`) | A module test: open a story, check it with axe; errors and unmocked requests fail     |
+| `updateStoryArgs`, `storyArgCalls` (`./playwright`)      | Rerender the open story with new args; read the calls of an arg of `fn()`             |
 
 ## Set-up
 
@@ -147,9 +148,18 @@ test("the sign-in page sends a code", async ({ page }) => {
 - **`openStory(page, id)`** opens `iframe.html?id=<id>&viewMode=story` and
   waits until the story's loaders, render and `play` function have
   finished; a missing or failing story fails the test.
-- **`expectAccessible(page)`** runs axe-core on the page for WCAG 2.2 AA
-  and best practices, colour contrast included (only `region` is off, as a
-  story shows part of a page). Run it after the page's data has loaded.
+- **`expectAccessible(page, { scope })`** runs axe-core on the page for WCAG
+  2.2 AA and best practices, colour contrast included (only `region` is off,
+  as a story shows part of a page). Run it after the page's data has loaded.
+  `scope: "component"` also leaves out the rules only a whole page meets (a
+  main landmark, a level-1 heading), for the story of a component.
+- **`updateStoryArgs(page, args)`** gives the open story new args, as
+  Storybook's controls do, and waits until it has rendered with them: the
+  way to let a host change the props of a component on screen.
+- **`storyArgCalls(page, name)`** returns the calls of an arg of `fn()` from
+  `storybook/test`, e.g. `[["ada@example.com"]]` after the user submitted an
+  address. Storybook clears them on every render, so read them before
+  `updateStoryArgs`.
 - **`test`** fails a test whose page throws an uncaught error or sends a
   request below `/api/` that no handler of the story answers.
 
