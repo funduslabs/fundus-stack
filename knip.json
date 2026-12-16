@@ -38,6 +38,9 @@
     },
     "apps/service-gateway": {
       "entry": ["src/plugins/*.ts", "src/errorHandler.ts", "src/middleware/*.ts", "src/routes/**/*.ts"]
+    },
+    "packages/module-sdk": {
+      "entry": ["playwright.config.ts", "test/**/*.spec.ts"]
     }
   }
 }

@@ -1,18 +1,9 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { useState } from "react";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import {
-  defineModule,
-  platformNavigationItems,
-  useEvent,
-  usePlatform,
-  usePlugin,
-  usePublish,
-} from "@fundusstack/module-sdk";
-import { createTestPlatform, TestPlatformProvider } from "@fundusstack/module-sdk/testing";
-import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { defineModule, platformNavigationItems } from "@fundusstack/module-sdk";
+import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { handoffOpened, userDeleted } from "./fixtures/handoff/events.ts";
 import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";
 
@@ -21,38 +12,8 @@ const server = setupServer(
 );
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterAll(() => server.close());
-afterEach(cleanup);
 
-/** The navigation of every enabled module, and whether the module under test may approve. */
-function Navigation() {
-  const items = usePlugin(platformNavigationItems);
-  const { permissions } = usePlatform();
-  return (
-    <>
-      <ul>
-        {items.map(({ key, meta }) => (
-          <li key={key}>{meta.label.en}</li>
-        ))}
-      </ul>
-      <p>{permissions.has("mcp-gateway.approve_servers") ? "may approve" : "may not approve"}</p>
-    </>
-  );
-}
-
-/** Asks handoff to open a handoff, and shows the users deleted on the realtime channel. */
-function Handoffs() {
-  const publish = usePublish();
-  const [deleted, setDeleted] = useState<readonly string[]>([]);
-  useEvent(userDeleted, ({ data }) => setDeleted((previous) => [...previous, data.userId]));
-  return (
-    <>
-      <button type="button" onClick={() => publish(handoffOpenRequested, { handoffId: "hnd_1" })}>
-        open
-      </button>
-      <output>{deleted.join(",")}</output>
-    </>
-  );
-}
+// TestPlatformProvider, which renders module components with it, is tested by module tests.
 
 describe("the test platform", () => {
   it("has a test user in a test tenant, and the module under test", () => {
@@ -87,53 +48,44 @@ describe("the test platform", () => {
     });
   });
 
-  it("runs isEnabled again and renders anew when the permissions change", async () => {
+  it("runs isEnabled again when the permissions change", async () => {
     const test = createTestPlatform({ module: { slug: "mcp-gateway" }, platformVersion: "0.5.0" });
     await test.register(mcpGateway, { name: "MCP Gateway" });
-    render(
-      <TestPlatformProvider platform={test}>
-        <Navigation />
-      </TestPlatformProvider>,
-    );
-    expect(screen.queryAllByRole("listitem")).toEqual([]);
-    expect(screen.getByText("may not approve")).toBeTruthy();
+    const navigation = () => test.registry.resolve(platformNavigationItems).map(({ meta }) => meta);
+    expect(navigation()).toEqual([]);
 
-    act(() => test.setPermissions(["mcp-gateway.use", "mcp-gateway.approve_servers"]));
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Approvals"]);
-    expect(screen.getByText("may approve")).toBeTruthy();
-    expect(test.platformOf("mcp-gateway")?.permissions.has("mcp-gateway.use")).toBe(true);
+    test.setPermissions(["mcp-gateway.use", "mcp-gateway.approve_servers"]);
+    expect(navigation()).toMatchObject([{ label: { en: "Approvals" } }]);
+    expect(test.platformOf("mcp-gateway")?.permissions.has("mcp-gateway.approve_servers")).toBe(true);
 
-    act(() => test.setPermissions(["mcp-gateway.approve_servers"]));
-    expect(screen.queryAllByRole("listitem")).toEqual([]);
+    test.setPermissions(["mcp-gateway.approve_servers"]);
+    expect(navigation()).toEqual([]);
   });
 
-  it("delivers events in both directions: the test publishes and emits, the module publishes", async () => {
+  it("delivers the events the test publishes and emits, and records the requests", async () => {
     const test = createTestPlatform({ module: { slug: "mcp-gateway" }, platformVersion: "0.5.0" });
     test.setPermissions(["mcp-gateway.use"]);
     await test.register(mcpGateway);
-    render(
-      <TestPlatformProvider platform={test}>
-        <Handoffs />
-      </TestPlatformProvider>,
-    );
+    const deleted: unknown[] = [];
+    test.runtime.bus.subscribe(userDeleted, (envelope) => void deleted.push(envelope));
 
-    // To the module: a browser event to its listener, a server event to its component.
+    // A browser event to the module's listener, which fetches through the platform.
     shown.length = 0;
     test.publish(handoffOpened, { handoffId: "hnd_7" });
     await expect
       .poll(() => shown)
       .toEqual([{ handoffId: "hnd_7", module: "mcp-gateway", servers: { data: ["srv_1"] } }]);
-    act(() => void test.emit({ type: "platform.user.deleted", data: { userId: "usr_9" } }));
-    expect(screen.getByRole("status").textContent).toBe("usr_9");
-
-    // From the module: the test observes what it published.
-    act(() => screen.getByRole("button", { name: "open" }).click());
     expect(test.published).toEqual([
       { publisher: "handoff", event: "handoff.opened", payload: { handoffId: "hnd_7" } },
-      { publisher: "mcp-gateway", event: "handoff.open_requested", payload: { handoffId: "hnd_1" } },
     ]);
     expect(test.requests.map((request) => new URL(request.url).pathname)).toEqual([
       "/api/mcp-gateway/v1/servers",
+    ]);
+
+    // A server event of the test tenant, as the realtime channel delivers it.
+    test.emit({ type: "platform.user.deleted", data: { userId: "usr_9" } });
+    expect(deleted).toMatchObject([
+      { type: "platform.user.deleted", tenantId: "ten_test", data: { userId: "usr_9" } },
     ]);
   });
 
@@ -143,5 +95,32 @@ describe("the test platform", () => {
       /only handoff emits it/u,
     );
     expect(test.published).toEqual([]);
+  });
+});
+
+describe("createTestPlatform", () => {
+  it("answers fetch with the test's handler and records the requests", async () => {
+    const test = createTestPlatform({
+      fetch: (request) => Response.json({ path: new URL(request.url).pathname }),
+    });
+    const response = await test.platform.fetch("/api/sample/v1/items");
+    expect(await response.json()).toEqual({ path: "/api/sample/v1/items" });
+    expect(test.requests.map((request) => new URL(request.url).pathname)).toEqual(["/api/sample/v1/items"]);
+  });
+
+  it("applies the host's fetch rules", async () => {
+    const test = createTestPlatform({ fetch: () => new Response(null, { status: 404 }) });
+    await expect(test.platform.fetch("https://evil.example/")).rejects.toMatchObject({ code: "forbidden" });
+    await expect(test.platform.fetch("/api/sample/v1/items")).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("fills emitted server events in for the test tenant", () => {
+    const test = createTestPlatform({ tenant: { id: "ten_x" }, module: { slug: "x-notes" } });
+    expect(test.platform.module).toEqual({ slug: "x-notes", name: "Sample", version: "1.0.0" });
+    expect(test.emit({ type: "sample.item.created", data: { id: "itm_1" } })).toMatchObject({
+      type: "sample.item.created",
+      tenantId: "ten_x",
+      data: { id: "itm_1" },
+    });
   });
 });

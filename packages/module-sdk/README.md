@@ -676,28 +676,55 @@ export const CostsTab: Story = {
 
 ## Tests of this package
 
-The package tests in `test/` import the package only by its name. They cover
-every export that is not a component: the example configuration of the vault
-note _Module SDK_ (`moduleConfiguration.test.tsx`, also at type level), every
-check of the host (`checks.test.ts`), the rules of plugins and conflicts
-(`pluginRules.test.ts`), `usePlugin` (`usePlugin.test.tsx`), mounting pages
-(`createModulePagesRoute.test.tsx`), the platform object,
-`fetch` (against MSW), the event stream, the event bus with both
-directions, a publisher that is not allowed and the listeners of the
-example configuration (`events.test.tsx`, `eventBus.test.ts`,
-`listeners.test.ts`), the test platform with a change of permissions and
-events in both directions (`testPlatform.test.tsx`), the story helpers
-(`stories.test.tsx`), and the React hooks, a new language and theme
-without a reload included. The tests of `/build`
-(`build*.test.ts`) build sample modules: what the build emits and fixes,
-that it fails for a second exposed file, a bundled singleton (nested and
-linked; a tree-shaken copy passes), changed shared options and a file
-without a content hash, and the CORS headers of the development server.
-`buildDevHost.test.ts` starts the development server of a sample module
-with its development host and loads the host page in JSDOM: the module
-through Module Federation, its page, navigation and a plugin for another
-module's extension point, the settings kept across reloads, and the module
-off without its permission.
+```bash
+pnpm storybook                                        # http://localhost:6007
+pnpm --filter @fundusstack/module-sdk test            # package tests (Vitest)
+pnpm test:modules --filter=@fundusstack/module-sdk    # module tests (Playwright against the built Storybook)
+```
+
+The tests are in `test/` (policy 06).
+
+Every exported React component (`PlatformProvider`, `PlatformRuntimeProvider`,
+`PluginRegistryProvider`, `TestPlatformProvider`, `ModuleRouteStory`,
+`PluginStory`, `DevHost`) has stories in the `*.stories.tsx` next to the file
+that defines it; `test/stories.test.ts` fails for one without.
+`useRequestedAction` has stories too. The stories use the example
+configuration of the vault note _Module SDK_ in `test/fixtures/`, and mock
+the API with MSW (`parameters.mockApi`).
+
+- **Module tests** (`*.spec.ts`, Playwright) open the stories of the built
+  Storybook in Chromium. `stories.spec.ts` opens every story and fails on an
+  error or an axe violation, colour contrast included. The others test the
+  components and hooks as a page uses them: the platform, the language and
+  the theme of `TestPlatformProvider`, `isEnabled` again after a change of
+  permissions, events in both directions (`testPlatform.spec.ts`); events
+  between two modules, a publisher that is not allowed, no replay and a
+  failing handler (`events.spec.ts`); `usePlugin` with loading, failed and
+  value plugins and the plugins of other modules (`plugins.spec.ts`);
+  `ModuleRouteStory`, `PluginStory` and `useRequestedAction`
+  (`moduleStories.spec.ts`); the development host with the developer's
+  permissions, language and theme, a defective and an unavailable module
+  (`devHost.spec.ts`).
+- **Package tests** (`*.test.ts`, Vitest) import the package only by its
+  name and call every export that is not a component: the example
+  configuration (`moduleConfiguration.test.ts`, also at type level), every
+  check of the host (`checks.test.ts`), the rules of plugins and conflicts
+  (`pluginRules.test.ts`), mounting pages (`createModulePagesRoute.test.ts`,
+  `modulePagesRouter.test.ts`), the platform object, `fetch` (against MSW),
+  the event stream, the event bus and the listeners of the example
+  configuration (`events.test.ts`, `eventBus.test.ts`,
+  `listeners.test.ts`), the test platform (`testPlatform.test.ts`) and the
+  hooks outside a provider (`hooks.test.tsx`). The tests of `/build`
+  (`build*.test.ts`) build sample modules: what the build emits and fixes,
+  that it fails for a second exposed file, a bundled singleton (nested and
+  linked; a tree-shaken copy passes), changed shared options and a file
+  without a content hash, and the CORS headers of the development server.
+  `buildDevHost.test.ts` starts the development server of a sample module
+  with its development host and opens the host page in Chromium: the module
+  through Module Federation, its page, navigation and a plugin for another
+  module's extension point, the settings kept across reloads, and the module
+  off without its permission.
+
 The smoke test of `@fundusstack/build` builds a sample module with this
 preset and loads the same build in a sample host behind a proxy path and
 from `http://localhost:<port>`.
