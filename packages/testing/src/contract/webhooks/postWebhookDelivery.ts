@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { IError, IResult } from "@fundusstack/core";
 import type { HttpExchange } from "../../interfaces/HttpExchange.ts";
 import { requireOption } from "../requireOption.ts";
 import { sendContractRequest } from "../sendContractRequest.ts";
@@ -10,11 +11,15 @@ const STALE_SECONDS = 600;
 
 /**
  * Posts a Standard Webhooks delivery to the service's webhook endpoint,
- * signed as the input says.
+ * signed as the input says; fails without the `webhookEndpoint` option.
  */
-export function postWebhookDelivery(input: WebhookDeliveryInput): Promise<HttpExchange> {
+export async function postWebhookDelivery(
+  input: WebhookDeliveryInput,
+): Promise<IResult<HttpExchange, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
-  const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint")(world);
+  const option = requireOption(options.webhookEndpoint, "webhookEndpoint");
+  if (!option.isOk) return option;
+  const endpoint = option.value(world);
   const now = Math.floor(Date.now() / 1000);
   const timestamp = input.timestamp ?? (input.signature === "stale" ? now - STALE_SECONDS : now);
   const secret =

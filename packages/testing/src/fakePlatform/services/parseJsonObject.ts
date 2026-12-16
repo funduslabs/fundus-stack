@@ -1,23 +1,20 @@
-import { FundusError } from "@fundusstack/core";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 
 /**
  * Parses a request body as a JSON object; `400` `invalid_request` at the
  * document's root (`source.pointer` `""`) when it is empty, malformed or
  * not an object, as on the platform.
  */
-export function parseJsonObject(text: string): Record<string, unknown> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    parsed = undefined;
+export function parseJsonObject(text: string): IResult<Record<string, unknown>, FakeError> {
+  const parsed = attemptSync((): unknown => JSON.parse(text));
+  const value = parsed.isOk ? parsed.value : undefined;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return err({
+      code: "invalid_request",
+      detail: text === "" ? "This operation requires a request body." : "The body is not a JSON object.",
+      source: { pointer: "" },
+    });
   }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new FundusError(
-      "invalid_request",
-      text === "" ? "This operation requires a request body." : "The body is not a JSON object.",
-      { status: 400, details: { source: { pointer: "" } } },
-    );
-  }
-  return parsed as Record<string, unknown>;
+  return ok(value as Record<string, unknown>);
 }

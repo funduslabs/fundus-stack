@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
 import type { ProductJwtInput } from "../interfaces/ProductJwtInput.ts";
 
@@ -10,13 +11,18 @@ const PRODUCT_JWT_SECONDS = 60;
  * exactly the claims of policy § 9.6: `iss`, `aud` (the slug), `sub`,
  * `tenantId`, `client_id` (the application, else `platform` for a user and
  * the service account itself), `jti`, `iat` and `exp` 60 seconds later;
- * header `typ: at+jwt`.
+ * header `typ: at+jwt`. `not_found` for a principal the fake platform does
+ * not know.
  */
-export async function mintProductJwt(state: FakePlatformState, input: ProductJwtInput): Promise<string> {
+export async function mintProductJwt(
+  state: FakePlatformState,
+  input: ProductJwtInput,
+): Promise<IResult<string, FakeError>> {
   const principal = state.principals.get(input.principalId);
-  if (principal === undefined) throw new FundusError("not_found", `No principal ${input.principalId}.`);
+  if (principal === undefined)
+    return err({ code: "not_found", detail: `No principal ${input.principalId}.` });
   const ownClientId = principal.type === "user" ? "platform" : principal.id;
-  return state.signer.sign({
+  const jwt = await state.signer.sign({
     claims: {
       iss: state.issuer,
       aud: state.manifest.slug,
@@ -27,4 +33,5 @@ export async function mintProductJwt(state: FakePlatformState, input: ProductJwt
     type: "at+jwt",
     lifetimeSeconds: PRODUCT_JWT_SECONDS,
   });
+  return ok(jwt);
 }

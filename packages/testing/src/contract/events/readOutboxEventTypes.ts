@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import { useDatabase } from "../../postgres/useDatabase.ts";
 import type { OutboxObservationInput } from "./interfaces/OutboxObservationInput.ts";
 
@@ -23,8 +24,9 @@ export async function readOutboxEventTypes(input: OutboxObservationInput): Promi
       where payload->>'kind' = 'event' and created_at >= ${new Date(input.since + offset)}`;
     return new Set(rows.map((row) => row.type));
   });
-  const failed = read.catch((error: unknown) => {
-    console.warn(`Contract tests: the outbox could not be read: ${String(error)}`);
+  const failed = attempt(() => read).then((types) => {
+    if (types.isOk) return types.value;
+    console.warn(`Contract tests: the outbox could not be read: ${String(types.error)}`);
     return new Set<string>();
   });
   let timer: NodeJS.Timeout | undefined;

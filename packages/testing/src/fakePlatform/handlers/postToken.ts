@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { attemptSync, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
 import { hasEnabledProduct } from "../mappers/hasEnabledProduct.ts";
@@ -45,7 +47,7 @@ const PLATFORM = "platform";
  * `audience` may only be `platform`, the one receiver the fake platform
  * plays (`400` `invalid_target` otherwise). Errors follow RFC 6749 §5.2.
  */
-export async function postToken(input: FakeRequest): Promise<void> {
+export async function postToken(input: FakeRequest): Promise<IResult<void, FakeError>> {
   const { state, response } = input;
   const form = new URLSearchParams(await readBody(input.request));
   const client = clientOf(input.request.headers.authorization);
@@ -60,16 +62,16 @@ export async function postToken(input: FakeRequest): Promise<void> {
       headers: { ...NO_STORE, "www-authenticate": 'Basic realm="fundus"' },
       body: { error: "invalid_client", error_description: "client authentication failed" },
     });
-    return;
+    return ok(undefined);
   }
   const grantType = form.get("grant_type");
   if (grantType !== "client_credentials" && grantType !== TOKEN_EXCHANGE) {
     refuse(response, "unsupported_grant_type", "only client_credentials and token exchange are offered here");
-    return;
+    return ok(undefined);
   }
   if ((form.get("audience") ?? PLATFORM) !== PLATFORM) {
     refuse(response, "invalid_target", "the fake platform knows no other receiver than platform");
-    return;
+    return ok(undefined);
   }
   const claims =
     grantType === "client_credentials"
@@ -83,7 +85,7 @@ export async function postToken(input: FakeRequest): Promise<void> {
         ? "this product is not enabled for the tenant"
         : "The subject_token is not valid for this service.",
     );
-    return;
+    return ok(undefined);
   }
   const token = await state.signer.sign({
     claims: { iss: state.issuer, aud: PLATFORM, client_id: state.manifest.slug, ...claims },
@@ -103,6 +105,7 @@ export async function postToken(input: FakeRequest): Promise<void> {
         : {}),
     },
   });
+  return ok(undefined);
 }
 
 /** `sub` and `tenantId` of the product's JWT for itself, or the OAuth error. */
@@ -150,14 +153,9 @@ function clientOf(header: string | undefined): { id: string; secret: string } | 
   const decoded = Buffer.from(encoded, "base64").toString("utf8");
   const separator = decoded.indexOf(":");
   if (separator === -1) return undefined;
-  try {
-    return {
-      id: formDecode(decoded.slice(0, separator)),
-      secret: formDecode(decoded.slice(separator + 1)),
-    };
-  } catch {
-    return undefined;
-  }
+  const id = attemptSync(() => formDecode(decoded.slice(0, separator)));
+  const secret = attemptSync(() => formDecode(decoded.slice(separator + 1)));
+  return id.isOk && secret.isOk ? { id: id.value, secret: secret.value } : undefined;
 }
 
 /** Decodes `application/x-www-form-urlencoded`. */

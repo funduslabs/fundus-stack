@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import type { FakePage } from "../interfaces/FakePage.ts";
 import type { PageInput } from "../interfaces/PageInput.ts";
 
@@ -14,17 +15,17 @@ const MAX_PAGE_SIZE = 200;
  * `page[before]`, with `links.next` and `links.prev`, null at the ends.
  * `page[after]` and `page[before]` together are a `400`.
  */
-export function pageOf<T>(input: PageInput<T>): FakePage<T> {
+export function pageOf<T>(input: PageInput<T>): IResult<FakePage<T>, FakeError> {
   const query = input.url.searchParams;
   const sizeParameter = query.get("page[size]");
   const size = sizeParameter === null ? DEFAULT_PAGE_SIZE : Number(sizeParameter);
   if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) {
-    throw refused("page[size]", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`);
+    return err(refused("page[size]", `page[size] must be 1 to ${MAX_PAGE_SIZE}.`));
   }
   const after = query.get("page[after]");
   const before = query.get("page[before]");
   if (after !== null && before !== null) {
-    throw refused("page[before]", "Use either page[after] or page[before], not both.");
+    return err(refused("page[before]", "Use either page[after] or page[before], not both."));
   }
   const sorted = input.items.toSorted((left, right) => (input.keyOf(left) < input.keyOf(right) ? -1 : 1));
   const rest = sorted.filter((item) => {
@@ -42,17 +43,17 @@ export function pageOf<T>(input: PageInput<T>): FakePage<T> {
     url.searchParams.set(parameter, input.keyOf(item));
     return `${url.pathname}${url.search}`;
   };
-  return {
+  return ok({
     items,
     links: {
       self: `${input.url.pathname}${input.url.search}`,
       next: hasNext ? link("page[after]", items.at(-1)) : null,
       prev: hasPrevious ? link("page[before]", items[0]) : null,
     },
-  };
+  });
 }
 
 /** `400` `invalid_request` for a query parameter. */
-function refused(parameter: string, detail: string): FundusError {
-  return new FundusError("invalid_request", detail, { status: 400, details: { source: { parameter } } });
+function refused(parameter: string, detail: string): FakeError {
+  return { code: "invalid_request", detail, source: { parameter } };
 }

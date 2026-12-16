@@ -1,4 +1,5 @@
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 import type { JWTPayload } from "jose";
 import type { FakeCaller } from "../interfaces/FakeCaller.ts";
 import type { FakeRequest } from "../interfaces/FakeRequest.ts";
@@ -15,7 +16,7 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
  * still exist, so a token from before `reset` no longer works. Anything else
  * is `401`.
  */
-export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller> {
+export async function authenticateCaller(input: FakeRequest): Promise<IResult<FakeCaller, FakeError>> {
   const { state } = input;
   const token = BEARER_PATTERN.exec(input.request.headers.authorization ?? "")?.[1];
   const slug = state.manifest.slug;
@@ -30,16 +31,14 @@ export async function authenticateCaller(input: FakeRequest): Promise<FakeCaller
     typeof credentialTenant === "string" &&
     state.tenants.has(credentialTenant)
   ) {
-    return { tenantId: credentialTenant };
+    return ok({ tenantId: credentialTenant });
   }
   const exchanged = actor === slug ? principalOf(state, credential) : undefined;
-  if (exchanged !== undefined) return exchanged;
+  if (exchanged !== undefined) return ok(exchanged);
   const forwarded = token === undefined ? undefined : await state.signer.verify(token, slug);
   const principal = principalOf(state, forwarded);
-  if (principal !== undefined) return principal;
-  throw new FundusError("unauthenticated", "A valid JWT of the product or of its caller is required.", {
-    status: 401,
-  });
+  if (principal !== undefined) return ok(principal);
+  return err({ code: "unauthenticated", detail: "A valid JWT of the product or of its caller is required." });
 }
 
 /** The tenant and subject of a verified JWT whose `sub` the fake platform knows in its `tenantId`. */

@@ -5,7 +5,6 @@ import { computeApiCoverage } from "./computeApiCoverage.ts";
 import { findGateFailures } from "./findGateFailures.ts";
 import { formatApiCoverageReport } from "./formatApiCoverageReport.ts";
 import type { ApiCoverageInput } from "./interfaces/ApiCoverageInput.ts";
-import type { ApiOperation } from "./interfaces/ApiOperation.ts";
 import { readApiCalls } from "./readApiCalls.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
@@ -20,14 +19,12 @@ import { readApiOperations } from "./readApiOperations.ts";
  */
 export function checkApiCoverage(input: ApiCoverageInput): boolean {
   const calls = readApiCalls(apiCallsDirectoryOf(input.coverageDirectory));
-  let operations: readonly ApiOperation[];
-  try {
-    operations = readApiOperations(input.coverageDirectory);
-  } catch (error) {
-    console.error(`API coverage gate: FAILED. ${error instanceof Error ? error.message : String(error)}`);
+  const operations = readApiOperations(input.coverageDirectory);
+  if (!operations.isOk) {
+    console.error(`API coverage gate: FAILED. ${operations.error.detail}`);
     return false;
   }
-  const coverage = computeApiCoverage(operations, calls);
+  const coverage = computeApiCoverage(operations.value, calls);
   console.log(formatApiCoverageReport(coverage));
   mkdirSync(input.coverageDirectory, { recursive: true });
   writeFileSync(join(input.coverageDirectory, "api-coverage.json"), `${JSON.stringify(coverage, null, 2)}\n`);

@@ -17,7 +17,8 @@ export async function saveOpenApiDocument(input: OpenApiDocumentInput): Promise<
   const response = await fetch(`http://127.0.0.1:${input.port}/_openapi.json`);
   if (!response.ok) throw new Error(`GET /_openapi.json answered ${response.status}.`);
   const document = (await response.json()) as OpenApiDocument;
-  apiOperationsOf(document);
+  const operations = apiOperationsOf(document);
+  if (!operations.isOk) throw new Error(operations.error.detail);
   mkdirSync(input.coverageDirectory, { recursive: true });
   const path = openApiDocumentPathOf(input.coverageDirectory);
   const temporaryPath = `${path}.${process.pid}.tmp`;

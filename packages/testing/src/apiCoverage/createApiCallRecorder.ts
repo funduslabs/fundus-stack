@@ -20,7 +20,11 @@ export function createApiCallRecorder(input: ApiCoverageInput): ApiCallRecorder 
   const directory = apiCallsDirectoryOf(input.coverageDirectory);
   let patterns: readonly OperationPattern[] | undefined;
   return (call) => {
-    patterns ??= compileOperationPatterns(readApiOperations(input.coverageDirectory));
+    if (patterns === undefined) {
+      const operations = readApiOperations(input.coverageDirectory);
+      if (!operations.isOk) throw new Error(operations.error.detail);
+      patterns = compileOperationPatterns(operations.value);
+    }
     const pathname = call.path.split("?")[0] ?? call.path;
     const operation = patterns.find(
       (candidate) =>

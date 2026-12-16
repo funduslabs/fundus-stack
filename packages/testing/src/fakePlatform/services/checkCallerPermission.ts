@@ -1,0 +1,25 @@
+import { checkPermission } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { CallerPermissionInput } from "../interfaces/CallerPermissionInput.ts";
+import type { FakeError } from "../interfaces/FakeError.ts";
+import { spiceDbFailure } from "./spiceDbFailure.ts";
+import { subjectOfCaller } from "./subjectOfCaller.ts";
+
+/**
+ * `403` `permission_missing` unless SpiceDB grants the caller the
+ * permission on its token's tenant, as on the platform: the product's own JWT
+ * has the permissions of services, a user's JWT only what the user holds,
+ * whoever exchanged it.
+ */
+export async function checkCallerPermission(input: CallerPermissionInput): Promise<IResult<void, FakeError>> {
+  const { state, caller, permission } = input;
+  const checked = await checkPermission(state, {
+    resource: { type: "tenant", id: caller.tenantId },
+    permission,
+    subject: subjectOfCaller(state, caller),
+    consistency: { kind: "full" },
+  });
+  if (!checked.isOk) return err(spiceDbFailure(checked.error));
+  if (checked.value.allowed) return ok(undefined);
+  return err({ code: "permission_missing", detail: "You do not hold the permission this needs." });
+}

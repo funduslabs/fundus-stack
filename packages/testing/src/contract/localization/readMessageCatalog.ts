@@ -1,19 +1,23 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { flattenMessages } from "./flattenMessages.ts";
 
 /**
  * The messages of one language in a folder of catalogs, by dotted key:
  * `<language>.json`, or every `*.json` in `<language>/` with the file
- * name as the first part of the key (i18next namespaces). Fails when the
- * language has no catalog.
+ * name as the first part of the key (i18next namespaces). `not_found`
+ * when the language has no catalog.
  */
-export function readMessageCatalog(directory: string, language: string): Map<string, string> {
+export function readMessageCatalog(
+  directory: string,
+  language: string,
+): IResult<Map<string, string>, IError<"not_found">> {
   const file = join(directory, `${language}.json`);
-  if (existsSync(file)) return flattenMessages(JSON.parse(readFileSync(file, "utf8")));
+  if (existsSync(file)) return ok(flattenMessages(JSON.parse(readFileSync(file, "utf8"))));
   const folder = join(directory, language);
   if (!existsSync(folder) || !statSync(folder).isDirectory()) {
-    throw new Error(`No message catalog for ${language} in ${directory}.`);
+    return err({ code: "not_found", detail: `No message catalog for ${language} in ${directory}.` });
   }
   const messages = new Map<string, string>();
   for (const name of readdirSync(folder)
@@ -27,5 +31,5 @@ export function readMessageCatalog(directory: string, language: string): Map<str
       messages.set(key, text);
     }
   }
-  return messages;
+  return ok(messages);
 }

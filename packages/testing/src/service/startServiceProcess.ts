@@ -33,10 +33,14 @@ export async function startServiceProcess(input: ServiceProcessInput): Promise<S
     stdio: ["ignore", log, log],
   });
   try {
-    await waitUntil(() => probeLiveness({ child, port: input.port, isTls: input.isTls === true }), {
-      timeoutMs: START_TIMEOUT_MS,
-      description: "the service to become live",
-    });
+    await waitUntil(
+      async () => {
+        const live = await probeLiveness({ child, port: input.port, isTls: input.isTls === true });
+        if (!live.isOk) throw new Error(live.error.detail);
+        return live.value;
+      },
+      { timeoutMs: START_TIMEOUT_MS, description: "the service to become live" },
+    );
   } catch (error) {
     child.kill("SIGKILL");
     throw new Error(

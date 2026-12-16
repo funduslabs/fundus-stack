@@ -4,6 +4,10 @@ The black-box test setup of a Fundus service
 and the contract test suite every service runs.
 A development package: services use it in `test/`, never in `src/`.
 
+Its exports are fixtures for tests and fail by throwing, as a failed test
+does (07 Code style § 7.10 (2)); everything they call inside the package,
+the fake platform's request handling among it, returns an `IResult`.
+
 | Export                                                         | Purpose                                                                                                                                                                                                                                                         |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `startPostgres`, `startSpiceDb`, `startValkey`, `startMailpit` | Containers with `GenericContainer`; images pinned in `containerImages`                                                                                                                                                                                          |

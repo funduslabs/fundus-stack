@@ -24,7 +24,9 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  */
 export function defineEventSteps(options: ContractStepsInput): void {
   Then("every operation that changes state declares the events it writes", function (this: ExchangeWorld) {
-    const undeclared = readApiOperations(options.coverageDirectory)
+    const operations = readApiOperations(options.coverageDirectory);
+    if (!operations.isOk) throw new Error(operations.error.detail);
+    const undeclared = operations.value
       .filter((operation) => !SAFE_METHODS.has(operation.method) && operation.events === undefined)
       .map((operation) => `${operation.operationId} (${operation.method} ${operation.path})`);
     ok(undeclared.length === 0, `Operations without x-fundus-events:\n  ${undeclared.join("\n  ")}`);

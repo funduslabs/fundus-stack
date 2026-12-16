@@ -13,11 +13,15 @@ const LANGUAGES = ["en", "de"] as const;
  */
 export function defineLocalizationSteps(options: ContractStepsInput): void {
   Then("every message of the service's catalogs exists in English and German", function () {
-    const directory = requireOption(options.messageCatalogs, "messageCatalogs");
-    const catalogs = LANGUAGES.map((language) => ({
-      language,
-      messages: readMessageCatalog(directory, language),
-    }));
+    const option = requireOption(options.messageCatalogs, "messageCatalogs");
+    if (!option.isOk) throw new Error(option.error.detail);
+    const directory = option.value;
+    const catalogs: { language: string; messages: Map<string, string> }[] = [];
+    for (const language of LANGUAGES) {
+      const messages = readMessageCatalog(directory, language);
+      if (!messages.isOk) throw new Error(messages.error.detail);
+      catalogs.push({ language, messages: messages.value });
+    }
     const keys = new Set(catalogs.flatMap(({ messages }) => [...messages.keys()]));
     ok(keys.size > 0, `The catalogs in ${directory} hold no message.`);
     const problems = [...keys].flatMap((key) =>

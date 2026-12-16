@@ -1,5 +1,6 @@
 import type { Consistency } from "@fundusstack/authz";
-import { FundusError } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
+import type { FakeError } from "../interfaces/FakeError.ts";
 
 /** Prefix of a ZedToken in `Fundus-Consistency`. */
 const AT_LEAST_AS_FRESH = "at-least-as-fresh=";
@@ -11,18 +12,15 @@ const AT_LEAST_AS_FRESH = "at-least-as-fresh=";
  * platform's minimize latency, so a scenario sees what it just wrote
  * without passing ZedTokens around.
  */
-export function parseConsistency(header: string | string[] | undefined): Consistency {
+export function parseConsistency(header: string | string[] | undefined): IResult<Consistency, FakeError> {
   const value = Array.isArray(header) ? header[0] : header;
-  if (value === undefined || value === "full") return { kind: "full" };
+  if (value === undefined || value === "full") return ok({ kind: "full" });
   if (value.startsWith(AT_LEAST_AS_FRESH) && value.length > AT_LEAST_AS_FRESH.length) {
-    return { kind: "atLeastAsFresh", zedToken: value.slice(AT_LEAST_AS_FRESH.length) };
+    return ok({ kind: "atLeastAsFresh", zedToken: value.slice(AT_LEAST_AS_FRESH.length) });
   }
-  throw new FundusError(
-    "invalid_request",
-    "Fundus-Consistency must be full or at-least-as-fresh=<ZedToken>.",
-    {
-      status: 400,
-      details: { source: { header: "Fundus-Consistency" } },
-    },
-  );
+  return err({
+    code: "invalid_request",
+    detail: "Fundus-Consistency must be full or at-least-as-fresh=<ZedToken>.",
+    source: { header: "Fundus-Consistency" },
+  });
 }

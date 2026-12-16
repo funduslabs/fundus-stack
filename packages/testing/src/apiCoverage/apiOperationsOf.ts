@@ -1,3 +1,4 @@
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { ApiOperation } from "./interfaces/ApiOperation.ts";
 import type { ApiResponse } from "./interfaces/ApiResponse.ts";
 import type { OpenApiDocument } from "./interfaces/OpenApiDocument.ts";
@@ -22,13 +23,18 @@ interface ResponseObject {
  * other path Nitro lists is a route of the service and must be an
  * operation, so a route without `defineRouteMeta` fails here. `$ref`s of path items and responses are
  * resolved, response schemas made self-contained (`toValidationSchema`); an operation without
- * `operationId` or a reference the document cannot resolve fails.
+ * `operationId` or a reference the document cannot resolve is `invalid_config`.
  */
-export function apiOperationsOf(document: OpenApiDocument): readonly ApiOperation[] {
+export function apiOperationsOf(
+  document: OpenApiDocument,
+): IResult<readonly ApiOperation[], IError<"invalid_config">> {
   const definitions = definitionsOf(document);
-  const responseOf = (value: unknown): ApiResponse => {
-    const response = resolveReference(document, value) as ResponseObject;
-    return {
+  if (!definitions.isOk) return definitions;
+  const responseOf = (value: unknown): IResult<ApiResponse, IError<"invalid_config">> => {
+    const resolved = resolveReference(document, value);
+    if (!resolved.isOk) return resolved;
+    const response = resolved.value as ResponseObject;
+    return ok({
       content: Object.fromEntries(
         Object.entries(response.content ?? {})
           .filter(([, media]) => media.schema !== undefined)
@@ -36,39 +42,43 @@ export function apiOperationsOf(document: OpenApiDocument): readonly ApiOperatio
             mediaType,
             {
               ...(toValidationSchema(media.schema) as Readonly<Record<string, unknown>>),
-              $defs: definitions,
+              $defs: definitions.value,
             },
           ]),
       ),
-    };
-  };
-  return Object.entries(document.paths ?? {})
-    .filter(([path]) => !path.startsWith("/_"))
-    .flatMap(([path, pathItem]) => {
-      const item = resolveReference(document, pathItem) as Readonly<Record<string, unknown>>;
-      return METHODS.filter((method) => item[method] !== undefined).map((method): ApiOperation => {
-        const operation = item[method] as OperationObject;
-        if (operation.operationId === undefined) {
-          throw new Error(`${method.toUpperCase()} ${path} has no operationId.`);
-        }
-        return {
-          operationId: operation.operationId,
-          method: method.toUpperCase(),
-          path,
-          responses: Object.fromEntries(
-            Object.entries(operation.responses ?? {}).map(([status, response]) => [
-              status,
-              responseOf(response),
-            ]),
-          ),
-          security: securityOf(operation.security ?? document.security ?? []),
-          servers: (operation.servers ?? []).flatMap((server) =>
-            server.url === undefined ? [] : [server.url],
-          ),
-          ...(operation["x-fundus-events"] === undefined ? {} : { events: operation["x-fundus-events"] }),
-        };
-      });
     });
+  };
+  const operations: ApiOperation[] = [];
+  for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
+    if (path.startsWith("/_")) continue;
+    const resolved = resolveReference(document, pathItem);
+    if (!resolved.isOk) return resolved;
+    const item = resolved.value as Readonly<Record<string, unknown>>;
+    for (const method of METHODS.filter((name) => item[name] !== undefined)) {
+      const operation = item[method] as OperationObject;
+      if (operation.operationId === undefined) {
+        return err({ code: "invalid_config", detail: `${method.toUpperCase()} ${path} has no operationId.` });
+      }
+      const responses: Record<string, ApiResponse> = {};
+      for (const [status, response] of Object.entries(operation.responses ?? {})) {
+        const read = responseOf(response);
+        if (!read.isOk) return read;
+        responses[status] = read.value;
+      }
+      operations.push({
+        operationId: operation.operationId,
+        method: method.toUpperCase(),
+        path,
+        responses,
+        security: securityOf(operation.security ?? document.security ?? []),
+        servers: (operation.servers ?? []).flatMap((server) =>
+          server.url === undefined ? [] : [server.url],
+        ),
+        ...(operation["x-fundus-events"] === undefined ? {} : { events: operation["x-fundus-events"] }),
+      });
+    }
+  }
+  return ok(operations);
 }
 
 /**
