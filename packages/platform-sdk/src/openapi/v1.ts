@@ -3121,24 +3121,6 @@ export interface components {
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
-    ProductCommand: {
-      id: string;
-      label: components["schemas"]["LocalizedText"];
-      /**
-       * @description Absolute, below `/<slug>`.
-       * @example /notes/notebooks
-       */
-      path: string;
-      /**
-       * @description The host opens `path` with `?action=<action>`.
-       * @example create
-       */
-      action?: string;
-      /** @description A name of the `@fundusstack/ui` icon set. */
-      icon: string;
-      /** @description Further words the search matches. */
-      keywords?: components["schemas"]["LocalizedText"];
-    };
     /**
      * @description Payload of the JWT of a service (`client_credentials` or `token-exchange`). Header: `alg: RS256`,
      *     `typ: at+jwt` (RFC 9068), `kid`. It carries no scopes, roles or permissions;
@@ -3205,41 +3187,6 @@ export interface components {
        */
       expires_in: number;
     };
-    ProductModule: {
-      /**
-       * @description Module Federation name, `fundus_<namespace>`.
-       * @example fundus_mcp_gateway
-       */
-      remoteName: string;
-      /**
-       * @description Path of the remote's `mf-manifest.json` below `/_modules/<slug>/<version>/`.
-       * @example /_modules/mcp-gateway/1.4.0/mf-manifest.json
-       */
-      entry: string;
-    };
-    ProductNavigationEntry: {
-      id: string;
-      label: components["schemas"]["LocalizedText"];
-      /**
-       * @description Absolute, below `/<slug>`.
-       * @example /notes/notebooks
-       */
-      path: string;
-      /** @description A name of the `@fundusstack/ui` icon set. */
-      icon: string;
-      children: components["schemas"]["ProductNavigationEntry"][];
-    };
-    ProductSlotFill: {
-      /** @description `<slug>.<view>.<place>`. */
-      slot: string;
-      /**
-       * @description The remote's exposed module.
-       * @example ./ServerTab
-       */
-      expose: string;
-      label?: components["schemas"]["LocalizedText"];
-      order: number;
-    };
     Products: {
       /** @constant */
       type: "products";
@@ -3264,14 +3211,6 @@ export interface components {
       readonly enabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
-      /** @description What the host loads: the remote's name and its entry on this origin. Only for an `available` product that is enabled for the organization and whose `<slug>.use` the caller holds; `null` otherwise. */
-      readonly module?: components["schemas"]["ProductModule"] | null;
-      /** @description The manifest's navigation entries the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
-      readonly navigation?: components["schemas"]["ProductNavigationEntry"][];
-      /** @description The manifest's commands of the host's command menu the caller may see, with paths below `/<slug>`; empty when `module` is `null`. */
-      readonly commands?: components["schemas"]["ProductCommand"][];
-      /** @description The product's slot fills the caller may see: the slot is offered by an `available` product (or the platform) whose version satisfies `targetVersion`, and the caller holds the fill's permission; empty when `module` is `null`. */
-      readonly slotFills?: components["schemas"]["ProductSlotFill"][];
     };
     ProductsDocument: {
       data: components["schemas"]["Products"];
