@@ -60,7 +60,7 @@ Feature: A product runs against the fake platform
     Then the response status is 404
     And the response value "/errors/0/code" is "not_found"
 
-  Scenario: A route rule of the manifest demands its permission
+  Scenario: The product checks a route's permission itself, the proxy only the use permission
     When "alice" calls GET "/admin/stats" on "notes"
     Then the response status is 403
     And the response value "/errors/0/code" is "permission_missing"

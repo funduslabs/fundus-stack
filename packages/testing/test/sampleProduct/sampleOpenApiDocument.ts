@@ -349,6 +349,16 @@ export const sampleOpenApiDocument: {
               };
             };
           };
+          "403": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
         };
       };
     };
@@ -460,7 +470,7 @@ export const sampleOpenApiDocument: {
         operationId: "getStats",
         tags: ["admin"],
         security: PRODUCT_JWT,
-        responses: { "200": { description: "Stats", ...DOCUMENT }, "401": ERROR },
+        responses: { "200": { description: "Stats", ...DOCUMENT }, "401": ERROR, "403": ERROR },
       },
     },
     "/webhooks/platform": {
