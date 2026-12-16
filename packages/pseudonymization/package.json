@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/pseudonymization",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Pseudonyms for people in records and events of Fundus products: a random pseudonym per tenant and an encrypted mapping, re-identification only with a four-eyes approval, erasure, key rotation and journal replay.",
   "license": "Apache-2.0",
   "repository": {

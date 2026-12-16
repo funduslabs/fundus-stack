@@ -1,5 +1,20 @@
 # @fundusstack/service-platform
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [06dcac1]
+- Updated dependencies [b55722d]
+- Updated dependencies [f970adb]
+  - @fundusstack/authz@0.4.0
+  - @fundusstack/config@0.3.0
+  - @fundusstack/core@0.4.0
+  - @fundusstack/server@0.9.1
+  - @fundusstack/events-server@0.4.2
+  - @fundusstack/manifest@0.5.1
+  - @fundusstack/secrets@0.5.1
+
 ## 0.9.0
 
 ### Minor Changes

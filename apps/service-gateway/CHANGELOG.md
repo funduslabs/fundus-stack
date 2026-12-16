@@ -1,5 +1,16 @@
 # @fundusstack/service-gateway
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [b55722d]
+- Updated dependencies [f970adb]
+  - @fundusstack/config@0.3.0
+  - @fundusstack/core@0.4.0
+  - @fundusstack/server@0.9.1
+  - @fundusstack/manifest@0.5.1
+
 ## 0.9.0
 
 ### Minor Changes

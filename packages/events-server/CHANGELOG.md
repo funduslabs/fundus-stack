@@ -1,5 +1,13 @@
 # @fundusstack/events-server
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies [f970adb]
+  - @fundusstack/core@0.4.0
+  - @fundusstack/platform-sdk@0.8.1
+
 ## 0.4.1
 
 ### Patch Changes

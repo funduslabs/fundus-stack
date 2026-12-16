@@ -1,5 +1,17 @@
 # @fundusstack/approvals
 
+## 0.4.0
+
+### Minor Changes
+
+- 9566a7d: Breaking: `approvalStatusAt(request, now?)` returns an `IResult<ApprovalStatus, ApprovalFailure>` instead of throwing a
+  `RangeError`; an invalid `now` fails with `invalid_request`, like the other functions of the package.
+
+### Patch Changes
+
+- Updated dependencies [f970adb]
+  - @fundusstack/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
