@@ -38,6 +38,7 @@ pnpm test:modules                  # Playwright module tests against the built S
 pnpm openapi:export                # after a change to route metadata: rewrite apps/service-platform/openapi/v1.json
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
+pnpm test:lint-rules               # tests of the rules of scripts/oxlintPlugin.ts
 pnpm knip                          # unused files, exports, dependencies
 pnpm storybook                     # Storybook of the UI package on port 6006
 pnpm changeset                     # record a change to a published package
