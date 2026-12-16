@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
 import type { IDataTableSort } from "../interfaces/IDataTableSort.ts";
 import { cn } from "../services/cn.ts";
@@ -196,7 +196,9 @@ describe("DataTable", () => {
     );
     fireEvent.click(screen.getByText("beta"));
     expect(onRowClick).toHaveBeenCalledWith(rows[1]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Act" })[0]!);
+    const [act] = screen.getAllByRole("button", { name: "Act" });
+    assert.exists(act);
+    fireEvent.click(act);
     expect(onRowClick).toHaveBeenCalledTimes(1);
   });
 
@@ -271,7 +273,8 @@ describe("SidebarStack", () => {
     expect(leaving?.className).toContain("animate-stack-push-out");
     expect(entering?.className).toContain("animate-stack-push-in");
     // jsdom has no AnimationEvent, so React listens for the prefixed event.
-    fireEvent(entering!, new Event("webkitAnimationEnd", { bubbles: true }));
+    assert.exists(entering);
+    fireEvent(entering, new Event("webkitAnimationEnd", { bubbles: true }));
     expect(layers()).toHaveLength(1);
     rerender(<SidebarStack level={0}>{PRODUCTS}</SidebarStack>);
     expect(layers()[0]?.className).toContain("animate-stack-pop-out");
@@ -329,7 +332,8 @@ describe("FlipText", () => {
     expect(leaving?.className).toContain("animate-flip-out");
     expect(entering?.className).toContain("animate-flip-in");
     // jsdom has no AnimationEvent, so React listens for the prefixed event.
-    fireEvent(leaving!, new Event("webkitAnimationEnd", { bubbles: true }));
+    assert.exists(leaving);
+    fireEvent(leaving, new Event("webkitAnimationEnd", { bubbles: true }));
     expect(container.textContent).toBe("Connector");
   });
 
@@ -337,7 +341,9 @@ describe("FlipText", () => {
     const { container, rerender } = render(<FlipText value="Notes" order={2} />);
     rerender(<FlipText value="All products" order={0} />);
     expect(layers(container)[1]?.className).toContain("animate-flip-in-down");
-    fireEvent(layers(container)[0]!, new Event("webkitAnimationEnd", { bubbles: true }));
+    const [leaving] = layers(container);
+    assert.exists(leaving);
+    fireEvent(leaving, new Event("webkitAnimationEnd", { bubbles: true }));
     rerender(<FlipText value="Connector" order={1} />);
     expect(layers(container)[1]?.className).toContain("animate-flip-in");
     expect(layers(container)[1]?.className).not.toContain("down");
