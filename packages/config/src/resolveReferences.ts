@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import type { ResolveReferencesInput } from "./interfaces/ResolveReferencesInput.ts";
+import { readTextFile } from "./readTextFile.ts";
 
 const REFERENCE_PATTERN = /^\$\{(env|file):([^}]+)\}$/;
 
@@ -40,10 +40,8 @@ function readEnvironment(input: ResolveReferencesInput, name: string): string | 
 
 /** Reads one `${file:path}` reference. */
 function readSecretFile(input: ResolveReferencesInput, path: string): string | undefined {
-  try {
-    return readFileSync(path, "utf8").replace(/\r?\n$/, "");
-  } catch {
-    input.problems.push(`${input.location}: file ${path} cannot be read`);
-    return undefined;
-  }
+  const text = readTextFile(path);
+  if (text.isOk) return text.value.replace(/\r?\n$/, "");
+  input.problems.push(`${input.location}: file ${path} cannot be read`);
+  return undefined;
 }

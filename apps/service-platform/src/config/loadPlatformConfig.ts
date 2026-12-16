@@ -1,4 +1,5 @@
 import { loadFundusConfig } from "@fundusstack/config";
+import { FundusError } from "@fundusstack/core";
 import type { PlatformConfig } from "./interfaces/PlatformConfig.ts";
 import { platformConfigSchema } from "./platformConfigSchema.ts";
 
@@ -8,5 +9,8 @@ import { platformConfigSchema } from "./platformConfigSchema.ts";
  * it is invalid.
  */
 export function loadPlatformConfig(): PlatformConfig {
-  return loadFundusConfig({ schema: platformConfigSchema, section: "platform" });
+  const config = loadFundusConfig({ schema: platformConfigSchema, section: "platform" });
+  if (!config.isOk)
+    throw new FundusError(config.error.code, config.error.detail, { cause: config.error.cause });
+  return config.value;
 }

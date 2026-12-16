@@ -1,25 +1,29 @@
-import { readFileSync } from "node:fs";
-import { FundusError } from "@fundusstack/core";
-import { parse } from "yaml";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { z } from "zod";
 import type { LoadFundusConfigInput } from "./interfaces/LoadFundusConfigInput.ts";
+import { parseYaml } from "./parseYaml.ts";
+import { readTextFile } from "./readTextFile.ts";
 import { resolveReferences } from "./resolveReferences.ts";
 
 /**
  * Reads `fundus.config.yaml`, resolves secret references and validates one
- * section against the caller's schema. Fails fast with a `FundusError`
- * (`invalid_config`) that lists every problem, so a deployable never starts
- * with a broken configuration.
+ * section against the caller's schema, so a deployable never starts with a
+ * broken configuration.
+ *
+ * @param input - The schema and section, and optionally the path and environment.
+ * @returns The parsed section, or an `invalid_config` error whose `detail`
+ *   lists every problem.
  */
 export function loadFundusConfig<TSchema extends z.ZodType>(
   input: LoadFundusConfigInput<TSchema>,
-): z.output<TSchema> {
+): IResult<z.output<TSchema>, IError<"invalid_config">> {
   const environment = input.environment ?? process.env;
   const path = input.path ?? environment["FUNDUS_CONFIG"] ?? "fundus.config.yaml";
   const document = readDocument(path);
+  if (!document.isOk) return document;
   const problems: string[] = [];
   const section = resolveReferences({
-    value: document[input.section] ?? {},
+    value: document.value[input.section] ?? {},
     environment,
     problems,
     location: input.section,
@@ -31,29 +35,35 @@ export function loadFundusConfig<TSchema extends z.ZodType>(
     }
   }
   if (problems.length > 0 || !result.success) {
-    throw new FundusError(
-      "invalid_config",
-      `Invalid configuration in ${path}:\n  - ${problems.join("\n  - ")}`,
-      {
-        details: { problems },
-      },
-    );
+    return err({
+      code: "invalid_config",
+      detail: `Invalid configuration in ${path}:\n  - ${problems.join("\n  - ")}`,
+    });
   }
-  return result.data;
+  return ok(result.data);
 }
 
 /** Reads and parses the YAML file into its top-level sections. */
-function readDocument(path: string): Record<string, unknown> {
-  let text: string;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch (error) {
-    throw new FundusError("invalid_config", `Configuration file ${path} cannot be read`, { cause: error });
+function readDocument(path: string): IResult<Record<string, unknown>, IError<"invalid_config">> {
+  const text = readTextFile(path);
+  if (!text.isOk) {
+    return err({
+      code: "invalid_config",
+      detail: `Configuration file ${path} cannot be read`,
+      cause: text.error,
+    });
   }
-  const document: unknown = parse(text);
-  if (document === null || document === undefined) return {};
-  if (typeof document !== "object" || Array.isArray(document)) {
-    throw new FundusError("invalid_config", `Configuration file ${path} must be a YAML mapping`);
+  const document = parseYaml(text.value);
+  if (!document.isOk) {
+    return err({
+      code: "invalid_config",
+      detail: `Configuration file ${path} is no valid YAML`,
+      cause: document.error,
+    });
   }
-  return document as Record<string, unknown>;
+  if (document.value === null || document.value === undefined) return ok({});
+  if (typeof document.value !== "object" || Array.isArray(document.value)) {
+    return err({ code: "invalid_config", detail: `Configuration file ${path} must be a YAML mapping` });
+  }
+  return ok(document.value as Record<string, unknown>);
 }
