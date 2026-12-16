@@ -1,15 +1,15 @@
-import { createLogger, FundusError } from "@fundusstack/core";
+import { createLogger } from "@fundusstack/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   createErrorHandler,
-  createIdempotencyRouteMiddleware,
+  createErrorMiddleware,
+  runIdempotentRequest,
   createMemoryIdempotencyStore,
   createRequestFieldsMiddleware,
-  createResponseMiddleware,
+  respondToOperation,
   describeOperation,
-  handOverErrors,
   type HttpApplication,
   jsonApiMediaType,
   readRequestFields,
@@ -18,6 +18,7 @@ import {
   readValidatedQuery,
   readValidatedRequestBody,
 } from "@fundusstack/server";
+import { orThrow } from "./support/orThrow.ts";
 
 /** The body of a `things` document. */
 const thingsDocumentSchema = z.object({
@@ -41,22 +42,27 @@ function createApp(): H3 {
   const applicationOf = (): HttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
-  app.use(handOverErrors);
+  app.use(createErrorMiddleware({ applicationOf }));
   app.get(
     "/things/:id",
     defineHandler({
       middleware: [
         describeOperation({ operationId: "getThing" }),
-        createResponseMiddleware({ responses: { "200": THING_RESPONSE }, applicationOf }),
+        async (event, next) =>
+          orThrow(
+            await respondToOperation(event, next, { responses: { "200": THING_RESPONSE }, applicationOf }),
+          ),
       ],
       handler: async (event) => {
-        const path = await readValidatedPath(event, z.object({ id: z.string().startsWith("thg_") }));
-        const query = await readValidatedQuery(event, {
-          schema: z.object({
-            "page[size]": z.coerce.number().int().max(200).optional(),
-            broken: z.string().optional(),
+        const path = orThrow(await readValidatedPath(event, z.object({ id: z.string().startsWith("thg_") })));
+        const query = orThrow(
+          await readValidatedQuery(event, {
+            schema: z.object({
+              "page[size]": z.coerce.number().int().max(200).optional(),
+              broken: z.string().optional(),
+            }),
           }),
-        });
+        );
         const name = query.broken === undefined ? `size ${query["page[size]"] ?? 50}` : 42;
         return { status: 200, document: { data: { type: "things", id: path.id, attributes: { name } } } };
       },
@@ -67,15 +73,23 @@ function createApp(): H3 {
     defineHandler({
       middleware: [
         describeOperation({ operationId: "listThings" }),
-        createResponseMiddleware({ responses: { "200": { contentType: jsonApiMediaType } }, applicationOf }),
+        async (event, next) =>
+          orThrow(
+            await respondToOperation(event, next, {
+              responses: { "200": { contentType: jsonApiMediaType } },
+              applicationOf,
+            }),
+          ),
       ],
       handler: async (event) => {
-        const query = await readValidatedQuery(event, {
-          schema: z.object({
-            "page[size]": z.coerce.number().int().optional(),
-            "filter[tag]": z.array(z.string()).optional(),
+        const query = orThrow(
+          await readValidatedQuery(event, {
+            schema: z.object({
+              "page[size]": z.coerce.number().int().optional(),
+              "filter[tag]": z.array(z.string()).optional(),
+            }),
           }),
-        });
+        );
         return { status: 200, document: { meta: query } };
       },
     }),
@@ -85,7 +99,8 @@ function createApp(): H3 {
     defineHandler({
       middleware: [
         describeOperation({ operationId: "deleteThing" }),
-        createResponseMiddleware({ responses: { "204": {} }, applicationOf }),
+        async (event, next) =>
+          orThrow(await respondToOperation(event, next, { responses: { "204": {} }, applicationOf })),
       ],
       handler: () => ({ status: 202 }),
     }),
@@ -95,14 +110,19 @@ function createApp(): H3 {
     defineHandler({
       middleware: [
         describeOperation({ operationId: "updateThing" }),
-        createResponseMiddleware({ responses: { "200": THING_RESPONSE }, applicationOf }),
+        async (event, next) =>
+          orThrow(
+            await respondToOperation(event, next, { responses: { "200": THING_RESPONSE }, applicationOf }),
+          ),
       ],
       handler: async (event) => {
-        const headers = readValidatedHeaders(event, z.object({ "if-match": z.string() }));
-        const body = await readValidatedRequestBody(event, {
-          schema: z.object({ data: z.object({ attributes: z.object({ name: z.string().min(1) }) }) }),
-          contentType: jsonApiMediaType,
-        });
+        const headers = orThrow(readValidatedHeaders(event, z.object({ "if-match": z.string() })));
+        const body = orThrow(
+          await readValidatedRequestBody(event, {
+            schema: z.object({ data: z.object({ attributes: z.object({ name: z.string().min(1) }) }) }),
+            contentType: jsonApiMediaType,
+          }),
+        );
         return {
           status: 200,
           document: { data: { type: "things", id: "thg_1", attributes: body.data.attributes } },
@@ -120,25 +140,35 @@ function createApp(): H3 {
           operationId: "token",
           errorFormat: { kind: "oauth", contentType: "application/json" },
         }),
-        createIdempotencyRouteMiddleware({
-          scopeOf: (event) => readRequestFields(event).clientAddress,
-          retentionOf: () => 60_000,
-          storeOf: () => application.idempotencyStore,
-        }),
-        createResponseMiddleware({
-          responses: {
-            "200": { contentType: "application/json", schema: z.object({ access_token: z.string() }) },
-          },
-          applicationOf,
-        }),
+        async (event, next) =>
+          orThrow(
+            await runIdempotentRequest(event, next, {
+              scopeOf: (event) => orThrow(readRequestFields(event)).clientAddress,
+              retentionOf: () => 60_000,
+              storeOf: () => application.idempotencyStore,
+            }),
+          ),
+        async (event, next) =>
+          orThrow(
+            await respondToOperation(event, next, {
+              responses: {
+                "200": { contentType: "application/json", schema: z.object({ access_token: z.string() }) },
+              },
+              applicationOf,
+            }),
+          ),
       ],
       handler: async (event) => {
-        await readValidatedRequestBody(event, {
-          schema: z.object({ grant_type: z.literal("client_credentials") }),
-          contentType: "application/x-www-form-urlencoded",
-          validationError: ({ operationId }) =>
-            new FundusError("unsupported_grant_type", `Not supported by ${operationId}.`, { status: 400 }),
-        });
+        orThrow(
+          await readValidatedRequestBody(event, {
+            schema: z.object({ grant_type: z.literal("client_credentials") }),
+            contentType: "application/x-www-form-urlencoded",
+            validationError: ({ operationId }) => ({
+              code: "unsupported_grant_type",
+              detail: `Not supported by ${operationId}.`,
+            }),
+          }),
+        );
         created += 1;
         return {
           status: 200,
@@ -153,16 +183,24 @@ function createApp(): H3 {
     defineHandler({
       middleware: [
         describeOperation({ operationId: "createSecret" }),
-        createIdempotencyRouteMiddleware({
-          scopeOf: (event) => readRequestFields(event).clientAddress,
-          retentionOf: () => 60_000,
-          storeOf: () => application.idempotencyStore,
-          replay: "conflict",
-        }),
-        createResponseMiddleware({
-          responses: { "201": { contentType: "application/json", schema: z.object({ secret: z.string() }) } },
-          applicationOf,
-        }),
+        async (event, next) =>
+          orThrow(
+            await runIdempotentRequest(event, next, {
+              scopeOf: (event) => orThrow(readRequestFields(event)).clientAddress,
+              retentionOf: () => 60_000,
+              storeOf: () => application.idempotencyStore,
+              replay: "conflict",
+            }),
+          ),
+        async (event, next) =>
+          orThrow(
+            await respondToOperation(event, next, {
+              responses: {
+                "201": { contentType: "application/json", schema: z.object({ secret: z.string() }) },
+              },
+              applicationOf,
+            }),
+          ),
       ],
       handler: () => ({ status: 201, document: { secret: "shown-once" } }),
     }),

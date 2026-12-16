@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import type { IdleLimitInput } from "./interfaces/IdleLimitInput.ts";
 
 /** The longest delay `setTimeout` keeps; longer ones fire at once. */
@@ -12,20 +13,23 @@ const MAX_TIMEOUT_MS = 2 ** 31 - 1;
  * does not. The relay reads a chunk only when its reader asks for one
  * (backpressure, nothing buffered), and cancelling it cancels the source,
  * so a client that goes away ends the upstream request. The source is
- * unlocked once the relay ended, failed or was cancelled.
+ * unlocked once the relay ended, failed or was cancelled. An
+ * `idleTimeoutMs` outside 1 to 2³¹ − 1 is clamped to that range.
+ *
+ * @param source - The stream to relay.
+ * @param input - The longest silence between two chunks.
+ * @returns The relay.
  */
 export function limitIdleTime(
   source: ReadableStream<Uint8Array>,
   input: IdleLimitInput,
 ): ReadableStream<Uint8Array> {
-  if (!(input.idleTimeoutMs > 0 && input.idleTimeoutMs <= MAX_TIMEOUT_MS)) {
-    throw new RangeError(`idleTimeoutMs must be between 1 and ${MAX_TIMEOUT_MS}.`);
-  }
+  const idleTimeoutMs = Math.min(Math.max(input.idleTimeoutMs || 1, 1), MAX_TIMEOUT_MS);
   const reader = source.getReader();
-  const release = (reason?: unknown): Promise<void> => {
-    const cancelled = reader.cancel(reason).catch(() => {});
+  const release = async (reason?: unknown): Promise<void> => {
+    const cancelled = attempt(() => reader.cancel(reason));
     reader.releaseLock();
-    return cancelled;
+    await cancelled;
   };
   return new ReadableStream<Uint8Array>(
     {
@@ -33,22 +37,19 @@ export function limitIdleTime(
         let timer: ReturnType<typeof setTimeout> | undefined;
         const idle = new Promise<never>((_resolve, reject) => {
           timer = setTimeout(
-            () => reject(new DOMException(`No data for ${input.idleTimeoutMs} ms.`, "TimeoutError")),
-            input.idleTimeoutMs,
+            () => reject(new DOMException(`No data for ${idleTimeoutMs} ms.`, "TimeoutError")),
+            idleTimeoutMs,
           );
         });
-        try {
-          const chunk = await Promise.race([reader.read(), idle]);
-          if (chunk.done) {
-            reader.releaseLock();
-            controller.close();
-          } else controller.enqueue(chunk.value);
-        } catch (error) {
-          controller.error(error);
-          void release(error);
-        } finally {
-          clearTimeout(timer);
-        }
+        const chunk = await attempt(() => Promise.race([reader.read(), idle]));
+        clearTimeout(timer);
+        if (!chunk.isOk) {
+          controller.error(chunk.error);
+          void release(chunk.error);
+        } else if (chunk.value.done) {
+          reader.releaseLock();
+          controller.close();
+        } else controller.enqueue(chunk.value.value);
       },
       cancel(reason) {
         return release(reason);

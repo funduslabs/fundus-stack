@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
-import { readRequestFields } from "@fundusstack/server";
+import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readApplicationContext } from "../readApplicationContext.ts";
 import { forwardRequest } from "./forwardRequest.ts";
@@ -48,7 +48,9 @@ const INTERNAL_HEADERS: ReadonlySet<string> = new Set(["x-fundus-admission", "x-
 export const forwardMiddleware: Middleware = async (event, next) => {
   if (OWN_PATHS.has(event.url.pathname)) return next();
   const application = readApplicationContext(event);
-  const fields = readRequestFields(event);
+  const read = readRequestFields(event);
+  if (!read.isOk) throw toHttpError(read.error);
+  const fields = read.value;
   assertSameOrigin(fields);
   const rawPath = rawPathOf(event);
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];

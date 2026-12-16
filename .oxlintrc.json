@@ -34,7 +34,8 @@
         "packages/approvals/src/**/*.ts",
         "packages/authz/src/**/*.ts",
         "packages/config/src/**/*.ts",
-        "packages/core/src/**/*.ts"
+        "packages/core/src/**/*.ts",
+        "packages/server/src/**/*.ts"
       ],
       "rules": {
         "fundus/no-throw": "error",

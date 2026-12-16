@@ -3,9 +3,9 @@ import type { HttpApplication } from "../../interfaces/HttpApplication.ts";
 import type { ResponseDefinition } from "../../interfaces/ResponseDefinition.ts";
 
 /**
- * What {@link createResponseMiddleware} needs.
+ * What {@link respondToOperation} needs.
  */
-export interface ResponseMiddlewareInput {
+export interface OperationResponseInput {
   /**
    * The successful responses of the operation, keyed by status code, as
    * its `defineRouteMeta` documents them: media type, zod schema of the

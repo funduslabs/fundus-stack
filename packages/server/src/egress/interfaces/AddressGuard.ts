@@ -1,5 +1,7 @@
+import type { IResult } from "@fundusstack/core";
 import type { Agent } from "node:http";
 import type { LookupFunction } from "node:net";
+import type { RequestError } from "../../jsonApi/interfaces/RequestError.ts";
 import type { CheckedAgentInput } from "./CheckedAgentInput.ts";
 
 /** Checks of outbound connections against forbidden addresses (`createAddressGuard`). */
@@ -11,7 +13,7 @@ export interface AddressGuard {
    * forbidden IP literal. Host names pass; their addresses are checked when
    * the connection resolves them (`lookup`).
    */
-  assertHostAllowed(hostname: string): void;
+  checkHostAllowed(hostname: string): IResult<void, RequestError>;
   /**
    * A DNS lookup for `net.connect` and agents: every address of the host is
    * checked, forbidden ones are removed before the connection picks one,

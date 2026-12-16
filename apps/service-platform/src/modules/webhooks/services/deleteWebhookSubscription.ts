@@ -1,4 +1,5 @@
-import { assertIfMatch, computeEtag } from "@fundusstack/server";
+import { computeEtag } from "@fundusstack/server";
+import { assertIfMatch } from "../../../http/serverReaders.ts";
 import { notFoundError, permissionMissingError } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";

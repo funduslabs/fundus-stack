@@ -1,4 +1,4 @@
-import { readListPage } from "@fundusstack/server";
+import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

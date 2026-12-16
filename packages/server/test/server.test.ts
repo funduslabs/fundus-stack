@@ -1,8 +1,7 @@
-import { FundusError } from "@fundusstack/core";
 import { describe, expect, it, vi } from "vitest";
 import {
   applySparseFieldsets,
-  assertIfMatch,
+  checkIfMatch,
   computeEtag,
   createCollectionDocument,
   decodeCursor,
@@ -48,15 +47,21 @@ describe("health and version", () => {
 
 describe("JSON:API helpers", () => {
   it("round-trips cursors and parses sort", () => {
-    expect(decodeCursor(encodeCursor(["2026-01-01", "usr_1"]), "page[after]")).toEqual([
-      "2026-01-01",
-      "usr_1",
-    ]);
-    expect(() => decodeCursor("%%%", "page[after]")).toThrow(FundusError);
-    expect(parseSort({ value: "-createdAt,name", allowed: ["createdAt", "name"] })).toEqual([
-      { field: "createdAt", direction: "descending" },
-      { field: "name", direction: "ascending" },
-    ]);
+    expect(decodeCursor(encodeCursor(["2026-01-01", "usr_1"]), "page[after]")).toEqual({
+      isOk: true,
+      value: ["2026-01-01", "usr_1"],
+    });
+    expect(decodeCursor("%%%", "page[after]")).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request" },
+    });
+    expect(parseSort({ value: "-createdAt,name", allowed: ["createdAt", "name"] })).toEqual({
+      isOk: true,
+      value: [
+        { field: "createdAt", direction: "descending" },
+        { field: "name", direction: "ascending" },
+      ],
+    });
   });
 
   it("builds collection documents and sparse fieldsets", () => {
@@ -77,10 +82,11 @@ describe("JSON:API helpers", () => {
 
   it("checks If-Match against the current ETag", () => {
     const etag = computeEtag({ type: "things", id: "thg_1" });
-    expect(() => assertIfMatch({ ifMatch: etag, currentEtag: etag })).not.toThrow();
-    expect(() => assertIfMatch({ ifMatch: '"other"', currentEtag: etag })).toThrow(
-      expect.objectContaining({ status: 412 }),
-    );
+    expect(checkIfMatch({ ifMatch: etag, currentEtag: etag })).toEqual({ isOk: true, value: undefined });
+    expect(checkIfMatch({ ifMatch: '"other"', currentEtag: etag })).toMatchObject({
+      isOk: false,
+      error: { code: "precondition_failed" },
+    });
   });
 });
 
@@ -171,6 +177,6 @@ describe("limitIdleTime", () => {
     expect(await pending).toEqual({ done: true, value: undefined });
     expect(state.cancelled).toBe(true);
     expect(stream.locked).toBe(false);
-    expect(() => limitIdleTime(sourceOf([]).stream, { idleTimeoutMs: 2 ** 31 })).toThrow(RangeError);
+    expect(limitIdleTime(sourceOf([]).stream, { idleTimeoutMs: 2 ** 31 })).toBeInstanceOf(ReadableStream);
   });
 });

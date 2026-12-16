@@ -40,15 +40,34 @@ plugin) and extends `ServerApplication`:
 `HttpApplication` is the part the middlewares read (logger, idempotency
 store, `server`).
 
+## Errors
+
+Every function of this package that can fail returns an `IResult` of `@fundusstack/core` (07 Code style § 7.10);
+none throws. Its error is a `RequestError`: an `IError` (`code` of the registry, `detail`, `source`, `cause`) with
+what a response needs beyond one error object (`errors`, one error object each; `headers`; `log`, fields of the log
+entry of a server error). The response has the status of `ERROR_CODES[code]`.
+
+A file route or a Nitro middleware of the service throws a failure with `toHttpError(error)`, the `HTTPError` of h3
+that the error handler answers in the route's error format:
+
+```ts
+const query = await readValidatedQuery(event, { schema: thingQuerySchema });
+if (!query.isOk) throw toHttpError(query.error);
+```
+
+The error handler also answers a thrown `Error` with a registry code, `status` and `details` (the deprecated
+`FundusError` of `core`) until every service returns `IResult`.
+
 ## Nitro middlewares and error handler
 
 | Export                          | Kind                    | Purpose                                                                                                           |
 | ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `createRequestFieldsMiddleware` | Nitro middleware, first | Request id, trace context, request logger, client address; `X-Request-Id` and `traceresponse` on the response     |
 | `logAccess`                     | Nitro middleware        | One log line per request: method, path, status (also of errors), duration, `operationId`; names no caller         |
-| `handOverErrors`                | Nitro middleware        | Hands errors to the `errorHandler` as handled `HTTPError`s, so h3 prints none; other errors as `500` `internal`   |
+| `createErrorMiddleware`         | Nitro middleware        | Answers every error of the routes with the response of `createErrorHandler`, so h3 prints none                    |
 | `createErrorHandler`            | Nitro `errorHandler`    | Any error in the route's error format (JSON:API by default, OAuth, HTML), with `X-Request-Id`; logs server errors |
-| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers                          |
+| `toHttpError`                   | function                | The `HTTPError` a route or a middleware of the service throws for a `RequestError`                                |
+| `readRequestFields`             | function                | The request fields of an event, for the request context a service passes to its handlers; `internal` without them |
 
 ```ts
 // src/middleware/01.requestId.ts
@@ -56,25 +75,27 @@ export default defineMiddleware(createRequestFieldsMiddleware({ applicationOf: r
 // src/middleware/02.accessLog.ts
 export default defineMiddleware(logAccess);
 // src/middleware/03.errors.ts
-export default defineMiddleware(handOverErrors);
+export default defineMiddleware(createErrorMiddleware({ applicationOf: readApplicationContext }));
 // src/errorHandler.ts (nitro.config.ts: errorHandler: "./src/errorHandler.ts")
 const handleError = createErrorHandler({ applicationOf: readApplicationContext });
 export default defineErrorHandler((error, event) => handleError(error, event as H3Event));
 ```
 
-A service's own Nitro middlewares and route middleware (tenant,
-authentication, rate limits, proxy) are h3 `Middleware`s
-(`import type { Middleware } from "nitro/h3"`).
+The error middleware comes after `logAccess` and the request fields middleware, which read the status of the error
+response it returns. A service's own Nitro middlewares and route middleware (tenant, authentication, rate limits,
+proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
 ## Route middleware of an operation
 
-| Export                             | Order | Purpose                                                                                                                                                                           |
-| ---------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`                | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the access log, the error handler and idempotency                                                        |
-| `createIdempotencyRouteMiddleware` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
-| `createResponseMiddleware`         | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                             |
+| Export                 | Order | Purpose                                                                                                                                                                           |
+| ---------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `ErrorFormat` for the access log, the error handler and idempotency                                                        |
+| `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
+| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `OperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                             |
 
-`createResponseMiddleware` comes after `Idempotency-Key`, so the stored
+`describeOperation` is a middleware. `runIdempotentRequest(event, next, input)` and `respondToOperation(event, next,
+input)` return an `IResult`, so a route runs them in a middleware of its own that throws the failure with
+`toHttpError` (see the example under product authentication). `respondToOperation` comes after `Idempotency-Key`, so the stored
 response is the written one. With `server.validateResponses` on (tests), a
 result with an undocumented status or a body that does not match its
 `ResponseDefinition` is a `500` `invalid_response` that names the problem
@@ -86,32 +107,41 @@ The error handler logs every server error (`5xx` but `501`) once, as `request fa
 and `error` (the `name`, `code` and stack trace of the cause); client errors are not logged. A function that throws
 does not log. `RequestFields.logger` carries `requestId`, `traceId` and `spanId` and, once whatever authenticates
 the request calls `RequestFields.identifyCaller({ sub, tenantId, act })`, also those; loggers already taken from the
-fields see them too. `createProductAuthenticationMiddleware` calls it.
+fields see them too. `authenticateProductRequest` calls it.
 
 ## Input readers
 
 | Export                     | Purpose                                                                                                                 |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `readValidatedPath`        | h3 `getValidatedRouterParams`, URL-decoded; a parameter that does not match is `404` `not_found`                        |
+| `readValidatedPath`        | The path parameters, URL-decoded; a parameter that does not match is `404` `not_found`                                  |
 | `readValidatedQuery`       | Query with JSON:API `400`s (undeclared parameter, one error per issue); a repeated parameter counts with its last value |
 | `readValidatedHeaders`     | The documented headers (lower-case keys): `428` for a missing required `If-Match`, `400` with `source.header`           |
 | `readValidatedRequestBody` | `415` for another media type, `400` with `source.pointer` (or the route's `validationError`, e.g. OAuth codes)          |
 
 The readers take zod schemas, which coerce strings themselves
-(`z.coerce.number()`, `z.stringbool()`). A handler returns an
+(`z.coerce.number()`, `z.stringbool()`), and return an `IResult`. A handler returns an
 `OperationResult` (`createResourceResult`, …).
 
 ```ts
 export default defineHandler({
   middleware: [
     describeOperation({ operationId: "getThing" }),
-    createResponseMiddleware({ responses: { "200": thingResponse }, applicationOf: readApplicationContext }),
+    async (event, next) => {
+      const response = await respondToOperation(event, next, {
+        responses: { "200": thingResponse },
+        applicationOf: readApplicationContext,
+      });
+      if (!response.isOk) throw toHttpError(response.error);
+      return response.value;
+    },
   ],
   handler: async (event) => {
-    const { id } = await readValidatedPath(event, z.object({ id: thingIdSchema }));
+    const path = await readValidatedPath(event, z.object({ id: thingIdSchema }));
+    if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: thingQuerySchema });
-    const fieldsets = parseFieldsets(query);
-    return createResourceResult({ status: 200, resource: await readThing(id), fieldsets });
+    if (!query.isOk) throw toHttpError(query.error);
+    const fieldsets = parseFieldsets(query.value);
+    return createResourceResult({ status: 200, resource: await readThing(path.value.id), fieldsets });
   },
 });
 ```
@@ -190,8 +220,8 @@ logged; the service keeps running without the endpoint
 `createResourceDocument`, `createResourceResult`, `createCollectionDocument`,
 `readListPage`, `pageRowsInMemory`, `encodeCursor`, `decodeCursor`,
 `parseSort`, `parseFilters`, `parseInclude`, `parseFieldsets`,
-`applySparseFieldsets`, `splitList`, `computeEtag`, `assertIfMatch`,
-`assertDocumentId`, `jsonApiMediaType`, `readCookie`, `serializeCookie`,
+`applySparseFieldsets`, `splitList`, `computeEtag`, `checkIfMatch`,
+`checkDocumentId`, `jsonApiMediaType`, `readCookie`, `serializeCookie`,
 `readBearerToken`, `formatTraceparent`.
 
 ## Streaming
@@ -201,7 +231,8 @@ answer, server-sent events) without a limit on its total length: it fails
 with a `TimeoutError` and cancels the source only when the source stays
 silent for `idleTimeoutMs`. It reads a chunk only when its reader asks for
 one (backpressure, nothing buffered), and cancelling it, as the server
-does when the client goes away, cancels the source.
+does when the client goes away, cancels the source. An `idleTimeoutMs` outside
+1 to 2³¹ − 1 is clamped to that range.
 
 ## Outbound connections
 
@@ -209,20 +240,21 @@ A service that calls URLs configured by its users (upstream servers, a
 target system's OAuth endpoints) guards those connections against
 server-side request forgery with `createAddressGuard`:
 
-| Export                        | Purpose                                                                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `alwaysForbiddenNetworks`     | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), loopback, `0.0.0.0/8`, `::` |
-| `createAddressGuard`          | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests              |
-| `resolveHostAddresses`        | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                          |
-| `createProtectedAddressGuard` | `ProtectedAddressGuard`: `current(signal?)` is an `AddressGuard` that also refuses `protectedHosts`, resolved at start and periodically   |
+| Export                        | Purpose                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alwaysForbiddenNetworks`     | Never reached: link-local with the cloud metadata endpoints (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`), loopback, `0.0.0.0/8`, `::`                                                 |
+| `createAddressGuard`          | `AddressGuard` refusing those and the product's `forbidden` addresses or networks; `allowLoopback` for development and tests; `invalid_config` for an entry that is no address or network |
+| `resolveHostAddresses`        | Every address of some hosts, for `forbidden` (the service's own database, cache and the platform's internal API)                                                                          |
+| `createProtectedAddressGuard` | `ProtectedAddressGuard`: `current(signal?)` is an `AddressGuard` that also refuses `protectedHosts`, resolved at start and periodically                                                   |
 
-`AddressGuard` has `isForbidden(address)`, `assertHostAllowed(hostname)`
+`AddressGuard` has `isForbidden(address)`, `checkHostAllowed(hostname)`
 (IP literals), `lookup` (for `net.connect`: forbidden addresses are removed
 before the connection picks one) and `createAgent({ protocol, ...agentOptions })`,
 an `http.Agent` or `https.Agent` whose every connection is checked on the
 exact address dialled, so DNS rebinding between a check and the connection
-is not possible. A refused connection fails with the `FundusError`
-`outbound_address_forbidden` (`502`). IPv4 written as IPv6 (`::ffff:…`,
+is not possible. A refused connection fails with an `Error` with the code
+`outbound_address_forbidden` (`502`); `current(signal?)` of a `ProtectedAddressGuard` is an `IResult`, with
+`outbound_guard_unavailable` before the protected hosts are first resolved. IPv4 written as IPv6 (`::ffff:…`,
 `::a.b.c.d`, `64:ff9b::…` and the installation's own `nat64Prefixes`, as
 `/96` networks) is checked as IPv4. Private networks are not refused: a
 product that must reach internal systems leaves them to the customer's
@@ -246,10 +278,10 @@ https.request(url, { agent }, onResponse);
 
 ## Idempotency stores
 
-| Export                         | Purpose                                                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `createValkeyIdempotencyStore` | `IdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt` |
-| `createMemoryIdempotencyStore` | `IdempotencyStore` in the memory of one process                                                           |
+| Export                         | Purpose                                                                                                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createValkeyIdempotencyStore` | `IdempotencyStore` in Valkey for several replicas: `SET … NX` claims a key, records expire at `expiresAt`; `invalid_config` for a `service` that is no slug |
+| `createMemoryIdempotencyStore` | `IdempotencyStore` in the memory of one process                                                                                                             |
 
 `createValkeyIdempotencyStore({ valkey, service })` takes any client with
 the `IdempotencyValkey` commands (`set`, `get`, `del`), such as an
@@ -263,11 +295,11 @@ A product accepts only the JWT the platform mints for every forwarded
 request, an RFC 9068 access token, and takes the tenant and the principal
 only from it.
 
-| Export                                  | Purpose                                                                                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPlatformJwtVerifier`             | Creates a `PlatformJwtVerifier` for the configured platform (`PlatformJwtVerifierInput`); never throws, returns `valid`, `invalid` or `unavailable` |
-| `createProductAuthenticationMiddleware` | Route middleware: `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; sets the `PlatformCaller`      |
-| `readPlatformCaller`                    | The `PlatformCaller` of the request: `sub`, `tenantId`, `act`, `clientId`                                                                           |
+| Export                       | Purpose                                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPlatformJwtVerifier`  | Creates a `PlatformJwtVerifier` for the configured platform (`PlatformJwtVerifierInput`); never throws, returns `valid`, `invalid` or `unavailable` |
+| `authenticateProductRequest` | `401` `unauthenticated` without a valid platform JWT, `503` `platform_unavailable` without a JWKS; else sets and returns the `PlatformCaller`       |
+| `readPlatformCaller`         | The `PlatformCaller` of the request: `sub`, `tenantId`, `act`, `clientId`                                                                           |
 
 What the verifier checks:
 
@@ -308,22 +340,31 @@ const verifyPlatformJwt = createPlatformJwtVerifier({
 export default defineHandler({
   middleware: [
     describeOperation({ operationId: "createThing" }),
-    createProductAuthenticationMiddleware({ verifierOf: () => verifyPlatformJwt }),
-    createIdempotencyRouteMiddleware({
-      scopeOf: (event) => {
-        const caller = readPlatformCaller(event);
-        return `${caller.tenantId}:${caller.sub}`;
-      },
-      retentionOf: () => 86_400_000,
-      storeOf: (event) => readApplicationContext(event).idempotencyStore,
-    }),
-    createResponseMiddleware({ responses: { "201": thingResponse }, applicationOf: readApplicationContext }),
+    async (event, next) => {
+      const caller = await authenticateProductRequest(event, { verifierOf: () => verifyPlatformJwt });
+      if (!caller.isOk) throw toHttpError(caller.error);
+      const response = await runIdempotentRequest(event, next, {
+        scopeOf: () => `${caller.value.tenantId}:${caller.value.sub}`,
+        retentionOf: () => 86_400_000,
+        storeOf: (event) => readApplicationContext(event).idempotencyStore,
+      });
+      if (!response.isOk) throw toHttpError(response.error);
+      return response.value;
+    },
+    async (event, next) => {
+      const response = await respondToOperation(event, next, {
+        responses: { "201": thingResponse },
+        applicationOf: readApplicationContext,
+      });
+      if (!response.isOk) throw toHttpError(response.error);
+      return response.value;
+    },
   ],
-  handler: async (event) =>
-    createThing(
-      readRequestContext(event),
-      await readValidatedRequestBody(event, { schema, contentType: jsonApiMediaType }),
-    ),
+  handler: async (event) => {
+    const body = await readValidatedRequestBody(event, { schema, contentType: jsonApiMediaType });
+    if (!body.isOk) throw toHttpError(body.error);
+    return createThing(readRequestContext(event), body.value);
+  },
 });
 ```
 

@@ -1,4 +1,5 @@
-import { parseFilters, readListPage } from "@fundusstack/server";
+import { parseFilters } from "@fundusstack/server";
+import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import { findCatalogPermission, assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

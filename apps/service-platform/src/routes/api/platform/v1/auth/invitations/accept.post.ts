@@ -1,4 +1,5 @@
-import { jsonApiMediaType, readValidatedQuery, readValidatedRequestBody } from "@fundusstack/server";
+import { jsonApiMediaType } from "@fundusstack/server";
+import { readValidatedQuery, readValidatedRequestBody } from "../../../../../../http/serverReaders.ts";
 import { defineHandler, defineRouteMeta } from "nitro";
 import {
   idempotency,

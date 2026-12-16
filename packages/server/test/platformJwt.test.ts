@@ -4,19 +4,20 @@ import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createErrorHandler,
+  createErrorMiddleware,
   createMemoryIdempotencyStore,
   createPlatformJwtVerifier,
-  createProductAuthenticationMiddleware,
+  authenticateProductRequest,
   createRequestFieldsMiddleware,
   createValkeyIdempotencyStore,
   describeOperation,
-  handOverErrors,
   type HttpApplication,
   type IdempotencyValkey,
   type PlatformJwtVerifier,
   type PlatformJwtVerifierInput,
   readPlatformCaller,
 } from "@fundusstack/server";
+import { orThrow } from "./support/orThrow.ts";
 
 /** The internal URL of the platform in these tests. */
 const PLATFORM_URL = "http://service-platform:3000";
@@ -127,15 +128,18 @@ async function createApp(verifier: PlatformJwtVerifier, entries: LogEntry[] = []
   const applicationOf = (): HttpApplication => application;
   const app = new H3({ onError: createErrorHandler({ applicationOf }) });
   app.use(createRequestFieldsMiddleware({ applicationOf }));
-  app.use(handOverErrors);
+  app.use(createErrorMiddleware({ applicationOf }));
   app.get(
     "/caller",
     defineHandler({
       middleware: [
         describeOperation({ operationId: "getCaller" }),
-        createProductAuthenticationMiddleware({ verifierOf: () => verifier }),
+        async (event, next) => {
+          orThrow(await authenticateProductRequest(event, { verifierOf: () => verifier }));
+          return next();
+        },
       ],
-      handler: (event) => readPlatformCaller(event),
+      handler: (event) => orThrow(readPlatformCaller(event)),
     }),
   );
   app.get(
@@ -143,7 +147,10 @@ async function createApp(verifier: PlatformJwtVerifier, entries: LogEntry[] = []
     defineHandler({
       middleware: [
         describeOperation({ operationId: "fail" }),
-        createProductAuthenticationMiddleware({ verifierOf: () => verifier }),
+        async (event, next) => {
+          orThrow(await authenticateProductRequest(event, { verifierOf: () => verifier }));
+          return next();
+        },
       ],
       handler: () => {
         throw new Error("secret of the handler");
@@ -466,7 +473,7 @@ describe("createPlatformJwtVerifier", () => {
   });
 });
 
-describe("createProductAuthenticationMiddleware", () => {
+describe("authenticateProductRequest", () => {
   it("puts the caller of a valid platform JWT into the request context", async () => {
     const key = await createKey("k1");
     const app = await createApp(createVerifier(createFakeJwks([key.jwk])));
@@ -555,13 +562,23 @@ describe("createProductAuthenticationMiddleware", () => {
   });
 });
 
+/** A Valkey store of a service; fails the test when the store cannot be created. */
+function valkeyStoreOf(valkey: IdempotencyValkey, service: string) {
+  const store = createValkeyIdempotencyStore({ valkey, service });
+  if (!store.isOk) throw new Error(store.error.detail);
+  return store.value;
+}
+
 describe("createValkeyIdempotencyStore", () => {
   it("claims a key once, saves and removes its record under the service's prefix", async () => {
     const valkey = createFakeValkey();
-    const store = createValkeyIdempotencyStore({ valkey, service: "gateway" });
+    const store = valkeyStoreOf(valkey, "gateway");
     const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
-    expect(await store.claim("ten_1:createThing:k1", record)).toBeUndefined();
-    expect(await store.claim("ten_1:createThing:k1", { ...record, fingerprint: "f2" })).toEqual(record);
+    expect(await store.claim("ten_1:createThing:k1", record)).toEqual({ isOk: true, value: undefined });
+    expect(await store.claim("ten_1:createThing:k1", { ...record, fingerprint: "f2" })).toEqual({
+      isOk: true,
+      value: record,
+    });
     const completed = { ...record, state: "completed" as const, status: 201, body: "{}" };
     await store.save("ten_1:createThing:k1", completed);
     expect(JSON.parse(valkey.entries.get("fundus:idempotency:gateway:ten_1:createThing:k1") ?? "")).toEqual(
@@ -573,17 +590,21 @@ describe("createValkeyIdempotencyStore", () => {
 
   it("keeps the records of services sharing one Valkey apart", async () => {
     const valkey = createFakeValkey();
-    const gateway = createValkeyIdempotencyStore({ valkey, service: "gateway" });
-    const notes = createValkeyIdempotencyStore({ valkey, service: "notes" });
+    const gateway = valkeyStoreOf(valkey, "gateway");
+    const notes = valkeyStoreOf(valkey, "notes");
     const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
-    expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
-    expect(await notes.claim("ten_1:usr_1:createThing:k1", record)).toBeUndefined();
+    expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toEqual({
+      isOk: true,
+      value: undefined,
+    });
+    expect(await notes.claim("ten_1:usr_1:createThing:k1", record)).toEqual({ isOk: true, value: undefined });
     expect(valkey.entries.size).toBe(2);
   });
 
   it("refuses a service that is no slug", () => {
-    expect(() => createValkeyIdempotencyStore({ valkey: createFakeValkey(), service: "a:b" })).toThrow(
-      "a:b is no service slug.",
-    );
+    expect(createValkeyIdempotencyStore({ valkey: createFakeValkey(), service: "a:b" })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config", detail: "a:b is no service slug." },
+    });
   });
 });

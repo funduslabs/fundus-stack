@@ -1,7 +1,7 @@
 /**
  * Who calls a product, taken only from the verified platform JWT (policy
  * § 9.6 (5)): put into the request context by
- * `createProductAuthenticationMiddleware`, read with `readPlatformCaller`.
+ * `authenticateProductRequest`, read with `readPlatformCaller`.
  */
 export interface PlatformCaller {
   /** The principal: the subject of authorisation decisions, and who to record. */

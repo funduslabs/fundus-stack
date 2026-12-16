@@ -2,7 +2,7 @@ import type { ErrorDetail } from "./ErrorDetail.ts";
 import type { ErrorSource } from "./ErrorSource.ts";
 
 /**
- * The `details` of a `FundusError` that the JSON:API layer understands. All
+ * The `details` of a thrown error with a registry code that the JSON:API layer understands. All
  * members are optional; other members stay internal.
  */
 export interface ErrorDetails {

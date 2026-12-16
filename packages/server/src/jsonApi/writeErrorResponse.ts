@@ -1,28 +1,28 @@
 import { createJsonResponse } from "../createJsonResponse.ts";
 import type { ErrorResponseInput } from "./interfaces/ErrorResponseInput.ts";
-import { readErrorDetails } from "./readErrorDetails.ts";
 import { toErrorDocument } from "./toErrorDocument.ts";
 import { toErrorPage } from "./toErrorPage.ts";
-import { toInternalError } from "./toInternalError.ts";
 import { toOAuthError } from "./toOAuthError.ts";
 
 /**
- * Turns any thrown value into an error response of the given format:
- * `FundusError` status, code and details; anything else is a `500`. Server
- * errors are logged once, here, with their cause and `details.log`; client
- * errors and `501` (not built yet) are not logged.
+ * Writes the error response of a request in the given format. Server
+ * errors are logged once, here, with their cause and `log`; client errors
+ * and `501` (not built yet) are not logged.
+ *
+ * @param input - The error, the format and what the response and log need.
+ * @returns The response.
  */
 export function writeErrorResponse(input: ErrorResponseInput): Response {
-  const error = toInternalError(input.thrown);
+  const { error } = input;
   if (error.status >= 500 && error.status !== 501) {
     input.logger.error("request failed", {
-      ...readErrorDetails(error).log,
+      ...error.log,
       code: error.code,
       operationId: input.operationId,
-      error: error.cause ?? error,
+      ...(error.cause === undefined ? {} : { error: error.cause }),
     });
   }
-  const headers = readErrorDetails(error).headers ?? {};
+  const headers = error.headers ?? {};
   if (input.format.kind === "html") {
     const pageHeaders = new Headers(headers);
     pageHeaders.set("content-type", input.format.contentType);

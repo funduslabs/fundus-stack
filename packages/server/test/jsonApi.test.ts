@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assertDocumentId,
+  checkDocumentId,
   computeEtag,
   createResourceDocument,
   createResourceResult,
@@ -31,7 +31,7 @@ const ROWS: readonly Row[] = [
 const valueOf = (row: Row, field: string): string => (field === "name" ? row.name : row.id);
 
 /** Reads one page of `ROWS` by name, two rows at a time. */
-function pageOf(query: Record<string, string | undefined>) {
+function readPage(query: Record<string, string | undefined>) {
   return readListPage<Row>({
     query: { ...query, "page[size]": 2 },
     sortable: ["name"],
@@ -40,6 +40,13 @@ function pageOf(query: Record<string, string | undefined>) {
     readRows: async (request: ListRowsRequest) => pageRowsInMemory({ rows: ROWS, request, valueOf }),
     valueOf,
   });
+}
+
+/** One page of the rows; fails the test when the page cannot be read. */
+async function pageOf(query: Record<string, string | undefined>) {
+  const page = await readPage(query);
+  if (!page.isOk) throw new Error(page.error.detail);
+  return page.value;
 }
 
 describe("resource documents", () => {
@@ -83,14 +90,14 @@ describe("resource documents", () => {
   });
 
   it("refuses an update document for another resource", () => {
-    expect(() => assertDocumentId({ documentId: "tem_1", resourceId: "tem_1" })).not.toThrow();
-    expect(() => assertDocumentId({ documentId: "tem_2", resourceId: "tem_1" })).toThrow(
-      expect.objectContaining({
-        code: "validation_failed",
-        status: 422,
-        details: { source: { pointer: "/data/id" } },
-      }),
-    );
+    expect(checkDocumentId({ documentId: "tem_1", resourceId: "tem_1" })).toEqual({
+      isOk: true,
+      value: undefined,
+    });
+    expect(checkDocumentId({ documentId: "tem_2", resourceId: "tem_1" })).toMatchObject({
+      isOk: false,
+      error: { code: "validation_failed", source: { pointer: "/data/id" } },
+    });
   });
 });
 
@@ -112,11 +119,15 @@ describe("query parameters", () => {
   });
 
   it("allows only declared relationships in include", () => {
-    expect(parseInclude({ value: undefined, allowed: ["members"] })).toEqual([]);
-    expect(parseInclude({ value: "members", allowed: ["members", "roles"] })).toEqual(["members"]);
-    expect(() => parseInclude({ value: "members.roles", allowed: ["members"] })).toThrow(
-      expect.objectContaining({ status: 400 }),
-    );
+    expect(parseInclude({ value: undefined, allowed: ["members"] })).toEqual({ isOk: true, value: [] });
+    expect(parseInclude({ value: "members", allowed: ["members", "roles"] })).toEqual({
+      isOk: true,
+      value: ["members"],
+    });
+    expect(parseInclude({ value: "members.roles", allowed: ["members"] })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request", source: { parameter: "include" } },
+    });
   });
 });
 
@@ -141,14 +152,17 @@ describe("keyset pages", () => {
   it("sorts descending on request and refuses an undeclared sort field", async () => {
     const page = await pageOf({ sort: "-name" });
     expect(page.rows.map((row) => row.name)).toEqual(["echo", "delta"]);
-    await expect(pageOf({ sort: "id" })).rejects.toMatchObject({ status: 400 });
+    await expect(readPage({ sort: "id" })).resolves.toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request" },
+    });
   });
 
   it("refuses page[after] and page[before] together", async () => {
     const { nextCursor } = await pageOf({});
-    await expect(pageOf({ "page[after]": nextCursor, "page[before]": nextCursor })).rejects.toMatchObject({
-      code: "invalid_request",
-      status: 400,
+    await expect(readPage({ "page[after]": nextCursor, "page[before]": nextCursor })).resolves.toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request", source: { parameter: "page[before]" } },
     });
   });
 });

@@ -1,4 +1,5 @@
-import { pageRowsInMemory, parseFilters, readListPage } from "@fundusstack/server";
+import { pageRowsInMemory, parseFilters } from "@fundusstack/server";
+import { readListPage } from "../../../http/serverReaders.ts";
 import type { ListPage } from "@fundusstack/server";
 import {
   catalogPermissions,

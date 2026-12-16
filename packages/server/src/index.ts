@@ -4,23 +4,24 @@
  */
 export { createRequestFieldsMiddleware } from "./h3/createRequestFieldsMiddleware.ts";
 export { logAccess } from "./h3/logAccess.ts";
-export { handOverErrors } from "./h3/handOverErrors.ts";
+export { createErrorMiddleware } from "./h3/createErrorMiddleware.ts";
+export { toHttpError } from "./h3/toHttpError.ts";
 export { createErrorHandler } from "./h3/createErrorHandler.ts";
 export { describeOperation } from "./h3/describeOperation.ts";
-export { createIdempotencyRouteMiddleware } from "./h3/createIdempotencyRouteMiddleware.ts";
+export { runIdempotentRequest } from "./h3/runIdempotentRequest.ts";
 export { readRequestFields } from "./h3/readRequestFields.ts";
 export { readValidatedQuery } from "./h3/readValidatedQuery.ts";
 export { readValidatedPath } from "./h3/readValidatedPath.ts";
 export { readValidatedHeaders } from "./h3/readValidatedHeaders.ts";
 export { readValidatedRequestBody } from "./h3/readValidatedRequestBody.ts";
-export { createResponseMiddleware } from "./h3/createResponseMiddleware.ts";
+export { respondToOperation } from "./h3/respondToOperation.ts";
 export type { ErrorHandler } from "./h3/interfaces/ErrorHandler.ts";
 export type { ErrorHandlerInput } from "./h3/interfaces/ErrorHandlerInput.ts";
-export type { IdempotencyRouteMiddlewareInput } from "./h3/interfaces/IdempotencyRouteMiddlewareInput.ts";
+export type { IdempotentRequestInput } from "./h3/interfaces/IdempotentRequestInput.ts";
 export type { OperationDescription } from "./h3/interfaces/OperationDescription.ts";
 export type { QueryValidationInput } from "./h3/interfaces/QueryValidationInput.ts";
 export type { RequestBodyValidationInput } from "./h3/interfaces/RequestBodyValidationInput.ts";
-export type { ResponseMiddlewareInput } from "./h3/interfaces/ResponseMiddlewareInput.ts";
+export type { OperationResponseInput } from "./h3/interfaces/OperationResponseInput.ts";
 export type { RequestFieldsMiddlewareInput } from "./h3/interfaces/RequestFieldsMiddlewareInput.ts";
 export type { ErrorFormat } from "./jsonApi/interfaces/ErrorFormat.ts";
 
@@ -75,8 +76,8 @@ export { serializeCookie } from "./cookies/serializeCookie.ts";
 export type { CookieInput } from "./cookies/interfaces/CookieInput.ts";
 
 export { applySparseFieldsets } from "./jsonApi/applySparseFieldsets.ts";
-export { assertDocumentId } from "./jsonApi/assertDocumentId.ts";
-export { assertIfMatch } from "./jsonApi/assertIfMatch.ts";
+export { checkDocumentId } from "./jsonApi/checkDocumentId.ts";
+export { checkIfMatch } from "./jsonApi/checkIfMatch.ts";
 export { computeEtag } from "./jsonApi/computeEtag.ts";
 export { createCollectionDocument } from "./jsonApi/createCollectionDocument.ts";
 export { createResourceDocument } from "./jsonApi/createResourceDocument.ts";
@@ -97,6 +98,7 @@ export type { CursorPage } from "./jsonApi/interfaces/CursorPage.ts";
 export type { DocumentIdInput } from "./jsonApi/interfaces/DocumentIdInput.ts";
 export type { ErrorDetail } from "./jsonApi/interfaces/ErrorDetail.ts";
 export type { ErrorDetails } from "./jsonApi/interfaces/ErrorDetails.ts";
+export type { RequestError } from "./jsonApi/interfaces/RequestError.ts";
 export type { ErrorDocument } from "./jsonApi/interfaces/ErrorDocument.ts";
 export type { ErrorObject } from "./jsonApi/interfaces/ErrorObject.ts";
 export type { ErrorSource } from "./jsonApi/interfaces/ErrorSource.ts";
@@ -119,7 +121,7 @@ export type { SparseFieldsetInput } from "./jsonApi/interfaces/SparseFieldsetInp
 export type { ValidationIssue } from "./jsonApi/interfaces/ValidationIssue.ts";
 
 export { createPlatformJwtVerifier } from "./platformJwt/createPlatformJwtVerifier.ts";
-export { createProductAuthenticationMiddleware } from "./h3/createProductAuthenticationMiddleware.ts";
+export { authenticateProductRequest } from "./h3/authenticateProductRequest.ts";
 export { readPlatformCaller } from "./h3/readPlatformCaller.ts";
 export type { PlatformCaller } from "./interfaces/PlatformCaller.ts";
 export type { PlatformIssuers } from "./platformJwt/interfaces/PlatformIssuers.ts";
@@ -127,7 +129,7 @@ export type { PlatformJwtClaims } from "./platformJwt/interfaces/PlatformJwtClai
 export type { PlatformJwtVerification } from "./platformJwt/interfaces/PlatformJwtVerification.ts";
 export type { PlatformJwtVerifier } from "./platformJwt/interfaces/PlatformJwtVerifier.ts";
 export type { PlatformJwtVerifierInput } from "./platformJwt/interfaces/PlatformJwtVerifierInput.ts";
-export type { ProductAuthenticationMiddlewareInput } from "./h3/interfaces/ProductAuthenticationMiddlewareInput.ts";
+export type { ProductAuthenticationInput } from "./h3/interfaces/ProductAuthenticationInput.ts";
 
 export { sessionCookieNames } from "./cookies/sessionCookieNames.ts";
 export { isOriginOfHost } from "./requests/isOriginOfHost.ts";

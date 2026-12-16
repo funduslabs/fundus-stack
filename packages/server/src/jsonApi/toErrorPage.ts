@@ -1,4 +1,4 @@
-import type { FundusError } from "@fundusstack/core";
+import type { ResponseError } from "./interfaces/ResponseError.ts";
 
 /** Characters escaped in HTML text. */
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
@@ -11,10 +11,10 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
 
 /**
  * The HTML error page of a browser endpoint (the OAuth authorization
- * endpoint's `400`, RFC 6749 §4.1.2.1): the error's message, escaped,
+ * endpoint's `400`, RFC 6749 §4.1.2.1): the error's detail, escaped,
  * and nothing the request could inject.
  */
-export function toErrorPage(error: FundusError): string {
-  const message = error.message.replace(/[&<>"']/gu, (character) => HTML_ESCAPES[character] ?? character);
+export function toErrorPage(error: ResponseError): string {
+  const message = error.detail.replace(/[&<>"']/gu, (character) => HTML_ESCAPES[character] ?? character);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Authorization failed</title></head><body><h1>Authorization failed</h1><p>${message}</p></body></html>`;
 }

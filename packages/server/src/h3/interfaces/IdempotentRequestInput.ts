@@ -2,9 +2,9 @@ import type { H3Event } from "h3";
 import type { IdempotencyStore } from "../../interfaces/IdempotencyStore.ts";
 
 /**
- * What {@link createIdempotencyRouteMiddleware} needs from the service.
+ * What {@link runIdempotentRequest} needs from the service.
  */
-export interface IdempotencyRouteMiddlewareInput {
+export interface IdempotentRequestInput {
   /** Who a key belongs to, e.g. tenant and principal; keys of different scopes never meet. */
   readonly scopeOf: (event: H3Event) => string;
   /** How long a stored response is kept, in milliseconds. */

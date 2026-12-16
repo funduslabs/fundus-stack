@@ -1,4 +1,5 @@
-import { assertDocumentId, assertIfMatch, computeEtag } from "@fundusstack/server";
+import { computeEtag } from "@fundusstack/server";
+import { assertDocumentId, assertIfMatch } from "../../../http/serverReaders.ts";
 import { FundusError } from "@fundusstack/core";
 import { assertTenantPermission } from "../../../shared/authorization/index.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";

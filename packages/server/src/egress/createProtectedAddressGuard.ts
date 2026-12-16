@@ -1,5 +1,6 @@
 import { BlockList, isIP } from "node:net";
-import { FundusError } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import type { RequestError } from "../jsonApi/interfaces/RequestError.ts";
 import { createAddressGuard } from "./createAddressGuard.ts";
 import type { AddressGuard } from "./interfaces/AddressGuard.ts";
 import type { ProtectedAddressGuard } from "./interfaces/ProtectedAddressGuard.ts";
@@ -18,9 +19,17 @@ loopback.addAddress("::1", "ipv6");
  * A host that fails to resolve keeps its last known addresses; a change
  * creates a new guard, so callers that key their connection pools by guard
  * drop the old connections.
+ *
+ * @param input - The protected hosts, the refresh interval, the callbacks and
+ *   the input of `createAddressGuard`.
+ * @returns The guard, or `invalid_config` for an input `createAddressGuard` refuses.
  */
-export function createProtectedAddressGuard(input: ProtectedAddressGuardInput): ProtectedAddressGuard {
+export function createProtectedAddressGuard(
+  input: ProtectedAddressGuardInput,
+): IResult<ProtectedAddressGuard, IError<"invalid_config">> {
   const { protectedHosts, refreshIntervalMs, onResolveFailed, onChanged, ...guardInput } = input;
+  const checked = createAddressGuard(guardInput);
+  if (!checked.isOk) return checked;
   const hosts = [...new Set(protectedHosts)];
   const known = new Map<string, readonly string[]>();
   let guard: AddressGuard | undefined;
@@ -29,17 +38,14 @@ export function createProtectedAddressGuard(input: ProtectedAddressGuardInput): 
   const refresh = async (): Promise<void> => {
     await Promise.all(
       hosts.map(async (host) => {
-        try {
-          const resolved = await resolveHostAddresses([host]);
-          known.set(
-            host,
-            resolved
-              .map((address) => address.split("%")[0] ?? address)
-              .filter((address) => isIP(address) !== 0),
-          );
-        } catch (error) {
-          onResolveFailed?.(host, error);
-        }
+        const resolved = await attempt(() => resolveHostAddresses([host]));
+        if (!resolved.isOk) return onResolveFailed?.(host, resolved.error);
+        known.set(
+          host,
+          resolved.value
+            .map((address) => address.split("%")[0] ?? address)
+            .filter((address) => isIP(address) !== 0),
+        );
       }),
     );
     if (known.size < hosts.length) return;
@@ -47,9 +53,15 @@ export function createProtectedAddressGuard(input: ProtectedAddressGuardInput): 
       .filter((address) => !(guardInput.allowLoopback === true && isLoopback(address)))
       .toSorted();
     if (guard !== undefined && next.join() === addresses.join()) return;
+    // The input passed the check above and resolved addresses are addresses, so this does not fail.
+    const created = createAddressGuard({
+      ...guardInput,
+      forbidden: [...(guardInput.forbidden ?? []), ...next],
+    });
+    if (!created.isOk) return;
     const changed = guard !== undefined;
     addresses = next;
-    guard = createAddressGuard({ ...guardInput, forbidden: [...(guardInput.forbidden ?? []), ...next] });
+    guard = created.value;
     if (changed) onChanged?.(next);
   };
 
@@ -66,19 +78,18 @@ export function createProtectedAddressGuard(input: ProtectedAddressGuardInput): 
   }, refreshIntervalMs ?? 60_000);
   timer.unref();
 
-  return {
-    async current(signal) {
+  return ok({
+    async current(signal): Promise<IResult<AddressGuard, RequestError>> {
       if (guard === undefined) await untilSettledOrAborted(first, signal);
-      if (guard === undefined) {
-        throw new FundusError("outbound_guard_unavailable", "The protected addresses are not known yet.", {
-          status: 503,
-        });
-      }
-      return guard;
+      if (guard !== undefined) return ok(guard);
+      return err({
+        code: "outbound_guard_unavailable",
+        detail: "The protected addresses are not known yet.",
+      });
     },
     protectedAddresses: () => addresses,
     close: () => clearInterval(timer),
-  };
+  });
 }
 
 /** Waits for `promise`, or fails with the abort reason of `signal`. */

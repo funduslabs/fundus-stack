@@ -1,4 +1,4 @@
-import { assertDocumentId } from "@fundusstack/server";
+import { assertDocumentId } from "../../../http/serverReaders.ts";
 import { withTenantTransaction } from "../../../shared/database/index.ts";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { applyQueuedRelationships } from "../../../shared/outbox/index.ts";

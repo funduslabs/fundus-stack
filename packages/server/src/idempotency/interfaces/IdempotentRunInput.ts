@@ -15,6 +15,6 @@ export interface IdempotentRunInput {
   readonly retentionMs: number;
   /** `conflict`: keep no response, answer a retry with `409` (see `IdempotencyRouteMiddlewareInput`). */
   readonly replay?: "response" | "conflict";
-  /** Answers the request when it is not a retry. */
-  readonly run: () => Promise<Response>;
+  /** Answers the request when it is not a retry: its response, or an error it returns. */
+  readonly run: () => Promise<Response | Error>;
 }

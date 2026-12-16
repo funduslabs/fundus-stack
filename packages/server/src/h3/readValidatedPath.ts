@@ -1,13 +1,22 @@
-import { getValidatedRouterParams, type H3Event } from "h3";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { getRouterParams, type H3Event } from "h3";
 import type { z } from "zod";
+import type { RequestError } from "../jsonApi/interfaces/RequestError.ts";
 import { resourceNotFoundError } from "../validation/resourceNotFoundError.ts";
 
 /**
- * Reads the path parameters of a file route (`[id]`), URL-decoded, with
- * h3's `getValidatedRouterParams`. A parameter that does not match its
- * schema (a malformed id) names nothing that exists, so it is a `404`
- * `not_found`, like a missing resource.
+ * Reads the path parameters of a file route (`[id]`), URL-decoded.
+ *
+ * @param event - The event of the request.
+ * @param schema - The schema of the parameters.
+ * @returns The parsed parameters, or `not_found` (`404`) for a parameter
+ *   that does not match its schema (a malformed id): it names nothing that
+ *   exists, like a missing resource.
  */
-export function readValidatedPath<TOutput>(event: H3Event, schema: z.ZodType<TOutput>): Promise<TOutput> {
-  return getValidatedRouterParams(event, schema, { decode: true, onError: () => resourceNotFoundError() });
+export async function readValidatedPath<TOutput>(
+  event: H3Event,
+  schema: z.ZodType<TOutput>,
+): Promise<IResult<TOutput, RequestError>> {
+  const result = await schema.safeParseAsync(getRouterParams(event, { decode: true }));
+  return result.success ? ok(result.data) : err(resourceNotFoundError());
 }
