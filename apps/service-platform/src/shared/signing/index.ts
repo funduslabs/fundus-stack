@@ -9,4 +9,5 @@ export { publishedJwks } from "./publishedJwks.ts";
 export { SERVICE_JWT_SECONDS } from "./SERVICE_JWT_SECONDS.ts";
 export { signPlatformJwt } from "./signPlatformJwt.ts";
 export { signServiceJwt } from "./signServiceJwt.ts";
+export { signWayOutJwt } from "./signWayOutJwt.ts";
 export { verifyServiceJwt } from "./verifyServiceJwt.ts";

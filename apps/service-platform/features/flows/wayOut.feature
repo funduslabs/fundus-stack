@@ -1,0 +1,109 @@
+Feature: Services call URLs that tenants entered through the way out of the gateway
+  A service of the installation connects to no URL a tenant entered: it sends
+  the call to the way out of `service-gateway`, on a port of its own, with its
+  JWT for `audience=gateway` (policy § 9.5 (6)). The gateway refuses loopback,
+  cloud metadata addresses, the networks of the installation's cluster
+  (`10.213.0.0/16` in tests) and blocked networks (`192.0.2.0/24`), on the
+  address it connects to; other private addresses are reached. Credentials go
+  through unchanged, no redirect is followed, and the access log names the
+  host, never the path.
+
+  Background:
+    Given an organization "acme" with the owner "alice"
+    And the product "notes" is enabled for the organization "acme"
+
+  Scenario: A private address is reached, and the credentials arrive unchanged
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    And the request header "authorization" is "Bearer token-of-the-customer"
+    And the request header "traceparent" is "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    And the request body is:
+      """
+      { "question": "ready?" }
+      """
+    When the service calls POST "{target}/documents?page=2" through the way out
+    Then the response status is 200
+    And the response value "/method" is "POST"
+    And the response value "/path" is "/documents?page=2"
+    And the response value "/headers/authorization" is "Bearer token-of-the-customer"
+    And the customer's server received no header "proxy-authorization"
+    And the customer's server received no header "x-fundus-url"
+    And the customer's server received no header "traceparent"
+
+  Scenario: Loopback, metadata, cluster and blocked addresses are never reached
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    Then the way out refuses each of these URLs:
+      | http://127.0.0.1:{targetPort}/             |
+      | http://localhost:{targetPort}/             |
+      | http://2130706433:{targetPort}/            |
+      | http://0.0.0.0:{targetPort}/               |
+      | http://[::1]:{targetPort}/                 |
+      | http://[::ffff:127.0.0.1]:{targetPort}/    |
+      | http://169.254.169.254/latest/meta-data/   |
+      | http://[fd00:ec2::254]/latest/meta-data/   |
+      | http://100.100.100.200/latest/meta-data/   |
+      | http://10.213.0.5/                         |
+      | http://[64:ff9b::10.213.0.5]/              |
+      | http://192.0.2.1/                          |
+    And the customer's server received no request
+
+  Scenario: A redirect is the answer and is not followed
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    When the service calls GET "{target}/redirect" through the way out
+    Then the response status is 307
+    And the response header "location" is "http://127.0.0.1/elsewhere"
+    And the customer's server received 1 request
+
+  Scenario: Request and answer stream in both directions
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    Then a body streamed to "{target}/echo-stream" through the way out comes back chunk by chunk
+
+  Scenario: The access log names the host and neither path nor query
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    When the service calls GET "{target}/documents/{scenario}?key={scenario}" through the way out
+    Then the response status is 200
+    And the access log of the way out names the host "{targetHost}" and never "documents/{scenario}"
+
+  Scenario: Only a service with a JWT for the gateway uses the way out
+    Given a server of a customer at a private address
+    When the service calls GET "{target}/" through the way out
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    Given the service "notes" holds a JWT for "platform" of "acme"
+    When the service calls GET "{target}/" through the way out
+    Then the response status is 401
+    And the response is the error "unauthenticated"
+    And the customer's server received no request
+
+  Scenario: Nobody outside reaches the way out
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    When a client outside sends the requests of the way out for "{target}/" to the public port
+    Then the customer's server received no request
+    Given the request header "x-fundus-lookup" is "way-out"
+    And the request header "x-fundus-admission" is "1"
+    And the request header "authorization" is "Bearer {wayOutToken}"
+    When I send GET "/api/platform/v1/auth/me" to tenant "acme"
+    Then the response status is 401
+
+  @replica
+  Scenario: A private address configured as blocked is refused
+    Given the service "notes" holds a JWT for "gateway" of "acme"
+    And a server of a customer at a private address
+    And a gateway whose way out blocks private networks
+    Then the way out refuses each of these URLs:
+      | {target}/ |
+    And the customer's server received no request
+
+  @replica
+  Scenario: A server that asks for a client certificate gets the one of the tenant
+    Given a server of a customer at a private address over HTTPS that asks for a client certificate of "acme"
+    And the platform and its gateway connect over mutual TLS
+    And the service "notes" holds a JWT for "gateway" of "acme"
+    When the service calls GET "{target}/records" through the way out
+    Then the response status is 200
+    And the customer's server received the client certificate of "acme"

@@ -62,4 +62,7 @@ export function initializeWorld(
   delete world.browserPage;
   delete world.lastStream;
   delete world.database;
+  delete world.targetServer;
+  delete world.wayOut;
+  delete world.publicAuthorityFile;
 }

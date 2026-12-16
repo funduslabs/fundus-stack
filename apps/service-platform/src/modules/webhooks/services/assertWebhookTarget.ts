@@ -1,16 +1,22 @@
 import { isForbiddenAddress } from "@fundusstack/events-server";
+import { createAddressGuard } from "@fundusstack/server";
 import { isIP } from "node:net";
 import { FundusError } from "@fundusstack/core";
 import { eventTypePattern } from "../../../config/eventTypePattern.ts";
 import type { ApplicationContext } from "../../../shared/interfaces/ApplicationContext.ts";
 import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
 
+/** What no installation reaches: loopback, link-local and metadata addresses. */
+const ALWAYS_REFUSED = createAddressGuard();
+
 /**
  * Throws `422` `validation_failed` with the pointer of the first member a
  * subscription cannot use: a URL that is not `https` (or `http` when
  * `platform.webhooks.allowHttp` is on), a URL whose host is a forbidden IP
- * address (`isForbiddenAddress`; host names are checked when a delivery
- * connects), or an entry of `eventTypes` that is no event type or pattern.
+ * address (host names are checked when a delivery connects), or an entry of
+ * `eventTypes` that is no event type or pattern. With `platform.wayOut` the
+ * gateway decides what a delivery reaches, so private addresses are accepted
+ * and only what no installation reaches is refused here.
  */
 export function assertWebhookTarget(context: ApplicationContext, input: WebhookTargetInput): void {
   if (input.url !== undefined) assertUrl(context, input.url);
@@ -31,6 +37,12 @@ function assertUrl(context: ApplicationContext, value: string): void {
     );
   }
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
+  if (context.config.wayOut !== undefined) {
+    if (ALWAYS_REFUSED.isOk && !ALWAYS_REFUSED.value.checkHostAllowed(host).isOk) {
+      throw invalid("/data/attributes/url", "The URL names a loopback, link-local or metadata address.");
+    }
+    return;
+  }
   if (isIP(host) !== 0 && isForbiddenAddress({ address: host, allowed: allowedPrivateAddresses })) {
     throw invalid("/data/attributes/url", "The URL names a private, loopback or link-local address.");
   }

@@ -10,6 +10,8 @@ export interface InstallationInput {
   readonly organisation: string;
   /** `setup.ownerEmail`. */
   readonly ownerEmail: string;
+  /** Whether the gateway has a way out and the platform sends webhook deliveries through it. */
+  readonly hasWayOut?: boolean;
   /** The port of the SMTP server, when the scenario points the installation at one that is not there. */
   readonly smtpPort?: number;
 }

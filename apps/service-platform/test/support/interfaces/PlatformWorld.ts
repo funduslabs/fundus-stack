@@ -19,6 +19,8 @@ import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 import type { InternalCertificates } from "./InternalCertificates.ts";
 import type { CustomerServer } from "../../stubs/interfaces/CustomerServer.ts";
+import type { TargetServer } from "../../stubs/interfaces/TargetServer.ts";
+import type { ICreateWayOutFetchArgs } from "@fundusstack/server";
 
 /**
  * The Cucumber world of one scenario (`this` in every step). Created fresh
@@ -95,6 +97,12 @@ export interface PlatformWorld extends IWorld {
   customerServer?: CustomerServer;
   /** The internal authority of a scenario whose platform and gateway connect over mutual TLS, and the port of that platform. */
   internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
+  /** The server of a customer that the scenario calls through the way out, closed after it. */
+  targetServer?: TargetServer;
+  /** The way out and the transport of a scenario with a gateway of its own; the run's gateway when absent. */
+  wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
+  /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */
+  publicAuthorityFile?: string;
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: StartedTestContainer[];
   /** Relationships the scenario took from SpiceDB, written again afterwards. */

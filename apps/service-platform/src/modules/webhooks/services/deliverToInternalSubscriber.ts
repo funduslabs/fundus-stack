@@ -32,6 +32,7 @@ export async function deliverToInternalSubscriber(
     return;
   }
   const outcome = await postSignedDelivery(context, {
+    tenantId: delivery.tenantId,
     url: subscriber.url,
     event: delivery.event,
     secrets: [subscriber.secret],

@@ -13,6 +13,8 @@ import type { TestIdentity } from "./TestIdentity.ts";
 export interface TestEnvironment extends StartedContainers {
   /** The entry of the installation under test: `service-gateway` on the public port, which every request passes. */
   readonly service: ServiceProcess;
+  /** The way out of the gateway, on a port of its own that only services call. */
+  readonly wayOutUrl: string;
   /** `service-platform` behind the gateway, on a port of its own. */
   readonly platform: ServiceProcess;
   /** The stub product that records requests and verifies platform JWTs. */

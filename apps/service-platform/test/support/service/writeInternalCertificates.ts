@@ -41,7 +41,8 @@ export async function writeInternalCertificates(directory: string): Promise<Inte
       authority: internal,
       directory,
       name: "service-gateway",
-      usages: ["client"],
+      // A server certificate too: the way out serves mutual TLS with it.
+      usages: ["server", "client"],
     }),
     stranger: await writeIssued({ authority: other, directory, name: "stranger", usages: ["client"] }),
   };

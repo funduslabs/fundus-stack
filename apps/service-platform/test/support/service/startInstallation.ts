@@ -5,6 +5,7 @@ import { startGateway } from "./startGateway.ts";
 import { startReplica } from "./startReplica.ts";
 import { waitForReadiness } from "./waitForReadiness.ts";
 import { writeTestConfig } from "./writeTestConfig.ts";
+import { testWayOut } from "../wayOut/testWayOut.ts";
 
 /** How long the first start of an installation may take: migrations, the schema and every product. */
 const READY_TIMEOUT_MS = 90_000;
@@ -30,6 +31,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     { length: input.replicas },
     (_value, index) => `setup-${world.scenarioId}-${start}-${index + 1}`,
   );
+  const wayOutPort = input.hasWayOut === true ? await findFreePort() : undefined;
   const replicas = await Promise.all(
     names.map(async (name) => {
       const configFile = writeTestConfig({
@@ -49,6 +51,9 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
               ownerEmail: input.ownerEmail,
             },
           },
+          ...(wayOutPort === undefined
+            ? []
+            : [{ path: ["platform", "wayOut"], value: { url: `http://127.0.0.1:${wayOutPort}` } }]),
           ...(input.smtpPort === undefined
             ? []
             : [{ path: ["platform", "mail", "smtp", "port"], value: input.smtpPort }]),
@@ -69,6 +74,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     name: `setup-${world.scenarioId}-${start}-gateway`,
     port: await findFreePort(),
     platformPort: replicas.at(-1)?.port ?? 0,
+    ...(wayOutPort === undefined ? {} : { wayOut: testWayOut({ port: wayOutPort, host: "127.0.0.1" }) }),
     valkeyUrl: environment.valkey.url,
     telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpCollector.url },
     runDirectory: environment.runDirectory,
@@ -77,4 +83,5 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   world.replicas.push(gateway);
   await waitForReadiness(gateway.port);
   world.environment = { ...environment, service: gateway };
+  if (wayOutPort !== undefined) world.wayOut = { url: `http://127.0.0.1:${wayOutPort}` };
 }

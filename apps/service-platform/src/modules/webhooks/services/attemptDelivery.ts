@@ -14,6 +14,7 @@ export async function attemptDelivery(
   target: SubscriptionDeliveryTarget,
 ): Promise<AttemptOutcome> {
   return postSignedDelivery(context, {
+    tenantId: target.delivery.tenantId,
     url: target.subscription.url,
     event: target.delivery.event,
     secrets: await signingSecretsOf(context, target.subscription),

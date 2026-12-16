@@ -101,6 +101,16 @@ const platformSettingsSchema = z.object({
       tls: tlsFilesSchema.optional(),
     })
     .prefault({}),
+  /**
+   * The way out of `service-gateway` (policy § 9.5 (6)), where the platform
+   * calls URLs that tenants entered. With it, webhook deliveries to tenant
+   * subscriptions leave through the gateway, which decides what they may
+   * reach (`gateway.wayOut`), and private addresses are reached unless the
+   * gateway blocks them. Without it, the platform connects itself and
+   * refuses them but for `webhooks.allowedPrivateAddresses`. An `https:`
+   * address with `http.tls`.
+   */
+  wayOut: z.object({ url: z.url() }).optional(),
   /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */
   telemetry: telemetryConfigSchema,
   /** The operators of the installation: email addresses that sign in on the operator address (ADR G-0012 §1.5). */

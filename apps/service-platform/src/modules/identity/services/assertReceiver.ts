@@ -1,3 +1,4 @@
+import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import type { RequestContext } from "../../../shared/interfaces/RequestContext.ts";
 import { findRegisteredProduct } from "../../../shared/products/index.ts";
 import { isProductEnabled } from "../../registry/index.ts";
@@ -6,8 +7,9 @@ import { oauthError } from "./oauthError.ts";
 
 /**
  * Refuses (`invalid_target`) a JWT that a service may not have for this
- * receiver in this tenant: the receiver must be the platform or another
- * service of the installation that the tenant has enabled, and the calling
+ * receiver in this tenant: the receiver must be the platform, the way out of
+ * the gateway (`gateway`) or another service of the installation that the
+ * tenant has enabled, and the calling
  * service must have its own product enabled. A service whose product the
  * tenant did not enable, or disabled again, gets a JWT only for `platform`
  * and only for itself: the platform accepts it to delete the data and the
@@ -19,8 +21,10 @@ import { oauthError } from "./oauthError.ts";
  */
 export async function assertReceiver(context: RequestContext, input: ReceiverInput): Promise<void> {
   const { service, tenantId, audience } = input;
-  const receiver = audience === "platform" ? undefined : findRegisteredProduct(context, audience);
-  if (audience !== "platform" && (receiver === undefined || receiver.slug === service.slug)) {
+  // The platform and the way out of the gateway belong to the installation: no tenant enables them.
+  const ofInstallation = audience === "platform" || audience === WAY_OUT_AUDIENCE;
+  const receiver = ofInstallation ? undefined : findRegisteredProduct(context, audience);
+  if (!ofInstallation && (receiver === undefined || receiver.slug === service.slug)) {
     throw oauthError("invalid_target", "audience is not a service the caller may reach.");
   }
   const enabled = await isProductEnabled(context, { tenantId, product: service.slug });

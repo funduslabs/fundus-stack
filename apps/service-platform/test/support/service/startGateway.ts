@@ -28,6 +28,10 @@ export function startGateway(input: {
   readonly platformPort: number;
   /** The address of the platform; `http://127.0.0.1:<platformPort>` when absent. */
   readonly platformUrl?: string;
+  /** The `wayOut` section of the gateway; without it there is no way out. */
+  readonly wayOut?: Readonly<Record<string, unknown>>;
+  /** Further environment variables of the process. */
+  readonly environment?: Readonly<Record<string, string>>;
   /** The `tls` section of the gateway: mutual TLS to the platform. */
   readonly tls?: Readonly<Record<string, string>>;
   /** The run's Valkey, where the gateway caches its exchanges. */
@@ -47,6 +51,7 @@ export function startGateway(input: {
         logLevel: "info",
         platformUrl: input.platformUrl ?? `http://127.0.0.1:${input.platformPort}`,
         ...(input.tls === undefined ? {} : { tls: input.tls }),
+        ...(input.wayOut === undefined ? {} : { wayOut: input.wayOut }),
         valkey: { url: input.valkeyUrl },
         http: { trustedProxies: ["127.0.0.1", "::1"] },
         durations: { forwardTimeout: `${FORWARD_TIMEOUT_MS}ms`, forwardIdleTimeout: "1s" },
@@ -61,7 +66,7 @@ export function startGateway(input: {
     entry: gatewayEntry,
     workingDirectory: gatewayDirectory,
     port: input.port,
-    environment: { FUNDUS_CONFIG: configFile },
+    environment: { ...input.environment, FUNDUS_CONFIG: configFile },
     runDirectory: input.runDirectory,
     v8CoverageDirectory: input.v8CoverageDirectory,
     name,

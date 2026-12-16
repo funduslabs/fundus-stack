@@ -1,5 +1,7 @@
 import { FundusError } from "@fundusstack/core";
+import { readBearerToken } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
+import { authenticateWayOutCaller } from "../../modules/identity/index.ts";
 import { lookupCustomerServices, lookupModules, mintProductJwt } from "../../modules/registry/index.ts";
 import type { RequestContext } from "../../shared/interfaces/RequestContext.ts";
 import { platformSlug } from "../../shared/outbox/index.ts";
@@ -30,6 +32,19 @@ const LOOKUPS: Readonly<Record<string, (context: RequestContext) => Promise<obje
   modules: lookupModules,
 };
 
+/** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
+const WAY_OUT_LOOKUP = "way-out";
+
+/** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
+async function lookupWayOutCaller(context: RequestContext, request: Request): Promise<Response> {
+  const token = readBearerToken(request);
+  const caller = token === undefined ? undefined : await authenticateWayOutCaller(context, token);
+  if (caller === undefined) {
+    throw new FundusError("unauthenticated", "A valid credential is required.", { status: 401 });
+  }
+  return Response.json(caller);
+}
+
 /**
  * The exchange of a session cookie or an opaque token for the JWT the gateway
  * sends to the platform instead (policy § 9.5 (2)): the JWT and the seconds
@@ -59,8 +74,11 @@ async function exchangeCredential(context: RequestContext): Promise<object> {
  *   access token of the request. Its answer is a JWT, so it is only given with
  *   `X-Fundus-Admission: 1` and by a platform configured to be reached through
  *   the gateway alone (`platform.http.behindGateway`).
+ * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
+ *   service calls the way out; `401` for anything else. Only with
+ *   `X-Fundus-Admission: 1`; the host does not matter.
  *
- * The tenant comes from the host (`404` on any other), and the credential of
+ * The tenant of the other lookups comes from the host (`404` on any other), and the credential of
  * the call must be valid (`401`): the headers are no secret, and whoever
  * reaches this service must learn nothing they have no sign-in for. The
  * gateway removes both from every request of a client. It answers only `GET`
@@ -79,6 +97,9 @@ export const lookupMiddleware: Middleware = async (event, next) => {
     });
   }
   const context = readRequestContext(event);
+  if (kind === WAY_OUT_LOOKUP && event.req.headers.get(ADMISSION_HEADER) === "1") {
+    return lookupWayOutCaller(context, event.req);
+  }
   const exchange =
     kind === "exchange" &&
     context.config.http.behindGateway &&

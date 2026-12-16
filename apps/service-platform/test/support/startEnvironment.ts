@@ -15,6 +15,7 @@ import { startGateway } from "./service/startGateway.ts";
 import { startService } from "./service/startService.ts";
 import { waitForReadiness } from "./service/waitForReadiness.ts";
 import { writeTestConfig } from "./service/writeTestConfig.ts";
+import { testWayOut } from "./wayOut/testWayOut.ts";
 
 /**
  * Starts everything a test run needs: the PostgreSQL, SpiceDB, Valkey and
@@ -33,6 +34,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const platformPort = await findFreePort();
   const prometheusPort = await findFreePort();
   const gatewayPrometheusPort = await findFreePort();
+  const wayOutPort = await findFreePort();
   const [containers, moduleDirectory, webhookReceiver, otlpCollector] = await Promise.all([
     startContainers(),
     buildSampleRemote(runDirectory),
@@ -53,6 +55,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     port: servicePort,
     platformPort,
     valkeyUrl: containers.valkey.url,
+    wayOut: testWayOut({ port: wayOutPort, host: "127.0.0.1" }),
     telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint: otlpCollector.url },
     runDirectory,
     v8CoverageDirectory,
@@ -67,6 +70,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     ...containers,
     service,
     platform,
+    wayOutUrl: `http://127.0.0.1:${wayOutPort}`,
     stubProduct,
     webhookReceiver,
     otlpCollector,

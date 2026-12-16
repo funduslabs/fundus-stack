@@ -4,9 +4,12 @@
  * for calls straight to that platform.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
+import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
 import { findFreePort, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";
+import type { InternalCertificates } from "../../support/interfaces/InternalCertificates.ts";
+import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
@@ -52,7 +55,13 @@ Given(
       },
       { timeoutMs: 60_000, description: "the platform with mutual TLS to become ready" },
     );
+    const wayOutPort = await findFreePort();
     const gateway = await startGateway({
+      // All addresses: its certificate is for `localhost`, whichever address that is.
+      wayOut: testWayOut({ port: wayOutPort }),
+      ...(this.publicAuthorityFile === undefined
+        ? {}
+        : { environment: { NODE_EXTRA_CA_CERTS: this.publicAuthorityFile } }),
       name: `${name}-gateway`,
       port: await findFreePort(),
       platformPort: port,
@@ -67,8 +76,21 @@ Given(
     await waitForReadiness(gateway.port);
     this.servicePort = gateway.port;
     this.internalTls = { certificates, platformPort: port };
+    const caller = createMtlsFetch(identityOf(certificates));
+    ok(caller, "No fetch over mutual TLS for the platform.");
+    this.wayOut = { url: `https://localhost:${wayOutPort}`, fetch: caller.fetch };
   },
 );
+
+/** The identity with which a service, here the platform, calls the way out. */
+function identityOf(certificates: InternalCertificates) {
+  const identity = loadTlsIdentity({
+    files: tlsFilesSchema.parse({ ...certificates.platform, authorityFile: certificates.authorityFile }),
+    onReloadFailure: () => undefined,
+  });
+  ok(identity.isOk, "The certificate of the platform cannot be read.");
+  return identity.value;
+}
 
 When(
   "a client with {string} sends GET {string} straight to the platform",
