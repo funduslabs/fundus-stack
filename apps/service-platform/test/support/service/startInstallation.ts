@@ -9,6 +9,9 @@ import { writeTestConfig } from "./writeTestConfig.ts";
 /** How long the first start of an installation may take: migrations, the schema and every product. */
 const READY_TIMEOUT_MS = 90_000;
 
+/** How long the owner invitation of an installation is valid: longer than its start may take. */
+const OWNER_INVITATION_DURATION = "5m";
+
 /**
  * Starts a self-hosted installation on the scenario's database: replicas of
  * the platform without operators and with `platform.setup`, and a gateway in
@@ -37,6 +40,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
         directory: environment.runDirectory,
         fileName: `${name}.yaml`,
         settings: [
+          { path: ["platform", "durations", "invitation"], value: OWNER_INVITATION_DURATION },
           {
             path: ["platform", "setup"],
             value: {
