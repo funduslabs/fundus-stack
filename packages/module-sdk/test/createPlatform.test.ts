@@ -63,6 +63,18 @@ describe("createPlatform", () => {
     expect(platform.permissions.has("mcp-gateway.manage")).toBe(false);
   });
 
+  it("copies a list of permissions, but asks permissions given with has on every check", () => {
+    const list = ["mcp-gateway.use"];
+    const copied = createPlatform(input({ permissions: list }));
+    list.push("mcp-gateway.approve_servers");
+    expect(copied.permissions.has("mcp-gateway.approve_servers")).toBe(false);
+    let granted = new Set(["mcp-gateway.use"]);
+    const live = createPlatform(input({ permissions: { has: (permission) => granted.has(permission) } }));
+    expect(live.permissions.has("mcp-gateway.approve_servers")).toBe(false);
+    granted = new Set(["mcp-gateway.use", "mcp-gateway.approve_servers"]);
+    expect(live.permissions.has("mcp-gateway.approve_servers")).toBe(true);
+  });
+
   it("sends requests of the tenant's origin with a request id, and throws error answers", async () => {
     const platform = createPlatform(input({ language: "de" }));
     const response = await platform.fetch("/api/mcp-gateway/v1/servers");

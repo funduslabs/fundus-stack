@@ -92,26 +92,27 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                             | `en` and `de`                                                                                               |
 | `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                  | `context.platform` and `context.queryClient` in loaders; the route the pages get                            |
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                          | Types of the platform object                                                                                |
-| Deprecated, removed with FUN-210: `defineRoutes`, `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `PLATFORM_SLOTS`, `PlatformSlot`                                             | The `./routes` entry and the slots of the manifest, which the host still loads                              |
+| Deprecated, removed with FUN-210: `defineRoutes`, `ModuleRoutes`, `CreateModuleRoutes`, `DefineRoutesOptions`, `PLATFORM_SLOTS`, `PlatformSlot`                                             | The `./routes` entry and the slots of the manifest, which the host no longer loads                          |
 
 `@fundusstack/module-sdk/host` (only the host `app-platform`):
 
-| Export                                                                                                                                                                                | Purpose                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again    |
-| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                     |
-| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                    |
-| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry     |
-| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                    |
-| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module                                 |
-| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares |
-| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                          |
-| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                               |
-| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                  |
-| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                  |
-| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)    |
-| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                            |
-| Deprecated, removed with FUN-210: `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                     | Mounting a `./routes` entry                                       |
+| Export                                                                                                                                                                                | Purpose                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again     |
+| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                      |
+| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                     |
+| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry      |
+| `SDK_VERSION`                                                                                                                                                                         | The version of this SDK: the platform version of the host          |
+| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                     |
+| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module, with copied or live permissions |
+| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares  |
+| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                           |
+| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                                |
+| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                   |
+| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                   |
+| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)     |
+| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                             |
+| Deprecated, removed with FUN-210: `createModuleRoute`, `CreateModuleRouteInput`, `isModuleRoutes`                                                                                     | Mounting a `./routes` entry                                        |
 
 `@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
@@ -336,8 +337,9 @@ export default defineModuleConfig({
 
 ## A product's `./routes` (deprecated)
 
-Until the host loads modules by their module configuration (FUN-210), it
-loads a product's `./routes`:
+The host no longer loads a product's `./routes`: it loads the module
+configuration of `./module` only. The SDK still exports `defineRoutes` until
+the development tools no longer use it:
 
 ```tsx
 // apps/module-mcp-gateway/src/routes.ts
@@ -452,9 +454,9 @@ status and a translated message, a platform it cannot reach `unavailable`
 
 ### Commands
 
-The host's command menu (⌘K or Ctrl+K) lists the product's navigation and
-its commands: today the `commands` of its manifest, with FUN-210 the plugins
-of `platformCommands`. A command opens a page of the product with
+The host's command menu (⌘K or Ctrl+K) lists the module's navigation and
+its commands, its plugins of `platformNavigationItems` and
+`platformCommands`. A command opens a page of the module with
 `?action=<action>`; the page answers it with `useRequestedAction`, which
 calls the function once and removes the parameter from the address:
 
@@ -529,17 +531,20 @@ the children in a `PlatformProvider` and never throws: it returns an error
 for a page that is not a function or throws, and for any route, at any
 depth, that is not below it.
 
-Until FUN-210 the host loads every product's `./routes` instead:
+`app-platform` loads every module of the tenant this way:
 
 ```tsx
 import {
   createEventStream,
-  createModuleRoute,
+  createModulePagesRoute,
   createPlatform,
   createPlatformRuntime,
-  isModuleRoutes,
+  createPluginRegistry,
   PlatformRuntimeProvider,
+  PluginRegistryProvider,
+  SDK_VERSION,
 } from "@fundusstack/module-sdk/host";
+import { platformRoutes } from "@fundusstack/module-sdk";
 
 // One per page: the realtime channel, the event bus on it, the language and the theme.
 const runtime = createPlatformRuntime({
@@ -547,31 +552,47 @@ const runtime = createPlatformRuntime({
   language: session.language,
   theme: "light",
 });
-const remote = await loadRemote<{ default: unknown }>("fundus_mcp_gateway/routes");
-if (!isModuleRoutes(remote?.default)) throw new Error("not a module");
+const registry = createPluginRegistry({ platformVersion: SDK_VERSION, context, bus: runtime.bus });
+const exported = await loadRemote<{ default: unknown }>("fundus_mcp_gateway/module");
 const platform = createPlatform({
   principal: session.principal, // only id, type and displayName are copied
   tenant: session.tenant,
   module: { slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" },
-  permissions: session.permissions,
+  permissions: { has: (permission) => current.has(permission) }, // asked on every check
   toast: ({ title, description, tone }) => showToast(title, description, tone),
 });
-layoutRoute.addChildren([createModuleRoute({ parentRoute: layoutRoute, routes: remote.default, platform })]);
+await registry.register({
+  module: exported?.default,
+  slug: "mcp-gateway",
+  name: "MCP Gateway",
+  position: 0,
+  platform,
+});
+const pages = await Promise.all(registry.resolve(platformRoutes).map((plugin) => plugin.load?.()));
+const route = createModulePagesRoute({ parentRoute: layoutRoute, platform, pages });
 render(
-  <PlatformRuntimeProvider runtime={runtime}>
-    <RouterProvider router={router} />
-  </PlatformRuntimeProvider>,
+  <PluginRegistryProvider registry={registry}>
+    <PlatformRuntimeProvider runtime={runtime}>
+      <RouterProvider router={router} />
+    </PlatformRuntimeProvider>
+  </PluginRegistryProvider>,
 );
 runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
 ```
 
+- `SDK_VERSION` is the version of the platform the host runs: the module
+  SDK is released in one version with the platform, and the build preset
+  writes `^<major>.<minor>` of it into `platform`.
+- `createPlatform` copies a list of permissions; given an object with
+  `has`, it asks it on every check, so the platform object follows a change
+  of the user's permissions without a new one.
 - `createPluginRegistry({ …, bus: runtime.bus })`: the listeners of every
   registered module receive their events while the module is enabled. The
   host publishes its own events as `platform`
   (`runtime.bus.publish("platform", event, payload)`).
-- `createModuleRoute` (deprecated) refuses an export that is not a
-  `defineRoutes` result of the shared SDK (a remote with its own copy) and
-  mounts its routes with `createModulePagesRoute`.
+- `createModuleRoute` (deprecated, no longer used by the host) refuses an
+  export that is not a `defineRoutes` result of the shared SDK and mounts
+  its routes with `createModulePagesRoute`.
 - `createEventStream` keeps one `EventSource` on
   `GET /api/platform/v1/events?types=…` for the types all receivers
   subscribed to, reopens it when that set changes, drops events of any
@@ -581,9 +602,9 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
 - A host provides the shared singleton only when its build imports the root
   entry `@fundusstack/module-sdk`, not only `/host`. Both entries share one
   instance of the SDK's state in the host's build.
-- On sign-out, a change of tenant or principal, and on product or access
-  events, the host builds the router, the query cache and every platform
-  object again (G-0016 §4.4).
+- On sign-out and a change of tenant or principal the host loads the page
+  again; on a change of permissions it calls `registry.setContext`, so
+  `isEnabled` runs again without a reload.
 
 ## Tests and stories
 
