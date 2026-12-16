@@ -27,50 +27,19 @@ const minimal = {
 const full = {
   ...minimal,
   description: { en: "Shared notes", de: "Geteilte Notizen", fr: "Notes partagées" },
-  version: "1.2.0",
-  module: { entry: "/mf-manifest.json" },
-  navigation: [
-    { id: "notebooks", label: text("Notebooks"), path: "/notebooks", icon: "book" },
-    {
-      id: "settings",
-      label: text("Settings"),
-      path: "/settings",
-      icon: "settings",
-      permission: "manage_notes",
-      children: [{ id: "general", label: text("General"), path: "/settings/general", icon: "cog" }],
-    },
-  ],
   permissions: [
     { name: "manage_notes", title: text("Manage notes"), description: text("Create and delete notes") },
   ],
   schema: "definition notes/note {\n  relation tenant: tenant\n}",
-  events: ["note.note_created", "note.note_shared"],
   notifications: [
     {
-      event: "note.note_shared",
+      event: "notes.note.shared",
       title: { en: "A note was shared", de: "Eine Notiz wurde geteilt" },
       body: { en: "Note {noteId} now has {count} readers.", de: "Notiz {noteId} hat {count} Leser." },
     },
   ],
   oauthResources: ["/mcp", "/mcp/{virtualServer}"],
-  slots: {
-    offers: [{ id: "notes.note_detail.tabs", description: text("Tabs of a note") }],
-    fills: [
-      { slot: "wiki.page_detail.sidebar", expose: "./NoteLinks", targetVersion: "^2.1", order: 10 },
-      { slot: "notes.note_detail.tabs", expose: "./History", label: text("History") },
-    ],
-  },
 };
-
-/** `count` navigation entries whose ids and paths start with `prefix`. */
-function entries(count: number, prefix: string) {
-  return Array.from({ length: count }, (_value, index) => ({
-    id: `${prefix}${index}`,
-    label: text("Entry"),
-    path: `/${prefix}${index}`,
-    icon: "dot",
-  }));
-}
 
 /** The locations of the problems of a manifest that must be invalid. */
 function problemsOf(value: unknown): string[] {
@@ -84,13 +53,10 @@ describe("manifestSchema", () => {
   it("applies the defaults of every optional member", () => {
     expect(manifestSchema.parse(minimal)).toEqual({
       ...minimal,
-      navigation: [],
       permissions: [],
       schema: "",
-      events: [],
       notifications: [],
       oauthResources: [],
-      slots: { offers: [], fills: [] },
     });
   });
 
@@ -100,7 +66,9 @@ describe("manifestSchema", () => {
 
   it("rejects unknown members at every depth", () => {
     expect(problemsOf({ ...minimal, apiRoute: [] })).toEqual(["Unrecognized key"]);
-    expect(problemsOf({ ...full, module: { entry: "/mf-manifest.json", name: "x" } })).toEqual(["module"]);
+    expect(problemsOf({ ...full, notifications: [{ ...full.notifications[0], x: 1 }] })).toEqual([
+      "notifications.0",
+    ]);
     expect(
       problemsOf({
         ...full,
@@ -119,9 +87,7 @@ describe("validateManifest", () => {
     const failing = {
       slug: "Notes",
       name: { en: "Notes" },
-      version: "1.2.0-beta.1",
       requiredPlatformVersion: "0.x",
-      module: { entry: "/remoteEntry.js" },
       permissions: [{ name: "use", title: text("Use"), description: text("Use") }],
       oauthResources: ["mcp"],
     };
@@ -136,46 +102,19 @@ describe("validateManifest", () => {
       "requiredPlatformVersion",
       "permissions.0.name",
       "oauthResources.0",
-      "version",
-      "module.entry",
     ]);
     expect(result.error.message).toContain("permissions.0.name: use is implicit.");
   });
 
   it("checks the rules across members once every member is valid", () => {
+    const permission = full.permissions[0];
     expect(
       problemsOf({
         ...full,
-        events: ["note.note_created", "notes.note_created", "note.note_created"],
-        navigation: [
-          { id: "a", label: text("A"), path: "/a", icon: "a", permission: "edit" },
-          { id: "a", label: text("A"), path: "/b", icon: "b" },
-        ],
-        slots: {
-          offers: [{ id: "wiki.page_detail.tabs", description: text("Tabs") }],
-          fills: [{ slot: "platform.dashboard.cards", expose: "./Card", permission: "admin" }],
-        },
-        notifications: [{ event: "note.note_deleted", title: text("Deleted"), body: text("Deleted") }],
+        permissions: [permission, permission],
+        notifications: [{ event: "wiki.page.deleted", title: text("Deleted"), body: text("Deleted") }],
       }),
-    ).toEqual([
-      "events.2",
-      "navigation.0.permission",
-      "slots.fills.0.permission",
-      "navigation.1.id",
-      "slots.offers.0.id",
-      "slots.fills.0.targetVersion",
-      "notifications.0.event",
-    ]);
-  });
-
-  it("allows at most 20 navigation entries, children included", () => {
-    const navigation = [...entries(10, "a"), { ...entries(1, "p")[0], children: entries(9, "c") }];
-    expect(validateManifest({ ...minimal, navigation }).isOk).toBe(true);
-    expect(problemsOf({ ...minimal, navigation: [...navigation, ...entries(1, "z")] })).toEqual([
-      "navigation",
-    ]);
-    const nested = [{ ...navigation[10], children: [{ ...entries(1, "x")[0], children: [] }] }];
-    expect(problemsOf({ ...minimal, navigation: nested })).toEqual(["navigation.0.children.0"]);
+    ).toEqual(["permissions.1.name", "notifications.0.event"]);
   });
 
   it("checks the placeholders of notification templates", () => {
@@ -210,29 +149,6 @@ describe("validateManifest", () => {
     ]);
   });
 
-  it("rejects paths that are not normalized", () => {
-    for (const path of [
-      "notes",
-      "/a//b",
-      "/a/./b",
-      "/a/../b",
-      "/a\\b",
-      "/a%2Fb",
-      "/a%2eb",
-      "/a?b",
-      "/a#b",
-      "/admin%3Asettings",
-      "/a b",
-    ]) {
-      expect(problemsOf({ ...minimal, navigation: [{ ...entries(1, "a")[0], path }] })).toEqual([
-        "navigation.0.path",
-      ]);
-    }
-    expect(validateManifest({ ...minimal, navigation: [{ ...entries(1, "a")[0], path: "/" }] }).isOk).toBe(
-      true,
-    );
-  });
-
   it("accepts OAuth resources with {parameter} segments and literal paths", () => {
     const resources = [
       "/mcp",
@@ -260,9 +176,10 @@ describe("validateManifest", () => {
     }
   });
 
-  it("rejects event types that do not follow G-0014", () => {
-    for (const type of ["note.created", "note.Note_created", "note", "note.note.created"]) {
-      expect(problemsOf({ ...minimal, events: [type] })).toEqual(["events.0"]);
+  it("rejects notification events that are not <slug>.<resource>.<event>", () => {
+    for (const event of ["notes.note_created", "notes.Note.created", "notes", "notes.note.created.now"]) {
+      const notification = { ...full.notifications[0], event };
+      expect(problemsOf({ ...full, notifications: [notification] })).toEqual(["notifications.0.event"]);
     }
   });
 
@@ -313,6 +230,11 @@ describe("the current format", () => {
     ["eventPrefix", "mcp_gateway"],
     ["commands", []],
     ["apiRoutes", []],
+    ["version", "1.4.0"],
+    ["module", { entry: "/mf-manifest.json" }],
+    ["navigation", []],
+    ["slots", { offers: [], fills: [] }],
+    ["events", ["mcp_gateway.server_registered"]],
   ])("refuses the dropped member %s", (member, value) => {
     expect(problemsOf({ ...current, [member]: value })).toEqual(["Unrecognized key"]);
   });
@@ -369,8 +291,8 @@ describe("names", () => {
 
 describe("defineManifest", () => {
   it("returns the manifest unchanged and keeps its literal types", () => {
-    const manifest = defineManifest({ ...minimal, events: ["note.note_created"] });
-    expect(manifest).toEqual({ ...minimal, events: ["note.note_created"] });
+    const manifest = defineManifest({ ...minimal, oauthResources: ["/mcp"] });
+    expect(manifest).toEqual({ ...minimal, oauthResources: ["/mcp"] });
     expectTypeOf(manifest.slug).toEqualTypeOf<"notes">();
     expectTypeOf(manifest).toExtend<FundusManifestInput>();
   });
@@ -391,10 +313,8 @@ describe("defineManifest", () => {
 
   it("types the validated manifest with every member present", () => {
     expectTypeOf<FundusManifest["permissions"]>().toBeArray();
-    expectTypeOf<FundusManifest["slots"]["fills"][number]["targetVersion"]>().toEqualTypeOf<
-      string | undefined
-    >();
+    expectTypeOf<FundusManifest["notifications"][number]["event"]>().toEqualTypeOf<string>();
     expectTypeOf<FundusManifest["name"]["de"]>().toEqualTypeOf<string>();
-    expectTypeOf<undefined>().toExtend<FundusManifestInput["navigation"]>();
+    expectTypeOf<undefined>().toExtend<FundusManifestInput["oauthResources"]>();
   });
 });
