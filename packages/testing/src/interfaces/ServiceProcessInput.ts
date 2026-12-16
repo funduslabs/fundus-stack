@@ -16,4 +16,6 @@ export interface ServiceProcessInput {
   readonly v8CoverageDirectory: string;
   /** Name of the process for its log file `<name>.log`; `service` when absent. */
   readonly name?: string;
+  /** Whether the service serves HTTPS, e.g. with mutual TLS; `/health/live` is then probed over HTTPS. */
+  readonly isTls?: boolean;
 }
