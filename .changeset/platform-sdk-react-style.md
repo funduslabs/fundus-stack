@@ -1,5 +1,5 @@
 ---
-"@fundusstack/platform-sdk": major
+"@fundusstack/platform-sdk": minor
 ---
 
 The React entry follows policy 07: it is `src/react.ts`, its hooks are in `src/hooks/`, the provider
