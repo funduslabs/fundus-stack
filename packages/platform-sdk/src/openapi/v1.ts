@@ -3302,7 +3302,6 @@ export interface components {
     ProductsAttributes: {
       readonly name?: string;
       readonly description?: string;
-      readonly version?: string;
       /** @enum {string} */
       readonly status?: "available" | "incompatible" | "unreachable";
       /** @description Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well. */
@@ -3931,7 +3930,6 @@ export interface components {
     TenantProductsAttributes: {
       readonly name?: string;
       readonly description?: string;
-      readonly version?: string;
       /**
        * @description Whether the installation can serve the product now.
        * @enum {string}

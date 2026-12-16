@@ -14,10 +14,6 @@ export const tenantProductsAttributesSchema = z.object({
    */
   description: z.string().optional(),
   /**
-   * Read-only: set by the server, ignored in requests.
-   */
-  version: z.string().optional(),
-  /**
    * Whether the installation can serve the product now.
    *
    * Read-only: set by the server, ignored in requests.

@@ -19,9 +19,7 @@ const base = { requiredPlatformVersion: platformRange };
 /**
  * The manifests the stub product serves (see `startStubProduct`), in the
  * current format. `notes` declares `notes.notebook.shared` as a
- * notification; `wiki` keeps `version`, `slots` and `events`, which are
- * still accepted until the module configuration and the event types
- * replace them; `legacy` needs a platform major version that does not
+ * notification; `legacy` needs a platform major version that does not
  * exist; `wonky` is invalid (a misspelled `apiRoute`, and it declares the
  * implicit `use`); `ungated` has a permission that does not end with
  * `& tenant->member`; `copycat` keeps `eventPrefix`, a member of the
@@ -34,7 +32,6 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     slug: "notes",
     name: { en: "Notes", de: "Notizen" },
     description: { en: "Shared notebooks.", de: "Geteilte Notizbücher." },
-    version: "1.4.0",
     permissions: [
       {
         name: "edit",
@@ -75,15 +72,11 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     ...base,
     slug: "wiki",
     name: text("Wiki"),
-    version: "2.0.0",
-    slots: { offers: [{ id: "wiki.page.sidebar", description: text("Next to a page.") }] },
-    events: ["encyclopedia.page_published"],
   },
   ungated: {
     ...base,
     slug: "ungated",
     name: text("Ungated"),
-    version: "1.0.0",
     schema: [
       "definition ungated/page {",
       "  relation tenant: tenant",
@@ -96,7 +89,6 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     ...base,
     slug: "legacy",
     name: text("Legacy"),
-    version: "0.1.0",
     requiredPlatformVersion: "9.x",
   },
   wonky: {
@@ -110,14 +102,12 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     ...base,
     slug: "copycat",
     name: text("Copycat"),
-    version: "1.0.0",
     eventPrefix: "notes",
   },
   bulky: {
     ...base,
     slug: "bulky",
     name: text("Bulky"),
-    version: "1.0.0",
     schema: `/* ${"x".repeat(256 * 1024)} */`,
   },
 };

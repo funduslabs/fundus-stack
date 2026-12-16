@@ -16,10 +16,6 @@ export const productsAttributesSchema = z.object({
   /**
    * Read-only: set by the server, ignored in requests.
    */
-  version: z.string().optional(),
-  /**
-   * Read-only: set by the server, ignored in requests.
-   */
   status: z.enum(["available", "incompatible", "unreachable"]).optional(),
   /**
    * Why the product is off, or why its last valid manifest is in use; only for the owner and the admins, absent when all is well.
