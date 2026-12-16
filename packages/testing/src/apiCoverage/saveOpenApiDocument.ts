@@ -1,4 +1,5 @@
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { threadId } from "node:worker_threads";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
 import type { OpenApiDocument } from "./interfaces/OpenApiDocument.ts";
 import type { OpenApiDocumentInput } from "./interfaces/OpenApiDocumentInput.ts";
@@ -21,7 +22,7 @@ export async function saveOpenApiDocument(input: OpenApiDocumentInput): Promise<
   if (!operations.isOk) throw new Error(operations.error.detail);
   mkdirSync(input.coverageDirectory, { recursive: true });
   const path = openApiDocumentPathOf(input.coverageDirectory);
-  const temporaryPath = `${path}.${process.pid}.tmp`;
+  const temporaryPath = `${path}.${process.pid}.${threadId}.tmp`;
   writeFileSync(temporaryPath, `${JSON.stringify(document, null, 2)}\n`);
   renameSync(temporaryPath, path);
 }
