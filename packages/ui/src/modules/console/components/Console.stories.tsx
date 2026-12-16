@@ -13,11 +13,21 @@ const meta: Meta<typeof Console> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Overview: Story = { args: { initialPage: "overview" } };
-export const Servers: Story = { args: { initialPage: "servers" } };
-export const ServerDetail: Story = { args: { initialPage: "server" } };
-export const Policies: Story = { args: { initialPage: "policies" } };
-export const AuditLog: Story = { args: { initialPage: "audit" } };
-export const Settings: Story = { args: { initialPage: "settings" } };
+/** The overview page. */
+export const Overview: StoryObj<typeof meta> = { args: { initialPage: "overview" } };
+
+/** The list of servers. */
+export const Servers: StoryObj<typeof meta> = { args: { initialPage: "servers" } };
+
+/** The page of one server. */
+export const ServerDetail: StoryObj<typeof meta> = { args: { initialPage: "server" } };
+
+/** The policies. */
+export const Policies: StoryObj<typeof meta> = { args: { initialPage: "policies" } };
+
+/** The audit log. */
+export const AuditLog: StoryObj<typeof meta> = { args: { initialPage: "audit" } };
+
+/** The tenant's settings. */
+export const Settings: StoryObj<typeof meta> = { args: { initialPage: "settings" } };

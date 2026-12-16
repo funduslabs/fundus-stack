@@ -8,9 +8,9 @@ const meta: Meta = {
 };
 
 export default meta;
-type Story = StoryObj;
 
-const groups: { title: string; description: string; swatches: [string, string][] }[] = [
+/** The colour tokens, in groups, as name and fill class. */
+const GROUPS = [
   {
     title: "Surfaces",
     description: "Back to front: canvas, surface, raised. Sunken and field for recessed areas and inputs.",
@@ -92,12 +92,13 @@ const groups: { title: string; description: string; swatches: [string, string][]
       ["info-subtle", "bg-info-subtle"],
     ],
   },
-];
+] as const;
 
-export const Colors: Story = {
+/** Every colour token, in groups. */
+export const Colors: StoryObj<typeof meta> = {
   render: () => (
     <div className="max-w-5xl">
-      {groups.map((group) => (
+      {GROUPS.map((group) => (
         <TokenSection key={group.title} title={group.title} description={group.description}>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
             {group.swatches.map(([name, className]) => (
@@ -110,7 +111,8 @@ export const Colors: Story = {
   ),
 };
 
-const sizes = [
+/** The type scale, as class and size. */
+const SIZES = [
   ["text-4xl", "36px"],
   ["text-3xl", "30px"],
   ["text-2xl", "24px"],
@@ -122,14 +124,15 @@ const sizes = [
   ["text-xs", "12px"],
 ] as const;
 
-export const Typography: Story = {
+/** The type scale. */
+export const Typography: StoryObj<typeof meta> = {
   render: () => (
     <TokenSection
       title="Type scale"
       description="Product-UI scale with a 14px body. Headings in Geist, body in Inter."
     >
       <div className="flex flex-col gap-3">
-        {sizes.map(([className, size]) => (
+        {SIZES.map(([className, size]) => (
           <div key={className} className="flex items-baseline gap-6">
             <code className="w-28 shrink-0 font-mono text-sm text-fg-muted">{className}</code>
             <span className="w-24 shrink-0 text-sm text-fg-muted">{size}</span>
@@ -143,7 +146,8 @@ export const Typography: Story = {
   ),
 };
 
-const shadows = [
+/** The elevation shadows, as class and use. */
+const SHADOWS = [
   ["shadow-raised", "Buttons, checkboxes, active items: a lit top edge and a soft drop."],
   ["shadow-pressed", "Pressed controls and tracks."],
   ["shadow-sunken", "Inputs and trays."],
@@ -152,14 +156,15 @@ const shadows = [
   ["shadow-dialog", "Dialogs and sheets."],
 ] as const;
 
-export const Elevation: Story = {
+/** The elevation shadows. */
+export const Elevation: StoryObj<typeof meta> = {
   render: () => (
     <TokenSection
       title="Elevation"
       description="The tactile part of the system: depth instead of heavy borders."
     >
       <div className="grid max-w-4xl grid-cols-2 gap-6 rounded-2xl bg-canvas p-8 sm:grid-cols-3">
-        {shadows.map(([className, description]) => (
+        {SHADOWS.map(([className, description]) => (
           <div key={className} className="flex flex-col gap-3">
             <div className={`h-20 rounded-xl border border-border bg-surface ${className}`} />
             <div>
@@ -173,18 +178,20 @@ export const Elevation: Story = {
   ),
 };
 
-export const Radius: Story = {
+/** The radii, from controls to containers. */
+const RADII = ["rounded-xs", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "rounded-2xl"] as const;
+
+/** The radii. */
+export const Radius: StoryObj<typeof meta> = {
   render: () => (
     <TokenSection title="Radius" description="Small radii for controls, larger ones for containers.">
       <div className="flex items-end gap-6">
-        {["rounded-xs", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "rounded-2xl"].map(
-          (radius) => (
-            <div key={radius} className="flex flex-col items-center gap-2">
-              <div className={`size-16 border border-border-strong bg-surface-sunken ${radius}`} />
-              <code className="font-mono text-sm text-fg-muted">{radius}</code>
-            </div>
-          ),
-        )}
+        {RADII.map((radius) => (
+          <div key={radius} className="flex flex-col items-center gap-2">
+            <div className={`size-16 border border-border-strong bg-surface-sunken ${radius}`} />
+            <code className="font-mono text-sm text-fg-muted">{radius}</code>
+          </div>
+        ))}
       </div>
     </TokenSection>
   ),
