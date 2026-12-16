@@ -78,7 +78,8 @@
         "packages/platform-sdk/src/*.ts",
         "packages/pseudonymization/src/**/*.ts",
         "packages/secrets/src/**/*.ts",
-        "packages/server/src/**/*.ts"
+        "packages/server/src/**/*.ts",
+        "tooling/build/src/**/*.ts"
       ],
       "rules": {
         "fundus/no-throw": "error",

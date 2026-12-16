@@ -10,6 +10,7 @@ import { createRsbuild, type RsbuildConfig, type RsbuildPlugin } from "@rsbuild/
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { defineHostConfig, HOST_NAME } from "@fundusstack/build";
+import { valueOf } from "./support/valueOf.ts";
 
 /** The federation plugin as far as the tests read it. */
 interface FederationPlugin {
@@ -48,16 +49,18 @@ async function federationOf(config: RsbuildConfig): Promise<FederationPlugin> {
 
 /** The host config of the project, with `@fundusstack/*` and the query library optional. */
 function hostConfig(): RsbuildConfig {
-  return defineHostConfig(
-    {
-      optionalSingletons: [
-        "react-dom",
-        "@tanstack/react-query",
-        "@fundusstack/ui",
-        "@fundusstack/module-sdk",
-      ],
-    },
-    { root: project, logLevel: "silent" },
+  return valueOf(
+    defineHostConfig(
+      {
+        optionalSingletons: [
+          "react-dom",
+          "@tanstack/react-query",
+          "@fundusstack/ui",
+          "@fundusstack/module-sdk",
+        ],
+      },
+      { root: project, logLevel: "silent" },
+    ),
   );
 }
 
@@ -89,11 +92,14 @@ describe("the shared singletons of a host", () => {
   });
 
   it("must all be installed unless marked optional", () => {
-    expect(() =>
-      defineHostConfig({ optionalSingletons: ["@fundusstack/module-sdk"] }, { root: project }),
-    ).toThrow(
-      "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @fundusstack/ui.",
-    );
+    expect(defineHostConfig({ optionalSingletons: ["@fundusstack/module-sdk"] }, { root: project })).toEqual({
+      isOk: false,
+      error: {
+        code: "invalid_config",
+        detail:
+          "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @fundusstack/ui.",
+      },
+    });
   });
 
   it("cannot be changed by another plugin before the build", async () => {

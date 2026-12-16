@@ -1,9 +1,10 @@
 import { type ModuleFederationOptions, pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 import type { ProxyConfig, ProxyOptions, RsbuildConfig, RsbuildPlugin, ServerConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
+import { err, type IError, type IResult, ok } from "@fundusstack/core";
 
 import { checkFederationBeforeBuild } from "./federation.ts";
-import { HOST_NAME, assertModuleSlug } from "./names.ts";
+import { HOST_NAME, checkModuleSlug } from "./names.ts";
 import { type SharedSingletonPackage, hostShared } from "./shared.ts";
 
 export interface HostPresetOptions {
@@ -27,14 +28,26 @@ export interface HostPresetOptions {
  * provides the shared singletons in the versions it is built with and
  * registers no remotes at build time: it registers the remotes a user may use
  * at runtime with `registerRemotes` of `@module-federation/enhanced/runtime`.
+ * A dev remote that is not a module slug or URL, or a singleton that is
+ * not installed, is `invalid_config`; the config file throws it.
  */
-export function defineHostConfig(options: HostPresetOptions = {}, config: RsbuildConfig = {}): RsbuildConfig {
+export function defineHostConfig(
+  options: HostPresetOptions = {},
+  config: RsbuildConfig = {},
+): IResult<RsbuildConfig, IError<"invalid_config">> {
   const { port = 3000, devRemotes = {}, optionalSingletons = [] } = options;
   const root = config.root ?? process.cwd();
-  const remotes = Object.entries(devRemotes).map(([slug, target]) => {
-    assertModuleSlug(slug);
-    return { prefix: `/_modules/${slug}/`, target: new URL(target).origin };
-  });
+  const remotes: DevRemote[] = [];
+  for (const [slug, target] of Object.entries(devRemotes)) {
+    const checked = checkModuleSlug(slug);
+    if (!checked.isOk) return checked;
+    const url = URL.parse(target);
+    if (url === null)
+      return err({ code: "invalid_config", detail: `The dev remote of ${slug} is not a URL.` });
+    remotes.push({ prefix: `/_modules/${slug}/`, target: url.origin });
+  }
+  const shared = hostShared(root, optionalSingletons);
+  if (!shared.isOk) return shared;
   const fixed = {
     output: { target: "web", assetPrefix: "/" },
     server: { port, strictPort: true, cors: false },
@@ -42,7 +55,7 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
   const federation = {
     name: HOST_NAME,
     remotes: {},
-    shared: hostShared(root, optionalSingletons),
+    shared: shared.value,
     // Nothing reads a manifest of the host; remotes are registered at runtime.
     manifest: false,
     dts: false,
@@ -51,7 +64,7 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
     experiments: { asyncStartup: true },
   } satisfies ModuleFederationOptions;
 
-  return {
+  return ok({
     ...config,
     root,
     server: { ...config.server, ...fixed.server },
@@ -61,7 +74,7 @@ export function defineHostConfig(options: HostPresetOptions = {}, config: Rsbuil
       pluginModuleFederation(structuredClone(federation)),
       pluginFundusHost(fixed, federation, remotes),
     ],
-  };
+  });
 }
 
 /** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */

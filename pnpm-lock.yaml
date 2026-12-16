@@ -1315,6 +1315,9 @@ importers:
 
   tooling/build:
     dependencies:
+      '@fundusstack/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk

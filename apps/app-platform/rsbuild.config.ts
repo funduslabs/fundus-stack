@@ -25,29 +25,30 @@ const fontLicences = [
   to: `licenses/${font}/LICENSE.txt`,
 }));
 
-export default defineConfig(
-  defineHostConfig(
-    { port: 3100, devRemotes },
-    {
-      root: import.meta.dirname,
-      source: { entry: { index: "./src/index.tsx" } },
-      html: { title: "Fundus", template: "./src/index.html" },
-      output: { distPath: { root: "dist" }, cleanDistPath: true, copy: fontLicences },
-      server: {
-        proxy: {
-          "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
-          // With the session cookie: the platform serves module files only to a user of the tenant.
-          "/_modules": {
-            target: platformUrl,
-            pathFilter: (path) =>
-              path.startsWith("/_modules/") &&
-              !Object.keys(devRemotes).some((slug) => path.startsWith(`/_modules/${slug}/`)),
-          },
+const host = defineHostConfig(
+  { port: 3100, devRemotes },
+  {
+    root: import.meta.dirname,
+    source: { entry: { index: "./src/index.tsx" } },
+    html: { title: "Fundus", template: "./src/index.html" },
+    output: { distPath: { root: "dist" }, cleanDistPath: true, copy: fontLicences },
+    server: {
+      proxy: {
+        "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
+        // With the session cookie: the platform serves module files only to a user of the tenant.
+        "/_modules": {
+          target: platformUrl,
+          pathFilter: (path) =>
+            path.startsWith("/_modules/") &&
+            !Object.keys(devRemotes).some((slug) => path.startsWith(`/_modules/${slug}/`)),
         },
       },
     },
-  ),
+  },
 );
+if (!host.isOk) throw new Error(host.error.detail);
+
+export default defineConfig(host.value);
 
 /**
  * The proxy sends the platform's host instead of the dev server's, and the

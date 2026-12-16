@@ -12,6 +12,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { defineHostConfig } from "@fundusstack/build";
+import { valueOf } from "./support/valueOf.ts";
 
 const fixtures = fileURLToPath(new URL("fixtures/", import.meta.url));
 /** Where the module proxy of the sample platform serves the build `<name>`. */
@@ -104,7 +105,7 @@ beforeAll(async () => {
     defineModuleConfig(sampleModule, config),
   );
   await build("host", join(fixtures, "host"), (config) =>
-    defineHostConfig({ optionalSingletons: SAMPLE_HOST_LACKS }, config),
+    valueOf(defineHostConfig({ optionalSingletons: SAMPLE_HOST_LACKS }, config)),
   );
 
   // The platform serves the host and, below /_modules/<name>/, the build <name> like the module proxy.
