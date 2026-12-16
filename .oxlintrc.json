@@ -43,6 +43,8 @@
     },
     {
       "files": [
+        "packages/ui/src/**/*.ts",
+        "packages/ui/src/**/*.tsx",
         "packages/platform-sdk/src/react.ts",
         "packages/platform-sdk/src/hooks/**/*.ts",
         "packages/platform-sdk/src/providers/**/*.ts",
@@ -95,6 +97,12 @@
           }
         ],
         "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/ui/src/index.ts"],
+      "rules": {
+        "max-lines": "off"
       }
     },
     {
