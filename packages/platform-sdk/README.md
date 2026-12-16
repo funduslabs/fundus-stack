@@ -103,6 +103,7 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
 | `authz.updateRelationships({ updates })` | `POST /authz/relationship-updates`, atomic; returns `{ zedToken }` (`Fundus-ZedToken`)                                         |
 | `authz.deleteRelationships(filter)`      | `DELETE /authz/relationships`, `resourceType` required; returns `{ zedToken }`                                                 |
 | `events.publish(event)`                  | `POST /events` with an outbox `EventEnvelope`; `{ status: "created" \| "alreadyAccepted", id }`                                |
+| `deletionConfirmations.get`, `.confirm`  | `GET /deletion-confirmations/{eventType}`, `POST /deletion-confirmations` (see Deletion)                                       |
 
 Reads take `consistency`: `{ kind: "full" }` or
 `{ kind: "atLeastAsFresh", zedToken }`, sent as `Fundus-Consistency`.
@@ -263,6 +264,42 @@ names). The platform takes the tenant and the service from the token and
 assigns the event's id, so the `id` of the envelope is not sent: it is the
 default of the `Idempotency-Key`, which stays the same for every retry. Only
 `201` and `200` with an id count as delivered; `id` is that of the platform.
+
+## Deletion
+
+Nothing a service holds is deleted by the platform, so the platform asks: it
+delivers `platform.tenant.purge_due` when a tenant is being deleted for good,
+and `platform.product.purge_due` when the data of a disabled product is. It
+removes its own part only once every service concerned has confirmed, and
+repeats the event every 24 hours until then. Both cannot be undone.
+
+A service subscribes to the two events and passes each delivery, after its
+signature was verified, to `handleDeletionEvent`:
+
+```ts
+const handled = await handleDeletionEvent({
+  event,
+  platformUrl,
+  serviceSlug: "notes",
+  credentials, // createServiceCredentials
+  deleteData: async (tenantId) => deleteEverythingOf(tenantId), // an IResult
+});
+// Answer the delivery with an error when !handled.isOk, so it comes again.
+```
+
+`deleteData` deletes everything the service holds of the tenant: rows, files,
+search entries and caches, also what it keeps elsewhere. The permissions and
+relationships in the platform are the platform's to remove. It must be safe to
+run twice and for a tenant the service holds nothing of, and answers `ok` only
+once all of it is gone. Every other event is `ignored`.
+
+The contract feature `deletion` of `@fundusstack/testing` checks all this.
+
+A product's data is deleted only when the event names the service and the
+platform says that the deletion still runs: a delivery that arrives late or a
+second time, when the product may be enabled again, deletes nothing
+(`notPending`, `alreadyDone`). A `404` or `invalid_target` afterwards means that
+the platform waits for nothing any more.
 
 ## Errors
 

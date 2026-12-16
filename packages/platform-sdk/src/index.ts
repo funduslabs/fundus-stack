@@ -5,7 +5,8 @@
  * a service by token exchange and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their credentials, its customer services and its webhooks, and the in-app
+ * service accounts and their credentials, its customer services and its webhooks, the deletion of a
+ * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user. React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
@@ -22,6 +23,12 @@ export {
   type SortedListInput,
 } from "@fundusstack/api-client";
 export { createPlatformClient } from "./createPlatformClient.ts";
+export { handleDeletionEvent } from "./deletion/handleDeletionEvent.ts";
+export type { DeletionConfirmation } from "./interfaces/DeletionConfirmation.ts";
+export type { DeletionConfirmationsResource } from "./interfaces/DeletionConfirmationsResource.ts";
+export type { DeletionEventInput } from "./interfaces/DeletionEventInput.ts";
+export type { DeletionEventType } from "./interfaces/DeletionEventType.ts";
+export type { DeletionOutcome } from "./interfaces/DeletionOutcome.ts";
 export type { Application } from "./interfaces/Application.ts";
 export type { ApplicationFilter } from "./interfaces/ApplicationFilter.ts";
 export type { ApplicationsResource } from "./interfaces/ApplicationsResource.ts";

@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 import { createAuthzResource } from "./authz/createAuthzResource.ts";
+import { createDeletionConfirmationsResource } from "./deletion/createDeletionConfirmationsResource.ts";
 import { createEventsResource } from "./events/createEventsResource.ts";
 import { createTransportFetch } from "./http/createTransportFetch.ts";
 import type { PlatformClient } from "./interfaces/PlatformClient.ts";
@@ -36,6 +37,7 @@ export function createPlatformClient(input: PlatformClientInput): PlatformClient
   return {
     authz: createAuthzResource(api),
     events: createEventsResource({ api, transport }),
+    deletionConfirmations: createDeletionConfirmationsResource(api),
     users: createUsersResource(api),
     teams: createTeamsResource(api),
     serviceAccounts: createServiceAccountsResource(api),

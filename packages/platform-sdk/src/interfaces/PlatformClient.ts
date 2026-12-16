@@ -2,6 +2,7 @@ import type { ApplicationsResource } from "./ApplicationsResource.ts";
 import type { AuthzResource } from "./AuthzResource.ts";
 import type { CustomerModulesResource } from "./CustomerModulesResource.ts";
 import type { CustomerServicesResource } from "./CustomerServicesResource.ts";
+import type { DeletionConfirmationsResource } from "./DeletionConfirmationsResource.ts";
 import type { LocalModulesResource } from "./LocalModulesResource.ts";
 import type { ModulesResource } from "./ModulesResource.ts";
 import type { NotificationsResource } from "./NotificationsResource.ts";
@@ -20,6 +21,8 @@ export interface PlatformClient {
   readonly authz: AuthzResource;
   /** Event delivery, `POST /events`; server transports only. */
   readonly events: EventsResource;
+  /** The deletions the service confirms, `/deletion-confirmations`; server transports only. */
+  readonly deletionConfirmations: DeletionConfirmationsResource;
   /** Users of the organisation, `/organization/users`. */
   readonly users: UsersResource;
   /** Teams and their members, `/organization/teams`. */

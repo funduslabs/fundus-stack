@@ -874,9 +874,29 @@ export interface paths {
     put?: never;
     /**
      * Confirm that the calling service has deleted the data of a tenant
-     * @description What a service answers to `platform.tenant.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted; the service and the tenant come from that token, never from the body. The platform deletes the tenant only after every installed service has confirmed, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion of the tenant has started it is 409. After the platform has deleted the tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.
+     * @description What a service answers to `platform.tenant.purge_due` and `platform.product.purge_due`, once it has deleted everything it stores about the tenant. Called with the JWT of the service for that tenant (client credentials grant, `audience` `platform`), which the platform still issues while the tenant is being deleted and after the product of the service was disabled; the service, its product and the tenant come from that token, never from the body. The platform deletes a tenant only after every installed service has confirmed, and the permissions and relationships of a product only after that product has, and there is no way around that. A repetition is 200 and changes nothing; before the final deletion has started it is 409, and so it is once the platform has finished the deletion of a product's data. After the platform has deleted a tenant, its host is 404 and the token endpoint answers `invalid_target`: a service that has confirmed treats both as done.
      */
     post: operations["createDeletionConfirmation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/deletion-confirmations/{eventType}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether the platform waits for the calling service to delete data of a tenant
+     * @description The confirmation the platform waits for, or has received, from the calling service in the deletion that runs now: of the tenant of the token (`platform.tenant.purge_due`), or of the data of the service's product in it (`platform.product.purge_due`). 404 when no such deletion runs, also once the platform has finished it. A service asks before it deletes the data of a product, so an event that arrives late, after the product was enabled again, deletes nothing. Called with the JWT of the service for that tenant, like `POST /deletion-confirmations`.
+     */
+    get: operations["getDeletionConfirmation"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1940,8 +1960,10 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * Enable or disable a product of a tenant
+     * Enable or disable a product of a tenant, or delete the data of a disabled one
      * @description `enabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.
+     *
+     *     Nothing is deleted by itself. 30 days after the product was disabled (`finalDeletionAllowedAt`), `dataStatus: being_deleted` starts the final deletion of its data, only for an active tenant; it cannot be undone (409 before, while the product is enabled or when nothing waits to be deleted). The platform emits `platform.product.purge_due`, shows in `unconfirmedServices` whether the product still has to confirm (`POST /deletion-confirmations`) and only once it has, deletes the permissions and relationships of the product in the tenant. There is no way to delete without the confirmation, and until the data is deleted the product cannot be enabled again (409).
      */
     patch: operations["updateTenantProduct"];
     trace?: never;
@@ -2621,6 +2643,21 @@ export interface components {
         relationships?: components["schemas"]["CustomerServicesRelationships"];
       };
     };
+    DeletionConfirmationStatesDocument: {
+      data: {
+        /** @constant */
+        type: "deletion-confirmations";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @description Slug of the service. */
+          service?: string;
+          /** @enum {string} */
+          eventType?: "platform.tenant.purge_due" | "platform.product.purge_due";
+          /** @description `null` while the platform waits for the confirmation. */
+          confirmedAt?: components["schemas"]["Timestamp"] | null;
+        };
+      };
+    };
     DeletionConfirmationsCreateDocument: {
       data: {
         /** @constant */
@@ -2630,7 +2667,7 @@ export interface components {
            * @description The event the service has handled.
            * @enum {string}
            */
-          eventType: "platform.tenant.purge_due";
+          eventType: "platform.tenant.purge_due" | "platform.product.purge_due";
         };
       };
     };
@@ -2643,7 +2680,7 @@ export interface components {
           /** @description Slug of the service that confirmed. */
           service: string;
           /** @enum {string} */
-          eventType: "platform.tenant.purge_due";
+          eventType: "platform.tenant.purge_due" | "platform.product.purge_due";
           confirmedAt: components["schemas"]["Timestamp"];
         };
       };
@@ -3941,6 +3978,17 @@ export interface components {
       readonly enabledAt?: components["schemas"]["Timestamp"] | null;
       /** @description How many active users of the tenant hold the permission `<slug>.use`, as a number and never with names; `null` while the product is not enabled. It counts who may use the product, not who did. */
       readonly activeUsers?: number | null;
+      /**
+       * @description The data of a disabled product: `kept`, or `being_deleted` once an operator started the final deletion (`PATCH`, 30 days after it was disabled, cannot be undone). Absent while the product is enabled and when nothing of it waits to be deleted.
+       * @enum {string}
+       */
+      dataStatus?: "kept" | "being_deleted";
+      /** @description When the product was disabled; absent like `dataStatus`. */
+      readonly disabledAt?: components["schemas"]["Timestamp"];
+      /** @description The earliest time the final deletion of the data can start; absent like `dataStatus`. */
+      readonly finalDeletionAllowedAt?: components["schemas"]["Timestamp"];
+      /** @description While `being_deleted`: the services that have not confirmed that they deleted the data. The platform deletes the permissions and relationships only once it is empty. */
+      readonly unconfirmedServices?: string[];
     };
     TenantProductsDocument: {
       data: components["schemas"]["TenantProducts"];
@@ -3959,6 +4007,11 @@ export interface components {
         attributes: {
           /** @description `true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days. */
           enabled?: boolean;
+          /**
+           * @description `being_deleted` starts the final deletion of a disabled product's data, which cannot be undone (30 days after it was disabled, else 409). `kept` changes nothing and is 409 once the deletion started.
+           * @enum {string}
+           */
+          dataStatus?: "kept" | "being_deleted";
         };
       };
     };
@@ -6016,6 +6069,44 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getDeletionConfirmation: {
+    parameters: {
+      query?: {
+        "fields[deletion-confirmations]"?: string;
+      };
+      header?: never;
+      path: {
+        eventType: "platform.tenant.purge_due" | "platform.product.purge_due";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DeletionConfirmationStatesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      /** @description Not the credential of a service (`code`: `forbidden`). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+        };
+      };
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -8790,6 +8881,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
