@@ -12,4 +12,6 @@ export interface PlatformProcessInput {
   readonly v8CoverageDirectory: string;
   /** Name of the process for its log file `<name>.log`; `service` when absent. */
   readonly name?: string;
+  /** Whether it serves HTTPS (`platform.http.tls`). */
+  readonly isTls?: boolean;
 }

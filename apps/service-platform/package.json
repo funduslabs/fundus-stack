@@ -21,6 +21,7 @@
     "@fundusstack/core": "workspace:^",
     "@fundusstack/events-server": "workspace:^",
     "@fundusstack/manifest": "workspace:^",
+    "@fundusstack/mtls": "workspace:^",
     "@fundusstack/secrets": "workspace:^",
     "@fundusstack/server": "workspace:^",
     "drizzle-orm": "catalog:",

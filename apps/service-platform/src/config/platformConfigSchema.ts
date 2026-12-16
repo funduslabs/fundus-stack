@@ -1,6 +1,7 @@
 import { durationSchema } from "@fundusstack/config";
 import { keyManagementSchema } from "@fundusstack/secrets";
 import { telemetryConfigSchema } from "@fundusstack/server";
+import { tlsFilesSchema } from "@fundusstack/mtls";
 import { z } from "zod";
 import { hostAddressSchema } from "../shared/schemas/hostAddressSchema.ts";
 import { internalSubscriberConfigSchema } from "./internalSubscriberConfigSchema.ts";
@@ -90,6 +91,14 @@ const platformSettingsSchema = z.object({
        * headers of that lookup, a client could ask for the JWT itself.
        */
       behindGateway: z.boolean().default(false),
+      /**
+       * Mutual TLS inside the installation: the platform's certificate, its
+       * key and the internal authority, as files that are read again when
+       * they change. With it the platform serves only HTTPS, answers no
+       * request without a client certificate of the internal authority but
+       * its health checks, and calls the products over mutual TLS only.
+       */
+      tls: tlsFilesSchema.optional(),
     })
     .prefault({}),
   /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */

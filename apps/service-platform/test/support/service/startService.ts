@@ -18,5 +18,6 @@ export function startService(input: PlatformProcessInput): Promise<ServiceProces
     runDirectory: input.runDirectory,
     v8CoverageDirectory: input.v8CoverageDirectory,
     ...(input.name === undefined ? {} : { name: input.name }),
+    ...(input.isTls === true ? { isTls: true } : {}),
   });
 }

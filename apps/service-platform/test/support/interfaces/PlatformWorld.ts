@@ -17,6 +17,7 @@ import type { ProxiedStream } from "./ProxiedStream.ts";
 import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
+import type { InternalCertificates } from "./InternalCertificates.ts";
 
 /**
  * The Cucumber world of one scenario (`this` in every step). Created fresh
@@ -89,6 +90,8 @@ export interface PlatformWorld extends IWorld {
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */
   servicePort?: number;
+  /** The internal authority of a scenario whose platform and gateway connect over mutual TLS, and the port of that platform. */
+  internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: StartedTestContainer[];
   /** Relationships the scenario took from SpiceDB, written again afterwards. */

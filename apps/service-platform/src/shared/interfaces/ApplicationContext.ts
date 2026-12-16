@@ -1,5 +1,6 @@
 import type { SpiceDbConnection } from "@fundusstack/authz";
 import type { HttpApplication, ServerApplication, Telemetry } from "@fundusstack/server";
+import type { IMtlsFetch } from "@fundusstack/mtls";
 import type { DataKeys } from "@fundusstack/secrets";
 import type { Valkey } from "iovalkey";
 import type { PlatformConfig } from "../../config/interfaces/PlatformConfig.ts";
@@ -36,6 +37,8 @@ export interface ApplicationContext
   readonly spiceDb: SpiceDbConnection;
   /** The SMTP transport for sign-in codes and invitations. */
   readonly mailer: MailTransport;
+  /** The `fetch` of calls to the products of the installation: over mutual TLS with `platform.http.tls`. */
+  readonly internalFetch: IMtlsFetch["fetch"];
   /** The Valkey connection for state every replica shares: rate limits and `Idempotency-Key` records. */
   readonly valkey: Valkey;
   /** Request counts for rate limits, in Valkey. */
