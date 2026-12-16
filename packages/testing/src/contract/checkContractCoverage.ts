@@ -4,6 +4,7 @@ import { apiCallsDirectoryOf } from "../apiCoverage/apiCallsDirectoryOf.ts";
 import { readApiCalls } from "../apiCoverage/readApiCalls.ts";
 import { readApiOperations } from "../apiCoverage/readApiOperations.ts";
 import { computeContractCoverage } from "./computeContractCoverage.ts";
+import type { CoverageGate } from "../interfaces/CoverageGate.ts";
 import type { ContractCoverageInput } from "./interfaces/ContractCoverageInput.ts";
 import type { IsolationProbe } from "./interfaces/IsolationProbe.ts";
 import type { OutboxEventCheck } from "./interfaces/OutboxEventCheck.ts";
@@ -15,14 +16,16 @@ import { readContractRecords } from "./readContractRecords.ts";
  * tenant's resource by path was probed from another tenant (the
  * two-tenant steps), and every operation that declares events and
  * answered `2xx` wrote a declared event to the outbox in at least one
- * scenario. Prints the report, writes `contract-coverage.json` to the
- * coverage folder and returns `true` when both hold.
+ * scenario. Writes `contract-coverage.json` to the coverage folder; the
+ * gate passed when both hold.
+ *
+ * @param input - The coverage folder and which operations address a tenant's resource.
+ * @returns Whether the gate passed, and the report for the caller to print.
  */
-export function checkContractCoverage(input: ContractCoverageInput): boolean {
+export function checkContractCoverage(input: ContractCoverageInput): CoverageGate {
   const operations = readApiOperations(input.coverageDirectory);
   if (!operations.isOk) {
-    console.error(`Contract coverage: FAILED. ${operations.error.detail}`);
-    return false;
+    return { passed: false, report: `Contract coverage: FAILED. ${operations.error.detail}` };
   }
   const coverage = computeContractCoverage(input, {
     operations: operations.value,
@@ -31,23 +34,19 @@ export function checkContractCoverage(input: ContractCoverageInput): boolean {
     events: readContractRecords<OutboxEventCheck>(input.coverageDirectory, "events"),
   });
   const passed = coverage.unprobedOperations.length === 0 && coverage.operationsWithoutEvents.length === 0;
-  console.log(
-    [
-      `Contract coverage: ${passed ? "passed" : "FAILED"}.`,
-      `  Two-tenant probes: ${coverage.probedOperations.length} of ${coverage.probedOperations.length + coverage.unprobedOperations.length} tenant resource operations.`,
-      ...coverage.unprobedOperations.map(
-        (operationId) => `    not probed from another tenant: ${operationId}`,
-      ),
-      `  Outbox events: ${coverage.operationsWithEvents.length} of ${coverage.operationsWithEvents.length + coverage.operationsWithoutEvents.length} operations seen writing a declared event.`,
-      ...coverage.operationsWithoutEvents.map(
-        (operationId) => `    answered 2xx but no outbox check saw a declared event: ${operationId}`,
-      ),
-    ].join("\n"),
-  );
+  const report = [
+    `Contract coverage: ${passed ? "passed" : "FAILED"}.`,
+    `  Two-tenant probes: ${coverage.probedOperations.length} of ${coverage.probedOperations.length + coverage.unprobedOperations.length} tenant resource operations.`,
+    ...coverage.unprobedOperations.map((operationId) => `    not probed from another tenant: ${operationId}`),
+    `  Outbox events: ${coverage.operationsWithEvents.length} of ${coverage.operationsWithEvents.length + coverage.operationsWithoutEvents.length} operations seen writing a declared event.`,
+    ...coverage.operationsWithoutEvents.map(
+      (operationId) => `    answered 2xx but no outbox check saw a declared event: ${operationId}`,
+    ),
+  ].join("\n");
   mkdirSync(input.coverageDirectory, { recursive: true });
   writeFileSync(
     join(input.coverageDirectory, "contract-coverage.json"),
     `${JSON.stringify(coverage, null, 2)}\n`,
   );
-  return passed;
+  return { passed, report };
 }

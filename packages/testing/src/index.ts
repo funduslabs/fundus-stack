@@ -28,6 +28,7 @@ export { startSpiceDb } from "./containers/startSpiceDb.ts";
 export { startValkey } from "./containers/startValkey.ts";
 export { startVault } from "./containers/startVault.ts";
 export type { ContainerImageInput } from "./interfaces/ContainerImageInput.ts";
+export type { CoverageGate } from "./interfaces/CoverageGate.ts";
 export type { MailpitEndpoint } from "./interfaces/MailpitEndpoint.ts";
 export type { PostgresEndpoint } from "./interfaces/PostgresEndpoint.ts";
 export type { PostgresInput } from "./interfaces/PostgresInput.ts";

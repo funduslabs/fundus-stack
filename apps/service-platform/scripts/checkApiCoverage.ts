@@ -8,4 +8,6 @@
 import { checkApiCoverage } from "@fundusstack/testing";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
-if (!checkApiCoverage({ coverageDirectory })) process.exitCode = 1;
+const gate = checkApiCoverage({ coverageDirectory });
+console.log(gate.report);
+if (!gate.passed) process.exitCode = 1;
