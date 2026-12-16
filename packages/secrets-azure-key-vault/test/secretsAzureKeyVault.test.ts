@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createSecretResolver } from "@fundusstack/secrets";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   type AzureKeyVaultConfig,
   azureKeyVaultConfigSchema,
@@ -536,11 +536,16 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
   });
 
   it("counts a managed identity token's life from its absolute expiry", async () => {
+    // Only the clock is fake, on a whole second, so the token never expires on its way back.
+    vi.useFakeTimers({ toFake: ["Date"], now: Math.ceil(Date.now() / 1000) * 1000 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     let logins = 0;
     const azure = fakeAzure((request) => {
       if (request.url.startsWith("/token")) {
         logins += 1;
-        const expiresOn = Math.floor(Date.now() / 1000) + 1;
+        const expiresOn = Math.floor(Date.now() / 1000) + 60;
         return {
           status: 200,
           body: { access_token: `mi-${logins}`, expires_in: "86399", expires_on: String(expiresOn) },
@@ -556,7 +561,7 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     );
     const reference = { scheme: "azkv", vault: "example-kv", secret: "fundus-ten-a--x" } as const;
     await provider.resolve(reference, { tenantId: "ten_a" });
-    await new Promise((resolve) => setTimeout(resolve, 1100));
+    vi.setSystemTime(Date.now() + 61_000);
     await provider.resolve(reference, { tenantId: "ten_a" });
     expect(logins).toBe(2);
     expect(azure.received.at(-1)?.headers.authorization).toBe("Bearer mi-2");
