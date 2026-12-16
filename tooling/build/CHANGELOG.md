@@ -1,5 +1,19 @@
 # @fundusstack/build
 
+## 0.1.3
+
+### Patch Changes
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- Updated dependencies [1dcf6ff]
+- Updated dependencies [23c8bda]
+- Updated dependencies [20284e6]
+- Updated dependencies [813e6f5]
+- Updated dependencies [1e11b70]
+- Updated dependencies [bef1074]
+  - @fundusstack/module-sdk@0.7.0
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,85 @@
 # @fundusstack/ui
 
+## 1.4.0
+
+### Minor Changes
+
+- 0d703d0: **Breaking:** the sign-in methods of the `LoginScreen` are types of this
+  package, and `@fundusstack/auth` is no longer published. Its published version
+  1.0.1 stays available.
+
+  - `IAuthMethod`, `IEmailCodeMethod` and `ISsoMethod` replace `AuthMethod`,
+    `EmailCodeMethod` and `SsoMethod` of `@fundusstack/auth`; import them from
+    `@fundusstack/ui`.
+  - Single sign-on is OIDC only: the `saml` method is gone.
+  - `breakGlassOnly` of the `email-code` method is `isBreakGlassOnly`.
+  - `isSsoMethod`, `ssoMethods` and `emailCodeMethod` are not exported any more.
+  - The role-based `definePolicy`, the transitional `AuthProvider` and
+    `requireSession`, and `Principal` and `Session` are deleted without a
+    replacement here: authorisation is a SpiceDB check behind the platform's
+    authorisation API, and sessions belong to `service-platform`.
+
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+- e32a3dc: **Breaking:** the UI kit translates its own texts with i18next. They are
+  resources in `locales/en/ui.json` and `locales/de/ui.json` and follow the
+  language that the new `UiTranslationProvider` sets; without it, and for a
+  language the kit does not have, they are English.
+
+  - Render `<UiTranslationProvider language={language}>` once at the root of the
+    app. The host does, so modules get the user's language without doing
+    anything.
+  - The translation tables are gone: `labels` of `LoginScreen`, `CommandMenu`,
+    `DataTable`, `DataTableFilter`, `Pagination` and `AppShell`, and the exports
+    `loginScreenLabels`, `LoginScreenLabels`, `CommandMenuLabels`,
+    `DataTableLabels`, `DataTableFilterLabels` and `PaginationLabels`.
+  - `CommandMenu` takes a `placeholder` for a search that says what it finds.
+  - The single text props that remain (`closeLabel` of `DialogContent` and
+    `SheetContent`, `dismissLabel` of `Alert`, the labels of `CopyButton`,
+    `Combobox` and `Toaster`, the `aria-label` of `Breadcrumb` and
+    `SidebarContent`) default to the kit's text in the page's language instead
+    of English.
+
+  The host renders `UiTranslationProvider` in the console and on the screens
+  before it, passes no translation tables any more, and translates the
+  placeholders of the webhook form and the name of the redeliver button.
+
+### Patch Changes
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- 04eac69: The source folders follow policy 07 § 7.2: the layouts are in `components/`, the `LoginScreen` and its
+  sign-in methods in `modules/login/`, the example console and the foundations pages of Storybook in
+  `modules/console/` and `modules/foundations/`, and the helpers of `lib/` in `services/` and
+  `constants/`. The exports of the package do not change.
+- 79a69cf: No `.tsx` file of the kit outside its stories holds a literal text any more:
+  the example console in Storybook takes its texts from i18next resources, and
+  oxlint's `react/jsx-no-literals` keeps it so. The published components do not
+  change.
+
 ## 1.3.0
 
 ### Minor Changes

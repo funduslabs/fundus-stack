@@ -1,5 +1,170 @@
 # @fundusstack/platform-sdk
 
+## 0.7.0
+
+### Minor Changes
+
+- a3ce32a: Register and manage customer services in `service-platform`. A user with `platform.manage_services` registers a service
+  with a slug that starts with `x-` and is unique in the organisation, its `https` URL and the PEM of the certificate
+  authority of its server certificate: `GET`/`POST /organization/customer-services` and
+  `GET`/`PATCH`/`DELETE /organization/customer-services/{id}` (table `registry_customer_service` with row-level security;
+  registration, change and removal are `platform.customer_service.created`, `.updated` and `.deleted`). A slug taken in the
+  organisation is `409` `customer_service_slug_taken`, which `core` adds to its error codes. `service-gateway` looks up the
+  services of a tenant with `X-Fundus-Lookup: customer-services`. The platform SDK gets `customerServices` and the hooks
+  `useCustomerServices` and `useCustomerService`.
+- e1d70d0: Register modules per tenant in `service-platform` and return them in one ordered list. A user with
+  `platform.manage_modules` registers a customer module with a name, a description, an `https` URL and a slug that starts
+  with `x-` and is unique in the organisation: `GET`/`POST /organization/customer-modules` and
+  `GET`/`PATCH`/`DELETE /organization/customer-modules/{id}` (table `registry_customer_module` with row-level security;
+  registration, change and removal are `platform.customer_module.created`, `.updated` and `.deleted`). A slug taken in the
+  organisation is `409` `customer_module_slug_taken`, which `core` adds to its error codes together with
+  `local_module_slug_taken`. `GET /organization/modules` returns all modules of the organisation in one list: first the
+  modules of the installation that are enabled for it, in the order of the configuration, then the active customer modules
+  in the order of registration. The address of a product's module is now `platform.products[].module.url` in the
+  configuration of the installation, not the service manifest. A user with `platform.develop_modules` keeps local modules
+  (a slug and a `localhost` or `127.0.0.1` address with a port) that only they see: `GET`/`POST /auth/local-modules` and
+  `PATCH`/`DELETE /auth/local-modules/{id}`. `service-gateway` looks up the module addresses and the active local modules
+  of the calling user with `X-Fundus-Lookup: modules`. The platform SDK gets `customerModules`, `localModules` and
+  `modules` and the hooks `useCustomerModules`, `useCustomerModule`, `useLocalModules` and `useModules`.
+- cca5348: **Breaking:** every operation of the platform API declares one valid
+  `x-fundus-permission`, and a missing permission is `403` `permission_missing`.
+
+  - The five operations that were open to every `member` need
+    `platform.view_directory`, which the built-in role `member` holds:
+    `GET /organization`, `/organization/products`, `/organization/products/{id}`,
+    `/organization/permissions` and `/organization/permissions/{id}`.
+  - A request whose principal lacks the permission of an operation on the
+    organization or a collection is answered with `403` instead of `404` or an
+    empty list. A resource that does not exist, or one of another tenant, is
+    still `404`.
+  - A user's own authenticator apps moved from `/organization/users/{id}/mfa…`
+    to `/auth/mfa-factors…` (list, create, delete, verify and the recovery
+    codes), without a user ID and with the session cookie only. The admin's
+    `GET /organization/users/{id}/mfa` and `POST …/{mfaId}/reset` stay, need
+    `platform.manage_users` and also accept only the session cookie.
+  - `pnpm openapi:export` fails on any other value of `x-fundus-permission`.
+
+- 8d201c2: Check the permission `operator` in SpiceDB and erase the credentials of removed operators.
+
+  - `@fundusstack/authz`: `composeSchema` adds the definitions `operator` and `installation`. An `operator` is a `member` of the one object `installation:installation`, which gives it the permission `operator`.
+  - The nine operations with `x-fundus-permission: operator` (`/tenants`, `/tenants/{id}`, the products of a tenant, `resend-owner-invitation`, `reset-owner-access`) now check that permission for the operator of the session and answer `403` (`permission_missing`) without it. Their documentation lists `403`; the check no longer depends on the kind of credential.
+  - At every start the platform brings SpiceDB in line with `platform.operators`, under an advisory lock so replicas that start together do it one after the other: it writes the relationship of every configured address that is new and deletes the others, through the outbox of the operator partition. `/health/ready` means that it is applied. The id of an operator is derived from its address, so SpiceDB holds no address.
+  - An address that was removed from `platform.operators` loses its sessions (`platform.session.revoked` with the reason `operator_removed`), its authenticator apps and its recovery codes at the next start. When the address is added again, the operator enrols a new app.
+
+- bef1074: **Breaking:** the packages move from `@funduslabs` on GitHub Packages to
+  `@fundusstack` on npm (`https://registry.npmjs.org/`). The code is the same;
+  only the scope and the registry change. Releases of the old names stop, and
+  the old names are deprecated.
+
+  Migrate a consumer once:
+
+  1. Replace the scope in every `package.json`, import, filter and script, for
+     example with
+     `git grep -lz '@funduslabs' | xargs -0 perl -pi -e 's/\@funduslabs\b/\@fundusstack/g'`.
+  2. Point the scope at npm instead of GitHub Packages. The packages are
+     restricted, so reading them needs a token of the npm organisation
+     `fundusstack`. In `.npmrc`:
+
+     ```ini
+     @fundusstack:registry=https://registry.npmjs.org/
+     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
+     ```
+
+     In CI, set `NODE_AUTH_TOKEN` to a read-only npm token for `@fundusstack`
+     (`actions/setup-node` with `registry-url: https://registry.npmjs.org`).
+     Locally, run `npm login` as a member of the organisation.
+
+  3. Run `pnpm install` to rewrite the lockfile.
+
+- 1ae137e: **Breaking:** service accounts sign in with OAuth client credentials, and personal access tokens (`fpat_`) and API
+  tokens (`fsat_`) are gone.
+
+  - A service account is an OAuth client: its `client_id` is its ID. It authenticates at `POST /auth/oauth/token` with a
+    client secret (`client_secret_basic`) or a signed assertion (`private_key_jwt`) and gets an opaque access token
+    (`fcat_…`) without a refresh token, bound to the platform or to one enabled product (`audience`). Secrets and tokens
+    are stored only as hashes.
+  - New operations `GET`/`POST /organization/service-accounts/{id}/credentials` and
+    `DELETE …/credentials/{credentialId}` (`service-account-credentials`; `platform.manage_service_accounts`) create,
+    list and revoke client secrets and public keys, at most 2 open at a time (`409` `credential_limit_reached`, which
+    `core` adds). A secret is returned once in `meta.secret`. Events: `platform.service_account_credential.created` and
+    `.revoked`.
+  - Suspending or deleting a service account, or suspending its tenant, revokes its credentials and tokens for good;
+    a suspended, expired or deleted account and a revoked credential are refused in the next request. An account that
+    expires has no event: its credentials are refused while it is expired, and work again if its expiry date is moved.
+  - Removed: `GET`/`POST …/users/{id}/tokens`, `GET`/`POST …/service-accounts/{id}/tokens` and their `DELETE`
+    operations, the table `identity_token` (migration `0023_service_account_credentials`), the permission
+    `platform.create_personal_access_token` (also removed from `authz` and from the fake platform of `testing`), the
+    settings `tokens.maxLifetime` and `durations.tokenActivity`, and the events `platform.token.created`.
+    `platform.token.revoked` stays for OAuth tokens of users.
+  - The security scheme `bearerToken` now means the access token of a service account.
+  - `platform-sdk`: `serviceAccounts.tokens` and `useServiceAccountTokens` are replaced by `serviceAccounts.credentials`
+    and `useServiceAccountCredentials`. `app-platform` shows client secrets instead of API tokens and no longer lists
+    personal access tokens of a user.
+
+- 8ac8d3b: **Breaking:** every service of the installation is a service account of its own, and the token endpoint accepts
+  `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693).
+
+  - `client_credentials` gives a service a JWT for itself with `sub` and `client_id` the slug of the service, not
+    `product:<slug>`. `ProductPrincipal`, `ProductCredential` and the subject `product:<slug>` are gone; the service is
+    the SpiceDB subject `service_account:<slug>`, a member of every tenant that has its product enabled.
+  - A new parameter `audience` (default `platform`) names the receiver of `client_credentials`: the platform or another
+    service that the tenant has enabled. A product that is not enabled still gets a JWT for the platform, so that it can
+    delete its data.
+  - `token-exchange` takes the JWT a service received (`aud` is that service) as `subject_token` and returns a JWT of
+    another service or of the platform. It keeps `sub` and `tenantId`, names the calling service in `act` and
+    `client_id`, and is valid 60 seconds. A `subject_token` issued to another service, an expired one, an unknown
+    receiver and an application are refused.
+  - `platform.products[]` takes `jwks`, the public keys of the service for `private_key_jwt`, next to `secret`.
+  - `grant_types_supported` lists `urn:ietf:params:oauth:grant-type:token-exchange`.
+  - `@fundusstack/testing`: the fake platform issues `sub: <slug>` instead of `product:<slug>`.
+
+- b6efda1: Complete the tenant states and the operator endpoints of the platform.
+
+  - A new tenant is `setting_up` (`TenantsAttributes.status` has a new value) until its
+    relationships are written; the platform then emits `platform.tenant.ready` and the tenant
+    becomes `active`. Suspending a `setting_up` tenant is `409`.
+  - Suspending a tenant ends its sessions, tokens and OAuth authorisations
+    (`platform.session.revoked` and `platform.token.revoked` with the reason `tenant_suspended`).
+    Webhook deliveries of a tenant that is not active wait until it is active again.
+  - New operator operations: `GET /tenants/{tenantId}/products`, `GET` and `PATCH`
+    `/tenants/{tenantId}/products/{id}` (enable or disable a product, with `If-Match`) and
+    `POST /tenants/{id}/resend-owner-invitation`. New events: `platform.tenant.ready`,
+    `platform.tenant.owner_invitation_resent`, `platform.product.disabled`.
+  - `syncEnabledProducts` writes SpiceDB only through the outbox under a per-tenant lock and
+    deletes the relationships of a product that has no row, so a disabled product stays disabled.
+
+### Patch Changes
+
+- 6451ca1: Deny the permissions on a product's own resources while the product is not enabled for the tenant.
+
+  - `POST /authz/evaluations` answers `false` for every check on a resource type `<namespace>/…` of a product that is not enabled for the tenant, and `GET /authz/resources` lists none, also when another service asks. Until now only the tenant-wide permissions of the product were denied, unless the product's schema fragment passed through one of them.
+  - The relationships are kept: enabling the product again restores the earlier answers.
+  - `@fundusstack/platform-sdk`: the descriptions of the two operations say so.
+
+- 9b318f9: In-app notifications. An event of a product whose manifest declares its type in `notifications`, with an `audience`,
+  notifies every user of that audience: `service-platform` keeps one notification per user with the manifest's `title`
+  and `body` in English and German, and announces it on the realtime channel as `platform.notification.created`.
+
+  A signed-in user lists their own with `GET /auth/notifications` (in their language, `filter[read]`), reads one with
+  `GET /auth/notifications/{id}` and marks it read or unread with `PATCH`. No operation creates one. Notifications of a
+  deleted user are removed, and all are deleted after `platform.durations.notificationRetention` (90 days). The generated
+  OpenAPI types of `@fundusstack/platform-sdk` include the three operations.
+
+- 1dcf6ff: Every export declares its type, so the package compiles with
+  `isolatedDeclarations`. The types of the exports do not change.
+- 4cb2603: The tests moved from `src/` to `test/` and import the package only by its name. The published code is
+  unchanged.
+- 63c6dd0: The tests mock the network with MSW. The published code is unchanged.
+- Updated dependencies [a3ce32a]
+- Updated dependencies [1dcf6ff]
+- Updated dependencies [f1aff68]
+- Updated dependencies [e1d70d0]
+- Updated dependencies [bef1074]
+- Updated dependencies [1ae137e]
+- Updated dependencies [d62e3c0]
+  - @fundusstack/core@0.3.0
+  - @fundusstack/api-client@0.2.0
+
 ## 0.6.0
 
 ### Minor Changes
