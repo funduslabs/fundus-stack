@@ -1,4 +1,4 @@
-Feature: Admins manage service accounts and their client secrets in the console
+Feature: Admins manage service accounts and their client credentials in the console
   The organisation screens of `app-platform` let an admin with
   `platform.manage_service_accounts` create service accounts and their client
   secrets, revoke secrets and suspend accounts without calling the API by
@@ -14,7 +14,7 @@ Feature: Admins manage service accounts and their client secrets in the console
     And I fill in "Name" with "deploy pipeline" on the page
     And I press "Create" in the dialog on the page
     Then the page shows the heading "deploy pipeline"
-    And the page shows "No client secrets"
+    And the page shows "No client credentials"
     When I press "Create secret" on the page
     And I fill in "Name" with "ci" on the page
     And I press "Create secret" in the dialog on the page
@@ -24,7 +24,7 @@ Feature: Admins manage service accounts and their client secrets in the console
     When I press "Revoke ci" on the page
     And I press "Revoke" in the dialog on the page
     Then the page shows "ci was revoked."
-    And the page shows "No client secrets"
+    And the page shows "No client credentials"
     And the page has no script errors
 
   Scenario: Suspending an account stops its access tokens
