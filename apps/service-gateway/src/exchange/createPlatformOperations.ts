@@ -1,5 +1,6 @@
 import { FundusError, type Logger } from "@fundusstack/core";
 import type { GatewayConfig } from "../config/interfaces/GatewayConfig.ts";
+import type { InternalTransport } from "../transport/interfaces/InternalTransport.ts";
 import type { OperationTemplate } from "./interfaces/OperationTemplate.ts";
 import type { PlatformOperations } from "./interfaces/PlatformOperations.ts";
 import { operationTemplatesOf } from "./operationTemplatesOf.ts";
@@ -18,6 +19,7 @@ const FRESH_MS = 60_000;
 export function createPlatformOperations(input: {
   readonly config: GatewayConfig;
   readonly logger: Logger;
+  readonly transport: InternalTransport;
 }): PlatformOperations {
   let templates: readonly OperationTemplate[] | undefined;
   let readAt = 0;
@@ -25,7 +27,7 @@ export function createPlatformOperations(input: {
 
   const read = async (): Promise<void> => {
     try {
-      const answer = await fetch(new URL(DOCUMENT_PATH, input.config.platformUrl), {
+      const answer = await input.transport.fetch(new URL(DOCUMENT_PATH, input.config.platformUrl), {
         signal: AbortSignal.timeout(input.config.durations.forwardTimeout),
       });
       if (!answer.ok) throw new Error(`service-platform answered ${answer.status}.`);

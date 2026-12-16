@@ -65,6 +65,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     return forwardRequest({
       fields,
       durations: application.config.durations,
+      transport: application.transport,
       base: admission.base,
       path: admission.path,
       service: slug ?? "the product",
@@ -80,6 +81,7 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   return forwardRequest({
     fields,
     durations: application.config.durations,
+    transport: application.transport,
     base: application.config.platformUrl,
     path: `${rawPath}${fields.url.search}`,
     service: "service-platform",

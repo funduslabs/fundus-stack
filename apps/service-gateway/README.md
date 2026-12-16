@@ -58,10 +58,21 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
 
 Every answer it forwards carries `Via: 1.1 fundus-gateway`.
 
+## Mutual TLS
+
+With `tls` (`certificateFile`, `privateKeyFile`, `authorityFile`, `reloadInterval`; `tlsFilesSchema` of
+[`@fundusstack/mtls`](../../packages/mtls/README.md)) every connection to `service-platform` and to a product is mutual
+TLS: the gateway presents its certificate of the internal authority and accepts a server only with a certificate of that
+authority for the host name of its address, not for the `Host` of the client, which it keeps for the platform. It
+refuses every `http:` address with `502` before it sends anything, and `platformUrl` must then be `https:`: there is no
+fallback to plain HTTP. Renewed files are used for new connections within `reloadInterval`, while running requests
+and streams finish on the old ones. Without `tls` the gateway logs a warning at start that these connections are not
+encrypted. The compose setup runs with it (`deploy/compose/`, README: Mutual TLS).
+
 Later tickets move the rest of the entry point here: tenant resolution (FUN-168), the exchange for the operations for
 operators and public operations of products (the rest of FUN-189), rate limits (FUN-162), the access log with path templates
-(FUN-160), the module proxy and the CSP (FUN-157), mTLS (FUN-154) and the way out for calls to customer URLs
-(FUN-191).
+(FUN-160), the module proxy and the CSP (FUN-157), the client certificates of tenants and the customer services
+(FUN-154, part B) and the way out for calls to customer URLs (FUN-191).
 
 ## Latency
 
@@ -74,23 +85,24 @@ measurement is FUN-165.
 
 The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.config.yaml` in this folder):
 
-| Key                            | Default | Meaning                                                           |
-| ------------------------------ | ------- | ----------------------------------------------------------------- |
-| `platformUrl`                  | —       | Base URL of `service-platform`, e.g. `http://platform:3000`       |
-| `valkey.url`                   | —       | The platform's Valkey; without it no exchanged JWT is cached      |
-| `logLevel`                     | `info`  | Minimum level of the JSON log lines                               |
-| `http.trustedProxies`          | `[]`    | Addresses whose `X-Forwarded-For` names the client                |
-| `durations.forwardTimeout`     | `30s`   | Time for status and headers of an answer (at most `4m`)           |
-| `durations.forwardIdleTimeout` | `1m`    | Silence after which a streamed answer is closed (at most `4m`)    |
-| `durations.readinessTimeout`   | `2s`    | Time `service-platform` has to answer the readiness check         |
-| `telemetry`                    | off     | OTLP export and the Prometheus endpoint, as in `service-platform` |
+| Key                            | Default | Meaning                                                            |
+| ------------------------------ | ------- | ------------------------------------------------------------------ |
+| `platformUrl`                  | —       | Base URL of `service-platform`, e.g. `http://platform:3000`        |
+| `valkey.url`                   | —       | The platform's Valkey; without it no exchanged JWT is cached       |
+| `logLevel`                     | `info`  | Minimum level of the JSON log lines                                |
+| `http.trustedProxies`          | `[]`    | Addresses whose `X-Forwarded-For` names the client                 |
+| `durations.forwardTimeout`     | `30s`   | Time for status and headers of an answer (at most `4m`)            |
+| `durations.forwardIdleTimeout` | `1m`    | Silence after which a streamed answer is closed (at most `4m`)     |
+| `durations.readinessTimeout`   | `2s`    | Time `service-platform` has to answer the readiness check          |
+| `telemetry`                    | off     | OTLP export and the Prometheus endpoint, as in `service-platform`  |
+| `tls`                          | off     | Mutual TLS to the platform and the products ([above](#mutual-tls)) |
 
 ## Tests
 
 The Cucumber features of `service-platform` run through the gateway: the test environment starts the platform on a
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
-Streamable HTTP and timeouts).
+Streamable HTTP and timeouts; `internalMtls.feature` a gateway and a platform with mutual TLS).
 
 ## Commands
 

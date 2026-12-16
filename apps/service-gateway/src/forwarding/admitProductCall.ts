@@ -19,6 +19,7 @@ export async function admitProductCall(input: AdmissionInput): Promise<Admission
   const answer = await forwardRequest({
     fields,
     durations: application.config.durations,
+    transport: application.transport,
     base: application.config.platformUrl,
     path: `${input.rawPath}${fields.url.search}`,
     service: "service-platform",

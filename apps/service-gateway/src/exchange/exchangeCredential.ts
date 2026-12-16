@@ -30,6 +30,7 @@ export async function exchangeCredential(
   const answer = await forwardRequest({
     fields,
     durations: application.config.durations,
+    transport: application.transport,
     base: application.config.platformUrl,
     path: input.rawPath,
     service: "service-platform",
