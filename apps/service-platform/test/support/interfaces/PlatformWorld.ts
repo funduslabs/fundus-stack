@@ -95,6 +95,8 @@ export interface PlatformWorld extends IWorld {
   servicePort?: number;
   /** The server of a customer service the scenario started. */
   customerServer?: CustomerServer;
+  /** A server of a customer service on every address of this machine, loopback included, which the gateway must never reach. */
+  internalCustomerServer?: CustomerServer;
   /** The internal authority of a scenario whose platform and gateway connect over mutual TLS, and the port of that platform. */
   internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
   /** The server of a customer that the scenario calls through the way out, closed after it. */
