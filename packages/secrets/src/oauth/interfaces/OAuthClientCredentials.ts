@@ -2,8 +2,9 @@ import type { OAuthClientAuthMethod } from "./OAuthClientAuthMethod.ts";
 
 /**
  * The OAuth client the product uses at one target: pre-registered (the
- * secret as a secret reference) or from `registerClient` (the secret
- * encrypted with the key ring). Plain data the product stores.
+ * secret as a secret reference, or encrypted by `encryptClientSecret`) or
+ * from `registerClient` (the secret encrypted with the key ring). Plain
+ * data the product stores.
  */
 export interface OAuthClientCredentials {
   /** Issuer the client is registered at; it is used with no other, so its secret never reaches another server. */
@@ -14,7 +15,8 @@ export interface OAuthClientCredentials {
   readonly tokenEndpointAuthMethod: OAuthClientAuthMethod;
   /**
    * The client secret: a reference such as `vault://secret/oauth/jira#client_secret`
-   * resolved for the tenant, or the ciphertext `registerClient` returned.
+   * resolved for the tenant, or the ciphertext `registerClient` or
+   * `encryptClientSecret` returned.
    */
   readonly clientSecret?: { readonly reference: string } | { readonly ciphertext: string };
   /** When a registered client's secret expires; register again before. Absent: never. */

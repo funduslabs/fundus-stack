@@ -23,7 +23,7 @@ references and resolved at runtime, and logs never show a secret, and people con
 | `createSecretProviderClient`  | `SecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                                                |
 | `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`                                                                                                                                                                                                                                     |
 | `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                                                 |
-| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted                                                                                                                                                            |
+| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                                                   |
 | Types                         | `KeyRing`, `KeyRingConfig`, `KeyManagement` (and its configs), `DataKeys`, `DataKeyStore`, `StoredDataKey`, `AssociatedData`, `SecretReference` (`VaultSecretReference`, `AzureKeyVaultSecretReference`), `SecretScheme`, `ResolvedSecret`, `SecretResolver`, `AnySecretProvider`, inputs |
 | OAuth types                   | `OAuthConnectionClient`, `OAuthConnectionClientConfig`, `OAuthTarget`, `OAuthClientCredentials`, `OAuthClientAuthMethod`, `OAuthGrant`, `OAuthGrantOwner`, `ConnectionRow`, `AuthorizationRequest`, `AuthorizationState`, `RevokeGrantResult`, inputs                                     |
 
@@ -286,6 +286,17 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
 - **Refresh.** Serialize refreshes per connection (row lock): with
   rotation the old refresh token stops working, so a second concurrent
   refresh fails. Store the returned grant every time.
+- **Data keys.** With envelope encryption, give the client the tenant's
+  data key (`keyRing: await dataKeys.keyRingOf(tenantId)`) and make one
+  client per tenant; making one is cheap. A pre-registered client's
+  secret can be stored too: `encryptClientSecret({ tenantId, issuer,
+  clientId, clientSecret })` returns the `clientSecret` to store, bound
+  like a registered one.
+- **Moving keys.** `previousKeyRings` only decrypt, e.g. the key ring of
+  the installation that encrypted tokens before data keys. A migration
+  runs `reEncryptGrant` and `reEncryptClientSecret` over the stored rows
+  and writes back what changed; both return the same object when it is
+  already under the active key. Then drop the previous ring.
 
 | Error code                   | Meaning                                                                                   |
 | ---------------------------- | ----------------------------------------------------------------------------------------- |

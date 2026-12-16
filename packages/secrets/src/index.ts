@@ -45,6 +45,7 @@ export type { AuthorizationState } from "./oauth/interfaces/AuthorizationState.t
 export type { ConnectionRow } from "./oauth/interfaces/ConnectionRow.ts";
 export type { CompleteAuthorizationInput } from "./oauth/interfaces/CompleteAuthorizationInput.ts";
 export type { DiscoverOAuthTargetInput } from "./oauth/interfaces/DiscoverOAuthTargetInput.ts";
+export type { EncryptClientSecretInput } from "./oauth/interfaces/EncryptClientSecretInput.ts";
 export type { GrantInput } from "./oauth/interfaces/GrantInput.ts";
 export type { OAuthClientAuthMethod } from "./oauth/interfaces/OAuthClientAuthMethod.ts";
 export type { OAuthClientCredentials } from "./oauth/interfaces/OAuthClientCredentials.ts";
@@ -54,6 +55,8 @@ export type { OAuthGrant } from "./oauth/interfaces/OAuthGrant.ts";
 export type { OAuthGrantOwner } from "./oauth/interfaces/OAuthGrantOwner.ts";
 export type { OAuthTarget } from "./oauth/interfaces/OAuthTarget.ts";
 export type { ReadAuthorizationStateInput } from "./oauth/interfaces/ReadAuthorizationStateInput.ts";
+export type { ReEncryptClientSecretInput } from "./oauth/interfaces/ReEncryptClientSecretInput.ts";
+export type { ReEncryptGrantInput } from "./oauth/interfaces/ReEncryptGrantInput.ts";
 export type { RegisterOAuthClientInput } from "./oauth/interfaces/RegisterOAuthClientInput.ts";
 export type { RevokeGrantResult } from "./oauth/interfaces/RevokeGrantResult.ts";
 export type { StartAuthorizationInput } from "./oauth/interfaces/StartAuthorizationInput.ts";

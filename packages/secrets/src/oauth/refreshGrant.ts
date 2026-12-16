@@ -1,5 +1,4 @@
 import { FundusError } from "@fundusstack/core";
-import { decryptSecret } from "../decryptSecret.ts";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
@@ -7,6 +6,7 @@ import type { GrantInput } from "./interfaces/GrantInput.ts";
 import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { OAuthGrant } from "./interfaces/OAuthGrant.ts";
 import { requestTokens } from "./requestTokens.ts";
+import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * Renews the access token with the refresh token. The result replaces the
@@ -23,8 +23,7 @@ export async function refreshGrant(context: OAuthContext, input: GrantInput): Pr
       details: { issuer: target.issuer },
     });
   }
-  const refreshToken = decryptSecret({
-    keyRing: context.keyRing,
+  const refreshToken = decryptWithKeyRings(context, {
     ciphertext: grant.refreshToken,
     associatedData: grantAssociatedDataOf({
       ...grant,

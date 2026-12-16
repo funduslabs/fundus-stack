@@ -1,5 +1,4 @@
 import { FundusError } from "@fundusstack/core";
-import { decryptSecret } from "../decryptSecret.ts";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientAuthenticationOf } from "./clientAuthenticationOf.ts";
@@ -10,6 +9,7 @@ import type { OAuthContext } from "./interfaces/OAuthContext.ts";
 import type { RevokeGrantResult } from "./interfaces/RevokeGrantResult.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "./tokenErrorOf.ts";
+import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * Asks the target to revoke the grant (RFC 7009): the refresh token, or
@@ -24,8 +24,7 @@ export async function revokeGrant(context: OAuthContext, input: GrantInput): Pro
   const { grant, target, client, owner } = input;
   if (target.revocationEndpoint === undefined) return { revoked: false };
   const use = grant.refreshToken === undefined ? "oauth_access_token" : "oauth_refresh_token";
-  const token = decryptSecret({
-    keyRing: context.keyRing,
+  const token = decryptWithKeyRings(context, {
     ciphertext: grant.refreshToken ?? grant.accessToken,
     associatedData: grantAssociatedDataOf({ ...grant, owner, associatedData: input.associatedData, use }),
   });

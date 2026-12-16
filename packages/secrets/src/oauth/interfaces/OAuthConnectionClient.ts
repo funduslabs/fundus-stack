@@ -3,11 +3,14 @@ import type { AuthorizationRequest } from "./AuthorizationRequest.ts";
 import type { AuthorizationState } from "./AuthorizationState.ts";
 import type { CompleteAuthorizationInput } from "./CompleteAuthorizationInput.ts";
 import type { DiscoverOAuthTargetInput } from "./DiscoverOAuthTargetInput.ts";
+import type { EncryptClientSecretInput } from "./EncryptClientSecretInput.ts";
 import type { GrantInput } from "./GrantInput.ts";
 import type { OAuthClientCredentials } from "./OAuthClientCredentials.ts";
 import type { OAuthGrant } from "./OAuthGrant.ts";
 import type { OAuthTarget } from "./OAuthTarget.ts";
 import type { ReadAuthorizationStateInput } from "./ReadAuthorizationStateInput.ts";
+import type { ReEncryptClientSecretInput } from "./ReEncryptClientSecretInput.ts";
+import type { ReEncryptGrantInput } from "./ReEncryptGrantInput.ts";
 import type { RegisterOAuthClientInput } from "./RegisterOAuthClientInput.ts";
 import type { RevokeGrantResult } from "./RevokeGrantResult.ts";
 import type { StartAuthorizationInput } from "./StartAuthorizationInput.ts";
@@ -34,4 +37,10 @@ export interface OAuthConnectionClient {
   revokeGrant(input: GrantInput): Promise<RevokeGrantResult>;
   /** The plain access token of a grant, for a call to the target. */
   accessTokenOf(input: AccessTokenOfInput): string;
+  /** A pre-registered client's secret as the encrypted `clientSecret` to store. */
+  encryptClientSecret(input: EncryptClientSecretInput): { readonly ciphertext: string };
+  /** A stored grant with its tokens under the active key; the same object when they already are. */
+  reEncryptGrant(input: ReEncryptGrantInput): OAuthGrant;
+  /** A stored client with its secret under the active key; the same object when there is nothing to move. */
+  reEncryptClientSecret(input: ReEncryptClientSecretInput): OAuthClientCredentials;
 }
