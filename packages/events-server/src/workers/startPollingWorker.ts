@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { attempt } from "@fundusstack/core";
 import type { PollingWorker } from "./interfaces/PollingWorker.ts";
 import type { PollingWorkerInput } from "./interfaces/PollingWorkerInput.ts";
 
@@ -22,12 +23,12 @@ export function startPollingWorker(input: PollingWorkerInput): PollingWorker {
 /** The loop; ends when the signal aborts. */
 async function runLoop(input: PollingWorkerInput, signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
-    const outcome = await input.runRound().catch((error: unknown) => {
-      input.logger.warn("background round failed", { worker: input.name, error });
-      return "idle" as const;
-    });
-    if (outcome === "more") continue;
+    const outcome = await attempt(input.runRound);
+    if (!outcome.isOk)
+      input.logger.warn("background round failed", { worker: input.name, error: outcome.error });
+    if (outcome.isOk && outcome.value === "more") continue;
     await input.whenIdle?.();
-    await sleep(input.intervalMs, undefined, { signal }).catch(() => {});
+    // The sleep rejects when the worker stops, which ends the loop.
+    await attempt(() => sleep(input.intervalMs, undefined, { signal }));
   }
 }

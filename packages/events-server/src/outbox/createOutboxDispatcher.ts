@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
 import { exponentialBackoff } from "../workers/exponentialBackoff.ts";
 import { startPollingWorker } from "../workers/startPollingWorker.ts";
 import { dispatchOutboxMessage } from "./dispatchOutboxMessage.ts";
@@ -7,6 +8,7 @@ import type { OutboxDispatcher } from "./interfaces/OutboxDispatcher.ts";
 import type { OutboxDispatcherInput } from "./interfaces/OutboxDispatcherInput.ts";
 import type { OutboxEventPayload } from "./interfaces/OutboxEventPayload.ts";
 import type { OutboxMessage } from "./interfaces/OutboxMessage.ts";
+import type { QueuedRelationshipsOutcome } from "./interfaces/QueuedRelationshipsOutcome.ts";
 import { claimMessagesStatement } from "./statements/claimMessagesStatement.ts";
 import { claimTenantRelationshipsStatement } from "./statements/claimTenantRelationshipsStatement.ts";
 import { countOpenTenantRelationshipsStatement } from "./statements/countOpenTenantRelationshipsStatement.ts";
@@ -53,7 +55,7 @@ const PURGE_BATCH = 1000;
  */
 export function createOutboxDispatcher<TUpdate, TFilter>(
   input: OutboxDispatcherInput<TUpdate, TFilter>,
-): OutboxDispatcher {
+): IResult<OutboxDispatcher, IError<"invalid_config">> {
   const { outbox, execute, targets, logger } = input;
   const settings = {
     batchSize: input.batchSize ?? DEFAULTS.batchSize,
@@ -64,52 +66,47 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     retentionMs: input.retentionMs ?? DEFAULTS.retentionMs,
   };
   const missing = outbox.eventTargets.filter((name) => !Object.hasOwn(targets.events, name));
-  if (missing.length > 0) throw new Error(`No event target for ${missing.join(", ")}.`);
+  if (missing.length > 0)
+    return err({ code: "invalid_config", detail: `No event target for ${missing.join(", ")}.` });
   const table = outbox.table;
   type Message = OutboxMessage<TUpdate, TFilter>;
 
   /** The event target of an event message; a message without a name goes to the only target. */
-  const eventTargetOf = (payload: OutboxEventPayload): EventTarget => {
+  const eventTargetOf = (payload: OutboxEventPayload): IResult<EventTarget, Error> => {
     const name = payload.target ?? (outbox.eventTargets.length === 1 ? outbox.eventTargets[0] : undefined);
     const target =
       name !== undefined && Object.hasOwn(targets.events, name) ? targets.events[name] : undefined;
-    if (target === undefined) throw new Error(`No event target ${name ?? "(none)"}.`);
-    return target;
+    return target === undefined ? err(new Error(`No event target ${name ?? "(none)"}.`)) : ok(target);
   };
 
   /** Delivers one message by its kind. */
-  const process = async (message: Message): Promise<void> => {
+  const process = async (message: Message): Promise<IResult<void, unknown>> => {
     const { payload, tenantId } = message;
     const base = { tenantId, messageId: message.id };
     if (payload.kind === "event") {
-      if (payload.event.tenantId !== tenantId)
-        throw new Error(`The event ${payload.event.id} belongs to another tenant than its message.`);
-      await eventTargetOf(payload)({
-        messageId: message.id,
-        attempts: message.attempts,
-        event: payload.event,
-      });
-      return;
+      if (payload.event.tenantId !== tenantId) {
+        return err(new Error(`The event ${payload.event.id} belongs to another tenant than its message.`));
+      }
+      const target = eventTargetOf(payload);
+      if (!target.isOk) return target;
+      return target.value({ messageId: message.id, attempts: message.attempts, event: payload.event });
     }
-    if (payload.kind !== "relationshipWrite" && payload.kind !== "relationshipDelete")
-      throw new Error(`Unknown outbox message kind ${String((payload as { kind?: unknown }).kind)}.`);
-    if (targets.relationships === undefined) throw new Error("The outbox has no relationship target.");
+    if (payload.kind !== "relationshipWrite" && payload.kind !== "relationshipDelete") {
+      return err(new Error(`Unknown outbox message kind ${String((payload as { kind?: unknown }).kind)}.`));
+    }
+    if (targets.relationships === undefined) return err(new Error("The outbox has no relationship target."));
     const resource = payload.resource === undefined ? {} : { resource: payload.resource };
-    if (payload.kind === "relationshipWrite") {
-      await targets.relationships.write({ ...base, updates: payload.updates, ...resource });
-    } else {
-      await targets.relationships.delete({ ...base, filter: payload.filter, ...resource });
-    }
+    return payload.kind === "relationshipWrite"
+      ? targets.relationships.write({ ...base, updates: payload.updates, ...resource })
+      : targets.relationships.delete({ ...base, filter: payload.filter, ...resource });
   };
 
   /** Whether the claim is still this replica's; extends its lease (`renewClaimStatement`). */
   const holdsClaim = async (message: Message): Promise<boolean> => {
-    try {
-      return (await execute(renewClaimStatement(table, message, settings.leaseMs))).length > 0;
-    } catch (error) {
-      logger.warn("outbox claim not renewed", { messageId: message.id, error });
-      return false;
-    }
+    const renewed = await attempt(() => execute(renewClaimStatement(table, message, settings.leaseMs)));
+    if (renewed.isOk) return renewed.value.length > 0;
+    logger.warn("outbox claim not renewed", { messageId: message.id, error: renewed.error });
+    return false;
   };
 
   /**
@@ -123,8 +120,9 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
     await dispatchOutboxMessage(
       {
         process: async (claimed) => {
-          await process(claimed);
-          delivered = true;
+          const processed = await process(claimed);
+          delivered = processed.isOk;
+          return processed;
         },
         markProcessed: async (claimed) => {
           await execute(markProcessedStatement(table, claimed));
@@ -174,43 +172,48 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   const purgeNowAndThen = async (): Promise<void> => {
     if (Date.now() - lastPurge < PURGE_INTERVAL_MS) return;
     lastPurge = Date.now();
-    await purgeProcessed().catch((error: unknown) => {
-      logger.warn("outbox purge failed", { error });
-    });
+    const purged = await attempt(purgeProcessed);
+    if (!purged.isOk) logger.warn("outbox purge failed", { error: purged.error });
   };
 
-  return {
+  /** Applies the queued relationship changes of a tenant; a failure of the database rejects. */
+  const applyQueued = async (
+    tenantId: string,
+    messageIds: readonly string[],
+  ): Promise<QueuedRelationshipsOutcome> => {
+    const deadline = Date.now() + RELATIONSHIP_WAIT_MS;
+    for (;;) {
+      const claim = { leaseMs: settings.leaseMs, limit: RELATIONSHIP_BATCH };
+      const claimed = await execute<Message>(claimTenantRelationshipsStatement(table, tenantId, claim));
+      for (const message of claimed) {
+        if (!(await dispatch(message))) return { applied: false };
+      }
+      if (messageIds.length > 0) {
+        const rows = await execute<{ id: string; status: string }>(
+          messageStatusesStatement(table, tenantId, messageIds),
+        );
+        if (rows.some((row) => row.status === "dead")) return { applied: false };
+        if (rows.every((row) => row.status === "processed")) return { applied: true };
+      }
+      const [open] = await execute<{ pending: number; inBackoff: boolean }>(
+        countOpenTenantRelationshipsStatement(table, tenantId),
+      );
+      if ((open?.pending ?? 0) === 0) return { applied: messageIds.length === 0 };
+      if (open?.inBackoff === true) return { applied: false };
+      if (claimed.length > 0) continue;
+      if (Date.now() > deadline) return { applied: false };
+      await sleep(RELATIONSHIP_POLL_MS);
+    }
+  };
+
+  return ok({
     dispatchBatch,
     purgeProcessed,
     applyQueuedRelationships: async ({ tenantId, messageIds = [] }) => {
-      const deadline = Date.now() + RELATIONSHIP_WAIT_MS;
-      try {
-        for (;;) {
-          const claim = { leaseMs: settings.leaseMs, limit: RELATIONSHIP_BATCH };
-          const claimed = await execute<Message>(claimTenantRelationshipsStatement(table, tenantId, claim));
-          for (const message of claimed) {
-            if (!(await dispatch(message))) return { applied: false };
-          }
-          if (messageIds.length > 0) {
-            const rows = await execute<{ id: string; status: string }>(
-              messageStatusesStatement(table, tenantId, messageIds),
-            );
-            if (rows.some((row) => row.status === "dead")) return { applied: false };
-            if (rows.every((row) => row.status === "processed")) return { applied: true };
-          }
-          const [open] = await execute<{ pending: number; inBackoff: boolean }>(
-            countOpenTenantRelationshipsStatement(table, tenantId),
-          );
-          if ((open?.pending ?? 0) === 0) return { applied: messageIds.length === 0 };
-          if (open?.inBackoff === true) return { applied: false };
-          if (claimed.length > 0) continue;
-          if (Date.now() > deadline) return { applied: false };
-          await sleep(RELATIONSHIP_POLL_MS);
-        }
-      } catch (error) {
-        logger.warn("queued relationships not applied", { tenantId, error });
-        return { applied: false };
-      }
+      const applied = await attempt(() => applyQueued(tenantId, messageIds));
+      if (applied.isOk) return applied.value;
+      logger.warn("queued relationships not applied", { tenantId, error: applied.error });
+      return { applied: false };
     },
     start: () =>
       startPollingWorker({
@@ -222,5 +225,5 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
         logger,
         name: "outbox",
       }),
-  };
+  });
 }

@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import type { AddressInfo } from "node:net";
-import { createLogger, type LogEntry } from "@fundusstack/core";
+import { createLogger, type LogEntry, ok } from "@fundusstack/core";
 import { http, HttpResponse } from "msw";
 import { type SetupServer, setupServer } from "msw/node";
 import { describe, expect, it } from "vitest";
@@ -121,7 +121,7 @@ describe("postWebhook", () => {
         allowedPrivateAddresses: ["127.0.0.1"],
         timeoutMs: 2000,
       });
-      expect(status).toBe(204);
+      expect(status).toEqual({ isOk: true, value: 204 });
       expect(received[0]?.body).toBe('{"a":1}');
       expect(received[0]?.headers.get("webhook-id")).toBe("01900000-000c-7310-8000-000000000000");
     } finally {
@@ -138,7 +138,10 @@ describe("postWebhook", () => {
         allowedPrivateAddresses: [],
         timeoutMs: 100,
       }),
-    ).rejects.toThrow("The endpoint address 10.1.2.3 is not allowed.");
+    ).resolves.toMatchObject({
+      isOk: false,
+      error: { message: "The endpoint address 10.1.2.3 is not allowed." },
+    });
   });
 
   it("opens a new connection for every delivery", async () => {
@@ -185,7 +188,7 @@ describe("postWebhook", () => {
         configuredByOperator: true,
         timeoutMs: 2000,
       });
-      expect(status).toBe(202);
+      expect(status).toEqual({ isOk: true, value: 202 });
     } finally {
       close(endpoint);
     }
@@ -239,7 +242,7 @@ describe("dispatchOutboxMessage", () => {
     const marked: string[] = [];
     await dispatchOutboxMessage(
       {
-        process: async () => {},
+        process: async () => ok(undefined),
         markProcessed: async (message) => {
           marked.push(`processed:${message.id}`);
         },
@@ -282,15 +285,25 @@ describe("dispatchOutboxMessage", () => {
 
 describe("the outbox table", () => {
   it("creates the documented table for a plain schema-qualified name", () => {
-    const ddl = outboxTableSql({ table: "mcp_gateway.outbox_message" });
+    const sql = outboxTableSql({ table: "mcp_gateway.outbox_message" });
+    const ddl = sql.isOk ? sql.value : "";
     expect(ddl).toContain("create table mcp_gateway.outbox_message (");
     expect(ddl).toContain("primary key (tenant_id, id)");
     expect(ddl).toContain("create index outbox_message_pending on mcp_gateway.outbox_message");
   });
 
   it("refuses a table name that is not plain and an outbox without event targets", () => {
-    expect(() => outboxTableSql({ table: "x; drop table y" })).toThrow(/not a plain/u);
-    expect(() => defineOutbox({ table: "a.b", eventTargets: [] })).toThrow(/event target/u);
-    expect(() => defineOutbox({ table: "a.b", eventTargets: ["p", "p"] })).toThrow(/distinct/u);
+    expect(outboxTableSql({ table: "x; drop table y" })).toMatchObject({
+      isOk: false,
+      error: { code: "invalid_config", detail: expect.stringMatching(/not a plain/u) },
+    });
+    expect(defineOutbox({ table: "a.b", eventTargets: [] })).toMatchObject({
+      isOk: false,
+      error: { detail: expect.stringMatching(/event target/u) },
+    });
+    expect(defineOutbox({ table: "a.b", eventTargets: ["p", "p"] })).toMatchObject({
+      isOk: false,
+      error: { detail: expect.stringMatching(/distinct/u) },
+    });
   });
 });

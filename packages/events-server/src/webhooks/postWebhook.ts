@@ -2,6 +2,7 @@ import { lookup, type LookupAddress } from "node:dns";
 import { request as httpRequest, type IncomingMessage, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import type { WebhookRequest } from "./interfaces/WebhookRequest.ts";
 import { isForbiddenAddress } from "./isForbiddenAddress.ts";
 
@@ -14,15 +15,18 @@ import { isForbiddenAddress } from "./isForbiddenAddress.ts";
  * an endpoint `configuredByOperator` is not checked. Every delivery opens
  * its own connection (no keep-alive pool), so a connection opened without
  * the check is never reused for an endpoint that needs it.
- * Fails when there is no answer.
+ *
+ * @param input - The endpoint, headers, body, timeout and allowed addresses.
+ * @returns The HTTP status of the answer, or the error when there is none
+ *   (a refused address, a timeout, a failed connection).
  */
-export async function postWebhook(input: WebhookRequest): Promise<number> {
+export async function postWebhook(input: WebhookRequest): Promise<IResult<number, Error>> {
   const url = new URL(input.url);
   const allowed = input.allowedPrivateAddresses;
   const checked = input.configuredByOperator !== true;
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
   if (checked && isIP(host) !== 0 && isForbiddenAddress({ address: host, allowed })) {
-    throw new Error(`The endpoint address ${host} is not allowed.`);
+    return err(new Error(`The endpoint address ${host} is not allowed.`));
   }
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
   const options: RequestOptions = {
@@ -32,13 +36,18 @@ export async function postWebhook(input: WebhookRequest): Promise<number> {
     ...(checked ? { lookup: guardedLookup(allowed) } : {}),
     signal: AbortSignal.timeout(input.timeoutMs),
   };
-  const response = await new Promise<IncomingMessage>((resolve, reject) => {
-    const outgoing = send(url, options, resolve);
-    outgoing.on("error", reject);
-    outgoing.end(input.body);
-  });
-  response.resume();
-  return response.statusCode ?? 0;
+  const response = await attempt(
+    () =>
+      new Promise<IncomingMessage>((resolve, reject) => {
+        const outgoing = send(url, options, resolve);
+        outgoing.on("error", reject);
+        outgoing.end(input.body);
+      }),
+  );
+  if (!response.isOk)
+    return err(response.error instanceof Error ? response.error : new Error(String(response.error)));
+  response.value.resume();
+  return ok(response.value.statusCode ?? 0);
 }
 
 /** A DNS lookup that fails when any address of the host is forbidden. */
@@ -50,7 +59,7 @@ function guardedLookup(allowed: readonly string[]): LookupFunction {
       if (forbidden !== undefined) {
         return callback(new Error(`The endpoint address ${forbidden.address} is not allowed.`), "", 0);
       }
-      if (options.all === true) return callback(null, addresses as never, 0);
+      if (options.all === true) return callback(null, addresses, 0);
       const [first] = addresses;
       if (first === undefined) return callback(new Error(`No address for ${hostname}.`), "", 0);
       return callback(null, first.address, first.family);

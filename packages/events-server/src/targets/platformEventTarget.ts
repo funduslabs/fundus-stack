@@ -1,3 +1,4 @@
+import { ok } from "@fundusstack/core";
 import type { DeliverableEvent } from "@fundusstack/platform-sdk";
 import type { EventTarget } from "../outbox/interfaces/EventTarget.ts";
 import type { PlatformTargetInput } from "./interfaces/PlatformTargetInput.ts";
@@ -13,8 +14,12 @@ import { platformClientOf } from "./platformClientOf.ts";
  */
 export function platformEventTarget(input: PlatformTargetInput): EventTarget {
   return async ({ event, messageId }) => {
-    await platformClientOf(input, event.tenantId).events.publish(event as DeliverableEvent, {
-      idempotencyKey: messageId,
-    });
+    const published = await platformClientOf(input, event.tenantId).events.publish(
+      event as DeliverableEvent,
+      {
+        idempotencyKey: messageId,
+      },
+    );
+    return published.isOk ? ok(undefined) : published;
   };
 }

@@ -1,25 +1,48 @@
 import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createLogger, type EventEnvelope, type LogEntry } from "@fundusstack/core";
-import { createProductCredentials } from "@fundusstack/platform-sdk";
+import { createLogger, type EventEnvelope, type IResult, type LogEntry, ok } from "@fundusstack/core";
+import {
+  createProductCredentials,
+  type DeleteRelationshipsInput,
+  type RelationshipUpdate,
+} from "@fundusstack/platform-sdk";
 import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fundusstack/testing";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  createOutboxDispatcher,
-  defineOutbox,
+  createOutboxDispatcher as createOutboxDispatcherResult,
+  defineOutbox as defineOutboxResult,
   type EventDelivery,
   type EventTarget,
   type OutboxDispatcherInput,
   type OutboxExecute,
   type OutboxTransaction,
-  outboxTableSql,
+  outboxTableSql as outboxTableSqlResult,
   platformEventTarget,
   platformRelationshipTarget,
   type WrittenZedToken,
 } from "@fundusstack/events-server";
+
+/** The value of a result; fails the test on an error. */
+function valueOf<TValue>(result: IResult<TValue, { readonly detail: string }>): TValue {
+  if (!result.isOk) throw new Error(result.error.detail);
+  return result.value;
+}
+
+/** `defineOutbox` of a valid input. */
+const defineOutbox = <TUpdate = RelationshipUpdate, TFilter = DeleteRelationshipsInput>(
+  ...input: Parameters<typeof defineOutboxResult>
+) => valueOf(defineOutboxResult<TUpdate, TFilter>(...input));
+
+/** `createOutboxDispatcher` of a valid input. */
+const createOutboxDispatcher = <TUpdate, TFilter>(input: OutboxDispatcherInput<TUpdate, TFilter>) =>
+  valueOf(createOutboxDispatcherResult(input));
+
+/** `outboxTableSql` of a valid table. */
+const outboxTableSql = (...input: Parameters<typeof outboxTableSqlResult>) =>
+  valueOf(outboxTableSqlResult(...input));
 
 /** The product's outbox table under test. */
 const TABLE = "product.outbox_message";
@@ -97,6 +120,7 @@ function recordingTarget(): { target: EventTarget; delivered: EventDelivery[] } 
   return {
     target: async (delivery) => {
       delivered.push(delivery);
+      return ok(undefined);
     },
     delivered,
   };
@@ -162,7 +186,10 @@ describe("defineOutbox", () => {
 
     await expect(
       inTenantTransaction(TENANT_A, (transaction) => outbox.enqueueEvent(transaction, foreign)),
-    ).rejects.toThrow(/another tenant/u);
+    ).resolves.toMatchObject({
+      isOk: false,
+      error: { code: "invalid_request", detail: expect.stringMatching(/another tenant/u) },
+    });
     await inTenantTransaction(TENANT_A, (transaction) =>
       outbox.enqueueRelationshipWrite(transaction, { updates: [] }),
     );
@@ -286,6 +313,7 @@ describe("createOutboxDispatcher", () => {
       async () => {
         holder.claimed.resolve();
         await holder.released.promise;
+        return ok(undefined);
       };
     const [first, second] = holders as [(typeof holders)[number], (typeof holders)[number]];
     const expired = dispatcherOf({
@@ -397,9 +425,11 @@ describe("createOutboxDispatcher", () => {
           write: async ({ updates }) => {
             calls.push(`write ${updates.join()}${failGrant ? " failed" : ""}`);
             if (failGrant) throw new Error("SpiceDB is unavailable.");
+            return ok(undefined);
           },
           delete: async ({ filter }) => {
             calls.push(`delete ${filter}`);
+            return ok(undefined);
           },
         },
       },
@@ -768,10 +798,9 @@ describe("delivery to the platform and to subscribers", () => {
 
 /** String relationship targets that all fail or all succeed, with an event target. */
 function relationshipTargets(fail: boolean): OutboxDispatcherInput<string, string>["targets"] {
-  const apply = async (): Promise<void> => {
-    if (fail) throw new Error("refused");
-  };
-  return { events: { platform: async () => {} }, relationships: { write: apply, delete: apply } };
+  const apply = async (): Promise<IResult<void, Error>> =>
+    fail ? { isOk: false, error: new Error("refused") } : ok(undefined);
+  return { events: { platform: async () => ok(undefined) }, relationships: { write: apply, delete: apply } };
 }
 
 /** A promise with its `resolve`. */

@@ -1,3 +1,4 @@
+import { err } from "@fundusstack/core";
 import { createPlatformClient, type PlatformClient } from "@fundusstack/platform-sdk";
 import type { PlatformTargetInput } from "./interfaces/PlatformTargetInput.ts";
 
@@ -15,11 +16,13 @@ export function platformClientOf(input: PlatformTargetInput, tenantId: string): 
       ...(transport.renew === undefined ? {} : { renew: (rejected) => transport.renew?.(rejected) }),
       credential: async () => {
         const credential = await transport.credential();
-        if (credential.tenantId !== tenantId)
-          throw new Error(
-            `The credential belongs to tenant ${credential.tenantId}, the message to ${tenantId}.`,
-          );
-        return credential;
+        if (!credential.isOk || credential.value.tenantId === tenantId) return credential;
+        return err({
+          code: "forbidden",
+          detail: `The credential belongs to tenant ${credential.value.tenantId}, the message to ${tenantId}.`,
+          status: 403,
+          errors: [],
+        });
       },
     },
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
