@@ -11,7 +11,8 @@
  * sorts paths and
  * component names, and fails when an operation lacks an `operationId` or a
  * tag, an `operationId` is used twice, or `x-fundus-protocol` is wrong or
- * missing, or `x-fundus-permission` is not of a form of policy 08 § 8.5 (3). Run with `pnpm openapi:export`
+ * missing, `x-fundus-permission` is not of a form of policy 08 § 8.5 (3), or
+ * the root `x-fundus-events` lacks a type an operation publishes. Run with `pnpm openapi:export`
  * (which also formats the file); `pnpm openapi:check` fails when the
  * committed file differs.
  */
@@ -22,6 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { findEventProblems, type EventsOfOperation } from "./findEventProblems.ts";
 import { findPermissionProblems, type PermissionOfOperation } from "./findPermissionProblems.ts";
 import { findProtocolProblems, type FormatOfOperation } from "./findProtocolProblems.ts";
 
@@ -53,7 +55,12 @@ interface OpenApiDocument {
   /** Operations by path and method. */
   paths: Record<
     string,
-    Record<string, FormatOfOperation & PermissionOfOperation & { operationId?: string; tags?: string[] }>
+    Record<
+      string,
+      FormatOfOperation &
+        PermissionOfOperation &
+        EventsOfOperation & { operationId?: string; tags?: string[] }
+    >
   >;
   /** Shared components by kind and name. */
   components?: Record<string, Record<string, unknown>>;
@@ -193,7 +200,20 @@ function toSnapshot(document: OpenApiDocument): OpenApiDocument {
 }
 
 const snapshot = toSnapshot(await readServiceDocument());
-const problems = findProblems(snapshot.paths);
+const problems = [
+  ...findProblems(snapshot.paths),
+  ...findEventProblems(
+    snapshot["x-fundus-events"],
+    new Map(
+      Object.entries(snapshot.paths).flatMap(([path, item]) =>
+        METHODS.flatMap((method) => {
+          const operation = item[method];
+          return operation === undefined ? [] : [[`${method.toUpperCase()} ${path}`, operation] as const];
+        }),
+      ),
+    ),
+  ),
+];
 if (problems.length > 0) {
   console.error(["exportOpenApi: the route metadata is incomplete:", ...problems].join("\n  "));
   process.exit(1);
