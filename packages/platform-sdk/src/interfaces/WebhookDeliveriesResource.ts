@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { IdempotentRequestOptions } from "./IdempotentRequestOptions.ts";
 import type { ListOperations } from "@fundusstack/api-client";
 import type { RequestOptions } from "@fundusstack/api-client";
@@ -15,11 +17,14 @@ export interface WebhookDeliveriesResource extends ListOperations<
   WebhookDelivery
 > {
   /** `GET /webhook/deliveries/{id}`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<WebhookDelivery>;
+  readonly get: (id: string, options?: RequestOptions) => Promise<IResult<WebhookDelivery, ApiError>>;
   /**
    * `POST /webhook/deliveries/{id}/redeliver`: a new delivery of the same
    * event with the same `webhook-id`; `409` `subscription_disabled` while
    * the subscription is disabled.
    */
-  readonly redeliver: (id: string, options?: IdempotentRequestOptions) => Promise<WebhookDelivery>;
+  readonly redeliver: (
+    id: string,
+    options?: IdempotentRequestOptions,
+  ) => Promise<IResult<WebhookDelivery, ApiError>>;
 }

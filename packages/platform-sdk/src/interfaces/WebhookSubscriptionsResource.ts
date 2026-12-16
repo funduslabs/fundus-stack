@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { CreateWebhookSubscriptionInput } from "./CreateWebhookSubscriptionInput.ts";
 import type { ListOperations } from "@fundusstack/api-client";
 import type { RequestOptions } from "@fundusstack/api-client";
@@ -18,7 +20,10 @@ export interface WebhookSubscriptionsResource extends ListOperations<
   WebhookSubscription
 > {
   /** `GET /webhook/subscriptions/{id}`, with its `etag`. */
-  readonly get: (id: string, options?: RequestOptions) => Promise<VersionedWebhookSubscription>;
+  readonly get: (
+    id: string,
+    options?: RequestOptions,
+  ) => Promise<IResult<VersionedWebhookSubscription, ApiError>>;
   /**
    * `POST /webhook/subscriptions`: the subscription and its signing secret,
    * shown only now. Sent without `Idempotency-Key`, so the platform keeps no
@@ -27,19 +32,23 @@ export interface WebhookSubscriptionsResource extends ListOperations<
   readonly create: (
     input: CreateWebhookSubscriptionInput,
     options?: RequestOptions,
-  ) => Promise<WebhookSecret>;
+  ) => Promise<IResult<WebhookSecret, ApiError>>;
   /** `PATCH /webhook/subscriptions/{id}` with `If-Match`: changes, disables or enables it. */
   readonly update: (
     id: string,
     input: UpdateWebhookSubscriptionInput,
     options?: RequestOptions,
-  ) => Promise<VersionedWebhookSubscription>;
+  ) => Promise<IResult<VersionedWebhookSubscription, ApiError>>;
   /**
    * `POST /webhook/subscriptions/{id}/rotate-secret`: a new signing secret,
    * shown only now; the old one keeps signing alongside for a while. Sent
    * without `Idempotency-Key`, like `create`.
    */
-  readonly rotateSecret: (id: string, options?: RequestOptions) => Promise<WebhookSecret>;
+  readonly rotateSecret: (id: string, options?: RequestOptions) => Promise<IResult<WebhookSecret, ApiError>>;
   /** `DELETE /webhook/subscriptions/{id}` with `If-Match`: the subscription and its delivery log. */
-  readonly delete: (id: string, input: { readonly etag: string }, options?: RequestOptions) => Promise<void>;
+  readonly delete: (
+    id: string,
+    input: { readonly etag: string },
+    options?: RequestOptions,
+  ) => Promise<IResult<void, ApiError>>;
 }

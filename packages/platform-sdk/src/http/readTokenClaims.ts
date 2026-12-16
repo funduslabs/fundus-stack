@@ -1,4 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "./platformError.ts";
 import type { TokenClaims } from "../interfaces/TokenClaims.ts";
 
 /**
@@ -6,27 +8,22 @@ import type { TokenClaims } from "../interfaces/TokenClaims.ts";
  * verifying it: the token comes from the platform (or was verified by the
  * product when it received it), and the platform verifies it on every call.
  */
-export function readTokenClaims(token: string): TokenClaims {
+export function readTokenClaims(token: string): IResult<TokenClaims, ApiError> {
   const payload = token.split(".")[1];
   const claims = payload === undefined ? undefined : parsePayload(payload);
   if (typeof claims?.iss !== "string" || typeof claims.tenantId !== "string") {
-    throw new FundusError(
-      "unauthenticated",
-      "The credential is not a platform JWT with `iss` and `tenantId`.",
+    return err(
+      platformError("unauthenticated", "The credential is not a platform JWT with `iss` and `tenantId`."),
     );
   }
-  return { iss: claims.iss, tenantId: claims.tenantId };
+  return ok({ iss: claims.iss, tenantId: claims.tenantId });
 }
 
 /** Decodes a base64url JWT payload; `undefined` when it is not a JSON object. */
 function parsePayload(payload: string): Partial<Record<string, unknown>> | undefined {
-  try {
+  const parsed = attemptSync((): unknown => {
     const binary = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
-    const parsed: unknown = JSON.parse(
-      new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))),
-    );
-    return typeof parsed === "object" && parsed !== null ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
+  });
+  return parsed.isOk && typeof parsed.value === "object" && parsed.value !== null ? parsed.value : undefined;
 }

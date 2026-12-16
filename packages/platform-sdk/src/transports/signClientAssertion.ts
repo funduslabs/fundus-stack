@@ -1,4 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "../http/platformError.ts";
 import type { ClientAssertionInput } from "../interfaces/ClientAssertionInput.ts";
 
 /** How long an assertion is valid, in seconds; the platform takes at most 300. */
@@ -8,9 +10,15 @@ const ASSERTION_SECONDS = 60;
  * Signs a client assertion for `private_key_jwt` (RFC 7523 §3): `iss` and
  * `sub` are the service, `aud` is the token endpoint, a new `jti` every
  * time, valid one minute. The algorithm follows from the key.
+ *
+ * @param input - The service, token endpoint, private key and key id.
+ * @returns The assertion, or `bad_request` for a key of another algorithm and
+ *   `internal` when signing fails.
  */
-export async function signClientAssertion(input: ClientAssertionInput): Promise<string> {
-  const { algorithm, signParams } = algorithmOf(input.privateKey);
+export async function signClientAssertion(input: ClientAssertionInput): Promise<IResult<string, ApiError>> {
+  const signing = algorithmOf(input.privateKey);
+  if (!signing.isOk) return signing;
+  const { algorithm, signParams } = signing.value;
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: algorithm, typ: "JWT", ...(input.keyId === undefined ? {} : { kid: input.keyId }) };
   const payload = {
@@ -22,33 +30,34 @@ export async function signClientAssertion(input: ClientAssertionInput): Promise<
     exp: now + ASSERTION_SECONDS,
   };
   const signingInput = `${base64UrlJson(header)}.${base64UrlJson(payload)}`;
-  const signature = await crypto.subtle.sign(
-    signParams,
-    input.privateKey,
-    new TextEncoder().encode(signingInput),
+  const signature = await attempt(() =>
+    crypto.subtle.sign(signParams, input.privateKey, new TextEncoder().encode(signingInput)),
   );
-  return `${signingInput}.${base64Url(new Uint8Array(signature))}`;
+  if (!signature.isOk)
+    return err({
+      ...platformError("internal", "The client assertion cannot be signed."),
+      cause: signature.error,
+    });
+  return ok(`${signingInput}.${base64Url(new Uint8Array(signature.value))}`);
 }
 
 /** The JWS algorithm of a key and the parameters WebCrypto signs with. */
-function algorithmOf(key: CryptoKey): {
-  algorithm: string;
-  signParams: AlgorithmIdentifier | RsaPssParams | EcdsaParams;
-} {
+function algorithmOf(
+  key: CryptoKey,
+): IResult<{ algorithm: string; signParams: AlgorithmIdentifier | RsaPssParams | EcdsaParams }, ApiError> {
   const algorithm: Partial<RsaHashedKeyAlgorithm & EcKeyAlgorithm> = key.algorithm;
   const { name } = key.algorithm;
   const hash = algorithm.hash?.name;
   const curve = algorithm.namedCurve;
-  if (name === "RSASSA-PKCS1-v1_5" && hash === "SHA-256") return { algorithm: "RS256", signParams: name };
+  if (name === "RSASSA-PKCS1-v1_5" && hash === "SHA-256") return ok({ algorithm: "RS256", signParams: name });
   if (name === "RSA-PSS" && hash === "SHA-256") {
-    return { algorithm: "PS256", signParams: { name, saltLength: 32 } };
+    return ok({ algorithm: "PS256", signParams: { name, saltLength: 32 } });
   }
   if (name === "ECDSA" && curve === "P-256") {
-    return { algorithm: "ES256", signParams: { name, hash: "SHA-256" } };
+    return ok({ algorithm: "ES256", signParams: { name, hash: "SHA-256" } });
   }
-  throw new FundusError(
-    "bad_request",
-    `A ${name} key cannot sign a client assertion; use RS256, PS256 or ES256.`,
+  return err(
+    platformError("bad_request", `A ${name} key cannot sign a client assertion; use RS256, PS256 or ES256.`),
   );
 }
 

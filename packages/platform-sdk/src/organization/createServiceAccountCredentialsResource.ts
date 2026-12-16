@@ -1,4 +1,5 @@
-import { jsonApiAccept } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { type ApiError, jsonApiAccept } from "@fundusstack/api-client";
 import { jsonApiContent } from "../http/jsonApiContent.ts";
 import { answerOf } from "../http/platformJsonApi.ts";
 import { listQuery } from "@fundusstack/api-client";
@@ -23,17 +24,21 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
   const listOperation = "GET /organization/service-accounts/{id}/credentials";
   const createOperation = "POST /organization/service-accounts/{id}/credentials";
   /** One page of the credentials of a service account. */
-  const page = (
+  const page = async (
     serviceAccountId: string,
     input: (PageSizeInput & RequestOptions) | undefined,
     after: string | undefined,
-  ): Promise<PlatformPage<ServiceAccountCredential>> =>
-    readResourcePage(
+  ): Promise<IResult<PlatformPage<ServiceAccountCredential>, ApiError>> => {
+    const checkedServiceAccountId = requireId(serviceAccountId, "service account");
+    if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+    const query = listQuery(input, after);
+    if (!query.isOk) return query;
+    return readResourcePage(
       () =>
         api.GET("/api/platform/v1/organization/service-accounts/{id}/credentials", {
           params: {
-            path: { id: requireId(serviceAccountId, "service account") },
-            query: listQuery(input, after),
+            path: { id: checkedServiceAccountId.value },
+            query: query.value,
           },
           headers: jsonApiAccept,
           ...signalOption(input?.signal),
@@ -45,15 +50,18 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
           type: "service-account-credentials",
         }),
     );
+  };
   return {
     list: (serviceAccountId, input) => readPages((after) => page(serviceAccountId, input, after)),
     page: (serviceAccountId, input?: PageSizeInput & PageCursor & RequestOptions) =>
       page(serviceAccountId, input, input?.after),
     create: async (input) => {
       const kind = input.kind ?? "secret";
-      const { data, error, response } = await answerOf(
+      const checkedServiceAccountId = requireId(input.serviceAccountId, "service account");
+      if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+      const answered = await answerOf(
         api.POST("/api/platform/v1/organization/service-accounts/{id}/credentials", {
-          params: { path: { id: requireId(input.serviceAccountId, "service account") } },
+          params: { path: { id: checkedServiceAccountId.value } },
           headers: jsonApiContent,
           body: {
             data: {
@@ -67,29 +75,38 @@ export function createServiceAccountCredentialsResource(api: PlatformApi): Servi
           },
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { data, error, response } = answered.value;
+      if (!response.ok) return err(toPlatformError(response, error));
       const secret: unknown = data?.meta?.secret;
       if (kind === "secret" && (typeof secret !== "string" || secret === ""))
-        throw malformedAnswer(createOperation);
-      return {
-        credential: toResource<ServiceAccountCredential>(data?.data, {
-          operation: createOperation,
-          type: "service-account-credentials",
-        }),
+        return err(malformedAnswer(createOperation));
+      const credential = toResource<ServiceAccountCredential>(data?.data, {
+        operation: createOperation,
+        type: "service-account-credentials",
+      });
+      if (!credential.isOk) return credential;
+      return ok({
+        credential: credential.value,
         ...(typeof secret === "string" && secret !== "" ? { secret } : {}),
-      };
+      });
     },
-    revoke: ({ serviceAccountId, credentialId }) =>
-      sendWithoutContent(() =>
+    revoke: async ({ serviceAccountId, credentialId }) => {
+      const checkedServiceAccountId = requireId(serviceAccountId, "service account");
+      if (!checkedServiceAccountId.isOk) return checkedServiceAccountId;
+      const checkedCredentialId = requireId(credentialId, "credential");
+      if (!checkedCredentialId.isOk) return checkedCredentialId;
+      return sendWithoutContent(() =>
         api.DELETE("/api/platform/v1/organization/service-accounts/{id}/credentials/{credentialId}", {
           params: {
             path: {
-              id: requireId(serviceAccountId, "service account"),
-              credentialId: requireId(credentialId, "credential"),
+              id: checkedServiceAccountId.value,
+              credentialId: checkedCredentialId.value,
             },
           },
           headers: jsonApiAccept,
         }),
-      ),
+      );
+    },
   };
 }

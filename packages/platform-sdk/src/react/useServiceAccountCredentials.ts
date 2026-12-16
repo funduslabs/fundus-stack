@@ -10,6 +10,7 @@ import type { PlatformPage } from "../interfaces/PlatformPage.ts";
 import { nextPageParam } from "./nextPageParam.ts";
 import { platformQueryKey } from "./platformQueryKey.ts";
 import { usePlatformClient } from "./usePlatformClient.ts";
+import { valueOrThrow } from "./valueOrThrow.ts";
 
 /** The client secrets and public keys of a service account that are not revoked, page by page (`GET /organization/service-accounts/{id}/credentials`); waits while the id is `undefined`. */
 export function useServiceAccountCredentials(
@@ -22,12 +23,14 @@ export function useServiceAccountCredentials(
     queryFn:
       id === undefined
         ? skipToken
-        : ({ pageParam, signal }) =>
-            client.serviceAccounts.credentials.page(id, {
-              ...input,
-              ...(pageParam === undefined ? {} : { after: pageParam }),
-              signal,
-            }),
+        : async ({ pageParam, signal }) =>
+            valueOrThrow(
+              await client.serviceAccounts.credentials.page(id, {
+                ...input,
+                ...(pageParam === undefined ? {} : { after: pageParam }),
+                signal,
+              }),
+            ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextPageParam,
     // Never the data of another key, which may belong to another principal.

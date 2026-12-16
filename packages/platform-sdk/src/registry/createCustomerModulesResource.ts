@@ -1,4 +1,5 @@
-import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { type ApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import {
   answerOf,
   listOperations,
@@ -31,38 +32,40 @@ export function createCustomerModulesResource(api: PlatformApi): CustomerModules
   const toVersioned = (
     answer: { readonly data: unknown; readonly etag: string | null },
     of: string,
-  ): VersionedCustomerModule => {
-    if (answer.etag === null) throw malformedAnswer(of);
-    return {
-      ...toResource<CustomerModule>(answer.data, { operation: of, type: TYPE }),
-      etag: answer.etag,
-    };
+  ): IResult<VersionedCustomerModule, ApiError> => {
+    if (answer.etag === null) return err(malformedAnswer(of));
+    const resource = toResource<CustomerModule>(answer.data, { operation: of, type: TYPE });
+    return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
   };
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/customer-modules", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<CustomerModule>(value, { operation, type: TYPE }),
-      ),
-    ),
+      );
+    }),
     get: async (id, options) => {
+      const checkedId = requireId(id, "customer module");
+      if (!checkedId.isOk) return checkedId;
       const of = "GET /organization/customer-modules/{id}";
       const answer = await readDocument(
         () =>
           api.GET("/api/platform/v1/organization/customer-modules/{id}", {
-            params: { path: { id: requireId(id, "customer module") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     create: async (input, options) => {
       const of = "POST /organization/customer-modules";
@@ -86,31 +89,37 @@ export function createCustomerModulesResource(api: PlatformApi): CustomerModules
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     update: async (id, { etag, ...attributes }, options) => {
+      const checkedId = requireId(id, "customer module");
+      if (!checkedId.isOk) return checkedId;
       const of = "PATCH /organization/customer-modules/{id}";
       const answer = await readDocument(
         () =>
           api.PATCH("/api/platform/v1/organization/customer-modules/{id}", {
-            params: { path: { id: requireId(id, "customer module") }, header: { "If-Match": etag } },
+            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
             body: { data: { type: TYPE, id, attributes } },
             headers: jsonApiWrite,
             ...signalOption(options?.signal),
           }),
         of,
       );
-      return toVersioned(answer, of);
+      return answer.isOk ? toVersioned(answer.value, of) : answer;
     },
     delete: async (id, { etag }, options) => {
-      const { error, response } = await answerOf(
+      const checkedId = requireId(id, "customer module");
+      if (!checkedId.isOk) return checkedId;
+      const answered = await answerOf(
         api.DELETE("/api/platform/v1/organization/customer-modules/{id}", {
-          params: { path: { id: requireId(id, "customer module") }, header: { "If-Match": etag } },
+          params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
           headers: jsonApiAccept,
           ...signalOption(options?.signal),
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { error, response } = answered.value;
+      return response.ok ? ok(undefined) : err(toPlatformError(response, error));
     },
   };
 }

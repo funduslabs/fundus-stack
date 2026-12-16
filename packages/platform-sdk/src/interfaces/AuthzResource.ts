@@ -1,3 +1,5 @@
+import type { ApiError } from "@fundusstack/api-client";
+import type { IResult } from "@fundusstack/core";
 import type { CheckInput } from "./CheckInput.ts";
 import type { DeleteRelationshipsInput } from "./DeleteRelationshipsInput.ts";
 import type { EvaluateInput } from "./EvaluateInput.ts";
@@ -14,18 +16,24 @@ export interface AuthzResource {
    * or `POST /authz/subject-evaluations` when a check names a `subject`, which
    * needs `platform.check_access`, also for the caller itself.
    */
-  readonly evaluate: (input: EvaluateInput) => Promise<readonly boolean[]>;
+  readonly evaluate: (input: EvaluateInput) => Promise<IResult<readonly boolean[], ApiError>>;
   /** One check, asked as `evaluate` asks. */
-  readonly check: (input: CheckInput) => Promise<boolean>;
+  readonly check: (input: CheckInput) => Promise<IResult<boolean, ApiError>>;
   /**
    * Every id the subject has the permission on, page by page: `GET /authz/resources`
    * for the caller, `GET /authz/subject-resources` with a `subject`.
    */
-  readonly listResources: (input: ListResourcesInput) => AsyncIterable<string>;
+  readonly listResources: (input: ListResourcesInput) => AsyncIterable<IResult<string, ApiError>>;
   /** `GET /authz/relationships`: every matching relationship, page by page. */
-  readonly listRelationships: (input?: ListRelationshipsInput) => AsyncIterable<Relationship>;
+  readonly listRelationships: (
+    input?: ListRelationshipsInput,
+  ) => AsyncIterable<IResult<Relationship, ApiError>>;
   /** `POST /authz/relationship-updates`: an atomic batch in the service's namespace, with its own JWT. */
-  readonly updateRelationships: (input: UpdateRelationshipsInput) => Promise<RelationshipsWritten>;
+  readonly updateRelationships: (
+    input: UpdateRelationshipsInput,
+  ) => Promise<IResult<RelationshipsWritten, ApiError>>;
   /** `DELETE /authz/relationships`: every relationship matching the filter, with the service's own JWT. */
-  readonly deleteRelationships: (input: DeleteRelationshipsInput) => Promise<RelationshipsWritten>;
+  readonly deleteRelationships: (
+    input: DeleteRelationshipsInput,
+  ) => Promise<IResult<RelationshipsWritten, ApiError>>;
 }

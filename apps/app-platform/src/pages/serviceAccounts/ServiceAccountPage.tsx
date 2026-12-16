@@ -5,6 +5,7 @@ import {
   usePlatformClient,
   useServiceAccount,
   useUser,
+  valueOrThrow,
 } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
@@ -101,7 +102,7 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
     queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
   const update = useMutation({
     mutationFn: (changes: ServiceAccountChanges) =>
-      client.serviceAccounts.update({ serviceAccount, changes }),
+      client.serviceAccounts.update({ serviceAccount, changes }).then(valueOrThrow),
     onSuccess: async (updated) => {
       // A read still on its way would show the account as it was.
       await queryClient.cancelQueries({ queryKey: itemKey });
@@ -117,7 +118,7 @@ function ServiceAccountDetails({ serviceAccount }: { serviceAccount: ServiceAcco
     onSettled: () => setConfirming(null),
   });
   const remove = useMutation({
-    mutationFn: () => client.serviceAccounts.delete(serviceAccount),
+    mutationFn: () => client.serviceAccounts.delete(serviceAccount).then(valueOrThrow),
     onSuccess: async () => {
       toast.success(i18n.t("serviceAccounts.detail.deleted", { name: serviceAccount.name }));
       await invalidateList();

@@ -6,6 +6,7 @@ import {
   useRoles,
   useServiceAccountPermissions,
   useServiceAccountRoles,
+  valueOrThrow,
 } from "@fundusstack/platform-sdk/react";
 import { Alert, PageSection, Skeleton, toast } from "@fundusstack/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -47,12 +48,12 @@ export function ServiceAccountAccess({
       const input: AssignmentChange = { serviceAccountId: serviceAccount.id, ids: [id] };
       if (kind === "roles") {
         return action === "add"
-          ? client.serviceAccounts.addRoles(input)
-          : client.serviceAccounts.removeRoles(input);
+          ? client.serviceAccounts.addRoles(input).then(valueOrThrow)
+          : client.serviceAccounts.removeRoles(input).then(valueOrThrow);
       }
       return action === "add"
-        ? client.serviceAccounts.addPermissions(input)
-        : client.serviceAccounts.removePermissions(input);
+        ? client.serviceAccounts.addPermissions(input).then(valueOrThrow)
+        : client.serviceAccounts.removePermissions(input).then(valueOrThrow);
     },
     onSuccess: async (_result, { kind, action, label }) => {
       await queryClient.invalidateQueries({

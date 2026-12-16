@@ -10,6 +10,8 @@
  * `@fundusstack/platform-sdk/react`.
  */
 export {
+  type ApiError,
+  type ApiErrorObject,
   type FetchFunction,
   type ListInput,
   type ListOperations,

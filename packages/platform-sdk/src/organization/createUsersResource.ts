@@ -9,27 +9,32 @@ import type { UsersResource } from "../interfaces/UsersResource.ts";
 export function createUsersResource(api: PlatformApi): UsersResource {
   const operation = "GET /organization/users";
   return {
-    ...listOperations((input, after, signal) =>
-      readResourcePage(
+    ...listOperations(async (input, after, signal) => {
+      const query = listQuery(input, after);
+      if (!query.isOk) return query;
+      return readResourcePage(
         () =>
           api.GET("/api/platform/v1/organization/users", {
-            params: { query: listQuery(input, after) },
+            params: { query: query.value },
             headers: jsonApiAccept,
             ...signalOption(signal),
           }),
         operation,
         (value) => toResource<User>(value, { operation, type: "users" }),
-      ),
-    ),
-    get: (id, options) =>
-      readResource<User>(
+      );
+    }),
+    get: async (id, options) => {
+      const checkedId = requireId(id, "user");
+      if (!checkedId.isOk) return checkedId;
+      return readResource<User>(
         () =>
           api.GET("/api/platform/v1/organization/users/{id}", {
-            params: { path: { id: requireId(id, "user") } },
+            params: { path: { id: checkedId.value } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
         { operation: "GET /organization/users/{id}", type: "users" },
-      ),
+      );
+    },
   };
 }

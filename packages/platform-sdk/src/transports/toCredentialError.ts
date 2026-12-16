@@ -1,5 +1,5 @@
-import { readRetryAfter } from "@fundusstack/api-client";
-import { FundusError, type IErrorCode } from "@fundusstack/core";
+import { type ApiError, readRetryAfter } from "@fundusstack/api-client";
+import type { IErrorCode } from "@fundusstack/core";
 import { toPlatformError } from "../http/platformJsonApi.ts";
 
 /** `FundusError` codes of the OAuth errors of a client credentials grant. */
@@ -11,13 +11,13 @@ const CODE_BY_OAUTH_ERROR: Readonly<Record<string, IErrorCode>> = {
 };
 
 /**
- * Maps an error answer of the token endpoint to `FundusError`: an OAuth
+ * Maps an error answer of the token endpoint to an `ApiError`: an OAuth
  * error (RFC 6749 §5.2) by its `error` (`invalid_client`: wrong product
  * secret, `invalid_target`: the product is not enabled for the tenant),
  * anything else like any platform error. `Retry-After` goes to
- * `details.retryAfter`.
+ * `retryAfter`, the OAuth error to `errors`.
  */
-export function toCredentialError(response: Response, body: unknown): FundusError {
+export function toCredentialError(response: Response, body: unknown): ApiError {
   if (typeof body !== "object" || body === null || !("error" in body) || typeof body.error !== "string") {
     return toPlatformError(response, body);
   }
@@ -25,16 +25,11 @@ export function toCredentialError(response: Response, body: unknown): FundusErro
     "error_description" in body && typeof body.error_description === "string"
       ? body.error_description
       : undefined;
-  return new FundusError(
-    CODE_BY_OAUTH_ERROR[body.error] ?? "bad_request",
-    `The platform refused the product credential: ${body.error}${description === undefined ? "" : ` (${description})`}.`,
-    {
-      status: response.status,
-      details: {
-        error: body.error,
-        ...(description === undefined ? {} : { description }),
-        ...readRetryAfter(response),
-      },
-    },
-  );
+  return {
+    code: CODE_BY_OAUTH_ERROR[body.error] ?? "bad_request",
+    detail: `The platform refused the product credential: ${body.error}${description === undefined ? "" : ` (${description})`}.`,
+    status: response.status,
+    errors: [{ code: body.error, ...(description === undefined ? {} : { detail: description }) }],
+    ...readRetryAfter(response),
+  };
 }

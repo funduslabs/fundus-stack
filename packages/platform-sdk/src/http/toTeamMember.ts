@@ -1,8 +1,10 @@
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
 import { malformedAnswer } from "./platformJsonApi.ts";
 import type { TeamMember } from "../interfaces/TeamMember.ts";
 
 /** A resource identifier of `GET /teams/{id}/relationships/members` as a `TeamMember`. */
-export function toTeamMember(value: unknown): TeamMember {
+export function toTeamMember(value: unknown): IResult<TeamMember, ApiError> {
   if (
     typeof value !== "object" ||
     value === null ||
@@ -12,7 +14,7 @@ export function toTeamMember(value: unknown): TeamMember {
     typeof value.id !== "string" ||
     value.id === ""
   ) {
-    throw malformedAnswer("GET /organization/teams/{id}/relationships/members");
+    return err(malformedAnswer("GET /organization/teams/{id}/relationships/members"));
   }
-  return { type: value.type, id: value.id };
+  return ok({ type: value.type, id: value.id });
 }

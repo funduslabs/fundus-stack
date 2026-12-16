@@ -1,6 +1,11 @@
 import { FundusError } from "@fundusstack/core";
 import type { VersionedWebhookSubscription } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient, useWebhookSubscription } from "@fundusstack/platform-sdk/react";
+import {
+  platformQueryKey,
+  usePlatformClient,
+  useWebhookSubscription,
+  valueOrThrow,
+} from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   AlertDialog,
@@ -171,7 +176,9 @@ function WebhookOverview({
   };
   const setStatus = useMutation({
     mutationFn: (status: "active" | "disabled") =>
-      client.webhookSubscriptions.update(subscription.id, { etag: subscription.etag, status }),
+      client.webhookSubscriptions
+        .update(subscription.id, { etag: subscription.etag, status })
+        .then(valueOrThrow),
     onSuccess: (updated) => {
       // The answer carries the new ETag; the next change needs it at once.
       queryClient.setQueryData(
@@ -193,7 +200,7 @@ function WebhookOverview({
   const rotate = async () => {
     setRotating(true);
     try {
-      const rotated = await client.webhookSubscriptions.rotateSecret(subscription.id);
+      const rotated = await client.webhookSubscriptions.rotateSecret(subscription.id).then(valueOrThrow);
       setConfirm(undefined);
       onSecret(rotated.secret);
       void refresh();
@@ -205,7 +212,8 @@ function WebhookOverview({
     }
   };
   const remove = useMutation({
-    mutationFn: () => client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }),
+    mutationFn: () =>
+      client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }).then(valueOrThrow),
     onSuccess: () => {
       setConfirm(undefined);
       toast.success(i18n.t("webhooks.detail.deleted"));

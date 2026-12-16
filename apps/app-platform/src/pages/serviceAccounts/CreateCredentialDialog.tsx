@@ -4,7 +4,7 @@ import type {
   NewServiceAccountCredential,
   ServiceAccount,
 } from "@fundusstack/platform-sdk";
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -86,12 +86,14 @@ export function CreateCredentialDialog({
     setPending(true);
     setError(null);
     try {
-      const credential = await client.serviceAccounts.credentials.create({
-        serviceAccountId: serviceAccount.id,
-        name: name.trim(),
-        kind,
-        ...(publicKey === undefined ? {} : { publicKey }),
-      });
+      const credential = await client.serviceAccounts.credentials
+        .create({
+          serviceAccountId: serviceAccount.id,
+          name: name.trim(),
+          kind,
+          ...(publicKey === undefined ? {} : { publicKey }),
+        })
+        .then(valueOrThrow);
       void queryClient.invalidateQueries({
         queryKey: platformQueryKey(scope, "serviceAccounts", "credentials", serviceAccount.id),
       });

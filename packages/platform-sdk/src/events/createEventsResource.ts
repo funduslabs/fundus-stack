@@ -1,5 +1,7 @@
-import { type Actor, FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { type Actor, err, type IResult, ok } from "@fundusstack/core";
 import { createTransportFetch } from "../http/createTransportFetch.ts";
+import { platformError } from "../http/platformError.ts";
 import { answerOf, malformedAnswer, toPlatformError } from "../http/platformJsonApi.ts";
 import type { DeliverableEvent } from "../interfaces/DeliverableEvent.ts";
 import type { EventsResource } from "../interfaces/EventsResource.ts";
@@ -19,31 +21,37 @@ import type { components } from "../openapi/v1.ts";
 export function createEventsResource(input: EventsResourceInput): EventsResource {
   return {
     publish: async (event, options) => {
-      const { data, error, response } = await answerOf(
+      const document = toEventsCreateDocument(event);
+      if (!document.isOk) return document;
+      const answered = await answerOf(
         input.api.POST("/api/platform/v1/events", {
           params: { header: { "Idempotency-Key": options?.idempotencyKey ?? event.id } },
-          body: toEventsCreateDocument(event),
+          body: document.value,
           headers: { accept: "application/vnd.api+json", "content-type": "application/vnd.api+json" },
           fetch: createTransportFetch({ ...input.transport, tenantId: event.tenantId }),
         }),
       );
-      if (!response.ok) throw toPlatformError(response, error);
+      if (!answered.isOk) return answered;
+      const { data, error, response } = answered.value;
+      if (!response.ok) return err(toPlatformError(response, error));
       const id = data?.data.id;
       if ((response.status !== 200 && response.status !== 201) || typeof id !== "string") {
-        throw malformedAnswer("POST /events");
+        return err(malformedAnswer("POST /events"));
       }
-      return { status: response.status === 201 ? "created" : "alreadyAccepted", id };
+      return ok({ status: response.status === 201 ? "created" : "alreadyAccepted", id });
     },
   };
 }
 
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */
-function toEventsCreateDocument(event: DeliverableEvent): components["schemas"]["EventsCreateDocument"] {
+function toEventsCreateDocument(
+  event: DeliverableEvent,
+): IResult<components["schemas"]["EventsCreateDocument"], ApiError> {
   const data: unknown = event.data;
   if (!isRecord(data)) {
-    throw new FundusError("bad_request", `The data of event ${event.id} is not an object.`);
+    return err(platformError("bad_request", `The data of event ${event.id} is not an object.`));
   }
-  return {
+  return ok({
     data: {
       type: "events",
       attributes: {
@@ -54,7 +62,7 @@ function toEventsCreateDocument(event: DeliverableEvent): components["schemas"][
         ...(event.audience === undefined ? {} : { audience: [...event.audience] }),
       },
     },
-  };
+  });
 }
 
 /** The actor without whatever else the object carries, such as a name. */

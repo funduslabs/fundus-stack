@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/core";
-import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
+import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import {
   Alert,
   Button,
@@ -61,13 +61,15 @@ export function CreateServiceAccountDialog({
     };
   const create = useMutation({
     mutationFn: () =>
-      client.serviceAccounts.create({
-        name: name.trim(),
-        ...(description.trim() === "" ? {} : { description: description.trim() }),
-        ownerId: ownerId ?? "",
-        idempotencyKey,
-        ...expiryOf(expiresOn),
-      }),
+      client.serviceAccounts
+        .create({
+          name: name.trim(),
+          ...(description.trim() === "" ? {} : { description: description.trim() }),
+          ownerId: ownerId ?? "",
+          idempotencyKey,
+          ...expiryOf(expiresOn),
+        })
+        .then(valueOrThrow),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "serviceAccounts", "list") });
       toast.success(i18n.t("serviceAccounts.created", { name: created.name }));

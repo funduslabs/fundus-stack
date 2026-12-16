@@ -3,7 +3,9 @@
 The client of the Fundus platform API for products:
 hand-written and domain-shaped, on types that
 `scripts/generateOpenApiTypes.ts` generates from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
-requests made with `openapi-fetch`. Errors are `FundusError`s. The
+requests made with `openapi-fetch`. Every method returns an `IResult` whose
+error is an `ApiError` of `@fundusstack/api-client` (re-exported here); `list`
+yields one result per item. Nothing throws. The
 JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
@@ -264,10 +266,13 @@ default of the `Idempotency-Key`, which stays the same for every retry. Only
 
 ## Errors
 
-A JSON:API error document becomes `FundusError` with the `code` and `detail`
-of its first error and the HTTP status; `details.errors` holds every error in
-the shape `@fundusstack/server` writes, `details.retryAfter` the seconds of
-`Retry-After`. OAuth errors of the token endpoint map `invalid_client` to
+A JSON:API error document becomes an `ApiError` with the `code` and `detail`
+of its first error and the HTTP status; `errors` holds every error object in
+the shape `@fundusstack/server` writes, `retryAfter` the seconds of
+`Retry-After`. An invalid id or filter is `bad_request` before anything is
+sent. A transport's `credential()` returns an `IResult` too; a credential that
+cannot be had or belongs to another tenant fails the request with its error,
+and a malformed JWT given to `forwardedJwt` or `exchange` fails on the first call. OAuth errors of the token endpoint map `invalid_client` to
 `unauthenticated` and `invalid_target` (the product is not enabled for the tenant) to
 `forbidden`, and keep `Retry-After` too. A platform that cannot be reached
 or answers with a redirect is `unavailable` (`503`); a success answer that is
@@ -327,7 +332,9 @@ the old principal's queries, `queryClient.removeQueries({ queryKey:
 platformQueryKey(oldScope) })`); after a change,
 `queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "users") })`
 refetches one resource. Queries pass TanStack's `signal`, so a cancelled
-query aborts its request. Errors are the `FundusError`s of the client.
+query aborts its request. A hook throws the error of a failed result as a
+`FundusError`, the way TanStack Query takes a failure; `valueOrThrow(result)`
+does the same in a host's or module's own `queryFn` and `mutationFn`.
 
 ## Tests
 

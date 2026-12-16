@@ -13,16 +13,18 @@ const TYPE = "modules";
  */
 export function createModulesResource(api: PlatformApi): ModulesResource {
   const operation = "GET /organization/modules";
-  return listOperations((input, after, signal) =>
-    readResourcePage(
+  return listOperations(async (input, after, signal) => {
+    const query = listQuery(input, after);
+    if (!query.isOk) return query;
+    return readResourcePage(
       () =>
         api.GET("/api/platform/v1/organization/modules", {
-          params: { query: listQuery(input, after) },
+          params: { query: query.value },
           headers: jsonApiAccept,
           ...signalOption(signal),
         }),
       operation,
       (value) => toResource<Module>(value, { operation, type: TYPE }),
-    ),
-  );
+    );
+  });
 }

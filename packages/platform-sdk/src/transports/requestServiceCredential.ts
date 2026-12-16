@@ -1,4 +1,7 @@
-import { FundusError } from "@fundusstack/core";
+import type { ApiError } from "@fundusstack/api-client";
+import { err, type IResult, ok } from "@fundusstack/core";
+import { platformError } from "../http/platformError.ts";
+import { answerOf } from "../http/platformJsonApi.ts";
 import { readTokenClaims } from "../http/readTokenClaims.ts";
 import type { CredentialRequestInput } from "../interfaces/CredentialRequestInput.ts";
 import type { IssuedCredential } from "../interfaces/IssuedCredential.ts";
@@ -15,44 +18,55 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
  * `client_secret_basic` or `private_key_jwt` (§ 9.7 (4)). A JWT for another
  * tenant than the one expected is refused.
  */
-export async function requestServiceCredential(input: CredentialRequestInput): Promise<IssuedCredential> {
+export async function requestServiceCredential(
+  input: CredentialRequestInput,
+): Promise<IResult<IssuedCredential, ApiError>> {
   const { authentication } = input;
-  const assertion =
+  const signed =
     "privateKey" in authentication
-      ? {
-          client_assertion_type: JWT_BEARER_ASSERTION,
-          client_assertion: await signClientAssertion({
-            serviceSlug: input.serviceSlug,
-            tokenEndpoint: input.tokenEndpoint,
-            privateKey: authentication.privateKey,
-            ...(authentication.keyId === undefined ? {} : { keyId: authentication.keyId }),
-          }),
-        }
-      : {};
+      ? await signClientAssertion({
+          serviceSlug: input.serviceSlug,
+          tokenEndpoint: input.tokenEndpoint,
+          privateKey: authentication.privateKey,
+          ...(authentication.keyId === undefined ? {} : { keyId: authentication.keyId }),
+        })
+      : undefined;
+  if (signed !== undefined && !signed.isOk) return signed;
+  const assertion =
+    signed === undefined
+      ? {}
+      : { client_assertion_type: JWT_BEARER_ASSERTION, client_assertion: signed.value };
   const basic =
     "clientSecret" in authentication
       ? {
           authorization: `Basic ${btoa(`${formEncode(input.serviceSlug)}:${formEncode(authentication.clientSecret)}`)}`,
         }
       : {};
-  const { data, error, response } = await input.api.POST("/api/platform/v1/auth/oauth/token", {
-    body: { ...input.grant, ...assertion },
-    bodySerializer: (body) =>
-      new URLSearchParams(
-        Object.entries(body).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
-      ).toString(),
-    headers: { ...basic, "content-type": "application/x-www-form-urlencoded" },
-  });
-  if (data === undefined) throw toCredentialError(response, error);
+  const answer = await answerOf(
+    input.api.POST("/api/platform/v1/auth/oauth/token", {
+      body: { ...input.grant, ...assertion },
+      bodySerializer: (body) =>
+        new URLSearchParams(
+          Object.entries(body).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+        ).toString(),
+      headers: { ...basic, "content-type": "application/x-www-form-urlencoded" },
+    }),
+  );
+  if (!answer.isOk) return answer;
+  const { data, error, response } = answer.value;
+  if (data === undefined) return err(toCredentialError(response, error));
   const claims = readTokenClaims(data.access_token);
-  if (claims.tenantId !== input.tenantId) {
-    throw new FundusError(
-      "unauthenticated",
-      `The platform issued a credential for another tenant than ${input.tenantId}.`,
+  if (!claims.isOk) return claims;
+  if (claims.value.tenantId !== input.tenantId) {
+    return err(
+      platformError(
+        "unauthenticated",
+        `The platform issued a credential for another tenant than ${input.tenantId}.`,
+      ),
     );
   }
-  return {
-    credential: { token: data.access_token, issuer: claims.iss, tenantId: claims.tenantId },
+  return ok({
+    credential: { token: data.access_token, issuer: claims.value.iss, tenantId: claims.value.tenantId },
     lifetime: data.expires_in * 1000,
-  };
+  });
 }

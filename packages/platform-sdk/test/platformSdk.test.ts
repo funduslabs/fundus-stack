@@ -1,9 +1,9 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError, ok } from "@fundusstack/core";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createPlatformClient,
+  createPlatformClient as createResultClient,
   type DeliverableEvent,
   type PlatformCredential,
   createProductCredentials,
@@ -12,6 +12,12 @@ import {
   moduleFetch,
   type ProductCredentials,
 } from "@fundusstack/platform-sdk";
+import { unwrapped, valueOf } from "./support/unwrapped.ts";
+
+/** A client of the SDK whose methods give values and throw errors, as the tests check them. */
+function createPlatformClient(input: Parameters<typeof createResultClient>[0]) {
+  return unwrapped(createResultClient(input));
+}
 
 /** A request the stub platform received. */
 interface StubRequest {
@@ -316,7 +322,8 @@ describe("product credential", () => {
     const error = await rejectionOf(client.authz.check(check));
     await rejectionOf(client.authz.check(check));
 
-    expect(error).toMatchObject({ code: "forbidden", status: 400, details: { error: "invalid_target" } });
+    expect(error).toMatchObject({ code: "forbidden", status: 400 });
+    expect(error.details?.["errors"]).toContainEqual(expect.objectContaining({ code: "invalid_target" }));
     expect(requestsTo(TOKEN)).toHaveLength(2);
     expect(requestsTo(EVALUATIONS)).toHaveLength(0);
   });
@@ -430,7 +437,8 @@ describe("service credentials", () => {
     await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
     const forWiki = await credentials
       .forTenant("01900000-0001-7413-8100-000000000000", { audience: "wiki" })
-      .credential();
+      .credential()
+      .then(valueOf);
 
     expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
       sub: "mcp-gateway",
@@ -481,12 +489,12 @@ describe("service credentials", () => {
     const other = jwt({ ...claimsOf(RECEIVED), sub: "01900000-0002-7423-8200-000000000000" });
 
     const first = await Promise.all([
-      credentials.exchange(RECEIVED).credential(),
-      credentials.exchange(RECEIVED).credential(),
+      credentials.exchange(RECEIVED).credential().then(valueOf),
+      credentials.exchange(RECEIVED).credential().then(valueOf),
     ]);
-    const again = await credentials.exchange(RECEIVED).credential();
-    const forWiki = await credentials.exchange(RECEIVED, { audience: "wiki" }).credential();
-    const forOther = await credentials.exchange(other).credential();
+    const again = await credentials.exchange(RECEIVED).credential().then(valueOf);
+    const forWiki = await credentials.exchange(RECEIVED, { audience: "wiki" }).credential().then(valueOf);
+    const forOther = await credentials.exchange(other).credential().then(valueOf);
 
     expect(new Set([...first, again].map((credential) => credential.token)).size).toBe(1);
     expect(claimsOf(forWiki.token)).toMatchObject({ aud: "wiki", act: { sub: "mcp-gateway" } });
@@ -499,11 +507,11 @@ describe("service credentials", () => {
     issueServiceTokens(60);
     const transport = serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000");
 
-    const first = await transport.credential();
+    const first = await transport.credential().then(valueOf);
     vi.advanceTimersByTime(49_000);
-    const cached = await transport.credential();
+    const cached = await transport.credential().then(valueOf);
     vi.advanceTimersByTime(2_000);
-    const renewed = await transport.credential();
+    const renewed = await transport.credential().then(valueOf);
 
     expect([first, cached, renewed].map((credential) => claimsOf(credential.token).n)).toEqual([1, 1, 2]);
   });
@@ -534,7 +542,7 @@ describe("service credentials", () => {
       },
     }));
 
-    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential());
+    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential().then(valueOf));
 
     expect(error.code).toBe("unauthenticated");
   });
@@ -545,13 +553,15 @@ describe("service credentials", () => {
       body: { error: "invalid_grant", error_description: "The subject_token is not valid for this service." },
     }));
 
-    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential());
+    const error = await rejectionOf(serviceCredentials().exchange(RECEIVED).credential().then(valueOf));
 
-    expect(error).toMatchObject({ code: "bad_request", status: 400, details: { error: "invalid_grant" } });
+    expect(error).toMatchObject({ code: "bad_request", status: 400 });
+    expect(error.details?.["errors"]).toContainEqual(expect.objectContaining({ code: "invalid_grant" }));
   });
 
-  it("refuses to exchange a token that is not a platform JWT", () => {
-    expect(() => serviceCredentials().exchange("not-a-jwt")).toThrow(FundusError);
+  it("refuses to exchange a token that is not a platform JWT", async () => {
+    const error = await rejectionOf(serviceCredentials().exchange("not-a-jwt").credential().then(valueOf));
+    expect(error.code).toBe("unauthenticated");
   });
 
   /** The parameters of an RSA key of 2048 bits. */
@@ -578,8 +588,8 @@ describe("service credentials", () => {
       authentication: { privateKey: keys.privateKey, keyId: "key-1" },
     });
 
-    await credentials.exchange(RECEIVED).credential();
-    await credentials.forTenant("01900000-0001-7413-8100-000000000000").credential();
+    await credentials.exchange(RECEIVED).credential().then(valueOf);
+    await credentials.forTenant("01900000-0001-7413-8100-000000000000").credential().then(valueOf);
 
     const forms = requestsTo(TOKEN).map((request) => new URLSearchParams(request.body));
     expect(requestsTo(TOKEN).map((request) => request.headers.authorization)).toEqual([undefined, undefined]);
@@ -623,7 +633,7 @@ describe("service credentials", () => {
       authentication: { privateKey: keys.privateKey },
     });
 
-    const error = await rejectionOf(credentials.exchange(RECEIVED).credential());
+    const error = await rejectionOf(credentials.exchange(RECEIVED).credential().then(valueOf));
 
     expect(error.code).toBe("bad_request");
     expect(platform.requests).toHaveLength(0);
@@ -656,8 +666,9 @@ describe("forwarded JWT", () => {
     expect(platform.requests).toHaveLength(0);
   });
 
-  it("refuses a token that is not a platform JWT", () => {
-    expect(() => forwardedJwt("not-a-jwt")).toThrow(FundusError);
+  it("refuses a token that is not a platform JWT", async () => {
+    const error = await rejectionOf(forwardedJwt("not-a-jwt").credential().then(valueOf));
+    expect(error.code).toBe("unauthenticated");
   });
 
   it("sends the request to the tenant origin even when the path starts with two slashes", async () => {
@@ -1060,7 +1071,7 @@ describe("events", () => {
     }));
     const client = createPlatformClient({
       platformUrl: platform.url,
-      transport: { credential: async () => credentials.shift() ?? credentials[0]!, renew: () => {} },
+      transport: { credential: async () => ok(credentials.shift() ?? credentials[0]!), renew: () => {} },
     });
 
     expect((await rejectionOf(client.events.publish(event))).code).toBe("forbidden");
@@ -2301,7 +2312,7 @@ describe("module fetch", () => {
     ]);
   });
 
-  it("passes a FundusError of the module's fetch through unchanged", async () => {
+  it("keeps the code, status and message of a FundusError of the module's fetch", async () => {
     const thrown = new FundusError("server_exists", "A server with this name exists.", { status: 409 });
     const client = createPlatformClient({
       platformUrl: platform.url,
@@ -2310,10 +2321,14 @@ describe("module fetch", () => {
 
     const error = await rejectionOf(client.users.get("01900000-0000-7310-8000-000000000000"));
 
-    expect(error).toBe(thrown);
+    expect(error).toMatchObject({
+      code: "server_exists",
+      status: 409,
+      message: "A server with this name exists.",
+    });
   });
 
-  it("keeps a FundusError of another copy of @fundusstack/core, as a federated host throws it", async () => {
+  it("keeps the code and status of a FundusError of another copy of @fundusstack/core, as a federated host throws it", async () => {
     class HostFundusError extends Error {
       override readonly name = "FundusError";
       constructor(
@@ -2339,8 +2354,7 @@ describe("module fetch", () => {
       code: "server_exists",
       message: "A server with this name exists.",
       status: 409,
-      details: { errors: [{ code: "server_exists" }] },
-      cause: thrown,
+      details: { errors: [expect.objectContaining({ code: "server_exists" })] },
     });
   });
 
