@@ -1,0 +1,12 @@
+import type { ITlsIdentity } from "./interfaces/ITlsIdentity.ts";
+import type { ITlsMaterial } from "./interfaces/ITlsMaterial.ts";
+
+/**
+ * How to get the current material of every identity of this package, kept
+ * outside the identity object so that it can be logged or serialised
+ * without revealing the private key.
+ */
+export const tlsMaterialOf: WeakMap<ITlsIdentity, () => ITlsMaterial> = new WeakMap<
+  ITlsIdentity,
+  () => ITlsMaterial
+>();

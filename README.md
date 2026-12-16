@@ -57,6 +57,7 @@ restricted access: to install them, be a member of the npm organisation
 | [`secrets-vault`](./packages/secrets-vault)                     | HashiCorp Vault provider for `secrets`                                                   |
 | [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Azure Key Vault provider for `secrets`                                                   |
 | [`approvals`](./packages/approvals)                             | Approval requests with four-eyes decisions                                               |
+| [`mtls`](./packages/mtls)                                       | Mutual TLS: certificate authorities and certificates, servers and clients with rotation  |
 | [`pseudonymization`](./packages/pseudonymization)               | Pseudonyms for people in records and events                                              |
 | [`testing`](./packages/testing)                                 | The black-box test setup of a service, the fake platform and the contract tests          |
 | [`tsconfig`](./packages/tsconfig)                               | The shared TypeScript configurations                                                     |
