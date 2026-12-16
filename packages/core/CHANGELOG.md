@@ -1,5 +1,12 @@
 # @fundusstack/core
 
+## 0.5.1
+
+### Patch Changes
+
+- 3524bd3: The default sink of `createLogger` writes each JSON line with `process.stdout.write` instead of
+  `console.log` (policy § 7.14 (3)). The output does not change.
+
 ## 0.5.0
 
 ### Minor Changes

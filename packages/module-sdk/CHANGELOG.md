@@ -1,5 +1,17 @@
 # @fundusstack/module-sdk
 
+## 0.15.1
+
+### Patch Changes
+
+- 65cf14f: The texts of the development host come from i18next resources in English and German and follow the
+  language the developer picks (policy § 7.15 (1)). The module SDK now depends on `i18next`.
+- fb17b4a: The default `onError` of `createEventBus`, `createPlatformRuntime` and the host's event stream passes
+  the error to the page's `reportError` instead of `console.error` (policy § 7.14 (3)). The browser
+  still shows it in the console, and the page's `error` listeners now get it too.
+- Updated dependencies [3524bd3]
+  - @fundusstack/core@0.5.1
+
 ## 0.15.0
 
 No changes in this release.
